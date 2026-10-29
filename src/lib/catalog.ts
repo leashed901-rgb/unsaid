@@ -83,8 +83,7 @@ export const helpArticles: { slug: string; title: string; question: string; answ
   { slug: "login", title: "Login", question: "Access your account.", answer: ["Account login is a next step.", "For now, checkout is available as a guest."] },
 ];
 
-// Mega menu config — used by the desktop nav and the mobile drawer.
-// "Shop all" lists the 19 top-level departments organized into column groups.
+// Mega menu config — "Shop all" with 19 departments in 4 column groups.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string }> = {
   Shop: {
     eyebrow: "Shop all departments",
