@@ -1,63 +1,44 @@
-import Link from "next/link";
+import ShopApp from "@/app/shop/shop-app";
+import { taxonomy } from "@/lib/taxonomy";
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
-import { PageHero } from "@/components/page-hero";
-import { ProductCard } from "@/components/product-card";
-import {
-  collections,
-  findCollection,
-  products,
-} from "@/lib/catalog";
 
-export function generateStaticParams() {
-  return collections.map((c) => ({ slug: c.slug }));
+export const metadata = { title: "Collections — UnSaid" };
+
+export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+
+  // Collections live under UnSaid Holidays in the taxonomy
+  // /collections/day-ones → ["unsaid-holidays", "day-ones"]
+  // /collections/kin-keeper-month → ["unsaid-holidays", "kin-keeper-month"]
+  const holidaysNode = (taxonomy as any[]).find((n: any) => n.name === "UnSaid Holidays");
+  if (holidaysNode) {
+    const child = holidaysNode.children.find((c: any) => c.slug === slug);
+    if (child) return <ShopApp slugs={[holidaysNode.slug, child.slug]} />;
+  }
+
+  // Also check Home & Living > Collections
+  const homeNode = (taxonomy as any[]).find((n: any) => n.name === "Home & Living");
+  if (homeNode) {
+    const collectionsNode = homeNode.children.find((c: any) => c.name === "Collections");
+    if (collectionsNode) {
+      const child = collectionsNode.children.find((c: any) => c.slug === slug);
+      if (child) return <ShopApp slugs={[homeNode.slug, collectionsNode.slug, child.slug]} />;
+    }
+  }
+
+  notFound();
 }
 
-type Props = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const collection = findCollection(slug);
-  if (!collection) return { title: "Collection — UnSaid" };
-  return { title: `${collection.title} — UnSaid Collections` };
-}
-
-export default async function CollectionPage({ params }: Props) {
-  const { slug } = await params;
-  const collection = findCollection(slug);
-  if (!collection) notFound();
-
-  const featured = products.slice(0, 4);
-
-  return (
-    <main>
-      <PageHero
-        eyebrow={collection.label}
-        title={collection.title}
-        subtitle={collection.description}
-        ctaLabel="Shop the full edit"
-        ctaHref="/shop"
-      />
-
-      <section className="section shop-section">
-        <div className="section-heading compact">
-          <div>
-            <span className="eyebrow">{collection.label} / Featured pieces</span>
-            <h2>Made for <em>this feeling.</em></h2>
-          </div>
-          <Link href="/collections" className="text-link">Back to all collections <ArrowRight size={15} /></Link>
-        </div>
-        <div className="product-toolbar">
-          <div className="product-count">Featured in {collection.title} <span>{String(featured.length).padStart(2, "0")} products</span></div>
-          <Link href="/shop" className="filter-link">Shop the full edit <ArrowRight size={15} /></Link>
-        </div>
-        <div className="product-grid">
-          {featured.map((p, i) => (
-            <ProductCard key={p.id} p={p} index={i} />
-          ))}
-        </div>
-      </section>
-    </main>
-  );
+export async function generateStaticParams() {
+  const params: { slug: string }[] = [];
+  const holidaysNode = (taxonomy as any[]).find((n: any) => n.name === "UnSaid Holidays");
+  if (holidaysNode) {
+    for (const c of holidaysNode.children) params.push({ slug: c.slug });
+  }
+  const homeNode = (taxonomy as any[]).find((n: any) => n.name === "Home & Living");
+  const collectionsNode = homeNode?.children.find((c: any) => c.name === "Collections");
+  if (collectionsNode) {
+    for (const c of collectionsNode.children) params.push({ slug: c.slug });
+  }
+  return params;
 }

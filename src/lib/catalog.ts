@@ -92,11 +92,11 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
         { label: "Apparel", href: "/shop/apparel" },
         { label: "Accessories", href: "/shop/accessories" },
         { label: "Drinkware", href: "/shop/drinkware" },
-        { label: "Home & Living", href: "/shop/home-and-living" },
+        { label: "Home & Living", href: "/shop/home-living" },
         { label: "Wellness", href: "/shop/wellness" },
       ] },
       { title: "Art & Prints", links: [
-        { label: "Wall Art", href: "/shop/wall-art-2" },
+        { label: "Wall Art", href: "/shop/wall-art" },
         { label: "Prints & posters", href: "/shop/prints-posters" },
         { label: "Keepsakes", href: "/shop/keepsakes" },
         { label: "Office & Desk", href: "/shop/office-desk" },
