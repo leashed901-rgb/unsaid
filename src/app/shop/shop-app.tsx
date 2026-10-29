@@ -49,6 +49,12 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
   const [saved, setSaved] = useState<Set<number>>(new Set());
   const [quickAdd, setQuickAdd] = useState<number | null>(null);
   const [qty, setQty] = useState(1);
+  const [toast, setToast] = useState("");
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2300);
+  }
 
   // Determine category from slugs using static taxonomy
   const { currentCategory, currentChildren, breadcrumb } = useMemo(() => {
@@ -189,6 +195,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
                     <span className="shop-badge">{p.badge || "UNSAID"}</span>
                     <button className={`shop-save ${saved.has(p.id) ? "saved" : ""}`} onClick={() => {
                       const ns = new Set(saved); ns.has(p.id) ? ns.delete(p.id) : ns.add(p.id); setSaved(ns);
+                      showToast(ns.has(p.id) ? "Saved to your list" : "Removed from your list");
                     }}>{saved.has(p.id) ? "♥" : "♡"}</button>
                     <img src={p.images[0]} alt={p.name} loading="lazy" />
                     <button className="shop-quick" onClick={() => { setQuickAdd(p.id); setQty(1); }}>
@@ -251,7 +258,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
                     <button onClick={() => setQty(qty + 1)}><Plus size={14} /></button>
                   </div>
                 </div>
-                <button className="shop-modal-add" onClick={() => { setCart(c => [...c, ...Array(qty).fill(p.id)]); setQuickAdd(null); }}>
+                <button className="shop-modal-add" onClick={() => { setCart(c => [...c, ...Array(qty).fill(p.id)]); setQuickAdd(null); showToast(`${qty} × ${p.name} added to bag`); }}>
                   ADD TO BAG
                 </button>
               </div>
@@ -259,6 +266,9 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
           </div>
         );
       })()}
+
+      {/* Toast notification bar */}
+      {toast && <div className="shop-toast show">{toast}</div>}
     </div>
   );
 }

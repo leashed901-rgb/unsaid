@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { products, departments, collections } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
-import { Newsletter } from "@/components/newsletter";
+
 import { RelationshipArt } from "@/components/relationship-art";
 
 // Home page — content sections only. Site chrome (announcement bar, header,
@@ -185,8 +185,6 @@ export default function Home() {
         <span className="video-index">02 / 04</span>
         <span className="video-caption">MADE FOR YOUR PEOPLE</span>
       </section>
-
-      <Newsletter />
     </main>
   );
 }
