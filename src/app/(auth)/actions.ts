@@ -66,11 +66,6 @@ export async function signUp(
     return { error: error.message };
   }
 
-  // No session yet = email confirmation required.
-  if (data.user && !data.session) {
-    return { error: "__CHECK_EMAIL__" };
-  }
-
   revalidatePath("/", "layout");
   redirect(next);
 }
