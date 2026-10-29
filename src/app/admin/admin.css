@@ -8,6 +8,7 @@
   --purple2: #eeeaff;
   --green: #22a06b;
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: #f8f8fb;
   color: var(--ink);
@@ -19,26 +20,26 @@
 .fabric-admin h3 {
   font-family: "Space Grotesk", "DM Sans", sans-serif;
 }
-.fabric-sidebar {
-  width: 248px;
-  flex-shrink: 0;
+.fabric-topnav {
   background: #fff;
-  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 64px;
   position: sticky;
   top: 0;
-  height: 100vh;
+  z-index: 100;
 }
 .fabric-brand {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 20px 18px;
   font-family: "Space Grotesk", sans-serif;
   font-weight: 700;
   font-size: 17px;
-  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
 .fabric-brandmark {
   width: 29px;
@@ -53,10 +54,10 @@
 }
 .fabric-nav {
   flex: 1;
-  padding: 16px 12px;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
 }
 .fabric-nav-item {
   display: flex;
@@ -80,8 +81,7 @@
   text-align: center;
 }
 .fabric-nav-foot {
-  padding: 16px 12px;
-  border-top: 1px solid var(--line);
+  margin-left: auto;
 }
 .fabric-main {
   flex: 1;

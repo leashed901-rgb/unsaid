@@ -14,7 +14,7 @@ const NAV = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="fabric-admin">
-      <aside className="fabric-sidebar">
+      <header className="fabric-topnav">
         <div className="fabric-brand">
           <div className="fabric-brandmark">U</div>
           <span>UnSaid Admin</span>
@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="fabric-nav-foot">
           <Link href="/" className="fabric-nav-item">← Storefront</Link>
         </div>
-      </aside>
+      </header>
       <main className="fabric-main">{children}</main>
     </div>
   );
