@@ -1,105 +1,91 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { taxonomy, products, iconFor, getProductsInCategory, categoryIcons } from "@/lib/marketplace-static";
+import type { Category, SupplierProduct } from "@/lib/supabase";
 
-const PER_PAGE = 8;
+const PER_PAGE = 24;
 
-export default function ShopApp({ slugs }: { slugs: string[] }) {
-  const router = useRouter();
+export interface ShopData {
+  categoryName: string;
+  categorySlug: string;
+  breadcrumb: { name: string; slug: string }[];
+  children: Category[];
+  topDepartments: Category[];
+  products: SupplierProduct[];
+  totalProducts: number;
+  brands: { brand_name: string; count: number }[];
+}
+
+export default function ShopApp({ data }: { data: ShopData }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<number[]>([]);
-  const [saved, setSaved] = useState<Set<number>>(new Set());
-  const [quickAdd, setQuickAdd] = useState<number | null>(null);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [quickAdd, setQuickAdd] = useState<SupplierProduct | null>(null);
   const [qty, setQty] = useState(1);
 
-  const currentCategory = useMemo(() => {
-    if (!slugs.length) return "All Products";
-    let nodes: any[] = taxonomy;
-    let found: any = null;
-    for (const slug of slugs) {
-      found = nodes.find((n: any) => n.slug === slug);
-      if (!found) return "All Products";
-      nodes = found.children || [];
-    }
-    return found?.name || "All Products";
-  }, [slugs]);
-
   const filtered = useMemo(() => {
-    let list = getProductsInCategory(currentCategory);
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter(p =>
-        p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) ||
-        p.type.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
-      );
-    }
-    return list;
-  }, [currentCategory, search]);
+    if (!search.trim()) return data.products;
+    const q = search.toLowerCase();
+    return data.products.filter(p =>
+      p.name?.toLowerCase().includes(q) ||
+      p.brand_name?.toLowerCase().includes(q)
+    );
+  }, [data.products, search]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentProducts = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-
-  useEffect(() => { setPage(1); }, [currentCategory]); // eslint-disable-line react-hooks/set-state-in-effect -- reset page on category change
-
-  const navigate = useCallback((name: string) => {
-    function findPath(nodes: any[], target: string, path: string[] = []): string[] | null {
-      for (const n of nodes) {
-        if (n.name === target) return [...path, n.slug];
-        if (n.children) { const f = findPath(n.children, target, [...path, n.slug]); if (f) return f; }
-      }
-      return null;
-    }
-    if (name === "All Products") router.push("/shop");
-    else { const path = findPath(taxonomy, name); if (path) router.push(`/shop/${path.join("/")}`); }
-  }, [router]);
-
-  const breadcrumb = ["SHOP", ...slugs.map(s => s.toUpperCase())];
+  const hasChildren = data.children.length > 0;
+  const breadcrumbText = ["SHOP", ...data.breadcrumb.map(b => b.name.toUpperCase())].join(" / ");
 
   return (
     <div className="shell">
+      {/* SIDEBAR */}
       <aside className="sidebar">
         <Link href="/shop" className="wordmark">UnSaid Memories</Link>
         <div className="brand-note">THE THINGS WE FEEL. THE THINGS WE KEEP.</div>
-        <nav className="nav primary-nav" aria-label="Marketplace navigation">
-          <button className={currentCategory === "All Products" ? "active" : ""} onClick={() => navigate("All Products")}>
-            <span className="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
+        <nav className="nav primary-nav">
+          <Link href="/shop" className={data.categoryName === "All Products" ? "active" : ""}>
+            <span className="nav-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
             <span>Shop all</span><span className="nav-count">↗</span>
-          </button>
+          </Link>
         </nav>
-        <div className="workspace-label">SHOP DEPARTMENTS</div>
-        <nav className="nav taxonomy-nav" aria-label="Shop departments">
-          {taxonomy.filter((n: any) => !["All products","Brands","Collections"].includes(n.name)).map((node: any, i: number) => (
-            <TreeNode key={i} node={node} currentCategory={currentCategory} onNavigate={navigate} />
+
+        {/* Show children of current category, or top departments if on landing */}
+        <div className="workspace-label">
+          {hasChildren ? data.categoryName.toUpperCase() : "SHOP DEPARTMENTS"}
+        </div>
+        <nav className="nav taxonomy-nav">
+          {(hasChildren ? data.children : data.topDepartments).map((cat: Category) => (
+            <div className="tree-node" key={cat.id}>
+              <Link
+                className={`tree-toggle ${data.categorySlug === cat.slug ? "active" : ""}`}
+                href={`/shop/${[...data.breadcrumb.map(b => b.slug), cat.slug].join("/")}`}
+              >
+                <span className="nav-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></span>
+                <span>{cat.name}</span>
+              </Link>
+            </div>
           ))}
         </nav>
-        <div className="workspace-label">SHOP BY EDIT</div>
-        <nav className="nav">
-          {["Best sellers","New arrivals","Gift Sets","Personalized"].map(name => (
-            <button key={name} onClick={() => navigate(name)} className={currentCategory === name ? "active" : ""}>
-              <span className="nav-ico"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z"/></svg></span>
-              <span>{name === "Gift Sets" ? "Bundles & gifts" : name}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="workspace-label">RELATIONSHIPS &amp; COLLECTIONS</div>
-        <nav className="nav">
-          {(() => {
-            const collections = taxonomy.find((n: any) => n.name === "Collections");
-            const relationships = taxonomy.find((n: any) => n.name === "Relationships");
-            const collectionItems = (collections?.children || []).filter((n: any) => /kin keeper|family by choice|day ones|just because/i.test(n.name));
-            const relItems = relationships?.children || [];
-            return [...collectionItems, ...relItems].map((n: any, i: number) => (
-              <button key={i} onClick={() => navigate(n.name)} className={currentCategory === n.name ? "active" : ""}>
-                <span className="nav-ico" dangerouslySetInnerHTML={{ __html: '<svg viewBox="0 0 24 24">' + (categoryIcons["Relationships"] || categoryIcons["default"]) + '</svg>' }} />
-                <span>{n.name}</span>
-              </button>
-            ));
-          })()}
-        </nav>
+
+        {/* If no children, show brands */}
+        {!hasChildren && data.brands.length > 0 && (
+          <>
+            <div className="workspace-label">BRANDS</div>
+            <nav className="nav">
+              {data.brands.slice(0, 15).map(b => (
+                <button key={b.brand_name} className="">
+                  <span className="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></span>
+                  <span>{b.brand_name}</span>
+                  <span className="nav-count">{b.count}</span>
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
+
         <div className="sidebar-footer">
           <div className="help-card">
             <div className="tiny">NEED HELP?</div>
@@ -109,11 +95,12 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
         </div>
       </aside>
 
+      {/* MAIN */}
       <main>
         <header className="topbar">
           <label className="searchbox">
             <span>⌕</span>
-            <input type="search" placeholder="Search products, collections, categories…" value={search} onChange={e => setSearch(e.target.value)} />
+            <input type="search" placeholder="Search products…" value={search} onChange={e => setSearch(e.target.value)} />
           </label>
           <div className="top-actions">
             <button className="icon-button" aria-label="Saved items">♡</button>
@@ -123,16 +110,16 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
         </header>
 
         <div className="content">
-          <div className="crumb">{breadcrumb.join(" / ")}</div>
+          <div className="crumb">{breadcrumbText}</div>
 
           <div className="listing-toolbar">
             <div>
-              <h2 className="serif">{currentCategory === "All Products" ? "All products" : currentCategory}</h2>
-              <div className="listing-meta">{filtered.length ? `Showing ${(page-1)*PER_PAGE+1}–${Math.min(page*PER_PAGE, filtered.length)} of ${filtered.length} products` : "0 products"}</div>
+              <h2 className="serif">{data.categoryName}</h2>
+              <div className="listing-meta">{data.totalProducts > 0 ? `${data.totalProducts} products` : "0 products"}</div>
             </div>
             <div className="toolbar-right">
               <button className="filter-button">☷ &nbsp; Filters</button>
-              <select className="sort-select" aria-label="Sort products">
+              <select className="sort-select" aria-label="Sort">
                 <option value="featured">Sort by: Featured</option>
                 <option value="low">Price: Low to high</option>
                 <option value="high">Price: High to low</option>
@@ -141,33 +128,37 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             </div>
           </div>
 
+          {/* PRODUCT GRID */}
           <div className="grid">
             {currentProducts.length === 0 ? (
               <div style={{ gridColumn: "1/-1", padding: "70px", textAlign: "center" }}>
                 <h3 className="serif">No products found</h3>
-                <p style={{ color: "var(--muted)" }}>Try a different search or category.</p>
-                <button className="page" onClick={() => { setSearch(""); navigate("All Products"); }}>Show all products</button>
+                <p style={{ color: "var(--muted)" }}>Try a different category or search.</p>
               </div>
             ) : (
               currentProducts.map(p => (
                 <article className="card" key={p.id}>
                   <div className="media">
-                    <span className="badge">{p.badge || "UNSAID EDIT"}</span>
+                    <span className="badge">{p.brand_name || "UNSAID EDIT"}</span>
                     <button className={`save ${saved.has(p.id) ? "saved" : ""}`} onClick={() => {
                       const ns = new Set(saved); ns.has(p.id) ? ns.delete(p.id) : ns.add(p.id); setSaved(ns);
-                    }} aria-label="Save product" dangerouslySetInnerHTML={{ __html: saved.has(p.id) ? "♥" : "♡" }} />
-                    <img src={p.images[0]} alt={p.name} loading="lazy" />
-                    <button className="quick" onClick={() => { setQuickAdd(p.id); setQty(1); }}>＋ &nbsp; QUICK ADD</button>
+                    }} aria-label="Save" dangerouslySetInnerHTML={{ __html: saved.has(p.id) ? "♥" : "♡" }} />
+                    {p.image_url ? (
+                      <img src={p.image_url} alt={p.name} loading="lazy" />
+                    ) : (
+                      <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg,#eeeaff,#f6dfe9)" }} />
+                    )}
+                    <button className="quick" onClick={() => { setQuickAdd(p); setQty(1); }}>＋ &nbsp; QUICK ADD</button>
                   </div>
                   <div className="details">
-                    <div className="product-category">{p.type}</div>
+                    <div className="product-category">{p.brand_name || "SUPPLIER"}</div>
                     <div className="name-price">
                       <h3 className="product-name">{p.name}</h3>
-                      <span className="price">${p.price.toFixed(2)}</span>
+                      <span className="price">{p.variant_count ? `${p.variant_count} variants` : ""}</span>
                     </div>
                     <div className="color-row">
-                      <span className="swatch" style={{ background: p.colors[0] }}></span>
-                      {p.color} <span>·</span> Multiple options
+                      <span className="swatch" style={{ background: "#e5dfd5" }}></span>
+                      Multiple options
                     </div>
                     <div className="rating">★★★★★ <span>· Product preview</span></div>
                   </div>
@@ -176,6 +167,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             )}
           </div>
 
+          {/* PAGINATION */}
           {totalPages > 1 && (
             <div className="pagination">
               <button className="page" disabled={page === 1} onClick={() => setPage(page - 1)}>←</button>
@@ -186,14 +178,6 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             </div>
           )}
 
-          <section className="ad-banner">
-            <div>
-              <h3 className="serif">Built around the people who matter.</h3>
-              <p>Explore collections for your chosen family, day ones, and every connection in between.</p>
-            </div>
-            <button onClick={() => navigate("Relationships")}>EXPLORE COLLECTIONS ↗</button>
-          </section>
-
           <footer className="footer">
             <span>© 2026 UNSAID</span>
             <span>PRODUCTS · COLLECTIONS · MEANING</span>
@@ -202,71 +186,39 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
         </div>
       </main>
 
-      {quickAdd !== null && (() => {
-        const p = products.find(x => x.id === quickAdd);
-        if (!p) return null;
-        return (
-          <div className="overlay open" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setQuickAdd(null); }}>
-            <div className="modal">
-              <button className="close" onClick={() => setQuickAdd(null)} aria-label="Close">×</button>
-              <img className="modal-image" src={p.images[0]} alt={p.name} />
-              <div className="modal-body">
-                <div className="eyebrow">{p.type}</div>
-                <h2 className="serif">{p.name}</h2>
-                <div className="modal-price">${p.price.toFixed(2)}</div>
-                <p className="modal-desc">{p.desc}</p>
-                <span className="label">SELECT OPTION</span>
-                <div className="option-row">
-                  <button className="option selected">Standard</button>
-                  <button className="option">Gift-ready</button>
-                  <button className="option">Personalized</button>
-                </div>
-                <div className="qtyrow">
-                  <span style={{ fontSize: "10px", color: "var(--muted)" }}>Quantity</span>
-                  <div className="qty">
-                    <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-                    <span>{qty}</span>
-                    <button onClick={() => setQty(qty + 1)}>+</button>
-                  </div>
-                </div>
-                <button className="add-btn" onClick={() => { setCart(c => [...c, ...Array(qty).fill(p.id)]); setQuickAdd(null); }}>ADD TO BAG</button>
-                <div className="modal-note">Product options shown for prototype · Checkout not connected</div>
+      {/* QUICK ADD MODAL */}
+      {quickAdd && (
+        <div className="overlay open" role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget) setQuickAdd(null); }}>
+          <div className="modal">
+            <button className="close" onClick={() => setQuickAdd(null)} aria-label="Close">×</button>
+            {quickAdd.image_url ? (
+              <img className="modal-image" src={quickAdd.image_url} alt={quickAdd.name} />
+            ) : (
+              <div className="modal-image" style={{ background: "linear-gradient(135deg,#eeeaff,#f6dfe9)" }} />
+            )}
+            <div className="modal-body">
+              <div className="eyebrow">{quickAdd.brand_name || "SUPPLIER"}</div>
+              <h2 className="serif">{quickAdd.name}</h2>
+              <div className="modal-price">{quickAdd.variant_count ? `${quickAdd.variant_count} variants available` : "Contact for pricing"}</div>
+              <p className="modal-desc">{quickAdd.name}</p>
+              <span className="label">SELECT OPTION</span>
+              <div className="option-row">
+                <button className="option selected">Standard</button>
+                <button className="option">Gift-ready</button>
+                <button className="option">Personalized</button>
               </div>
+              <div className="qtyrow">
+                <span style={{ fontSize: "10px", color: "var(--muted)" }}>Quantity</span>
+                <div className="qty">
+                  <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+                  <span>{qty}</span>
+                  <button onClick={() => setQty(qty + 1)}>+</button>
+                </div>
+              </div>
+              <button className="add-btn" onClick={() => { setCart(c => [...c, ...Array(qty).fill(1)]); setQuickAdd(null); }}>ADD TO BAG</button>
+              <div className="modal-note">Checkout not connected</div>
             </div>
           </div>
-        );
-      })()}
-    </div>
-  );
-}
-
-function TreeNode({ node, currentCategory, onNavigate }: { node: any; currentCategory: string; onNavigate: (name: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const children = node.children || [];
-  const has = children.length > 0;
-  const isActive = currentCategory === node.name;
-
-  return (
-    <div className="tree-node">
-      <button
-        className={`tree-toggle ${isActive ? "active" : ""}`}
-        data-slug={node.slug}
-        data-name={node.name}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (has) setOpen(!open);
-          onNavigate(node.name);
-        }}
-      >
-        <span className="nav-ico" dangerouslySetInnerHTML={{ __html: '<svg viewBox="0 0 24 24">' + (categoryIcons[node.name] || categoryIcons["default"]) + '</svg>' }} />
-        <span>{node.name}</span>
-        {has && <span className="chev">{open ? "−" : "＋"}</span>}
-      </button>
-      {has && open && (
-        <div className="tree-children open">
-          {children.map((child: any, j: number) => (
-            <TreeNode key={j} node={child} currentCategory={currentCategory} onNavigate={onNavigate} />
-          ))}
         </div>
       )}
     </div>

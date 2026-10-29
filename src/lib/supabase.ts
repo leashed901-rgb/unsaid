@@ -341,6 +341,47 @@ export async function fetchChildren(parentId: string | null): Promise<Category[]
 }
 
 /**
+ * Fetch products for a category recursively (includes all descendant categories).
+ */
+export async function fetchProductsByCategoryRecursive(categoryId: string, limit = 24, offset = 0): Promise<{ products: SupplierProduct[]; total: number }> {
+  const supabase = createServerClient();
+  const allIds = new Set<string>([categoryId]);
+  async function collectChildren(pid: string) {
+    const { data } = await supabase.from("categories").select("id").eq("parent_id", pid).eq("is_active", true);
+    if (data) for (const c of data) { if (!allIds.has(c.id)) { allIds.add(c.id); await collectChildren(c.id); } }
+  }
+  await collectChildren(categoryId);
+  const idsArray = Array.from(allIds);
+  const { data, count, error } = await supabase
+    .from("supplier_catalog_products")
+    .select("*", { count: "exact" })
+    .in("category_id", idsArray)
+    .order("image_url", { ascending: false, nullsFirst: false })
+    .order("name", { ascending: true })
+    .range(offset, offset + limit - 1);
+  if (error || !data) return { products: [], total: 0 };
+  return { products: data as SupplierProduct[], total: count ?? 0 };
+}
+
+/**
+ * Fetch brands for a category (from products in that category).
+ */
+export async function fetchBrandsByCategory(categoryId: string): Promise<{ brand_name: string; count: number }[]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("supplier_catalog_products")
+    .select("brand_name")
+    .eq("category_id", categoryId)
+    .not("brand_name", "is", null);
+  if (error || !data) return [];
+  const brandMap = new Map<string, number>();
+  for (const p of data) {
+    if (p.brand_name) { brandMap.set(p.brand_name, (brandMap.get(p.brand_name) || 0) + 1); }
+  }
+  return Array.from(brandMap.entries()).map(([brand_name, count]) => ({ brand_name, count })).sort((a, b) => b.count - a.count);
+}
+
+/**
  * Fetch products for a category (direct match on category_id).
  */
 export async function fetchProductsByCategory(categoryId: string): Promise<Product[]> {

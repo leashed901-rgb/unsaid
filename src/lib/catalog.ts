@@ -84,38 +84,31 @@ export const helpArticles: { slug: string; title: string; question: string; answ
 ];
 
 // Mega menu config — used by the desktop nav and the mobile drawer.
-// Links use real App Router routes.
+// "Shop" lists the 19 real top-level departments from Supabase.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string }> = {
   Shop: {
-    eyebrow: "Find something that feels like them",
+    eyebrow: "Shop all departments",
     groups: [
-      { title: "Apparel", links: [
-        { label: "Men's clothing", href: "/shop/apparel" },
-        { label: "Women's clothing", href: "/shop/apparel" },
-        { label: "Kids & youth", href: "/shop/apparel" },
-        { label: "T-shirts & tops", href: "/shop/apparel" },
-        { label: "Hoodies & sweatshirts", href: "/shop/apparel" },
-        { label: "Hats", href: "/shop/accessories" },
-      ] },
-      { title: "Accessories", links: [
-        { label: "Bags & backpacks", href: "/shop/bags-carry" },
-        { label: "Socks & footwear", href: "/shop/accessories" },
-        { label: "Tech accessories", href: "/shop/accessories" },
-        { label: "Pins & patches", href: "/shop/accessories" },
-        { label: "Drinkware", href: "/shop/objects-with-meaning" },
-      ] },
-      { title: "Home & living", links: [
-        { label: "Wall art & prints", href: "/shop/home-keepsakes" },
-        { label: "Blankets & pillows", href: "/shop/home-keepsakes" },
-        { label: "Mugs & tumblers", href: "/shop/objects-with-meaning" },
-        { label: "Stationery", href: "/shop/home-keepsakes" },
-        { label: "Keepsakes", href: "/shop/home-keepsakes" },
-      ] },
-      { title: "Shop by edit", links: [
-        { label: "Best sellers", href: "/shop" },
-        { label: "New arrivals", href: "/shop" },
-        { label: "Bundles & gifts", href: "/shop" },
-        { label: "Shop all products", href: "/shop" },
+      { title: "Departments", links: [
+        { label: "Apparel", href: "/shop/apparel" },
+        { label: "Accessories", href: "/shop/accessories" },
+        { label: "Drinkware", href: "/shop/drinkware" },
+        { label: "Home & Living", href: "/shop/home-and-living" },
+        { label: "Wall Art", href: "/shop/wall-art-2" },
+        { label: "Prints & posters", href: "/shop/prints-posters" },
+        { label: "Keepsakes", href: "/shop/keepsakes" },
+        { label: "Office & Desk", href: "/shop/office-desk" },
+        { label: "Wellness", href: "/shop/wellness" },
+        { label: "Celebrations", href: "/shop/celebrations" },
+        { label: "Games & Puzzles", href: "/shop/games" },
+        { label: "Technology", href: "/shop/technology" },
+        { label: "Books & magazines", href: "/shop/books-magazines" },
+        { label: "Cards & stationery", href: "/shop/cards-stationery" },
+        { label: "Business & commercial", href: "/shop/business-commercial" },
+        { label: "Digital & Memory", href: "/shop/digital-and-memory" },
+        { label: "Furniture & Storage", href: "/shop/furniture-and-storage" },
+        { label: "UnSaid Holidays", href: "/shop/unsaid-holidays" },
+        { label: "Relationships", href: "/shop/relationships" },
       ] },
     ],
     feature: "Thoughtful things. Everyday meaning.",
