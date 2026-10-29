@@ -154,8 +154,8 @@ export async function POST(req: NextRequest) {
           .from("product_variants")
           .insert({
             tenant_id: PLATFORM_TENANT_ID,
-            product_id: productId,
-            sku: `UNSAID-${productId.slice(0, 8).toUpperCase()}`,
+            product_id: productId!,
+            sku: `UNSAID-${productId!.slice(0, 8).toUpperCase()}`,
             is_active: true,
           })
           .select("id")
