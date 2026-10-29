@@ -210,9 +210,17 @@ function extractMaterials(variants: SupplierVariant[]): MaterialsInfo {
     if (!specs || typeof specs !== "object") continue;
     for (const [rawKey, rawVal] of Object.entries(specs)) {
       const norm = normalizeKey(rawKey);
-      const label = KEY_ALIASES[norm] ?? prettifyKey(rawKey);
+      // ONLY include keys that map to a known customer-facing label via
+      // KEY_ALIASES. Skip unknown/internal keys (hex codes, supplier variant
+      // IDs, placement codes, etc.) so the materials section never dumps raw
+      // backend data.
+      const label = KEY_ALIASES[norm];
+      if (!label) continue;
       const value = stringifySpecValue(rawVal);
       if (!value) continue;
+      // Skip values that look like raw hex colors or pure numeric IDs.
+      if (/^#[0-9a-f]{3,8}$/i.test(value)) continue;
+      if (/^\d{5,}$/.test(value)) continue;
       const existing = seen.get(label);
       if (existing === undefined) {
         seen.set(label, value);
