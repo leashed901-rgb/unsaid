@@ -136,7 +136,7 @@
 
 /* Quote section responsive: two-column → stacked on mobile. The 5-card
    grid becomes a 2-column grid below 900px so cards stay readable. */
-@media(max-width:900px){.quote-section{grid-template-columns:1fr;min-height:auto}.quote-section .quote-left{padding:55px 6% 45px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}.quote-section .quote-right{padding:42px 6% 50px}.quote-section .relationship-grid{grid-template-columns:repeat(2,1fr)}.quote-section .section-head{flex-direction:column;align-items:flex-start;gap:14px}.quote-section .section-intro{max-width:none}}
+@media(max-width:900px){.quote-section{grid-template-columns:1fr;min-height:auto}.quote-section .quote-left{padding:55px 6% 45px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}.quote-section .quote-right{padding:42px 6% 50px}.quote-section .relationships{grid-template-columns:repeat(2,1fr)}.quote-section .section-head{flex-direction:column;align-items:flex-start;gap:14px}.quote-section .section-intro{max-width:none}}
 @media(max-width:540px){.quote-section{min-height:auto}.quote-section .quote-left{padding:45px 7% 35px}.quote-section .quote-right{padding:35px 7% 42px}.quote-section .section-head h2{font-size:clamp(26px,7vw,34px)}.quote-section .relationship{min-height:140px;padding:16px 14px}.quote-section .relationship strong{font-size:17px}}
 
 /* ============================================ */
