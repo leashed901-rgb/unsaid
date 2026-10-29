@@ -45,6 +45,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { productSlug } from "@/lib/product-slug";
 import type { SupplierProduct, SupplierVariant } from "@/lib/supabase";
 import type { MaterialsInfo } from "./page";
 
@@ -637,7 +638,7 @@ function RecommendationCard({ p, index }: { p: SupplierProduct; index: number })
     >
       <div className="product-image-wrap">
         <Link
-          href={`/product/${p.id}`}
+          href={`/product/${productSlug(p.name, p.id)}`}
           className="product-image-link"
           aria-label={`View ${p.name}`}
         >

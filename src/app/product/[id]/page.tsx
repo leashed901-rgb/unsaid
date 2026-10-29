@@ -31,6 +31,7 @@ import {
   type SupplierVariant,
 } from "@/lib/supabase";
 import { ProductDetail } from "./product-detail";
+import { parseProductId, productSlug } from "@/lib/product-slug";
 
 // ── Types passed down to the client ─────────────────────────
 
@@ -56,12 +57,34 @@ export async function generateStaticParams() {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from("supplier_catalog_products")
-    .select("id")
+    .select("id, name")
     .order("created_at", { ascending: false })
     .limit(48);
 
   if (error || !data) return [];
-  return data.map((row) => ({ id: String(row.id) }));
+  return data.map((row) => ({ id: productSlug(String(row.name), String(row.id)) }));
+}
+
+// ── SEO metadata ───────────────────────────────────────────
+// Each product page gets a unique, indexable title + description.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: slug } = await params;
+  const id = parseProductId(slug);
+  const supabase = createServerClient();
+  const { data } = await supabase
+    .from("supplier_catalog_products")
+    .select("name, brand_name")
+    .eq("id", id)
+    .single();
+  if (!data) return { title: "Product — UnSaid" };
+  return {
+    title: `${data.name} — UnSaid`,
+    description: `${data.brand_name ?? "UnSaid"} · ${data.name}`,
+  };
 }
 
 // ── Materials extraction ────────────────────────────────────
@@ -315,7 +338,8 @@ export default async function ProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id: slug } = await params;
+  const id = parseProductId(slug);
 
   const supabase = createServerClient();
   const { data: product, error } = await supabase

@@ -10,7 +10,6 @@ import {
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
-import { PromoBand } from "@/components/promo-band";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -175,8 +174,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       )}
 
       {children}
-
-      <PromoBand />
 
       <footer className="footer">
         <div className="footer-top">

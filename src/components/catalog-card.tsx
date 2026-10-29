@@ -3,6 +3,7 @@
 import { Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
+import { productSlug } from "@/lib/product-slug";
 
 export type CatalogProduct = {
   id: string;
@@ -29,7 +30,7 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
   return (
     <article className="product-card" style={{ animationDelay: `${index * 70}ms` }}>
       <div className="product-image-wrap">
-        <Link href={`/product/${p.id}`} className="product-image-link" aria-label={`View ${p.name}`}>
+        <Link href={`/product/${productSlug(p.name, p.id)}`} className="product-image-link" aria-label={`View ${p.name}`}>
           {p.image ? (
             <img src={p.image} alt={p.name} loading="lazy" />
           ) : (
