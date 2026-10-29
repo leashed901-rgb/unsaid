@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Gift, Heart, ShieldCheck, Truck,
 } from "lucide-react";
-import { products, departments, collections } from "@/lib/catalog";
+import { products, departments, collections, relationships } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { Newsletter } from "@/components/newsletter";
 import { RelationshipArt } from "@/components/relationship-art";
@@ -146,13 +146,28 @@ export default function Home() {
       </section>
 
       <section className="quote-section">
-        <span className="quote-mark">“</span>
-        <p>Connection isn&apos;t always a grand gesture.<br />Sometimes it&apos;s a <em>small thing, said well.</em></p>
-        <span className="quote-attribution">THE UNSAID POINT OF VIEW</span>
-        <div className="quote-decoration"><span>u.</span><i /><span>MEAN MORE</span></div>
+        <div className="quote-left">
+          <span className="quote-mark">&ldquo;</span>
+          <p>Connection isn&apos;t always a grand gesture.<br />Sometimes it&apos;s a <em>small thing, said well.</em></p>
+          <span className="quote-attribution">THE UNSAID POINT OF VIEW</span>
+          <div className="quote-decoration"><span>u.</span><i /><span>MEAN MORE</span></div>
+        </div>
+        <div className="quote-right">
+          <div className="quote-right-head">
+            <span className="eyebrow light"><span className="eyebrow-line" /> Shop by relationship</span>
+            <h2>For the people who are your people.</h2>
+          </div>
+          <div className="relationships-grid">
+            {relationships.map((r) => (
+              <Link key={r.slug} className="relationship-cell" href={`/relationships/${r.slug}`}>
+                <span className="rel-number">{r.number}</span>
+                <strong>{r.name}</strong>
+                <span className="rel-bottom">{r.tagline} <b className="rel-arrow">&#8599;</b></span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
-
-      <Newsletter />
 
       {/* Video feature: Made for your people. Above-footer fixture with the
           uploaded video as background. DO NOT change the styling here — it
@@ -169,6 +184,8 @@ export default function Home() {
         <span className="video-index">02 / 04</span>
         <span className="video-caption">MADE FOR YOUR PEOPLE</span>
       </section>
+
+      <Newsletter />
     </main>
   );
 }
