@@ -1,30 +1,122 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { createServerClient } from "@/lib/supabase";
+import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Fabric — Design Studio",
-  description: "Admin workspace for product design, CRM, orders, and catalog management.",
+  title: "Admin Dashboard — UnSaid Memories",
 };
 
-// Admin route — renders the Fabric Design Studio HTML template.
-// The template is a standalone HTML file with Konva.js, inline scripts, and
-// inline styles. We serve it via a full-viewport iframe so all canvas logic,
-// product library, and route switching work exactly as designed.
-// To wire up real data (Supabase tables, API contracts, hooks), the prior
-// "pets" codebase and Supabase credentials need to be shared.
-export default function AdminPage() {
+export const dynamic = "force-dynamic";
+
+async function getKPIs() {
+  const db = createServerClient();
+  const [orders, products, customers, designs] = await Promise.all([
+    db.from("orders").select("id, total, created_at, status", { count: "exact" }),
+    db.from("products").select("id", { count: "exact", head: true }),
+    db.from("crm_customers").select("id", { count: "exact", head: true }),
+    db.from("designs").select("id", { count: "exact", head: true }),
+  ]);
+  const revenue = (orders.data || []).reduce(
+    (sum, o: any) => sum + Number(o.total || 0),
+    0
+  );
+  const recentOrders = (orders.data || [])
+    .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, 8);
+  return {
+    orderCount: orders.count || 0,
+    revenue,
+    productCount: products.count || 0,
+    customerCount: customers.count || 0,
+    designCount: designs.count || 0,
+    recentOrders,
+  };
+}
+
+export default async function AdminDashboard() {
+  const kpis = await getKPIs();
+
   return (
-    <div style={{ margin: 0, padding: 0, height: "100vh", overflow: "hidden" }}>
-      <iframe
-        src="/fabric-admin.html"
-        title="Fabric Admin"
-        style={{
-          width: "100%",
-          height: "100%",
-          border: "none",
-          display: "block",
-        }}
-      />
+    <div>
+      <div className="fabric-page-head">
+        <h1>Dashboard</h1>
+        <p>Live from Supabase — {new Date().toLocaleDateString()}</p>
+      </div>
+
+      <div className="fabric-kpi-grid">
+        <div className="fabric-kpi">
+          <div className="fabric-kpi-label">Orders</div>
+          <div className="fabric-kpi-value">{kpis.orderCount.toLocaleString()}</div>
+          <div className="fabric-kpi-foot">Total orders</div>
+        </div>
+        <div className="fabric-kpi">
+          <div className="fabric-kpi-label">Revenue</div>
+          <div className="fabric-kpi-value">
+            ${kpis.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+          </div>
+          <div className="fabric-kpi-foot">Gross order volume</div>
+        </div>
+        <div className="fabric-kpi">
+          <div className="fabric-kpi-label">Products</div>
+          <div className="fabric-kpi-value">{kpis.productCount.toLocaleString()}</div>
+          <div className="fabric-kpi-foot">In catalog</div>
+        </div>
+        <div className="fabric-kpi">
+          <div className="fabric-kpi-label">Customers</div>
+          <div className="fabric-kpi-value">{kpis.customerCount.toLocaleString()}</div>
+          <div className="fabric-kpi-foot">CRM records</div>
+        </div>
+      </div>
+
+      <div className="fabric-card">
+        <h2>Recent Orders</h2>
+        {kpis.recentOrders.length === 0 ? (
+          <div className="fabric-empty">No orders yet.</div>
+        ) : (
+          <table className="fabric-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {kpis.recentOrders.map((o: any) => (
+                <tr key={o.id}>
+                  <td className="font-mono text-xs">#{String(o.id).slice(0, 8)}</td>
+                  <td>${Number(o.total || 0).toFixed(2)}</td>
+                  <td>
+                    <span className="fabric-pill purple">{o.status || "pending"}</span>
+                  </td>
+                  <td>{new Date(o.created_at).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <div style={{ marginTop: 16 }}>
+          <Link href="/admin/orders" className="fabric-btn fabric-btn-sm">
+            View all orders →
+          </Link>
+        </div>
+      </div>
+
+      <div className="fabric-card">
+        <h2>Quick Actions</h2>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/admin/studio" className="fabric-btn fabric-btn-primary">
+            Open Design Studio
+          </Link>
+          <Link href="/admin/products" className="fabric-btn">
+            Manage Products
+          </Link>
+          <Link href="/admin/studio/collection-builder" className="fabric-btn">
+            Build Collection
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

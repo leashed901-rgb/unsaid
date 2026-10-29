@@ -30,6 +30,7 @@ import {
   type SupplierProduct,
   type SupplierVariant,
 } from "@/lib/supabase";
+import { getCachedRecommendations } from "@/lib/catalog-cache";
 import { ProductDetail } from "./product-detail";
 import { parseProductId, productSlug } from "@/lib/product-slug";
 
@@ -417,6 +418,14 @@ export default async function ProductPage({
   );
   const features = buildFeatures(variants, sizes, colors, materials);
 
+  // Recommendations — server-fetched (unstable_cache, 5-min revalidate),
+  // passed as props. The client seeds useState from these: no useEffect,
+  // no fetch, no "Loading…" state on first paint.
+  const recommendations = await getCachedRecommendations(
+    id,
+    typedProduct.category_id,
+  );
+
   return (
     <ProductDetail
       product={typedProduct}
@@ -427,6 +436,7 @@ export default async function ProductPage({
       materials={materials}
       features={features}
       categoryName={categoryName}
+      recommendations={recommendations}
     />
   );
 }

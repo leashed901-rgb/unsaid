@@ -141,7 +141,32 @@ function catIcon(name: string, parentName: string = ""): React.ReactNode {
   return <Tag size={14} className="dept-ico" />;
 }
 
-export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: { slugs: string[]; initialItems?: CatalogProduct[]; initialTotal?: number }) {
+export interface DbSidebarData {
+  currentCategory: string;
+  sidebarLabel: string;
+  sidebarChildren: { name: string; slug: string }[];
+  childBasePath: string;
+  activeChildSlug: string | null;
+  parentHref: string | null;
+  parentLabel: string | null;
+  breadcrumb: { name: string; slug: string }[];
+}
+
+interface ShopAppProps {
+  slugs: string[];
+  /** First page, server-fetched (unstable_cache, 5-min revalidate). */
+  initialProducts: CatalogProduct[];
+  initialTotal: number;
+  perPage: number;
+  /**
+   * DB-driven sidebar (preferred). When present, the sidebar renders from
+   * live DB categories — never the static taxonomy. Null = fall back to
+   * the static taxonomy (legacy paths only).
+   */
+  dbSidebar?: DbSidebarData | null;
+}
+
+export default function ShopApp({ slugs, initialProducts, initialTotal, perPage, dbSidebar }: ShopAppProps) {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -155,19 +180,63 @@ export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: 
     setTimeout(() => setToast(""), 2300);
   }
 
-  // Products are fetched SERVER-SIDE by the page (RSC) and passed as
-  // initialItems — the grid renders instantly with products baked into the
-  // HTML. No client-side fetch, no loading spinner. (Pawz instant-render.)
-  const [products] = useState<CatalogProduct[]>(initialItems);
+  // Kim's pattern: seed useState from server props — no useEffect, no fetch,
+  // no "Loading…" state on first paint. fetch() is ONLY for "Load More".
+  const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
+  const [total, setTotal] = useState<number>(initialTotal);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  // "Load More" — the ONLY place fetch() is used. Appends the next page.
+  const loadMore = useCallback(() => {
+    if (loadingMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    fetch(`/api/products?path=${slugs.join("/")}&page=${nextPage}&perPage=${perPage}`)
+      .then((r) => r.json())
+      .then((data) => {
+        const more: CatalogProduct[] = data.products || [];
+        setProducts((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...more.filter((p) => !seen.has(p.id))];
+        });
+        if (typeof data.total === "number") setTotal(data.total);
+        setPage(nextPage);
+        setLoadingMore(false);
+      })
+      .catch(() => {
+        setLoadingMore(false);
+      });
+  }, [slugs, page, perPage, loadingMore]);
+
+  const hasMore = products.length < total;
 
   // Sidebar is scope-driven (Amazon-style): it shows the children of the
-  // current category only — never the full 19-department tree. At a leaf
-  // (no children), it shows the parent's children (siblings) with the
-  // current node marked active. The up-link goes to the current URL's parent.
+  // current category only — never the full tree. At a leaf (no children),
+  // it shows the parent's children (siblings) with the current node marked
+  // active. The up-link goes to the current URL's parent.
+  //
+  // DB is the source of truth: when `dbSidebar` is provided (always, for
+  // DB-resolved paths), the sidebar renders live DB categories with live
+  // DB slugs. The static taxonomy is a legacy fallback only.
   const {
     currentCategory, sidebarChildren, sidebarLabel,
     childBasePath, activeChildSlug, parentHref, parentLabel, breadcrumb,
   } = useMemo(() => {
+    // DB-driven sidebar (preferred) — slugs always match the DB, so every
+    // sidebar link resolves to a real category page with real products.
+    if (dbSidebar) {
+      return {
+        currentCategory: dbSidebar.currentCategory,
+        sidebarChildren: dbSidebar.sidebarChildren,
+        sidebarLabel: dbSidebar.sidebarLabel,
+        childBasePath: dbSidebar.childBasePath,
+        activeChildSlug: dbSidebar.activeChildSlug,
+        parentHref: dbSidebar.parentHref,
+        parentLabel: dbSidebar.parentLabel,
+        breadcrumb: dbSidebar.breadcrumb,
+      };
+    }
+    // Legacy static-taxonomy fallback (DB lookup failed but static validated).
     const root = {
       currentCategory: "All products",
       sidebarChildren: getTopDepartments(),
@@ -219,7 +288,7 @@ export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: 
       parentLabel: upLabel,
       breadcrumb: bc,
     };
-  }, [slugs]);
+  }, [slugs, dbSidebar]);
 
   useEffect(() => { setPage(1); }, [currentCategory]);
 
@@ -299,8 +368,8 @@ export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: 
             </div>
           </div>
 
-          {/* Product grid — up to 32 real catalog cards from Supabase,
-              with the PromoBand inserted every 8 cards. */}
+          {/* Product grid — server-seeded on first paint (no loading state).
+              "Load More" fetches subsequent pages via /api/products. */}
           <div className="shop-grid">
             {products.length === 0 ? (
               <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
@@ -320,6 +389,20 @@ export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: 
               ))
             )}
           </div>
+
+          {/* Load More — the only client-side fetch on this page. */}
+          {hasMore && (
+            <div className="shop-load-more" style={{ gridColumn: "1/-1", textAlign: "center", marginTop: 24 }}>
+              <button
+                type="button"
+                className="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Loading…" : `Load more (${total - products.length} remaining)`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

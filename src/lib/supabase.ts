@@ -71,6 +71,10 @@ export async function fetchSupplierProducts(opts: {
   hasImagesOnly?: boolean;
   limit?: number;
   offset?: number;
+  /** Name search (ilike). */
+  search?: string;
+  /** Filter by supplier_id. */
+  supplier?: string;
 } = {}): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const limit = opts.limit ?? 24;
@@ -88,6 +92,14 @@ export async function fetchSupplierProducts(opts: {
 
   if (opts.hasImagesOnly) {
     query = query.not("image_url", "is", null);
+  }
+
+  if (opts.search) {
+    query = query.ilike("name", `%${opts.search}%`);
+  }
+
+  if (opts.supplier) {
+    query = query.eq("supplier_id", opts.supplier);
   }
 
   const { data, count, error } = await query
@@ -343,7 +355,12 @@ export async function fetchChildren(parentId: string | null): Promise<Category[]
 /**
  * Fetch products for a category recursively (includes all descendant categories).
  */
-export async function fetchProductsByCategoryRecursive(categoryId: string, limit = 24, offset = 0): Promise<{ products: SupplierProduct[]; total: number }> {
+export async function fetchProductsByCategoryRecursive(
+  categoryId: string,
+  limit = 24,
+  offset = 0,
+  opts: { search?: string; supplier?: string } = {}
+): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const allIds = new Set<string>([categoryId]);
   async function collectChildren(pid: string) {
@@ -352,10 +369,13 @@ export async function fetchProductsByCategoryRecursive(categoryId: string, limit
   }
   await collectChildren(categoryId);
   const idsArray = Array.from(allIds);
-  const { data, count, error } = await supabase
+  let q = supabase
     .from("supplier_catalog_products")
     .select("*", { count: "exact" })
-    .in("category_id", idsArray)
+    .in("category_id", idsArray);
+  if (opts.search) q = q.ilike("name", `%${opts.search}%`);
+  if (opts.supplier) q = q.eq("supplier_id", opts.supplier);
+  const { data, count, error } = await q
     .order("image_url", { ascending: false, nullsFirst: false })
     .order("name", { ascending: true })
     .range(offset, offset + limit - 1);

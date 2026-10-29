@@ -1,14 +1,21 @@
 import ShopApp from "@/app/shop/shop-app";
 import { taxonomy } from "@/lib/taxonomy";
-import { getInitialProducts } from "@/lib/products-server";
+import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+
+const PER_PAGE = 32;
 
 export const metadata = { title: "Relationships — UnSaid" };
 
-// Relationships is under "Collections & Occasions" in the re-parented taxonomy.
 export default async function RelationshipsPage() {
-  const coNode = (taxonomy as any[]).find((n: any) => n.name === "Collections & Occasions");
-  const relNode = coNode?.children.find((c: any) => c.name === "Relationships");
-  const slugs = relNode && coNode ? [coNode.slug, relNode.slug] : [];
-  const { products, total } = await getInitialProducts(slugs, 32).catch(() => ({ products: [], total: 0 }));
-  return <ShopApp slugs={slugs} initialItems={products} initialTotal={total} />;
+  const node = (taxonomy as any[]).find((n: any) => n.name === "Relationships");
+  const slugs = node ? [node.slug] : [];
+  const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
+  return (
+    <ShopApp
+      slugs={slugs}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={PER_PAGE}
+    />
+  );
 }
