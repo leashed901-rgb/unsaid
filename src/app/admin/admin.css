@@ -1,0 +1,226 @@
+/* Fabric Design Studio admin tokens — adapted from fabric-admin.html */
+.fabric-admin {
+  --ink: #202126;
+  --muted: #7c7e89;
+  --line: #e8e8ed;
+  --soft: #f7f7fa;
+  --purple: #7258e8;
+  --purple2: #eeeaff;
+  --green: #22a06b;
+  display: flex;
+  min-height: 100vh;
+  background: #f8f8fb;
+  color: var(--ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+}
+.fabric-admin h1,
+.fabric-admin h2,
+.fabric-admin h3 {
+  font-family: "Space Grotesk", "DM Sans", sans-serif;
+}
+.fabric-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.fabric-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 20px 18px;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.fabric-brandmark {
+  width: 29px;
+  height: 29px;
+  background: var(--purple);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.fabric-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fabric-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #666875;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.fabric-nav-item:hover,
+.fabric-nav-item.active {
+  background: #f2efff;
+  color: var(--purple);
+  font-weight: 700;
+}
+.fabric-nav-icon {
+  width: 20px;
+  text-align: center;
+}
+.fabric-nav-foot {
+  padding: 16px 12px;
+  border-top: 1px solid var(--line);
+}
+.fabric-main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 32px;
+  max-width: 1400px;
+}
+.fabric-page-head {
+  margin-bottom: 24px;
+}
+.fabric-page-head h1 {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  margin: 0 0 6px;
+}
+.fabric-page-head p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.fabric-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.fabric-kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.fabric-kpi-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: #9a9ba5;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.fabric-kpi-value {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+.fabric-kpi-foot {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.fabric-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.fabric-card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+.fabric-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.fabric-table th,
+.fabric-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.fabric-table th {
+  background: #f8f8fb;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.fabric-table tbody tr:hover {
+  background: #faf9ff;
+}
+.fabric-pill {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.fabric-pill.green { background: #e6f7ef; color: #15803d; }
+.fabric-pill.amber { background: #fef3e2; color: #b45309; }
+.fabric-pill.purple { background: #f1efff; color: #6851cf; }
+.fabric-pill.gray { background: #f3f3f7; color: #666875; }
+.fabric-btn {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.fabric-btn:hover { transform: translateY(-1px); }
+.fabric-btn-primary {
+  background: var(--purple);
+  color: #fff;
+  border-color: var(--purple);
+}
+.fabric-btn-primary:hover { background: #6247d8; }
+.fabric-btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+.fabric-actions { display: flex; gap: 6px; }
+.fabric-empty {
+  border: 1px dashed #d8d8e2;
+  border-radius: 11px;
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fabric-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.fabric-search {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 13px;
+  min-width: 220px;
+  background: #fff;
+}

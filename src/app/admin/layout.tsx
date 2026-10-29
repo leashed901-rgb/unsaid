@@ -1,0 +1,37 @@
+import Link from "next/link";
+import "./admin.css";
+
+const NAV = [
+  { href: "/admin", label: "Dashboard", icon: "▦" },
+  { href: "/admin/products", label: "Products", icon: "◫" },
+  { href: "/admin/orders", label: "Orders", icon: "▤" },
+  { href: "/admin/customers", label: "Customers", icon: "◐" },
+  { href: "/admin/collections", label: "Collections", icon: "▦" },
+  { href: "/admin/categories", label: "Categories", icon: "☰" },
+  { href: "/admin/studio", label: "Design Studio", icon: "✎" },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="fabric-admin">
+      <aside className="fabric-sidebar">
+        <div className="fabric-brand">
+          <div className="fabric-brandmark">U</div>
+          <span>UnSaid Admin</span>
+        </div>
+        <nav className="fabric-nav">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="fabric-nav-item">
+              <span className="fabric-nav-icon">{item.icon}</span>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="fabric-nav-foot">
+          <Link href="/" className="fabric-nav-item">← Storefront</Link>
+        </div>
+      </aside>
+      <main className="fabric-main">{children}</main>
+    </div>
+  );
+}

@@ -1,11 +1,16 @@
 import ShopApp from "./shop-app";
-import { getInitialProducts } from "@/lib/products-server";
+import { getCachedCategoryProducts } from "@/lib/catalog-cache";
 
-// Server Component — fetches products on the server (cached 5-min SWR via
-// unstable_cache) and passes them as initialItems. The grid renders
-// instantly with products baked into the HTML — no client-side fetch, no
-// loading spinner. (Pawz instant-render pattern.)
+const PER_PAGE = 32;
+
 export default async function ShopPage() {
-  const { products, total } = await getInitialProducts([], 32).catch(() => ({ products: [], total: 0 }));
-  return <ShopApp slugs={[]} initialItems={products} initialTotal={total} />;
+  const { products, total } = await getCachedCategoryProducts("", PER_PAGE, 0);
+  return (
+    <ShopApp
+      slugs={[]}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={PER_PAGE}
+    />
+  );
 }

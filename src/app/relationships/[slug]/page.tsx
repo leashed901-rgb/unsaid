@@ -1,26 +1,35 @@
 import ShopApp from "@/app/shop/shop-app";
-import { taxonomy } from "@/lib/taxonomy";
-import { getInitialProducts } from "@/lib/products-server";
+import { taxonomy, findCategoryByPath } from "@/lib/taxonomy";
+import { getCachedCategoryProducts } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
+
+const PER_PAGE = 32;
 
 export const metadata = { title: "Relationships — UnSaid" };
 
 export default async function RelationshipDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // Relationships is under "Collections & Occasions" in the re-parented taxonomy.
-  const coNode = (taxonomy as any[]).find((n: any) => n.name === "Collections & Occasions");
-  if (!coNode) notFound();
-  const relNode = coNode.children.find((c: any) => c.name === "Relationships");
+
+  // Map URL slug to taxonomy path: /relationships/kin-keeper → ["relationships", "kin-keeper"]
+  const relNode = (taxonomy as any[]).find((n: any) => n.name === "Relationships");
   if (!relNode) notFound();
-  const child = relNode.children.find((c: any) => c.slug === slug);
+
+  const child = relNode.children.find((c: any) => c.slug === slug || c.name.toLowerCase().replace(/\s+/g, "-") === slug);
   if (!child) notFound();
-  const slugs = [coNode.slug, relNode.slug, child.slug];
-  const { products, total } = await getInitialProducts(slugs, 32).catch(() => ({ products: [], total: 0 }));
-  return <ShopApp slugs={slugs} initialItems={products} initialTotal={total} />;
+
+  const slugs = [relNode.slug, child.slug];
+  const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
+  return (
+    <ShopApp
+      slugs={slugs}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={PER_PAGE}
+    />
+  );
 }
 
 export async function generateStaticParams() {
-  const coNode = (taxonomy as any[]).find((n: any) => n.name === "Collections & Occasions");
-  const relNode = coNode?.children.find((c: any) => c.name === "Relationships");
+  const relNode = (taxonomy as any[]).find((n: any) => n.name === "Relationships");
   return (relNode?.children || []).map((c: any) => ({ slug: c.slug }));
 }

@@ -23,6 +23,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import {
   AI_STYLE_OPTIONS,
@@ -89,6 +90,7 @@ import {
   FlipHorizontal,
   Italic,
   Loader2,
+  Package,
   Plus,
   Redo2,
   Save,
@@ -122,6 +124,28 @@ export default function DesignStudio() {
   const [textEditId, setTextEditId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [saveStatus, setSaveStatus] = useState("All changes saved");
+  const [linkedProductId, setLinkedProductId] = useState<string | null>(null);
+
+  /* ----- deep link: ?product=<id> opens a product directly in the studio ----- */
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const pid = searchParams.get("product");
+    if (!pid) return;
+    (async () => {
+      try {
+        const res = await fetch(`/api/products/${pid}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const p = data.product || data;
+        if (p?.name) setProductName(p.name);
+        setLinkedProductId(pid);
+        toast({ title: `Loaded "${p.name || pid}" into the studio` });
+      } catch {
+        /* product may not have a public API route yet — keep studio usable */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiStyle, setAiStyle] = useState<AiStyle>("Retro and playful");
@@ -448,6 +472,42 @@ export default function DesignStudio() {
     }
   }, [productName, productType, garmentColor, side, sides, toast]);
 
+  /* ----- save design to Supabase (linked to product if deep-linked) ----- */
+  const saveToCloud = useCallback(async () => {
+    const project: StudioProject = {
+      app: "Fabric Design Studio",
+      version: 1,
+      productName,
+      product: productType,
+      garmentColor,
+      currentSide: side,
+      sides,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      const res = await fetch("/api/admin/designs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: productName,
+          canvas_state: project,
+          product_id: linkedProductId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Save failed");
+      setSaveStatus("Saved to Supabase");
+      toast({
+        title: "Design saved",
+        description: linkedProductId
+          ? "Linked to product in Supabase"
+          : `Design ID ${String(data.design_id).slice(0, 8)}`,
+      });
+    } catch (e: any) {
+      toast({ title: "Cloud save failed", description: e.message, variant: "destructive" });
+    }
+  }, [productName, productType, garmentColor, side, sides, linkedProductId, toast]);
+
   const exportPNG = useCallback(() => {
     const editor = editorRef.current;
     if (!editor) return;
@@ -568,7 +628,9 @@ export default function DesignStudio() {
         onProductName={setProductName}
         saveStatus={saveStatus}
         onSave={saveDraft}
+        onSaveCloud={saveToCloud}
         onExport={exportPNG}
+        linkedProduct={!!linkedProductId}
       />
       <div className="fabric-layout">
         <LeftSidebar
@@ -713,13 +775,17 @@ function TopBar({
   onProductName,
   saveStatus,
   onSave,
+  onSaveCloud,
   onExport,
+  linkedProduct,
 }: {
   productName: string;
   onProductName: (v: string) => void;
   saveStatus: string;
   onSave: () => void;
+  onSaveCloud: () => void;
   onExport: () => void;
+  linkedProduct: boolean;
 }) {
   return (
     <header className="fabric-topbar">
@@ -744,6 +810,14 @@ function TopBar({
       </div>
       <Button variant="outline" size="sm" className="fabric-btn-ghost" onClick={onSave}>
         <Save className="size-4" /> Save draft
+      </Button>
+      <Button variant="outline" size="sm" className="fabric-btn-ghost" onClick={onSaveCloud} title={linkedProduct ? "Save design to Supabase and link to product" : "Save design to Supabase"}>
+        <Save className="size-4" /> {linkedProduct ? "Save to product" : "Save to cloud"}
+      </Button>
+      <Button variant="outline" size="sm" className="fabric-btn-ghost" asChild>
+        <a href="/admin/studio/collection-builder">
+          <Package className="size-4" /> Collection Builder
+        </a>
       </Button>
       <Button size="sm" className="fabric-btn-primary" onClick={onExport}>
         <Download className="size-4" /> Export PNG

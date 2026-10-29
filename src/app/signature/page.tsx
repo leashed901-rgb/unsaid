@@ -1,9 +1,18 @@
 import ShopApp from "@/app/shop/shop-app";
-import { getInitialProducts } from "@/lib/products-server";
+import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+
+const PER_PAGE = 32;
 
 export const metadata = { title: "UnSaid Signature — UnSaid" };
 
 export default async function SignaturePage() {
-  const { products, total } = await getInitialProducts([], 32).catch(() => ({ products: [], total: 0 }));
-  return <ShopApp slugs={[]} initialItems={products} initialTotal={total} />;
+  const { products, total } = await getCachedCategoryProducts("", PER_PAGE, 0);
+  return (
+    <ShopApp
+      slugs={[]}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={PER_PAGE}
+    />
+  );
 }
