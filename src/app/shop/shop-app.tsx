@@ -141,7 +141,7 @@ function catIcon(name: string, parentName: string = ""): React.ReactNode {
   return <Tag size={14} className="dept-ico" />;
 }
 
-export default function ShopApp({ slugs }: { slugs: string[] }) {
+export default function ShopApp({ slugs, initialItems = [], initialTotal = 0 }: { slugs: string[]; initialItems?: CatalogProduct[]; initialTotal?: number }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -155,24 +155,10 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
     setTimeout(() => setToast(""), 2300);
   }
 
-  // Fetch real supplier-catalog products for the current category from Supabase
-  // (client-initiated via the API route — not a per-render server query).
-  const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/products?path=${slugs.join("/")}`)
-      .then((r) => r.json())
-      .then((data) => {
-        setProducts(data.products || []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setProducts([]);
-        setLoading(false);
-      });
-  }, [slugs]);
+  // Products are fetched SERVER-SIDE by the page (RSC) and passed as
+  // initialItems — the grid renders instantly with products baked into the
+  // HTML. No client-side fetch, no loading spinner. (Pawz instant-render.)
+  const [products] = useState<CatalogProduct[]>(initialItems);
 
   // Sidebar is scope-driven (Amazon-style): it shows the children of the
   // current category only — never the full 19-department tree. At a leaf
@@ -316,12 +302,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
           {/* Product grid — up to 32 real catalog cards from Supabase,
               with the PromoBand inserted every 8 cards. */}
           <div className="shop-grid">
-            {loading ? (
-              <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
-                <h3>Loading products…</h3>
-                <p>Pulling the latest from the catalog.</p>
-              </div>
-            ) : products.length === 0 ? (
+            {products.length === 0 ? (
               <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
                 <h3>No products here yet</h3>
                 <p>This category’s catalog is still being populated.</p>
