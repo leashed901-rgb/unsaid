@@ -350,6 +350,7 @@ function useCommonNodeProps(node: DesignNode) {
 type DragEndEvt = Konva.KonvaEventObject<DragEvent>;
 type TransformEndEvt = Konva.KonvaEventObject<Event>;
 type MouseEvt = Konva.KonvaEventObject<MouseEvent>;
+type TouchEvt = Konva.KonvaEventObject<TouchEvent>;
 
 function TextNodeView({
   node,
@@ -383,7 +384,7 @@ function TextNodeView({
         e.cancelBubble = true;
         onSelect(node.id);
       }}
-      onTap={(e: MouseEvt) => {
+      onTap={(e: TouchEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
       }}
@@ -435,7 +436,7 @@ function RectNodeView({
         e.cancelBubble = true;
         onSelect(node.id);
       }}
-      onTap={(e: MouseEvt) => {
+      onTap={(e: TouchEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
       }}
@@ -483,7 +484,7 @@ function CircleNodeView({
         e.cancelBubble = true;
         onSelect(node.id);
       }}
-      onTap={(e: MouseEvt) => {
+      onTap={(e: TouchEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
       }}
@@ -531,7 +532,7 @@ function ImageNodeView({
         e.cancelBubble = true;
         onSelect(node.id);
       }}
-      onTap={(e: MouseEvt) => {
+      onTap={(e: TouchEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
       }}
