@@ -112,7 +112,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               onMouseEnter={() => setActiveMenu(item)}
               onClick={() => setActiveMenu(activeMenu === item ? null : item)}
             >
-              {item === "Shop" ? "Shop all" : item}<ChevronDown size={13} />
+              {item}<ChevronDown size={13} />
             </button>
           ))}
           <Link className="nav-link simple-link" href="/signature">UnSaid signature</Link>
@@ -146,7 +146,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <span className="eyebrow">{menus[activeMenu].eyebrow}</span>
               <h2>{menus[activeMenu].feature}</h2>
               <Link href="/shop" className="text-link" onClick={() => setActiveMenu(null)}>
-                Explore the edit <ArrowUpRight size={15} />
+                Shop all <ArrowUpRight size={15} />
               </Link>
               <div className="mega-art">
                 <span>Made to<br />mean more.</span>
