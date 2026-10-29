@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
   Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
@@ -83,6 +84,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "Just Because", href: "/collections/just-because" },
     { label: "Day Ones", href: "/collections/day-ones" },
   ];
+
+  // Admin routes (e.g. /admin) are standalone workspaces — no storefront chrome.
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) {
+    return <>{children}</>;
+  }
 
   return (
     <>
