@@ -31,7 +31,7 @@ export async function GET(
       .from("categories")
       .select("id, parent_id, level, name, slug, description")
       .eq("slug", slug)
-      .eq("tenant_id", TENANT_ID)
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
       .eq("is_active", true)
       .maybeSingle();
     if (catErr) throw catErr;
@@ -74,7 +74,7 @@ export async function GET(
       .from("products")
       .select("id, name, slug, description")
       .in("category_id", ids)
-      .eq("tenant_id", TENANT_ID)
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .range(offset, offset + perPage - 1);

@@ -28,7 +28,7 @@ export async function GET() {
     const { data, error } = await supabase
       .from("categories")
       .select("id, parent_id, level, name, slug, description, sort_order")
-      .eq("tenant_id", TENANT_ID)
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
       .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true });
