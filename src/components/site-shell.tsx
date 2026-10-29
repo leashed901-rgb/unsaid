@@ -112,7 +112,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               onMouseEnter={() => setActiveMenu(item)}
               onClick={() => setActiveMenu(activeMenu === item ? null : item)}
             >
-              {item}<ChevronDown size={13} />
+              {item === "Shop" ? "Shop all" : item}<ChevronDown size={13} />
             </button>
           ))}
           <Link className="nav-link simple-link" href="/signature">UnSaid signature</Link>

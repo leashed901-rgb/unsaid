@@ -84,31 +84,38 @@ export const helpArticles: { slug: string; title: string; question: string; answ
 ];
 
 // Mega menu config — used by the desktop nav and the mobile drawer.
-// "Shop" lists the 19 real top-level departments from Supabase.
+// "Shop all" lists the 19 top-level departments organized into column groups.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string }> = {
   Shop: {
     eyebrow: "Shop all departments",
     groups: [
-      { title: "Departments", links: [
+      { title: "Apparel & Accessories", links: [
         { label: "Apparel", href: "/shop/apparel" },
         { label: "Accessories", href: "/shop/accessories" },
         { label: "Drinkware", href: "/shop/drinkware" },
         { label: "Home & Living", href: "/shop/home-and-living" },
+        { label: "Wellness", href: "/shop/wellness" },
+      ] },
+      { title: "Art & Prints", links: [
         { label: "Wall Art", href: "/shop/wall-art-2" },
         { label: "Prints & posters", href: "/shop/prints-posters" },
         { label: "Keepsakes", href: "/shop/keepsakes" },
         { label: "Office & Desk", href: "/shop/office-desk" },
-        { label: "Wellness", href: "/shop/wellness" },
-        { label: "Celebrations", href: "/shop/celebrations" },
-        { label: "Games & Puzzles", href: "/shop/games" },
-        { label: "Technology", href: "/shop/technology" },
         { label: "Books & magazines", href: "/shop/books-magazines" },
+      ] },
+      { title: "Lifestyle & Tech", links: [
+        { label: "Technology", href: "/shop/technology" },
         { label: "Cards & stationery", href: "/shop/cards-stationery" },
+        { label: "Games & Puzzles", href: "/shop/games" },
+        { label: "Celebrations", href: "/shop/celebrations" },
         { label: "Business & commercial", href: "/shop/business-commercial" },
-        { label: "Digital & Memory", href: "/shop/digital-and-memory" },
-        { label: "Furniture & Storage", href: "/shop/furniture-and-storage" },
+      ] },
+      { title: "Collections & More", links: [
         { label: "UnSaid Holidays", href: "/shop/unsaid-holidays" },
         { label: "Relationships", href: "/shop/relationships" },
+        { label: "Digital & Memory", href: "/shop/digital-and-memory" },
+        { label: "Furniture & Storage", href: "/shop/furniture-and-storage" },
+        { label: "Shop all products", href: "/shop" },
       ] },
     ],
     feature: "Thoughtful things. Everyday meaning.",
