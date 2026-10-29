@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Gift, Heart, ShieldCheck, Truck,
 } from "lucide-react";
-import { products, departments, collections, relationships } from "@/lib/catalog";
+import { products, departments, collections } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { Newsletter } from "@/components/newsletter";
 import { RelationshipArt } from "@/components/relationship-art";
@@ -153,18 +153,19 @@ export default function Home() {
           <div className="quote-decoration"><span>u.</span><i /><span>MEAN MORE</span></div>
         </div>
         <div className="quote-right">
-          <div className="quote-right-head">
-            <span className="eyebrow light"><span className="eyebrow-line" /> Shop by relationship</span>
-            <h2>For the people who are your people.</h2>
+          <div className="section-head">
+            <div>
+              <div className="eyebrow">Shop by relationship</div>
+              <h2>For the people who are your people.</h2>
+            </div>
+            <p className="section-intro">Every connection has its own language. Explore a point of view made for the people who show up, stay close, and make a difference.</p>
           </div>
-          <div className="relationships-grid">
-            {relationships.map((r) => (
-              <Link key={r.slug} className="relationship-cell" href={`/relationships/${r.slug}`}>
-                <span className="rel-number">{r.number}</span>
-                <strong>{r.name}</strong>
-                <span className="rel-bottom">{r.tagline} <b className="rel-arrow">&#8599;</b></span>
-              </Link>
-            ))}
+          <div className="relationship-grid">
+            <Link className="relationship" href="/relationships/kin-keeper"><div className="rel-icon">✳</div><strong>Kin Keeper</strong><span>For the heart of it ↗</span><i className="rel-blob" /></Link>
+            <Link className="relationship" href="/relationships/work-bestie"><div className="rel-icon">✦</div><strong>Work Bestie</strong><span>Better, together ↗</span><i className="rel-blob" /></Link>
+            <Link className="relationship" href="/relationships/chosen-family"><div className="rel-icon">♡</div><strong>Chosen Family</strong><span>Love is who you choose ↗</span><i className="rel-blob" /></Link>
+            <Link className="relationship" href="/relationships/mentor"><div className="rel-icon">✧</div><strong>Mentor</strong><span>For the ones who guide ↗</span><i className="rel-blob" /></Link>
+            <Link className="relationship" href="/relationships/ride-or-die"><div className="rel-icon">∞</div><strong>Ride or Die</strong><span>Always in your corner ↗</span><i className="rel-blob" /></Link>
           </div>
         </div>
       </section>
