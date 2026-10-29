@@ -405,9 +405,12 @@ export function ProductDetail({
             </div>
           )}
 
-          {/* ── Buy box: qty + add to bag + buy now ─────── */}
+          {/* ── Buy box: qty (own row) → Add to Bag (full-width accent) → Buy Now (full-width outline) — Pawz layout ── */}
           <div className="buy-box">
-            <div className="buy-box-row">
+            <div className="variant-block">
+              <div className="variant-head">
+                <span className="variant-label">Quantity</span>
+              </div>
               <div className="qty-stepper" role="group" aria-label="Quantity">
                 <button
                   type="button"
@@ -416,7 +419,7 @@ export function ProductDetail({
                   disabled={qty <= 1}
                   aria-label="Decrease quantity"
                 >
-                  <Minus size={14} />
+                  <Minus size={15} />
                 </button>
                 <span className="qty-value" aria-live="polite">
                   {qty}
@@ -428,40 +431,36 @@ export function ProductDetail({
                   disabled={qty >= 99}
                   aria-label="Increase quantity"
                 >
-                  <Plus size={14} />
+                  <Plus size={15} />
                 </button>
               </div>
-
-              <button
-                type="button"
-                className={`button button-dark buy-btn${added ? " is-added" : ""}`}
-                onClick={handleAddToBag}
-                disabled={!canAdd}
-                aria-live="polite"
-              >
-                {added ? (
-                  <>
-                    Added to your bag <Check size={16} />
-                  </>
-                ) : minPrice !== null ? (
-                  <>
-                    <ShoppingBag size={15} /> Add to bag — ${formatPrice(lineTotal)}
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag size={15} /> Add to bag
-                  </>
-                )}
-              </button>
             </div>
 
             <button
               type="button"
-              className="button buy-now-btn"
+              className={`buy-btn${added ? " is-added" : ""}`}
+              onClick={handleAddToBag}
+              disabled={!canAdd}
+              aria-live="polite"
+            >
+              {added ? (
+                <>
+                  <Check size={17} /> Added to bag
+                </>
+              ) : (
+                <>
+                  <ShoppingBag size={17} /> Add to bag
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="buy-now-btn"
               onClick={handleBuyNow}
               disabled={!canAdd}
             >
-              <Zap size={15} /> Buy now
+              Buy now
             </button>
 
             {!canAdd && (
