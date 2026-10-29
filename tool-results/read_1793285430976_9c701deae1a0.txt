@@ -1,0 +1,2002 @@
+     1→{
+     2→  "taxonomy": [
+     3→    {
+     4→      "name": "All products",
+     5→      "slug": "all-products-277",
+     6→      "count": 0,
+     7→      "children": []
+     8→    },
+     9→    {
+    10→      "name": "Brands",
+    11→      "slug": "brands-159",
+    12→      "count": 0,
+    13→      "children": [
+    14→        {
+    15→          "name": "Adidas",
+    16→          "slug": "adidas-214",
+    17→          "count": 0,
+    18→          "children": []
+    19→        },
+    20→        {
+    21→          "name": "AS Colour",
+    22→          "slug": "as-colour-273",
+    23→          "count": 0,
+    24→          "children": []
+    25→        },
+    26→        {
+    27→          "name": "Atlantis",
+    28→          "slug": "atlantis-297",
+    29→          "count": 0,
+    30→          "children": []
+    31→        },
+    32→        {
+    33→          "name": "BagBase",
+    34→          "slug": "bagbase-165",
+    35→          "count": 0,
+    36→          "children": []
+    37→        },
+    38→        {
+    39→          "name": "Beechfield Hats",
+    40→          "slug": "beechfield-hats-167",
+    41→          "count": 0,
+    42→          "children": []
+    43→        },
+    44→        {
+    45→          "name": "Bella + Canvas",
+    46→          "slug": "bella-canvas-164",
+    47→          "count": 0,
+    48→          "children": []
+    49→        },
+    50→        {
+    51→          "name": "Big Accessories",
+    52→          "slug": "big-accessories-168",
+    53→          "count": 0,
+    54→          "children": []
+    55→        },
+    56→        {
+    57→          "name": "Champion",
+    58→          "slug": "champion-169",
+    59→          "count": 0,
+    60→          "children": []
+    61→        },
+    62→        {
+    63→          "name": "Columbia",
+    64→          "slug": "columbia-261",
+    65→          "count": 0,
+    66→          "children": []
+    67→        },
+    68→        {
+    69→          "name": "Comfort Colors",
+    70→          "slug": "comfort-colors-272",
+    71→          "count": 0,
+    72→          "children": []
+    73→        },
+    74→        {
+    75→          "name": "Cotton Heritage",
+    76→          "slug": "cotton-heritage-170",
+    77→          "count": 0,
+    78→          "children": []
+    79→        },
+    80→        {
+    81→          "name": "District",
+    82→          "slug": "district-178",
+    83→          "count": 0,
+    84→          "children": []
+    85→        },
+    86→        {
+    87→          "name": "Econscious",
+    88→          "slug": "econscious-171",
+    89→          "count": 0,
+    90→          "children": []
+    91→        },
+    92→        {
+    93→          "name": "Flexfit",
+    94→          "slug": "flexfit-172",
+    95→          "count": 0,
+    96→          "children": []
+    97→        },
+    98→        {
+    99→          "name": "Gildan",
+   100→          "slug": "gildan-173",
+   101→          "count": 0,
+   102→          "children": []
+   103→        },
+   104→        {
+   105→          "name": "Independent Trading Co.",
+   106→          "slug": "independent-trading-co-294",
+   107→          "count": 0,
+   108→          "children": []
+   109→        },
+   110→        {
+   111→          "name": "Jerzees",
+   112→          "slug": "jerzees-174",
+   113→          "count": 0,
+   114→          "children": []
+   115→        },
+   116→        {
+   117→          "name": "Lane Seven",
+   118→          "slug": "lane-seven-306",
+   119→          "count": 0,
+   120→          "children": []
+   121→        },
+   122→        {
+   123→          "name": "LAT Apparel",
+   124→          "slug": "lat-apparel-212",
+   125→          "count": 0,
+   126→          "children": []
+   127→        },
+   128→        {
+   129→          "name": "Liberty Bags",
+   130→          "slug": "liberty-bags-179",
+   131→          "count": 0,
+   132→          "children": []
+   133→        },
+   134→        {
+   135→          "name": "Next Level Apparel",
+   136→          "slug": "next-level-apparel-180",
+   137→          "count": 0,
+   138→          "children": []
+   139→        },
+   140→        {
+   141→          "name": "Otto Cap",
+   142→          "slug": "otto-cap-181",
+   143→          "count": 0,
+   144→          "children": []
+   145→        },
+   146→        {
+   147→          "name": "Port Authority",
+   148→          "slug": "port-authority-182",
+   149→          "count": 0,
+   150→          "children": []
+   151→        },
+   152→        {
+   153→          "name": "Rabbit Skins",
+   154→          "slug": "rabbit-skins-183",
+   155→          "count": 0,
+   156→          "children": []
+   157→        },
+   158→        {
+   159→          "name": "SOL'S",
+   160→          "slug": "sol-s-237",
+   161→          "count": 0,
+   162→          "children": []
+   163→        },
+   164→        {
+   165→          "name": "Sport-Tek",
+   166→          "slug": "sport-tek-184",
+   167→          "count": 0,
+   168→          "children": []
+   169→        },
+   170→        {
+   171→          "name": "Sportsman",
+   172→          "slug": "sportsman-185",
+   173→          "count": 0,
+   174→          "children": []
+   175→        },
+   176→        {
+   177→          "name": "Shaka Wear",
+   178→          "slug": "shaka-wear-236",
+   179→          "count": 0,
+   180→          "children": []
+   181→        },
+   182→        {
+   183→          "name": "Stanley/Stella",
+   184→          "slug": "stanley-stella-211",
+   185→          "count": 0,
+   186→          "children": []
+   187→        },
+   188→        {
+   189→          "name": "Threadfast Apparel",
+   190→          "slug": "threadfast-apparel-231",
+   191→          "count": 0,
+   192→          "children": []
+   193→        },
+   194→        {
+   195→          "name": "Tultex",
+   196→          "slug": "tultex-186",
+   197→          "count": 0,
+   198→          "children": []
+   199→        },
+   200→        {
+   201→          "name": "Under Armour\u00ae",
+   202→          "slug": "under-armour-286",
+   203→          "count": 0,
+   204→          "children": []
+   205→        },
+   206→        {
+   207→          "name": "Yupoong",
+   208→          "slug": "yupoong-187",
+   209→          "count": 0,
+   210→          "children": []
+   211→        }
+   212→      ]
+   213→    },
+   214→    {
+   215→      "name": "Calendars",
+   216→      "slug": "gelato-calendars",
+   217→      "count": 0,
+   218→      "children": [
+   219→        {
+   220→          "name": "SQ210x210",
+   221→          "slug": "gelato-calendars-sq210x210",
+   222→          "count": 0,
+   223→          "children": []
+   224→        },
+   225→        {
+   226→          "name": "Slim148x400-mm",
+   227→          "slug": "gelato-calendars-slim148x400-mm",
+   228→          "count": 0,
+   229→          "children": []
+   230→        },
+   231→        {
+   232→          "name": "XL11x16-5-inch",
+   233→          "slug": "gelato-calendars-xl11x16-5-inch",
+   234→          "count": 0,
+   235→          "children": []
+   236→        }
+   237→      ]
+   238→    },
+   239→    {
+   240→      "name": "Cards",
+   241→      "slug": "gelato-cards",
+   242→      "count": 0,
+   243→      "children": []
+   244→    },
+   245→    {
+   246→      "name": "Collections",
+   247→      "slug": "collections-116",
+   248→      "count": 0,
+   249→      "children": [
+   250→        {
+   251→          "name": "All-over print",
+   252→          "slug": "all-over-print-305",
+   253→          "count": 0,
+   254→          "children": []
+   255→        },
+   256→        {
+   257→          "name": "Back to school",
+   258→          "slug": "back-to-school-209",
+   259→          "count": 0,
+   260→          "children": []
+   261→        },
+   262→        {
+   263→          "name": "Beachwear",
+   264→          "slug": "beachwear-120",
+   265→          "count": 0,
+   266→          "children": []
+   267→        },
+   268→        {
+   269→          "name": "Bestsellers",
+   270→          "slug": "bestsellers-188",
+   271→          "count": 0,
+   272→          "children": []
+   273→        },
+   274→        {
+   275→          "name": "DTFlex products",
+   276→          "slug": "dtflex-products-303",
+   277→          "count": 1,
+   278→          "children": []
+   279→        },
+   280→        {
+   281→          "name": "Eco-friendly",
+   282→          "slug": "eco-friendly-121",
+   283→          "count": 0,
+   284→          "children": []
+   285→        },
+   286→        {
+   287→          "name": "Embroidery products",
+   288→          "slug": "embroidery-products-287",
+   289→          "count": 0,
+   290→          "children": []
+   291→        },
+   292→        {
+   293→          "name": "Gifts",
+   294→          "slug": "gifts-122",
+   295→          "count": 0,
+   296→          "children": []
+   297→        },
+   298→        {
+   299→          "name": "Grow a fashion brand",
+   300→          "slug": "grow-a-fashion-brand-213",
+   301→          "count": 0,
+   302→          "children": []
+   303→        },
+   304→        {
+   305→          "name": "Halloween",
+   306→          "slug": "halloween-260",
+   307→          "count": 0,
+   308→          "children": []
+   309→        },
+   310→        {
+   311→          "name": "Holiday Season",
+   312→          "slug": "holiday-season-304",
+   313→          "count": 0,
+   314→          "children": []
+   315→        },
+   316→        {
+   317→          "name": "Made in EU",
+   318→          "slug": "made-in-eu-242",
+   319→          "count": 0,
+   320→          "children": []
+   321→        },
+   322→        {
+   323→          "name": "Matching Sets",
+   324→          "slug": "matching-sets-310",
+   325→          "count": 0,
+   326→          "children": []
+   327→        },
+   328→        {
+   329→          "name": "New Apparel Variants",
+   330→          "slug": "new-apparel-variants-316",
+   331→          "count": 0,
+   332→          "children": []
+   333→        },
+   334→        {
+   335→          "name": "New products",
+   336→          "slug": "new-products-123",
+   337→          "count": 1,
+   338→          "children": []
+   339→        },
+   340→        {
+   341→          "name": "Sportswear",
+   342→          "slug": "sportswear-117",
+   343→          "count": 0,
+   344→          "children": []
+   345→        },
+   346→        {
+   347→          "name": "Starter pack for your store",
+   348→          "slug": "starter-pack-for-your-store-266",
+   349→          "count": 0,
+   350→          "children": []
+   351→        },
+   352→        {
+   353→          "name": "Streetwear",
+   354→          "slug": "streetwear-119",
+   355→          "count": 0,
+   356→          "children": []
+   357→        },
+   358→        {
+   359→          "name": "Style Trends",
+   360→          "slug": "style-trends-155",
+   361→          "count": 0,
+   362→          "children": []
+   363→        }
+   364→      ]
+   365→    },
+   366→    {
+   367→      "name": "Framed Posters",
+   368→      "slug": "gelato-framed-posters",
+   369→      "count": 0,
+   370→      "children": [
+   371→        {
+   372→          "name": "wood",
+   373→          "slug": "gelato-framed-posters-wood",
+   374→          "count": 0,
+   375→          "children": []
+   376→        }
+   377→      ]
+   378→    },
+   379→    {
+   380→      "name": "Hats",
+   381→      "slug": "hats-93",
+   382→      "count": 0,
+   383→      "children": [
+   384→        {
+   385→          "name": "All hats",
+   386→          "slug": "all-hats-15",
+   387→          "count": 1,
+   388→          "children": [
+   389→            {
+   390→              "name": "Beanies",
+   391→              "slug": "beanies-45",
+   392→              "count": 0,
+   393→              "children": []
+   394→            },
+   395→            {
+   396→              "name": "Dad hats / baseball caps",
+   397→              "slug": "dad-hats-baseball-caps-42",
+   398→              "count": 22,
+   399→              "children": []
+   400→            },
+   401→            {
+   402→              "name": "Snapbacks",
+   403→              "slug": "snapbacks-41",
+   404→              "count": 6,
+   405→              "children": []
+   406→            },
+   407→            {
+   408→              "name": "Trucker hats",
+   409→              "slug": "trucker-hats-40",
+   410→              "count": 6,
+   411→              "children": []
+   412→            },
+   413→            {
+   414→              "name": "5-panel hats",
+   415→              "slug": "5-panel-hats-43",
+   416→              "count": 2,
+   417→              "children": []
+   418→            },
+   419→            {
+   420→              "name": "Mesh hats",
+   421→              "slug": "mesh-hats-44",
+   422→              "count": 1,
+   423→              "children": []
+   424→            },
+   425→            {
+   426→              "name": "Bucket hats",
+   427→              "slug": "bucket-hats-46",
+   428→              "count": 6,
+   429→              "children": []
+   430→            },
+   431→            {
+   432→              "name": "Visors",
+   433→              "slug": "visors-47",
+   434→              "count": 1,
+   435→              "children": []
+   436→            }
+   437→          ]
+   438→        }
+   439→      ]
+   440→    },
+   441→    {
+   442→      "name": "Home & Living",
+   443→      "slug": "home-and-living",
+   444→      "count": 0,
+   445→      "children": [
+   446→        {
+   447→          "name": "All home & living products",
+   448→          "slug": "all-home-living-products-230",
+   449→          "count": 7,
+   450→          "children": []
+   451→        },
+   452→        {
+   453→          "name": "Wall art",
+   454→          "slug": "wall-art-21",
+   455→          "count": 5,
+   456→          "children": [
+   457→            {
+   458→              "name": "Posters",
+   459→              "slug": "posters-55",
+   460→              "count": 5,
+   461→              "children": []
+   462→            },
+   463→            {
+   464→              "name": "Framed posters",
+   465→              "slug": "framed-posters-56",
+   466→              "count": 6,
+   467→              "children": []
+   468→            },
+   469→            {
+   470→              "name": "Canvas prints",
+   471→              "slug": "canvas-prints-57",
+   472→              "count": 3,
+   473→              "children": []
+   474→            },
+   475→            {
+   476→              "name": "Metal prints",
+   477→              "slug": "metal-prints-239",
+   478→              "count": 1,
+   479→              "children": []
+   480→            }
+   481→          ]
+   482→        },
+   483→        {
+   484→          "name": "Home decor",
+   485→          "slug": "home-decor-252",
+   486→          "count": 16,
+   487→          "children": [
+   488→            {
+   489→              "name": "Holiday decor",
+   490→              "slug": "holiday-decor-254",
+   491→              "count": 13,
+   492→              "children": []
+   493→            },
+   494→            {
+   495→              "name": "Blankets",
+   496→              "slug": "blankets-255",
+   497→              "count": 6,
+   498→              "children": []
+   499→            },
+   500→            {
+   501→              "name": "Candles",
+   502→              "slug": "candles-256",
+   503→              "count": 0,
+   504→              "children": []
+   505→            },
+   506→            {
+   507→              "name": "Pillows & pillow cases",
+   508→              "slug": "pillows-pillow-cases-258",
+   509→              "count": 7,
+   510→              "children": []
+   511→            },
+   512→            {
+   513→              "name": "Magnets",
+   514→              "slug": "magnets-267",
+   515→              "count": 2,
+   516→              "children": []
+   517→            },
+   518→            {
+   519→              "name": "Tableware",
+   520→              "slug": "tableware-274",
+   521→              "count": 2,
+   522→              "children": []
+   523→            },
+   524→            {
+   525→              "name": "Flags & signs",
+   526→              "slug": "flags-signs-296",
+   527→              "count": 2,
+   528→              "children": []
+   529→            }
+   530→          ]
+   531→        },
+   532→        {
+   533→          "name": "Drinkware & coasters",
+   534→          "slug": "drinkware-coasters-112",
+   535→          "count": 3,
+   536→          "children": [
+   537→            {
+   538→              "name": "Water bottles",
+   539→              "slug": "water-bottles-191",
+   540→              "count": 0,
+   541→              "children": []
+   542→            },
+   543→            {
+   544→              "name": "Mugs",
+   545→              "slug": "mugs-195",
+   546→              "count": 8,
+   547→              "children": []
+   548→            },
+   549→            {
+   550→              "name": "Tumblers",
+   551→              "slug": "tumblers-238",
+   552→              "count": 6,
+   553→              "children": []
+   554→            },
+   555→            {
+   556→              "name": "Coasters",
+   557→              "slug": "coasters-249",
+   558→              "count": 1,
+   559→              "children": []
+   560→            },
+   561→            {
+   562→              "name": "Glassware",
+   563→              "slug": "glassware-264",
+   564→              "count": 3,
+   565→              "children": []
+   566→            }
+   567→          ]
+   568→        },
+   569→        {
+   570→          "name": "Stationery",
+   571→          "slug": "stationery-190",
+   572→          "count": 6,
+   573→          "children": [
+   574→            {
+   575→              "name": "Postcards",
+   576→              "slug": "postcards-197",
+   577→              "count": 1,
+   578→              "children": []
+   579→            },
+   580→            {
+   581→              "name": "Notebooks",
+   582→              "slug": "notebooks-198",
+   583→              "count": 0,
+   584→              "children": []
+   585→            },
+   586→            {
+   587→              "name": "Stickers",
+   588→              "slug": "stickers-202",
+   589→              "count": 5,
+   590→              "children": []
+   591→            },
+   592→            {
+   593→              "name": "Greeting cards",
+   594→              "slug": "greeting-cards-232",
+   595→              "count": 1,
+   596→              "children": []
+   597→            },
+   598→            {
+   599→              "name": "Books",
+   600→              "slug": "books-315",
+   601→              "count": 0,
+   602→              "children": []
+   603→            }
+   604→          ]
+   605→        },
+   606→        {
+   607→          "name": "Towels",
+   608→          "slug": "towels-22",
+   609→          "count": 2,
+   610→          "children": []
+   611→        },
+   612→        {
+   613→          "name": "Textiles",
+   614→          "slug": "textiles",
+   615→          "count": 21,
+   616→          "children": [
+   617→            {
+   618→              "name": "Throw blankets",
+   619→              "slug": "throw-blankets",
+   620→              "count": 0,
+   621→              "children": []
+   622→            },
+   623→            {
+   624→              "name": "Pillows",
+   625→              "slug": "pillows",
+   626→              "count": 0,
+   627→              "children": []
+   628→            },
+   629→            {
+   630→              "name": "Tea towels",
+   631→              "slug": "home-and-living-textiles-tea-towels",
+   632→              "count": 0,
+   633→              "children": []
+   634→            },
+   635→            {
+   636→              "name": "Woven throws",
+   637→              "slug": "home-and-living-textiles-woven-throws",
+   638→              "count": 0,
+   639→              "children": []
+   640→            }
+   641→          ]
+   642→        },
+   643→        {
+   644→          "name": "Toys & games",
+   645→          "slug": "toys-games-292",
+   646→          "count": 3,
+   647→          "children": []
+   648→        },
+   649→        {
+   650→          "name": "D\u00e9cor",
+   651→          "slug": "decor",
+   652→          "count": 3,
+   653→          "children": [
+   654→            {
+   655→              "name": "Frames",
+   656→              "slug": "frames",
+   657→              "count": 0,
+   658→              "children": []
+   659→            },
+   660→            {
+   661→              "name": "Wall Art",
+   662→              "slug": "wall-art",
+   663→              "count": 0,
+   664→              "children": []
+   665→            },
+   666→            {
+   667→              "name": "Signs",
+   668→              "slug": "signs",
+   669→              "count": 0,
+   670→              "children": []
+   671→            },
+   672→            {
+   673→              "name": "Clocks",
+   674→              "slug": "home-and-living-d-cor-clocks",
+   675→              "count": 0,
+   676→              "children": []
+   677→            },
+   678→            {
+   679→              "name": "Framed prints",
+   680→              "slug": "home-and-living-d-cor-framed-prints",
+   681→              "count": 0,
+   682→              "children": []
+   683→            },
+   684→            {
+   685→              "name": "Ornaments",
+   686→              "slug": "home-and-living-d-cor-ornaments",
+   687→              "count": 0,
+   688→              "children": []
+   689→            },
+   690→            {
+   691→              "name": "Poster prints",
+   692→              "slug": "home-and-living-d-cor-poster-prints",
+   693→              "count": 0,
+   694→              "children": []
+   695→            }
+   696→          ]
+   697→        },
+   698→        {
+   699→          "name": "Pet products",
+   700→          "slug": "pet-products-189",
+   701→          "count": 8,
+   702→          "children": []
+   703→        },
+   704→        {
+   705→          "name": "Mugs & Drinkware",
+   706→          "slug": "mugs-drinkware",
+   707→          "count": 0,
+   708→          "children": []
+   709→        },
+   710→        {
+   711→          "name": "Sticker & Magnets",
+   712→          "slug": "sticker-magnets",
+   713→          "count": 0,
+   714→          "children": []
+   715→        },
+   716→        {
+   717→          "name": "Poster & Wallart",
+   718→          "slug": "poster-wallart",
+   719→          "count": 0,
+   720→          "children": []
+   721→        },
+   722→        {
+   723→          "name": "Home Textiles",
+   724→          "slug": "home-textiles",
+   725→          "count": 9,
+   726→          "children": []
+   727→        },
+   728→        {
+   729→          "name": "Aprons",
+   730→          "slug": "aprons-88",
+   731→          "count": 5,
+   732→          "children": []
+   733→        },
+   734→        {
+   735→          "name": "Cuddle Toys",
+   736→          "slug": "cuddle-toys",
+   737→          "count": 0,
+   738→          "children": []
+   739→        },
+   740→        {
+   741→          "name": "Collections",
+   742→          "slug": "collections",
+   743→          "count": 0,
+   744→          "children": [
+   745→            {
+   746→              "name": "Sportswear",
+   747→              "slug": "sportswear",
+   748→              "count": 0,
+   749→              "children": []
+   750→            },
+   751→            {
+   752→              "name": "Streetwear",
+   753→              "slug": "streetwear",
+   754→              "count": 0,
+   755→              "children": []
+   756→            },
+   757→            {
+   758→              "name": "Beachwear",
+   759→              "slug": "beachwear",
+   760→              "count": 0,
+   761→              "children": []
+   762→            },
+   763→            {
+   764→              "name": "Gifts",
+   765→              "slug": "gifts",
+   766→              "count": 0,
+   767→              "children": []
+   768→            },
+   769→            {
+   770→              "name": "Style Trends",
+   771→              "slug": "style-trends",
+   772→              "count": 0,
+   773→              "children": []
+   774→            },
+   775→            {
+   776→              "name": "Grow a fashion brand",
+   777→              "slug": "grow-a-fashion-brand",
+   778→              "count": 0,
+   779→              "children": []
+   780→            },
+   781→            {
+   782→              "name": "Made in EU",
+   783→              "slug": "made-in-eu",
+   784→              "count": 0,
+   785→              "children": []
+   786→            },
+   787→            {
+   788→              "name": "Halloween",
+   789→              "slug": "halloween",
+   790→              "count": 0,
+   791→              "children": []
+   792→            },
+   793→            {
+   794→              "name": "Back to school",
+   795→              "slug": "back-to-school",
+   796→              "count": 0,
+   797→              "children": []
+   798→            },
+   799→            {
+   800→              "name": "Holiday Season",
+   801→              "slug": "holiday-season",
+   802→              "count": 0,
+   803→              "children": []
+   804→            },
+   805→            {
+   806→              "name": "Matching Sets",
+   807→              "slug": "matching-sets",
+   808→              "count": 0,
+   809→              "children": []
+   810→            },
+   811→            {
+   812→              "name": "New Apparel Variants",
+   813→              "slug": "new-apparel-variants",
+   814→              "count": 0,
+   815→              "children": []
+   816→            }
+   817→          ]
+   818→        },
+   819→        {
+   820→          "name": "Kitchen & Dining",
+   821→          "slug": "kitchen-dining",
+   822→          "count": 17,
+   823→          "children": [
+   824→            {
+   825→              "name": "Cutting boards",
+   826→              "slug": "home-and-living-kitchen-and-dining-cutting-boards",
+   827→              "count": 0,
+   828→              "children": []
+   829→            },
+   830→            {
+   831→              "name": "Placemat sets",
+   832→              "slug": "home-and-living-kitchen-and-dining-placemat-sets",
+   833→              "count": 0,
+   834→              "children": []
+   835→            }
+   836→          ]
+   837→        },
+   838→        {
+   839→          "name": "Cushions & Pillows",
+   840→          "slug": "cushions-pillows",
+   841→          "count": 7,
+   842→          "children": []
+   843→        },
+   844→        {
+   845→          "name": "Bathroom",
+   846→          "slug": "bathroom",
+   847→          "count": 8,
+   848→          "children": []
+   849→        },
+   850→        {
+   851→          "name": "Bedding",
+   852→          "slug": "bedding",
+   853→          "count": 12,
+   854→          "children": []
+   855→        },
+   856→        {
+   857→          "name": "Rugs & Blankets",
+   858→          "slug": "rugs-blankets",
+   859→          "count": 0,
+   860→          "children": []
+   861→        },
+   862→        {
+   863→          "name": "Tabletops",
+   864→          "slug": "tabletops",
+   865→          "count": 0,
+   866→          "children": []
+   867→        },
+   868→        {
+   869→          "name": "Pets",
+   870→          "slug": "pets",
+   871→          "count": 0,
+   872→          "children": []
+   873→        },
+   874→        {
+   875→          "name": "Christmas Decoration & Gifts",
+   876→          "slug": "christmas-decoration-gifts",
+   877→          "count": 8,
+   878→          "children": []
+   879→        },
+   880→        {
+   881→          "name": "Christmas",
+   882→          "slug": "christmas",
+   883→          "count": 0,
+   884→          "children": []
+   885→        }
+   886→      ]
+   887→    },
+   888→    {
+   889→      "name": "Kids' & youth clothing",
+   890→      "slug": "kids-youth-clothing-3",
+   891→      "count": 0,
+   892→      "children": [
+   893→        {
+   894→          "name": "All kids & youth clothing",
+   895→          "slug": "all-kids-youth-clothing-228",
+   896→          "count": 2,
+   897→          "children": []
+   898→        },
+   899→        {
+   900→          "name": "All shirts",
+   901→          "slug": "all-shirts-12",
+   902→          "count": 0,
+   903→          "children": [
+   904→            {
+   905→              "name": "T-shirts",
+   906→              "slug": "t-shirts-38",
+   907→              "count": 0,
+   908→              "children": []
+   909→            },
+   910→            {
+   911→              "name": "All-over shirts",
+   912→              "slug": "all-over-shirts-63",
+   913→              "count": 0,
+   914→              "children": []
+   915→            },
+   916→            {
+   917→              "name": "3/4 sleeve shirts",
+   918→              "slug": "3-4-sleeve-shirts-145",
+   919→              "count": 0,
+   920→              "children": []
+   921→            },
+   922→            {
+   923→              "name": "Long sleeve shirts",
+   924→              "slug": "long-sleeve-shirts-203",
+   925→              "count": 0,
+   926→              "children": []
+   927→            }
+   928→          ]
+   929→        },
+   930→        {
+   931→          "name": "Hoodies & sweatshirts",
+   932→          "slug": "hoodies-sweatshirts-105",
+   933→          "count": 0,
+   934→          "children": []
+   935→        },
+   936→        {
+   937→          "name": "Hats",
+   938→          "slug": "hats-194",
+   939→          "count": 0,
+   940→          "children": []
+   941→        },
+   942→        {
+   943→          "name": "Leggings",
+   944→          "slug": "leggings-13",
+   945→          "count": 3,
+   946→          "children": []
+   947→        },
+   948→        {
+   949→          "name": "Baby bodysuits",
+   950→          "slug": "baby-bodysuits-14",
+   951→          "count": 3,
+   952→          "children": []
+   953→        },
+   954→        {
+   955→          "name": "Swimwear",
+   956→          "slug": "swimwear-100",
+   957→          "count": 0,
+   958→          "children": []
+   959→        }
+   960→      ]
+   961→    },
+   962→    {
+   963→      "name": "Men's clothing",
+   964→      "slug": "men-s-clothing-1",
+   965→      "count": 0,
+   966→      "children": [
+   967→        {
+   968→          "name": "All men's clothing",
+   969→          "slug": "all-men-s-clothing-226",
+   970→          "count": 2,
+   971→          "children": []
+   972→        },
+   973→        {
+   974→          "name": "All shirts",
+   975→          "slug": "all-shirts-6",
+   976→          "count": 24,
+   977→          "children": [
+   978→            {
+   979→              "name": "T-shirts",
+   980→              "slug": "t-shirts-24",
+   981→              "count": 53,
+   982→              "children": []
+   983→            },
+   984→            {
+   985→              "name": "All-over shirts",
+   986→              "slug": "all-over-shirts-27",
+   987→              "count": 19,
+   988→              "children": []
+   989→            },
+   990→            {
+   991→              "name": "Polo shirts",
+   992→              "slug": "polo-shirts-108",
+   993→              "count": 0,
+   994→              "children": []
+   995→            },
+   996→            {
+   997→              "name": "Tank tops",
+   998→              "slug": "tank-tops-23",
+   999→              "count": 0,
+  1000→              "children": []
+  1001→            },
+  1002→            {
+  1003→              "name": "3/4 sleeve shirts",
+  1004→              "slug": "3-4-sleeve-shirts-25",
+  1005→              "count": 1,
+  1006→              "children": []
+  1007→            },
+  1008→            {
+  1009→              "name": "Long sleeve shirts",
+  1010→              "slug": "long-sleeve-shirts-26",
+  1011→              "count": 11,
+  1012→              "children": []
+  1013→            },
+  1014→            {
+  1015→              "name": "Embroidered shirts",
+  1016→              "slug": "embroidered-shirts-85",
+  1017→              "count": 1,
+  1018→              "children": []
+  1019→            }
+  1020→          ]
+  1021→        },
+  1022→        {
+  1023→          "name": "Jackets & vests",
+  1024→          "slug": "jackets-vests-95",
+  1025→          "count": 10,
+  1026→          "children": []
+  1027→        },
+  1028→        {
+  1029→          "name": "All hoodies & sweatshirts",
+  1030→          "slug": "all-hoodies-sweatshirts-7",
+  1031→          "count": 32,
+  1032→          "children": [
+  1033→            {
+  1034→              "name": "Hoodies",
+  1035→              "slug": "hoodies-28",
+  1036→              "count": 0,
+  1037→              "children": []
+  1038→            },
+  1039→            {
+  1040→              "name": "Sweatshirts",
+  1041→              "slug": "sweatshirts-29",
+  1042→              "count": 0,
+  1043→              "children": []
+  1044→            }
+  1045→          ]
+  1046→        },
+  1047→        {
+  1048→          "name": "Knitwear",
+  1049→          "slug": "knitwear-290",
+  1050→          "count": 3,
+  1051→          "children": []
+  1052→        },
+  1053→        {
+  1054→          "name": "All bottoms",
+  1055→          "slug": "all-bottoms-106",
+  1056→          "count": 4,
+  1057→          "children": [
+  1058→            {
+  1059→              "name": "Sweatpants & joggers",
+  1060→              "slug": "sweatpants-joggers-98",
+  1061→              "count": 9,
+  1062→              "children": []
+  1063→            },
+  1064→            {
+  1065→              "name": "Underwear",
+  1066→              "slug": "underwear-125",
+  1067→              "count": 1,
+  1068→              "children": []
+  1069→            },
+  1070→            {
+  1071→              "name": "Leggings",
+  1072→              "slug": "leggings-90",
+  1073→              "count": 0,
+  1074→              "children": []
+  1075→            },
+  1076→            {
+  1077→              "name": "Shorts",
+  1078→              "slug": "shorts-58",
+  1079→              "count": 0,
+  1080→              "children": []
+  1081→            },
+  1082→            {
+  1083→              "name": "Pants",
+  1084→              "slug": "pants-241",
+  1085→              "count": 1,
+  1086→              "children": []
+  1087→            },
+  1088→            {
+  1089→              "name": "Swimwear",
+  1090→              "slug": "swimwear",
+  1091→              "count": 0,
+  1092→              "children": []
+  1093→            }
+  1094→          ]
+  1095→        },
+  1096→        {
+  1097→          "name": "Swimwear",
+  1098→          "slug": "swimwear-235",
+  1099→          "count": 0,
+  1100→          "children": []
+  1101→        }
+  1102→      ]
+  1103→    },
+  1104→    {
+  1105→      "name": "Mugs",
+  1106→      "slug": "gelato-mugs",
+  1107→      "count": 0,
+  1108→      "children": []
+  1109→    },
+  1110→    {
+  1111→      "name": "Notebooks",
+  1112→      "slug": "gelato-notebooks",
+  1113→      "count": 0,
+  1114→      "children": [
+  1115→        {
+  1116→          "name": "B5",
+  1117→          "slug": "gelato-notebooks-b5",
+  1118→          "count": 0,
+  1119→          "children": [
+  1120→            {
+  1121→              "name": "wire-o-left",
+  1122→              "slug": "gelato-notebooks-b5-wire-o-left",
+  1123→              "count": 0,
+  1124→              "children": []
+  1125→            }
+  1126→          ]
+  1127→        },
+  1128→        {
+  1129→          "name": "SQ148x148",
+  1130→          "slug": "gelato-notebooks-sq148x148",
+  1131→          "count": 0,
+  1132→          "children": [
+  1133→            {
+  1134→              "name": "wire-o-left",
+  1135→              "slug": "gelato-notebooks-sq148x148-wire-o-left",
+  1136→              "count": 0,
+  1137→              "children": []
+  1138→            }
+  1139→          ]
+  1140→        }
+  1141→      ]
+  1142→    },
+  1143→    {
+  1144→      "name": "Posters",
+  1145→      "slug": "gelato-posters",
+  1146→      "count": 0,
+  1147→      "children": [
+  1148→        {
+  1149→          "name": "B1",
+  1150→          "slug": "gelato-posters-b1",
+  1151→          "count": 0,
+  1152→          "children": []
+  1153→        },
+  1154→        {
+  1155→          "name": "B2",
+  1156→          "slug": "gelato-posters-b2",
+  1157→          "count": 0,
+  1158→          "children": []
+  1159→        },
+  1160→        {
+  1161→          "name": "BC",
+  1162→          "slug": "gelato-posters-bc",
+  1163→          "count": 0,
+  1164→          "children": []
+  1165→        },
+  1166→        {
+  1167→          "name": "BD",
+  1168→          "slug": "gelato-posters-bd",
+  1169→          "count": 0,
+  1170→          "children": []
+  1171→        },
+  1172→        {
+  1173→          "name": "BX",
+  1174→          "slug": "gelato-posters-bx",
+  1175→          "count": 0,
+  1176→          "children": []
+  1177→        },
+  1178→        {
+  1179→          "name": "SQ210x210",
+  1180→          "slug": "gelato-posters-sq210x210",
+  1181→          "count": 0,
+  1182→          "children": []
+  1183→        }
+  1184→      ]
+  1185→    },
+  1186→    {
+  1187→      "name": "T Shirts",
+  1188→      "slug": "gelato-t-shirts",
+  1189→      "count": 0,
+  1190→      "children": [
+  1191→        {
+  1192→          "name": "t-shirt / crewneck",
+  1193→          "slug": "gelato-t-shirts-t-shirt-crewneck",
+  1194→          "count": 0,
+  1195→          "children": [
+  1196→            {
+  1197→              "name": "kids / L",
+  1198→              "slug": "gelato-t-shirts-t-shirt-crewneck-kids-l",
+  1199→              "count": 0,
+  1200→              "children": []
+  1201→            },
+  1202→            {
+  1203→              "name": "kids / M",
+  1204→              "slug": "gelato-t-shirts-t-shirt-crewneck-kids-m",
+  1205→              "count": 0,
+  1206→              "children": []
+  1207→            },
+  1208→            {
+  1209→              "name": "kids / S",
+  1210→              "slug": "gelato-t-shirts-t-shirt-crewneck-kids-s",
+  1211→              "count": 0,
+  1212→              "children": []
+  1213→            }
+  1214→          ]
+  1215→        }
+  1216→      ]
+  1217→    },
+  1218→    {
+  1219→      "name": "Tote Bags",
+  1220→      "slug": "gelato-tote-bags",
+  1221→      "count": 0,
+  1222→      "children": [
+  1223→        {
+  1224→          "name": "tote-bag",
+  1225→          "slug": "gelato-tote-bags-tote-bag",
+  1226→          "count": 0,
+  1227→          "children": [
+  1228→            {
+  1229→              "name": "std-t",
+  1230→              "slug": "gelato-tote-bags-tote-bag-std-t",
+  1231→              "count": 0,
+  1232→              "children": []
+  1233→            }
+  1234→          ]
+  1235→        }
+  1236→      ]
+  1237→    },
+  1238→    {
+  1239→      "name": "Women's clothing",
+  1240→      "slug": "women-s-clothing-2",
+  1241→      "count": 2,
+  1242→      "children": [
+  1243→        {
+  1244→          "name": "All shirts",
+  1245→          "slug": "all-shirts-8",
+  1246→          "count": 0,
+  1247→          "children": [
+  1248→            {
+  1249→              "name": "T-shirts",
+  1250→              "slug": "t-shirts-32",
+  1251→              "count": 0,
+  1252→              "children": []
+  1253→            },
+  1254→            {
+  1255→              "name": "Polo shirts",
+  1256→              "slug": "polo-shirts",
+  1257→              "count": 6,
+  1258→              "children": []
+  1259→            },
+  1260→            {
+  1261→              "name": "All-over shirts",
+  1262→              "slug": "all-over-shirts-35",
+  1263→              "count": 0,
+  1264→              "children": []
+  1265→            },
+  1266→            {
+  1267→              "name": "Tank tops",
+  1268→              "slug": "tank-tops-30",
+  1269→              "count": 12,
+  1270→              "children": []
+  1271→            },
+  1272→            {
+  1273→              "name": "Crop tops",
+  1274→              "slug": "crop-tops-31",
+  1275→              "count": 3,
+  1276→              "children": []
+  1277→            },
+  1278→            {
+  1279→              "name": "Embroidered shirts",
+  1280→              "slug": "embroidered-shirts-89",
+  1281→              "count": 0,
+  1282→              "children": []
+  1283→            },
+  1284→            {
+  1285→              "name": "3/4 sleeve shirts",
+  1286→              "slug": "3-4-sleeve-shirts-33",
+  1287→              "count": 0,
+  1288→              "children": []
+  1289→            },
+  1290→            {
+  1291→              "name": "Long sleeve shirts",
+  1292→              "slug": "long-sleeve-shirts-34",
+  1293→              "count": 0,
+  1294→              "children": []
+  1295→            }
+  1296→          ]
+  1297→        },
+  1298→        {
+  1299→          "name": "Dresses",
+  1300→          "slug": "dresses-11",
+  1301→          "count": 8,
+  1302→          "children": []
+  1303→        },
+  1304→        {
+  1305→          "name": "Knitwear",
+  1306→          "slug": "knitwear-289",
+  1307→          "count": 0,
+  1308→          "children": []
+  1309→        },
+  1310→        {
+  1311→          "name": "Jackets & vests ",
+  1312→          "slug": "jackets-vests-96",
+  1313→          "count": 2,
+  1314→          "children": []
+  1315→        },
+  1316→        {
+  1317→          "name": "All hoodies & sweatshirts",
+  1318→          "slug": "all-hoodies-sweatshirts-9",
+  1319→          "count": 0,
+  1320→          "children": [
+  1321→            {
+  1322→              "name": "Hoodies",
+  1323→              "slug": "hoodies-36",
+  1324→              "count": 0,
+  1325→              "children": []
+  1326→            },
+  1327→            {
+  1328→              "name": "Sweatshirts",
+  1329→              "slug": "sweatshirts-37",
+  1330→              "count": 0,
+  1331→              "children": []
+  1332→            }
+  1333→          ]
+  1334→        },
+  1335→        {
+  1336→          "name": "All Bottoms",
+  1337→          "slug": "all-bottoms-107",
+  1338→          "count": 0,
+  1339→          "children": [
+  1340→            {
+  1341→              "name": "Sweatpants & joggers",
+  1342→              "slug": "sweatpants-joggers-99",
+  1343→              "count": 0,
+  1344→              "children": []
+  1345→            },
+  1346→            {
+  1347→              "name": "Leggings",
+  1348→              "slug": "leggings-10",
+  1349→              "count": 12,
+  1350→              "children": []
+  1351→            },
+  1352→            {
+  1353→              "name": "Skirts",
+  1354→              "slug": "skirts-60",
+  1355→              "count": 1,
+  1356→              "children": []
+  1357→            },
+  1358→            {
+  1359→              "name": "Shorts",
+  1360→              "slug": "shorts-51",
+  1361→              "count": 9,
+  1362→              "children": []
+  1363→            },
+  1364→            {
+  1365→              "name": "Pants",
+  1366→              "slug": "pants-240",
+  1367→              "count": 0,
+  1368→              "children": []
+  1369→            }
+  1370→          ]
+  1371→        },
+  1372→        {
+  1373→          "name": "Sports bras",
+  1374→          "slug": "sports-bras-86",
+  1375→          "count": 4,
+  1376→          "children": []
+  1377→        },
+  1378→        {
+  1379→          "name": "Swimwear",
+  1380→          "slug": "swimwear-79",
+  1381→          "count": 14,
+  1382→          "children": []
+  1383→        },
+  1384→        {
+  1385→          "name": "Sleepwear",
+  1386→          "slug": "sleepwear-299",
+  1387→          "count": 1,
+  1388→          "children": []
+  1389→        },
+  1390→        {
+  1391→          "name": "All women\u2019s clothing",
+  1392→          "slug": "all-women-s-clothing-227",
+  1393→          "count": 0,
+  1394→          "children": []
+  1395→        }
+  1396→      ]
+  1397→    },
+  1398→    {
+  1399→      "name": "Apparel",
+  1400→      "slug": "apparel",
+  1401→      "count": 10246,
+  1402→      "children": [
+  1403→        {
+  1404→          "name": "T-Shirts & Polo Shirts",
+  1405→          "slug": "t-shirts-polo-shirts",
+  1406→          "count": 17,
+  1407→          "children": []
+  1408→        },
+  1409→        {
+  1410→          "name": "Hoodies & Sweatshirts",
+  1411→          "slug": "hoodies-sweatshirts",
+  1412→          "count": 16,
+  1413→          "children": []
+  1414→        },
+  1415→        {
+  1416→          "name": "Zip Jackets & Outwear",
+  1417→          "slug": "zip-jackets-outwear",
+  1418→          "count": 0,
+  1419→          "children": []
+  1420→        },
+  1421→        {
+  1422→          "name": "Bottoms",
+  1423→          "slug": "bottoms-3",
+  1424→          "count": 0,
+  1425→          "children": []
+  1426→        },
+  1427→        {
+  1428→          "name": "Apparel for Kids",
+  1429→          "slug": "apparel-for-kids",
+  1430→          "count": 3,
+  1431→          "children": []
+  1432→        },
+  1433→        {
+  1434→          "name": "Apparel for Babies",
+  1435→          "slug": "apparel-for-babys",
+  1436→          "count": 7,
+  1437→          "children": []
+  1438→        },
+  1439→        {
+  1440→          "name": "Tops",
+  1441→          "slug": "tops",
+  1442→          "count": 0,
+  1443→          "children": [
+  1444→            {
+  1445→              "name": "Graphic tees",
+  1446→              "slug": "graphic-tees",
+  1447→              "count": 0,
+  1448→              "children": []
+  1449→            },
+  1450→            {
+  1451→              "name": "Premium Tees",
+  1452→              "slug": "premium-tees",
+  1453→              "count": 0,
+  1454→              "children": []
+  1455→            },
+  1456→            {
+  1457→              "name": "Pullover hoodies",
+  1458→              "slug": "apparel-tops-pullover-hoodies",
+  1459→              "count": 0,
+  1460→              "children": []
+  1461→            }
+  1462→          ]
+  1463→        },
+  1464→        {
+  1465→          "name": "Outerwear",
+  1466→          "slug": "outerwear",
+  1467→          "count": 2,
+  1468→          "children": [
+  1469→            {
+  1470→              "name": "Hoodies",
+  1471→              "slug": "hoodies",
+  1472→              "count": 27,
+  1473→              "children": []
+  1474→            },
+  1475→            {
+  1476→              "name": "Sweatshirts",
+  1477→              "slug": "sweatshirts",
+  1478→              "count": 16,
+  1479→              "children": []
+  1480→            }
+  1481→          ]
+  1482→        }
+  1483→      ]
+  1484→    },
+  1485→    {
+  1486→      "name": "Accessories",
+  1487→      "slug": "accessories",
+  1488→      "count": 15,
+  1489→      "children": [
+  1490→        {
+  1491→          "name": "Patches",
+  1492→          "slug": "patches-215",
+  1493→          "count": 1,
+  1494→          "children": []
+  1495→        },
+  1496→        {
+  1497→          "name": "Pins",
+  1498→          "slug": "pins-268",
+  1499→          "count": 1,
+  1500→          "children": []
+  1501→        },
+  1502→        {
+  1503→          "name": "Headwear",
+  1504→          "slug": "headwear",
+  1505→          "count": 0,
+  1506→          "children": [
+  1507→            {
+  1508→              "name": "Caps",
+  1509→              "slug": "caps",
+  1510→              "count": 0,
+  1511→              "children": []
+  1512→            },
+  1513→            {
+  1514→              "name": "Beanies",
+  1515→              "slug": "beanies",
+  1516→              "count": 11,
+  1517→              "children": []
+  1518→            },
+  1519→            {
+  1520→              "name": "Dad hats",
+  1521→              "slug": "accessories-headwear-dad-hats",
+  1522→              "count": 0,
+  1523→              "children": []
+  1524→            }
+  1525→          ]
+  1526→        },
+  1527→        {
+  1528→          "name": "Hair accessories",
+  1529→          "slug": "hair-accessories-217",
+  1530→          "count": 3,
+  1531→          "children": []
+  1532→        },
+  1533→        {
+  1534→          "name": "Sports accessories",
+  1535→          "slug": "sports-accessories-271",
+  1536→          "count": 2,
+  1537→          "children": []
+  1538→        },
+  1539→        {
+  1540→          "name": "Footwear",
+  1541→          "slug": "footwear-205",
+  1542→          "count": 0,
+  1543→          "children": [
+  1544→            {
+  1545→              "name": "Flip flops",
+  1546→              "slug": "flip-flops-206",
+  1547→              "count": 1,
+  1548→              "children": []
+  1549→            },
+  1550→            {
+  1551→              "name": "Shoes",
+  1552→              "slug": "shoes-220",
+  1553→              "count": 10,
+  1554→              "children": []
+  1555→            },
+  1556→            {
+  1557→              "name": "Socks",
+  1558→              "slug": "socks-221",
+  1559→              "count": 3,
+  1560→              "children": []
+  1561→            }
+  1562→          ]
+  1563→        },
+  1564→        {
+  1565→          "name": "Tech accessories",
+  1566→          "slug": "tech-accessories-243",
+  1567→          "count": 0,
+  1568→          "children": [
+  1569→            {
+  1570→              "name": "Phone cases",
+  1571→              "slug": "phone-cases-244",
+  1572→              "count": 8,
+  1573→              "children": []
+  1574→            },
+  1575→            {
+  1576→              "name": "Earphone cases",
+  1577→              "slug": "earphone-cases-245",
+  1578→              "count": 2,
+  1579→              "children": []
+  1580→            },
+  1581→            {
+  1582→              "name": "Laptop cases",
+  1583→              "slug": "laptop-cases-250",
+  1584→              "count": 1,
+  1585→              "children": []
+  1586→            },
+  1587→            {
+  1588→              "name": "Mouse pads",
+  1589→              "slug": "mouse-pads-251",
+  1590→              "count": 4,
+  1591→              "children": []
+  1592→            }
+  1593→          ]
+  1594→        },
+  1595→        {
+  1596→          "name": "Face masks",
+  1597→          "slug": "face-masks-126",
+  1598→          "count": 1,
+  1599→          "children": []
+  1600→        },
+  1601→        {
+  1602→          "name": "Bags",
+  1603→          "slug": "bags-16",
+  1604→          "count": 101,
+  1605→          "children": [
+  1606→            {
+  1607→              "name": "Tote bags",
+  1608→              "slug": "tote-bags-48",
+  1609→              "count": 9,
+  1610→              "children": []
+  1611→            },
+  1612→            {
+  1613→              "name": "Duffle bags",
+  1614→              "slug": "duffle-bags-129",
+  1615→              "count": 1,
+  1616→              "children": []
+  1617→            },
+  1618→            {
+  1619→              "name": "Drawstring bags",
+  1620→              "slug": "drawstring-bags-49",
+  1621→              "count": 1,
+  1622→              "children": []
+  1623→            },
+  1624→            {
+  1625→              "name": "Fanny packs",
+  1626→              "slug": "fanny-packs-101",
+  1627→              "count": 3,
+  1628→              "children": []
+  1629→            },
+  1630→            {
+  1631→              "name": "Backpacks",
+  1632→              "slug": "backpacks-81",
+  1633→              "count": 4,
+  1634→              "children": []
+  1635→            },
+  1636→            {
+  1637→              "name": "Handbags",
+  1638→              "slug": "handbags-270",
+  1639→              "count": 1,
+  1640→              "children": []
+  1641→            }
+  1642→          ]
+  1643→        },
+  1644→        {
+  1645→          "name": "Caps & Hats",
+  1646→          "slug": "caps-hats",
+  1647→          "count": 4,
+  1648→          "children": []
+  1649→        },
+  1650→        {
+  1651→          "name": "Socks",
+  1652→          "slug": "socks",
+  1653→          "count": 1,
+  1654→          "children": []
+  1655→        },
+  1656→        {
+  1657→          "name": "All accessories",
+  1658→          "slug": "all-accessories-229",
+  1659→          "count": 1,
+  1660→          "children": []
+  1661→        },
+  1662→        {
+  1663→          "name": "Pet",
+  1664→          "slug": "accessories-pet",
+  1665→          "count": 5,
+  1666→          "children": [
+  1667→            {
+  1668→              "name": "ID tags",
+  1669→              "slug": "accessories-pet-id-tags",
+  1670→              "count": 0,
+  1671→              "children": []
+  1672→            }
+  1673→          ]
+  1674→        },
+  1675→        {
+  1676→          "name": "Accessories for Kids & Babies",
+  1677→          "slug": "accessories-for-kids-babys",
+  1678→          "count": 0,
+  1679→          "children": []
+  1680→        }
+  1681→      ]
+  1682→    },
+  1683→    {
+  1684→      "name": "Drinkware",
+  1685→      "slug": "drinkware",
+  1686→      "count": 3,
+  1687→      "children": [
+  1688→        {
+  1689→          "name": "Mugs",
+  1690→          "slug": "mugs",
+  1691→          "count": 40,
+  1692→          "children": [
+  1693→            {
+  1694→              "name": "Ceramic mugs",
+  1695→              "slug": "ceramic-mugs",
+  1696→              "count": 0,
+  1697→              "children": []
+  1698→            },
+  1699→            {
+  1700→              "name": "Travel Mugs",
+  1701→              "slug": "travel-mugs",
+  1702→              "count": 0,
+  1703→              "children": []
+  1704→            }
+  1705→          ]
+  1706→        },
+  1707→        {
+  1708→          "name": "Tumblers",
+  1709→          "slug": "tumblers",
+  1710→          "count": 20,
+  1711→          "children": [
+  1712→            {
+  1713→              "name": "Insulated tumblers",
+  1714→              "slug": "insulated-tumblers",
+  1715→              "count": 0,
+  1716→              "children": []
+  1717→            },
+  1718→            {
+  1719→              "name": "Bottles",
+  1720→              "slug": "bottles",
+  1721→              "count": 0,
+  1722→              "children": []
+  1723→            },
+  1724→            {
+  1725→              "name": "Water bottles",
+  1726→              "slug": "drinkware-tumblers-water-bottles",
+  1727→              "count": 3,
+  1728→              "children": []
+  1729→            }
+  1730→          ]
+  1731→        },
+  1732→        {
+  1733→          "name": "Glassware",
+  1734→          "slug": "drinkware-glassware",
+  1735→          "count": 21,
+  1736→          "children": [
+  1737→            {
+  1738→              "name": "Pint glasses",
+  1739→              "slug": "drinkware-glassware-pint-glasses",
+  1740→              "count": 0,
+  1741→              "children": []
+  1742→            }
+  1743→          ]
+  1744→        }
+  1745→      ]
+  1746→    },
+  1747→    {
+  1748→      "name": "Gift Sets",
+  1749→      "slug": "gift-sets",
+  1750→      "count": 0,
+  1751→      "children": [
+  1752→        {
+  1753→          "name": "Bundles",
+  1754→          "slug": "bundles",
+  1755→          "count": 1,
+  1756→          "children": [
+  1757→            {
+  1758→              "name": "Tee + mug + cap",
+  1759→              "slug": "tee-mug-cap",
+  1760→              "count": 0,
+  1761→              "children": []
+  1762→            },
+  1763→            {
+  1764→              "name": "Themed Kits",
+  1765→              "slug": "themed-kits",
+  1766→              "count": 0,
+  1767→              "children": []
+  1768→            }
+  1769→          ]
+  1770→        }
+  1771→      ]
+  1772→    },
+  1773→    {
+  1774→      "name": "Keepsakes",
+  1775→      "slug": "keepsakes",
+  1776→      "count": 1,
+  1777→      "children": [
+  1778→        {
+  1779→          "name": "Memory Gifts",
+  1780→          "slug": "memory-gifts",
+  1781→          "count": 1,
+  1782→          "children": [
+  1783→            {
+  1784→              "name": "Memory boxes",
+  1785→              "slug": "memory-boxes",
+  1786→              "count": 0,
+  1787→              "children": []
+  1788→            },
+  1789→            {
+  1790→              "name": "Photo Albums",
+  1791→              "slug": "photo-albums",
+  1792→              "count": 0,
+  1793→              "children": []
+  1794→            },
+  1795→            {
+  1796→              "name": "Journals",
+  1797→              "slug": "journals",
+  1798→              "count": 0,
+  1799→              "children": []
+  1800→            },
+  1801→            {
+  1802→              "name": "Keychains",
+  1803→              "slug": "keepsakes-memory-gifts-keychains",
+  1804→              "count": 0,
+  1805→              "children": []
+  1806→            }
+  1807→          ]
+  1808→        }
+  1809→      ]
+  1810→    },
+  1811→    {
+  1812→      "name": "Jewelry",
+  1813→      "slug": "jewelry",
+  1814→      "count": 0,
+  1815→      "children": [
+  1816→        {
+  1817→          "name": "Sentimental",
+  1818→          "slug": "sentimental",
+  1819→          "count": 1,
+  1820→          "children": [
+  1821→            {
+  1822→              "name": "Bracelets",
+  1823→              "slug": "bracelets",
+  1824→              "count": 0,
+  1825→              "children": []
+  1826→            },
+  1827→            {
+  1828→              "name": "Necklaces",
+  1829→              "slug": "necklaces",
+  1830→              "count": 0,
+  1831→              "children": []
+  1832→            },
+  1833→            {
+  1834→              "name": "Engraved Charms",
+  1835→              "slug": "engraved-charms",
+  1836→              "count": 0,
+  1837→              "children": []
+  1838→            },
+  1839→            {
+  1840→              "name": "Lockets",
+  1841→              "slug": "jewelry-sentimental-lockets",
+  1842→              "count": 0,
+  1843→              "children": []
+  1844→            }
+  1845→          ]
+  1846→        }
+  1847→      ]
+  1848→    },
+  1849→    {
+  1850→      "name": "Wellness",
+  1851→      "slug": "wellness",
+  1852→      "count": 0,
+  1853→      "children": [
+  1854→        {
+  1855→          "name": "Self-Care",
+  1856→          "slug": "self-care",
+  1857→          "count": 2,
+  1858→          "children": [
+  1859→            {
+  1860→              "name": "Candles",
+  1861→              "slug": "candles",
+  1862→              "count": 3,
+  1863→              "children": []
+  1864→            },
+  1865→            {
+  1866→              "name": "Spa Sets",
+  1867→              "slug": "spa-sets",
+  1868→              "count": 0,
+  1869→              "children": []
+  1870→            },
+  1871→            {
+  1872→              "name": "Jar candles",
+  1873→              "slug": "wellness-self-care-jar-candles",
+  1874→              "count": 0,
+  1875→              "children": []
+  1876→            },
+  1877→            {
+  1878→              "name": "Room sprays",
+  1879→              "slug": "wellness-self-care-room-sprays",
+  1880→              "count": 0,
+  1881→              "children": []
+  1882→            }
+  1883→          ]
+  1884→        }
+  1885→      ]
+  1886→    },
+  1887→    {
+  1888→      "name": "Office",
+  1889→      "slug": "office",
+  1890→      "count": 0,
+  1891→      "children": [
+  1892→        {
+  1893→          "name": "Desk Gifts",
+  1894→          "slug": "desk-gifts",
+  1895→          "count": 0,
+  1896→          "children": [
+  1897→            {
+  1898→              "name": "Notebooks",
+  1899→              "slug": "notebooks",
+  1900→              "count": 19,
+  1901→              "children": []
+  1902→            },
+  1903→            {
+  1904→              "name": "Desk Accessories",
+  1905→              "slug": "desk-accessories",
+  1906→              "count": 0,
+  1907→              "children": []
+  1908→            }
+  1909→          ]
+  1910→        }
+  1911→      ]
+  1912→    },
+  1913→    {
+  1914→      "name": "Celebrations",
+  1915→      "slug": "celebrations",
+  1916→      "count": 0,
+  1917→      "children": [
+  1918→        {
+  1919→          "name": "Gift Packaging",
+  1920→          "slug": "gift-packaging",
+  1921→          "count": 9,
+  1922→          "children": [
+  1923→            {
+  1924→              "name": "Cards",
+  1925→              "slug": "cards",
+  1926→              "count": 863,
+  1927→              "children": []
+  1928→            },
+  1929→            {
+  1930→              "name": "Gift Wrap",
+  1931→              "slug": "gift-wrap",
+  1932→              "count": 0,
+  1933→              "children": []
+  1934→            },
+  1935→            {
+  1936→              "name": "Message Inserts",
+  1937→              "slug": "message-inserts",
+  1938→              "count": 0,
+  1939→              "children": []
+  1940→            },
+  1941→            {
+  1942→              "name": "Gift insert sets",
+  1943→              "slug": "celebrations-gift-packaging-gift-insert-sets",
+  1944→              "count": 0,
+  1945→              "children": []
+  1946→            }
+  1947→          ]
+  1948→        }
+  1949→      ]
+  1950→    },
+  1951→    {
+  1952→      "name": "Digital & Memory",
+  1953→      "slug": "digital-and-memory",
+  1954→      "count": 0,
+  1955→      "children": [
+  1956→        {
+  1957→          "name": "Digital Keepsakes",
+  1958→          "slug": "digital-keepsakes",
+  1959→          "count": 0,
+  1960→          "children": [
+  1961→            {
+  1962→              "name": "Story collections",
+  1963→              "slug": "story-collections",
+  1964→              "count": 0,
+  1965→              "children": []
+  1966→            },
+  1967→            {
+  1968→              "name": "Memory Prompts",
+  1969→              "slug": "memory-prompts",
+  1970→              "count": 0,
+  1971→              "children": []
+  1972→            }
+  1973→          ]
+  1974→        },
+  1975→        {
+  1976→          "name": "Memory Links",
+  1977→          "slug": "digital-and-memory-memory-links",
+  1978→          "count": 0,
+  1979→          "children": [
+  1980→            {
+  1981→              "name": "NFC stickers",
+  1982→              "slug": "digital-and-memory-memory-links-nfc-stickers",
+  1983→              "count": 0,
+  1984→              "children": []
+  1985→            },
+  1986→            {
+  1987→              "name": "Prompt decks",
+  1988→              "slug": "digital-and-memory-memory-links-prompt-decks",
+  1989→              "count": 0,
+  1990→              "children": []
+  1991→            },
+  1992→            {
+  1993→              "name": "QR & NFC cards",
+  1994→              "slug": "digital-and-memory-memory-links-qr-and-nfc-cards",
+  1995→              "count": 0,
+  1996→              "children": []
+  1997→            }
+  1998→          ]
+  1999→        }
+  2000→      ]
+
+[showing lines 1-2000 of 2625; use offset=2001 with limit to continue reading]

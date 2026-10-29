@@ -66,6 +66,8 @@ export type SupplierVariant = {
  */
 export async function fetchSupplierProducts(opts: {
   categoryId?: string | null;
+  /** Filter to products in ANY of these categories (takes precedence over categoryId). */
+  categoryIds?: string[];
   hasImagesOnly?: boolean;
   limit?: number;
   offset?: number;
@@ -78,7 +80,9 @@ export async function fetchSupplierProducts(opts: {
     .from("supplier_catalog_products")
     .select("*", { count: "exact" });
 
-  if (opts.categoryId) {
+  if (opts.categoryIds && opts.categoryIds.length) {
+    query = query.in("category_id", opts.categoryIds);
+  } else if (opts.categoryId) {
     query = query.eq("category_id", opts.categoryId);
   }
 
@@ -93,6 +97,32 @@ export async function fetchSupplierProducts(opts: {
 
   if (error || !data) return { products: [], total: 0 };
   return { products: data as SupplierProduct[], total: count ?? 0 };
+}
+
+/**
+ * Collect a category ID + all of its descendant category IDs (breadth-first
+ * walk of the categories tree). Used so a department page (e.g. /apparel) can
+ * list every product that lives anywhere beneath it — supplier catalog
+ * products are tagged with leaf category_ids, not top-level ones.
+ */
+export async function fetchDescendantCategoryIds(
+  parentId: string,
+): Promise<string[]> {
+  const supabase = createServerClient();
+  const ids = [parentId];
+  let frontier: string[] = [parentId];
+  while (frontier.length) {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("id")
+      .in("parent_id", frontier)
+      .eq("is_active", true);
+    if (error || !data || data.length === 0) break;
+    const childIds = data.map((c) => c.id);
+    ids.push(...childIds);
+    frontier = childIds;
+  }
+  return ids;
 }
 
 /**
@@ -154,6 +184,49 @@ export async function fetchMinPricesBatch(productIds: string[]): Promise<Map<str
   }
 
   return result;
+}
+
+export type ProductPricing = {
+  minPrice: number | null;
+  variantCount: number;
+  sizes: string[];
+  colors: string[];
+};
+
+/**
+ * Fetch pricing (min supplier cost + variant count + distinct sizes/colors)
+ * for a set of supplier catalog products.
+ *
+ * Uses `fetchMinPricesBatch` for the primary fetch (one `.in()` query). Any
+ * product ID not represented in that result — which can happen on pages that
+ * include a product with thousands of variants (the PostgREST per-request row
+ * cap is 1000) — gets a per-product fallback via `fetchMinPrice`, so the grid
+ * still shows a real price wherever one exists. The fallback is capped at 12
+ * missing IDs to bound latency on the rare mega-variant page.
+ */
+export async function fetchMarketplacePricing(
+  productIds: string[],
+): Promise<Map<string, ProductPricing>> {
+  if (!productIds.length) return new Map();
+
+  const batch = await fetchMinPricesBatch(productIds);
+
+  const missing = productIds.filter((id) => !batch.has(id)).slice(0, 12);
+  if (missing.length) {
+    const fallbacks = await Promise.all(
+      missing.map(async (id) => {
+        const minPrice = await fetchMinPrice(id);
+        return [id, minPrice] as const;
+      }),
+    );
+    for (const [id, minPrice] of fallbacks) {
+      if (!batch.has(id)) {
+        batch.set(id, { minPrice, variantCount: 0, sizes: [], colors: [] });
+      }
+    }
+  }
+
+  return batch;
 }
 
 export type Category = {

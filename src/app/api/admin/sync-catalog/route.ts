@@ -26,35 +26,79 @@ function getSupabase() {
   return createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
 }
 
-async function syncPrintful(): Promise<{ synced: number; failed: number }> {
+async function syncPrintful(): Promise<{ synced: number; failed: number; errors: string[] }> {
   const supabase = getSupabase();
   const printfulKey = process.env.PRINTFUL_API_KEY;
-  if (!printfulKey) return { synced: 0, failed: 0 };
-  const { data: products } = await supabase
-    .from("supplier_catalog_products")
-    .select("id,external_id,name")
-    .eq("supplier_id", SUPPLIER_IDS.printful)
-    .is("image_url", null)
-    .limit(100);
-  if (!products?.length) return { synced: 0, failed: 0 };
+  if (!printfulKey) return { synced: 0, failed: 0, errors: ["No PRINTFUL_API_KEY"] };
+  const errors: string[] = [];
+
+  // Use Printful V1 API which returns catalog products with `image` field
+  // GET https://api.printful.com/products?limit=100&offset=0
+  // Auth: Bearer token
+  // Response: { code: 200, result: [{ id, title, image, variant_count, ... }] }
   let synced = 0, failed = 0;
-  for (const product of products) {
+  let offset = 0;
+  const limit = 100;
+
+  for (let page = 0; page < 30; page++) { // max 3000 products
     try {
-      const res = await fetch(`https://api.printful.com/v2/products/${product.external_id}`, {
-        headers: { Authorization: `Bearer ${printfulKey}` },
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok) { failed++; continue; }
-      const json = await res.json();
-      const p = json.data || json;
-      const imageUrl = p.image_url || p.thumbnail || p.images?.[0] || null;
-      await supabase.from("supplier_catalog_products")
-        .update({ image_url: imageUrl, images: p.images || (imageUrl ? [imageUrl] : []), variant_count: p.variants?.length || null })
-        .eq("id", product.id);
-      synced++;
-    } catch { failed++; }
+      const res = await fetch(
+        `https://api.printful.com/products?limit=${limit}&offset=${offset}`,
+        { headers: { Authorization: `Bearer ${printfulKey}` }, signal: AbortSignal.timeout(20000) }
+      );
+      if (!res.ok) { errors.push(`Printful page ${page}: HTTP ${res.status}`); break; }
+      const data = await res.json();
+      const products = data.result || [];
+      if (!products.length) break;
+
+      for (const p of products) {
+        try {
+          const imageUrl = p.image || null;
+          const images = imageUrl ? [imageUrl] : null;
+          
+          // Try to find existing record by external_id (= Printful product ID)
+          const { data: existing } = await supabase
+            .from("supplier_catalog_products")
+            .select("id")
+            .eq("supplier_id", SUPPLIER_IDS.printful)
+            .eq("external_id", String(p.id))
+            .limit(1);
+
+          if (existing && existing.length > 0) {
+            // Update existing record
+            await supabase.from("supplier_catalog_products")
+              .update({ image_url: imageUrl, images, variant_count: p.variant_count || null })
+              .eq("id", existing[0].id);
+          } else {
+            // Insert new record
+            await supabase.from("supplier_catalog_products")
+              .insert({
+                supplier_id: SUPPLIER_IDS.printful,
+                external_id: String(p.id),
+                external_id_type: "printful_product",
+                name: p.title || p.type_name || `Printful Product ${p.id}`,
+                brand_name: p.brand || null,
+                image_url: imageUrl,
+                images,
+                variant_count: p.variant_count || null,
+              });
+          }
+          synced++;
+        } catch (e) {
+          errors.push(`Printful product ${p.id}: ${e instanceof Error ? e.message : String(e)}`);
+          failed++;
+        }
+      }
+
+      offset += limit;
+      if (products.length < limit) break; // last page
+    } catch (e) {
+      errors.push(`Printful page ${page}: ${e instanceof Error ? e.message : String(e)}`);
+      break;
+    }
   }
-  return { synced, failed };
+
+  return { synced, failed, errors };
 }
 
 async function syncGelato(): Promise<{ synced: number; failed: number; errors: string[] }> {
@@ -239,12 +283,14 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   const supplier = request.nextUrl.searchParams.get("supplier") || "all";
-  const results: Record<string, { synced: number; failed: number }> = {};
-  if (supplier === "all" || supplier === "printful") results.printful = await syncPrintful();
-  if (supplier === "all" || supplier === "gelato") { const r = await syncGelato(); results.gelato = { synced: r.synced, failed: r.failed }; if (r.errors?.length) results.gelatoErrors = r.errors.slice(0, 5); }
+  const results: Record<string, any> = {};
+  const allErrors: string[] = [];
+  
+  if (supplier === "all" || supplier === "printful") { const r = await syncPrintful(); results.printful = { synced: r.synced, failed: r.failed }; if (r.errors?.length) { results.printfulErrors = r.errors.slice(0, 5); allErrors.push(...r.errors.slice(0, 3)); } }
+  if (supplier === "all" || supplier === "gelato") { const r = await syncGelato(); results.gelato = { synced: r.synced, failed: r.failed }; if (r.errors?.length) { results.gelatoErrors = r.errors.slice(0, 5); allErrors.push(...r.errors.slice(0, 3)); } }
   if (supplier === "all" || supplier === "prodigi") results.prodigi = await syncProdigi();
   if (supplier === "all" || supplier === "gooten") results.gooten = await syncGooten();
-  const totalSynced = Object.values(results).reduce((s, r) => s + r.synced, 0);
-  const totalFailed = Object.values(results).reduce((s, r) => s + r.failed, 0);
-  return NextResponse.json({ supplier, results, totalSynced, totalFailed, message: `Synced ${totalSynced} (${totalFailed} failed). Run again for next batch.` });
+  const totalSynced = Object.values(results).reduce((s: number, r: any) => s + (r?.synced || 0), 0);
+  const totalFailed = Object.values(results).reduce((s: number, r: any) => s + (r?.failed || 0), 0);
+  return NextResponse.json({ supplier, results, totalSynced, totalFailed, sampleErrors: allErrors.slice(0, 5), message: `Synced ${totalSynced} (${totalFailed} failed). Run again for next batch.` });
 }

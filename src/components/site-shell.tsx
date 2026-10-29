@@ -85,9 +85,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "Day Ones", href: "/collections/day-ones" },
   ];
 
-  // Admin routes (e.g. /admin) are standalone workspaces — no storefront chrome.
+  // Admin routes and the marketplace are standalone workspaces — no storefront
+  // chrome. The marketplace has its own sidebar + topbar (see marketplace.css)
+  // copied verbatim from the user's HTML mockup.
   const pathname = usePathname();
-  if (pathname.startsWith("/admin")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/marketplace")) {
     return <>{children}</>;
   }
 
