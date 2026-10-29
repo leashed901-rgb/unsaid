@@ -934,3 +934,14 @@ body, button, input, select, textarea {
 /* Toast notification bar — from the marketplace HTML design */
 .shop-toast{position:fixed;right:20px;bottom:20px;z-index:80;background:#2d2835;color:#fff;padding:13px 17px;border-radius:6px;font-size:11px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 .shop-toast.show{opacity:1;transform:none}
+
+/* Collapsible sidebar tree */
+.shop-tree .tree-node{margin-bottom:1px}
+.shop-tree .tree-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;font-size:12px;transition:.15s}
+.shop-tree .tree-row:hover{background:#f2efff}
+.shop-tree .tree-row.active{background:#e5dcf2;font-weight:700}
+.shop-tree .tree-link{display:flex;align-items:center;gap:8px;flex:1;color:inherit;text-decoration:none;font-size:inherit}
+.shop-tree .tree-link .dept-ico{color:#82719d;flex-shrink:0}
+.shop-tree .tree-chev{border:0;background:transparent;color:#a39aaa;cursor:pointer;padding:2px;display:grid;place-items:center;flex-shrink:0}
+.shop-tree .tree-chev:hover{color:#5f4c84}
+.shop-tree .tree-children{border-left:1px solid #e9e2ee;margin-left:16px}
