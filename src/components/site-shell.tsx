@@ -89,7 +89,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   // chrome. The marketplace has its own sidebar + topbar (see marketplace.css)
   // copied verbatim from the user's HTML mockup.
   const pathname = usePathname();
-  if (pathname.startsWith("/admin") || pathname.startsWith("/marketplace")) {
+  if (pathname.startsWith("/admin") || pathname.startsWith("/shop")) {
     return <>{children}</>;
   }
 
