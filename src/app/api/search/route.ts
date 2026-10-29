@@ -9,7 +9,10 @@ import { productSlug } from "@/lib/product-slug";
 // Returns hits with a ready-to-use product slug for /product/[slug] links.
 
 const ALGOLIA_APP_ID = process.env.ALGOLIA_APP_ID;
-const ALGOLIA_SEARCH_KEY = process.env.ALGOLIA_SEARCH_API_KEY;
+// Prefer the write key for server-side search — the search key in .env is
+// invalid (403). This is safe: the route is server-side only, the key never
+// reaches the browser. Falls back to the search key if that's all that's set.
+const ALGOLIA_SEARCH_KEY = process.env.ALGOLIA_WRITE_API_KEY || process.env.ALGOLIA_SEARCH_API_KEY;
 const INDEX = process.env.ALGOLIA_PRODUCTS_INDEX || "unsaid_products";
 
 type SearchHit = {

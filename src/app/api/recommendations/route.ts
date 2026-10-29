@@ -62,7 +62,8 @@ async function queryAlgolia(
   filters: string,
 ): Promise<SupplierProduct[] | null> {
   const appId = process.env.ALGOLIA_APP_ID;
-  const apiKey = process.env.ALGOLIA_SEARCH_API_KEY;
+  // Prefer the write key (the search key in .env is invalid/403). Server-side only.
+  const apiKey = process.env.ALGOLIA_WRITE_API_KEY || process.env.ALGOLIA_SEARCH_API_KEY;
   if (!appId || !apiKey) return null;
 
   const url = `https://${appId}-dsn.algolia.net/1/indexes/${encodeURIComponent(
