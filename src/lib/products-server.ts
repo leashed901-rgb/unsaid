@@ -1,11 +1,12 @@
 import { unstable_cache } from "next/cache";
 import {
-  fetchCategoryByPath,
+  createServerClient,
   fetchProductsByCategoryRecursive,
   fetchSupplierProducts,
   fetchMinPricesBatch,
 } from "@/lib/supabase";
 import { productSlug } from "@/lib/product-slug";
+import { taxonomy } from "@/lib/taxonomy";
 
 // Server-only product fetch — cached via unstable_cache (5-min SWR).
 // Both the shop page (RSC) and the /api/products route share this, so the
@@ -25,6 +26,43 @@ export type CatalogProduct = {
   slug: string;
 };
 
+// Map a slug path to a NAME path via the static taxonomy. Supabase slugs
+// don't always match the static taxonomy slugs (e.g. "wall-art" vs
+// "wall-art-2", "cards-and-stationery" vs "cards-stationery"), but the
+// NAMES always match — so we resolve Supabase categories by name.
+function slugsToNames(slugs: string[]): string[] | null {
+  let nodes: any[] = taxonomy;
+  const names: string[] = [];
+  for (const slug of slugs) {
+    const found = nodes.find((n: any) => n.slug === slug);
+    if (!found) return null;
+    names.push(found.name);
+    nodes = found.children || [];
+  }
+  return names;
+}
+
+// Resolve a Supabase category id by walking the tree by NAME (top → leaf).
+async function resolveCategoryByNames(names: string[]): Promise<string | null> {
+  const supabase = createServerClient();
+  let parentId: string | null = null;
+  let categoryId: string | null = null;
+  for (const name of names) {
+    let query = supabase
+      .from("categories")
+      .select("id")
+      .eq("name", name)
+      .eq("is_active", true);
+    if (parentId !== null) query = query.eq("parent_id", parentId);
+    else query = query.is("parent_id", null);
+    const { data, error } = await query.limit(1);
+    if (error || !data || data.length === 0) return null;
+    categoryId = String(data[0].id);
+    parentId = data[0].id;
+  }
+  return categoryId;
+}
+
 async function fetchCategoryProductsUncached(
   slugs: string[],
   limit = 32,
@@ -38,9 +76,13 @@ async function fetchCategoryProductsUncached(
     rawProducts = r.products;
     total = r.total;
   } else {
-    const result = await fetchCategoryByPath(slugs);
-    if (!result) return { products: [], total: 0 };
-    const r = await fetchProductsByCategoryRecursive(result.category.id, limit, offset);
+    // Resolve by NAME (robust against slug mismatches between the static
+    // taxonomy and Supabase).
+    const names = slugsToNames(slugs);
+    if (!names) return { products: [], total: 0 };
+    const categoryId = await resolveCategoryByNames(names);
+    if (!categoryId) return { products: [], total: 0 };
+    const r = await fetchProductsByCategoryRecursive(categoryId, limit, offset);
     rawProducts = r.products;
     total = r.total;
   }
@@ -75,7 +117,7 @@ export const getCategoryProducts = unstable_cache(
     const slugs = slugsKey ? slugsKey.split("/") : [];
     return fetchCategoryProductsUncached(slugs, limit, offset);
   },
-  ["category-products-v1"],
+  ["category-products-v2"],
   { revalidate: 300, tags: ["catalog"] },
 );
 

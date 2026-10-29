@@ -1,65 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  fetchCategoryByPath,
-  fetchProductsByCategoryRecursive,
-  fetchSupplierProducts,
-  fetchMinPricesBatch,
-} from "@/lib/supabase";
+import { getCategoryProducts } from "@/lib/products-server";
 
-// GET /api/products?path=apparel/men
-// Returns up to 32 supplier catalog products for the given category slug path,
-// each enriched with min price / variant count / sizes / colors.
-// If path is empty (shop root), returns a broad set across all categories.
+// GET /api/products?path=apparel&limit=32&offset=0
+// Shares the SAME name-resolution + cache as the shop pages (RSCs), so the
+// API and the SSR always return identical data. Used for Load More /
+// pagination — the first page comes baked into the SSR HTML.
 export async function GET(req: NextRequest) {
   try {
-  const path = req.nextUrl.searchParams.get("path") || "";
-  const slugs = path.split("/").filter(Boolean);
-
-  let rawProducts;
-  let total: number;
-
-  if (!slugs.length) {
-    // Root — broad fetch across all categories
-    const r = await fetchSupplierProducts({ limit: 32, offset: 0 });
-    rawProducts = r.products;
-    total = r.total;
-  } else {
-    const result = await fetchCategoryByPath(slugs);
-    if (!result) {
-      return NextResponse.json({ products: [], total: 0 });
-    }
-    const r = await fetchProductsByCategoryRecursive(result.category.id, 32, 0);
-    rawProducts = r.products;
-    total = r.total;
-  }
-
-  if (!rawProducts.length) {
-    return NextResponse.json({ products: [], total });
-  }
-
-  const ids = rawProducts.map((p) => p.id);
-  const pricing = await fetchMinPricesBatch(ids);
-
-  const products = rawProducts.map((p) => {
-    const pr = pricing.get(p.id);
-    return {
-      id: p.id,
-      name: p.name,
-      brand: p.brand_name,
-      image: p.image_url || (p.images?.[0] ?? null),
-      images: p.images,
-      variantCount: pr?.variantCount ?? p.variant_count ?? 0,
-      minPrice: pr?.minPrice ?? null,
-      sizes: pr?.sizes ?? [],
-      colors: pr?.colors ?? [],
-    };
-  });
-
-  return NextResponse.json({ products, total });
+    const path = req.nextUrl.searchParams.get("path") || "";
+    const limit = Math.min(Number(req.nextUrl.searchParams.get("limit")) || 32, 64);
+    const offset = Math.max(Number(req.nextUrl.searchParams.get("offset")) || 0, 0);
+    const { products, total } = await getCategoryProducts(path, limit, offset);
+    return NextResponse.json({ products, total });
   } catch (e) {
-    // Missing Supabase env vars at runtime (Vercel dashboard needs
-    // SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY set) — return empty so the
-    // grid shows "No products here yet" instead of a 500.
+    // Missing Supabase env vars at runtime or unexpected failure — return
+    // empty so the grid shows "No products here yet" instead of a 500.
     return NextResponse.json({ products: [], total: 0, error: "catalog-unavailable" });
   }
 }
