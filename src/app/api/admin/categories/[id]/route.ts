@@ -1,0 +1,137 @@
+/**
+ * /api/admin/categories/[id]
+ *
+ * PATCH  — update name/description/sort_order/is_active/parent_id.
+ *          Recomputes level from the parent; enforces 1–5.
+ * DELETE — deactivates (is_active=false) by default — never destroys
+ *          taxonomy without explicit opt-in. Pass ?hard=true for true delete.
+ *          Refuses to hard-delete a category that still has children or
+ *          products.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+
+export async function PATCH(
+  req: NextRequest,
+  ctx: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await ctx.params;
+    const supabase = createServerClient();
+    const body = await req.json().catch(() => ({}));
+
+    const patch: Record<string, unknown> = {};
+    if (typeof body?.name === "string" && body.name.trim()) patch.name = body.name.trim();
+    if (body?.description !== undefined) patch.description = body.description ?? null;
+    if (typeof body?.sortOrder === "number") patch.sort_order = body.sortOrder;
+    if (typeof body?.is_active === "boolean") patch.is_active = body.is_active;
+
+    if (body?.parent_id !== undefined) {
+      const newParentId: string | null = body.parent_id ?? null;
+      if (newParentId === id) {
+        return NextResponse.json({ error: "A category cannot be its own parent" }, { status: 400 });
+      }
+      let level = 1;
+      if (newParentId) {
+        const { data: parent } = await supabase
+          .from("categories")
+          .select("id, level")
+          .eq("id", newParentId)
+          .eq("tenant_id", TENANT_ID)
+          .single();
+        if (!parent) return NextResponse.json({ error: "Parent category not found" }, { status: 404 });
+        level = parent.level + 1;
+      }
+      if (level > 5) {
+        return NextResponse.json({ error: "Category depth is limited to 5 levels" }, { status: 400 });
+      }
+      patch.parent_id = newParentId;
+      patch.level = level;
+    }
+
+    if (!Object.keys(patch).length) {
+      return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+    }
+
+    const { data, error } = await supabase
+      .from("categories")
+      .update(patch)
+      .eq("id", id)
+      .eq("tenant_id", TENANT_ID)
+      .select("id, parent_id, level, name, slug, description, sort_order, is_active")
+      .single();
+    if (error || !data) {
+      return NextResponse.json({ error: "Category not found" }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true, category: data });
+  } catch (e: unknown) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Failed to update category" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  ctx: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await ctx.params;
+    const supabase = createServerClient();
+    const hard = req.nextUrl.searchParams.get("hard") === "true";
+
+    if (!hard) {
+      const { data, error } = await supabase
+        .from("categories")
+        .update({ is_active: false })
+        .eq("id", id)
+        .eq("tenant_id", TENANT_ID)
+        .select("id, is_active")
+        .single();
+      if (error || !data) {
+        return NextResponse.json({ error: "Category not found" }, { status: 404 });
+      }
+      return NextResponse.json({ ok: true, deactivated: true, category: data });
+    }
+
+    // Hard delete: refuse if children or products reference it.
+    const { count: childCount } = await supabase
+      .from("categories")
+      .select("id", { count: "exact", head: true })
+      .eq("parent_id", id);
+    if (childCount) {
+      return NextResponse.json(
+        { error: `Cannot delete: category has ${childCount} child categories` },
+        { status: 409 }
+      );
+    }
+    const { count: prodCount } = await supabase
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .eq("category_id", id);
+    if (prodCount) {
+      return NextResponse.json(
+        { error: `Cannot delete: ${prodCount} products are assigned to this category` },
+        { status: 409 }
+      );
+    }
+    const { error } = await supabase
+      .from("categories")
+      .delete()
+      .eq("id", id)
+      .eq("tenant_id", TENANT_ID);
+    if (error) throw error;
+    return NextResponse.json({ ok: true, deleted: true });
+  } catch (e: unknown) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Failed to delete category" },
+      { status: 500 }
+    );
+  }
+}
