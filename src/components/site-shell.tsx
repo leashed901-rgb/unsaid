@@ -1,0 +1,332 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
+  Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
+} from "lucide-react";
+import { useStore } from "@/lib/store";
+import { menus } from "@/lib/catalog";
+import { FooterColumn, type FooterLink } from "@/components/footer-column";
+
+// SiteShell wraps every page with the storefront chrome:
+// - announcement bar
+// - site header + desktop mega menu + backdrop (X closes, backdrop closes, hover does NOT auto-close)
+// - quick-add modal (from the shared store)
+// - search overlay (from the shared store)
+// - mobile drawer (from the shared store)
+// - footer
+//
+// `{children}` is rendered between the header and the footer.
+// The mega-menu `activeMenu` state is local (not in the store) because it
+// only affects the shell itself. The mega menu closes when a link inside it
+// is clicked (the links call `setActiveMenu(null)`) — no route-change effect
+// needed.
+export function SiteShell({ children }: { children: React.ReactNode }) {
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+
+  const cartCount = useStore((s) => s.cartCount);
+  const quickProduct = useStore((s) => s.quickProduct);
+  const size = useStore((s) => s.size);
+  const added = useStore((s) => s.added);
+  const searchOpen = useStore((s) => s.searchOpen);
+  const mobileMenu = useStore((s) => s.mobileMenu);
+
+  const closeQuickAdd = useStore((s) => s.closeQuickAdd);
+  const setSize = useStore((s) => s.setSize);
+  const addToBag = useStore((s) => s.addToBag);
+  const setSearchOpen = useStore((s) => s.setSearchOpen);
+  const setMobileMenu = useStore((s) => s.setMobileMenu);
+
+  // Lock body scroll when any overlay is open. This is the only effect the
+  // shell needs — it syncs an external system (document.body) with React
+  // state, which is exactly what effects are for.
+  useEffect(() => {
+    document.body.style.overflow = quickProduct || mobileMenu || searchOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [quickProduct, mobileMenu, searchOpen]);
+
+  // Footer link maps — real App Router routes.
+  const exploreLinks: FooterLink[] = [
+    { label: "Shop all products", href: "/shop" },
+    { label: "Best sellers", href: "/shop" },
+    { label: "New arrivals", href: "/shop" },
+    { label: "Bundles & gifts", href: "/shop" },
+    { label: "UnSaid signature line", href: "/signature" },
+  ];
+  const ourWorldLinks: FooterLink[] = [
+    { label: "How it works", href: "/our-world/how-it-works" },
+    { label: "Gift finder", href: "/our-world/gift-finder" },
+    { label: "Guides & stories", href: "/our-world/guides-stories" },
+    { label: "KinnectAI", href: "/our-world/kinnectai" },
+    { label: "Our story", href: "/our-world/our-story" },
+  ];
+  const helpLinks: FooterLink[] = [
+    { label: "Contact us", href: "/help/contact-us" },
+    { label: "FAQ", href: "/help/faq" },
+    { label: "Shipping & returns", href: "/help/shipping-returns" },
+    { label: "Track your order", href: "/help/track-your-order" },
+    { label: "Size guide", href: "/help/size-guide" },
+    { label: "Login", href: "/help/login" },
+  ];
+  const inspirationsLinks: FooterLink[] = [
+    { label: "Funeral homes", href: "/our-world" },
+    { label: "Senior living", href: "/our-world" },
+    { label: "Schools & hospitals", href: "/our-world" },
+    { label: "Wedding planners", href: "/our-world" },
+    { label: "Corporate gifting", href: "/our-world" },
+  ];
+  const collectionsLinks: FooterLink[] = [
+    { label: "Kin Keeper Month", href: "/collections/kin-keeper-month" },
+    { label: "Family by Choice", href: "/collections/family-by-choice" },
+    { label: "Just Because", href: "/collections/just-because" },
+    { label: "Day Ones", href: "/collections/day-ones" },
+  ];
+
+  return (
+    <>
+      <div className="announcement">
+        <span className="announce-dot" /> A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} />
+      </div>
+
+      <header className="site-header">
+        <button className="icon-btn mobile-menu-trigger" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
+          <Menu size={22} />
+        </button>
+        <Link className="wordmark" href="/" aria-label="UnSaid home">un<span>said</span><i>®</i></Link>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {Object.keys(menus).map((item) => (
+            <button
+              key={item}
+              className={`nav-link ${activeMenu === item ? "is-active" : ""}`}
+              onMouseEnter={() => setActiveMenu(item)}
+              onClick={() => setActiveMenu(activeMenu === item ? null : item)}
+            >
+              {item}<ChevronDown size={13} />
+            </button>
+          ))}
+          <Link className="nav-link simple-link" href="/signature">UnSaid signature</Link>
+        </nav>
+        <div className="header-actions">
+          <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
+            <Search size={20} />
+          </button>
+          <Link className="account-link" href="/help/login">Account</Link>
+          <button
+            className="bag-btn"
+            aria-label={`Shopping bag, ${cartCount} items`}
+            onClick={() => alert(cartCount ? `Your bag has ${cartCount} item(s). Checkout integration is a next step.` : "Your bag is ready for something meaningful.")}
+          >
+            <ShoppingBag size={19} /><span>Bag</span><b>{cartCount}</b>
+          </button>
+        </div>
+      </header>
+
+      {activeMenu && (
+        <div className="mega-backdrop" onClick={() => setActiveMenu(null)}>
+          <section
+            className="mega-menu"
+            onClick={(e) => e.stopPropagation()}
+            onMouseEnter={() => setActiveMenu(activeMenu)}
+          >
+            <button className="mega-close" aria-label="Close menu" onClick={() => setActiveMenu(null)}>
+              <X size={18} />
+            </button>
+            <div className="mega-intro">
+              <span className="eyebrow">{menus[activeMenu].eyebrow}</span>
+              <h2>{menus[activeMenu].feature}</h2>
+              <Link href="/shop" className="text-link" onClick={() => setActiveMenu(null)}>
+                Explore the edit <ArrowUpRight size={15} />
+              </Link>
+              <div className="mega-art">
+                <span>Made to<br />mean more.</span>
+                <div className="art-orb" />
+              </div>
+            </div>
+            <div className="mega-groups">
+              {menus[activeMenu].groups.map((group) => (
+                <div className="mega-group" key={group.title}>
+                  <h3>{group.title}</h3>
+                  {group.links.map((link) => (
+                    <Link
+                      href={link.href}
+                      key={link.label}
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      {link.label} <ArrowUpRight size={12} />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {children}
+
+      <footer className="footer">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Link className="wordmark footer-wordmark" href="/" aria-label="UnSaid home">un<span>said</span><i>®</i></Link>
+            <p>For all the things you<br />never quite say.</p>
+            <div className="social-links">
+              <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
+              <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
+              <Link href="/help/contact-us" aria-label="Email"><Mail size={17} /></Link>
+            </div>
+          </div>
+          <FooterColumn title="Explore" links={exploreLinks} />
+          <FooterColumn title="Our world" links={ourWorldLinks} />
+          <FooterColumn title="Help & care" links={helpLinks} />
+          <FooterColumn title="Inspirations" links={inspirationsLinks} />
+          <FooterColumn title="Collections" links={collectionsLinks} />
+        </div>
+        <div className="footer-bottom">
+          <span>© 2025 UnSaid. Made with meaning.</span>
+          <div>
+            <Link href="/help/faq">Privacy</Link>
+            <Link href="/help/faq">Terms</Link>
+            <Link href="/help/faq">Accessibility</Link>
+          </div>
+          <span className="footer-location">Designed for connection <span>✳</span></span>
+        </div>
+      </footer>
+
+      {/* Quick-add modal — driven by the shared store. */}
+      {quickProduct && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) closeQuickAdd(); }}
+        >
+          <section
+            className="quick-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Quick add ${quickProduct.name}`}
+          >
+            <button className="modal-close icon-btn" onClick={closeQuickAdd} aria-label="Close">
+              <X size={21} />
+            </button>
+            <div className="modal-image">
+              <img src={quickProduct.image} alt={quickProduct.name} />
+              <span className="modal-image-label">THE UNSAID EDIT</span>
+            </div>
+            <div className="modal-info">
+              <span className="eyebrow">{quickProduct.category}</span>
+              <h2>{quickProduct.name}</h2>
+              <div className="modal-price">${quickProduct.price.toFixed(2)}</div>
+              <p>{quickProduct.description}</p>
+              <div className="option-label">
+                <span>Color</span><b>{quickProduct.color}</b>
+              </div>
+              <div className="color-dot-row">
+                <span className="color-dot selected" />
+                <span className="color-dot color-dot-alt" />
+                <span className="color-dot color-dot-blue" />
+              </div>
+              <div className="option-label size-label">
+                <span>Choose size</span>
+                <Link href="/help/size-guide">Size guide</Link>
+              </div>
+              <div className="size-options">
+                {quickProduct.sizes.map((s) => (
+                  <button
+                    key={s}
+                    className={size === s ? "size-option selected" : "size-option"}
+                    onClick={() => setSize(s)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              {added ? (
+                <div className="added-confirm">
+                  <Check size={17} /> Added to your bag
+                  <button onClick={closeQuickAdd}>Continue shopping</button>
+                </div>
+              ) : (
+                <button
+                  className="button button-dark modal-add"
+                  onClick={addToBag}
+                  disabled={!size}
+                >
+                  Add to bag — ${quickProduct.price.toFixed(2)} <ArrowRight size={16} />
+                </button>
+              )}
+              <div className="modal-footnote">
+                <Truck size={15} /> Complimentary shipping on orders $75+
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Search overlay — driven by the shared store. */}
+      {searchOpen && (
+        <div className="search-overlay">
+          <button
+            className="search-close icon-btn"
+            aria-label="Close search"
+            onClick={() => setSearchOpen(false)}
+          >
+            <X size={22} />
+          </button>
+          <span className="eyebrow">What are you looking for?</span>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearchOpen(false);
+            }}
+          >
+            <Search size={24} />
+            <input autoFocus placeholder="Try “chosen family” or “gifts”" />
+            <button type="submit">Search <ArrowRight size={16} /></button>
+          </form>
+          <div className="search-suggestions">
+            <span>POPULAR RIGHT NOW</span>
+            <Link href="/relationships/kin-keeper" onClick={() => setSearchOpen(false)}>Kin Keeper</Link>
+            <Link href="/shop" onClick={() => setSearchOpen(false)}>New arrivals</Link>
+            <Link href="/shop" onClick={() => setSearchOpen(false)}>Gifts under $50</Link>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile drawer — driven by the shared store. */}
+      {mobileMenu && (
+        <div className="mobile-drawer-backdrop" onClick={() => setMobileMenu(false)}>
+          <aside className="mobile-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-head">
+              <Link className="wordmark" href="/" onClick={() => setMobileMenu(false)}>un<span>said</span><i>®</i></Link>
+              <button className="icon-btn" onClick={() => setMobileMenu(false)} aria-label="Close menu">
+                <X size={22} />
+              </button>
+            </div>
+            {Object.entries(menus).map(([key, menu]) => (
+              <details key={key} className="mobile-menu-group">
+                <summary>{key}<Plus size={16} /></summary>
+                {menu.groups.flatMap((g) => g.links).map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenu(false)}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </details>
+            ))}
+            <Link
+              href="/shop"
+              className="button button-dark drawer-cta"
+              onClick={() => setMobileMenu(false)}
+            >
+              Shop all products <ArrowRight size={16} />
+            </Link>
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

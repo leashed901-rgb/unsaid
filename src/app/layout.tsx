@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { SiteShell } from "@/components/site-shell";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -32,7 +33,7 @@ export default function RootLayout({
       <body
         className={`${dmSans.variable} ${manrope.variable} antialiased`}
       >
-        {children}
+        <SiteShell>{children}</SiteShell>
         <Toaster />
       </body>
     </html>
