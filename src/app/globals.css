@@ -945,3 +945,97 @@ body, button, input, select, textarea {
 .shop-tree .tree-chev{border:0;background:transparent;color:#a39aaa;cursor:pointer;padding:2px;display:grid;place-items:center;flex-shrink:0}
 .shop-tree .tree-chev:hover{color:#5f4c84}
 .shop-tree .tree-children{border-left:1px solid #e9e2ee;margin-left:16px}
+
+/* ── Product detail page (/product/[id]) ─────────────────────
+   Minimal additions on top of the existing storefront vocabulary
+   (`.button`, `.button-dark`, `.eyebrow`, `.product-image-wrap`,
+   `.product-card`, `.product-details`, …). Serif headings, lavender
+   accents, `--accent`/`--ink` color tokens — same aesthetic.
+*/
+
+.product-detail-wrap{max-width:1280px;margin:0 auto;padding:34px 5.2% 60px}
+.product-detail{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:start}
+
+/* Gallery */
+.product-gallery{position:sticky;top:96px;display:flex;flex-direction:column;gap:14px}
+.product-gallery-main{display:block}
+.product-image-wrap-lg{aspect-ratio:1/1;border-radius:4px;overflow:hidden}
+.product-hero-img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.product-hero-placeholder{width:100%;height:100%;background:linear-gradient(135deg,#f2eff7 0%,#e8e1f3 100%)}
+.product-thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.product-thumb{width:64px;height:64px;border:1px solid var(--line);border-radius:4px;overflow:hidden;padding:0;background:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.product-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.product-thumb.is-active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(120,96,168,.18)}
+.product-thumb:hover{border-color:#b8a6d6}
+
+/* Info column */
+.product-info{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.product-title{font-family:var(--serif);font-size:34px;line-height:1.12;letter-spacing:-.01em;color:var(--ink);margin:0;font-weight:400}
+.product-price-row{display:flex;align-items:baseline;gap:14px;margin-top:2px}
+.product-price-large{font-size:16px;font-weight:700;color:var(--ink)}
+.product-price-muted{color:var(--muted);font-weight:500}
+.product-variant-count{font-size:10px;color:var(--muted);letter-spacing:.02em}
+.product-description{font-size:13px;line-height:1.6;color:#4a4754;margin:6px 0 0;max-width:46ch}
+
+/* Variant selectors */
+.variant-block{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.variant-head{display:flex;justify-content:space-between;align-items:baseline}
+.variant-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--ink)}
+.variant-current{font-size:11px;color:var(--muted)}
+.variant-chips{display:flex;flex-wrap:wrap;gap:8px}
+.size-chip{min-height:40px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:11px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.size-chip:hover{border-color:#b8a6d6}
+.size-chip.is-selected{border-color:var(--accent);background:#f5f1fb;box-shadow:0 0 0 2px rgba(120,96,168,.14)}
+.variant-chips-color{gap:10px}
+.color-dot{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);padding:0;cursor:pointer;transition:box-shadow .2s,border-color .2s,transform .15s}
+.color-dot:hover{transform:scale(1.06)}
+.color-dot.is-selected{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--accent)}
+
+/* Materials */
+.product-materials{margin-top:10px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.product-materials p{font-size:12px;line-height:1.55;color:#5a5664;margin:0;max-width:46ch}
+
+/* Buy box */
+.buy-box{display:flex;align-items:stretch;gap:12px;margin-top:18px;flex-wrap:wrap}
+.qty-stepper{display:flex;align-items:center;border:1px solid var(--line);background:#fff}
+.qty-btn{width:42px;height:48px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+.qty-btn:hover:not(:disabled){background:#f2eff7}
+.qty-btn:disabled{color:#c4c0cb;cursor:not-allowed}
+.qty-value{min-width:34px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.buy-btn{flex:1;min-width:220px;justify-content:center}
+.buy-btn.is-added{background:var(--accent)}
+.buy-btn:disabled{opacity:.5;cursor:not-allowed}
+.buy-note{font-size:11px;color:var(--muted);margin:8px 0 0;flex-basis:100%}
+
+/* Trust line */
+.trust-line{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+.trust-line li{display:flex;align-items:center;gap:10px;font-size:11px;color:#5a5664}
+.trust-line li svg{color:var(--accent);flex-shrink:0}
+.cart-count-line{font-size:11px;color:var(--muted);margin:14px 0 0}
+.cart-count-line a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Recommendations rail */
+.reco-section{max-width:1280px;margin:64px auto 0;padding:0 5.2% 80px}
+.reco-head{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.reco-title{font-family:var(--serif);font-size:26px;font-weight:400;color:var(--ink);margin:0;letter-spacing:-.01em}
+.reco-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.reco-card{display:flex;flex-direction:column}
+.reco-card .product-image-wrap{aspect-ratio:.79}
+.reco-skeleton{aspect-ratio:.79;border-radius:4px;background:linear-gradient(100deg,#f2f0f3 30%,#ece9f0 50%,#f2f0f3 70%);background-size:200% 100%;animation:skelShimmer 1.4s linear infinite}
+@keyframes skelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Responsive */
+@media (max-width:900px){
+  .product-detail{grid-template-columns:1fr;gap:32px}
+  .product-gallery{position:static;top:auto}
+  .reco-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+}
+@media (max-width:540px){
+  .product-detail-wrap{padding:22px 5.2% 40px}
+  .product-title{font-size:27px}
+  .product-price-large{font-size:15px}
+  .buy-btn{min-width:100%}
+  .reco-section{padding:0 5.2% 56px}
+  .reco-grid{grid-template-columns:1fr}
+  .product-thumb{width:54px;height:54px}
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, Fragment } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -18,6 +18,8 @@ import {
   Gem, ArrowLeft,
 } from "lucide-react";
 import { taxonomy, findCategoryByPath, getTopDepartments, type TaxonomyNode } from "@/lib/taxonomy";
+import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
+import { PromoBand } from "@/components/promo-band";
 
 const PER_PAGE = 8;
 
@@ -152,6 +154,25 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
     setToast(msg);
     setTimeout(() => setToast(""), 2300);
   }
+
+  // Fetch real supplier-catalog products for the current category from Supabase
+  // (client-initiated via the API route — not a per-render server query).
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/products?path=${slugs.join("/")}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setProducts(data.products || []);
+        setLoading(false);
+      })
+      .catch(() => {
+        setProducts([]);
+        setLoading(false);
+      });
+  }, [slugs]);
 
   // Sidebar is scope-driven (Amazon-style): it shows the children of the
   // current category only — never the full 19-department tree. At a leaf
@@ -292,12 +313,31 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             </div>
           </div>
 
-          {/* Products will be hooked in later */}
+          {/* Product grid — up to 32 real catalog cards from Supabase,
+              with the PromoBand inserted every 8 cards. */}
           <div className="shop-grid">
-            <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
-              <h3>Products loading</h3>
-              <p>The catalog is being connected. The navigation is fully operational.</p>
-            </div>
+            {loading ? (
+              <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
+                <h3>Loading products…</h3>
+                <p>Pulling the latest from the catalog.</p>
+              </div>
+            ) : products.length === 0 ? (
+              <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
+                <h3>No products here yet</h3>
+                <p>This category’s catalog is still being populated.</p>
+              </div>
+            ) : (
+              products.map((p, i) => (
+                <Fragment key={p.id}>
+                  <CatalogCard p={p} index={i} />
+                  {(i + 1) % 8 === 0 && i < products.length - 1 && (
+                    <div style={{ gridColumn: "1/-1" }}>
+                      <PromoBand />
+                    </div>
+                  )}
+                </Fragment>
+              ))
+            )}
           </div>
         </div>
       </div>
