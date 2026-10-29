@@ -4,6 +4,7 @@ import { Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/catalog";
+import { productSlug } from "@/lib/product-slug";
 
 export function ProductCard({ p, index }: { p: Product; index: number }) {
   const saved = useStore((s) => s.saved.includes(p.id));
@@ -13,7 +14,7 @@ export function ProductCard({ p, index }: { p: Product; index: number }) {
   return (
     <article className="product-card" style={{ animationDelay: `${index * 70}ms` }}>
       <div className="product-image-wrap">
-        <Link href="/shop" className="product-image-link" aria-label={`View ${p.name}`}>
+        <Link href={`/product/${productSlug(p.name, String(p.id))}`} className="product-image-link" aria-label={`View ${p.name}`}>
           <img src={p.image} alt={p.name} loading="lazy" />
         </Link>
         {p.badge && <span className="product-badge">{p.badge}</span>}
