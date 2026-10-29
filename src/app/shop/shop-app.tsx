@@ -15,6 +15,7 @@ import {
   Armchair, Bed, ChefHat, Utensils,
   Bath, Sticker,
   Camera, Frame,
+  Gem,
 } from "lucide-react";
 import { taxonomy, findCategoryByPath, getTopDepartments, type TaxonomyNode } from "@/lib/taxonomy";
 
