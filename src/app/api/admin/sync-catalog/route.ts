@@ -57,37 +57,112 @@ async function syncPrintful(): Promise<{ synced: number; failed: number }> {
   return { synced, failed };
 }
 
-async function syncGelato(): Promise<{ synced: number; failed: number }> {
+async function syncGelato(): Promise<{ synced: number; failed: number; errors: string[] }> {
   const supabase = getSupabase();
   const gelatoKey = process.env.GELATO_API_KEY;
-  if (!gelatoKey) return { synced: 0, failed: 0 };
-  const { data: products } = await supabase
+  if (!gelatoKey) return { synced: 0, failed: 0, errors: ["No GELATO_API_KEY"] };
+  const errors: string[] = [];
+
+  // Step 1: Fetch the full Gelato catalog and build a name→productUid map
+  // Gelato API: GET https://product.gelatoapis.com/v3/products?limit=100&offset=0
+  // Auth: X-API-KEY header
+  const gelatoCatalog: Map<string, { productUid: string; id: string }> = new Map();
+  let offset = 0;
+  const limit = 100;
+  for (let page = 0; page < 50; page++) { // max 5000 products
+    try {
+      const res = await fetch(
+        `https://product.gelatoapis.com/v3/products?limit=${limit}&offset=${offset}`,
+        { headers: { "X-API-KEY": gelatoKey, "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000) }
+      );
+      if (!res.ok) { errors.push(`Gelato catalog page ${page}: HTTP ${res.status}`); break; }
+      const json = await res.json();
+      const products = json.products || [];
+      if (!products.length) break;
+      for (const p of products) {
+        // Map by productUid and by name for matching
+        gelatoCatalog.set(p.productUid, { productUid: p.productUid, id: p.id });
+        if (p.productNameUid) gelatoCatalog.set(p.productNameUid, { productUid: p.productUid, id: p.id });
+      }
+      offset += limit;
+      if (products.length < limit) break; // last page
+    } catch (e) {
+      errors.push(`Gelato catalog page ${page}: ${e instanceof Error ? e.message : String(e)}`);
+      break;
+    }
+  }
+
+  // Step 2: Get our DB products without images
+  const { data: dbProducts } = await supabase
     .from("supplier_catalog_products")
     .select("id,external_id,name")
     .eq("supplier_id", SUPPLIER_IDS.gelato)
     .is("image_url", null)
-    .limit(100);
-  if (!products?.length) return { synced: 0, failed: 0 };
+    .limit(50); // smaller batch since we also fetch details
+
+  if (!dbProducts?.length) return { synced: 0, failed: 0, errors };
+
   let synced = 0, failed = 0;
-  for (const product of products) {
+
+  // Step 3: For each DB product, try to find a match in the Gelato catalog
+  for (const product of dbProducts) {
     try {
-      const productRef = product.external_id.replace(/^gelato:/, "");
-      const res = await fetch(`https://api.gelato.com/v2/products/${encodeURIComponent(productRef)}`, {
-        headers: { apikey: gelatoKey },
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok) { failed++; continue; }
-      const json = await res.json();
-      const p = json.data || json;
-      const imageUrl = p.image_url || p.imageUrl || p.images?.[0]?.url || null;
-      const images = p.images?.map((img: any) => img.url || img).filter(Boolean) || [];
-      await supabase.from("supplier_catalog_products")
-        .update({ image_url: imageUrl, images })
-        .eq("id", product.id);
-      synced++;
-    } catch { failed++; }
+      // The external_id is like "gelato:Calendars / LT / 100-lb-cover-coated-silk"
+      // Try to extract a productUid or name from it
+      const ref = product.external_id.replace(/^gelato:/, "").toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+      
+      // Try direct productUid lookup
+      let match = gelatoCatalog.get(ref);
+      
+      // Try matching by name
+      if (!match) {
+        for (const [key, val] of gelatoCatalog) {
+          if (key.toLowerCase().includes(ref.substring(0, 20)) || ref.includes(key.toLowerCase().substring(0, 20))) {
+            match = val;
+            break;
+          }
+        }
+      }
+
+      if (match) {
+        // Fetch product detail to get image URLs
+        const detailRes = await fetch(
+          `https://product.gelatoapis.com/v3/products/${encodeURIComponent(match.productUid)}`,
+          { headers: { "X-API-KEY": gelatoKey, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000) }
+        );
+        if (detailRes.ok) {
+          const detail = await detailRes.json();
+          // Look for image/preview fields per Gelato API docs
+          const imageUrl = detail.externalPreviewUrl || detail.externalThumbnailUrl || detail.previewUrl || null;
+          const images: string[] = [];
+          if (imageUrl) images.push(imageUrl);
+          if (detail.imagePlaceholders) {
+            for (const ph of detail.imagePlaceholders) {
+              if (ph.previewUrl) images.push(ph.previewUrl);
+            }
+          }
+          // Update with whatever we found (even if imageUrl is null, store the productUid)
+          await supabase.from("supplier_catalog_products")
+            .update({ image_url: imageUrl, images: images.length ? images : null, external_id: `gelato:${match.productUid}` })
+            .eq("id", product.id);
+          synced++;
+        } else {
+          // Store just the productUid even without images
+          await supabase.from("supplier_catalog_products")
+            .update({ external_id: `gelato:${match.productUid}` })
+            .eq("id", product.id);
+          synced++;
+        }
+      } else {
+        failed++;
+      }
+    } catch (e) {
+      errors.push(`Gelato product ${product.external_id}: ${e instanceof Error ? e.message : String(e)}`);
+      failed++;
+    }
   }
-  return { synced, failed };
+
+  return { synced, failed, errors };
 }
 
 async function syncProdigi(): Promise<{ synced: number; failed: number }> {
@@ -166,7 +241,7 @@ export async function POST(request: NextRequest) {
   const supplier = request.nextUrl.searchParams.get("supplier") || "all";
   const results: Record<string, { synced: number; failed: number }> = {};
   if (supplier === "all" || supplier === "printful") results.printful = await syncPrintful();
-  if (supplier === "all" || supplier === "gelato") results.gelato = await syncGelato();
+  if (supplier === "all" || supplier === "gelato") { const r = await syncGelato(); results.gelato = { synced: r.synced, failed: r.failed }; if (r.errors?.length) results.gelatoErrors = r.errors.slice(0, 5); }
   if (supplier === "all" || supplier === "prodigi") results.prodigi = await syncProdigi();
   if (supplier === "all" || supplier === "gooten") results.gooten = await syncGooten();
   const totalSynced = Object.values(results).reduce((s, r) => s + r.synced, 0);

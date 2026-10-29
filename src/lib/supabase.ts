@@ -29,7 +29,132 @@ export function createBrowserClient() {
   return createClient(url, key);
 }
 
-// ── Types matching the Supabase schema ──────────────────────
+// ── Types ────────────────────────────────────────────────────
+
+export type SupplierProduct = {
+  id: string;
+  supplier_id: string;
+  external_id: string;
+  external_id_type: string | null;
+  name: string;
+  brand_name: string | null;
+  category_id: string | null;
+  variant_count: number | null;
+  image_url: string | null;
+  images: string[] | null;
+  created_at: string;
+};
+
+export type SupplierVariant = {
+  id: string;
+  supplier_id: string;
+  supplier_catalog_product_id: string;
+  external_id: string;
+  name: string;
+  size: string | null;
+  color: string | null;
+  print_specs: Record<string, unknown> | null;
+  price_snapshot: number | null;
+  created_at: string;
+};
+
+// ── Query helpers for supplier catalog ───────────────────────
+
+/**
+ * Fetch supplier catalog products with server-side pagination.
+ * Returns products that have images first, then those without.
+ */
+export async function fetchSupplierProducts(opts: {
+  categoryId?: string | null;
+  hasImagesOnly?: boolean;
+  limit?: number;
+  offset?: number;
+} = {}): Promise<{ products: SupplierProduct[]; total: number }> {
+  const supabase = createServerClient();
+  const limit = opts.limit ?? 24;
+  const offset = opts.offset ?? 0;
+
+  let query = supabase
+    .from("supplier_catalog_products")
+    .select("*", { count: "exact" });
+
+  if (opts.categoryId) {
+    query = query.eq("category_id", opts.categoryId);
+  }
+
+  if (opts.hasImagesOnly) {
+    query = query.not("image_url", "is", null);
+  }
+
+  const { data, count, error } = await query
+    .order("image_url", { ascending: false, nullsFirst: false })
+    .order("name", { ascending: true })
+    .range(offset, offset + limit - 1);
+
+  if (error || !data) return { products: [], total: 0 };
+  return { products: data as SupplierProduct[], total: count ?? 0 };
+}
+
+/**
+ * Fetch variants for a specific supplier catalog product.
+ * Returns size/color options and pricing.
+ */
+export async function fetchVariantsForProduct(productId: string): Promise<SupplierVariant[]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("supplier_catalog_variants")
+    .select("*")
+    .eq("supplier_catalog_product_id", productId)
+    .order("price_snapshot", { ascending: true });
+
+  if (error || !data) return [];
+  return data as SupplierVariant[];
+}
+
+/**
+ * Get the minimum price from variants for a product.
+ */
+export async function fetchMinPrice(productId: string): Promise<number | null> {
+  const variants = await fetchVariantsForProduct(productId);
+  const prices = variants
+    .map((v) => v.price_snapshot)
+    .filter((p): p is number => p !== null && p > 0);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+/**
+ * Batch fetch min prices for multiple products.
+ * More efficient than calling fetchMinPrice for each.
+ */
+export async function fetchMinPricesBatch(productIds: string[]): Promise<Map<string, { minPrice: number | null; variantCount: number; sizes: string[]; colors: string[] }>> {
+  const supabase = createServerClient();
+  const result = new Map<string, { minPrice: number | null; variantCount: number; sizes: string[]; colors: string[] }>();
+
+  if (!productIds.length) return result;
+
+  const { data, error } = await supabase
+    .from("supplier_catalog_variants")
+    .select("supplier_catalog_product_id, price_snapshot, size, color")
+    .in("supplier_catalog_product_id", productIds);
+
+  if (error || !data) return result;
+
+  for (const v of data) {
+    const pid = v.supplier_catalog_product_id;
+    if (!result.has(pid)) {
+      result.set(pid, { minPrice: null, variantCount: 0, sizes: [], colors: [] });
+    }
+    const entry = result.get(pid)!;
+    entry.variantCount++;
+    if (v.price_snapshot && (entry.minPrice === null || v.price_snapshot < entry.minPrice)) {
+      entry.minPrice = v.price_snapshot;
+    }
+    if (v.size && !entry.sizes.includes(v.size)) entry.sizes.push(v.size);
+    if (v.color && !entry.colors.includes(v.color)) entry.colors.push(v.color);
+  }
+
+  return result;
+}
 
 export type Category = {
   id: string;
