@@ -1,0 +1,367 @@
+   310→<script>
+   311→(() => {
+   312→const themes = [
+   313→["💐","Mother's Day"],["🎓","School Spirit"],["🥂","Bachelor(ette) Party"],["🕊️","In Loving Memory"],["💘","Valentine's Day"],["🧶","Ugly Christmas Sweater"],["🔥","Trending Now"],["🦃","Thanksgiving"],["🏳️‍🌈","LGBTQ+"],["🏡","Family"],["😂","Funny"],["🩺","Professions"],["🇺🇸","Patriotism"],["🏀","Sports"],["💚","Causes & Awareness"],["☀️","Positive Vibes"],["✝️","Faith & Spirituality"],["🎸","Hobbies"],["❄️","Winter Holidays"],["🎉","Life Events"],["🔤","Typography"],["📍","Places"],["🌿","Nature"],["📼","Vintage"],["🦇","Gothic"],["🐾","Pets"],["🎬","Pop Culture"],["☕","Food & Drink"],["🦋","Animals"],["🎨","Cartoons"],["🌀","Abstract"],["👾","Characters"],["🎃","Halloween"]
+   314→];
+   315→const presets = [
+   316→{title:"Good vibes",emoji:"✺",bg:"#f6edff",fg:"#7258e8",text:"GOOD VIBES",category:"Positive Vibes"},
+   317→{title:"Wildflower",emoji:"✿",bg:"#f9efe5",fg:"#b46c45",text:"WILD FLOWER",category:"Nature"},
+   318→{title:"Retro smile",emoji:"☻",bg:"#ffedcb",fg:"#d95d39",text:"STAY GROOVY",category:"Vintage"},
+   319→{title:"Love club",emoji:"♥",bg:"#ffe9ee",fg:"#e45173",text:"LOVE CLUB",category:"Valentine's Day"},
+   320→{title:"Mountain life",emoji:"▲",bg:"#e4f0e9",fg:"#356b56",text:"OUTSIDE MORE",category:"Nature"},
+   321→{title:"Lucky charm",emoji:"☘",bg:"#e4f5e8",fg:"#208251",text:"FEELING LUCKY",category:"Positive Vibes"},
+   322→{title:"Spooky season",emoji:"☠",bg:"#292432",fg:"#ff9c4a",text:"SPOOKY",category:"Halloween"},
+   323→{title:"Weekend mode",emoji:"☼",bg:"#e5efff",fg:"#315dba",text:"WEEKEND MODE",category:"Funny"}
+   324→];
+   325→const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+   326→let selectedTheme = "Trending Now", currentSide = "Front", garmentColor="#ffffff", zoom=1, selectedNode=null, items=[], uploaded=[], history=[], future=[], modalAction=null, idCounter=0;
+   327→const stageW=420, stageH=500;
+   328→const stage = new Konva.Stage({container:"konvaContainer",width:stageW,height:stageH});
+   329→const bgLayer = new Konva.Layer(), artLayer = new Konva.Layer(), uiLayer = new Konva.Layer();
+   330→stage.add(bgLayer,artLayer,uiLayer);
+   331→const productGroup = new Konva.Group();
+   332→bgLayer.add(productGroup);
+   333→let shirtShape;
+   334→function drawProduct(){
+   335→ productGroup.destroyChildren();
+   336→ const type=$("#productType").value;
+   337→ if(type==="Ceramic Mug"){
+   338→   productGroup.add(new Konva.Rect({x:90,y:145,width:235,height:205,fill:garmentColor,cornerRadius:17,stroke:"#e2e2e8",strokeWidth:2,shadowColor:"#000",shadowBlur:14,shadowOpacity:.06,shadowOffsetY:5}));
+   339→   productGroup.add(new Konva.Arc({x:322,y:247,innerRadius:34,outerRadius:45,angle:180,rotation:-90,fill:garmentColor,stroke:"#e2e2e8",strokeWidth:2}));
+   340→ } else if(type==="Tote Bag"){
+   341→   productGroup.add(new Konva.Arc({x:210,y:160,innerRadius:44,outerRadius:51,angle:180,rotation:180,stroke:"#d8d8de",strokeWidth:13}));
+   342→   productGroup.add(new Konva.Rect({x:87,y:175,width:246,height:265,fill:garmentColor,stroke:"#dedee4",strokeWidth:2,cornerRadius:[5,5,16,16],shadowColor:"#000",shadowBlur:12,shadowOpacity:.06,shadowOffsetY:5}));
+   343→ } else if(type==="Poster"){
+   344→   productGroup.add(new Konva.Rect({x:48,y:36,width:324,height:428,fill:garmentColor,stroke:"#e2e2e8",strokeWidth:2,shadowColor:"#000",shadowBlur:15,shadowOpacity:.1,shadowOffsetY:6}));
+   345→ } else {
+   346→   const hoodie=type==="Premium Hoodie";
+   347→   const scale=type==="Crewneck Sweatshirt"?1.03:1;
+   348→   productGroup.add(new Konva.Line({points:[155,96,126,107,79,137,47,220,92,240,118,195,118,424,302,424,302,195,328,240,373,220,341,137,294,107,265,96],closed:true,fill:garmentColor,stroke:"#dedee5",strokeWidth:2,lineJoin:"round",shadowColor:"#000",shadowBlur:13,shadowOpacity:.06,shadowOffsetY:5}));
+   349→   productGroup.add(new Konva.Line({points:[155,96,175,116,210,129,245,116,265,96,246,80,174,80],closed:true,fill:garmentColor,stroke:"#dedee5",strokeWidth:2,lineJoin:"round"}));
+   350→   productGroup.add(new Konva.Line({points:[175,81,181,111,210,128,239,111,245,81],stroke:"#e3e3e8",strokeWidth:2,lineJoin:"round"}));
+   351→   if(hoodie){productGroup.add(new Konva.Line({points:[165,84,155,50,180,35,210,45,240,35,265,50,255,84],closed:true,fill:garmentColor,stroke:"#dedee5",strokeWidth:2,lineJoin:"round"}));productGroup.add(new Konva.Line({points:[194,132,194,179],stroke:"#d9d9e0",strokeWidth:2}));productGroup.add(new Konva.Line({points:[226,132,226,179],stroke:"#d9d9e0",strokeWidth:2}));}
+   352→   productGroup.add(new Konva.Line({points:[117,393,303,393],stroke:"#e3e3e8",strokeWidth:2}));
+   353→ }
+   354→ // Print zone
+   355→ productGroup.add(new Konva.Rect({x:130,y:155,width:160,height:205,fill:"rgba(114,88,232,0.035)",stroke:"#bfb5ff",strokeWidth:1,dash:[5,5],cornerRadius:3,listening:false}));
+   356→ productGroup.add(new Konva.Text({x:130,y:363,width:160,text:"PRINT AREA",align:"center",fontSize:8,fontFamily:"DM Sans",fill:"#b0a5ee",letterSpacing:1,listening:false}));
+   357→ bgLayer.draw();
+   358→}
+   359→function setCanvasZoom(z){zoom=Math.max(.65,Math.min(1.35,z));stage.scale({x:zoom,y:zoom});stage.width(stageW*zoom);stage.height(stageH*zoom);$("#canvasFrame").style.width=(stageW*zoom)+"px";$("#canvasFrame").style.height=(stageH*zoom)+"px";$("#zoomValue").textContent=Math.round(zoom*100)+"%";stage.draw();}
+   360→function snapshot(){history.push(JSON.stringify(items.map(n=>n.toJSON())));if(history.length>40)history.shift();future=[];$("#saveStatus").textContent="Unsaved changes";}
+   361→function addText(text,opts={}){
+   362→ snapshot(); const node=new Konva.Text({x:opts.x??155,y:opts.y??225,text:text||"Your text",fontSize:opts.fontSize||28,fontFamily:opts.fontFamily||"Space Grotesk",fontStyle:opts.fontStyle||"bold",fill:opts.fill||"#202126",align:"center",width:opts.width||180,wrap:"word",lineHeight:1.15,draggable:true,rotation:opts.rotation||0,name:"Text",opacity:1});
+   363→ attachNode(node);artLayer.add(node);items.push(node);selectNode(node);artLayer.draw();updateLayers();return node;
+   364→}
+   365→function addShapeDesign(preset){
+   366→ snapshot();let group=new Konva.Group({x:stageW/2,y:stageH/2,offsetX:90,offsetY:70,draggable:true,name:preset.title});
+   367→ const bg=new Konva.Rect({x:0,y:0,width:180,height:140,fill:preset.bg,cornerRadius:14});
+   368→ const icon=new Konva.Text({x:0,y:17,width:180,text:preset.emoji,fontSize:43,align:"center",fontFamily:"Arial",fill:preset.fg});
+   369→ const txt=new Konva.Text({x:8,y:79,width:164,text:preset.text,fontSize:20,fontFamily:"Space Grotesk",fontStyle:"bold",align:"center",fill:preset.fg,wrap:"word"});
+   370→ group.add(bg,icon,txt);attachNode(group);artLayer.add(group);items.push(group);selectNode(group);artLayer.draw();updateLayers();toast("Design added to canvas");
+   371→}
+   372→function attachNode(node){
+   373→ node.on("click tap",e=>{e.cancelBubble=true;selectNode(node);});
+   374→ node.on("dragend transformend",()=>{syncInspector();updateLayers();$("#saveStatus").textContent="Unsaved changes";});
+   375→ node.on("dblclick dbltap",()=>{if(node instanceof Konva.Text){const val=prompt("Edit text",node.text());if(val!==null){snapshot();node.text(val);artLayer.draw();syncInspector();}}});
+   376→}
+   377→function selectNode(node){
+   378→ selectedNode=node;$("#noSelection").classList.toggle("hidden",!!node);$("#selectionControls").classList.toggle("hidden",!node);$("#selectedBadge").textContent=node?(node instanceof Konva.Text?"Text":node.name()||"Artwork"):"No selection";
+   379→ uiLayer.destroyChildren();
+   380→ if(node){const tr=new Konva.Transformer({nodes:[node],rotateEnabled:true,enabledAnchors:["top-left","top-right","bottom-left","bottom-right"],borderStroke:"#7258e8",anchorStroke:"#7258e8",anchorFill:"#fff",anchorSize:8,borderDash:[4,3],padding:5});uiLayer.add(tr);tr.moveToTop();syncInspector();}
+   381→ uiLayer.draw();updateLayers();
+   382→}
+   383→function syncInspector(){
+   384→ if(!selectedNode)return;
+   385→ const n=selectedNode;$("#layerName").value=n.name()||"Artwork";$("#objX").value=Math.round(n.x());$("#objY").value=Math.round(n.y());$("#objWidth").value=Math.round(n.width()*n.scaleX());$("#objHeight").value=Math.round(n.height()*n.scaleY());$("#objOpacity").value=Math.round(n.opacity()*100);$("#opacityLabel").textContent=$("#objOpacity").value+"%";
+   386→ const isText=n instanceof Konva.Text;$("#textContentField").classList.toggle("hidden",!isText);$("#fontField").classList.toggle("hidden",!isText);$("#colorField").classList.toggle("hidden",!isText);
+   387→ if(isText){$("#objText").value=n.text();$("#objFont").value=n.fontFamily();$("#customColor").value=toHex(n.fill())||"#202126";}
+   388→}
+   389→function toHex(c){if(typeof c==="string"&&c.startsWith("#"))return c;return "#202126"}
+   390→function updateLayers(){
+   391→ $("#layerCount").textContent=items.length+" item"+(items.length===1?"":"s");const list=$("#layersList");list.innerHTML="";
+   392→ if(!items.length){list.innerHTML='<div class="small-muted">Your canvas is ready for its first design.</div>';return;}
+   393→ [...items].reverse().forEach((n)=>{const row=document.createElement("button");row.className="category"+(n===selectedNode?" active":"");row.innerHTML=`<span class="cat-icon">${n instanceof Konva.Text?"T":"▧"}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(n.name()||"Artwork")}</span><span class="count">◉</span>`;row.onclick=()=>selectNode(n);list.appendChild(row);});
+   394→}
+   395→function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+   396→function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400);}
+   397→
+   398→const sideItems = {Front: [], Back: []};
+   399→function captureCurrentSide(){sideItems[currentSide]=items.map(n=>n.toJSON());}
+   400→function restoreSide(side){
+   401→  artLayer.destroyChildren(); items=[];
+   402→  (sideItems[side]||[]).forEach(obj=>{const node=Konva.Node.create(obj);attachNode(node);artLayer.add(node);items.push(node);});
+   403→  selectedNode=null; selectNode(null); artLayer.draw(); updateLayers();
+   404→}
+   405→function themePreset(name){
+   406→ const map = {
+   407→  "Mother's Day":{title:"Made with love",emoji:"💐",bg:"#fff0f3",fg:"#c44d70",text:"MADE WITH LOVE"},
+   408→  "School Spirit":{title:"School spirit",emoji:"🎓",bg:"#e8edff",fg:"#344f9c",text:"SCHOOL SPIRIT"},
+   409→  "Bachelor(ette) Party":{title:"Party mode",emoji:"🥂",bg:"#f9e7f0",fg:"#a83b73",text:"PARTY MODE"},
+   410→  "In Loving Memory":{title:"Forever in heart",emoji:"🕊️",bg:"#f0eef4",fg:"#615b72",text:"FOREVER IN OUR HEARTS"},
+   411→  "Valentine's Day":{title:"Love club",emoji:"♥",bg:"#ffe9ee",fg:"#e45173",text:"LOVE CLUB"},
+   412→  "Ugly Christmas Sweater":{title:"Merry & bright",emoji:"🎄",bg:"#e6f4e9",fg:"#24724a",text:"MERRY & BRIGHT"},
+   413→  "Trending Now":{title:"Trending now",emoji:"✦",bg:"#eeeaff",fg:"#7258e8",text:"TRENDING NOW"},
+   414→  "Thanksgiving":{title:"Gather together",emoji:"🍂",bg:"#fae9d7",fg:"#a4542f",text:"GATHER TOGETHER"},
+   415→  "LGBTQ+":{title:"Love is love",emoji:"🏳️‍🌈",bg:"#fff0f3",fg:"#9d3d85",text:"LOVE IS LOVE"},
+   416→  "Family":{title:"Family first",emoji:"🏡",bg:"#e8f4eb",fg:"#397552",text:"FAMILY FIRST"},
+   417→  "Funny":{title:"Good humor",emoji:"😂",bg:"#fff0cb",fg:"#bb5a25",text:"I'M HERE FOR THE SNACKS"},
+   418→  "Professions":{title:"Proud professional",emoji:"✦",bg:"#e8effa",fg:"#315a8a",text:"PROUD PROFESSIONAL"},
+   419→  "Patriotism":{title:"Land of the free",emoji:"★",bg:"#fce9e9",fg:"#a93845",text:"LAND OF THE FREE"},
+   420→  "Sports":{title:"Game day",emoji:"🏆",bg:"#e7f4e9",fg:"#26764c",text:"GAME DAY"},
+   421→  "Causes & Awareness":{title:"Make a difference",emoji:"♡",bg:"#e9f2ff",fg:"#3568a8",text:"MAKE A DIFFERENCE"},
+   422→  "Positive Vibes":{title:"Good vibes",emoji:"✺",bg:"#f6edff",fg:"#7258e8",text:"GOOD VIBES"},
+   423→  "Faith & Spirituality":{title:"Walk in faith",emoji:"✧",bg:"#f1edff",fg:"#6650a5",text:"WALK IN FAITH"},
+   424→  "Hobbies":{title:"Made for this",emoji:"🎸",bg:"#ffefd9",fg:"#a65d2d",text:"MADE FOR THIS"},
+   425→  "Winter Holidays":{title:"Winter magic",emoji:"❄",bg:"#e7f2fb",fg:"#386b9d",text:"WINTER MAGIC"},
+   426→  "Life Events":{title:"The best is yet",emoji:"🎉",bg:"#f9e8f0",fg:"#a84678",text:"THE BEST IS YET TO COME"},
+   427→  "Typography":{title:"Type study",emoji:"Aa",bg:"#f0eff5",fg:"#262633",text:"TYPE STUDY"},
+   428→  "Places":{title:"Adventure awaits",emoji:"⌖",bg:"#e7f2e9",fg:"#397654",text:"ADVENTURE AWAITS"},
+   429→  "Nature":{title:"Wildflower",emoji:"✿",bg:"#f9efe5",fg:"#b46c45",text:"WILD FLOWER"},
+   430→  "Vintage":{title:"Stay groovy",emoji:"☻",bg:"#ffedcb",fg:"#d95d39",text:"STAY GROOVY"},
+   431→  "Gothic":{title:"Midnight",emoji:"☾",bg:"#292432",fg:"#e7d5f5",text:"MIDNIGHT"},
+   432→  "Pets":{title:"Paw prints",emoji:"🐾",bg:"#f9efe5",fg:"#8a6044",text:"PAW PRINTS"},
+   433→  "Pop Culture":{title:"Fan club",emoji:"★",bg:"#eeeaff",fg:"#7258e8",text:"FAN CLUB"},
+   434→  "Food & Drink":{title:"Coffee club",emoji:"☕",bg:"#f4e6d8",fg:"#865539",text:"COFFEE CLUB"},
+   435→  "Animals":{title:"Wild at heart",emoji:"🦋",bg:"#e6f4f0",fg:"#267c72",text:"WILD AT HEART"},
+   436→  "Cartoons":{title:"Play mode",emoji:"✹",bg:"#fff0cb",fg:"#d05b3d",text:"PLAY MODE"},
+   437→  "Abstract":{title:"Shape language",emoji:"◈",bg:"#ece9ff",fg:"#6b58cf",text:"SHAPE LANGUAGE"},
+   438→  "Characters":{title:"Main character",emoji:"✦",bg:"#f9e5ef",fg:"#aa427a",text:"MAIN CHARACTER"},
+   439→  "Halloween":{title:"Spooky season",emoji:"☠",bg:"#292432",fg:"#ff9c4a",text:"SPOOKY"}
+   440→ };
+   441→ return map[name] || {title:name,emoji:"✦",bg:"#eeeaff",fg:"#7258e8",text:name.toUpperCase()};
+   442→}
+   443→function addBasicShape(){
+   444→ snapshot();
+   445→ const shape=new Konva.Star({x:stageW/2,y:stageH/2,numPoints:6,innerRadius:28,outerRadius:55,fill:"#7258e8",stroke:"#fff",strokeWidth:2,draggable:true,name:"Star shape"});
+   446→ attachNode(shape);artLayer.add(shape);items.push(shape);selectNode(shape);artLayer.draw();updateLayers();toast("Shape added");
+   447→}
+   448→function saveProjectFile(){
+   449→ captureCurrentSide();
+   450→ const project={format:"fabric-konva-project",version:2,product:$("#productType").value,garmentColor,
+   451→   projectName:$("#projectName").value,projectFolder:$("#projectFolder").value,productTitle:$("#productTitle").value,productPrice:$("#productPrice").value,
+   452→    productDescription:$("#productDescription").value,productCategory:$("#productCategory").value,productTheme:$("#productTheme").value,
+   453→    provider:$("#providerSelect").value,supplierCost:$("#supplierCost").value,markupPercent:$("#markupPercent").value,
+   454→   sides:{Front:(sideItems.Front||[]).map(n=>n.toJSON()),Back:(sideItems.Back||[]).map(n=>n.toJSON())},
+   455→   currentSide,items:items.map(n=>n.toJSON())};
+   456→ downloadBlob(new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),"fabric-project.json");
+   457→ $("#saveStatus").textContent="Project exported";toast("Editable project exported");
+   458→}
+   459→function loadProjectObject(project){
+   460→ if(!project || !Array.isArray(project.items)) throw new Error("This JSON file is not a valid Fabric project.");
+   461→ $("#productType").value=project.product||"Classic T-shirt";
+   462→ $("#projectName").value=project.projectName||"Untitled project";
+   463→ $("#projectFolder").value=project.projectFolder||"Unfiled";
+   464→ $("#productTitle").value=project.productTitle||"My custom design";
+   465→ $("#crumbTitle").textContent=$("#projectName").value;
+   466→ $("#productPrice").value=project.productPrice||"24.99";
+   467→  if($("#productDescription"))$("#productDescription").value=project.productDescription||"A custom-designed product made just for you.";
+   468→  if($("#productCategory"))$("#productCategory").value=project.productCategory||"Apparel";
+   469→  if($("#productTheme")&&project.productTheme)$("#productTheme").value=project.productTheme;
+   470→  if($("#providerSelect")&&project.provider)$("#providerSelect").value=project.provider;
+   471→  if($("#supplierCost"))$("#supplierCost").value=project.supplierCost||"9.50";
+   472→  if($("#markupPercent"))$("#markupPercent").value=project.markupPercent||"100";
+   473→ garmentColor=project.garmentColor||"#ffffff";
+   474→ currentSide=project.currentSide==="Back"?"Back":"Front";
+   475→ sideItems.Front=[];sideItems.Back=[];
+   476→ if(project.sides){["Front","Back"].forEach(side=>{sideItems[side]=Array.isArray(project.sides[side])?project.sides[side]:[];});}
+   477→ const activeData=project.items||project.sides?.[currentSide]||[];
+   478→ artLayer.destroyChildren();items=[];
+   479→ activeData.forEach(obj=>{const node=Konva.Node.create(obj);attachNode(node);artLayer.add(node);items.push(node);});
+   480→ sideItems[currentSide]=items.slice();
+   481→ drawProduct();$("#productLabel").textContent=$("#productType").value.toUpperCase()+" · "+currentSide.toUpperCase();
+   482→ $("#canvasInfo").textContent=$("#productType").value+" · "+currentSide+" view";
+   483→ $("#flipBtn").textContent=currentSide==="Front"?"⇄ Flip to back":"⇄ Flip to front";
+   484→ selectNode(null);artLayer.draw();updateLayers();toast("Project loaded");
+   485→}
+   486→
+   487→function renderThemes(filter=""){
+   488→ const grid=$("#themeGrid");grid.innerHTML="";
+   489→ themes.filter(t=>t[1].toLowerCase().includes(filter.toLowerCase())).forEach(([emoji,name])=>{const b=document.createElement("button");b.className="theme"+(selectedTheme===name?" selected":"");b.innerHTML=`<span class="emoji">${emoji}</span><span>${escapeHtml(name)}</span>`;b.onclick=()=>{selectedTheme=name;renderThemes($("#themeSearch").value);const p=themePreset(name);addShapeDesign(p);};grid.appendChild(b);});
+   490→}
+   491→function renderDesignCards(filter=""){
+   492→ const cards=$("#designCards");cards.innerHTML="";
+   493→ const all=[...presets,...uploaded];
+   494→ const matched=all.filter(p=>(p.title+" "+(p.category||"")).toLowerCase().includes(filter.toLowerCase()));
+   495→ matched.forEach(p=>{const c=document.createElement("div");c.className="design-card";c.innerHTML=`<div class="design-art" style="background:${p.bg||"#f0eff5"};color:${p.fg||"#7258e8"}">${p.emoji||"✦"}</div><p>${escapeHtml(p.title)}</p>`;c.onclick=()=>p.image?addImage(p.image,p.title):addShapeDesign(p);cards.appendChild(c);});
+   496→ if(!matched.length)cards.innerHTML='<div class="small-muted" style="grid-column:1/-1;padding:12px 0">No designs found. Try another search or upload artwork.</div>';
+   497→}
+   498→function addImage(src,name="Uploaded artwork"){
+   499→ const img=new Image();img.onload=()=>{snapshot();const kimg=new Konva.Image({image:img,x:stageW/2-85,y:stageH/2-85,width:170,height:170,draggable:true,name});attachNode(kimg);artLayer.add(kimg);items.push(kimg);selectNode(kimg);artLayer.draw();updateLayers();toast("Artwork added to canvas");};img.src=src;
+   500→}
+   501→function showModal(title,desc,fields,action){
+   502→ $("#modalTitle").textContent=title;$("#modalDescription").textContent=desc;$("#modalFields").innerHTML=fields;$("#modalBackdrop").classList.add("open");modalAction=action;
+   503→}
+   504→function closeModal(){$("#modalBackdrop").classList.remove("open");modalAction=null;}
+   505→function saveDesign(){
+   506→ const data={app:"Fabric Design Studio",version:1,product:$("#productType").value,side:currentSide,garmentColor,items:items.map(n=>n.toJSON())};
+   507→ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});downloadBlob(blob,"fabric-design.json");$("#saveStatus").textContent="Design exported";toast("Design art saved as JSON");
+   508→}
+   509→function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+   510→function saveProduct(){const obj={title:$("#productTitle").value,product:$("#productType").value,price:Number($("#productPrice").value||0),side:currentSide,design:items.map(n=>n.toJSON())};localStorage.setItem("fabricProduct",JSON.stringify(obj));toast("Product saved in this browser");$("#saveStatus").textContent="Product saved";}
+   511→function openProductLibrary(){
+   512→ const all=(()=>{try{return JSON.parse(localStorage.getItem("fabricProducts")||"[]")}catch(e){return []}})();
+   513→ showModal("Product library","Saved drafts live in this browser for this prototype. In production, this table should query Supabase with server-side pagination.",`
+   514→ <div class="library-toolbar"><input id="librarySearch" placeholder="Search project, product, folder…"><select id="libraryProvider"><option value="">All providers</option><option value="printful">Printful</option><option value="gelato">Gelato</option><option value="prodigi">Prodigi</option><option value="gooten">Gooten</option><option value="custom">Custom</option></select><select id="libraryCategory"><option value="">All categories</option><option>Apparel</option><option>Home & Living</option><option>Accessories</option><option>Wall Art</option><option>Gifts</option><option>Drinkware</option><option>Other</option></select></div>
+   515→ <div class="product-table-wrap"><table class="product-table"><thead><tr><th>Project / product</th><th>Folder</th><th>Category</th><th>Provider</th><th>Retail</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody id="productLibraryRows"></tbody></table></div><p class="small-muted" id="libraryCount" style="margin-top:10px"></p>`,()=>{});
+   516→ const modal=document.querySelector("#modalBackdrop .modal");modal.classList.add("library-modal");
+   517→ const render=()=>{const q=(document.getElementById("librarySearch").value||"").toLowerCase(),provider=document.getElementById("libraryProvider").value,cat=document.getElementById("libraryCategory").value;
+   518→ const matches=all.filter(p=>(!provider||p.provider===provider)&&(!cat||p.category===cat)&&[p.projectName,p.title,p.projectFolder,p.description].some(v=>String(v||"").toLowerCase().includes(q)));
+   519→ const body=document.getElementById("productLibraryRows");body.innerHTML="";
+   520→ matches.slice(0,100).forEach((p)=>{const tr=document.createElement("tr");const td=(v)=>{const c=document.createElement("td");c.textContent=v;return c};tr.append(td(p.projectName||"Untitled project"),td(p.projectFolder||"Unfiled"),td(p.category||"—"),td(p.provider||"—"),td(money(p.price)),td("Draft"));const updated=td(p.updatedAt?new Date(p.updatedAt).toLocaleDateString():"—");tr.append(updated);const action=td("");action.innerHTML='<div class="product-row-actions"><button type="button" data-open>Open</button></div>';action.querySelector("button").onclick=()=>{closeModal();loadProjectObject({format:"fabric-konva-project",version:2,product:p.productType,projectName:p.projectName,projectFolder:p.projectFolder,productTitle:p.title,productPrice:p.price,productDescription:p.description,productCategory:p.category,productTheme:p.theme,provider:p.provider,supplierCost:p.supplierCost,markupPercent:p.markupPercent,garmentColor:p.garmentColor,currentSide:p.currentSide,items:p.design||[],sides:p.sides});};tr.append(action);body.append(tr);});
+   521→ document.getElementById("libraryCount").textContent=`${matches.length.toLocaleString()} saved item(s)${matches.length>100?" — showing first 100; use search to narrow results":""}.`;
+   522→ if(!matches.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.textContent="No saved products yet. Save a designed product to add it here.";tr.append(td);body.append(tr);}
+   523→ };
+   524→ ["librarySearch","libraryProvider","libraryCategory"].forEach(id=>document.getElementById(id).addEventListener(id==="librarySearch"?"input":"change",render));render();
+   525→}
+   526→function exportPNG(){const old=uiLayer.visible();uiLayer.hide();bgLayer.draw();artLayer.draw();const url=stage.toDataURL({pixelRatio:2});uiLayer.visible(old);uiLayer.draw();const a=document.createElement("a");a.href=url;a.download="fabric-product-design.png";a.click();toast("Product artwork downloaded");}
+   527→function flipSide(){captureCurrentSide();currentSide=currentSide==="Front"?"Back":"Front";restoreSide(currentSide);$("#flipBtn").textContent=currentSide==="Front"?"⇄ Flip to back":"⇄ Flip to front";$("#productLabel").textContent=$("#productType").value.toUpperCase()+" · "+currentSide.toUpperCase();$("#canvasInfo").textContent=$("#productType").value+" · "+currentSide+" view";toast("Showing "+currentSide.toLowerCase()+" design");}
+   528→function switchRight(tab){$$(".right-tab").forEach(b=>b.classList.toggle("active",b.dataset.righttab===tab));$("#designInspector").classList.toggle("hidden",tab!=="design");$("#productInspector").classList.toggle("hidden",tab!=="product");}
+   529→function switchLeft(tab){$$("[data-lefttab]").forEach(b=>b.classList.toggle("active",b.dataset.lefttab===tab));$("#designsPanel").classList.toggle("hidden",tab!=="designs");$("#textPanel").classList.toggle("hidden",tab!=="text");}
+   530→renderThemes();renderDesignCards();drawProduct();setCanvasZoom(1);sideItems.Front=[];sideItems.Back=[];
+   531→$("#themeSearch").addEventListener("input",e=>renderThemes(e.target.value));$("#designSearch").addEventListener("input",e=>renderDesignCards(e.target.value));
+   532→$$("[data-lefttab]").forEach(b=>b.onclick=()=>switchLeft(b.dataset.lefttab));$$("[data-righttab]").forEach(b=>b.onclick=()=>switchRight(b.dataset.righttab));
+   533→$("#quickAddText").onclick=()=>addText($("#quickText").value);$("#toolbarText").onclick=()=>{switchLeft("text");addText("Your text here");};
+   534→$$(".text-preset").forEach(c=>c.onclick=()=>addText(c.dataset.text,{fontFamily:c.dataset.font,fontSize:Number(c.dataset.size)}));
+   535→$("#uploadArtBtn").onclick=()=>$("#fileInput").click();$("#fileInput").onchange=e=>{[...e.target.files].forEach(file=>{const reader=new FileReader();reader.onload=ev=>{const entry={title:file.name.replace(/\.[^.]+$/,""),image:ev.target.result,bg:"#f0eff5",emoji:"▧"};uploaded.push(entry);renderDesignCards($("#designSearch").value);addImage(entry.image,entry.title);};reader.readAsDataURL(file);});e.target.value="";};
+   536→$("#aiBtn").onclick=()=>showModal("Create design with AI","Describe the artwork you want. This demo turns your prompt into a starter graphic on the canvas.",'<div class="field"><label>What should we create?</label><textarea id="aiPrompt" placeholder="e.g. a retro sunset with mountain shapes and the words Adventure Club"></textarea></div><div class="field"><label>Style</label><select id="aiStyle"><option>Retro and playful</option><option>Minimal and modern</option><option>Bold typography</option><option>Soft and hand-drawn</option></select></div>',()=>{const prompt=$("#aiPrompt").value.trim()||"CREATE SOMETHING GREAT";const style=$("#aiStyle").value;const words=prompt.replace(/[^\w\s'-]/g,"").split(/\s+/).filter(Boolean).slice(0,4).join(" ").toUpperCase();const colors=style.includes("Soft")?["#f8e7e9","#b95f7a"]:style.includes("Minimal")?["#edf0f2","#252b32"]:style.includes("Bold")?["#f9df66","#202126"]:["#ffe2b8","#c45b3c"];addShapeDesign({title:"AI concept",emoji:style.includes("Retro")?"☼":style.includes("Soft")?"✿":"✦",bg:colors[0],fg:colors[1],text:words||"YOUR IDEA"});toast("AI concept created — refine it on the canvas");});
+   537→$("#modalCancel").onclick=closeModal;$("#modalConfirm").onclick=()=>{const action=modalAction;closeModal();if(action)action();};
+   538→$("#modalBackdrop").addEventListener("click",e=>{if(e.target===$("#modalBackdrop"))closeModal();});
+   539→window.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+   540→$("#saveArtTop").onclick=saveProjectFile;
+   541→$("#loadProjectTop").onclick=()=>$("#projectInput").click();
+   542→$("#projectInput").onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{loadProjectObject(JSON.parse(reader.result));}catch(err){toast(err.message||"Could not open project");}};reader.readAsText(file);e.target.value="";};
+   543→$("#addShapeBtn").onclick=addBasicShape;
+   544→$("#exportPngBtn").onclick=exportPNG;
+   545→$("#saveProductTop").onclick=()=>{saveProduct();exportPNG();};
+   546→$("#productsLibraryTop").onclick=openProductLibrary;
+   547→$("#saveProductBtn").onclick=saveProduct;
+   548→$("#projectName").addEventListener("input",()=>{$("#crumbTitle").textContent=$("#projectName").value||"Untitled project";});
+   549→$("#publishBtn").onclick=openPublishModal;
+   550→$("#vendorBtn").onclick=openVendorModal;
+   551→$("#apiSettingsBtn").onclick=()=>openApiSettings();
+   552→$("#pushProviderBtn").onclick=pushToProvider;
+   553→$("#pullProviderBtn").onclick=pullFromProvider;
+   554→
+   555→const themeSelect=$("#productTheme");
+   556→themes.forEach(([emoji,name])=>{const opt=document.createElement("option");opt.value=name;opt.textContent=emoji+" "+name;themeSelect.appendChild(opt);});
+   557→themeSelect.value=selectedTheme;
+   558→function money(n){return "$"+(Number(n)||0).toFixed(2);}
+   559→function recalcPrice(){
+   560→ const cost=Math.max(0,Number($("#supplierCost").value)||0), markup=Math.max(0,Number($("#markupPercent").value)||0);
+   561→ if(document.activeElement===$("#markupPercent"))$("#productPrice").value=(cost*(1+markup/100)).toFixed(2);
+   562→ const price=Number($("#productPrice").value)||0;
+   563→ $("#estimatedProfit").value=money(price-cost);
+   564→ $("#grossMargin").value=(price>0?(price-cost)/price*100:0).toFixed(1)+"%";
+   565→}
+   566→["supplierCost","markupPercent","productPrice"].forEach(id=>$("#"+id).addEventListener("input",recalcPrice));
+   567→recalcPrice();
+   568→
+   569→const API_CONFIG_KEY="fabricStudioApiConfig";
+   570→function getApiConfig(){try{return JSON.parse(localStorage.getItem(API_CONFIG_KEY)||"{}");}catch(e){return {};}}
+   571→function productPayload(){
+   572→ captureCurrentSide();
+   573→ const price=Number($("#productPrice").value)||0,cost=Number($("#supplierCost").value)||0;
+   574→ return {projectName:$("#projectName").value.trim()||"Untitled project",projectFolder:$("#projectFolder").value.trim()||"Unfiled",title:$("#productTitle").value.trim()||"Untitled product",description:$("#productDescription").value,
+   575→ category:$("#productCategory").value,theme:$("#productTheme").value||selectedTheme,provider:$("#providerSelect").value,
+   576→ productType:$("#productType").value,garmentColor,printArea:$("#printArea").value,supplierCost:cost,
+   577→ markupPercent:Number($("#markupPercent").value)||0,price,estimatedProfit:price-cost,currency:"USD",currentSide,
+   578→ sides:{Front:(sideItems.Front||[]).map(n=>n.toJSON()),Back:(sideItems.Back||[]).map(n=>n.toJSON())},design:items.map(n=>n.toJSON()),imagePng:tryExportPngData(),updatedAt:new Date().toISOString()};
+   579→}
+   580→function tryExportPngData(){try{const old=uiLayer.visible();uiLayer.hide();bgLayer.draw();artLayer.draw();const data=stage.toDataURL({pixelRatio:2});uiLayer.visible(old);uiLayer.draw();return data;}catch(e){return null;}}
+   581→function saveProduct(){
+   582→ const obj=productPayload();const localObj={...obj,imagePng:null};let products=[];
+   583→ try{products=JSON.parse(localStorage.getItem("fabricProducts")||"[]");}catch(e){}
+   584→ const idx=products.findIndex(p=>p.projectName===obj.projectName && p.provider===obj.provider);if(idx>=0)products[idx]={...products[idx],...localObj,id:products[idx].id||String(Date.now()),status:products[idx].status||"draft"};else products.push({...localObj,id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now()),status:"draft",createdAt:new Date().toISOString()});
+   585→ localStorage.setItem("fabricProducts",JSON.stringify(products));localStorage.setItem("fabricProduct",JSON.stringify(localObj));
+   586→ $("#saveStatus").textContent="Product saved locally";toast("Product saved in this browser");
+   587→}
+   588→async function apiRequest(kind,payload){
+   589→ const cfg=getApiConfig();
+   590→ if(!cfg.baseUrl){openApiSettings();toast("Add your API base URL first");return {configured:false};}
+   591→ const path=(cfg[kind+"Path"]||"").trim();
+   592→ if(!path){toast("Set the "+kind+" endpoint in API settings");openApiSettings();return {configured:false};}
+   593→ const headers={"Content-Type":"application/json"};
+   594→ if(cfg.apiKey)headers[cfg.authHeader||"Authorization"]=cfg.authPrefix==="none"?cfg.apiKey:(cfg.authPrefix||"Bearer")+" "+cfg.apiKey;
+   595→ const method=kind==="pull"?"GET":"POST",url=cfg.baseUrl.replace(/\/+$/,"")+"/"+path.replace(/^\/+/,"");
+   596→ const response=await fetch(url,{method,headers,...(method==="POST"?{body:JSON.stringify(payload)}:{})});
+   597→ const raw=await response.text();let data;try{data=raw?JSON.parse(raw):{};}catch(e){data={raw};}
+   598→ if(!response.ok)throw new Error("API returned "+response.status+(data.message?": "+data.message:""));
+   599→ return {configured:true,data};
+   600→}
+   601→async function pushToProvider(){
+   602→ try{const result=await apiRequest("push",{...productPayload(),action:"push",provider:$("#providerSelect").value});if(result.configured)toast("Provider push successful");}
+   603→ catch(e){toast("Provider push failed: "+e.message);}
+   604→}
+   605→async function pullFromProvider(){
+   606→ try{
+   607→  const result=await apiRequest("pull",{provider:$("#providerSelect").value});if(!result.configured)return;
+   608→  const data=result.data,records=Array.isArray(data)?data:(data.designs||data.products||data.items||[]);
+   609→  if(!records.length){toast("API connected, but no designs were returned");return;}
+   610→  showModal("Provider designs","Choose a design returned by your provider API.",'<div class="field"><label>Available designs</label><select id="pulledDesignSelect">'+records.map((r,i)=>'<option value="'+i+'">'+escapeHtml(r.title||r.name||r.id||("Design "+(i+1)))+'</option>').join("")+'</select></div>',()=>{
+   611→   const r=records[Number($("#pulledDesignSelect").value)||0];
+   612→   if(r.title)$("#productTitle").value=r.title;if(r.description)$("#productDescription").value=r.description;
+   613→   if(r.category)$("#productCategory").value=r.category;if(r.theme)$("#productTheme").value=r.theme;
+   614→   if(r.price!=null)$("#productPrice").value=r.price;if(r.supplierCost!=null)$("#supplierCost").value=r.supplierCost;
+   615→   if(r.productType)$("#productType").value=r.productType;
+   616→   const raw=r.design||r.items;if(Array.isArray(raw))restoreItems(raw);else if(r.project&&Array.isArray(r.project.items))loadProjectObject(r.project);
+   617→   recalcPrice();drawProduct();toast("Provider design loaded");
+   618→  });
+   619→ }catch(e){toast("Provider pull failed: "+e.message);}
+   620→}
+   621→function openApiSettings(){
+   622→ const c=getApiConfig();
+   623→ showModal("API connection settings","Set your backend URL and endpoint paths. These settings are stored in this browser. Paths and request formats must match your API.",`
+   624→ <div class="field"><label>API base URL</label><input id="apiBaseUrl" placeholder="https://api.example.com" value="${escapeHtml(c.baseUrl||"")}"></div>
+   625→ <div class="field"><label>API key (optional)</label><input id="apiKey" type="password" value="${escapeHtml(c.apiKey||"")}" placeholder="API token"></div>
+   626→ <div class="field"><label>Auth header name</label><input id="authHeader" value="${escapeHtml(c.authHeader||"Authorization")}"></div>
+   627→ <div class="field"><label>Auth prefix</label><select id="authPrefix"><option value="Bearer" ${(!c.authPrefix||c.authPrefix==="Bearer")?"selected":""}>Bearer</option><option value="none" ${c.authPrefix==="none"?"selected":""}>No prefix</option><option value="Token" ${c.authPrefix==="Token"?"selected":""}>Token</option></select></div>
+   628→ <div class="field"><label>Push / save endpoint (POST)</label><input id="pushPath" value="${escapeHtml(c.pushPath||"designs/push")}"></div>
+   629→ <div class="field"><label>Pull endpoint (GET)</label><input id="pullPath" value="${escapeHtml(c.pullPath||"designs/pull")}"></div>
+   630→ <div class="field"><label>Publish endpoint (POST)</label><input id="publishPath" value="${escapeHtml(c.publishPath||"store/products/publish")}"></div>
+   631→ <div class="api-status">Push sends product JSON. Pull accepts an array or an object with designs, products, or items. Publish sends product metadata and a PNG data URL. Keep production secrets on your server, not in a public browser app.</div>`,
+   632→ ()=>{localStorage.setItem(API_CONFIG_KEY,JSON.stringify({baseUrl:$("#apiBaseUrl").value.trim(),apiKey:$("#apiKey").value,authHeader:$("#authHeader").value.trim()||"Authorization",authPrefix:$("#authPrefix").value,pushPath:$("#pushPath").value.trim(),pullPath:$("#pullPath").value.trim(),publishPath:$("#publishPath").value.trim()}));toast("API settings saved");});
+   633→}
+   634→function openPublishModal(){
+   635→ const p=productPayload();
+   636→ showModal("Publish product to shop","The configured publish endpoint receives this product. Without a connected backend, no live store listing is created.",`
+   637→ <div class="field"><label>Product title</label><input id="publishTitle" value="${escapeHtml(p.title)}"></div>
+   638→ <div class="field"><label>Visibility</label><select id="publishVisibility"><option value="draft">Draft — keep private</option><option value="published">Published — ready to sell</option></select></div>
+   639→ <div class="field"><label>Store collection</label><input id="publishCollection" value="${escapeHtml(p.theme)}"></div>
+   640→ <div class="field"><label>Store category</label><input id="publishCategory" value="${escapeHtml(p.category)}"></div>
+   641→ <div class="api-status">Retail ${money(p.price)} · Supplier ${money(p.supplierCost)} · Estimated gross profit ${money(p.estimatedProfit)}</div>`,
+   642→ async ()=>{const payload={...productPayload(),title:$("#publishTitle").value.trim()||p.title,visibility:$("#publishVisibility").value,collection:$("#publishCollection").value,category:$("#publishCategory").value,action:"publish"};
+   643→ try{const result=await apiRequest("publish",payload);if(result.configured){saveProduct();toast("Store API accepted the publish request");}}catch(e){toast("Publish failed: "+e.message);}});
+   644→}
+   645→function openVendorModal(){
+   646→ showModal("Send product to vendor","This sends a handoff payload through the push endpoint. Your backend must implement the vendor action to place or route any real order.",`
+   647→ <div class="field"><label>Vendor / supplier reference</label><input id="vendorRef" placeholder="Vendor ID or reference"></div>
+   648→ <div class="field"><label>Production notes</label><textarea id="vendorNotes" placeholder="Print placement, materials, sizing..."></textarea></div>`,
+   649→ async ()=>{try{const result=await apiRequest("push",{...productPayload(),action:"vendor_handoff",vendorRef:$("#vendorRef").value,productionNotes:$("#vendorNotes").value});if(result.configured)toast("Vendor handoff accepted by API");}catch(e){toast("Vendor handoff failed: "+e.message);}});
+   650→}
+   651→$("#flipBtn").onclick=flipSide;$("#zoomIn").onclick=()=>setCanvasZoom(zoom+.1);$("#zoomOut").onclick=()=>setCanvasZoom(zoom-.1);$("#resetZoom").onclick=()=>setCanvasZoom(1);$("#fitBtn").onclick=()=>setCanvasZoom(1);
+   652→$("#selectTool").onclick=()=>{toast("Select and drag elements directly on the canvas");};
+   653→$("#undoBtn").onclick=()=>{if(!history.length){toast("Nothing to undo yet");return;}future.push(JSON.stringify(items.map(n=>n.toJSON())));const data=JSON.parse(history.pop());restoreItems(data);toast("Undo");};
+   654→$("#redoBtn").onclick=()=>{if(!future.length){toast("Nothing to redo");return;}history.push(JSON.stringify(items.map(n=>n.toJSON())));restoreItems(JSON.parse(future.pop()));toast("Redo");};
+   655→function restoreItems(data){artLayer.destroyChildren();items=[];selectedNode=null;data.forEach(obj=>{const node=Konva.Node.create(obj);attachNode(node);artLayer.add(node);items.push(node);});selectNode(null);artLayer.draw();updateLayers();}
+   656→$("#layerName").onchange=()=>{if(selectedNode){selectedNode.name($("#layerName").value);updateLayers();}};
+   657→["objX","objY"].forEach(id=>$("#"+id).onchange=()=>{if(!selectedNode)return;snapshot();selectedNode[id==="objX"?"x":"y"](Number($("#"+id).value)||0);artLayer.draw();uiLayer.draw();});
+   658→["objWidth","objHeight"].forEach(id=>$("#"+id).onchange=()=>{if(!selectedNode)return;snapshot();const dim=id==="objWidth"?"width":"height";const base=selectedNode[dim]();if(base)selectedNode[dim==="width"?"scaleX":"scaleY"]((Number($("#"+id).value)||1)/base);artLayer.draw();uiLayer.draw();});
+   659→$("#objText").onchange=()=>{if(selectedNode instanceof Konva.Text){snapshot();selectedNode.text($("#objText").value);artLayer.draw();syncInspector();}};
+   660→$("#objFont").onchange=()=>{if(selectedNode instanceof Konva.Text){snapshot();selectedNode.fontFamily($("#objFont").value);artLayer.draw();}};
+   661→$("#objOpacity").oninput=()=>{if(selectedNode){selectedNode.opacity(Number($("#objOpacity").value)/100);$("#opacityLabel").textContent=$("#objOpacity").value+"%";artLayer.draw();}};
+   662→function setSelectedColor(color){if(selectedNode instanceof Konva.Text){snapshot();selectedNode.fill(color);$("#customColor").value=color;artLayer.draw();}}
+   663→$$("[data-color]").forEach(b=>b.onclick=()=>{ $$(".swatch[data-color]").forEach(x=>x.classList.toggle("active",x===b));setSelectedColor(b.dataset.color);});$("#customColor").oninput=e=>setSelectedColor(e.target.value);
+   664→$("#duplicateBtn").onclick=()=>{if(!selectedNode)return; snapshot();const clone=selectedNode.clone({x:selectedNode.x()+18,y:selectedNode.y()+18});attachNode(clone);artLayer.add(clone);items.push(clone);selectNode(clone);artLayer.draw();toast("Element duplicated");};
+   665→$("#deleteBtn").onclick=()=>{if(!selectedNode)return;snapshot();items=items.filter(n=>n!==selectedNode);selectedNode.destroy();selectNode(null);artLayer.draw();updateLayers();toast("Element deleted");};
+   666→$$("[data-garment]").forEach(b=>b.onclick=()=>{$$("[data-garment]").forEach(x=>x.classList.toggle("active",x===b));garmentColor=b.dataset.garment;drawProduct();});
+   667→$("#productType").onchange=()=>{drawProduct();$("#productLabel").textContent=$("#productType").value.toUpperCase()+" · "+currentSide.toUpperCase();$("#canvasInfo").textContent=$("#productType").value+" · "+currentSide+" view";};
+   668→$("#printArea").onchange=()=>{toast("Print area set to "+$("#printArea").value);};
+   669→stage.on("click tap",e=>{if(e.target===stage||e.target.getLayer()===bgLayer)selectNode(null);});
+   670→window.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&selectedNode&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();$("#deleteBtn").click();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveDesign();}});
+   671→})();
+   672→</script>
+   673→
+   674→<script>
+
+[showing lines 310-674 of 812; use offset=675 with limit to continue reading]

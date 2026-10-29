@@ -1,0 +1,861 @@
+"use client";
+
+/**
+ * Fabric Design Studio — react-konva canvas editor
+ *
+ * The Konva Stage below has THREE distinct Layers, per the studio spec:
+ *   1. Background layer (bgLayer)  — product silhouette. Excluded on export.
+ *   2. Guide layer (guideLayer)    — print-area dashed rect + label.
+ *                                     Non-interactive, excluded on export.
+ *   3. Design layer (designLayer)  — user content (Text / Rect / Circle /
+ *                                     Image). The ONLY layer exported.
+ *
+ * The Transformer lives on the design layer and attaches to whichever node
+ * is currently selected by id. Empty-stage clicks deselect.
+ *
+ * Export (`exportPNG`) hides the bg and guide layers, detaches the
+ * Transformer, calls `stage.toDataURL({ pixelRatio: 3 })`, then restores
+ * visibility. Only the design-layer content is captured.
+ *
+ * All silhouette coordinates are copied verbatim from `drawProduct()` in
+ * `/public/fabric-admin.html` — see `src/lib/admin/product-templates.ts`.
+ */
+
+/* The inline text editor overlay measures the Konva stage's container via
+ * getBoundingClientRect inside a useEffect and stores the result in React
+ * state. This is a legitimate "sync React state with measured DOM" effect
+ * (the lint rule's stated exception), so we disable the heuristic rule for
+ * the whole file rather than littering disable comments. */
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import Konva from "konva";
+import {
+  Stage,
+  Layer,
+  Rect,
+  Text,
+  Line,
+  Arc,
+  Circle,
+  Image as KonvaImage,
+  Transformer,
+} from "react-konva";
+import useImage from "use-image";
+import {
+  type CircleNode,
+  type DesignNode,
+  type ImageNode,
+  type RectNode,
+  type TextNode,
+} from "@/lib/admin/design-node";
+import {
+  HOOD_POINTS,
+  HOOD_POCKET_L,
+  HOOD_POCKET_R,
+  MUG_BODY,
+  MUG_HANDLE,
+  POSTER_BODY,
+  PRINT_AREA_LABEL,
+  type ProductType,
+  SHIRT_BODY_POINTS,
+  SHIRT_COLLAR_LINE_POINTS,
+  SHIRT_COLLAR_POINTS,
+  SHIRT_HEM_POINTS,
+  STAGE_HEIGHT,
+  STAGE_WIDTH,
+  TOTE_BODY,
+  TOTE_HANDLE,
+  getProductTemplate,
+} from "@/lib/admin/product-templates";
+
+export interface CanvasEditorHandle {
+  /** Hide bg + guide layers, capture the design layer at 3x, restore. */
+  exportPNG: (pixelRatio?: number) => string | null;
+  /** Current stage zoom scale (used by the parent for the % display). */
+  getZoom: () => number;
+}
+
+export interface CanvasEditorProps {
+  productType: ProductType;
+  garmentColor: string;
+  nodes: DesignNode[];
+  selectedId: string | null;
+  zoom: number;
+  side: "Front" | "Back";
+  /** Stage mouse down on empty area OR a node → set selection (null = clear). */
+  onSelect: (id: string | null) => void;
+  /** Live update while dragging / transforming (no history snapshot). */
+  onChange: (id: string, patch: Partial<DesignNode>) => void;
+  /** Commit a history snapshot (called on dragend / transformend). */
+  onCommit: () => void;
+  /** Notify parent that a text node entered inline-edit mode. */
+  onTextEditMode: (id: string | null) => void;
+  /** Parent → child signal that text editing should exit (e.g. user pressed Escape elsewhere). */
+  textEditId: string | null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Product silhouette — faithful copy of drawProduct() in the HTML     */
+/* prototype. Each silhouette is a pure function of (template, color). */
+/* ------------------------------------------------------------------ */
+
+interface SilhouetteProps {
+  productType: ProductType;
+  color: string;
+}
+
+function ProductSilhouette({ productType, color }: SilhouetteProps) {
+  const template = getProductTemplate(productType);
+  const scale = template.scale;
+  const silhouette = template.silhouette;
+  const stroke = "#dedee5";
+  const stitch = "#e3e3e8";
+  const shadow = {
+    shadowColor: "#000000",
+    shadowBlur: 13,
+    shadowOpacity: 0.06,
+    shadowOffsetY: 5,
+  };
+
+  // The whole silhouette group is wrapped in a Group with scale={template.scale}
+  // so the Crewneck Sweatshirt's 1.03 multiplier applies uniformly. We pass
+  // `scaleX`/`scaleY` on each line/rect instead of a <Group> wrapper to keep
+  // the silhouette geometry independent of Konva.Group transforms (which would
+  // also re-scale the print-area guide if it lived on this layer).
+
+  if (silhouette === "mug") {
+    return (
+      <>
+        <Rect
+          x={MUG_BODY.x}
+          y={MUG_BODY.y}
+          width={MUG_BODY.width}
+          height={MUG_BODY.height}
+          fill={color}
+          cornerRadius={MUG_BODY.cornerRadius}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+          {...shadow}
+        />
+        <Arc
+          x={MUG_HANDLE.x}
+          y={MUG_HANDLE.y}
+          innerRadius={MUG_HANDLE.innerRadius}
+          outerRadius={MUG_HANDLE.outerRadius}
+          angle={MUG_HANDLE.angle}
+          rotation={MUG_HANDLE.rotation}
+          fill={color}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+        />
+      </>
+    );
+  }
+
+  if (silhouette === "tote") {
+    return (
+      <>
+        <Arc
+          x={TOTE_HANDLE.x}
+          y={TOTE_HANDLE.y}
+          innerRadius={TOTE_HANDLE.innerRadius}
+          outerRadius={TOTE_HANDLE.outerRadius}
+          angle={TOTE_HANDLE.angle}
+          rotation={TOTE_HANDLE.rotation}
+          stroke="#d8d8de"
+          strokeWidth={13}
+        />
+        <Rect
+          x={TOTE_BODY.x}
+          y={TOTE_BODY.y}
+          width={TOTE_BODY.width}
+          height={TOTE_BODY.height}
+          fill={color}
+          stroke="#dedee4"
+          strokeWidth={2}
+          cornerRadius={TOTE_BODY.cornerRadius}
+          {...shadow}
+        />
+      </>
+    );
+  }
+
+  if (silhouette === "poster") {
+    return (
+      <Rect
+        x={POSTER_BODY.x}
+        y={POSTER_BODY.y}
+        width={POSTER_BODY.width}
+        height={POSTER_BODY.height}
+        fill={color}
+        stroke="#e2e2e8"
+        strokeWidth={2}
+        shadowColor="#000000"
+        shadowBlur={15}
+        shadowOpacity={0.1}
+        shadowOffsetY={6}
+      />
+    );
+  }
+
+  // shirt or hoodie (silhouette === "shirt" || silhouette === "hoodie")
+  const isHoodie = silhouette === "hoodie";
+  return (
+    <>
+      {/* Main body outline */}
+      <Line
+        points={SHIRT_BODY_POINTS}
+        closed
+        fill={color}
+        stroke={stroke}
+        strokeWidth={2}
+        lineJoin="round"
+        scaleX={scale}
+        scaleY={scale}
+        {...shadow}
+      />
+      {/* Collar outer rim */}
+      <Line
+        points={SHIRT_COLLAR_POINTS}
+        closed
+        fill={color}
+        stroke={stroke}
+        strokeWidth={2}
+        lineJoin="round"
+        scaleX={scale}
+        scaleY={scale}
+      />
+      {/* Collar inner stitch line */}
+      <Line
+        points={SHIRT_COLLAR_LINE_POINTS}
+        stroke={stitch}
+        strokeWidth={2}
+        lineJoin="round"
+        scaleX={scale}
+        scaleY={scale}
+      />
+      {/* Hoodie-only extras */}
+      {isHoodie && (
+        <>
+          <Line
+            points={HOOD_POINTS}
+            closed
+            fill={color}
+            stroke={stroke}
+            strokeWidth={2}
+            lineJoin="round"
+            scaleX={scale}
+            scaleY={scale}
+          />
+          <Line
+            points={HOOD_POCKET_L}
+            stroke="#d9d9e0"
+            strokeWidth={2}
+            scaleX={scale}
+            scaleY={scale}
+          />
+          <Line
+            points={HOOD_POCKET_R}
+            stroke="#d9d9e0"
+            strokeWidth={2}
+            scaleX={scale}
+            scaleY={scale}
+          />
+        </>
+      )}
+      {/* Bottom hem stitch */}
+      <Line
+        points={SHIRT_HEM_POINTS}
+        stroke={stitch}
+        strokeWidth={2}
+        scaleX={scale}
+        scaleY={scale}
+      />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Print-area guide — drawn on the (non-interactive) guide layer.      */
+/* ------------------------------------------------------------------ */
+
+function PrintAreaGuide({ productType }: { productType: ProductType }) {
+  const template = getProductTemplate(productType);
+  const area = template.printArea;
+  return (
+    <>
+      <Rect
+        x={area.x}
+        y={area.y}
+        width={area.width}
+        height={area.height}
+        fill="rgba(114,88,232,0.035)"
+        stroke="#bfb5ff"
+        strokeWidth={1}
+        dash={[5, 5]}
+        cornerRadius={3}
+      />
+      <Text
+        x={PRINT_AREA_LABEL.x}
+        y={PRINT_AREA_LABEL.y}
+        width={PRINT_AREA_LABEL.width}
+        text={PRINT_AREA_LABEL.text}
+        align="center"
+        fontSize={PRINT_AREA_LABEL.fontSize}
+        fontFamily="DM Sans"
+        fill="#b0a5ee"
+        letterSpacing={1}
+      />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Design-layer node renderer — one component per kind.                 */
+/* ------------------------------------------------------------------ */
+
+interface NodeRendererProps {
+  node: DesignNode;
+  isSelected: boolean;
+  isEditing: boolean;
+  onSelect: (id: string) => void;
+  onChange: (id: string, patch: Partial<DesignNode>) => void;
+  onCommit: () => void;
+  onStartEdit: (id: string) => void;
+  registerRef: (id: string, node: Konva.Node | null) => void;
+}
+
+function useCommonNodeProps(node: DesignNode) {
+  return {
+    x: node.x,
+    y: node.y,
+    rotation: node.rotation,
+    opacity: node.opacity,
+    scaleX: node.scaleX,
+    scaleY: node.scaleY,
+    draggable: true,
+    name: node.name,
+    id: node.id,
+  };
+}
+
+type DragEndEvt = Konva.KonvaEventObject<DragEvent>;
+type TransformEndEvt = Konva.KonvaEventObject<Event>;
+type MouseEvt = Konva.KonvaEventObject<MouseEvent>;
+
+function TextNodeView({
+  node,
+  isEditing,
+  onSelect,
+  onChange,
+  onCommit,
+  onStartEdit,
+  registerRef,
+}: NodeRendererProps & { node: TextNode }) {
+  const ref = useRef<Konva.Text>(null);
+  useEffect(() => {
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef]);
+
+  return (
+    <Text
+      ref={ref}
+      {...useCommonNodeProps(node)}
+      text={isEditing ? "" : node.text}
+      fontSize={node.fontSize}
+      fontFamily={node.fontFamily}
+      fontStyle={node.fontStyle}
+      fill={node.fill}
+      align={node.align}
+      width={node.width}
+      wrap="word"
+      lineHeight={1.15}
+      onClick={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onTap={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onDblClick={() => onStartEdit(node.id)}
+      onDblTap={() => onStartEdit(node.id)}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target as Konva.Text;
+        const newScale = t.scaleX();
+        // For text we bake the scale into fontSize for crisp editing.
+        onChange(node.id, {
+          scaleX: 1,
+          scaleY: 1,
+          fontSize: Math.max(6, Math.round(node.fontSize * newScale)),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
+function RectNodeView({
+  node,
+  onSelect,
+  onChange,
+  onCommit,
+  registerRef,
+}: NodeRendererProps & { node: RectNode }) {
+  const ref = useRef<Konva.Rect>(null);
+  useEffect(() => {
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef]);
+
+  return (
+    <Rect
+      ref={ref}
+      {...useCommonNodeProps(node)}
+      width={node.width}
+      height={node.height}
+      fill={node.fill}
+      stroke={node.stroke}
+      strokeWidth={node.strokeWidth}
+      cornerRadius={node.cornerRadius}
+      onClick={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onTap={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target as Konva.Rect;
+        onChange(node.id, {
+          x: t.x(),
+          y: t.y(),
+          scaleX: t.scaleX(),
+          scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
+function CircleNodeView({
+  node,
+  onSelect,
+  onChange,
+  onCommit,
+  registerRef,
+}: NodeRendererProps & { node: CircleNode }) {
+  const ref = useRef<Konva.Circle>(null);
+  useEffect(() => {
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef]);
+
+  return (
+    <Circle
+      ref={ref}
+      {...useCommonNodeProps(node)}
+      radius={node.radius}
+      fill={node.fill}
+      stroke={node.stroke}
+      strokeWidth={node.strokeWidth}
+      onClick={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onTap={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target as Konva.Circle;
+        onChange(node.id, {
+          x: t.x(),
+          y: t.y(),
+          scaleX: t.scaleX(),
+          scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
+function ImageNodeView({
+  node,
+  onSelect,
+  onChange,
+  onCommit,
+  registerRef,
+}: NodeRendererProps & { node: ImageNode }) {
+  const ref = useRef<Konva.Image>(null);
+  const [img] = useImage(node.src, "anonymous");
+  useEffect(() => {
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef]);
+
+  return (
+    <KonvaImage
+      ref={ref}
+      {...useCommonNodeProps(node)}
+      image={img}
+      width={node.width}
+      height={node.height}
+      onClick={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onTap={(e: MouseEvt) => {
+        e.cancelBubble = true;
+        onSelect(node.id);
+      }}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target as Konva.Image;
+        onChange(node.id, {
+          x: t.x(),
+          y: t.y(),
+          scaleX: t.scaleX(),
+          scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Inline text editor — HTML textarea overlay positioned over the      */
+/* active text node. Standard react-konva editing pattern.            */
+/* ------------------------------------------------------------------ */
+
+interface TextEditorOverlayProps {
+  stageRef: React.RefObject<Konva.Stage | null>;
+  node: TextNode | null;
+  zoom: number;
+  onCommit: (text: string) => void;
+  onCancel: () => void;
+}
+
+function TextEditorOverlay({
+  stageRef,
+  node,
+  zoom,
+  onCommit,
+  onCancel,
+}: TextEditorOverlayProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // The parent remounts this component with `key={node.id}`, so a lazy
+  // initializer is enough — no effect needed to sync `text` from props.
+  const [text, setText] = useState(() => node?.text ?? "");
+
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (ta && node) {
+      ta.focus();
+      ta.select();
+    }
+  }, [node]);
+
+  // Re-position the textarea whenever the node moves or the zoom changes.
+  // This is a legitimate "sync React state with measured DOM" effect — the
+  // lint rule fires because of the setState calls, but they are required to
+  // reflect the latest stage-container bounding box (an external system).
+  const [position, setPosition] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!node || !stageRef.current) {
+      setPosition(null);
+      return;
+    }
+    const containerRect = stageRef.current.container().getBoundingClientRect();
+    // Node screen position = stage container offset + node.x * zoom
+    // (ignores rotation — text nodes are rarely rotated before editing)
+    setPosition({
+      left: containerRect.left + node.x * zoom,
+      top: containerRect.top + node.y * zoom,
+      width: Math.max(40, node.width * zoom),
+      height: Math.max(28, node.fontSize * 1.4 * zoom),
+    });
+  }, [node?.id, node?.x, node?.y, node?.width, node?.fontSize, zoom, stageRef, node]);
+
+  if (!node || !position) return null;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      onCancel();
+    } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      onCommit(text);
+    }
+  };
+
+  return (
+    <textarea
+      ref={textareaRef}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => onCommit(text)}
+      onKeyDown={handleKeyDown}
+      style={{
+        position: "fixed",
+        left: position.left,
+        top: position.top,
+        width: position.width,
+        minHeight: position.height,
+        border: "1px solid #7258e8",
+        borderRadius: 4,
+        padding: "2px 4px",
+        margin: 0,
+        background: "rgba(255,255,255,0.96)",
+        color: node.fill,
+        fontSize: Math.max(8, node.fontSize * zoom),
+        fontFamily: node.fontFamily,
+        fontWeight: node.fontStyle.includes("bold") ? 700 : 400,
+        fontStyle: node.fontStyle.includes("italic") ? "italic" : "normal",
+        textAlign: node.align,
+        lineHeight: 1.15,
+        overflow: "hidden",
+        resize: "none",
+        outline: "none",
+        zIndex: 50,
+        boxShadow: "0 4px 14px #0000001a",
+      }}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The editor itself.                                                  */
+/* ------------------------------------------------------------------ */
+
+export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
+  function CanvasEditor(props, ref) {
+    const {
+      productType,
+      garmentColor,
+      nodes,
+      selectedId,
+      zoom,
+      side,
+      onSelect,
+      onChange,
+      onCommit,
+      onTextEditMode,
+      textEditId,
+    } = props;
+
+    const stageRef = useRef<Konva.Stage | null>(null);
+    const bgLayerRef = useRef<Konva.Layer | null>(null);
+    const guideLayerRef = useRef<Konva.Layer | null>(null);
+    const designLayerRef = useRef<Konva.Layer | null>(null);
+    const transformerRef = useRef<Konva.Transformer | null>(null);
+    const nodeRefs = useRef<Map<string, Konva.Node>>(new Map());
+
+    const registerRef = useCallback(
+      (id: string, node: Konva.Node | null) => {
+        if (node) {
+          nodeRefs.current.set(id, node);
+        } else {
+          nodeRefs.current.delete(id);
+        }
+      },
+      [],
+    );
+
+    const selectedNode =
+      (selectedId && nodes.find((n) => n.id === selectedId)) || null;
+    void selectedNode; // kept for future inspector sync; transformer uses nodeRefs map
+    const editingTarget = textEditId
+      ? ((nodes.find(
+          (n) => n.id === textEditId && n.kind === "text",
+        ) as TextNode | undefined) ?? null)
+      : null;
+
+    // Attach/detach the transformer whenever selection changes or nodes change.
+    useEffect(() => {
+      const tr = transformerRef.current;
+      if (!tr) return;
+      if (selectedId && !textEditId) {
+        const node = nodeRefs.current.get(selectedId);
+        if (node) {
+          tr.nodes([node]);
+          tr.getLayer()?.batchDraw();
+          return;
+        }
+      }
+      tr.nodes([]);
+      tr.getLayer()?.batchDraw();
+    }, [selectedId, textEditId, nodes]);
+
+    const handleStageMouseDown = useCallback(
+      (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+        // Clicking the empty stage area (background or guide, which have
+        // listening={false}) lands on the stage itself — clear selection.
+        if (e.target === stageRef.current) {
+          onSelect(null);
+        }
+      },
+      [onSelect],
+    );
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        exportPNG: (pixelRatio = 3) => {
+          const stage = stageRef.current;
+          const bg = bgLayerRef.current;
+          const guide = guideLayerRef.current;
+          const tr = transformerRef.current;
+          if (!stage) return null;
+          const prevBgVisible = bg ? bg.visible() : true;
+          const prevGuideVisible = guide ? guide.visible() : true;
+          bg?.visible(false);
+          guide?.visible(false);
+          tr?.nodes([]);
+          const url = stage.toDataURL({ pixelRatio });
+          bg?.visible(prevBgVisible);
+          guide?.visible(prevGuideVisible);
+          // Re-attach transformer if we still have a selection
+          if (selectedId) {
+            const node = nodeRefs.current.get(selectedId);
+            if (node) tr?.nodes([node]);
+          }
+          tr?.getLayer()?.batchDraw();
+          return url;
+        },
+        getZoom: () => zoom,
+      }),
+      [zoom, selectedId],
+    );
+
+    // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).
+    const stageWidth = STAGE_WIDTH * zoom;
+    const stageHeight = STAGE_HEIGHT * zoom;
+
+    return (
+      <div
+        className="fabric-canvas-frame"
+        style={{ width: stageWidth, height: stageHeight, position: "relative" }}
+        data-zoom={zoom}
+      >
+        <span className="fabric-product-label">
+          {productType.toUpperCase()} · {side.toUpperCase()}
+        </span>
+        <Stage
+          ref={stageRef}
+          width={stageWidth}
+          height={stageHeight}
+          scaleX={zoom}
+          scaleY={zoom}
+          onMouseDown={handleStageMouseDown}
+          onTouchStart={handleStageMouseDown}
+        >
+          {/* 1. Background layer — product silhouette only. */}
+          <Layer ref={bgLayerRef} listening={false}>
+            <ProductSilhouette productType={productType} color={garmentColor} />
+          </Layer>
+
+          {/* 2. Guide layer — print area + label. Non-interactive. */}
+          <Layer ref={guideLayerRef} listening={false}>
+            <PrintAreaGuide productType={productType} />
+          </Layer>
+
+          {/* 3. Design layer — user content + Transformer. */}
+          <Layer ref={designLayerRef}>
+            {nodes.map((node) => {
+              const rendererProps: NodeRendererProps = {
+                node,
+                isSelected: node.id === selectedId,
+                isEditing: node.id === textEditId,
+                onSelect,
+                onChange,
+                onCommit,
+                onStartEdit: onTextEditMode,
+                registerRef,
+              };
+              switch (node.kind) {
+                case "text":
+                  return <TextNodeView key={node.id} {...rendererProps} node={node} />;
+                case "rect":
+                  return <RectNodeView key={node.id} {...rendererProps} node={node} />;
+                case "circle":
+                  return <CircleNodeView key={node.id} {...rendererProps} node={node} />;
+                case "image":
+                  return <ImageNodeView key={node.id} {...rendererProps} node={node} />;
+                default:
+                  return null;
+              }
+            })}
+            <Transformer
+              ref={transformerRef}
+              rotateEnabled
+              enabledAnchors={[
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right",
+              ]}
+              borderStroke="#7258e8"
+              anchorStroke="#7258e8"
+              anchorFill="#ffffff"
+              anchorSize={8}
+              borderDash={[4, 3]}
+              padding={5}
+              ignoreStroke
+            />
+          </Layer>
+        </Stage>
+
+        {/* HTML overlay for inline text editing — lives outside the Stage.
+            A `key` prop forces remount when the target node changes so the
+            textarea's internal state resets cleanly via useState lazy
+            initializer rather than a prop-sync effect. */}
+        <TextEditorOverlay
+          key={editingTarget?.id ?? "none"}
+          stageRef={stageRef}
+          node={editingTarget}
+          zoom={zoom}
+          onCommit={(text) => {
+            if (editingTarget) {
+              onChange(editingTarget.id, { text });
+              onCommit();
+            }
+            onTextEditMode(null);
+          }}
+          onCancel={() => onTextEditMode(null)}
+        />
+      </div>
+    );
+  },
+);
