@@ -84,7 +84,7 @@ export const helpArticles: { slug: string; title: string; question: string; answ
 ];
 
 // Mega menu config — "Shop all" with 19 departments in 4 column groups.
-export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string }> = {
+export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string; cta: { label: string; href: string } }> = {
   Shop: {
     eyebrow: "Shop all departments",
     groups: [
@@ -118,6 +118,7 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       ] },
     ],
     feature: "Thoughtful things. Everyday meaning.",
+    cta: { label: "See all shop", href: "/shop" },
   },
   Relationships: {
     eyebrow: "For the people who make life life",
@@ -145,6 +146,7 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       ] },
     ],
     feature: "The right words, when they matter.",
+    cta: { label: "See all relationships", href: "/relationships" },
   },
   Collections: {
     eyebrow: "Made for your kind of connection",
@@ -166,6 +168,7 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       ] },
     ],
     feature: "Every relationship deserves its own language.",
+    cta: { label: "See all collections", href: "/collections" },
   },
   "Our world": {
     eyebrow: "More than a gift",
@@ -185,6 +188,7 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       ] },
     ],
     feature: "A little more thought, in everything.",
+    cta: { label: "See all our world", href: "/our-world" },
   },
 };
 

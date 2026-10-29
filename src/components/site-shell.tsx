@@ -146,8 +146,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="mega-intro">
               <span className="eyebrow">{menus[activeMenu].eyebrow}</span>
               <h2>{menus[activeMenu].feature}</h2>
-              <Link href="/shop" className="text-link" onClick={() => setActiveMenu(null)}>
-                Shop all <ArrowUpRight size={15} />
+              <Link href={menus[activeMenu].cta.href} className="text-link" onClick={() => setActiveMenu(null)}>
+                {menus[activeMenu].cta.label} <ArrowUpRight size={15} />
               </Link>
               <div className="mega-art">
                 <span>Made to<br />mean more.</span>
