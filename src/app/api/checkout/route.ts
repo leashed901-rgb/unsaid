@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { createAuthClient } from "@/lib/supabase/server";
 import Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -15,6 +16,13 @@ const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
 //   3. Create Stripe PaymentIntent with metadata[order_id].
 //   4. Mark cart converted. Fulfillment happens ONLY via webhook after payment.
 export async function POST(req: NextRequest) {
+  // Kim: checkout requires authentication.
+  const authClient = await createAuthClient();
+  const { data: { user } } = await authClient.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Authentication required. Please log in to checkout." }, { status: 401 });
+  }
+
   let body: any;
   try {
     body = await req.json();
