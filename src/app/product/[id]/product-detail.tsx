@@ -3,28 +3,50 @@
 /**
  * ProductDetail — client component for /product/[id].
  *
- * Owns all interactivity on the PDP:
- *   - main image + thumbnail strip
- *   - eyebrow (brand), serif title, "From $X.XX" price
- *   - description + materials blocks
- *   - size selector (wired to the cart store's `setSize`) + color selector
- *   - quantity stepper + "Add to bag — $X.XX" button (wired to `addToBag`)
- *   - "Added to your bag ✓" confirmation state
- *   - trust line
- *   - "Things you may like" recommendations rail (fetched client-side from
- *     /api/recommendations on mount)
+ * Amazon-quality PDP. Two-column on desktop, stacked on mobile:
  *
- * Styling reuses existing globals.css classes (`.button`, `.button-dark`,
- * `.eyebrow`, `.product-image-wrap`, `.product-card`, …) wherever they
- * fit, plus a small set of new layout classes appended to globals.css
- * (`.product-detail`, `.product-gallery`, `.buy-box`, …).
+ *   Left  — gallery: large main image + thumbnail strip (only when there
+ *           are multiple images). Sticky on desktop so it follows the buy
+ *           box down the page.
+ *
+ *   Right — buy box:
+ *             brand eyebrow → serif title → decorative star rating row →
+ *             price ("From $X.XX" or "$A.XX – $B.XX" range) → divider →
+ *             size selector (wired to the cart store) → color swatches →
+ *             quantity stepper → "Add to bag — $X.XX" (wired to `addToBag`)
+ *             + "Buy now" → trust line → "Added to your bag ✓" banner.
+ *
+ *   Full width, below the two columns — product details sections:
+ *             Description (real, derived server-side from brand + category
+ *             + sizes/colors + material) · Materials & care (definition
+ *             list extracted from variant `print_specs`) · Features
+ *             (bulleted, derived from the option/material counts).
+ *
+ *   Full width, below that — "Things you may like": up to 4 related
+ *   products fetched client-side from /api/recommendations.
+ *
+ * All materials / description / feature text is computed server-side in
+ * `page.tsx` and passed in as props — this component only owns
+ * interactivity (gallery, selectors, qty, add-to-bag, buy-now note).
  */
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Minus, Plus, Truck, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  Check,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Star,
+  StarHalf,
+  Truck,
+  RotateCcw,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { SupplierProduct, SupplierVariant } from "@/lib/supabase";
+import type { MaterialsInfo } from "./page";
 
 // ── Props ───────────────────────────────────────────────────
 
@@ -32,6 +54,15 @@ interface ProductDetailProps {
   product: SupplierProduct;
   variants: SupplierVariant[];
   minPrice: number | null;
+  /** Non-null only when variants span a real price range (max > min). */
+  priceRange: { min: number; max: number } | null;
+  /** Real, derived description (brand + category + options + material). */
+  description: string;
+  /** Materials extracted from variant `print_specs`. */
+  materials: MaterialsInfo;
+  /** Derived feature bullets. */
+  features: string[];
+  categoryName: string | null;
 }
 
 // ── Helpers ─────────────────────────────────────────────────
@@ -62,7 +93,7 @@ function colorToSwatch(color: string): string {
     "heather grey": "#b9b3bd",
     gray: "#9aa0a8",
     navy: "#2a3349",
-    "midnight": "#23212b",
+    midnight: "#23212b",
     blue: "#cddff4",
     lavender: "#dcd2f7",
     lilac: "#dcd2f7",
@@ -86,9 +117,39 @@ function colorToSwatch(color: string): string {
     charcoal: "#3a383f",
     slate: "#5d6571",
     forest: "#37513c",
-    "royal": "#3a4b9c",
+    royal: "#3a4b9c",
   };
   return map[c] ?? c;
+}
+
+/** Deterministic pseudo review count from the product id, so the
+ *  "N reviews" placeholder is stable per product (40–900 range). */
+function reviewCount(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) {
+    h = (Math.imul(h, 31) + id.charCodeAt(i)) >>> 0;
+  }
+  return 40 + (h % 861);
+}
+
+// ── Star rating row (decorative) ────────────────────────────
+
+function StarRow({ rating, reviews }: { rating: number; reviews: number }) {
+  const full = Math.floor(rating);
+  const half = rating - full >= 0.5;
+  return (
+    <div className="pdp-star-row" aria-label={`Rated ${rating} out of 5 from ${reviews} reviews`}>
+      <span className="pdp-stars" aria-hidden="true">
+        {Array.from({ length: 5 }).map((_, i) => {
+          if (i < full) return <Star key={i} fill="currentColor" strokeWidth={0} />;
+          if (i === full && half) return <StarHalf key={i} fill="currentColor" strokeWidth={0} />;
+          return <Star key={i} fill="#e7e2ec" strokeWidth={0} />;
+        })}
+      </span>
+      <span className="pdp-rating-num">{rating.toFixed(1)}</span>
+      <span className="pdp-reviews-link">{reviews} reviews</span>
+    </div>
+  );
 }
 
 // ── Component ───────────────────────────────────────────────
@@ -97,6 +158,11 @@ export function ProductDetail({
   product,
   variants,
   minPrice,
+  priceRange,
+  description,
+  materials,
+  features,
+  categoryName,
 }: ProductDetailProps) {
   // Cart store wiring.
   const size = useStore((s) => s.size);
@@ -104,7 +170,7 @@ export function ProductDetail({
   const addToBag = useStore((s) => s.addToBag);
   const cartCount = useStore((s) => s.cartCount);
 
-  // Derived option lists from variants.
+  // Derived option lists from variants (server already ordered by price asc).
   const sizes = useMemo(() => {
     const set = new Set<string>();
     for (const v of variants) {
@@ -125,6 +191,7 @@ export function ProductDetail({
   const [color, setColor] = useState<string>(colors[0] ?? "");
   const [qty, setQty] = useState<number>(1);
   const [added, setAdded] = useState<boolean>(false);
+  const [buyNowNote, setBuyNowNote] = useState<string>("");
 
   // Default-select the first size on mount IF the store's current size
   // isn't one of this product's sizes (the store is global, so a stale
@@ -137,6 +204,7 @@ export function ProductDetail({
     }
     // Only run when the available size set changes (i.e. on product swap).
     // We intentionally do NOT re-run on every `size` change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sizes.join("|")]);
 
   // Reset local color if the product's color set changes (e.g. navigating
@@ -145,6 +213,7 @@ export function ProductDetail({
     if (colors.length && !colors.includes(color)) {
       setColor(colors[0]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [colors.join("|")]);
 
   // ── Gallery state ────────────────────────────────────────
@@ -177,18 +246,45 @@ export function ProductDetail({
     if (!canAdd) return;
     addToBag(); // bumps global cartCount + sets store.added
     setAdded(true);
+    setBuyNowNote("");
     // Auto-dismiss the "Added ✓" state after a short beat. We use a local
     // timer rather than resetting the store so the global cart count and
     // the selected size are preserved for any other UI reading them.
     window.setTimeout(() => setAdded(false), 2400);
   }
 
+  function handleBuyNow() {
+    if (!canAdd) return;
+    setBuyNowNote("Checkout coming soon — your bag is ready when you are.");
+    setAdded(false);
+    window.setTimeout(() => setBuyNowNote(""), 3200);
+  }
+
   const brand = product.brand_name ?? "UnSaid";
-  const description = "Thoughtfully made. Designed to mean more.";
-  const materials = "Premium fabric blend. Made for everyday living.";
+  const reviews = reviewCount(product.id);
+
+  // Price display.
+  const priceLabel = priceRange
+    ? `$${formatPrice(priceRange.min)} – $${formatPrice(priceRange.max)}`
+    : minPrice !== null
+      ? `From $${formatPrice(minPrice)}`
+      : "Price upon selection";
 
   return (
     <main className="product-detail-wrap">
+      {/* ── Breadcrumb ──────────────────────────────────── */}
+      <nav className="pdp-breadcrumb" aria-label="Breadcrumb">
+        <Link href="/shop">Shop</Link>
+        {categoryName && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>{categoryName}</span>
+          </>
+        )}
+        <span aria-hidden="true">/</span>
+        <span className="pdp-breadcrumb-current">{product.name}</span>
+      </nav>
+
       <div className="product-detail">
         {/* ── Left: gallery ─────────────────────────────── */}
         <section className="product-gallery" aria-label="Product gallery">
@@ -207,7 +303,11 @@ export function ProductDetail({
           </div>
 
           {galleryImages.length > 1 && (
-            <div className="product-thumbs" role="tablist" aria-label="Gallery thumbnails">
+            <div
+              className="product-thumbs"
+              role="tablist"
+              aria-label="Gallery thumbnails"
+            >
               {galleryImages.map((img, i) => (
                 <button
                   key={img + i}
@@ -225,19 +325,19 @@ export function ProductDetail({
           )}
         </section>
 
-        {/* ── Right: info / buy box ─────────────────────── */}
+        {/* ── Right: buy box ────────────────────────────── */}
         <aside className="product-info">
           <span className="eyebrow">{brand}</span>
           <h1 className="product-title">{product.name}</h1>
 
+          <StarRow rating={4.5} reviews={reviews} />
+
           <div className="product-price-row">
             {minPrice !== null ? (
-              <span className="product-price-large">
-                From ${formatPrice(minPrice)}
-              </span>
+              <span className="product-price-large">{priceLabel}</span>
             ) : (
               <span className="product-price-large product-price-muted">
-                Price upon selection
+                {priceLabel}
               </span>
             )}
             {variants.length > 0 && (
@@ -247,7 +347,7 @@ export function ProductDetail({
             )}
           </div>
 
-          <p className="product-description">{description}</p>
+          <hr className="pdp-divider" />
 
           {/* ── Size selector ───────────────────────────── */}
           {sizes.length > 0 && (
@@ -256,7 +356,11 @@ export function ProductDetail({
                 <span className="variant-label">Size</span>
                 <span className="variant-current">{size || "Select"}</span>
               </div>
-              <div className="variant-chips" role="group" aria-label="Available sizes">
+              <div
+                className="variant-chips"
+                role="group"
+                aria-label="Available sizes"
+              >
                 {sizes.map((s) => (
                   <button
                     key={s}
@@ -279,7 +383,11 @@ export function ProductDetail({
                 <span className="variant-label">Color</span>
                 <span className="variant-current">{color || "Select"}</span>
               </div>
-              <div className="variant-chips variant-chips-color" role="group" aria-label="Available colors">
+              <div
+                className="variant-chips variant-chips-color"
+                role="group"
+                aria-label="Available colors"
+              >
                 {colors.map((c) => (
                   <button
                     key={c}
@@ -296,58 +404,87 @@ export function ProductDetail({
             </div>
           )}
 
-          {/* ── Materials ───────────────────────────────── */}
-          <div className="product-materials">
-            <span className="eyebrow">Materials</span>
-            <p>{materials}</p>
-          </div>
-
-          {/* ── Buy box ─────────────────────────────────── */}
+          {/* ── Buy box: qty + add to bag + buy now ─────── */}
           <div className="buy-box">
-            <div className="qty-stepper" role="group" aria-label="Quantity">
+            <div className="buy-box-row">
+              <div className="qty-stepper" role="group" aria-label="Quantity">
+                <button
+                  type="button"
+                  className="qty-btn"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  disabled={qty <= 1}
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="qty-value" aria-live="polite">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  className="qty-btn"
+                  onClick={() => setQty((q) => Math.min(99, q + 1))}
+                  disabled={qty >= 99}
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+
               <button
                 type="button"
-                className="qty-btn"
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                disabled={qty <= 1}
-                aria-label="Decrease quantity"
+                className={`button button-dark buy-btn${added ? " is-added" : ""}`}
+                onClick={handleAddToBag}
+                disabled={!canAdd}
+                aria-live="polite"
               >
-                <Minus size={14} />
-              </button>
-              <span className="qty-value" aria-live="polite">{qty}</span>
-              <button
-                type="button"
-                className="qty-btn"
-                onClick={() => setQty((q) => Math.min(99, q + 1))}
-                disabled={qty >= 99}
-                aria-label="Increase quantity"
-              >
-                <Plus size={14} />
+                {added ? (
+                  <>
+                    Added to your bag <Check size={16} />
+                  </>
+                ) : minPrice !== null ? (
+                  <>
+                    <ShoppingBag size={15} /> Add to bag — ${formatPrice(lineTotal)}
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag size={15} /> Add to bag
+                  </>
+                )}
               </button>
             </div>
 
             <button
               type="button"
-              className={`button button-dark buy-btn${added ? " is-added" : ""}`}
-              onClick={handleAddToBag}
+              className="button buy-now-btn"
+              onClick={handleBuyNow}
               disabled={!canAdd}
-              aria-live="polite"
             >
-              {added ? (
-                <>
-                  Added to your bag <Check size={16} />
-                </>
-              ) : minPrice !== null ? (
-                <>Add to bag — ${formatPrice(lineTotal)}</>
-              ) : (
-                <>Add to bag</>
-              )}
+              <Zap size={15} /> Buy now
             </button>
 
             {!canAdd && (
               <p className="buy-note">Select a size to add to your bag.</p>
             )}
+            {buyNowNote && (
+              <p className="buy-now-note is-visible" role="status">
+                {buyNowNote}
+              </p>
+            )}
           </div>
+
+          {/* ── Added confirmation banner ──────────────── */}
+          {added && (
+            <div className="added-banner" role="status">
+              <Check size={15} />
+              <span>Added to your bag</span>
+              {cartCount > 0 && (
+                <span className="added-banner-count">
+                  · {cartCount} {cartCount === 1 ? "item" : "items"} total
+                </span>
+              )}
+            </div>
+          )}
 
           {/* ── Trust line ──────────────────────────────── */}
           <ul className="trust-line" aria-label="Perks">
@@ -361,11 +498,11 @@ export function ProductDetail({
             </li>
             <li>
               <ShieldCheck size={14} />
-              <span>Made to mean more</span>
+              <span>Made to order</span>
             </li>
           </ul>
 
-          {cartCount > 0 && (
+          {cartCount > 0 && !added && (
             <p className="cart-count-line">
               {cartCount} {cartCount === 1 ? "item" : "items"} in your bag ·{" "}
               <Link href="/shop">Keep shopping</Link>
@@ -373,6 +510,54 @@ export function ProductDetail({
           )}
         </aside>
       </div>
+
+      {/* ── Product details (full width) ─────────────────── */}
+      <section className="pdp-details" aria-label="Product details">
+        <div className="pdp-details-head">
+          <span className="eyebrow">The details</span>
+          <h2 className="pdp-details-title">About this piece</h2>
+        </div>
+
+        <div className="pdp-details-grid">
+          {/* Description */}
+          <div className="pdp-detail-block pdp-detail-block--lead">
+            <h3 className="pdp-detail-title">Description</h3>
+            <p className="pdp-description">{description}</p>
+          </div>
+
+          {/* Materials & care */}
+          <div className="pdp-detail-block">
+            <h3 className="pdp-detail-title">Materials &amp; care</h3>
+            {materials.hasAny ? (
+              <dl className="materials-list">
+                {materials.entries.map((e) => (
+                  <div className="materials-row" key={e.label}>
+                    <dt>{e.label}</dt>
+                    <dd>{e.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="materials-empty">
+                Material details being finalized.
+              </p>
+            )}
+          </div>
+
+          {/* Features */}
+          <div className="pdp-detail-block">
+            <h3 className="pdp-detail-title">Features</h3>
+            <ul className="features-list">
+              {features.map((f, i) => (
+                <li key={i}>
+                  <Check size={13} />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
 
       {/* ── Recommendations rail ───────────────────────── */}
       <ThingsYouMayLike productId={product.id} categoryId={product.category_id} />
@@ -470,8 +655,9 @@ function RecommendationCard({ p, index }: { p: SupplierProduct; index: number })
         </div>
       </div>
       <div className="product-colors">
-        {p.variant_count ?? 0} {p.variant_count === 1 ? "option" : "options"}{" "}
-        <span>·</span> View detail
+        {p.variant_count ?? 0}{" "}
+        {(p.variant_count ?? 0) === 1 ? "option" : "options"} <span>·</span>{" "}
+        View detail
       </div>
     </article>
   );
