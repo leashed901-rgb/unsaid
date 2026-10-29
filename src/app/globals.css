@@ -1156,3 +1156,12 @@ body, button, input, select, textarea {
   .auth-brand{min-height:0;padding:36px 28px;gap:30px}
   .auth-orb-one{width:220px;height:220px}
 }
+
+/* PDP gallery thumbnail strip — hide scrollbars (Tailwind v4 utility) */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
