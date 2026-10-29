@@ -84,6 +84,7 @@ export async function POST(req: NextRequest) {
     const { data: created, error } = await supabase
       .from("products")
       .insert({
+        id: crypto.randomUUID(),
         tenant_id: TENANT_ID,
         name,
         slug,

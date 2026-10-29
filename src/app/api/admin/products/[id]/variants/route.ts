@@ -41,6 +41,7 @@ export async function POST(
     const { data: variant, error } = await supabase
       .from("product_variants")
       .insert({
+        id: crypto.randomUUID(),
         tenant_id: TENANT_ID,
         product_id: id,
         sku,
