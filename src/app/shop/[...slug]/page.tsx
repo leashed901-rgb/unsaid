@@ -10,15 +10,26 @@
  * Category resolution: DB categories are the source of truth (so
  * categories created via POST /api/admin/categories render immediately).
  * The static taxonomy is the fallback for legacy paths.
+ *
+ * Sidebar: DB-driven (Amazon-style scoped). Shows the current category's
+ * children; at a leaf, shows siblings with the current node active.
+ * The `key={path}` on ShopApp forces a remount on navigation, which
+ * resets all filter/search/sort state — filters never carry over
+ * between categories (Kim's requirement).
  */
 
 import ShopApp from "../shop-app";
 import { taxonomy, findCategoryByPath } from "@/lib/taxonomy";
-import { fetchCategoryByPath } from "@/lib/supabase";
+import { fetchCategoryByPath, fetchChildren } from "@/lib/supabase";
 import { getCachedCategoryProducts } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
+
+export interface SidebarItem {
+  name: string;
+  slug: string;
+}
 
 export default async function ShopCategoryPage({
   params,
@@ -30,13 +41,18 @@ export default async function ShopCategoryPage({
 
   // 1. Resolve the category: DB first (new categories render immediately),
   //    static taxonomy as fallback.
+  let dbCategory: { id: string; name: string; slug: string } | null = null;
+  let dbAncestors: { id: string; name: string; slug: string }[] = [];
   let valid = false;
+
   if (!slug.length) {
     valid = true; // shop root
   } else {
     const dbResult = await fetchCategoryByPath(slug);
     if (dbResult) {
       valid = true;
+      dbCategory = dbResult.category;
+      dbAncestors = dbResult.ancestors;
     } else {
       // Static taxonomy fallback.
       let nodes: typeof taxonomy = taxonomy;
@@ -56,16 +72,91 @@ export default async function ShopCategoryPage({
   }
   if (!valid) notFound();
 
-  // 2. Server-fetch the first page (cached 5 min) and pass as props.
+  // 2. Build DB-driven sidebar data (Amazon-style scoped).
+  //    - Category with children → sidebar shows children
+  //    - Leaf (no children) → sidebar shows siblings (parent's children), current active
+  //    - Shop root → top-level departments
+  let sidebarLabel = "Shop all departments";
+  let sidebarChildren: SidebarItem[] = [];
+  let childBasePath = "";
+  let activeChildSlug: string | null = null;
+  let parentHref: string | null = null;
+  let parentLabel: string | null = null;
+  let currentCategoryName = "All products";
+  let breadcrumb: { name: string; slug: string }[] = [];
+
+  if (!slug.length) {
+    // Shop root: top-level departments from DB.
+    const topLevel = await fetchChildren(null);
+    sidebarChildren = topLevel.map((c) => ({ name: c.name, slug: c.slug }));
+  } else if (dbCategory) {
+    // DB-resolved: build sidebar from DB.
+    const chain = [...dbAncestors, dbCategory];
+    breadcrumb = chain.map((c) => ({ name: c.name, slug: c.slug }));
+    currentCategoryName = dbCategory.name;
+
+    const children = await fetchChildren(dbCategory.id);
+    const upHref = `/shop/${slug.slice(0, -1).join("/")}`;
+    const upLabel =
+      dbAncestors.length > 0
+        ? dbAncestors[dbAncestors.length - 1].name
+        : "Shop all";
+
+    if (children.length > 0) {
+      // Has children → show them.
+      sidebarLabel = dbCategory.name;
+      sidebarChildren = children.map((c) => ({ name: c.name, slug: c.slug }));
+      childBasePath = slug.join("/");
+      parentHref = upHref;
+      parentLabel = upLabel;
+    } else {
+      // Leaf → show siblings (parent's children), current marked active.
+      const parent = dbAncestors[dbAncestors.length - 1];
+      if (parent) {
+        const siblings = await fetchChildren(parent.id);
+        sidebarLabel = parent.name;
+        sidebarChildren = siblings.map((c) => ({ name: c.name, slug: c.slug }));
+        childBasePath = slug.slice(0, -1).join("/");
+        activeChildSlug = dbCategory.slug;
+        parentHref = upHref;
+        parentLabel = upLabel;
+      } else {
+        // L1 leaf (no parent): show top-level departments, current active.
+        const topLevel = await fetchChildren(null);
+        sidebarChildren = topLevel.map((c) => ({ name: c.name, slug: c.slug }));
+        activeChildSlug = dbCategory.slug;
+        parentHref = "/shop";
+        parentLabel = "Shop all";
+      }
+    }
+  }
+  // else: static fallback path — ShopApp will use its static sidebar.
+
+  // 3. Server-fetch the first page (cached 5 min) and pass as props.
   //    The client seeds useState from these — no loading state on first paint.
   const { products, total } = await getCachedCategoryProducts(path, PER_PAGE, 0);
 
   return (
     <ShopApp
+      key={path}
       slugs={slug}
       initialProducts={products}
       initialTotal={total}
       perPage={PER_PAGE}
+      dbSidebar={
+        dbCategory || !slug.length
+          ? {
+              currentCategory: currentCategoryName,
+              sidebarLabel,
+              sidebarChildren,
+              childBasePath,
+              activeChildSlug,
+              parentHref,
+              parentLabel,
+              breadcrumb,
+            }
+          : null
+      }
     />
   );
 }

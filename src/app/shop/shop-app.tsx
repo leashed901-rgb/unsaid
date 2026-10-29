@@ -141,15 +141,32 @@ function catIcon(name: string, parentName: string = ""): React.ReactNode {
   return <Tag size={14} className="dept-ico" />;
 }
 
+export interface DbSidebarData {
+  currentCategory: string;
+  sidebarLabel: string;
+  sidebarChildren: { name: string; slug: string }[];
+  childBasePath: string;
+  activeChildSlug: string | null;
+  parentHref: string | null;
+  parentLabel: string | null;
+  breadcrumb: { name: string; slug: string }[];
+}
+
 interface ShopAppProps {
   slugs: string[];
   /** First page, server-fetched (unstable_cache, 5-min revalidate). */
   initialProducts: CatalogProduct[];
   initialTotal: number;
   perPage: number;
+  /**
+   * DB-driven sidebar (preferred). When present, the sidebar renders from
+   * live DB categories — never the static taxonomy. Null = fall back to
+   * the static taxonomy (legacy paths only).
+   */
+  dbSidebar?: DbSidebarData | null;
 }
 
-export default function ShopApp({ slugs, initialProducts, initialTotal, perPage }: ShopAppProps) {
+export default function ShopApp({ slugs, initialProducts, initialTotal, perPage, dbSidebar }: ShopAppProps) {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -194,13 +211,32 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   const hasMore = products.length < total;
 
   // Sidebar is scope-driven (Amazon-style): it shows the children of the
-  // current category only — never the full 19-department tree. At a leaf
-  // (no children), it shows the parent's children (siblings) with the
-  // current node marked active. The up-link goes to the current URL's parent.
+  // current category only — never the full tree. At a leaf (no children),
+  // it shows the parent's children (siblings) with the current node marked
+  // active. The up-link goes to the current URL's parent.
+  //
+  // DB is the source of truth: when `dbSidebar` is provided (always, for
+  // DB-resolved paths), the sidebar renders live DB categories with live
+  // DB slugs. The static taxonomy is a legacy fallback only.
   const {
     currentCategory, sidebarChildren, sidebarLabel,
     childBasePath, activeChildSlug, parentHref, parentLabel, breadcrumb,
   } = useMemo(() => {
+    // DB-driven sidebar (preferred) — slugs always match the DB, so every
+    // sidebar link resolves to a real category page with real products.
+    if (dbSidebar) {
+      return {
+        currentCategory: dbSidebar.currentCategory,
+        sidebarChildren: dbSidebar.sidebarChildren,
+        sidebarLabel: dbSidebar.sidebarLabel,
+        childBasePath: dbSidebar.childBasePath,
+        activeChildSlug: dbSidebar.activeChildSlug,
+        parentHref: dbSidebar.parentHref,
+        parentLabel: dbSidebar.parentLabel,
+        breadcrumb: dbSidebar.breadcrumb,
+      };
+    }
+    // Legacy static-taxonomy fallback (DB lookup failed but static validated).
     const root = {
       currentCategory: "All products",
       sidebarChildren: getTopDepartments(),
@@ -252,7 +288,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
       parentLabel: upLabel,
       breadcrumb: bc,
     };
-  }, [slugs]);
+  }, [slugs, dbSidebar]);
 
   useEffect(() => { setPage(1); }, [currentCategory]);
 
