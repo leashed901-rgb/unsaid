@@ -11,6 +11,7 @@ import {
 // each enriched with min price / variant count / sizes / colors.
 // If path is empty (shop root), returns a broad set across all categories.
 export async function GET(req: NextRequest) {
+  try {
   const path = req.nextUrl.searchParams.get("path") || "";
   const slugs = path.split("/").filter(Boolean);
 
@@ -55,4 +56,10 @@ export async function GET(req: NextRequest) {
   });
 
   return NextResponse.json({ products, total });
+  } catch (e) {
+    // Missing Supabase env vars at runtime (Vercel dashboard needs
+    // SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY set) — return empty so the
+    // grid shows "No products here yet" instead of a 500.
+    return NextResponse.json({ products: [], total: 0, error: "catalog-unavailable" });
+  }
 }
