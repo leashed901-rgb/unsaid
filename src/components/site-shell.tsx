@@ -48,6 +48,32 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return () => { document.body.style.overflow = ""; };
   }, [quickProduct, mobileMenu, searchOpen]);
 
+  // ── Live search (Algolia-backed via /api/search) ───────────
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<{
+    id: string; name: string; brand: string | null; image: string | null; sku: string | null; slug: string;
+  }[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+
+  // Clear the query whenever the overlay closes.
+  useEffect(() => {
+    if (!searchOpen) { setSearchQuery(""); setSearchResults([]); setSearchLoading(false); }
+  }, [searchOpen]);
+
+  // Debounced search — hits /api/search which tries Algolia then Supabase.
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) { setSearchResults([]); setSearchLoading(false); return; }
+    setSearchLoading(true);
+    const t = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(q)}`)
+        .then((r) => r.json())
+        .then((data) => { setSearchResults(data.hits || []); setSearchLoading(false); })
+        .catch(() => { setSearchResults([]); setSearchLoading(false); });
+    }, 220);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
   // Footer link maps — real App Router routes.
   const exploreLinks: FooterLink[] = [
     { label: "Shop all products", href: "/shop" },
@@ -272,7 +298,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Search overlay — driven by the shared store. */}
+      {/* Search overlay — Algolia-backed live search, driven by the shared store. */}
       {searchOpen && (
         <div className="search-overlay">
           <button
@@ -283,22 +309,53 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <X size={22} />
           </button>
           <span className="eyebrow">What are you looking for?</span>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSearchOpen(false);
-            }}
-          >
+          <form onSubmit={(e) => { e.preventDefault(); }}>
             <Search size={24} />
-            <input autoFocus placeholder="Try “chosen family” or “gifts”" />
-            <button type="submit">Search <ArrowRight size={16} /></button>
+            <input
+              autoFocus
+              placeholder="Search products, brands, SKUs…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchLoading && <span className="search-loading">…</span>}
           </form>
-          <div className="search-suggestions">
-            <span>POPULAR RIGHT NOW</span>
-            <Link href="/relationships/kin-keeper" onClick={() => setSearchOpen(false)}>Kin Keeper</Link>
-            <Link href="/shop" onClick={() => setSearchOpen(false)}>New arrivals</Link>
-            <Link href="/shop" onClick={() => setSearchOpen(false)}>Gifts under $50</Link>
-          </div>
+          {searchQuery.trim().length >= 2 ? (
+            <div className="search-results">
+              <span className="search-results-count">
+                {searchLoading ? "Searching…" : `${searchResults.length} result${searchResults.length === 1 ? "" : "s"}`}
+              </span>
+              {searchResults.length === 0 && !searchLoading ? (
+                <p className="search-empty">No products match “{searchQuery}”.</p>
+              ) : (
+                searchResults.map((h) => (
+                  <Link
+                    key={h.id}
+                    href={`/product/${h.slug}`}
+                    className="search-result"
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    {h.image ? (
+                      <img src={h.image} alt="" loading="lazy" />
+                    ) : (
+                      <div className="search-result-noimg" aria-hidden="true" />
+                    )}
+                    <span className="search-result-info">
+                      <span className="search-result-name">{h.name}</span>
+                      <span className="search-result-brand">{h.brand || "UnSaid"}{h.sku ? ` · ${h.sku}` : ""}</span>
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </Link>
+                ))
+              )}
+            </div>
+          ) : (
+            <div className="search-suggestions">
+              <span>POPULAR RIGHT NOW</span>
+              <Link href="/relationships/kin-keeper" onClick={() => setSearchOpen(false)}>Kin Keeper</Link>
+              <Link href="/shop" onClick={() => setSearchOpen(false)}>New arrivals</Link>
+              <Link href="/shop" onClick={() => setSearchOpen(false)}>Gifts under $50</Link>
+            </div>
+          )}
         </div>
       )}
 
