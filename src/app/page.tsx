@@ -1,6 +1,7 @@
  "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft,
   ChevronRight, Heart, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X,
@@ -57,6 +58,27 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
+  // Orbital system: cursor-driven parallax for the "Our world" relationship band.
+  // Writes CSS custom properties directly to the DOM (no React re-renders).
+  const artRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useRef(false);
+  useEffect(() => {
+    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+  const handleArtMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const el = artRef.current;
+    if (!el || reducedMotion.current) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--px", ((e.clientX - rect.left) / rect.width - 0.5).toFixed(4));
+    el.style.setProperty("--py", ((e.clientY - rect.top) / rect.height - 0.5).toFixed(4));
+  };
+  const handleArtLeave = () => {
+    const el = artRef.current;
+    if (!el) return;
+    el.style.setProperty("--px", "0");
+    el.style.setProperty("--py", "0");
+  };
+
   useEffect(() => {
     document.body.style.overflow = quickProduct || mobileMenu || searchOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -104,7 +126,7 @@ export default function Home() {
 
       <section className="section department-section" id="departments"><div className="section-heading compact"><div><span className="eyebrow">Find your kind of something</span><h2>Shop by <em>department.</em></h2></div><a href="#shop" className="text-link">View all departments <ArrowRight size={15}/></a></div><div className="department-grid"><a className="department-card dept-men" href="#shop"><div className="dept-photo"/><span className="dept-number">01 / APPAREL</span><div className="dept-bottom"><h3>Clothing, <em>considered.</em></h3><span className="round-arrow"><ArrowUpRight size={18}/></span></div><p>Elevated everyday layers for every version of you.</p></a><a className="department-card dept-home" href="#shop"><div className="dept-photo"/><span className="dept-number">02 / HOME & LIVING</span><div className="dept-bottom"><h3>Keep it <em>close.</em></h3><span className="round-arrow"><ArrowUpRight size={18}/></span></div><p>Objects that make the everyday feel a little more personal.</p></a><a className="department-card dept-gifts" href="#shop"><div className="dept-photo"/><span className="dept-number">03 / GIFTS & OBJECTS</span><div className="dept-bottom"><h3>Just because.</h3><span className="round-arrow"><ArrowUpRight size={18}/></span></div><p>No occasion required. The feeling is reason enough.</p></a></div></section>
 
-      <section className="relationship-band" id="our-world"><div className="relationship-art"><div className="gradient-orb orb-one"/><div className="gradient-orb orb-two"/><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><span className="orbit-word word-one">KIN</span><span className="orbit-word word-two">CHOSEN</span><span className="orbit-word word-three">ALWAYS</span><div className="center-mark">u<span>.</span></div></div><div className="relationship-copy"><span className="eyebrow">Our world is people</span><h2>Every relationship<br/>has its own <em>language.</em></h2><p>Kin Keeper. Work Bestie. Chosen family. The ones who make the hard days lighter and the good days better. Find the words that feel like yours.</p><a className="button button-dark" href="#collections">Find your people <ArrowRight size={16}/></a><div className="relationship-meta"><span>Relationships, celebrated</span><span>EST. WITH LOVE&nbsp; / &nbsp;UNSAID</span></div></div></section>
+      <section className="relationship-band" id="our-world"><div className="relationship-art" ref={artRef} onMouseMove={handleArtMove} onMouseLeave={handleArtLeave}><div className="gradient-orb orb-one"/><div className="gradient-orb orb-two"/><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><span className="orbit-word word-one">KIN</span><span className="orbit-word word-two">CHOSEN</span><span className="orbit-word word-three">ALWAYS</span><div className="center-mark">u<span>.</span></div></div><div className="relationship-copy"><span className="eyebrow">Our world is people</span><h2>Every relationship<br/>has its own <em>language.</em></h2><p>Kin Keeper. Work Bestie. Chosen family. The ones who make the hard days lighter and the good days better. Find the words that feel like yours.</p><a className="button button-dark" href="#collections">Find your people <ArrowRight size={16}/></a><div className="relationship-meta"><span>Relationships, celebrated</span><span>EST. WITH LOVE&nbsp; / &nbsp;UNSAID</span></div></div></section>
 
       <section className="section collection-section" id="collections"><div className="section-heading compact"><div><span className="eyebrow">The feeling behind the gift</span><h2>Made for <em>your people.</em></h2></div><p className="section-description">Shop by the connection, not the calendar.</p></div><div className="collection-grid"><a href="#shop" className="collection-card"><div className="collection-photo collection-one"/><span className="collection-label">01 / THE EVERYDAY ONES</span><div className="collection-title"><h3>Day Ones</h3><ArrowUpRight size={18}/></div></a><a href="#shop" className="collection-card"><div className="collection-photo collection-two"/><span className="collection-label">02 / THE FAMILY WE CHOOSE</span><div className="collection-title"><h3>Family by Choice</h3><ArrowUpRight size={18}/></div></a><a href="#shop" className="collection-card"><div className="collection-photo collection-three"/><span className="collection-label">03 / NO REASON NEEDED</span><div className="collection-title"><h3>Just Because</h3><ArrowUpRight size={18}/></div></a></div></section>
 

@@ -143,3 +143,43 @@ body, button, input, select, textarea {
 .wordmark, .wordmark span, .wordmark i {
   font-family: var(--font-manrope), 'Manrope', sans-serif !important;
 }
+
+/* ============================================ */
+/* Orbital system — movement + interactivity     */
+/* Uses individual transform properties (rotate, */
+/* translate, scale) so everything COMPOSES with */
+/* existing base transforms instead of clobber- */
+/* ing them (e.g. ring's transform:rotate(-28deg)*/
+/* is preserved and the spin adds on top).       */
+/* ============================================ */
+.relationship-art{--px:0;--py:0}
+
+@media (prefers-reduced-motion: no-preference){
+  @keyframes orb-drift-one{0%,100%{transform:translate3d(0,0,0) scale(1)}25%{transform:translate3d(18px,-14px,0) scale(1.03)}50%{transform:translate3d(-12px,10px,0) scale(.98)}75%{transform:translate3d(10px,16px,0) scale(1.02)}}
+  @keyframes orb-drift-two{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(-22px,12px,0) scale(1.05)}66%{transform:translate3d(16px,-18px,0) scale(.96)}}
+  @keyframes ring-orbit{from{rotate:0deg}to{rotate:360deg}}
+  @keyframes word-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes mark-pulse{0%,100%{scale:1}50%{scale:1.045}}
+
+  /* Shared transition declarations — one per element group so nothing overrides */
+  .gradient-orb{transition:translate .45s cubic-bezier(.22,.8,.3,1),scale .4s cubic-bezier(.22,.8,.3,1),filter .4s ease}
+  .orbit-ring{transition:translate .6s cubic-bezier(.22,.8,.3,1)}
+  .orbit-word{transition:translate .35s ease-out,color .3s ease,letter-spacing .35s ease}
+  .center-mark{transition:text-shadow .4s ease}
+
+  /* Per-element drift/spin + cursor parallax depth (negative = counter-move) */
+  .orb-one{animation:orb-drift-one 16s ease-in-out infinite;translate:calc(var(--px)*34px) calc(var(--py)*26px);will-change:transform,translate}
+  .orb-two{animation:orb-drift-two 12s ease-in-out infinite;translate:calc(var(--px)*-24px) calc(var(--py)*-18px);will-change:transform,translate}
+  .ring-one{animation:ring-orbit 70s linear infinite;translate:calc(var(--px)*14px) calc(var(--py)*10px);will-change:rotate,translate}
+  .ring-two{animation:ring-orbit 50s linear infinite reverse;translate:calc(var(--px)*-10px) calc(var(--py)*-8px);will-change:rotate,translate}
+  .word-one{animation:word-float 7s ease-in-out infinite;translate:calc(var(--px)*20px) calc(var(--py)*15px)}
+  .word-two{animation:word-float 9s ease-in-out infinite 1.2s;translate:calc(var(--px)*-16px) calc(var(--py)*-12px)}
+  .word-three{animation:word-float 8s ease-in-out infinite 2.4s;translate:calc(var(--px)*12px) calc(var(--py)*-14px)}
+  .center-mark{animation:mark-pulse 6s ease-in-out infinite}
+
+  /* Hover feedback */
+  .orb-one:hover{scale:1.05;filter:blur(1px) brightness(1.05) saturate(1.06)}
+  .orb-two:hover{scale:1.07;filter:blur(1px) brightness(1.06) saturate(1.08)}
+  .orbit-word:hover{color:#5a4a7a;letter-spacing:.32em}
+  .center-mark:hover{text-shadow:0 6px 28px #7e6a9d85}
+}
