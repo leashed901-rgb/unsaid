@@ -160,12 +160,15 @@ export default function Home() {
             </div>
             <p className="section-intro">Every connection has its own language. Explore a point of view made for the people who show up, stay close, and make a difference.</p>
           </div>
-          <div className="relationship-grid">
-            <Link className="relationship" href="/relationships/kin-keeper"><div className="rel-icon">✳</div><strong>Kin Keeper</strong><span>For the heart of it ↗</span><i className="rel-blob" /></Link>
-            <Link className="relationship" href="/relationships/work-bestie"><div className="rel-icon">✦</div><strong>Work Bestie</strong><span>Better, together ↗</span><i className="rel-blob" /></Link>
-            <Link className="relationship" href="/relationships/chosen-family"><div className="rel-icon">♡</div><strong>Chosen Family</strong><span>Love is who you choose ↗</span><i className="rel-blob" /></Link>
-            <Link className="relationship" href="/relationships/mentor"><div className="rel-icon">✧</div><strong>Mentor</strong><span>For the ones who guide ↗</span><i className="rel-blob" /></Link>
-            <Link className="relationship" href="/relationships/ride-or-die"><div className="rel-icon">∞</div><strong>Ride or Die</strong><span>Always in your corner ↗</span><i className="rel-blob" /></Link>
+          <div className="relationships">
+            <Link className="relationship" href="/relationships/kin-keeper"><span className="rel-number">01 / CONNECTION</span><strong>Kin Keeper</strong><span className="rel-bottom">For the heart of the family <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/work-bestie"><span className="rel-number">02 / CONNECTION</span><strong>Work Bestie</strong><span className="rel-bottom">Better, together <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/chosen-family"><span className="rel-number">03 / CONNECTION</span><strong>Chosen Family</strong><span className="rel-bottom">Family by choice <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/caregiver"><span className="rel-number">04 / CONNECTION</span><strong>Caregiver</strong><span className="rel-bottom">For the ones who care <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/mentor"><span className="rel-number">05 / CONNECTION</span><strong>Mentor</strong><span className="rel-bottom">For the ones who guide <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/godparent"><span className="rel-number">06 / CONNECTION</span><strong>Godparent</strong><span className="rel-bottom">A bond all your own <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/sister-friend"><span className="rel-number">07 / CONNECTION</span><strong>Sister-Friend</strong><span className="rel-bottom">Chosen and cherished <b className="rel-arrow">&#8599;</b></span></Link>
+            <Link className="relationship" href="/relationships/ride-or-die"><span className="rel-number">08 / CONNECTION</span><strong>Ride or Die</strong><span className="rel-bottom">Always in your corner <b className="rel-arrow">&#8599;</b></span></Link>
           </div>
         </div>
       </section>
