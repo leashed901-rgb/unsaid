@@ -89,6 +89,7 @@ import {
   FlipHorizontal,
   Italic,
   Loader2,
+  Package,
   Plus,
   Redo2,
   Save,
@@ -744,6 +745,11 @@ function TopBar({
       </div>
       <Button variant="outline" size="sm" className="fabric-btn-ghost" onClick={onSave}>
         <Save className="size-4" /> Save draft
+      </Button>
+      <Button variant="outline" size="sm" className="fabric-btn-ghost" asChild>
+        <a href="/admin/studio/collection-builder">
+          <Package className="size-4" /> Collection Builder
+        </a>
       </Button>
       <Button size="sm" className="fabric-btn-primary" onClick={onExport}>
         <Download className="size-4" /> Export PNG
