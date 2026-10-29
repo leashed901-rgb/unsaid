@@ -47,6 +47,7 @@ import {
 import { useStore } from "@/lib/store";
 import { productSlug } from "@/lib/product-slug";
 import type { SupplierProduct, SupplierVariant } from "@/lib/supabase";
+import type { EnrichedProduct } from "@/lib/catalog-cache";
 import type { MaterialsInfo } from "./page";
 
 // ── Props ───────────────────────────────────────────────────
@@ -64,6 +65,8 @@ interface ProductDetailProps {
   /** Derived feature bullets. */
   features: string[];
   categoryName: string | null;
+  /** Related products — server-fetched (unstable_cache, 5-min revalidate). */
+  recommendations: EnrichedProduct[];
 }
 
 // ── Helpers ─────────────────────────────────────────────────
@@ -164,6 +167,7 @@ export function ProductDetail({
   materials,
   features,
   categoryName,
+  recommendations,
 }: ProductDetailProps) {
   // Cart store wiring.
   const size = useStore((s) => s.size);
@@ -561,49 +565,25 @@ export function ProductDetail({
       </section>
 
       {/* ── Recommendations rail ───────────────────────── */}
-      <ThingsYouMayLike productId={product.id} categoryId={product.category_id} />
+      <ThingsYouMayLike recommendations={recommendations} />
     </main>
   );
 }
 
 // ── Recommendations rail ────────────────────────────────────
+// Kim's pattern: server-fetched (unstable_cache, 5-min revalidate) and
+// passed as props. The client seeds useState from those props — no
+// useEffect, no fetch, no "Loading…" state on first paint.
 
 function ThingsYouMayLike({
-  productId,
-  categoryId,
+  recommendations,
 }: {
-  productId: string;
-  categoryId: string | null;
+  recommendations: EnrichedProduct[];
 }) {
-  const [items, setItems] = useState<SupplierProduct[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  // Seeded from server props. No fetch on mount.
+  const [items] = useState<EnrichedProduct[]>(recommendations);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-
-    const params = new URLSearchParams({ productId });
-    if (categoryId) params.set("category", categoryId);
-
-    fetch(`/api/recommendations?${params.toString()}`)
-      .then((r) => (r.ok ? r.json() : { products: [] }))
-      .then((data: { products: SupplierProduct[] }) => {
-        if (cancelled) return;
-        setItems(Array.isArray(data.products) ? data.products : []);
-      })
-      .catch(() => {
-        if (!cancelled) setItems([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [productId, categoryId]);
-
-  if (!loading && items.length === 0) return null;
+  if (items.length === 0) return null;
 
   return (
     <section className="reco-section" aria-label="Things you may like">
@@ -612,25 +592,17 @@ function ThingsYouMayLike({
         <h2 className="reco-title">Things you may like</h2>
       </div>
 
-      {loading ? (
-        <div className="reco-grid">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div className="reco-skeleton" key={i} aria-hidden="true" />
-          ))}
-        </div>
-      ) : (
-        <div className="reco-grid">
-          {items.slice(0, 4).map((p, i) => (
-            <RecommendationCard key={p.id} p={p} index={i} />
-          ))}
-        </div>
-      )}
+      <div className="reco-grid">
+        {items.slice(0, 4).map((p, i) => (
+          <RecommendationCard key={p.id} p={p} index={i} />
+        ))}
+      </div>
     </section>
   );
 }
 
-function RecommendationCard({ p, index }: { p: SupplierProduct; index: number }) {
-  const image = p.image_url ?? (Array.isArray(p.images) ? p.images[0] : null);
+function RecommendationCard({ p, index }: { p: EnrichedProduct; index: number }) {
+  const image = p.image ?? (Array.isArray(p.images) ? p.images[0] : null);
   return (
     <article
       className="product-card reco-card"
@@ -651,13 +623,13 @@ function RecommendationCard({ p, index }: { p: SupplierProduct; index: number })
       </div>
       <div className="product-details">
         <div>
-          <span className="product-category">{p.brand_name ?? "UnSaid"}</span>
+          <span className="product-category">{p.brand ?? "UnSaid"}</span>
           <h3>{p.name}</h3>
         </div>
       </div>
       <div className="product-colors">
-        {p.variant_count ?? 0}{" "}
-        {(p.variant_count ?? 0) === 1 ? "option" : "options"} <span>·</span>{" "}
+        {p.variantCount}{" "}
+        {p.variantCount === 1 ? "option" : "options"} <span>·</span>{" "}
         View detail
       </div>
     </article>

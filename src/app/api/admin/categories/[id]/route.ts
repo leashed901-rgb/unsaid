@@ -42,7 +42,7 @@ export async function PATCH(
           .from("categories")
           .select("id, level")
           .eq("id", newParentId)
-          .eq("tenant_id", TENANT_ID)
+          .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
           .single();
         if (!parent) return NextResponse.json({ error: "Parent category not found" }, { status: 404 });
         level = parent.level + 1;
@@ -62,7 +62,7 @@ export async function PATCH(
       .from("categories")
       .update(patch)
       .eq("id", id)
-      .eq("tenant_id", TENANT_ID)
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
       .select("id, parent_id, level, name, slug, description, sort_order, is_active")
       .single();
     if (error || !data) {
@@ -91,7 +91,7 @@ export async function DELETE(
         .from("categories")
         .update({ is_active: false })
         .eq("id", id)
-        .eq("tenant_id", TENANT_ID)
+        .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
         .select("id, is_active")
         .single();
       if (error || !data) {
@@ -125,7 +125,7 @@ export async function DELETE(
       .from("categories")
       .delete()
       .eq("id", id)
-      .eq("tenant_id", TENANT_ID);
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`);
     if (error) throw error;
     return NextResponse.json({ ok: true, deleted: true });
   } catch (e: unknown) {

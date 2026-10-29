@@ -32,7 +32,7 @@ export async function POST(
       .from("categories")
       .select("id")
       .eq("id", id)
-      .eq("tenant_id", TENANT_ID)
+      .or(`tenant_id.eq.${TENANT_ID},tenant_id.is.null`)
       .single();
     if (!category) return NextResponse.json({ error: "Category not found" }, { status: 404 });
 

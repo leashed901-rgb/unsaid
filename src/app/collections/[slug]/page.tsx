@@ -1,8 +1,23 @@
 import ShopApp from "@/app/shop/shop-app";
 import { taxonomy } from "@/lib/taxonomy";
+import { getCachedCategoryProducts } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 
+const PER_PAGE = 32;
+
 export const metadata = { title: "Collections — UnSaid" };
+
+async function renderCollection(slugs: string[]) {
+  const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
+  return (
+    <ShopApp
+      slugs={slugs}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={PER_PAGE}
+    />
+  );
+}
 
 export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -13,7 +28,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
   const holidaysNode = (taxonomy as any[]).find((n: any) => n.name === "UnSaid Holidays");
   if (holidaysNode) {
     const child = holidaysNode.children.find((c: any) => c.slug === slug);
-    if (child) return <ShopApp slugs={[holidaysNode.slug, child.slug]} />;
+    if (child) return renderCollection([holidaysNode.slug, child.slug]);
   }
 
   // Also check Home & Living > Collections
@@ -22,7 +37,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
     const collectionsNode = homeNode.children.find((c: any) => c.name === "Collections");
     if (collectionsNode) {
       const child = collectionsNode.children.find((c: any) => c.slug === slug);
-      if (child) return <ShopApp slugs={[homeNode.slug, collectionsNode.slug, child.slug]} />;
+      if (child) return renderCollection([homeNode.slug, collectionsNode.slug, child.slug]);
     }
   }
 

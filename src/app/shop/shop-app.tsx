@@ -141,7 +141,15 @@ function catIcon(name: string, parentName: string = ""): React.ReactNode {
   return <Tag size={14} className="dept-ico" />;
 }
 
-export default function ShopApp({ slugs }: { slugs: string[] }) {
+interface ShopAppProps {
+  slugs: string[];
+  /** First page, server-fetched (unstable_cache, 5-min revalidate). */
+  initialProducts: CatalogProduct[];
+  initialTotal: number;
+  perPage: number;
+}
+
+export default function ShopApp({ slugs, initialProducts, initialTotal, perPage }: ShopAppProps) {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -155,24 +163,35 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
     setTimeout(() => setToast(""), 2300);
   }
 
-  // Fetch real supplier-catalog products for the current category from Supabase
-  // (client-initiated via the API route — not a per-render server query).
-  const [products, setProducts] = useState<CatalogProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Kim's pattern: seed useState from server props — no useEffect, no fetch,
+  // no "Loading…" state on first paint. fetch() is ONLY for "Load More".
+  const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
+  const [total, setTotal] = useState<number>(initialTotal);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/products?path=${slugs.join("/")}`)
+  // "Load More" — the ONLY place fetch() is used. Appends the next page.
+  const loadMore = useCallback(() => {
+    if (loadingMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    fetch(`/api/products?path=${slugs.join("/")}&page=${nextPage}&perPage=${perPage}`)
       .then((r) => r.json())
       .then((data) => {
-        setProducts(data.products || []);
-        setLoading(false);
+        const more: CatalogProduct[] = data.products || [];
+        setProducts((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...more.filter((p) => !seen.has(p.id))];
+        });
+        if (typeof data.total === "number") setTotal(data.total);
+        setPage(nextPage);
+        setLoadingMore(false);
       })
       .catch(() => {
-        setProducts([]);
-        setLoading(false);
+        setLoadingMore(false);
       });
-  }, [slugs]);
+  }, [slugs, page, perPage, loadingMore]);
+
+  const hasMore = products.length < total;
 
   // Sidebar is scope-driven (Amazon-style): it shows the children of the
   // current category only — never the full 19-department tree. At a leaf
@@ -313,15 +332,10 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             </div>
           </div>
 
-          {/* Product grid — up to 32 real catalog cards from Supabase,
-              with the PromoBand inserted every 8 cards. */}
+          {/* Product grid — server-seeded on first paint (no loading state).
+              "Load More" fetches subsequent pages via /api/products. */}
           <div className="shop-grid">
-            {loading ? (
-              <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
-                <h3>Loading products…</h3>
-                <p>Pulling the latest from the catalog.</p>
-              </div>
-            ) : products.length === 0 ? (
+            {products.length === 0 ? (
               <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
                 <h3>No products here yet</h3>
                 <p>This category’s catalog is still being populated.</p>
@@ -339,6 +353,20 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
               ))
             )}
           </div>
+
+          {/* Load More — the only client-side fetch on this page. */}
+          {hasMore && (
+            <div className="shop-load-more" style={{ gridColumn: "1/-1", textAlign: "center", marginTop: 24 }}>
+              <button
+                type="button"
+                className="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Loading…" : `Load more (${total - products.length} remaining)`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -149,6 +149,17 @@ export async function POST(req: NextRequest) {
       .limit(1);
     if (taken?.length) slug = `${slug}-${Date.now().toString(36)}`;
 
+    // sort_order is NOT NULL — default to end of sibling list.
+    let finalSortOrder = sortOrder;
+    if (finalSortOrder === null) {
+      const siblingQuery = parent
+        ? supabase.from("categories").select("sort_order").eq("parent_id", parent.id)
+        : supabase.from("categories").select("sort_order").is("parent_id", null);
+      const { data: siblings } = await siblingQuery;
+      const maxSort = Math.max(0, ...((siblings ?? []).map((s) => s.sort_order ?? 0)));
+      finalSortOrder = maxSort + 1;
+    }
+
     const { data: created, error } = await supabase
       .from("categories")
       .insert({
@@ -158,12 +169,17 @@ export async function POST(req: NextRequest) {
         name,
         slug,
         description,
-        sort_order: sortOrder,
+        sort_order: finalSortOrder,
         is_active: true,
       })
       .select("id, parent_id, level, name, slug, description, is_active")
       .single();
-    if (error) throw error;
+    if (error) {
+      return NextResponse.json(
+        { error: `Insert failed: ${error.message}` },
+        { status: 500 },
+      );
+    }
 
     return NextResponse.json({
       ok: true,
