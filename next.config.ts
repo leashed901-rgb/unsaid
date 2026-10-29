@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
+// On Vercel, `output: "standalone"` is unnecessary and the custom `cp`
+// commands in the build script would fail. We only enable standalone for
+// Docker / bare-metal deployments (detected via VERCEL env absence).
+const isVercel = !!process.env.VERCEL;
+
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  ...(isVercel ? {} : { output: "standalone" }),
   typescript: {
     ignoreBuildErrors: true,
   },
