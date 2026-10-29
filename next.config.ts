@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  allowedDevOrigins: ["external", "localhost", "127.0.0.1"],
   images: {
     remotePatterns: [
       {
