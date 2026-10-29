@@ -26,12 +26,7 @@ export default function Home() {
             <Link className="button button-light" href="/shop">Shop the collection <ArrowRight size={16} /></Link>
             <Link className="hero-secondary" href="/our-world">Discover our world <ArrowUpRight size={15} /></Link>
           </div>
-          <div className="hero-note">
-            <span className="note-star">✳</span>
-            <span>Designed for real life.<br /><b>Made to mean more.</b></span>
-          </div>
         </div>
-        <div className="hero-index"><span>01</span><i /><span>04</span></div>
       </section>
 
       <section className="trust-strip">
