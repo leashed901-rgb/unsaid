@@ -83,20 +83,28 @@ export const helpArticles: { slug: string; title: string; question: string; answ
   { slug: "login", title: "Login", question: "Access your account.", answer: ["Account login is a next step.", "For now, checkout is available as a guest."] },
 ];
 
-// Mega menu config — Shop flattened to 8 top departments (no nested children).
+// Mega menu config — Shop = 8 top departments across 4 columns (no nested
+// children; each link routes straight to the department page). The 4-column
+// layout + arrow icons render via the existing `.mega-groups` CSS.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string; cta: { label: string; href: string } }> = {
   Shop: {
     eyebrow: "Shop all departments",
     groups: [
-      { title: "Departments", links: [
+      { title: "Apparel & Carry", links: [
         { label: "Apparel", href: "/shop/apparel" },
+        { label: "Accessories", href: "/shop/accessories" },
+      ] },
+      { title: "Art & Decor", links: [
         { label: "Wall Art", href: "/shop/wall-art" },
+        { label: "Home & Living", href: "/shop/home-and-living" },
+      ] },
+      { title: "Lifestyle", links: [
         { label: "Headwear", href: "/shop/headwear" },
+        { label: "Drinkware", href: "/shop/drinkware" },
+      ] },
+      { title: "Paper & Business", links: [
         { label: "Cards & stationery", href: "/shop/cards-and-stationery" },
         { label: "Business & commercial", href: "/shop/business-and-commercial" },
-        { label: "Accessories", href: "/shop/accessories" },
-        { label: "Home & Living", href: "/shop/home-and-living" },
-        { label: "Drinkware", href: "/shop/drinkware" },
       ] },
     ],
     feature: "Thoughtful things. Everyday meaning.",
