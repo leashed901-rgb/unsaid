@@ -15,7 +15,7 @@ import {
   Armchair, Bed, ChefHat, Utensils,
   Bath, Sticker,
   Camera, Frame,
-  Gem,
+  Gem, ArrowLeft,
 } from "lucide-react";
 import { taxonomy, findCategoryByPath, getTopDepartments, type TaxonomyNode } from "@/lib/taxonomy";
 
@@ -139,46 +139,6 @@ function catIcon(name: string, parentName: string = ""): React.ReactNode {
   return <Tag size={14} className="dept-ico" />;
 }
 
-// Collapsible tree node
-function TreeItem({ node, path, currentSlugs, depth }: { 
-  node: TaxonomyNode; 
-  path: string; 
-  currentSlugs: string[]; 
-  depth: number;
-}) {
-  const [open, setOpen] = useState(false);
-  const hasChildren = node.children.length > 0;
-  const isActive = currentSlugs[currentSlugs.length - 1] === node.slug;
-  const href = `/shop/${path}`;
-  const isExpanded = currentSlugs.includes(node.slug);
-  
-  // Auto-expand if this node is in the current path
-  useEffect(() => { if (isExpanded) setOpen(true); }, [isExpanded]);
-  
-  return (
-    <div className="tree-node">
-      <div className={`tree-row ${isActive ? "active" : ""}`} style={{ paddingLeft: depth > 0 ? `${depth * 12 + 8}px` : "8px" }}>
-        <Link href={href} className="tree-link">
-          {catIcon(node.name)}
-          <span>{node.name}</span>
-        </Link>
-        {hasChildren && (
-          <button className="tree-chev" onClick={(e) => { e.preventDefault(); setOpen(!open); }}>
-            {open ? <Minus size={12} /> : <Plus size={12} />}
-          </button>
-        )}
-      </div>
-      {hasChildren && open && (
-        <div className="tree-children">
-          {node.children.map((child, i) => (
-            <TreeItem key={i} node={child} path={`${path}/${child.slug}`} currentSlugs={currentSlugs} depth={depth + 1} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function ShopApp({ slugs }: { slugs: string[] }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
@@ -193,46 +153,116 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
     setTimeout(() => setToast(""), 2300);
   }
 
-  const { currentCategory, currentChildren, breadcrumb, productCount } = useMemo(() => {
-    if (!slugs.length) {
-      return { currentCategory: "All products", currentChildren: getTopDepartments(), breadcrumb: [], productCount: 19846 };
-    }
+  // Sidebar is scope-driven (Amazon-style): it shows the children of the
+  // current category only — never the full 19-department tree. At a leaf
+  // (no children), it shows the parent's children (siblings) with the
+  // current node marked active. The up-link goes to the current URL's parent.
+  const {
+    currentCategory, sidebarChildren, sidebarLabel,
+    childBasePath, activeChildSlug, parentHref, parentLabel, breadcrumb,
+  } = useMemo(() => {
+    const root = {
+      currentCategory: "All products",
+      sidebarChildren: getTopDepartments(),
+      sidebarLabel: "Shop all departments",
+      childBasePath: "",
+      activeChildSlug: null as string | null,
+      parentHref: null as string | null,
+      parentLabel: null as string | null,
+      breadcrumb: [] as { name: string; slug: string }[],
+    };
+    if (!slugs.length) return root;
     const result = findCategoryByPath(slugs);
-    if (!result) return { currentCategory: "All products", currentChildren: getTopDepartments(), breadcrumb: [], productCount: 0 };
+    if (!result) return root;
     const { node, ancestors } = result;
     const bc = [...ancestors, node].map(n => ({ name: n.name, slug: n.slug }));
-    return { currentCategory: node.name, currentChildren: node.children, breadcrumb: bc, productCount: node.count };
+    const upHref = `/shop/${slugs.slice(0, -1).join("/")}`;
+    const upLabel = ancestors.length > 0 ? ancestors[ancestors.length - 1].name : "Shop all";
+    if (node.children.length > 0) {
+      return {
+        currentCategory: node.name,
+        sidebarChildren: node.children,
+        sidebarLabel: node.name,
+        childBasePath: slugs.join("/"),
+        activeChildSlug: null,
+        parentHref: upHref,
+        parentLabel: upLabel,
+        breadcrumb: bc,
+      };
+    }
+    // Leaf — show the parent's children (siblings), current node active
+    const parent = ancestors[ancestors.length - 1];
+    if (parent) {
+      return {
+        currentCategory: node.name,
+        sidebarChildren: parent.children,
+        sidebarLabel: parent.name,
+        childBasePath: slugs.slice(0, -1).join("/"),
+        activeChildSlug: node.slug,
+        parentHref: upHref,
+        parentLabel: upLabel,
+        breadcrumb: bc,
+      };
+    }
+    return {
+      ...root,
+      currentCategory: node.name,
+      activeChildSlug: node.slug,
+      parentHref: upHref,
+      parentLabel: upLabel,
+      breadcrumb: bc,
+    };
   }, [slugs]);
 
   useEffect(() => { setPage(1); }, [currentCategory]);
 
   const breadcrumbText = ["SHOP", ...breadcrumb.map(b => b.name.toUpperCase())].join(" / ");
-  const currentPath = slugs.join("/");
 
   return (
     <div className="shop-shell">
       <div className="shop-layout">
-        {/* SIDEBAR — collapsible tree */}
+        {/* SIDEBAR — scoped to the current category's children (Amazon-style).
+            Shows ONLY the children of where you are. Never the full tree.
+            Up-link goes to the current URL's parent. */}
         <aside className="shop-sidebar">
+          {parentHref ? (
+            <nav className="shop-nav">
+              <Link href={parentHref} className="shop-nav-item shop-back">
+                <ArrowLeft size={15} /><span>{parentLabel}</span>
+              </Link>
+            </nav>
+          ) : (
+            <nav className="shop-nav">
+              <Link href="/shop" className="shop-nav-item active">
+                <Boxes size={16} /><span>Shop all</span>
+              </Link>
+            </nav>
+          )}
+
+          <div className="shop-nav-label">{sidebarLabel.toUpperCase()}</div>
           <nav className="shop-nav">
-            <Link href="/shop" className={`shop-nav-item ${!slugs.length ? "active" : ""}`}>
-              <Boxes size={16} /><span>Shop all</span>
-            </Link>
+            {sidebarChildren.map((child, i) => {
+              const href = childBasePath ? `/shop/${childBasePath}/${child.slug}` : `/shop/${child.slug}`;
+              const isActive = activeChildSlug === child.slug;
+              return (
+                <Link key={i} href={href} className={`shop-nav-item ${isActive ? "active" : ""}`}>
+                  {catIcon(child.name, sidebarLabel)}
+                  <span>{child.name}</span>
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="shop-nav-label">SHOP DEPARTMENTS</div>
-          <nav className="shop-nav shop-tree">
-            {getTopDepartments().map((dept, i) => (
-              <TreeItem key={i} node={dept} path={dept.slug} currentSlugs={slugs} depth={0} />
-            ))}
-          </nav>
-
-          <div className="shop-nav-label">COLLECTIONS</div>
-          <nav className="shop-nav">
-            <Link href="/relationships" className="shop-nav-item"><HeartHandshake size={15} /><span>Relationships</span></Link>
-            <Link href="/collections" className="shop-nav-item"><Gift size={15} /><span>Collections</span></Link>
-            <Link href="/signature" className="shop-nav-item"><Star size={15} /><span>UnSaid Signature</span></Link>
-          </nav>
+          {!slugs.length && (
+            <>
+              <div className="shop-nav-label">COLLECTIONS</div>
+              <nav className="shop-nav">
+                <Link href="/relationships" className="shop-nav-item"><HeartHandshake size={15} /><span>Relationships</span></Link>
+                <Link href="/collections" className="shop-nav-item"><Gift size={15} /><span>Collections</span></Link>
+                <Link href="/signature" className="shop-nav-item"><Star size={15} /><span>UnSaid Signature</span></Link>
+              </nav>
+            </>
+          )}
 
           <div className="sidebar-footer">
             <div className="help-card">
@@ -250,7 +280,6 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
           <div className="shop-toolbar">
             <div>
               <h2 className="shop-title">{currentCategory}</h2>
-              <div className="shop-meta">{productCount} products</div>
             </div>
             <div className="shop-toolbar-right">
               <button className="shop-filter-btn">Filters</button>
@@ -267,8 +296,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
           <div className="shop-grid">
             <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
               <h3>Products loading</h3>
-              <p>The catalog is being connected. The navigation structure is fully operational.</p>
-              <p style={{ fontSize: "10px", color: "var(--muted)" }}>Browse using the sidebar to explore all 19 departments and 250 categories.</p>
+              <p>The catalog is being connected. The navigation is fully operational.</p>
             </div>
           </div>
         </div>
