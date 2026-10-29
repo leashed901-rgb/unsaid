@@ -9,7 +9,7 @@ import {
   PartyPopper, HeartHandshake, Package, Boxes, ShoppingBag, Search,
   Plus, Minus, X, ChevronDown, Star
 } from "lucide-react";
-import { taxonomy, products, categoryIcons, getProductsInCategory } from "@/lib/marketplace-static";
+import { taxonomy, findCategoryByPath, getTopDepartments } from "@/lib/taxonomy";
 
 const PER_PAGE = 8;
 
@@ -56,39 +56,37 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
     setTimeout(() => setToast(""), 2300);
   }
 
-  // Determine category from slugs using static taxonomy
+  // Determine category from slugs using the real taxonomy
   const { currentCategory, currentChildren, breadcrumb } = useMemo(() => {
     if (!slugs.length) {
-      const excluded = new Set(["All products", "Brands", "Collections"]);
       return {
         currentCategory: "All Products",
-        currentChildren: taxonomy.filter((n: any) => !excluded.has(n.name)),
+        currentChildren: getTopDepartments(),
         breadcrumb: [] as { name: string; slug: string }[],
       };
     }
-    let nodes: any[] = taxonomy;
-    let found: any = null;
-    const ancestors: { name: string; slug: string }[] = [];
-    for (const slug of slugs) {
-      found = nodes.find((n: any) => n.slug === slug);
-      if (!found) return { currentCategory: "All Products", currentChildren: [], breadcrumb: [] };
-      ancestors.push({ name: found.name, slug: found.slug });
-      nodes = found.children || [];
+    const result = findCategoryByPath(slugs);
+    if (!result) {
+      return { currentCategory: "All Products", currentChildren: getTopDepartments(), breadcrumb: [] as { name: string; slug: string }[] };
     }
+    const { node, ancestors } = result;
+    const breadcrumb = [...ancestors, node].map(n => ({ name: n.name, slug: n.slug }));
     return {
-      currentCategory: found?.name || "All Products",
-      currentChildren: found?.children || [],
-      breadcrumb: ancestors,
+      currentCategory: node.name,
+      currentChildren: node.children,
+      breadcrumb,
     };
   }, [slugs]);
 
   const filtered = useMemo(() => {
-    let list = getProductsInCategory(currentCategory);
+    // Products will be hooked in later — return empty for now
+    // The sidebar + navigation structure is the priority
+    let list: any[] = [];
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(p =>
-        p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) ||
-        p.type.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+        p.name?.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q) ||
+        p.type?.toLowerCase().includes(q) || p.desc?.toLowerCase().includes(q)
       );
     }
     return list;
@@ -97,6 +95,11 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentProducts = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const hasChildren = currentChildren.length > 0;
+  const productCount = (() => {
+    if (!slugs.length) return 19846; // total from Supabase snapshot
+    const result = findCategoryByPath(slugs);
+    return result ? result.node.count : 0;
+  })();
 
   useEffect(() => { setPage(1); }, [currentCategory]); // eslint-disable-line react-hooks/set-state-in-effect -- reset page on category change
 
@@ -132,7 +135,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
             {hasChildren ? currentCategory.toUpperCase() : "SHOP DEPARTMENTS"}
           </div>
           <nav className="shop-nav">
-            {(hasChildren ? currentChildren : (taxonomy.filter((n: any) => !["All products","Brands","Collections"].includes(n.name)))).map((cat: any, i: number) => {
+            {(hasChildren ? currentChildren : getTopDepartments()).map((cat: any, i: number) => {
               const childPath = hasChildren
                 ? `/shop/${sidebarBasePath}/${cat.slug}`
                 : `/shop/${cat.slug}`;
@@ -140,6 +143,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
                 <Link key={i} href={childPath} className={`shop-nav-item ${currentCategory === cat.name ? "active" : ""}`}>
                   <DeptIcon name={cat.name} />
                   <span>{cat.name}</span>
+                  {cat.count > 0 && <span className="nav-count">{cat.count}</span>}
                 </Link>
               );
             })}
@@ -167,7 +171,7 @@ export default function ShopApp({ slugs }: { slugs: string[] }) {
           <div className="shop-toolbar">
             <div>
               <h2 className="shop-title">{currentCategory === "All Products" ? "All products" : currentCategory}</h2>
-              <div className="shop-meta">{filtered.length} products</div>
+              <div className="shop-meta">{productCount} products</div>
             </div>
             <div className="shop-toolbar-right">
               <button className="shop-filter-btn">Filters</button>

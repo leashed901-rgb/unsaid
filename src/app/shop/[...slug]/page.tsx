@@ -1,9 +1,10 @@
 import ShopApp from "../shop-app";
-import { taxonomy } from "@/lib/marketplace-static";
+import { taxonomy } from "@/lib/taxonomy";
 import { notFound } from "next/navigation";
 
 export default async function ShopCategoryPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
+  // Validate against the real taxonomy
   let nodes: any[] = taxonomy;
   for (const s of slug) {
     const found = nodes.find((n: any) => n.slug === s);
