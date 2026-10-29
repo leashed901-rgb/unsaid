@@ -1,0 +1,344 @@
+import { createClient } from "@supabase/supabase-js";
+
+/**
+ * Server-side Supabase client using the service role key.
+ * Use this in server components, route handlers, and server actions.
+ * NEVER import this in client components — it bypasses RLS.
+ */
+export function createServerClient() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  }
+  return createClient(url, key, {
+    auth: { persistSession: false },
+  });
+}
+
+/**
+ * Public Supabase client using the anon key.
+ * Safe to use in client components — respects RLS.
+ */
+export function createBrowserClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  }
+  return createClient(url, key);
+}
+
+// ── Types matching the Supabase schema ──────────────────────
+
+export type Category = {
+  id: string;
+  tenant_id: string | null;
+  parent_id: string | null;
+  level: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type Product = {
+  id: string;
+  tenant_id: string | null;
+  category_id: string | null;
+  brand_id: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  status: string;
+  created_at: string;
+};
+
+export type Brand = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export type ProductVariant = {
+  id: string;
+  product_id: string;
+  sku: string | null;
+  size: string | null;
+  color: string | null;
+  price: number | null;
+  compare_at_price: number | null;
+  is_active: boolean | null;
+  created_at: string | null;
+};
+
+/**
+ * A product with the lowest active variant price attached, ready for
+ * marketplace display. `minPrice` is null when the product has no priced
+ * variants yet (which is the case for several UnSaid placeholder rows).
+ */
+export type ProductWithPricing = Product & {
+  minPrice: number | null;
+  compareAtPrice: number | null;
+  variantCount: number;
+};
+
+export type Collection = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+};
+
+// ── Query helpers ────────────────────────────────────────────
+
+/**
+ * Fetch a category by its slug path (e.g. ["apparel", "t-shirts-polo-shirts"]).
+ * Walks the hierarchy from top-level down, matching slug at each level.
+ */
+export async function fetchCategoryByPath(
+  slugs: string[]
+): Promise<{ category: Category; ancestors: Category[] } | null> {
+  const supabase = createServerClient();
+  let parentId: string | null = null;
+  const ancestors: Category[] = [];
+
+  for (const slug of slugs) {
+    const query = supabase
+      .from("categories")
+      .select("*")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .order("sort_order");
+
+    if (parentId !== null) {
+      query.eq("parent_id", parentId);
+    } else {
+      query.is("parent_id", null);
+    }
+
+    const { data, error } = await query.limit(1).single();
+    if (error || !data) return null;
+    ancestors.push(data);
+    parentId = data.id;
+  }
+
+  const category = ancestors[ancestors.length - 1];
+  return { category, ancestors: ancestors.slice(0, -1) };
+}
+
+/**
+ * Fetch direct children of a category.
+ */
+export async function fetchChildren(parentId: string | null): Promise<Category[]> {
+  const supabase = createServerClient();
+  const query = parentId
+    ? supabase.from("categories").select("*").eq("parent_id", parentId).eq("is_active", true).order("sort_order")
+    : supabase.from("categories").select("*").is("parent_id", null).eq("is_active", true).order("sort_order");
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data;
+}
+
+/**
+ * Fetch products for a category (direct match on category_id).
+ */
+export async function fetchProductsByCategory(categoryId: string): Promise<Product[]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("category_id", categoryId)
+    .eq("status", "published")
+    .order("name");
+  if (error || !data) return [];
+  return data;
+}
+
+/**
+ * Fetch products for a category with the lowest active variant price attached.
+ * Used by the marketplace pages so the grid shows a real price when one exists.
+ */
+export async function fetchProductsByCategoryWithPricing(
+  categoryId: string,
+): Promise<ProductWithPricing[]> {
+  const supabase = createServerClient();
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("category_id", categoryId)
+    .eq("status", "published")
+    .order("name");
+  if (error || !products || products.length === 0) return [];
+
+  const productIds = products.map((p) => p.id);
+  const { data: variants, error: vErr } = await supabase
+    .from("product_variants")
+    .select("product_id,price,compare_at_price,is_active")
+    .in("product_id", productIds)
+    .eq("is_active", true);
+  if (vErr || !variants) {
+    return products.map((p) => ({
+      ...p,
+      minPrice: null,
+      compareAtPrice: null,
+      variantCount: 0,
+    }));
+  }
+
+  // Group variants by product_id, computing min price + first compare_at_price.
+  const byProduct = new Map<
+    string,
+    { minPrice: number | null; compareAtPrice: number | null; count: number }
+  >();
+  for (const v of variants) {
+    const entry = byProduct.get(v.product_id) ?? {
+      minPrice: null,
+      compareAtPrice: null,
+      count: 0,
+    };
+    if (v.price != null) {
+      entry.minPrice =
+        entry.minPrice == null ? v.price : Math.min(entry.minPrice, v.price);
+    }
+    if (v.compare_at_price != null && entry.compareAtPrice == null) {
+      entry.compareAtPrice = v.compare_at_price;
+    }
+    entry.count += 1;
+    byProduct.set(v.product_id, entry);
+  }
+
+  return products.map((p) => {
+    const e = byProduct.get(p.id);
+    return {
+      ...p,
+      minPrice: e?.minPrice ?? null,
+      compareAtPrice: e?.compareAtPrice ?? null,
+      variantCount: e?.count ?? 0,
+    };
+  });
+}
+
+/**
+ * Fetch a small set of featured products across all categories (used on the
+ * `/shop` landing). Returns up to `limit` products (default 8) with the
+ * lowest variant price attached.
+ */
+export async function fetchFeaturedProducts(limit = 8): Promise<ProductWithPricing[]> {
+  const supabase = createServerClient();
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !products || products.length === 0) return [];
+
+  const productIds = products.map((p) => p.id);
+  const { data: variants } = await supabase
+    .from("product_variants")
+    .select("product_id,price,compare_at_price,is_active")
+    .in("product_id", productIds)
+    .eq("is_active", true);
+
+  const byProduct = new Map<
+    string,
+    { minPrice: number | null; compareAtPrice: number | null; count: number }
+  >();
+  for (const v of variants ?? []) {
+    const entry = byProduct.get(v.product_id) ?? {
+      minPrice: null,
+      compareAtPrice: null,
+      count: 0,
+    };
+    if (v.price != null) {
+      entry.minPrice =
+        entry.minPrice == null ? v.price : Math.min(entry.minPrice, v.price);
+    }
+    if (v.compare_at_price != null && entry.compareAtPrice == null) {
+      entry.compareAtPrice = v.compare_at_price;
+    }
+    entry.count += 1;
+    byProduct.set(v.product_id, entry);
+  }
+
+  return products.map((p) => {
+    const e = byProduct.get(p.id);
+    return {
+      ...p,
+      minPrice: e?.minPrice ?? null,
+      compareAtPrice: e?.compareAtPrice ?? null,
+      variantCount: e?.count ?? 0,
+    };
+  });
+}
+
+/**
+ * Count products directly in each of the given category IDs (used to show a
+ * "N products" badge on a category card without an extra round-trip per card).
+ */
+export async function fetchProductCountsByCategory(
+  categoryIds: string[],
+): Promise<Map<string, number>> {
+  const supabase = createServerClient();
+  const result = new Map<string, number>();
+  if (categoryIds.length === 0) return result;
+  const { data, error } = await supabase
+    .from("products")
+    .select("category_id")
+    .eq("status", "published")
+    .in("category_id", categoryIds);
+  if (error || !data) return result;
+  for (const row of data) {
+    if (!row.category_id) continue;
+    result.set(row.category_id, (result.get(row.category_id) ?? 0) + 1);
+  }
+  return result;
+}
+
+/**
+ * Fetch all top-level categories (parent_id is null).
+ */
+export async function fetchTopCategories(): Promise<Category[]> {
+  return fetchChildren(null);
+}
+
+/**
+ * Fetch all category slugs for static generation.
+ * Returns an array of slug arrays (paths).
+ */
+export async function fetchAllCategoryPaths(): Promise<string[][]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id,slug,parent_id,level")
+    .eq("is_active", true)
+    .order("level")
+    .order("sort_order");
+
+  if (error || !data) return [];
+
+  // Build a map: id → { slug, parent_id }
+  const map = new Map<string, { slug: string; parent_id: string | null }>();
+  for (const c of data) {
+    map.set(c.id, { slug: c.slug, parent_id: c.parent_id });
+  }
+
+  // For each category, walk up the parent chain to build the full path
+  const paths: string[][] = [];
+  for (const c of data) {
+    const path: string[] = [c.slug];
+    let parentId = c.parent_id;
+    while (parentId) {
+      const parent = map.get(parentId);
+      if (!parent) break;
+      path.unshift(parent.slug);
+      parentId = parent.parent_id;
+    }
+    paths.push(path);
+  }
+
+  return paths;
+}
