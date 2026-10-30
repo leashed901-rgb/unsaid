@@ -75,6 +75,7 @@ export type PrintfulOrderItem = {
 
 export async function printfulCreateDraftOrder(input: {
   externalId: string; recipient: PrintfulRecipient; items: PrintfulOrderItem[]; retailCosts?: { shipping?: string };
+  packingSlip?: { email?: string; phone?: string; message?: string; logo_url?: string };
 }): Promise<any> {
   return printfulFetch("/orders", {
     method: "POST",
@@ -83,6 +84,7 @@ export async function printfulCreateDraftOrder(input: {
       recipient: input.recipient,
       items: input.items,
       ...(input.retailCosts ? { retail_costs: input.retailCosts } : {}),
+      ...(input.packingSlip ? { packing_slip: input.packingSlip } : {}),
     }),
   });
 }

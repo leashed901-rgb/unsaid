@@ -1175,8 +1175,13 @@ export default function DesignStudio() {
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
-              <button className="iconbtn" title="Undo (Ctrl+Z)" disabled={historyDepth.undo === 0} onClick={undo}>↶</button>
-              <button className="iconbtn" title="Redo (Ctrl+Shift+Z)" disabled={historyDepth.redo === 0} onClick={redo}>↷</button>
+              <button className="hist-btn" title="Undo (Ctrl+Z)" disabled={historyDepth.undo === 0} onClick={undo}>↶ Undo Action</button>
+              <button className="hist-btn" title="Redo (Ctrl+Shift+Z)" disabled={historyDepth.redo === 0} onClick={redo}>↷ Redo Change</button>
+              {(historyDepth.undo > 0 || historyDepth.redo > 0) && (
+                <span className="small-muted" style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 10, textTransform: "uppercase", letterSpacing: ".04em" }}>
+                  Command State Stack Active · {historyDepth.undo}↩ {historyDepth.redo}↪
+                </span>
+              )}
               <button className="iconbtn active" title="Select / move">↖</button>
               <button className="iconbtn" title="Add text" onClick={() => addText("Your text")}>T</button>
               <button className="iconbtn" title="Add rectangle" onClick={() => addShape("rect")}>▭</button>

@@ -134,3 +134,6 @@
 .layer-arrows{display:inline-flex;gap:2px;margin-left:auto}
 .layer-arrows button{border:1px solid var(--line);background:#fff;border-radius:5px;width:20px;height:20px;font-size:11px;line-height:1;color:#666875;cursor:pointer;padding:0}
 .layer-arrows button:hover{color:var(--purple);border-color:#cfc5ff}
+.hist-btn{display:inline-flex;align-items:center;gap:5px;background:#f7f7fa;border:1px solid var(--line);color:#3c3f47;font-size:11px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer;transition:.15s}
+.hist-btn:hover:not(:disabled){background:#f0ecff;color:var(--purple);border-color:#cfc5ff}
+.hist-btn:disabled{opacity:.4;cursor:not-allowed}

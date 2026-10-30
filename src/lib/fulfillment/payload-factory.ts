@@ -9,6 +9,62 @@
  * payloads and orders pass through against the synced SKUs.
  */
 
+/**
+ * White-label brand profile for packing slips (Sunny's
+ * BrandPackingSlipMatrix). Values come from env so no address or
+ * mailbox is ever fabricated: BRAND_SUPPORT_EMAIL, BRAND_LOGO_URL,
+ * BRAND_RETURN_LINE1/CITY/STATE/ZIP/COUNTRY. Fields that are not
+ * configured are simply omitted from the payloads.
+ */
+export interface BrandProfile {
+  companyName: string;
+  website: string;
+  supportEmail?: string;
+  logoUrl?: string;
+  thankYouMessage: string;
+  returnAddress?: {
+    line1: string;
+    city: string;
+    state?: string;
+    zip: string;
+    country: string;
+  };
+}
+
+export function brandProfile(): BrandProfile {
+  const env = process.env;
+  const ret =
+    env.BRAND_RETURN_LINE1 && env.BRAND_RETURN_CITY && env.BRAND_RETURN_ZIP && env.BRAND_RETURN_COUNTRY
+      ? {
+          line1: env.BRAND_RETURN_LINE1,
+          city: env.BRAND_RETURN_CITY,
+          state: env.BRAND_RETURN_STATE,
+          zip: env.BRAND_RETURN_ZIP,
+          country: env.BRAND_RETURN_COUNTRY,
+        }
+      : undefined;
+  return {
+    companyName: env.BRAND_NAME || "Unsaid",
+    website: env.NEXT_PUBLIC_SITE_URL || "https://unsaid-theta.vercel.app",
+    supportEmail: env.BRAND_SUPPORT_EMAIL || undefined,
+    logoUrl: env.BRAND_LOGO_URL || undefined,
+    thankYouMessage:
+      env.BRAND_THANK_YOU_MESSAGE ||
+      "Thank you for supporting independent generative art! Made just for you.",
+    returnAddress: ret,
+  };
+}
+
+/** Printful packing_slip block (used by the Printful adapter path). */
+export function printfulPackingSlip(brand: BrandProfile = brandProfile()) {
+  return {
+    ...(brand.supportEmail ? { email: brand.supportEmail } : {}),
+    phone: "",
+    message: brand.thankYouMessage,
+    ...(brand.logoUrl ? { logo_url: brand.logoUrl } : {}),
+  };
+}
+
 export interface ShipTo {
   firstName: string;
   lastName: string;
@@ -40,6 +96,7 @@ export interface GelatoPayload {
   customerReferenceId: string;
   currency: string;
   shippingAddress: Record<string, string>;
+  returnAddress?: Record<string, string>;
   items: Record<string, unknown>[];
 }
 
@@ -48,8 +105,10 @@ export function createGelatoPayload(args: {
   customerReferenceId: string;
   shipTo: ShipTo;
   lines: PayloadLine[];
+  brand?: BrandProfile;
 }): GelatoPayload {
   const { shipTo } = args;
+  const brand = args.brand ?? brandProfile();
   return {
     orderType: "order",
     orderReferenceId: args.orderReferenceId,
@@ -69,6 +128,21 @@ export function createGelatoPayload(args: {
       email: shipTo.email,
       phone: shipTo.phone || "",
     },
+    ...(brand.returnAddress
+      ? {
+          returnAddress: {
+            companyName: brand.companyName,
+            addressLine1: brand.returnAddress.line1,
+            addressLine2: "",
+            city: brand.returnAddress.city,
+            postCode: brand.returnAddress.zip,
+            country: brand.returnAddress.country,
+            state: brand.returnAddress.state || "",
+            email: brand.supportEmail || "",
+            phone: "",
+          },
+        }
+      : {}),
     items: args.lines.map((line) => ({
       itemReferenceId: `item_${line.itemId}`,
       productUid: line.supplierSku,
@@ -82,6 +156,7 @@ export interface ProdigiPayload {
   shippingInfo: Record<string, unknown>;
   idempotencyKey: string;
   merchantReference: string;
+  packingSlip?: Record<string, unknown>;
   items: Record<string, unknown>[];
 }
 
@@ -89,9 +164,22 @@ export function createProdigiPayload(args: {
   orderReferenceId: string;
   shipTo: ShipTo;
   lines: PayloadLine[];
+  brand?: BrandProfile;
 }): ProdigiPayload {
   const { shipTo } = args;
+  const brand = args.brand ?? brandProfile();
   return {
+    packingSlip: {
+      status: "Enabled",
+      ...(brand.logoUrl ? { logoUrl: brand.logoUrl } : {}),
+      message: brand.thankYouMessage,
+      contacts: [
+        ...(brand.supportEmail
+          ? [{ label: "Customer Support", value: brand.supportEmail }]
+          : []),
+        { label: "Online Store", value: brand.website.replace(/^https?:\/\//, "") },
+      ],
+    },
     shippingInfo: {
       destinationCountryCode: shipTo.countryCode,
       address: {

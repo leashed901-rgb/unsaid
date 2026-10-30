@@ -29,6 +29,7 @@ import {
   printfulConfigured, printfulMissingConfig, type PrintfulOrderItem,
 } from "@/lib/suppliers/printful";
 import { dispatchMappedGroup } from "@/lib/fulfillment/dispatch";
+import { printfulPackingSlip } from "@/lib/fulfillment/payload-factory";
 
 const TENANT_ID = PLATFORM_TENANT_ID;
 const db = () => createServerClient();
@@ -206,6 +207,7 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
 
     try {
       const created = await printfulCreateDraftOrder({
+        packingSlip: printfulPackingSlip(),
         externalId: erpOrder.order_number,
         recipient: {
           name: shipTo.name, address1: shipTo.street1, city: shipTo.city,
