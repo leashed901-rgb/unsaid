@@ -21,10 +21,19 @@
  * the offsetting negative margin / top padding keep the bar's
  * in-flow position pixel-identical until it sticks, and the bottom
  * padding (12px + the kept 12px margin = the original 24px) gives
- * it a covered cushion while content scrolls beneath. */
+ * it a covered cushion while content scrolls beneath.
+ * The background MUST be the literal canvas color, never var(--soft):
+ * --soft is defined only on .fabric-admin (admin.css), and FabricShell
+ * renders that class only in the full shell — workspace tab frames
+ * render .f-embed with no .fabric-admin ancestor, so the variable is
+ * undefined there, the declaration is invalid, and the stuck bar came
+ * out transparent: sticky worked, but rows streamed straight through
+ * the title (verified in a real tab frame, 2026-10-30). #f7f7fa is
+ * --soft's exact value and the canvas both contexts paint (.f-view
+ * in the shell, .f-embed in frames), so the bar is opaque in both. */
 .ord-body .fabric-page-head {
   position: sticky; top: -26px; z-index: 6;
-  background: var(--soft);
+  background: #f7f7fa;
   margin-top: -38px; padding-top: 38px;
   padding-bottom: 12px; margin-bottom: 12px;
 }
