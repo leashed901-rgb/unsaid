@@ -559,9 +559,23 @@ export default function FabricShell({
           resolves through Marketplace on these paths today —
           "Marketplace / Marketplace Analytics" and "Marketplace /
           Reports Explorer" — pre-existing shell behavior, unchanged
-          here.) No other module's strip is affected; the workspace
+          here.) The System module carries its section links the
+          same way (components/admin/SystemShell, rendered by
+          src/app/admin/system/layout.tsx), so the strip is likewise
+          suppressed whenever the System section is the active one.
+          Unlike Ecommerce and Analytics, no path guard is needed
+          here: no other section's children point at /admin/system
+          paths (the tree's only system hrefs are the System
+          section's own), so the active section resolves to System
+          itself on every System path — and the breadcrumb names
+          System correctly too. The section's one outward child,
+          "Users & Access" (/admin/users), is claimed by the Admin
+          Users section, which precedes System in tree order; those
+          paths keep the Admin Users strip exactly as before this
+          change, and the System sidebar's item simply links across
+          to them. No other module's strip is affected; the workspace
           tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
