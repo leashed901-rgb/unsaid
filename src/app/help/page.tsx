@@ -1,72 +1,79 @@
 import Link from "next/link";
-import { ArrowRight, Mail, MessageCircle } from "lucide-react";
-import { PageHero } from "@/components/page-hero";
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { helpArticles } from "@/lib/catalog";
+import { faqEntries } from "@/lib/faq";
 
 export const metadata = { title: "Help & care — UnSaid" };
 
-// /help — list every help article as an accordion row. Each title links to
-// /help/[slug]. Plus a small contact-info band at the bottom.
+// /help — deliberately simple: a page of plain cards, the way a good
+// help page should be. Topic cards lead to short guides; the most
+// common questions are answered on cards right here, with the full
+// list on /help/faq. No hero, no fanfare.
 export default function HelpPage() {
+  const quickAnswers = faqEntries.slice(0, 6);
+
   return (
-    <main>
-      <PageHero
-        eyebrow="Help & care"
-        title="We're here,"
-        titleEm="if you need us."
-        subtitle="Questions, returns, order tracking, sizing — find the answers below, or just reach out. We reply within one business day."
-        ctaLabel="Shop the edit"
-        ctaHref="/shop"
-      />
+    <main className="help-main">
+      <div className="help-head">
+        <span className="eyebrow">Help &amp; care</span>
+        <h1>
+          How can we <em>help?</em>
+        </h1>
+        <p>
+          Plain answers about ordering, shipping, returns, and designing. If you can&rsquo;t find
+          yours, a real person is one message away — we reply within one business day.
+        </p>
+      </div>
 
-      <section className="section">
-        <div className="section-heading compact">
-          <div>
-            <span className="eyebrow">Help & care / Common questions</span>
-            <h2>Answers, <em>close at hand.</em></h2>
-          </div>
-        </div>
+      <h2 className="help-section-title">Guides</h2>
+      <div className="help-grid">
+        {helpArticles.map((article) => (
+          <Link key={article.slug} href={`/help/${article.slug}`} className="help-card">
+            <span className="help-card-kicker">{article.title}</span>
+            <span className="help-card-question">{article.question}</span>
+            <span className="help-card-teaser">{article.answer[0]}</span>
+            <span className="help-card-more">
+              Read <ArrowRight size={14} />
+            </span>
+          </Link>
+        ))}
+      </div>
 
-        <div style={{ borderTop: "1px solid var(--line)", marginTop: 8 }}>
-          {helpArticles.map((article) => (
-            <details
-              key={article.slug}
-              className="mobile-menu-group"
-              style={{ borderBottom: "1px solid var(--line)" }}
-            >
-              <summary style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 4px", cursor: "pointer", fontWeight: 600, fontSize: "14px" }}>
-                <span>
-                  <span style={{ display: "block", fontSize: "9px", letterSpacing: "0.13em", color: "#928b98", textTransform: "uppercase", fontWeight: 700, marginBottom: "4px" }}>{article.title}</span>
-                  <span style={{ fontFamily: "var(--serif)", fontSize: "22px", fontWeight: 400, letterSpacing: "-0.03em", color: "#191821" }}>{article.question}</span>
-                </span>
-                <Link
-                  href={`/help/${article.slug}`}
-                  className="text-link"
-                  style={{ flexShrink: 0 }}
-                >
-                  Read <ArrowRight size={15} />
-                </Link>
-              </summary>
-              <div style={{ padding: "4px 4px 28px", maxWidth: 620 }}>
-                {article.answer.map((a, i) => (
-                  <p key={i} style={{ fontSize: "13px", lineHeight: 1.85, color: "#77727e", margin: "0 0 10px" }}>{a}</p>
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
+      <h2 className="help-section-title">Quick answers</h2>
+      <div className="help-grid">
+        {quickAnswers.map((entry) => (
+          <div key={entry.question} className="help-card help-card-static">
+            <span className="help-card-kicker">{entry.category}</span>
+            <span className="help-card-question">{entry.question}</span>
+            <span className="help-card-teaser">{entry.answer[0]}</span>
+          </div>
+        ))}
+      </div>
+      <p className="help-more-row">
+        <Link href="/help/faq" className="text-link">
+          See every question &amp; answer <ArrowUpRight size={15} />
+        </Link>
+      </p>
 
-        <div className="trust-strip" style={{ marginTop: 60, padding: "30px 7%", borderBottom: "none", borderTop: "1px solid var(--line)", display: "flex", flexWrap: "wrap", gap: "30px", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <span className="trust-icon"><Mail size={19} /></span>
-            <p style={{ display: "grid", gap: "4px" }}><b style={{ fontSize: "10px", fontWeight: 700 }}>Email us</b><small style={{ fontSize: "9px", color: "var(--muted)" }}>hello@unsaid.example</small></p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <span className="trust-icon"><MessageCircle size={19} /></span>
-            <p style={{ display: "grid", gap: "4px" }}><b style={{ fontSize: "10px", fontWeight: 700 }}>We reply fast</b><small style={{ fontSize: "9px", color: "var(--muted)" }}>Within one business day</small></p>
-          </div>
+      <div className="help-contact-band">
+        <div>
+          <span className="help-contact-icon"><Mail size={18} /></span>
+          <p>
+            <b>Email &amp; messages</b>
+            <small>
+              Reach us any time through the <Link href="/help/contact-us">contact page</Link> — order
+              number handy, if you have one.
+            </small>
+          </p>
         </div>
-      </section>
+        <div>
+          <span className="help-contact-icon"><MessageCircle size={18} /></span>
+          <p>
+            <b>We reply fast</b>
+            <small>Within one business day, usually faster.</small>
+          </p>
+        </div>
+      </div>
     </main>
   );
 }

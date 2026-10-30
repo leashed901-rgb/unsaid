@@ -164,6 +164,17 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "vercel-ai-gateway",
+    name: "Vercel AI Gateway (shopping assistant)",
+    category: "Design tools",
+    blurb: "Powers the store's shopping assistant — the helper that listens to what a gift is for and suggests real products from the shop. Without a key, the assistant still works: it shows the closest matching products, just without the conversational touch.",
+    dashboardUrl: "https://vercel.com/dashboard",
+    dashboardLabel: "Open Vercel",
+    fields: [
+      { keyName: "AI_GATEWAY_API_KEY", label: "AI Gateway API key", secret: true, placeholder: "vck_…", help: "In Vercel: your team → AI Gateway → API Keys. One key reaches the models the assistant can use." },
+    ],
+  },
+  {
     id: "resend",
     name: "Resend (email)",
     category: "Email",

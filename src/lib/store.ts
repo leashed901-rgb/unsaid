@@ -11,6 +11,8 @@ type State = {
   added: boolean;
   searchOpen: boolean;
   mobileMenu: boolean;
+  assistantOpen: boolean;
+  accountOpen: boolean;
   openQuickAdd: (p: Product) => void;
   closeQuickAdd: () => void;
   setSize: (s: string) => void;
@@ -18,6 +20,8 @@ type State = {
   toggleSaved: (id: number | string) => void;
   setSearchOpen: (v: boolean) => void;
   setMobileMenu: (v: boolean) => void;
+  setAssistantOpen: (v: boolean) => void;
+  setAccountOpen: (v: boolean) => void;
 };
 
 export const useStore = create<State>((set, get) => ({
@@ -28,6 +32,8 @@ export const useStore = create<State>((set, get) => ({
   added: false,
   searchOpen: false,
   mobileMenu: false,
+  assistantOpen: false,
+  accountOpen: false,
   openQuickAdd: (p) => set({ quickProduct: p, size: "", added: false }),
   closeQuickAdd: () => set({ quickProduct: null }),
   setSize: (s) => set({ size: s }),
@@ -43,4 +49,6 @@ export const useStore = create<State>((set, get) => ({
     })),
   setSearchOpen: (v) => set({ searchOpen: v }),
   setMobileMenu: (v) => set({ mobileMenu: v }),
+  setAssistantOpen: (v) => set({ assistantOpen: v }),
+  setAccountOpen: (v) => set({ accountOpen: v }),
 }));
