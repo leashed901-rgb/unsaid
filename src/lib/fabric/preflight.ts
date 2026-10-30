@@ -1,0 +1,170 @@
+/**
+ * Fabric studio — preflight validation (architecture doc §8).
+ *
+ * Runs before a design may move draft → needs_review → ready_to_publish.
+ * Errors block the transition; warnings surface in the review panel but
+ * do not block. Checks are geometric (artwork inside the real print
+ * spec), commercial (title/price/category/supplier), and structural
+ * (a persisted print file exists for every designed surface).
+ */
+
+import type { DesignNode } from "@/lib/admin/design-node";
+import type { ResolvedTemplate, Surface } from "./templates";
+
+export interface CanvasStateV2 {
+  app: "Fabric Design Studio";
+  version: 2;
+  productName: string;
+  productType: string;
+  garmentColor: string;
+  supplierCatalogProductId: string | null;
+  templateKind: string;
+  surfaces: Record<Surface, DesignNode[]>;
+}
+
+export interface PreflightIssue {
+  level: "error" | "warning";
+  surface: Surface | null;
+  message: string;
+}
+
+export interface PreflightResult {
+  ok: boolean;
+  errors: PreflightIssue[];
+  warnings: PreflightIssue[];
+}
+
+interface DesignFacts {
+  canvas_state: unknown;
+  product_title: string | null;
+  retail_price: number | null;
+  category_id: string | null;
+  supplier_catalog_product_id: string | null;
+  print_file_path: string | null;
+}
+
+function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
+  switch (n.kind) {
+    case "text":
+      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.fontSize * 1.3 * n.scaleY };
+    case "rect":
+    case "image":
+      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.height * n.scaleY };
+    case "circle":
+      return {
+        x: n.x - n.radius * n.scaleX,
+        y: n.y - n.radius * n.scaleY,
+        w: n.radius * 2 * n.scaleX,
+        h: n.radius * 2 * n.scaleY,
+      };
+  }
+}
+
+export function asCanvasStateV2(raw: unknown): CanvasStateV2 | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  if (s.version !== 2 || typeof s.surfaces !== "object" || !s.surfaces) {
+    return null;
+  }
+  const surfaces = s.surfaces as Record<string, unknown>;
+  return {
+    app: "Fabric Design Studio",
+    version: 2,
+    productName: String(s.productName ?? ""),
+    productType: String(s.productType ?? ""),
+    garmentColor: String(s.garmentColor ?? "#ffffff"),
+    supplierCatalogProductId:
+      typeof s.supplierCatalogProductId === "string"
+        ? s.supplierCatalogProductId
+        : null,
+    templateKind: String(s.templateKind ?? ""),
+    surfaces: {
+      Front: Array.isArray(surfaces.Front) ? (surfaces.Front as DesignNode[]) : [],
+      Back: Array.isArray(surfaces.Back) ? (surfaces.Back as DesignNode[]) : [],
+    },
+  };
+}
+
+export function runPreflight(
+  design: DesignFacts,
+  template: ResolvedTemplate | null,
+): PreflightResult {
+  const errors: PreflightIssue[] = [];
+  const warnings: PreflightIssue[] = [];
+  const err = (surface: Surface | null, message: string) =>
+    errors.push({ level: "error", surface, message });
+  const warn = (surface: Surface | null, message: string) =>
+    warnings.push({ level: "warning", surface, message });
+
+  const state = asCanvasStateV2(design.canvas_state);
+  if (!state) {
+    err(null, "Design was saved by the legacy studio (no per-surface state). Reopen it in the studio and save again.");
+    return { ok: false, errors, warnings };
+  }
+
+  if (!design.supplier_catalog_product_id) {
+    err(null, "No supplier catalog product selected — the design is not tied to a real product.");
+  }
+  if (!design.product_title?.trim()) err(null, "Product title is empty.");
+  if (!design.retail_price || design.retail_price <= 0) {
+    err(null, "Retail price must be greater than zero.");
+  }
+  if (!design.category_id) err(null, "No storefront category chosen.");
+
+  const designedSurfaces = (Object.keys(state.surfaces) as Surface[]).filter(
+    (s) => state.surfaces[s].length > 0,
+  );
+  if (designedSurfaces.length === 0) {
+    err(null, "The canvas is empty — add artwork before review.");
+  }
+
+  if (template) {
+    const { trim, safe } = template.stage;
+    for (const surface of designedSurfaces) {
+      for (const node of state.surfaces[surface]) {
+        const b = nodeBounds(node);
+        const outsideTrim =
+          b.x < trim.x - 1 ||
+          b.y < trim.y - 1 ||
+          b.x + b.w > trim.x + trim.width + 1 ||
+          b.y + b.h > trim.y + trim.height + 1;
+        if (outsideTrim) {
+          err(
+            surface,
+            `"${node.name}" extends outside the print area on the ${surface} — it would be clipped in production.`,
+          );
+          continue;
+        }
+        const outsideSafe =
+          b.x < safe.x ||
+          b.y < safe.y ||
+          b.x + b.w > safe.x + safe.width ||
+          b.y + b.h > safe.y + safe.height;
+        if (outsideSafe) {
+          warn(
+            surface,
+            `"${node.name}" crosses the safe area on the ${surface} — keep important content inside it.`,
+          );
+        }
+        if (node.kind === "image" && node.src.startsWith("blob:")) {
+          err(
+            surface,
+            `"${node.name}" is a temporary browser image — upload it so the artwork is stored with the design.`,
+          );
+        }
+      }
+    }
+    if (template.spec.source === "default") {
+      warn(
+        null,
+        "This supplier variant carries no print spec — per-kind default dimensions were used. Verify against the supplier before fulfilling.",
+      );
+    }
+  }
+
+  if (designedSurfaces.length > 0 && !design.print_file_path) {
+    warn(null, "No print file exported yet — one will be generated during publish if still missing.");
+  }
+
+  return { ok: errors.length === 0, errors, warnings };
+}

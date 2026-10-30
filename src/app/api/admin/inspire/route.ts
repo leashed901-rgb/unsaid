@@ -1,53 +1,72 @@
 /**
- * /api/admin/inspire
+ * POST /api/admin/inspire — Pollinations.ai inspiration engine
+ * (architecture doc §12).
  *
- * Server-side image generation endpoint for the Fabric Design Studio.
+ * Pollinations is an INSPIRATION provider only: it generates concept
+ * artwork that enters the Konva editor as an editable image layer. It
+ * never publishes or fulfills anything.
  *
- * The client posts `{ prompt: string, style?: string }` and receives
- * `{ imageUrl: string }`. The server is the ONLY place the image-
- * generation API key lives — it is read from `process.env.POLLINATIONS_API_KEY`
- * or `process.env.ZAI_API_KEY` and never sent to the browser.
+ * Flow: gate → validate prompt → call gen.pollinations.ai with the
+ * SERVER-ONLY key → persist the image to Supabase Storage (never trust
+ * the provider URL as durable storage) → index in design_assets →
+ * return { assetId, imageUrl (signed), prompt, style }.
  *
- * Implementation uses the z-ai-web-dev-sdk's `images.generations.create`
- * capability (see `/skills/image-generation/SKILL.md`). The SDK returns
- * a base64-encoded PNG; we decode it, write it to `public/inspire-img/`
- * under a unique filename, and return a publicly-loadable URL.
- *
- * If no API key is configured, we return 503 with a friendly message.
+ * Body: { prompt, style?, designId?, projectId?, surprise? }
+ * With surprise:true the server picks a curated seed prompt (§12.7's
+ * local-seed approach) and returns it so the user can refine it.
  */
 
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import type { NextRequest } from "next/server";
+import { createServerClient } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin/gate";
+import { PLATFORM_TENANT_ID } from "@/lib/fabric/publish";
+import { BUCKETS, signedUrl, uploadBytes } from "@/lib/fabric/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+const POLLINATIONS_BASE = "https://gen.pollinations.ai";
+
+/** §12.6 merchandise prompt recipes, keyed by preset name. */
+const STYLE_SUFFIXES: Record<string, string> = {
+  "Screen-print graphic":
+    "isolated central artwork, limited color palette, bold shapes, screen-print-friendly, no product mockup",
+  "Minimal line art":
+    "minimal line art, crisp contours, restrained detail, clean negative space, no product mockup",
+  "Vintage tee":
+    "vintage t-shirt illustration, distressed ink texture, strong silhouette, limited colors, no shirt shown",
+  "Sticker style":
+    "die-cut sticker illustration, bold outline, crisp edges, centered composition, no mockup",
+  "Pet portrait":
+    "stylized pet illustration, expressive face, clean outline, centered composition, no text unless requested",
+  "Mug graphic":
+    "wide horizontal composition, readable at small size, strong contrast, isolated artwork, no mug shown",
+  "Embroidery concept":
+    "simple bold shapes, minimal tiny details, limited thread-like colors, embroidery concept preview",
+};
+
+const SURPRISE_SEEDS: { prompt: string; style: string }[] = [
+  { prompt: "a grandmother's recipe card reimagined as a retro badge with rolling pin and wheat", style: "Vintage tee" },
+  { prompt: "two friends as constellations connected by a single golden thread", style: "Minimal line art" },
+  { prompt: "a loyal dog waiting by a screen door at golden hour, storybook style", style: "Pet portrait" },
+  { prompt: "the words 'kin keeper' in warm hand-lettered script with small flowers", style: "Screen-print graphic" },
+  { prompt: "a porch swing under string lights with two coffee cups", style: "Mug graphic" },
+  { prompt: "a family tree whose branches are holding hands", style: "Minimal line art" },
+];
 
 interface InspireBody {
   prompt?: unknown;
   style?: unknown;
-}
-
-interface ZaiImageResponse {
-  data?: Array<{ base64?: string }>;
-}
-
-const OUTPUT_DIR = path.join(process.cwd(), "public", "inspire-img");
-
-function safeName(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40) || "concept";
-}
-
-function buildFullPrompt(prompt: string, style?: string): string {
-  const parts = [prompt, style, "high quality", "transparent or solid background, centered, suitable for apparel print"];
-  return parts.filter(Boolean).join(", ");
+  designId?: unknown;
+  projectId?: unknown;
+  surprise?: unknown;
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
+
   let body: InspireBody = {};
   try {
     body = (await req.json()) as InspireBody;
@@ -55,102 +74,159 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const promptRaw = typeof body.prompt === "string" ? body.prompt.trim() : "";
-  if (!promptRaw) {
+  let prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  let style = typeof body.style === "string" ? body.style.trim() : "";
+  if (body.surprise === true && !prompt) {
+    const seed = SURPRISE_SEEDS[Math.floor(Math.random() * SURPRISE_SEEDS.length)];
+    prompt = seed.prompt;
+    style = style || seed.style;
+  }
+  if (!prompt) {
     return Response.json({ error: "Prompt is required" }, { status: 400 });
   }
-  const style = typeof body.style === "string" && body.style.trim() ? body.style.trim() : undefined;
-  const fullPrompt = buildFullPrompt(promptRaw, style);
+  if (prompt.length > 700) {
+    return Response.json(
+      { error: "Enter a prompt up to 700 characters." },
+      { status: 400 },
+    );
+  }
 
-  // API key check — server-side only. The browser never sees this value.
-  const apiKey =
-    process.env.POLLINATIONS_API_KEY ||
-    process.env.ZAI_API_KEY ||
-    process.env.ZAI_API_KEY ||
-    "";
+  const apiKey = process.env.POLLINATIONS_API_KEY || "";
   if (!apiKey) {
     return Response.json(
       {
         error:
-          "Image generation is not configured. Set POLLINATIONS_API_KEY or ZAI_API_KEY in the server environment to enable AI inspiration.",
+          "AI inspiration is not configured on the server (POLLINATIONS_API_KEY missing).",
       },
       { status: 503 },
     );
   }
 
-  // The z-ai-web-dev-sdk reads its credentials from env automatically;
-  // we only need to verify the env var is present so we can short-circuit
-  // with a helpful 503 instead of letting the SDK throw.
-  let ZAI: typeof import("z-ai-web-dev-sdk").default | null = null;
+  const suffix =
+    STYLE_SUFFIXES[style] ??
+    "clean composition, strong silhouette, merchandise-ready graphic, centered subject, crisp edges, high contrast";
+  const finalPrompt =
+    `${prompt}. ${suffix}, avoid mockup photography, ` +
+    "avoid garment/product photos, no watermark";
+
+  const url = new URL(
+    `${POLLINATIONS_BASE}/image/${encodeURIComponent(finalPrompt)}`,
+  );
+  url.searchParams.set("model", "flux");
+  url.searchParams.set("width", "1024");
+  url.searchParams.set("height", "1024");
+  url.searchParams.set("nologo", "true");
+
+  let upstream: Response;
   try {
-    ZAI = (await import("z-ai-web-dev-sdk")).default;
+    upstream = await fetch(url, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(90_000),
+    });
   } catch {
     return Response.json(
-      { error: "Image generation SDK is not installed on the server." },
-      { status: 503 },
+      { error: "Image generation timed out. Try again." },
+      { status: 504 },
     );
   }
 
-  let base64: string | null = null;
-  try {
-    const zai = await ZAI.create();
-    const response: ZaiImageResponse = await zai.images.generations.create({
-      prompt: fullPrompt,
-      size: "1024x1024",
-    });
-    base64 = response.data?.[0]?.base64 ?? null;
-  } catch (err) {
+  if (!upstream.ok) {
+    if (upstream.status === 401) {
+      return Response.json(
+        { error: "Pollinations rejected the server key. Check POLLINATIONS_API_KEY." },
+        { status: 502 },
+      );
+    }
+    if (upstream.status === 402) {
+      return Response.json(
+        { error: "Pollinations budget exhausted (402). Top up the Pollen balance to keep generating." },
+        { status: 402 },
+      );
+    }
+    if (upstream.status === 429) {
+      return Response.json(
+        { error: "Pollinations rate limit hit. Wait a moment and retry." },
+        { status: 429 },
+      );
+    }
     return Response.json(
-      {
-        error:
-          "Image generation failed: " +
-          (err instanceof Error ? err.message : "unknown error"),
-      },
+      { error: "Image generation failed. Try again or change the prompt." },
       { status: 502 },
     );
   }
 
-  if (!base64) {
+  const contentType = upstream.headers.get("content-type") ?? "";
+  if (!contentType.startsWith("image/")) {
     return Response.json(
-      { error: "Image generation returned no image data." },
+      { error: "The image provider returned an unexpected response." },
       { status: 502 },
     );
   }
+  const bytes = Buffer.from(await upstream.arrayBuffer());
 
-  // Persist the PNG to public/inspire-img/<slug>.<timestamp>.png and return
-  // a relative URL the client can load into Konva.
-  await fs.mkdir(OUTPUT_DIR, { recursive: true });
-  const slug = safeName(promptRaw);
-  const filename = `${slug}-${Date.now()}.png`;
-  const filepath = path.join(OUTPUT_DIR, filename);
-  try {
-    await fs.writeFile(filepath, Buffer.from(base64, "base64"));
-  } catch (err) {
+  // Persist to Supabase Storage + index in design_assets (§12.3).
+  const db = createServerClient();
+  const slug =
+    prompt
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "concept";
+  const path = `inspiration/${Date.now()}-${slug}.png`;
+  const ref = await uploadBytes(db, BUCKETS.assets, path, bytes, "image/png");
+
+  const { data: asset, error: aErr } = await db
+    .from("design_assets")
+    .insert({
+      tenant_id: PLATFORM_TENANT_ID,
+      project_id: typeof body.projectId === "string" ? body.projectId : null,
+      design_id: typeof body.designId === "string" ? body.designId : null,
+      kind: "inspiration",
+      storage_path: path,
+      bucket: BUCKETS.assets,
+      mime_type: "image/png",
+      width: 1024,
+      height: 1024,
+      provider: "pollinations",
+      prompt,
+      metadata: { style: style || null, model: "flux", finalPrompt },
+    })
+    .select("id")
+    .single();
+  if (aErr) {
     return Response.json(
-      {
-        error:
-          "Failed to persist generated image: " +
-          (err instanceof Error ? err.message : "unknown error"),
-      },
+      { error: `Generated but failed to index the asset: ${aErr.message}` },
       { status: 500 },
     );
   }
 
+  const imageUrl = await signedUrl(db, ref);
   return Response.json({
-    imageUrl: `/inspire-img/${filename}`,
-    prompt: promptRaw,
-    style,
+    assetId: asset.id,
+    imageUrl,
+    ref,
+    prompt,
+    style: style || null,
   });
 }
 
 export async function GET() {
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
   return Response.json({
     endpoint: "/api/admin/inspire",
     method: "POST",
-    body: { prompt: "string (required)", style: "string (optional)" },
-    returns: { imageUrl: "string" },
-    configured: Boolean(
-      process.env.POLLINATIONS_API_KEY || process.env.ZAI_API_KEY,
-    ),
+    provider: "pollinations",
+    body: {
+      prompt: "string (required, <=700 chars)",
+      style: "string (optional preset name)",
+      surprise: "boolean (optional — curated seed prompt)",
+      designId: "string (optional)",
+      projectId: "string (optional)",
+    },
+    returns: { assetId: "string", imageUrl: "string (signed)", prompt: "string" },
+    configured: Boolean(process.env.POLLINATIONS_API_KEY),
+    presets: Object.keys(STYLE_SUFFIXES),
   });
 }

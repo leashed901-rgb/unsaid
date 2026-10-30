@@ -1,25 +1,45 @@
 "use client";
 
 /**
- * Fabric Design Studio — rebuilt to match Kim's fabric_business_workspace.html EXACTLY.
+ * Fabric Design Studio — product-first, fully wired.
  *
- * Layout (from Kim's HTML):
- * - Topbar (68px): brand "fabric", breadcrumb, Products button, status, Open project, Save design, Save product
- * - Global nav (48px): Dashboard, CRM, Orders, Products, Accounting, Marketplace, Support Desk, Analytics | Design Studio, Settings
- * - Main layout: 248px left sidebar | canvas workspace | 290px right sidebar
- * - Left: tabrow (Designs/Text), design themes grid, design library
- * - Center: canvas-toolbar, canvas-area (Konva), canvas-footer (zoom)
- * - Right: right-tabs (Design/Product), design inspector, product inspector (with PRODUCT SWITCHER)
- *
- * The product switcher is the #productType select in the Product tab.
- * Uses the existing CanvasEditor (react-konva) for the canvas — not rewritten.
+ * The chain this file closes (previously broken at every link):
+ *   1. PRODUCT FIRST — pick a real supplier catalog product; the editor
+ *      loads ITS template: print spec (px @ DPI), bleed/trim/safe zones,
+ *      supplier mockup photo, variant colors.
+ *   2. DESIGN — Konva canvas with per-surface (Front/Back) node state.
+ *   3. SAVE + REOPEN — designs persist the v2 canvas_state plus the
+ *      product setup; Open project reloads everything.
+ *   4. FILES — print exports (stage.toDataURL pixelRatio 3), mockups,
+ *      uploaded artwork and Pollinations inspiration all persist to
+ *      Supabase Storage via /api/admin/designs/[id]/files.
+ *   5. REVIEW → APPROVE → PUBLISH — preflight-gated lifecycle; publish
+ *      creates the storefront product with mapped variants and design
+ *      publications.
+ *   6. POST-PROCESS — Fabric.js panel (separate canvas, never overlaid)
+ *      for SVG → print-file conversion.
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import "./studio-fabric.css";
 import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
-import type { DesignNode } from "@/lib/admin/design-node";
+import {
+  defaultTextNode,
+  type DesignNode,
+} from "@/lib/admin/design-node";
 import type { ProductType } from "@/lib/admin/product-templates";
+import {
+  colorNameToHex,
+  type ResolvedTemplate,
+  type Surface,
+} from "@/lib/fabric/templates";
+import type { CanvasStateV2 } from "@/lib/fabric/preflight";
+
+const PostProcessor = dynamic(() => import("./post-processor"), {
+  ssr: false,
+  loading: () => <p className="small-muted">Loading post-processor…</p>,
+});
 
 /* ------------------------------------------------------------------ */
 /* Theme data — copied from Kim's HTML                                 */
@@ -39,195 +59,769 @@ const THEMES: [string, string][] = [
   ["🌀", "Abstract"], ["👾", "Characters"], ["🎃", "Halloween"],
 ];
 
-/* Map Kim's HTML product names to our ProductType */
-const HTML_TO_PRODUCT: Record<string, ProductType> = {
-  "Classic T-shirt": "Classic Tee",
-  "Premium Hoodie": "Premium Hoodie",
-  "Crewneck Sweatshirt": "Crewneck Sweatshirt",
-  "Ceramic Mug": "Ceramic Mug",
-  "Tote Bag": "Tote Bag",
-  "Poster": "Poster",
-};
+const AI_PRESETS = [
+  "Screen-print graphic",
+  "Minimal line art",
+  "Vintage tee",
+  "Sticker style",
+  "Pet portrait",
+  "Mug graphic",
+  "Embroidery concept",
+];
 
-const PRODUCT_TO_HTML: Record<ProductType, string> = {
-  "Classic Tee": "Classic T-shirt",
-  "Premium Tee": "Classic T-shirt",
-  "Premium Hoodie": "Premium Hoodie",
-  "Crewneck Sweatshirt": "Crewneck Sweatshirt",
-  "Ceramic Mug": "Ceramic Mug",
-  "Tote Bag": "Tote Bag",
-  "Poster": "Poster",
+interface CatalogListItem {
+  id: string;
+  name: string;
+  supplier_name: string | null;
+  supplier_slug: string | null;
+  image_url: string | null;
+  variant_count: number | null;
+  kind: string;
+  productType: ProductType;
+  minPrice: number | null;
+  colors: string[];
+}
+
+interface CatalogDetail {
+  product: {
+    id: string;
+    name: string;
+    supplier_name: string | null;
+    supplier_slug: string | null;
+    category_id: string | null;
+    category_name: string | null;
+    image_url: string | null;
+  };
+  variants: {
+    id: string;
+    external_id: string;
+    size: string | null;
+    color: string | null;
+    price_snapshot: number | null;
+  }[];
+  template: ResolvedTemplate;
+}
+
+interface DesignListItem {
+  id: string;
+  name: string;
+  status: string;
+  product_title: string | null;
+  supplier_catalog_product_id: string | null;
+  updated_at: string;
+}
+
+interface AssetItem {
+  id: string;
+  kind: string;
+  surface: string | null;
+  storage_path: string;
+  bucket: string;
+  prompt: string | null;
+  provider: string | null;
+}
+
+interface FlatCategory {
+  id: string;
+  name: string;
+  depth: number;
+}
+
+function flattenCategories(raw: any, depth = 0, out: FlatCategory[] = []): FlatCategory[] {
+  if (!raw) return out;
+  if (Array.isArray(raw)) {
+    for (const n of raw) flattenCategories(n, depth, out);
+    return out;
+  }
+  if (typeof raw === "object") {
+    if (raw.id && raw.name) out.push({ id: raw.id, name: raw.name, depth });
+    const kids = raw.children ?? raw.subcategories ?? null;
+    if (Array.isArray(kids)) for (const k of kids) flattenCategories(k, depth + 1, out);
+    if (!raw.id && !raw.name) {
+      for (const v of Object.values(raw)) flattenCategories(v, depth, out);
+    }
+  }
+  return out;
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  draft: "Draft",
+  needs_review: "In review",
+  ready_to_publish: "Ready to publish",
+  published: "Published",
+  publish_failed: "Publish failed",
+  archived: "Archived",
 };
 
 export default function DesignStudio() {
-  /* ---- Studio state ---- */
-  const [productType, setProductType] = useState<ProductType>("Classic Tee");
-  const [garmentColor, setGarmentColor] = useState("#ffffff");
-  const [nodes, setNodes] = useState<DesignNode[]>([]);
+  /* ---- Design identity + lifecycle ---- */
+  const [designId, setDesignId] = useState<string | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [designStatus, setDesignStatus] = useState<string>("draft");
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+
+  /* ---- Canvas state (per surface) ---- */
+  const [sides, setSides] = useState<Record<Surface, DesignNode[]>>({ Front: [], Back: [] });
+  const [side, setSide] = useState<Surface>("Front");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [side, setSide] = useState<"Front" | "Back">("Front");
   const [textEditId, setTextEditId] = useState<string | null>(null);
-  const [productName, setProductName] = useState("Untitled project");
-  const [saveStatus, setSaveStatus] = useState("All changes saved");
+  const nodes = sides[side];
 
-  /* ---- UI state (from Kim's HTML) ---- */
-  const [leftTab, setLeftTab] = useState<"designs" | "text">("designs");
-  const [rightTab, setRightTab] = useState<"design" | "product">("design");
+  /* ---- Product + template ---- */
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const [catalogResults, setCatalogResults] = useState<CatalogListItem[]>([]);
+  const [catalogBusy, setCatalogBusy] = useState(false);
+  const [catalogDetail, setCatalogDetail] = useState<CatalogDetail | null>(null);
+  const [productType, setProductType] = useState<ProductType>("Classic Tee");
+  const [garmentColor, setGarmentColor] = useState("#ffffff");
+  const [garmentColorName, setGarmentColorName] = useState<string | null>(null);
+
+  /* ---- Product setup (controlled — saved with the design) ---- */
+  const [projectName, setProjectName] = useState("Untitled project");
+  const [productTitle, setProductTitle] = useState("");
+  const [retailPrice, setRetailPrice] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [description, setDescription] = useState("");
+  const [collectionId, setCollectionId] = useState("");
+  const [categories, setCategories] = useState<FlatCategory[]>([]);
+  const [collections, setCollections] = useState<{ id: string; name: string }[]>([]);
+
+  /* ---- Library / AI / review ---- */
+  const [assets, setAssets] = useState<AssetItem[]>([]);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiPreset, setAiPreset] = useState(AI_PRESETS[0]);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiPreview, setAiPreview] = useState<{ url: string; prompt: string } | null>(null);
+  const [preflight, setPreflight] = useState<{ ok: boolean; errors: any[]; warnings: any[] } | null>(null);
+  const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  const [showOpen, setShowOpen] = useState(false);
+  const [designList, setDesignList] = useState<DesignListItem[]>([]);
+  const [showPost, setShowPost] = useState(false);
+
+  /* ---- UI state ---- */
+  const [leftTab, setLeftTab] = useState<"product" | "designs" | "text">("product");
+  const [rightTab, setRightTab] = useState<"design" | "product" | "review">("design");
   const [themeSearch, setThemeSearch] = useState("");
   const [selectedTheme, setSelectedTheme] = useState("Trending Now");
+  const [saveStatus, setSaveStatus] = useState("New design — pick a product to begin");
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
 
   const editorRef = useRef<CanvasEditorHandle>(null);
+  const templateMeta = catalogDetail?.template ?? null;
 
-  /* ---- Toast ---- */
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
     setToastVisible(true);
-    setTimeout(() => setToastVisible(false), 2400);
+    setTimeout(() => setToastVisible(false), 2600);
   }, []);
+
+  const markDirty = useCallback(() => setSaveStatus("Unsaved changes"), []);
 
   /* ---- Canvas callbacks ---- */
   const handleSelect = useCallback((id: string | null) => setSelectedId(id), []);
-  const handleChange = useCallback((id: string, patch: Partial<DesignNode>) => {
-    setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } as DesignNode : n)));
-  }, []);
-  const handleCommit = useCallback(() => setSaveStatus("Unsaved changes"), []);
+  const handleChange = useCallback(
+    (id: string, patch: Partial<DesignNode>) => {
+      setSides((prev) => ({
+        ...prev,
+        [side]: prev[side].map((n) => (n.id === id ? ({ ...n, ...patch } as DesignNode) : n)),
+      }));
+    },
+    [side],
+  );
+  const handleCommit = useCallback(() => markDirty(), [markDirty]);
   const handleTextEditMode = useCallback((id: string | null) => setTextEditId(id), []);
 
-  /* ---- Product switcher (Kim's #productType select) ---- */
-  const handleProductChange = useCallback((htmlName: string) => {
-    const mapped = HTML_TO_PRODUCT[htmlName] || "Classic Tee";
-    setProductType(mapped);
-    setSaveStatus("Unsaved changes");
-  }, []);
-
-  /* ---- Zoom ---- */
   const setCanvasZoom = useCallback((z: number) => {
     setZoom(Math.max(0.65, Math.min(1.35, z)));
   }, []);
 
-  /* ---- Save to cloud (existing API) ---- */
-  const saveToCloud = useCallback(async () => {
-    try {
-      const res = await fetch("/api/admin/designs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: productName,
-          canvas_state: {
-            app: "Fabric Design Studio",
-            version: 1,
-            productName,
-            product: productType,
-            garmentColor,
-            nodes,
-          },
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Save failed");
-      setSaveStatus("All changes saved");
-      toast("Design saved to cloud");
-    } catch (e: any) {
-      toast("Save failed: " + e.message);
-    }
-  }, [productName, productType, garmentColor, nodes, toast]);
-
-  /* ---- Save product (existing API) ---- */
-  const saveProduct = useCallback(async () => {
-    await saveToCloud();
-    toast("Product saved");
-  }, [saveToCloud, toast]);
-
-  /* ---- Export PNG ---- */
-  const exportPNG = useCallback(() => {
-    const editor = editorRef.current;
-    if (!editor) return;
-    const url = editor.exportPNG(3);
-    if (!url) { toast("Export failed"); return; }
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${productName.replace(/[^a-z0-9_-]+/gi, "_") || "fabric"}-design.png`;
-    a.click();
-    toast("PNG exported");
-  }, [productName, toast]);
-
-  /* ---- Add text ---- */
-  const addText = useCallback((text: string, fontFamily = "Space Grotesk", fontSize = 28) => {
-    const id = `text-${Date.now()}`;
-    const node = {
-      id,
-      type: "text",
-      name: "Text",
-      x: 155, y: 225,
-      text: text || "Your text",
-      fontSize, fontFamily,
-      fontStyle: "bold",
-      fill: "#202126",
-      width: 180,
-      rotation: 0,
-      opacity: 1,
-    } as unknown as DesignNode;
-    setNodes((prev) => [...prev, node]);
-    setSelectedId(id);
-    setSaveStatus("Unsaved changes");
+  /* ---- Reference data ---- */
+  useEffect(() => {
+    (async () => {
+      try {
+        const [catRes, colRes] = await Promise.all([
+          fetch("/api/admin/categories"),
+          fetch("/api/admin/collections"),
+        ]);
+        if (catRes.ok) {
+          const data = await catRes.json();
+          setCategories(flattenCategories(data.categories ?? data.tree ?? data));
+        }
+        if (colRes.ok) {
+          const data = await colRes.json();
+          setCollections((data.collections ?? []).map((c: any) => ({ id: c.id, name: c.name })));
+        }
+      } catch {
+        /* pickers stay empty; product setup still saves */
+      }
+    })();
   }, []);
 
-  /* ---- Filtered themes ---- */
-  const filteredThemes = THEMES.filter(([_, name]) =>
-    name.toLowerCase().includes(themeSearch.toLowerCase())
+  /* ---- Catalog search (debounced) ---- */
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      setCatalogBusy(true);
+      try {
+        const q = catalogQuery.trim();
+        const res = await fetch(
+          `/api/admin/studio/catalog?limit=18${q ? `&search=${encodeURIComponent(q)}` : ""}`,
+        );
+        const data = await res.json();
+        if (res.ok) setCatalogResults(data.products ?? []);
+      } catch {
+        setCatalogResults([]);
+      } finally {
+        setCatalogBusy(false);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [catalogQuery]);
+
+  const chooseCatalogProduct = useCallback(
+    async (item: CatalogListItem) => {
+      try {
+        const res = await fetch(`/api/admin/studio/catalog/${item.id}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not load product");
+        const detail = data as CatalogDetail;
+        setCatalogDetail(detail);
+        setProductType(detail.template.productType);
+        if (!productTitle) setProductTitle(detail.product.name);
+        if (!categoryId && detail.product.category_id) {
+          setCategoryId(detail.product.category_id);
+        }
+        const priced = detail.variants.filter((v) => v.price_snapshot);
+        if (!retailPrice && priced.length) {
+          const min = Math.min(...priced.map((v) => v.price_snapshot!));
+          setRetailPrice((Math.round(min * 2 * 100) / 100).toFixed(2));
+        }
+        const firstColor = detail.variants.find((v) => v.color)?.color ?? null;
+        if (firstColor) {
+          setGarmentColorName(firstColor);
+          setGarmentColor(colorNameToHex(firstColor));
+        }
+        markDirty();
+        toast(
+          `Template loaded: ${detail.template.spec.widthPx}×${detail.template.spec.heightPx}px @${detail.template.spec.dpi} DPI (${detail.template.spec.source} spec)`,
+        );
+      } catch (e: any) {
+        toast("Product load failed: " + e.message);
+      }
+    },
+    [productTitle, categoryId, retailPrice, markDirty, toast],
   );
 
-  /* ---- Selected node for inspector ---- */
+  /* ---- Save / reopen ---- */
+  const buildState = useCallback((): CanvasStateV2 => ({
+    app: "Fabric Design Studio",
+    version: 2,
+    productName: projectName,
+    productType,
+    garmentColor,
+    supplierCatalogProductId: catalogDetail?.product.id ?? null,
+    templateKind: catalogDetail?.template.kind ?? "",
+    surfaces: sides,
+  }), [projectName, productType, garmentColor, catalogDetail, sides]);
+
+  const saveDesign = useCallback(async (): Promise<string | null> => {
+    try {
+      const payload = {
+        name: projectName,
+        canvas_state: buildState(),
+        supplier_catalog_product_id: catalogDetail?.product.id ?? null,
+        project_id: projectId,
+        product_title: productTitle || null,
+        description: description || null,
+        retail_price: retailPrice ? Number(retailPrice) : null,
+        category_id: categoryId || null,
+        collection_id: collectionId || null,
+        garment_color: garmentColor,
+        product_type: productType,
+      };
+      const res = designId
+        ? await fetch(`/api/admin/designs/${designId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+        : await fetch("/api/admin/designs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Save failed");
+      const id: string = data.design_id ?? designId;
+      setDesignId(id);
+      if (data.project_id) setProjectId(data.project_id);
+      setSaveStatus("All changes saved");
+      toast("Design saved");
+      return id;
+    } catch (e: any) {
+      toast("Save failed: " + e.message);
+      return null;
+    }
+  }, [buildState, catalogDetail, projectId, projectName, productTitle, description, retailPrice, categoryId, collectionId, garmentColor, productType, designId, toast]);
+
+  const ensureDesign = useCallback(async (): Promise<string | null> => {
+    if (designId) return designId;
+    return saveDesign();
+  }, [designId, saveDesign]);
+
+  const openDesignList = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/designs");
+      const data = await res.json();
+      if (res.ok) setDesignList(data.designs ?? []);
+    } catch {
+      setDesignList([]);
+    }
+    setShowOpen(true);
+  }, []);
+
+  const loadDesign = useCallback(
+    async (id: string) => {
+      try {
+        const res = await fetch(`/api/admin/designs/${id}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Load failed");
+        const d = data.design;
+        setDesignId(d.id);
+        setProjectId(d.project_id ?? null);
+        setDesignStatus(d.status);
+        setProjectName(d.name);
+        setProductTitle(d.product_title ?? "");
+        setRetailPrice(d.retail_price != null ? String(d.retail_price) : "");
+        setCategoryId(d.category_id ?? "");
+        setDescription(d.description ?? "");
+        setCollectionId(d.collection_id ?? "");
+        setGarmentColor(d.garment_color ?? "#ffffff");
+        setAssets(data.assets ?? []);
+        setPublishedUrl(null);
+        setPreflight(null);
+
+        const cs = d.canvas_state ?? {};
+        if (cs.version === 2 && cs.surfaces) {
+          setSides({
+            Front: cs.surfaces.Front ?? [],
+            Back: cs.surfaces.Back ?? [],
+          });
+          if (cs.productType) setProductType(cs.productType);
+        } else if (Array.isArray(cs.nodes)) {
+          // Legacy v1 state: everything lived on one surface.
+          setSides({ Front: cs.nodes, Back: [] });
+          if (cs.product) setProductType(cs.product);
+          if (cs.garmentColor) setGarmentColor(cs.garmentColor);
+        } else {
+          setSides({ Front: [], Back: [] });
+        }
+        setSide("Front");
+        setSelectedId(null);
+
+        if (d.supplier_catalog_product_id) {
+          const cRes = await fetch(`/api/admin/studio/catalog/${d.supplier_catalog_product_id}`);
+          if (cRes.ok) {
+            const cData = await cRes.json();
+            setCatalogDetail(cData as CatalogDetail);
+            setProductType((cData as CatalogDetail).template.productType);
+          }
+        } else {
+          setCatalogDetail(null);
+        }
+        setShowOpen(false);
+        setSaveStatus("All changes saved");
+        toast(`Opened “${d.name}” (${STATUS_LABEL[d.status] ?? d.status})`);
+      } catch (e: any) {
+        toast("Open failed: " + e.message);
+      }
+    },
+    [toast],
+  );
+
+  const newDesign = useCallback(() => {
+    setDesignId(null);
+    setProjectId(null);
+    setDesignStatus("draft");
+    setProjectName("Untitled project");
+    setProductTitle("");
+    setRetailPrice("");
+    setDescription("");
+    setCollectionId("");
+    setSides({ Front: [], Back: [] });
+    setSide("Front");
+    setSelectedId(null);
+    setCatalogDetail(null);
+    setAssets([]);
+    setPreflight(null);
+    setPublishedUrl(null);
+    setSaveStatus("New design — pick a product to begin");
+  }, []);
+
+  /* ---- Files: uploads, exports, mockups ---- */
+  const uploadFile = useCallback(
+    async (kind: string, dataUrl: string, surface?: Surface, extra?: object) => {
+      const id = await ensureDesign();
+      if (!id) return null;
+      const res = await fetch(`/api/admin/designs/${id}/files`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, dataUrl, surface, ...extra }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      return data as { ref: string; url: string | null; asset_id: string };
+    },
+    [ensureDesign],
+  );
+
+  const handleUploadArtwork = useCallback(
+    async (file: File) => {
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result));
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        const up = await uploadFile("artwork", dataUrl, side, { filename: file.name });
+        const src = up?.url ?? dataUrl;
+        const img = new Image();
+        img.onload = () => {
+          const area = templateMeta?.stage.trim;
+          const w = Math.min(200, img.width);
+          const h = Math.round((img.height / img.width) * w) || w;
+          const node: DesignNode = {
+            id: `img_${Date.now().toString(36)}`,
+            kind: "image",
+            name: file.name.slice(0, 40),
+            x: area ? area.x + area.width / 2 - w / 2 : 110,
+            y: area ? area.y + 20 : 165,
+            width: w,
+            height: h,
+            src,
+            rotation: 0,
+            opacity: 1,
+            scaleX: 1,
+            scaleY: 1,
+          } as DesignNode;
+          setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+          setSelectedId(node.id);
+          markDirty();
+          toast("Artwork added to canvas");
+        };
+        img.src = src;
+      } catch (e: any) {
+        toast("Upload failed: " + e.message);
+      }
+    },
+    [uploadFile, side, templateMeta, markDirty, toast],
+  );
+
+  const addImageNodeFromUrl = useCallback(
+    (src: string, name: string) => {
+      const area = templateMeta?.stage.trim;
+      const node: DesignNode = {
+        id: `img_${Date.now().toString(36)}`,
+        kind: "image",
+        name,
+        x: area ? area.x + area.width / 2 - 90 : 120,
+        y: area ? area.y + 24 : 165,
+        width: 180,
+        height: 180,
+        src,
+        rotation: 0,
+        opacity: 1,
+        scaleX: 1,
+        scaleY: 1,
+      } as DesignNode;
+      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      setSelectedId(node.id);
+      markDirty();
+    },
+    [side, templateMeta, markDirty],
+  );
+
+  /* ---- Pollinations inspiration ---- */
+  const generateInspiration = useCallback(
+    async (surprise: boolean) => {
+      setAiBusy(true);
+      try {
+        const res = await fetch("/api/admin/inspire", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: aiPrompt,
+            style: aiPreset,
+            surprise,
+            designId,
+            projectId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Generation failed");
+        setAiPreview({ url: data.imageUrl, prompt: data.prompt });
+        if (surprise && data.prompt) setAiPrompt(data.prompt);
+        toast("Inspiration generated — add it to the canvas when ready");
+      } catch (e: any) {
+        toast("AI generation failed: " + e.message);
+      } finally {
+        setAiBusy(false);
+      }
+    },
+    [aiPrompt, aiPreset, designId, projectId, toast],
+  );
+
+  /* ---- Export print files (all designed surfaces) + mockup ---- */
+  const exportPrintFiles = useCallback(async () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const id = await ensureDesign();
+    if (!id) return;
+    const designed = (Object.keys(sides) as Surface[]).filter((s) => sides[s].length > 0);
+    if (!designed.length) {
+      toast("Canvas is empty — nothing to export");
+      return;
+    }
+    const originalSide = side;
+    try {
+      for (const s of designed) {
+        if (s !== side) {
+          setSide(s);
+          await new Promise((r) => setTimeout(r, 400));
+        }
+        const url = editorRef.current?.exportPNG(3);
+        if (!url) throw new Error(`Export failed on ${s}`);
+        await uploadFile("print", url, s, {
+          width: templateMeta?.spec.widthPx,
+          height: templateMeta?.spec.heightPx,
+          printDpi: templateMeta?.spec.dpi,
+        });
+      }
+      const mockup = editorRef.current?.exportMockup(2);
+      if (mockup) await uploadFile("mockup", mockup, originalSide);
+      if (originalSide !== side) setSide(originalSide);
+      toast("Print files + mockup stored");
+    } catch (e: any) {
+      if (originalSide !== side) setSide(originalSide);
+      toast("Export failed: " + e.message);
+    }
+  }, [ensureDesign, sides, side, uploadFile, templateMeta, toast]);
+
+  const downloadPNG = useCallback(() => {
+    const url = editorRef.current?.exportPNG(3);
+    if (!url) {
+      toast("Export failed");
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${projectName.replace(/[^a-z0-9_-]+/gi, "_") || "design"}-${side.toLowerCase()}.png`;
+    a.click();
+  }, [projectName, side, toast]);
+
+  /* ---- Lifecycle ---- */
+  const runPreflightCheck = useCallback(async () => {
+    const id = await ensureDesign();
+    if (!id) return;
+    const res = await fetch(`/api/admin/designs/${id}/review`);
+    const data = await res.json();
+    if (res.ok) {
+      setPreflight(data.preflight);
+      setDesignStatus(data.status);
+    } else {
+      toast("Preflight failed: " + (data.error ?? "unknown"));
+    }
+  }, [ensureDesign, toast]);
+
+  const lifecycle = useCallback(
+    async (action: "submit" | "approve" | "publish" | "unpublish" | "archive") => {
+      const id = await ensureDesign();
+      if (!id) return;
+      setLifecycleBusy(true);
+      try {
+        if (action === "publish") await exportPrintFiles();
+        const res = await fetch(`/api/admin/designs/${id}/review`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (data.preflight) setPreflight(data.preflight);
+          throw new Error(data.error || `Could not ${action}`);
+        }
+        setDesignStatus(data.status);
+        if (data.url) setPublishedUrl(data.url);
+        toast(
+          action === "publish"
+            ? `Published — ${data.url}`
+            : `Design is now ${STATUS_LABEL[data.status] ?? data.status}`,
+        );
+      } catch (e: any) {
+        toast(`${action} failed: ` + e.message);
+      } finally {
+        setLifecycleBusy(false);
+      }
+    },
+    [ensureDesign, exportPrintFiles, toast],
+  );
+
+  /* ---- Add text / shapes ---- */
+  const addText = useCallback(
+    (text: string, fontFamily = "Space Grotesk", fontSize = 28) => {
+      const node = defaultTextNode({ text: text || "Your text", fontFamily, fontSize });
+      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      setSelectedId(node.id);
+      markDirty();
+    },
+    [side, markDirty],
+  );
+
+  const addShape = useCallback(
+    (kind: "rect" | "circle") => {
+      const base = {
+        id: `${kind}_${Date.now().toString(36)}`,
+        name: kind === "rect" ? "Rectangle" : "Circle",
+        x: 190,
+        y: 230,
+        fill: "#7258e8",
+        stroke: "#ffffff",
+        strokeWidth: 0,
+        rotation: 0,
+        opacity: 1,
+        scaleX: 1,
+        scaleY: 1,
+      };
+      const node = (kind === "rect"
+        ? { ...base, kind: "rect", width: 110, height: 76, cornerRadius: 12 }
+        : { ...base, kind: "circle", radius: 52, strokeWidth: 2 }) as DesignNode;
+      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      setSelectedId(node.id);
+      markDirty();
+    },
+    [side, markDirty],
+  );
+
+  const filteredThemes = THEMES.filter(([_, name]) =>
+    name.toLowerCase().includes(themeSearch.toLowerCase()),
+  );
   const selectedNode = nodes.find((n) => n.id === selectedId) || null;
+  const variantColors = Array.from(
+    new Set((catalogDetail?.variants ?? []).map((v) => v.color).filter(Boolean) as string[]),
+  );
 
   return (
     <>
-      {/* ============ TOPBAR (from Kim's HTML) ============ */}
+      {/* ============ TOPBAR ============ */}
       <header className="topbar">
         <div className="brand"><span className="brandmark">✳</span> fabric</div>
-        <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{productName}</b></div>
-        <button className="btn btn-ghost btn-sm" title="Open product library">
+        <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{projectName}</b></div>
+        <a className="btn btn-ghost btn-sm" href="/admin/products" title="Open product library">
           <span aria-hidden="true">▤</span> Products
-        </button>
+        </a>
+        <a className="btn btn-ghost btn-sm" href="/admin/studio/collection-builder" title="Build a collection from designs">
+          <span aria-hidden="true">▦</span> Collections
+        </a>
         <div className="topspacer"></div>
+        <span className="badge">{STATUS_LABEL[designStatus] ?? designStatus}</span>
         <div className="status"><span className="dot"></span><span>{saveStatus}</span></div>
-        <button className="btn btn-ghost btn-sm">↥ <span>Open project</span></button>
-        <button className="btn btn-ghost btn-sm" onClick={saveToCloud}>↧ <span>Save design</span></button>
-        <button className="btn btn-primary btn-sm" onClick={saveProduct}>Save product&nbsp; ↗</button>
+        <button className="btn btn-ghost btn-sm" onClick={newDesign}>＋ New</button>
+        <button className="btn btn-ghost btn-sm" onClick={openDesignList}>↥ <span>Open project</span></button>
+        <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()}>↧ <span>Save design</span></button>
+        <button className="btn btn-primary btn-sm" onClick={() => setRightTab("review")}>Review & publish ↗</button>
       </header>
 
-      {/* ============ GLOBAL NAV (from Kim's HTML) ============ */}
+      {/* ============ GLOBAL NAV ============ */}
       <nav className="global-nav" aria-label="Main navigation">
-        <button>⌂ Dashboard</button>
-        <button>♙ CRM</button>
-        <button>▣ Orders</button>
-        <button>▤ Products</button>
-        <button>＄ Accounting</button>
-        <button>◇ Marketplace</button>
-        <button>✉ Support Desk</button>
-        <button>▥ Analytics</button>
+        <a href="/admin"><button>⌂ Dashboard</button></a>
+        <a href="/admin/customers"><button>♙ CRM</button></a>
+        <a href="/admin/orders"><button>▣ Orders</button></a>
+        <a href="/admin/products"><button>▤ Products</button></a>
+        <a href="/admin/collections"><button>▦ Collections</button></a>
         <span className="nav-divider"></span>
         <button className="active">✳ Design Studio</button>
-        <button>⚙ Settings</button>
+        <button onClick={() => setShowPost((v) => !v)}>⚙ Print post-processing</button>
       </nav>
 
-      {/* ============ MAIN 3-COLUMN LAYOUT (from Kim's HTML) ============ */}
+      {/* ============ MAIN 3-COLUMN LAYOUT ============ */}
       <main className="layout" id="designStudioRoute">
         {/* ---- LEFT SIDEBAR ---- */}
         <aside className="sidebar leftbar">
           <div className="tabrow">
-            <button
-              className={`tab ${leftTab === "designs" ? "active" : ""}`}
-              onClick={() => setLeftTab("designs")}
-            >Designs</button>
-            <button
-              className={`tab ${leftTab === "text" ? "active" : ""}`}
-              onClick={() => setLeftTab("text")}
-            >Text</button>
+            <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")}>Product</button>
+            <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")}>Designs</button>
+            <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")}>Text</button>
           </div>
+
+          {leftTab === "product" && (
+            <section id="productPanel">
+              <div className="left-section">
+                <div className="section-head"><h3>1 · Choose a product</h3><span className="badge">Supplier catalog</span></div>
+                <p className="small-muted">Designs start from a real catalog product — its print spec, mockup and variants drive the studio.</p>
+                <div className="search"><span>⌕</span><input
+                  placeholder="Search 20,000+ products…"
+                  value={catalogQuery}
+                  onChange={(e) => setCatalogQuery(e.target.value)}
+                /></div>
+                <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
+                  {catalogBusy && <p className="small-muted">Searching…</p>}
+                  {!catalogBusy && catalogResults.length === 0 && (
+                    <p className="small-muted">No matches — try “mug”, “hoodie”, “tumbler”…</p>
+                  )}
+                  {catalogResults.map((p) => (
+                    <div
+                      key={p.id}
+                      className="design-card"
+                      onClick={() => chooseCatalogProduct(p)}
+                      style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
+                    >
+                      {p.image_url
+                        ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
+                        : <div className="design-art">▧</div>}
+                      <p style={{ fontWeight: 600 }}>{p.name}</p>
+                      <p className="small-muted">
+                        {p.supplier_name ?? ""} · {p.productType}
+                        {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {catalogDetail && (
+                <>
+                  <div className="divider"></div>
+                  <div className="left-section">
+                    <div className="section-head"><h3>Template</h3><span className="badge">{catalogDetail.template.kind}</span></div>
+                    <div className="detail-list">
+                      <div><span className="detail-label">Product</span><span className="detail-value">{catalogDetail.product.name}</span></div>
+                      <div><span className="detail-label">Supplier</span><span className="detail-value">{catalogDetail.product.supplier_name ?? "—"}</span></div>
+                      <div><span className="detail-label">Print size</span><span className="detail-value">{catalogDetail.template.spec.widthPx}×{catalogDetail.template.spec.heightPx}px</span></div>
+                      <div><span className="detail-label">Resolution</span><span className="detail-value">{catalogDetail.template.spec.dpi} DPI · {catalogDetail.template.spec.source} spec</span></div>
+                      <div><span className="detail-label">Bleed / safe</span><span className="detail-value">{catalogDetail.template.spec.bleedPx}px / {catalogDetail.template.spec.safePx}px</span></div>
+                      <div><span className="detail-label">Variants</span><span className="detail-value">{catalogDetail.variants.length}</span></div>
+                    </div>
+                    {variantColors.length > 0 && (
+                      <div className="field" style={{ marginTop: 10 }}>
+                        <label>Variant color</label>
+                        <select
+                          value={garmentColorName ?? ""}
+                          onChange={(e) => {
+                            setGarmentColorName(e.target.value);
+                            setGarmentColor(colorNameToHex(e.target.value));
+                            markDirty();
+                          }}
+                        >
+                          {variantColors.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
 
           {leftTab === "designs" && (
             <section id="designsPanel">
@@ -253,11 +847,66 @@ export default function DesignStudio() {
               </div>
               <div className="divider"></div>
               <div className="left-section">
-                <div className="section-head"><h3>Design library</h3><button className="btn btn-ghost btn-sm">＋ Upload</button></div>
-                <div className="search"><span>⌕</span><input placeholder="Search uploaded designs..." /></div>
-                <div className="design-cards"></div>
-                <button className="btn btn-ghost" style={{ width: "100%", marginTop: 12 }}>✦ Create design with AI</button>
-                <p className="small-muted" style={{ marginTop: 9 }}>Your uploaded artwork and generated designs will appear here.</p>
+                <div className="section-head"><h3>Design library</h3>
+                  <label className="btn btn-ghost btn-sm" style={{ cursor: "pointer" }}>
+                    ＋ Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleUploadArtwork(f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+                <div className="design-cards">
+                  {assets.length === 0 && (
+                    <p className="small-muted">Uploaded artwork and saved files for this design appear here.</p>
+                  )}
+                  {assets.map((a) => (
+                    <div key={a.id} className="design-card">
+                      <div className="design-art" style={{ fontSize: 12 }}>{a.kind}</div>
+                      <p className="small-muted">{a.storage_path.split("/").pop()}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="divider"></div>
+              <div className="left-section">
+                <div className="section-head"><h3>Create design with AI</h3><span className="badge">Pollinations</span></div>
+                <div className="field"><label>Idea</label>
+                  <textarea
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="A loyal dog waiting by a screen door at golden hour…"
+                    rows={3}
+                  />
+                </div>
+                <div className="field"><label>Style preset</label>
+                  <select value={aiPreset} onChange={(e) => setAiPreset(e.target.value)}>
+                    {AI_PRESETS.map((p) => <option key={p}>{p}</option>)}
+                  </select>
+                </div>
+                <div className="field-row">
+                  <button className="btn btn-primary" style={{ flex: 1 }} disabled={aiBusy} onClick={() => generateInspiration(false)}>
+                    {aiBusy ? "Generating…" : "✦ Generate"}
+                  </button>
+                  <button className="btn btn-ghost" disabled={aiBusy} onClick={() => generateInspiration(true)}>Surprise me</button>
+                </div>
+                {aiPreview && (
+                  <div style={{ marginTop: 10 }}>
+                    <img src={aiPreview.url} alt={aiPreview.prompt} style={{ width: "100%", borderRadius: 8, border: "1px solid #e6e6ec" }} />
+                    <p className="small-muted" style={{ marginTop: 6 }}>{aiPreview.prompt}</p>
+                    <button
+                      className="btn btn-primary"
+                      style={{ width: "100%", marginTop: 6 }}
+                      onClick={() => addImageNodeFromUrl(aiPreview.url, "AI inspiration")}
+                    >Add to canvas</button>
+                  </div>
+                )}
               </div>
             </section>
           )}
@@ -302,22 +951,24 @@ export default function DesignStudio() {
               <span className="toolbar-label">Canvas</span>
               <button className="iconbtn active" title="Select / move">↖</button>
               <button className="iconbtn" title="Add text" onClick={() => addText("Your text")}>T</button>
-              <button className="iconbtn" title="Undo">↶</button>
-              <button className="iconbtn" title="Redo">↷</button>
+              <button className="iconbtn" title="Add rectangle" onClick={() => addShape("rect")}>▭</button>
+              <button className="iconbtn" title="Add circle" onClick={() => addShape("circle")}>◯</button>
             </div>
             <div className="tool-group">
               <button
                 className="btn btn-ghost btn-sm"
-                onClick={() => setSide(side === "Front" ? "Back" : "Front")}
+                onClick={() => { setSide(side === "Front" ? "Back" : "Front"); setSelectedId(null); }}
               >⇄ Flip to {side === "Front" ? "back" : "front"}</button>
-              <button className="iconbtn" title="Add shape">◇</button>
-              <button className="iconbtn" title="Export PNG" onClick={exportPNG}>⇩</button>
+              <span className="small-muted">
+                {(["Front", "Back"] as Surface[]).map((s) => `${s}: ${sides[s].length}`).join(" · ")}
+              </span>
+              <button className="iconbtn" title="Download PNG (this surface)" onClick={downloadPNG}>⇩</button>
               <button className="iconbtn" title="Fit to view" onClick={() => setCanvasZoom(1)}>⤢</button>
             </div>
           </div>
           <div className="canvas-area" id="canvasArea">
             <div className="canvas-frame" id="canvasFrame">
-              <div className="product-label">{PRODUCT_TO_HTML[productType].toUpperCase()} · {side.toUpperCase()}</div>
+              <div className="product-label">{productType.toUpperCase()} · {side.toUpperCase()}</div>
               <CanvasEditor
                 ref={editorRef}
                 productType={productType}
@@ -326,6 +977,7 @@ export default function DesignStudio() {
                 selectedId={selectedId}
                 zoom={zoom}
                 side={side}
+                templateMeta={templateMeta}
                 onSelect={handleSelect}
                 onChange={handleChange}
                 onCommit={handleCommit}
@@ -333,10 +985,10 @@ export default function DesignStudio() {
                 textEditId={textEditId}
               />
             </div>
-            <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit</div>
+            <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · Guides: red = bleed, violet = trim, green = safe</div>
           </div>
           <div className="canvas-footer">
-            <span>{PRODUCT_TO_HTML[productType]} · {side} view</span>
+            <span>{catalogDetail ? catalogDetail.product.name : productType} · {side} view</span>
             <div className="zoom-control">
               <button onClick={() => setCanvasZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
               <span>{Math.round(zoom * 100)}%</span>
@@ -349,14 +1001,9 @@ export default function DesignStudio() {
         {/* ---- RIGHT SIDEBAR ---- */}
         <aside className="sidebar rightbar">
           <div className="right-tabs">
-            <button
-              className={`right-tab ${rightTab === "design" ? "active" : ""}`}
-              onClick={() => setRightTab("design")}
-            >Design</button>
-            <button
-              className={`right-tab ${rightTab === "product" ? "active" : ""}`}
-              onClick={() => setRightTab("product")}
-            >Product</button>
+            <button className={`right-tab ${rightTab === "design" ? "active" : ""}`} onClick={() => setRightTab("design")}>Design</button>
+            <button className={`right-tab ${rightTab === "product" ? "active" : ""}`} onClick={() => setRightTab("product")}>Product</button>
+            <button className={`right-tab ${rightTab === "review" ? "active" : ""}`} onClick={() => setRightTab("review")}>Review</button>
           </div>
 
           {rightTab === "design" && (
@@ -367,22 +1014,61 @@ export default function DesignStudio() {
               )}
               {selectedNode && (
                 <div>
-                  <div className="field"><label>Layer name</label><input value={selectedNode.name || "Artwork"} readOnly /></div>
-                  <div className="field-row">
-                    <div className="field"><label>X position</label><input type="number" value={Math.round(selectedNode.x)} readOnly /></div>
-                    <div className="field"><label>Y position</label><input type="number" value={Math.round(selectedNode.y)} readOnly /></div>
+                  <div className="field"><label>Layer name</label>
+                    <input
+                      value={selectedNode.name || "Artwork"}
+                      onChange={(e) => handleChange(selectedNode.id, { name: e.target.value } as Partial<DesignNode>)}
+                    />
                   </div>
                   <div className="field-row">
+                    <div className="field"><label>X position</label>
+                      <input type="number" value={Math.round(selectedNode.x)} onChange={(e) => handleChange(selectedNode.id, { x: Number(e.target.value) } as Partial<DesignNode>)} />
+                    </div>
+                    <div className="field"><label>Y position</label>
+                      <input type="number" value={Math.round(selectedNode.y)} onChange={(e) => handleChange(selectedNode.id, { y: Number(e.target.value) } as Partial<DesignNode>)} />
+                    </div>
+                  </div>
+                  <div className="field-row">
+                    <div className="field"><label>Opacity</label>
+                      <input type="number" min={0} max={1} step={0.05} value={selectedNode.opacity} onChange={(e) => handleChange(selectedNode.id, { opacity: Number(e.target.value) } as Partial<DesignNode>)} />
+                    </div>
+                    <div className="field"><label>Rotation °</label>
+                      <input type="number" value={Math.round(selectedNode.rotation)} onChange={(e) => handleChange(selectedNode.id, { rotation: Number(e.target.value) } as Partial<DesignNode>)} />
+                    </div>
+                  </div>
+                  {"fill" in selectedNode && (
+                    <div className="field"><label>Color</label>
+                      <input type="color" value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#7258e8"}
+                        onChange={(e) => handleChange(selectedNode.id, { fill: e.target.value } as Partial<DesignNode>)} />
+                    </div>
+                  )}
+                  {selectedNode.kind === "text" && (
+                    <>
+                      <div className="field"><label>Text</label>
+                        <input value={(selectedNode as any).text} onChange={(e) => handleChange(selectedNode.id, { text: e.target.value } as Partial<DesignNode>)} />
+                      </div>
+                      <div className="field"><label>Font size</label>
+                        <input type="number" min={6} max={120} value={(selectedNode as any).fontSize} onChange={(e) => handleChange(selectedNode.id, { fontSize: Number(e.target.value) } as Partial<DesignNode>)} />
+                      </div>
+                    </>
+                  )}
+                  <div className="field-row">
                     <button className="btn btn-ghost btn-sm" onClick={() => {
-                      setNodes((prev) => prev.filter((n) => n.id !== selectedId));
+                      const copy = { ...selectedNode, id: `${selectedNode.kind}_${Date.now().toString(36)}`, x: selectedNode.x + 18, y: selectedNode.y + 18 } as DesignNode;
+                      setSides((prev) => ({ ...prev, [side]: [...prev[side], copy] }));
+                      setSelectedId(copy.id);
+                      markDirty();
+                    }}>⧉ Duplicate</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => {
+                      setSides((prev) => ({ ...prev, [side]: prev[side].filter((n) => n.id !== selectedId) }));
                       setSelectedId(null);
-                      setSaveStatus("Unsaved changes");
+                      markDirty();
                     }}>⌫ Delete</button>
                   </div>
                 </div>
               )}
               <div className="divider"></div>
-              <div className="section-head"><h3>Layers</h3><span className="small-muted">{nodes.length} items</span></div>
+              <div className="section-head"><h3>Layers · {side}</h3><span className="small-muted">{nodes.length} items</span></div>
               <div className="category-list">
                 {nodes.length === 0 && <div className="small-muted">Your canvas is ready for its first design.</div>}
                 {[...nodes].reverse().map((n) => (
@@ -391,7 +1077,7 @@ export default function DesignStudio() {
                     className={`category ${n.id === selectedId ? "active" : ""}`}
                     onClick={() => setSelectedId(n.id)}
                   >
-                    <span className="cat-icon">{n.kind === "text" ? "T" : "▧"}</span>
+                    <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : "▧"}</span>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.name || "Artwork"}</span>
                     <span className="count">◉</span>
                   </button>
@@ -403,59 +1089,147 @@ export default function DesignStudio() {
           {rightTab === "product" && (
             <div id="productInspector">
               <div className="section-head"><h3>Product setup</h3></div>
-              {/* PRODUCT SWITCHER — from Kim's HTML */}
-              <div className="field"><label>Product</label>
-                <select
-                  value={PRODUCT_TO_HTML[productType]}
-                  onChange={(e) => handleProductChange(e.target.value)}
-                >
-                  <option>Classic T-shirt</option>
-                  <option>Premium Hoodie</option>
-                  <option>Crewneck Sweatshirt</option>
-                  <option>Ceramic Mug</option>
-                  <option>Tote Bag</option>
-                  <option>Poster</option>
-                </select>
-              </div>
-              <div className="field"><label>Garment color</label>
-                <div className="color-row">
-                  {["#ffffff", "#202126", "#e9d9c4", "#d9e7f4", "#e9d8ed", "#c9e6d7"].map((c) => (
-                    <button
-                      key={c}
-                      className={`swatch ${garmentColor === c ? "active" : ""}`}
-                      style={{ background: c }}
-                      onClick={() => { setGarmentColor(c); setSaveStatus("Unsaved changes"); }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="field"><label>Print area</label>
-                <select><option>Front center</option><option>Full front</option><option>Left chest</option><option>Back center</option></select>
+              <div className="field"><label>Base product</label>
+                <input value={catalogDetail ? `${catalogDetail.product.name} (${catalogDetail.product.supplier_name ?? ""})` : "None — pick from the Product tab"} readOnly />
               </div>
               <div className="field"><label>Project name</label>
-                <input value={productName} onChange={(e) => setProductName(e.target.value)} placeholder="Name this design project" />
+                <input value={projectName} onChange={(e) => { setProjectName(e.target.value); markDirty(); }} placeholder="Name this design project" />
               </div>
-              <div className="field"><label>Product title</label><input defaultValue="My custom design" /></div>
-              <div className="field"><label>Retail price (USD)</label><input type="number" min="0" step=".01" defaultValue="24.99" /></div>
+              <div className="field"><label>Product title</label>
+                <input value={productTitle} onChange={(e) => { setProductTitle(e.target.value); markDirty(); }} placeholder="Customer-facing product name" />
+              </div>
+              <div className="field"><label>Retail price (USD)</label>
+                <input type="number" min="0" step=".01" value={retailPrice} onChange={(e) => { setRetailPrice(e.target.value); markDirty(); }} />
+              </div>
+              {catalogDetail && (() => {
+                const costs = catalogDetail.variants.map((v) => v.price_snapshot).filter((p): p is number => p != null);
+                const minCost = costs.length ? Math.min(...costs) : null;
+                const price = Number(retailPrice) || 0;
+                return minCost != null ? (
+                  <p className="small-muted">
+                    Supplier cost from ${minCost.toFixed(2)}
+                    {price > 0 ? ` · est. margin $${(price - minCost).toFixed(2)} (${Math.round(((price - minCost) / price) * 100)}%) before shipping/fees` : ""}
+                  </p>
+                ) : null;
+              })()}
               <div className="field"><label>Product category</label>
-                <select><option>Apparel</option><option>Home & Living</option><option>Accessories</option><option>Wall Art</option><option>Gifts</option><option>Drinkware</option><option>Other</option></select>
+                <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); markDirty(); }}>
+                  <option value="">Choose a category…</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{"— ".repeat(Math.min(c.depth, 3))}{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field"><label>Collection / folder</label>
+                <select value={collectionId} onChange={(e) => { setCollectionId(e.target.value); markDirty(); }}>
+                  <option value="">No collection</option>
+                  {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
               </div>
               <div className="field"><label>Product description</label>
-                <textarea defaultValue="A custom-designed product made just for you." placeholder="Describe the product, materials, fit, and who it's for..." />
-              </div>
-              <div className="field"><label>Supplier / provider</label>
-                <select><option value="printful">Printful</option><option value="gelato">Gelato</option><option value="prodigi">Prodigi</option><option value="gooten">Gooten</option><option value="custom">Custom provider</option></select>
+                <textarea value={description} onChange={(e) => { setDescription(e.target.value); markDirty(); }} placeholder="Describe the product, materials, fit, and who it's for..." rows={4} />
               </div>
               <div className="divider"></div>
               <div className="action-stack">
-                <button className="btn btn-primary" onClick={saveProduct}>Save designed product ↗</button>
-                <button className="btn btn-ghost" onClick={saveToCloud}>↧ Save to cloud</button>
-                <button className="btn btn-ghost" onClick={exportPNG}>⇩ Export PNG</button>
+                <button className="btn btn-primary" onClick={() => saveDesign()}>Save designed product ↗</button>
+                <button className="btn btn-ghost" onClick={() => saveDesign()}>↧ Save to cloud</button>
+                <button className="btn btn-ghost" onClick={exportPrintFiles}>⇩ Export print files to storage</button>
               </div>
+            </div>
+          )}
+
+          {rightTab === "review" && (
+            <div id="reviewPanel">
+              <div className="section-head"><h3>Review & publish</h3><span className="status-pill">{STATUS_LABEL[designStatus] ?? designStatus}</span></div>
+              <p className="small-muted">
+                Draft → in review → ready → published. Publishing creates the storefront
+                product with variants mapped from {catalogDetail?.product.supplier_name ?? "the supplier"} and
+                links this design to every variant.
+              </p>
+              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={runPreflightCheck}>Run preflight</button>
+              {preflight && (
+                <div style={{ marginTop: 10 }}>
+                  {preflight.ok
+                    ? <p className="small-muted" style={{ color: "#22754a" }}>✓ Preflight passed{preflight.warnings.length ? ` with ${preflight.warnings.length} warning(s)` : ""}.</p>
+                    : <p className="small-muted" style={{ color: "#b3372f" }}>✗ {preflight.errors.length} blocking issue(s).</p>}
+                  {preflight.errors.map((i: any, k: number) => (
+                    <p key={`e${k}`} className="small-muted" style={{ color: "#b3372f" }}>• {i.surface ? `${i.surface}: ` : ""}{i.message}</p>
+                  ))}
+                  {preflight.warnings.map((i: any, k: number) => (
+                    <p key={`w${k}`} className="small-muted" style={{ color: "#9a6a12" }}>• {i.surface ? `${i.surface}: ` : ""}{i.message}</p>
+                  ))}
+                </div>
+              )}
+              <div className="divider"></div>
+              <div className="action-stack">
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "draft" && designStatus !== "publish_failed"} onClick={() => lifecycle("submit")}>
+                  Submit for review
+                </button>
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "needs_review"} onClick={() => lifecycle("approve")}>
+                  Approve — ready to publish
+                </button>
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "ready_to_publish"} onClick={() => lifecycle("publish")}>
+                  {lifecycleBusy ? "Working…" : "Publish to storefront ↗"}
+                </button>
+                <button className="btn btn-ghost" disabled={lifecycleBusy || designStatus !== "published"} onClick={() => lifecycle("unpublish")}>
+                  Unpublish
+                </button>
+                <button className="btn btn-ghost" disabled={lifecycleBusy} onClick={() => lifecycle("archive")}>
+                  Archive design
+                </button>
+              </div>
+              {publishedUrl && (
+                <p className="small-muted" style={{ marginTop: 10 }}>
+                  Live at <a href={publishedUrl}>{publishedUrl}</a>
+                </p>
+              )}
+              <div className="divider"></div>
+              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={() => setShowPost(true)}>
+                ⚙ Open SVG post-processing (Fabric.js)
+              </button>
             </div>
           )}
         </aside>
       </main>
+
+      {/* ============ OPEN PROJECT MODAL ============ */}
+      {showOpen && (
+        <div className="studio-modal-backdrop" onClick={() => setShowOpen(false)}>
+          <div className="studio-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="section-head"><h3>Open project</h3>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowOpen(false)}>✕</button>
+            </div>
+            <div className="category-list">
+              {designList.length === 0 && <p className="small-muted">No saved designs yet.</p>}
+              {designList.map((d) => (
+                <button key={d.id} className="category" onClick={() => loadDesign(d.id)}>
+                  <span className="cat-icon">✎</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {d.product_title || d.name}
+                  </span>
+                  <span className="count">{STATUS_LABEL[d.status] ?? d.status}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ POST-PROCESS DRAWER (Fabric.js — separate canvas) ============ */}
+      {showPost && (
+        <div className="studio-modal-backdrop" onClick={() => setShowPost(false)}>
+          <div className="studio-modal studio-modal-wide" onClick={(e) => e.stopPropagation()}>
+            <div className="section-head"><h3>Print post-processing</h3>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowPost(false)}>✕ Close</button>
+            </div>
+            <PostProcessor
+              designId={designId}
+              printWidthPx={templateMeta?.spec.widthPx}
+              onUploaded={() => toast("Post-processed print file stored")}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Toast */}
       <div className={`toast ${toastVisible ? "show" : ""}`}>{toastMsg}</div>
