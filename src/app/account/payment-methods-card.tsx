@@ -28,7 +28,14 @@ function SetupForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => v
     if (!stripe || !elements) return;
     setBusy(true);
     setError("");
-    const { error: err } = await stripe.confirmSetup({ elements, redirect: "if_required" });
+    const { error: err } = await stripe.confirmSetup({
+      elements,
+      redirect: "if_required",
+      // Required by Stripe when a redirect-based method is chosen —
+      // without it the confirmation fails outright (the account
+      // notice of 2026-10-30). Returns the customer to their account.
+      confirmParams: { return_url: `${window.location.origin}/account` },
+    });
     setBusy(false);
     if (err) {
       setError(err.message || "That card could not be saved. Please check the details and try again.");
