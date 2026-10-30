@@ -30,6 +30,7 @@ import {
   FONT_FAMILY_OPTIONS,
   loadGoogleFont,
   nextId,
+  type ArrowNode,
   type DesignNode,
   type GroupNode,
   type ImageNode,
@@ -324,7 +325,7 @@ export default function DesignStudio() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tool, setTool] = useState<"select" | "draw" | "erase">("select");
+  const [tool, setTool] = useState<"select" | "draw" | "erase" | "line" | "arrow">("select");
   const [eraseRadius, setEraseRadius] = useState(14);
   const [drawStroke, setDrawStroke] = useState({ stroke: "#202126", strokeWidth: 4 });
   const [multiIds, setMultiIds] = useState<string[]>([]);
@@ -440,9 +441,9 @@ export default function DesignStudio() {
   /* ---- Canvas callbacks ---- */
   const handleSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
-  /** A finished freehand stroke becomes a normal line layer. */
+  /** A finished stroke (freehand, straight line, or arrow) becomes a layer. */
   const handleDrawComplete = useCallback(
-    (node: LineNode) => {
+    (node: LineNode | ArrowNode) => {
       replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       setTool("select");
@@ -1987,13 +1988,15 @@ export default function DesignStudio() {
               <button className="iconbtn" title="Add circle" data-tip="Add a circle shape to the canvas." onClick={() => addShape("circle")}>◯</button>
               <button className={`iconbtn ${tool === "draw" ? "active" : ""}`} title="Draw freehand — drag on the canvas" data-tip="Draw freehand on the design. Your stroke becomes a layer you can move, recolor, and resize." onClick={() => setTool(tool === "draw" ? "select" : "draw")}>✎</button>
               <button className={`iconbtn ${tool === "erase" ? "active" : ""}`} title="Eraser — rub out parts of a drawing" data-tip="The eraser: drag it over a freehand drawing to rub out the parts you sweep across. The drawing splits where you erase. Shapes, text and pictures are not strokes — delete those as layers instead." onClick={() => setTool(tool === "erase" ? "select" : "erase")}>⌦</button>
+              <button className={`iconbtn ${tool === "line" ? "active" : ""}`} title="Straight line — drag on the canvas" data-tip="Draw a perfectly straight line: press where it starts, drag to where it ends, let go. It becomes a layer you can move, recolor, thicken and rotate." onClick={() => setTool(tool === "line" ? "select" : "line")}>─</button>
+              <button className={`iconbtn ${tool === "arrow" ? "active" : ""}`} title="Arrow — drag on the canvas" data-tip="Draw an arrow: press at the tail, drag to the head, let go. Point at the thing you mean — a name, a date, the guest of honor." onClick={() => setTool(tool === "arrow" ? "select" : "arrow")}>➤</button>
               {tool === "erase" && (
                 <>
                   <input type="range" min={6} max={40} step={1} value={eraseRadius} onChange={(e) => setEraseRadius(Number(e.target.value))} title="Eraser size" data-tip="How wide the eraser is — slide right for a bigger eraser." style={{ width: 80 }} />
                   <b style={{ fontSize: 11 }}>{eraseRadius}px</b>
                 </>
               )}
-              {tool === "draw" && (
+              {(tool === "draw" || tool === "line" || tool === "arrow") && (
                 <>
                   <input type="color" value={drawStroke.stroke} onChange={(e) => setDrawStroke((p) => ({ ...p, stroke: e.target.value }))} title="Stroke color" style={{ width: 30, height: 26, padding: 0, border: "none", background: "none", cursor: "pointer" }} />
                   <input type="range" min={1} max={24} step={1} value={drawStroke.strokeWidth} onChange={(e) => setDrawStroke((p) => ({ ...p, strokeWidth: Number(e.target.value) }))} title="Stroke width" style={{ width: 80 }} />
@@ -2367,7 +2370,7 @@ export default function DesignStudio() {
                       <button className="btn btn-ghost btn-sm" data-tip="Split this group back into its separate layers, exactly where they sit now." onClick={ungroupSelected}>Ungroup</button>
                     )}
                   </div>
-                  {selectedNode.kind === "line" && (
+                  {(selectedNode.kind === "line" || selectedNode.kind === "arrow") && (
                     <div className="field"><label>Pen stroke</label>
                       <div className="slider-row">
                         <span>Color</span>
@@ -2424,7 +2427,7 @@ export default function DesignStudio() {
                     data-tip="One layer of your design. Click to select it — or drag it up or down this list to change what sits on top. Shift-click to select several at once."
                     title="Drag to reorder · Shift-click to multi-select"
                   >
-                    <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : n.kind === "line" ? "✎" : n.kind === "group" ? "▦" : "▧"}</span>
+                    <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : n.kind === "line" ? "✎" : n.kind === "arrow" ? "➤" : n.kind === "group" ? "▦" : "▧"}</span>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name || "Artwork"}</span>
                     <span className="layer-arrows">
                       <button type="button" title={n.locked ? "Unlock layer" : "Lock layer in place"} data-tip={n.locked ? "Unlock this layer so it can be moved and edited again." : "Lock this layer in place — it still prints, but it cannot be dragged or changed until you unlock it."} onClick={(e) => { e.stopPropagation(); handleChange(n.id, { locked: !n.locked } as Partial<DesignNode>); }}>{n.locked ? "🔒" : "🔓"}</button>

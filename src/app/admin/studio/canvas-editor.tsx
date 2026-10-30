@@ -43,6 +43,7 @@ import {
   Rect,
   Text,
   Line,
+  Arrow,
   Arc,
   Circle,
   Image as KonvaImage,
@@ -57,6 +58,7 @@ import {
   type GroupNode,
   type ImageMask,
   type ImageNode,
+  type ArrowNode,
   type LineNode,
   type RectNode,
   type TextNode,
@@ -145,11 +147,11 @@ export interface CanvasEditorProps {
    * turns them into eraser passes committed through onEraseComplete.
    * Nodes are not draggable while a non-select tool is active.
    */
-  tool?: "select" | "draw" | "erase";
+  tool?: "select" | "draw" | "erase" | "line" | "arrow";
   /** Stroke style for the draw tool. */
   drawStroke?: { stroke: string; strokeWidth: number };
   /** A finished freehand stroke, in design-layer coordinates. */
-  onDrawComplete?: (node: LineNode) => void;
+  onDrawComplete?: (node: LineNode | ArrowNode) => void;
   /** Eraser brush radius in design units (default 14). */
   eraseRadius?: number;
   /** A finished eraser pass: the swept path + radius, design coords. */
@@ -833,6 +835,53 @@ function LineNodeView({
   );
 }
 
+function ArrowNodeView({
+  node,
+  onSelect,
+  onChange,
+  onCommit,
+  registerRef,
+  drawing,
+  nested,
+}: NodeRendererProps & { node: ArrowNode }) {
+  const ref = useRef<Konva.Line>(null);
+  useEffect(() => {
+    if (nested) return;
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef, nested]);
+  return (
+    <Arrow
+      ref={ref as never}
+      {...useCommonNodeProps(node, { drawing, nested })}
+      points={node.points}
+      stroke={node.stroke}
+      fill={node.stroke}
+      strokeWidth={node.strokeWidth}
+      pointerLength={node.pointerLength ?? 16}
+      pointerWidth={node.pointerWidth ?? 13}
+      lineCap="round"
+      lineJoin="round"
+      hitStrokeWidth={Math.max(12, node.strokeWidth + 8)}
+      onClick={(e: MouseEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+      onTap={(e: TouchEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target;
+        onChange(node.id, {
+          x: t.x(), y: t.y(),
+          scaleX: t.scaleX(), scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
 function GroupNodeView(props: NodeRendererProps & { node: GroupNode }) {
   const { node, registerRef, nested } = props;
   const ref = useRef<Konva.Group>(null);
@@ -879,6 +928,8 @@ function GroupNodeView(props: NodeRendererProps & { node: GroupNode }) {
             return <ImageNodeView key={child.id} {...childProps} node={child} />;
           case "line":
             return <LineNodeView key={child.id} {...childProps} node={child} />;
+          case "arrow":
+            return <ArrowNodeView key={child.id} {...childProps} node={child} />;
           case "group":
             return <GroupNodeView key={child.id} {...childProps} node={child} />;
           default:
@@ -1573,28 +1624,33 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       return designLayerRef.current?.getRelativePointerPosition() ?? null;
     }, []);
     const handleDrawStart = useCallback(() => {
-      if (tool !== "draw") return;
+      if (tool !== "draw" && tool !== "line" && tool !== "arrow") return;
       const p = layerPos();
       if (!p) return;
       drawingStroke.current = true;
-      setDraftPoints([p.x, p.y]);
+      // Straight tools anchor both ends at the press point; the move
+      // handler stretches the second end. Freehand appends samples.
+      setDraftPoints(tool === "draw" ? [p.x, p.y] : [p.x, p.y, p.x, p.y]);
       onSelect(null);
     }, [tool, layerPos, onSelect]);
     const handleDrawMove = useCallback(() => {
       if (!drawingStroke.current) return;
       const p = layerPos();
       if (!p) return;
-      setDraftPoints((prev) => (prev ? [...prev, p.x, p.y] : prev));
-    }, [layerPos]);
+      setDraftPoints((prev) => {
+        if (!prev) return prev;
+        if (tool === "line" || tool === "arrow") {
+          return [prev[0], prev[1], p.x, p.y];
+        }
+        return [...prev, p.x, p.y];
+      });
+    }, [layerPos, tool]);
     const handleDrawEnd = useCallback(() => {
       if (!drawingStroke.current) return;
       drawingStroke.current = false;
       setDraftPoints((prev) => {
         if (prev && prev.length >= 4 && onDrawComplete) {
-          onDrawComplete({
-            id: `line-${Math.random().toString(36).slice(2, 10)}`,
-            kind: "line",
-            name: "Drawing",
+          const base = {
             x: 0,
             y: 0,
             rotation: 0,
@@ -1604,12 +1660,29 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
             points: prev,
             stroke: drawStroke.stroke,
             strokeWidth: drawStroke.strokeWidth,
-            tension: 0.4,
-          });
+          };
+          if (tool === "arrow") {
+            onDrawComplete({
+              ...base,
+              id: `arrow-${Math.random().toString(36).slice(2, 10)}`,
+              kind: "arrow",
+              name: "Arrow",
+              pointerLength: 16,
+              pointerWidth: 13,
+            });
+          } else {
+            onDrawComplete({
+              ...base,
+              id: `line-${Math.random().toString(36).slice(2, 10)}`,
+              kind: "line",
+              name: tool === "line" ? "Line" : "Drawing",
+              tension: tool === "line" ? 0 : 0.4,
+            });
+          }
         }
         return null;
       });
-    }, [onDrawComplete, drawStroke]);
+    }, [onDrawComplete, drawStroke, tool]);
 
     // ── Eraser ────────────────────────────────────────────────────
     // The gesture collects the swept path in design coordinates with
@@ -1653,7 +1726,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const handleMouseDownAny = useCallback(
       (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
         if (maybeStartPan(e)) return;
-        if (tool === "draw") {
+        if (tool === "draw" || tool === "line" || tool === "arrow") {
           handleDrawStart();
         } else if (tool === "erase") {
           handleEraseStart();
@@ -1987,23 +2060,37 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   return <ImageNodeView key={node.id} {...rendererProps} node={node} />;
                 case "line":
                   return <LineNodeView key={node.id} {...rendererProps} node={node} />;
+                case "arrow":
+                  return <ArrowNodeView key={node.id} {...rendererProps} node={node} />;
                 case "group":
                   return <GroupNodeView key={node.id} {...rendererProps} node={node} />;
                 default:
                   return null;
               }
             })}
-            {draftPoints && (
-              <Line
+            {draftPoints && tool === "arrow" ? (
+              <Arrow
                 points={draftPoints}
                 stroke={drawStroke.stroke}
+                fill={drawStroke.stroke}
                 strokeWidth={drawStroke.strokeWidth}
-                tension={0.4}
+                pointerLength={16}
+                pointerWidth={13}
                 lineCap="round"
                 lineJoin="round"
                 listening={false}
               />
-            )}
+            ) : draftPoints ? (
+              <Line
+                points={draftPoints}
+                stroke={drawStroke.stroke}
+                strokeWidth={drawStroke.strokeWidth}
+                tension={tool === "line" ? 0 : 0.4}
+                lineCap="round"
+                lineJoin="round"
+                listening={false}
+              />
+            ) : null}
             <Transformer
               ref={transformerRef}
               rotateEnabled

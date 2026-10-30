@@ -137,7 +137,8 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         w: n.radius * 2 * Math.abs(n.scaleX),
         h: n.radius * 2 * Math.abs(n.scaleY),
       };
-    case "line": {
+    case "line":
+    case "arrow": {
       if (!n.points.length) return { x: n.x, y: n.y, w: 0, h: 0 };
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (let i = 0; i + 1 < n.points.length; i += 2) {

@@ -72,7 +72,8 @@ export function nodeCanvasSize(node: DesignNode): { w: number; h: number } {
       return { w: node.radius * 2 * Math.abs(node.scaleX), h: node.radius * 2 * Math.abs(node.scaleY) };
     case "text":
       return { w: node.width * Math.abs(node.scaleX), h: node.fontSize * 1.3 * Math.abs(node.scaleY) };
-    case "line": {
+    case "line":
+    case "arrow": {
       // Stroke footprint = the points' extent, scaled.
       if (!node.points.length) return { w: 0, h: 0 };
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;

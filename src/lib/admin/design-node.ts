@@ -7,7 +7,7 @@
  * onto the undo/redo history stack.
  */
 
-export type DesignNodeKind = "text" | "rect" | "circle" | "image" | "line" | "group";
+export type DesignNodeKind = "text" | "rect" | "circle" | "image" | "line" | "arrow" | "group";
 
 export interface BaseNode {
   id: string;
@@ -115,6 +115,17 @@ export interface ImageMask {
  * [x1, y1, x2, y2, …] in the node's local space; the node x/y anchors
  * the stroke like every other node.
  */
+export interface ArrowNode extends BaseNode {
+  kind: "arrow";
+  /** Flat [x1, y1, x2, y2, ...] in local coords — same model as a line. */
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  /** Arrowhead size in design units (defaults scale with the stroke). */
+  pointerLength?: number;
+  pointerWidth?: number;
+}
+
 export interface LineNode extends BaseNode {
   kind: "line";
   points: number[];
@@ -135,7 +146,7 @@ export interface GroupNode extends BaseNode {
   children: DesignNode[];
 }
 
-export type DesignNode = TextNode | RectNode | CircleNode | ImageNode | LineNode | GroupNode;
+export type DesignNode = TextNode | RectNode | CircleNode | ImageNode | LineNode | ArrowNode | GroupNode;
 
 /** Canvas-side dimensions of the design stage (matches STAGE_WIDTH). */
 export const DESIGN_STAGE_W = 420;
@@ -258,6 +269,26 @@ export function defaultCircleNode(overrides: Partial<CircleNode> = {}): CircleNo
     fill: "#7258e8",
     stroke: "#ffffff",
     strokeWidth: 2,
+    rotation: 0,
+    opacity: 1,
+    scaleX: 1,
+    scaleY: 1,
+    ...overrides,
+  };
+}
+
+export function defaultArrowNode(overrides: Partial<ArrowNode> = {}): ArrowNode {
+  return {
+    id: nextId("arrow"),
+    kind: "arrow",
+    name: "Arrow",
+    x: 0,
+    y: 0,
+    points: [],
+    stroke: "#202126",
+    strokeWidth: 3,
+    pointerLength: 16,
+    pointerWidth: 13,
     rotation: 0,
     opacity: 1,
     scaleX: 1,

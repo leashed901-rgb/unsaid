@@ -23,6 +23,7 @@ import type {
   CircleNode,
   DesignNode,
   ImageNode,
+  ArrowNode,
   LineNode,
   RectNode,
   TextNode,
@@ -183,6 +184,28 @@ function nodeToSvg(node: DesignNode, ctx: Ctx): string {
         d = `M ${scaled.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L ")}`;
       }
       return `<path d="${d}" fill="none" stroke="${esc(n.stroke)}" stroke-width="${(n.strokeWidth * k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" ${transform}/>`;
+    }
+    case "arrow": {
+      const n = node as ArrowNode;
+      const pts: [number, number][] = [];
+      for (let i = 0; i + 1 < n.points.length; i += 2) {
+        pts.push([n.points[i] * k, n.points[i + 1] * k]);
+      }
+      if (pts.length < 2) return "";
+      const d = `M ${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L ")}`;
+      // Arrowhead: a filled triangle at the last point, aimed along the
+      // final segment — the vector twin of the Konva Arrow's pointer.
+      const [tx, ty] = pts[pts.length - 1];
+      const [px, py] = pts[pts.length - 2];
+      const ang = Math.atan2(ty - py, tx - px);
+      const headLen = (n.pointerLength ?? 16) * k;
+      const headWid = ((n.pointerWidth ?? 13) * k) / 2;
+      const bx = tx - Math.cos(ang) * headLen;
+      const by = ty - Math.sin(ang) * headLen;
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+      const head = `${tx.toFixed(2)},${ty.toFixed(2)} ${(bx + nx * headWid).toFixed(2)},${(by + ny * headWid).toFixed(2)} ${(bx - nx * headWid).toFixed(2)},${(by - ny * headWid).toFixed(2)}`;
+      return `<path d="${d}" fill="none" stroke="${esc(n.stroke)}" stroke-width="${(n.strokeWidth * k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" ${transform}/><polygon points="${head}" fill="${esc(n.stroke)}" ${transform}/>`;
     }
     case "group": {
       const inner = node.children
