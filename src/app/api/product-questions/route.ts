@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getReachablePgPool } from "@/lib/pg-ctor";
 
 export const runtime = "nodejs";
 
@@ -29,23 +30,17 @@ const CREATE_TABLE_SQL = `
 `;
 
 async function ensureTable(): Promise<boolean> {
-  const url = process.env.DATABASE_URL;
-  if (!url) return false;
+  // Connection discovery (lib/pg-ctor): the configured DATABASE_URL host is
+  // stale, so the corrected pooler candidates are tried in order.
+  const reachable = await getReachablePgPool();
+  if (!reachable) return false;
   try {
-    const { default: pg } = await import("pg");
-    const pool = new pg.Pool({
-      connectionString: url,
-      ssl: { rejectUnauthorized: false },
-      max: 1,
-    });
-    try {
-      await pool.query(CREATE_TABLE_SQL);
-    } finally {
-      await pool.end();
-    }
+    await reachable.pool.query(CREATE_TABLE_SQL);
     return true;
   } catch {
     return false;
+  } finally {
+    await reachable.pool.end().catch(() => {});
   }
 }
 
