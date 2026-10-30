@@ -27,6 +27,7 @@ import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
 import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
 import {
   defaultImageNode,
+  defaultRectNode,
   defaultTextNode,
   FONT_FAMILY_OPTIONS,
   loadGoogleFont,
@@ -42,6 +43,7 @@ import { buildMultiPagePdf, buildPrintPdf, type BookPdfPage } from "@/lib/fabric
 import { extractPdfPageImage } from "@/lib/fabric/pdf-extract";
 import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
+import { THEMES, themePreset } from "@/lib/admin/studio-themes";
 import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
   colorNameToHex,
@@ -62,23 +64,9 @@ const PostProcessor = dynamic(() => import("./post-processor"), {
   loading: () => <p className="small-muted">Loading post-processor…</p>,
 });
 
-/* ------------------------------------------------------------------ */
-/* Theme data — copied from Kim's HTML                                 */
-/* ------------------------------------------------------------------ */
-
-const THEMES: [string, string][] = [
-  ["💐", "Mother's Day"], ["🎓", "School Spirit"], ["🥂", "Bachelor(ette) Party"],
-  ["🕊️", "In Loving Memory"], ["💘", "Valentine's Day"], ["🧶", "Ugly Christmas Sweater"],
-  ["🔥", "Trending Now"], ["🦃", "Thanksgiving"], ["🏳️‍🌈", "LGBTQ+"],
-  ["🏡", "Family"], ["😂", "Funny"], ["🩺", "Professions"],
-  ["🇺🇸", "Patriotism"], ["🏀", "Sports"], ["💚", "Causes & Awareness"],
-  ["☀️", "Positive Vibes"], ["✝️", "Faith & Spirituality"], ["🎸", "Hobbies"],
-  ["❄️", "Winter Holidays"], ["🎉", "Life Events"], ["🔤", "Typography"],
-  ["📍", "Places"], ["🌿", "Nature"], ["📼", "Vintage"],
-  ["🦇", "Gothic"], ["🐾", "Pets"], ["🎬", "Pop Culture"],
-  ["☕", "Food & Drink"], ["🦋", "Animals"], ["🎨", "Cartoons"],
-  ["🌀", "Abstract"], ["👾", "Characters"], ["🎃", "Halloween"],
-];
+/* Theme data + presets live in @/lib/admin/studio-themes — the
+   catalogue copied verbatim from the owner's prototype. The theme
+   grid imports THEMES from there; themePreset() drives the canvas. */
 
 const AI_PRESETS = [
   "Screen-print graphic",
@@ -372,7 +360,7 @@ export default function DesignStudio() {
   const [showPost, setShowPost] = useState(false);
 
   /* ---- UI state ---- */
-  const [leftTab, setLeftTab] = useState<"product" | "designs" | "text">("product");
+  const [leftTab, setLeftTab] = useState<"designs" | "text">("designs");
   const [rightTab, setRightTab] = useState<"design" | "product" | "review">("design");
   const [themeSearch, setThemeSearch] = useState("");
   const [selectedTheme, setSelectedTheme] = useState("Trending Now");
@@ -1572,8 +1560,51 @@ export default function DesignStudio() {
     [side, markDirty],
   );
 
-  const filteredThemes = THEMES.filter(([_, name]) =>
-    name.toLowerCase().includes(themeSearch.toLowerCase()),
+  const filteredThemes = THEMES.filter((t) =>
+    t.name.toLowerCase().includes(themeSearch.toLowerCase()),
+  );
+
+  /* ---- Theme click — the original wiring, restored: selecting a
+   * theme drops its preset design (themed card + title text, from
+   * themePreset() in lib/admin/studio-themes) onto the canvas,
+   * centered on the print area — the behaviour the owner's
+   * prototype shipped with (addShapeDesign(themePreset(name))). */
+  const onThemeClick = useCallback(
+    (name: string) => {
+      setSelectedTheme(name);
+      const preset = themePreset(name);
+      const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+      const baseX = Math.round(area.x + area.width / 2 - 90);
+      const baseY = Math.round(area.y + area.height / 2 - 70);
+      const rect = defaultRectNode({
+        name: preset.title,
+        x: baseX,
+        y: baseY,
+        width: 180,
+        height: 140,
+        fill: preset.bg,
+        stroke: preset.fg,
+        strokeWidth: 0,
+        cornerRadius: 14,
+      });
+      const text = defaultTextNode({
+        name: preset.title,
+        text: preset.text,
+        x: baseX + 8,
+        y: baseY + 79,
+        width: 164,
+        fontSize: 20,
+        fontFamily: "Space Grotesk",
+        fontStyle: "bold",
+        fill: preset.fg,
+        align: "center",
+      });
+      replaceEditorNodes((prev) => [...prev, rect, text]);
+      setSelectedId(rect.id);
+      markDirty();
+      toast(`${preset.title} added`);
+    },
+    [side, templateMeta, productType, markDirty, toast],
   );
   const selectedNode = editorNodes.find((n) => n.id === selectedId) || null;
 
@@ -1667,7 +1698,27 @@ export default function DesignStudio() {
     <div className="studio-root">
       {/* ============ ACTION BAR — slim, no logo/brand (owner order 2026-10-30: the fabric logo is removed from the studio altogether; the project actions compress into this one bar) ============ */}
       <header className="studio-actionbar">
+        {/* Section links — the studio section's pages live on this ONE bar
+            (owner order 2026-10-30 15:37 CDT: one bar, not three). Same
+            labels and hrefs as the shell's section strip (nav-tree studio
+            children); the shell strip no longer renders for this page.
+            "Studio" is this page (btn-soft = current). */}
+        <nav className="studio-seclinks" aria-label="Design Studio pages">
+          <a className="btn btn-soft btn-sm" href="/admin/studio" data-tip="The Design Studio — place your artwork on products, then publish them to the shop.">Studio</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/studio/collection-builder" data-tip="Build a collection — group designs into a set that's shown and sold together.">Collection Builder</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/studio" data-tip="Your designs — this studio, where every design is made and saved.">Designs</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/collections" data-tip="Your collections — groups of products shown and sold together in the shop.">Collections</a>
+        </nav>
         <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{projectName}</b></div>
+        {/* Mode tools — moved up onto this bar from the workspace (same
+            buttons, same handlers; the separate mode row is gone). */}
+        <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
+          <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
+          <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
+          <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
+          <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
+          <button className={`btn btn-sm ${mode === "annotate" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("annotate")} data-tip="Annotate a PDF: open a print PDF — one this studio made, or one you upload — and draw, write and mark changes over the page, then export a flattened PDF with your marks baked in.">🖊 Annotate PDF</button>
+        </div>
         <a className="btn btn-ghost btn-sm" href="/admin/products" data-tip="Open the product list — every product you can design on or sell.">
           <span aria-hidden="true">▤</span> Products
         </a>
@@ -1694,7 +1745,6 @@ export default function DesignStudio() {
         <aside className="sidebar leftbar">
           {mode === "product" && (
             <div className="tabrow">
-              <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")} data-tip="Choose the blank product you’re designing on, from the suppliers’ catalogs.">Product</button>
               <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")} data-tip="Your design library — themes, your uploaded artwork, and AI picture-making.">Designs</button>
               <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")} data-tip="Add words to your design, in ready-made lettering styles.">Text</button>
             </div>
@@ -1918,77 +1968,6 @@ export default function DesignStudio() {
             </section>
           )}
 
-          {mode === "product" && leftTab === "product" && (
-            <section id="productPanel">
-              <div className="left-section">
-                <div className="section-head"><h3>1 · Choose a product</h3><span className="badge">Supplier catalog</span></div>
-                <p className="small-muted">Designs start from a real catalog product — its print spec, mockup and variants drive the studio.</p>
-                <div className="search"><span>⌕</span><input
-                  placeholder="Search 20,000+ products…"
-                  data-tip="Search the suppliers’ catalogs — try “mug”, “hoodie”, or “tumbler”."
-                  value={catalogQuery}
-                  onChange={(e) => setCatalogQuery(e.target.value)}
-                /></div>
-                <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
-                  {catalogBusy && <p className="small-muted">Searching…</p>}
-                  {!catalogBusy && catalogResults.length === 0 && (
-                    <p className="small-muted">No matches — try “mug”, “hoodie”, “tumbler”…</p>
-                  )}
-                  {catalogResults.map((p) => (
-                    <div
-                      key={p.id}
-                      className="design-card"
-                      data-tip="Design on this product — the canvas, print size, and prices all come from it."
-                      onClick={() => chooseCatalogProduct(p)}
-                      style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
-                    >
-                      {p.image_url
-                        ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
-                        : <div className="design-art">▧</div>}
-                      <p style={{ fontWeight: 600 }}>{p.name}</p>
-                      <p className="small-muted">
-                        {p.supplier_name ?? ""} · {p.productType}
-                        {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {catalogDetail && (
-                <>
-                  <div className="divider"></div>
-                  <div className="left-section">
-                    <div className="section-head"><h3>Template</h3><span className="badge">{catalogDetail.template.kind}</span></div>
-                    <div className="detail-list">
-                      <div><span className="detail-label">Product</span><span className="detail-value">{catalogDetail.product.name}</span></div>
-                      <div><span className="detail-label">Supplier</span><span className="detail-value">{catalogDetail.product.supplier_name ?? "—"}</span></div>
-                      <div><span className="detail-label">Print size</span><span className="detail-value">{catalogDetail.template.spec.widthPx}×{catalogDetail.template.spec.heightPx}px</span></div>
-                      <div><span className="detail-label">Resolution</span><span className="detail-value">{catalogDetail.template.spec.dpi} DPI · {catalogDetail.template.spec.source} spec</span></div>
-                      <div><span className="detail-label">Bleed / safe</span><span className="detail-value">{catalogDetail.template.spec.bleedPx}px / {catalogDetail.template.spec.safePx}px</span></div>
-                      <div><span className="detail-label">Variants</span><span className="detail-value">{catalogDetail.variants.length}</span></div>
-                    </div>
-                    {variantColors.length > 0 && (
-                      <div className="field" style={{ marginTop: 10 }}>
-                        <label>Variant color</label>
-                        <select
-                          data-tip="Preview your design on this color of the product — the safe way to check light artwork on dark fabric."
-                          value={garmentColorName ?? ""}
-                          onChange={(e) => {
-                            setGarmentColorName(e.target.value);
-                            setGarmentColor(colorNameToHex(e.target.value));
-                            markDirty();
-                          }}
-                        >
-                          {variantColors.map((c) => <option key={c} value={c}>{c}</option>)}
-                        </select>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </section>
-          )}
-
           {mode === "product" && leftTab === "designs" && (
             <section id="designsPanel">
               <div className="left-section">
@@ -2000,14 +1979,14 @@ export default function DesignStudio() {
                   onChange={(e) => setThemeSearch(e.target.value)}
                 /></div>
                 <div className="theme-grid">
-                  {filteredThemes.map(([emoji, name]) => (
+                  {filteredThemes.map((t) => (
                     <button
-                      key={name}
-                      className={`theme ${selectedTheme === name ? "selected" : ""}`} data-tip={`The “${name}” theme — a starting mood for a design.`}
-                      onClick={() => setSelectedTheme(name)}
+                      key={t.name}
+                      className={`theme ${selectedTheme === t.name ? "selected" : ""}`} data-tip={`The “${t.name}” theme — click to start a design from its ready-made card and lettering.`}
+                      onClick={() => onThemeClick(t.name)}
                     >
-                      <span className="emoji">{emoji}</span>
-                      <span>{name}</span>
+                      <span className="emoji">{t.emoji}</span>
+                      <span>{t.name}</span>
                     </button>
                   ))}
                 </div>
@@ -2145,13 +2124,8 @@ export default function DesignStudio() {
 
         {/* ---- WORKSPACE (canvas) ---- */}
         <section className="workspace">
-          <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-            <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
-            <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
-            <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
-            <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
-            <button className={`btn btn-sm ${mode === "annotate" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("annotate")} data-tip="Annotate a PDF: open a print PDF — one this studio made, or one you upload — and draw, write and mark changes over the page, then export a flattened PDF with your marks baked in.">🖊 Annotate PDF</button>
-          </div>
+          {/* Mode tools live on the consolidated action bar above
+              (owner order 2026-10-30: one bar — no separate mode row). */}
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
@@ -2623,8 +2597,67 @@ export default function DesignStudio() {
           {rightTab === "product" && (
             <div id="productInspector">
               <div className="section-head"><h3>Product setup</h3></div>
-              <div className="field"><label>Base product</label>
-                <input value={catalogDetail ? `${catalogDetail.product.name} (${catalogDetail.product.supplier_name ?? ""})` : "None — pick from the Product tab"} readOnly data-tip="The blank product this design is printed on — chosen from the Product panel on the left." />
+              <div className="field"><label>Product</label>
+                <div className="search"><span>⌕</span><input
+                  placeholder="Search 20,000+ products…"
+                  data-tip="Search the suppliers’ catalogs — try “mug”, “hoodie”, or “tumbler”."
+                  value={catalogQuery}
+                  onChange={(e) => setCatalogQuery(e.target.value)}
+                /></div>
+                <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
+                  {catalogBusy && <p className="small-muted">Searching…</p>}
+                  {!catalogBusy && catalogResults.length === 0 && (
+                    <p className="small-muted">No matches — try “mug”, “hoodie”, “tumbler”…</p>
+                  )}
+                  {catalogResults.map((p) => (
+                    <div
+                      key={p.id}
+                      className="design-card"
+                      data-tip="Design on this product — the canvas, print size, and prices all come from it."
+                      onClick={() => chooseCatalogProduct(p)}
+                      style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
+                    >
+                      {p.image_url
+                        ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
+                        : <div className="design-art">▧</div>}
+                      <p style={{ fontWeight: 600 }}>{p.name}</p>
+                      <p className="small-muted">
+                        {p.supplier_name ?? ""} · {p.productType}
+                        {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {catalogDetail && (
+                <div className="field"><label>Template · {catalogDetail.template.kind}</label>
+                  <div className="detail-list">
+                    <div><span className="detail-label">Product</span><span className="detail-value">{catalogDetail.product.name}</span></div>
+                    <div><span className="detail-label">Supplier</span><span className="detail-value">{catalogDetail.product.supplier_name ?? "—"}</span></div>
+                    <div><span className="detail-label">Print size</span><span className="detail-value">{catalogDetail.template.spec.widthPx}×{catalogDetail.template.spec.heightPx}px</span></div>
+                    <div><span className="detail-label">Resolution</span><span className="detail-value">{catalogDetail.template.spec.dpi} DPI · {catalogDetail.template.spec.source} spec</span></div>
+                    <div><span className="detail-label">Bleed / safe</span><span className="detail-value">{catalogDetail.template.spec.bleedPx}px / {catalogDetail.template.spec.safePx}px</span></div>
+                    <div><span className="detail-label">Variants</span><span className="detail-value">{catalogDetail.variants.length}</span></div>
+                  </div>
+                </div>
+              )}
+              {variantColors.length > 0 && (
+                <div className="field"><label>Garment color</label>
+                  <select
+                    data-tip="Preview your design on this color of the product — the safe way to check light artwork on dark fabric."
+                    value={garmentColorName ?? ""}
+                    onChange={(e) => {
+                      setGarmentColorName(e.target.value);
+                      setGarmentColor(colorNameToHex(e.target.value));
+                      markDirty();
+                    }}
+                  >
+                    {variantColors.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              )}
+              <div className="field"><label>Print area</label>
+                <input value={templateMeta ? `${templateMeta.spec.widthPx}×${templateMeta.spec.heightPx}px · ${templateMeta.spec.dpi} DPI` : "—"} readOnly data-tip="The printable area of the chosen product, from its supplier print spec — artwork is placed inside it and checked against it before publishing." />
               </div>
               <div className="field"><label>Project name</label>
                 <input value={projectName} onChange={(e) => { setProjectName(e.target.value); markDirty(); }} placeholder="Name this design project" data-tip="Your private name for this project, so you can find it later. Only you see it." />
