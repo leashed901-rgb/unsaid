@@ -16,7 +16,7 @@ import StudioClient from "./studio-client";
  */
 
 export const metadata: Metadata = {
-  title: "Fabric — Design Studio",
+  title: "Design Studio — UnSaid",
   description:
     "Production-grade react-konva canvas editor for print-on-demand products.",
 };

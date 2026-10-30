@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CollectionBuilderClient from "./collection-builder-client";
 
 export const metadata: Metadata = {
-  title: "Collection Builder — Fabric Studio",
+  title: "Collection Builder — UnSaid",
   description:
     "Build shippable collections from studio designs with supplier conflict detection.",
 };

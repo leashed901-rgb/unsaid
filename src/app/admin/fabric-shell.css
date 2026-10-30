@@ -3,7 +3,10 @@
  * (fabric_business_workspace.html), scoped under .fabric-admin so it
  * styles the shell chrome without touching module page internals.
  * Values are his: ink #202126, purple #7258e8 / soft #eeeaff,
- * DM Sans body, Space Grotesk display, 68px topbar + 48px global nav.
+ * DM Sans body, Space Grotesk display, 68px topbar; the system
+ * navigation lives in a slide-out mega menu (owner order 2026-10-30 —
+ * the permanent 48px global nav strip truncated the workspace, and
+ * the "fabric" brand block came off the topbar with it).
  */
 .fabric-admin {
   --f-ink: #202126;
@@ -28,14 +31,13 @@
   border-bottom: 1px solid var(--f-line);
   display: flex; align-items: center; padding: 0 24px; gap: 24px; z-index: 20;
 }
-.f-brand {
-  font: 700 23px "Space Grotesk", sans-serif; letter-spacing: -1.2px;
-  display: flex; align-items: center; gap: 9px; white-space: nowrap;
+.f-menu-btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: #fff; border: 1px solid var(--f-line); border-radius: 10px;
+  padding: 9px 13px; font-weight: 700; font-size: 13px; color: var(--f-ink);
+  white-space: nowrap; transition: .15s; flex: 0 0 auto;
 }
-.f-brandmark {
-  width: 29px; height: 29px; background: var(--f-purple); border-radius: 9px;
-  display: grid; place-items: center; color: #fff; font-size: 17px;
-}
+.f-menu-btn:hover { background: #f5f3ff; border-color: #d8d0ff; }
 .f-crumb {
   color: var(--f-muted); padding-left: 23px;
   border-left: 1px solid var(--f-line); font-size: 13px; white-space: nowrap;
@@ -59,19 +61,70 @@
 .f-btn-ghost { background: #fff; border: 1px solid var(--f-line); color: var(--f-ink); }
 .f-btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
 
-/* ── Global nav (48px) ─────────────────────────────────────── */
-.f-gnav {
-  height: 48px; flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
-  padding: 0 20px; background: #fff; border-bottom: 1px solid var(--f-line);
-  overflow-x: auto; white-space: nowrap; z-index: 19;
+/* ── Mega menu (slide-out, the full system navigation) ─────────
+   Owner order 2026-10-30: the permanent 48px module-nav strip came
+   off the chrome because it truncated the workspace. The whole
+   navigation now lives here — it slides in OVER the workspace from
+   the left and leaves when dismissed; the workspace never resizes
+   or shifts for it. All control text is full ink; the current
+   section/page is marked by background + weight, never faded. */
+.f-mega-wrap {
+  position: fixed; inset: 0; z-index: 60;
+  visibility: hidden; transition: visibility 0s linear .32s;
 }
-.f-gnav a {
-  color: #6e707c; padding: 9px 12px; border-radius: 8px;
-  font-size: 12px; font-weight: 700; flex: 0 0 auto; text-decoration: none;
+.f-mega-wrap.open { visibility: visible; transition-delay: 0s; }
+.f-mega-backdrop {
+  position: absolute; inset: 0; background: rgba(23, 20, 51, 0.42);
+  opacity: 0; transition: opacity .25s ease;
 }
-.f-gnav a:hover { background: #f5f3ff; color: var(--f-purple); }
-.f-gnav a.active { background: var(--f-purple2); color: var(--f-purple); }
-.f-gnav-divider { height: 22px; width: 1px; background: var(--f-line); margin: 0 5px; flex: 0 0 auto; }
+.f-mega-wrap.open .f-mega-backdrop { opacity: 1; }
+.f-mega {
+  position: absolute; top: 0; left: 0; height: 100dvh;
+  width: min(1080px, 96vw); background: #fff;
+  box-shadow: 24px 0 60px rgba(23, 20, 51, 0.25);
+  display: flex; flex-direction: column;
+  transform: translateX(-104%); transition: transform .3s ease;
+}
+.f-mega-wrap.open .f-mega { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .f-mega, .f-mega-backdrop { transition: none; }
+}
+.f-mega-head {
+  flex: 0 0 auto; display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 16px;
+  padding: 20px 26px 16px; border-bottom: 1px solid var(--f-line);
+}
+.f-mega-title { font: 700 24px "Space Grotesk", sans-serif; letter-spacing: -0.8px; color: var(--f-ink); }
+.f-mega-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--f-muted); }
+.f-mega-x {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--f-line); background: #fff; color: var(--f-ink);
+  display: grid; place-items: center;
+}
+.f-mega-x:hover { background: #f5f3ff; }
+.f-mega-grid {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 22px 26px 30px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
+  gap: 24px 30px; align-content: start;
+}
+.f-mega-heading {
+  display: block; font-size: 13px; font-weight: 700; color: var(--f-ink);
+  text-decoration: none; padding: 5px 8px; margin: 0 -8px 5px; border-radius: 8px;
+}
+.f-mega-heading:hover { background: #f5f3ff; color: var(--f-purple); }
+.f-mega-group.active .f-mega-heading { background: var(--f-purple2); color: #6851cf; }
+.f-mega-note { display: block; font-size: 12px; color: var(--f-muted); line-height: 1.45; }
+.f-mega-link {
+  display: block; font-size: 13px; color: var(--f-ink); text-decoration: none;
+  padding: 5px 8px; margin: 0 -8px; border-radius: 7px; line-height: 1.35;
+}
+.f-mega-link:hover { background: #f5f3ff; }
+.f-mega-link.active { background: #f2efff; color: var(--f-purple); font-weight: 700; }
+@media (max-width: 620px) {
+  .f-mega-grid { grid-template-columns: 1fr 1fr; gap: 20px 18px; padding: 18px 16px 24px; }
+  .f-mega-head { padding: 16px 16px 12px; }
+}
 
 /* ── Module page strip ─────────────────────────────────────── */
 .f-strip {
@@ -94,7 +147,6 @@
 @media (max-width: 1000px) {
   .f-topbar { gap: 12px; padding: 0 14px; }
   .f-crumb { display: none; }
-  .f-gnav { padding: 0 10px; }
 }
 @media (max-width: 620px) {
   .f-status, .f-email { display: none; }
