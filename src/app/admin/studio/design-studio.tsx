@@ -91,6 +91,15 @@ const AI_PRESETS = [
   "Embroidery concept",
 ];
 
+/* Drag-and-drop payload type for catalog product cards dragged onto
+ * the canvas. Carries ONLY the catalog product id; the drop resolves
+ * the full list item from catalogResults and binds it through the
+ * exact same chooseCatalogProduct path a click uses. The custom type
+ * also lets the canvas tell a product drag apart from layer-reorder
+ * drags and stray file/text drags (only `types` is readable during
+ * dragover — the payload itself is protected until drop). */
+const CATALOG_PRODUCT_DND_TYPE = "application/x-unsaid-catalog-product-id";
+
 interface CatalogListItem {
   id: string;
   name: string;
@@ -373,6 +382,13 @@ export default function DesignStudio() {
   const [browseProductsFor, setBrowseProductsFor] = useState<{ id: string; name: string } | null>(null);
   const searching = catalogQuery.trim().length > 0;
   const [catalogDetail, setCatalogDetail] = useState<CatalogDetail | null>(null);
+  /* Product drag-onto-canvas: true while a catalog product drag is
+   * over the canvas area (drives the visible drop affordance).
+   * catalogDragDepthRef counts nested dragenter/dragleave pairs from
+   * the canvas area's children so the affordance does not flicker as
+   * the drag crosses the frame, rail, and tip pill inside it. */
+  const [catalogDropOver, setCatalogDropOver] = useState(false);
+  const catalogDragDepthRef = useRef(0);
   // CP2: the bound product's captured supplier stage (specs + mockup
   // templates) from GET /api/admin/studio/product-stage. null = no
   // captured stage — the editor then behaves exactly as before.
@@ -991,6 +1007,52 @@ export default function DesignStudio() {
     },
     [productTitle, categoryId, retailPrice, markDirty, toast, loadProductStage, side],
   );
+
+  /* ---- Product drag-onto-canvas ----
+   * Dragging a catalog product card is the click, by hand: dragstart
+   * stores the product id, and a drop on the canvas area resolves the
+   * item from the same catalogResults list the card was rendered from
+   * and calls chooseCatalogProduct(item) — same detail fetch, same
+   * stage hydration (loadProductStage), same toast. Nothing else in
+   * the binding path is duplicated here. */
+  const isCatalogProductDrag = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types ?? []).includes(CATALOG_PRODUCT_DND_TYPE);
+  const handleCatalogProductDragStart = (e: React.DragEvent, item: CatalogListItem) => {
+    e.dataTransfer.setData(CATALOG_PRODUCT_DND_TYPE, item.id);
+    e.dataTransfer.setData("text/plain", item.id);
+    e.dataTransfer.effectAllowed = "copy";
+  };
+  const handleCatalogProductDragEnd = () => {
+    catalogDragDepthRef.current = 0;
+    setCatalogDropOver(false);
+  };
+  const handleCanvasDragEnter = (e: React.DragEvent) => {
+    if (!isCatalogProductDrag(e)) return;
+    e.preventDefault();
+    catalogDragDepthRef.current += 1;
+    setCatalogDropOver(true);
+  };
+  const handleCanvasDragOver = (e: React.DragEvent) => {
+    if (!isCatalogProductDrag(e)) return;
+    // preventDefault on dragover is what makes the area a drop target.
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    setCatalogDropOver(true);
+  };
+  const handleCanvasDragLeave = (e: React.DragEvent) => {
+    if (!isCatalogProductDrag(e)) return;
+    catalogDragDepthRef.current = Math.max(0, catalogDragDepthRef.current - 1);
+    if (catalogDragDepthRef.current === 0) setCatalogDropOver(false);
+  };
+  const handleCanvasDrop = (e: React.DragEvent) => {
+    if (!isCatalogProductDrag(e)) return;
+    e.preventDefault();
+    catalogDragDepthRef.current = 0;
+    setCatalogDropOver(false);
+    const id = e.dataTransfer.getData(CATALOG_PRODUCT_DND_TYPE);
+    const item = catalogResults.find((p) => p.id === id);
+    if (item) void chooseCatalogProduct(item);
+  };
 
   /* ---- Save / reopen ---- */
   const buildState = useCallback((): CanvasStateV2 => ({
@@ -2064,12 +2126,15 @@ export default function DesignStudio() {
         <div
           key={p.id}
           className="design-card"
-          data-tip="Design on this product — the canvas, print size, and prices all come from it."
+          data-tip="Design on this product — the canvas, print size, and prices all come from it. Click it, or drag it onto the canvas."
+          draggable
+          onDragStart={(e) => handleCatalogProductDragStart(e, p)}
+          onDragEnd={handleCatalogProductDragEnd}
           onClick={() => chooseCatalogProduct(p)}
           style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
         >
           {p.image_url
-            ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
+            ? <img src={p.image_url} alt="" draggable={false} style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
             : <div className="design-art">▧</div>}
           <p style={{ fontWeight: 600 }}>{p.name}</p>
           <p className="small-muted">
@@ -2601,7 +2666,19 @@ export default function DesignStudio() {
                   carries one Fit control, not two. */}
             </div>
           </div>
-          <div className="canvas-area" id="canvasArea">
+          <div
+            className={`canvas-area${catalogDropOver ? " catalog-drop-over" : ""}`}
+            id="canvasArea"
+            onDragEnter={handleCanvasDragEnter}
+            onDragOver={handleCanvasDragOver}
+            onDragLeave={handleCanvasDragLeave}
+            onDrop={handleCanvasDrop}
+          >
+            {catalogDropOver && (
+              <div className="canvas-drop-affordance" aria-live="polite">
+                Drop to design on this product — the canvas, print size, and prices will come from it.
+              </div>
+            )}
             <div className="canvas-frame" id="canvasFrame">
               <div className="product-label">{mode === "product" ? `${productType.toUpperCase()} · ${side.toUpperCase()}` : mode === "sketch" ? "SKETCH BOARD" : mode === "book" ? "BOOK PAGE" : mode === "annotate" ? "PDF ANNOTATION" : "GANG SHEET"}</div>
               {mode === "gang" && activeSheet ? (
