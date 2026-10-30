@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import CrmNav from "@/components/crm/CrmNav";
 import MergeTool from "@/components/crm/MergeTool";
 import { getDb, getTenantId, customerName } from "@/lib/crm/data";
 
@@ -45,7 +44,6 @@ export default async function DedupePage() {
           <p>Duplicate detection and merges. Merging re-points every note, message, document, order, invoice, and tag to the surviving record and combines lifetime value and balance.</p>
         </div>
       </div>
-      <CrmNav current="/admin/crm/dedupe" />
 
       <div className="crm-stats">
         <div className="crm-stat"><div className="crm-stat-label">Customers scanned</div><div className="crm-stat-value">{rows.length}</div></div>

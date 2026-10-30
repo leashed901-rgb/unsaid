@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import CrmNav from "@/components/crm/CrmNav";
 import GlobalSearch from "@/components/crm/GlobalSearch";
 
 export const metadata: Metadata = { title: "Global Search — CRM" };
@@ -14,7 +13,6 @@ export default function CrmSearchPage() {
           <p>One search across customers, orders, payments, invoices, documents, and messages.</p>
         </div>
       </div>
-      <CrmNav current="/admin/crm/search" />
       <GlobalSearch />
     </div>
   );

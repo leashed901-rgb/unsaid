@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import CrmNav from "@/components/crm/CrmNav";
 import { TemplateForm, DeleteTemplateButton } from "@/components/crm/TemplateTools";
 import { getDb, getTenantId, fmtDate } from "@/lib/crm/data";
 
@@ -38,7 +37,6 @@ export default async function TemplatesPage({
         </div>
         <TemplateForm />
       </div>
-      <CrmNav current="/admin/crm/templates" />
 
       <div className="crm-toolbar">
         <a className={`crm-chip${!sp.channel ? " crm-on" : ""}`} href="/admin/crm/templates">All channels</a>
