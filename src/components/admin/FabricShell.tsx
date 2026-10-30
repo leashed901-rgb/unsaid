@@ -526,9 +526,19 @@ export default function FabricShell({
           CRM (components/admin/SupportShell, rendered by
           src/app/admin/support/layout.tsx), so the strip is likewise
           suppressed whenever the Support Desk section is the active
-          one. No other module's strip is affected; the workspace
+          one. The Ecommerce module carries its section links the
+          same way (components/admin/EcommerceShell, rendered by
+          src/app/admin/ecommerce/layout.tsx), so the strip is
+          likewise suppressed on every Ecommerce page. Note the
+          guard is path-based as well as section-based: the
+          Marketplace section's "Marketplace Settings" child points
+          at /admin/ecommerce and precedes the Ecommerce section in
+          tree order, so on Ecommerce paths the active section
+          resolves to Marketplace — the section check alone would
+          leave the Marketplace strip sitting above the Ecommerce
+          sidebar. No other module's strip is affected; the workspace
           tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && (
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && !isActiveHref("/admin/ecommerce") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
