@@ -10,6 +10,14 @@
  *   3. Design layer (designLayer)  — user content (Text / Rect / Circle /
  *                                     Image). The ONLY layer exported.
  *
+ * CP2 (real product stage): when the bound product has a captured
+ * stage (productStage prop), a GHOST layer joins between the design
+ * and snap layers and the three content layers composite the
+ * supplier's own mockup template frame — bg = garment base, design =
+ * artwork clipped to the captured print area, ghost = template
+ * shading. See the stage-geometry section below (computeStageLayout).
+ * With no captured stage, every layer renders exactly as above.
+ *
  * The Transformer lives on the design layer and attaches to whichever node
  * is currently selected by id. Empty-stage clicks deselect.
  *
@@ -33,6 +41,7 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -88,6 +97,11 @@ import {
   getProductTemplate,
 } from "@/lib/admin/product-templates";
 import type { ResolvedTemplate } from "@/lib/fabric/templates";
+import type {
+  ProductStage,
+  StageMockupTemplate,
+  StagePrintSpec,
+} from "@/lib/fabric/product-stage";
 
 export interface CanvasEditorHandle {
   /** Reset the view-only pan/zoom transform (wheel/space-drag) to 1:1. */
@@ -133,6 +147,16 @@ export interface CanvasEditorProps {
    * safe — and the bg layer shows the supplier's own product photo.
    */
   templateMeta?: ResolvedTemplate | null;
+  /**
+   * Captured REAL product stage (CP1: /api/admin/studio/product-stage)
+   * — the supplier's own mockup template frame + print-area geometry
+   * and the captured print specs for the bound catalog product. When
+   * present (and it resolves for the active side), the stage renders
+   * as a three-layer composite inside the template frame: garment
+   * base, artwork clipped to the captured print area, ghost shading
+   * template on top. Null/absent = today's stage, untouched.
+   */
+  productStage?: ProductStage | null;
   /** Stage mouse down on empty area OR a node → set selection (null = clear). */
   onSelect: (id: string | null) => void;
   /** Live update while dragging / transforming (no history snapshot). */
@@ -503,6 +527,276 @@ function PrintAreaGuide({
         text={PRINT_AREA_LABEL.text}
         align="center"
         fontSize={PRINT_AREA_LABEL.fontSize}
+        fontFamily="DM Sans"
+        fill="#b0a5ee"
+        letterSpacing={1}
+      />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* REAL product stage (CP2) — captured supplier template geometry.     */
+/*                                                                     */
+/* When the bound catalog product has a captured stage, the canvas     */
+/* stops drawing an imagined silhouette and renders the supplier's     */
+/* own mockup template frame instead, at a VIRTUAL SCALE (template     */
+/* pixels → stage design units):                                       */
+/*                                                                     */
+/*   BASE    garment background (photo, else template background       */
+/*           color, else the chosen garment color)                     */
+/*   ARTWORK the design's layer stack, inside a Konva group clipped    */
+/*           to the ACTIVE placement's captured print-area rect,       */
+/*           mapped from design space by an affine group so node       */
+/*           coordinates are NEVER rewritten                           */
+/*   GHOST   the supplier's template ("ghost" shading) image over      */
+/*           the artwork, so prints sit inside the fabric shading      */
+/*                                                                     */
+/* Design space stays what it has always been: nodes are authored      */
+/* against the design zone (the resolved template's trim, or the       */
+/* product template's print area). The affine map takes that zone      */
+/* exactly onto the captured print-area rect, so switching placements  */
+/* rescales artwork positions by the area-rect ratio and a design      */
+/* keeps its relative placement on the new placement.                  */
+/* ------------------------------------------------------------------ */
+
+export type StageSide = "Front" | "Back";
+
+/**
+ * The placement a side resolves to on a captured stage, most specific
+ * first: Front → "front", Back → "back", and either falls back to the
+ * single-surface "default" (mugs and other one-area products). Null
+ * when the stage carries neither a template nor a spec for the side.
+ */
+export function stagePlacementForSide(
+  stage: ProductStage,
+  side: StageSide,
+): string | null {
+  const wanted =
+    side === "Front" ? ["front", "default"] : ["back", "default"];
+  for (const p of wanted) {
+    if (stage.templates.some((t) => t.placement === p)) return p;
+  }
+  for (const p of wanted) {
+    if (stage.specs.some((s) => s.placement === p)) return p;
+  }
+  return null;
+}
+
+/**
+ * Deterministic template pick for one placement. Several captured
+ * rows can share a placement — a sleeve's upper and lower print
+ * zones, or the same image serving several variant groups. The row
+ * covering the MOST catalog variants wins (it is the supplier's
+ * primary zone for that placement); ties break toward the LARGER
+ * print area, then the smaller template frame, then printfile id /
+ * image URL — so the winner never depends on capture row order.
+ */
+export function pickStageTemplate(
+  stage: ProductStage,
+  placement: string,
+): StageMockupTemplate | null {
+  const rows = stage.templates.filter((t) => t.placement === placement);
+  if (!rows.length) return null;
+  const area = (t: StageMockupTemplate) =>
+    t.printAreaWidth * t.printAreaHeight;
+  return [...rows].sort(
+    (a, b) =>
+      b.catalogVariantIds.length - a.catalogVariantIds.length ||
+      area(b) - area(a) ||
+      a.templateWidth * a.templateHeight -
+        b.templateWidth * b.templateHeight ||
+      (a.printfileId ?? 0) - (b.printfileId ?? 0) ||
+      String(a.imageUrl ?? "").localeCompare(String(b.imageUrl ?? "")),
+  )[0];
+}
+
+/** The captured print spec for one placement, when one was captured. */
+export function stageSpecForPlacement(
+  stage: ProductStage,
+  placement: string,
+): StagePrintSpec | null {
+  return stage.specs.find((s) => s.placement === placement) ?? null;
+}
+
+/** Placement + captured spec for a side — the auditor/export lookup. */
+export function stageSpecForSide(
+  stage: ProductStage,
+  side: StageSide,
+): { placement: string; spec: StagePrintSpec } | null {
+  const placement = stagePlacementForSide(stage, side);
+  if (!placement) return null;
+  const spec = stageSpecForPlacement(stage, placement);
+  return spec ? { placement, spec } : null;
+}
+
+export interface StageLayout {
+  placement: string;
+  template: StageMockupTemplate;
+  /** Captured print spec for the placement (supplier_print_specs). */
+  spec: StagePrintSpec | null;
+  /** Template frame fitted into the stage, in design units. */
+  frame: { x: number; y: number; scale: number; width: number; height: number };
+  /** The captured print-area rect mapped into stage design units. */
+  areaStageRect: { x: number; y: number; width: number; height: number };
+  /**
+   * Affine map from design space onto the template frame: a Konva
+   * group with these props takes design-zone coordinates exactly
+   * onto the captured print-area rect (template pixels).
+   */
+  designMap: { x: number; y: number; scaleX: number; scaleY: number };
+}
+
+/**
+ * Resolve the full stage layout for a side, or null when the stage
+ * has no usable template for it (the editor then keeps today's
+ * stage). `designZone` is the design-space rect artwork is authored
+ * against — the same zone the auditor measures through.
+ */
+export function computeStageLayout(
+  stage: ProductStage,
+  side: StageSide,
+  designZone: { x: number; y: number; width: number; height: number },
+): StageLayout | null {
+  const placement = stagePlacementForSide(stage, side);
+  if (!placement) return null;
+  const template = pickStageTemplate(stage, placement);
+  if (!template || template.templateWidth <= 0 || template.templateHeight <= 0) {
+    return null;
+  }
+  if (designZone.width <= 0 || designZone.height <= 0) return null;
+  const scale = Math.min(
+    STAGE_WIDTH / template.templateWidth,
+    STAGE_HEIGHT / template.templateHeight,
+  );
+  const width = template.templateWidth * scale;
+  const height = template.templateHeight * scale;
+  const frame = {
+    x: (STAGE_WIDTH - width) / 2,
+    y: (STAGE_HEIGHT - height) / 2,
+    scale,
+    width,
+    height,
+  };
+  const areaStageRect = {
+    x: frame.x + template.printAreaLeft * scale,
+    y: frame.y + template.printAreaTop * scale,
+    width: template.printAreaWidth * scale,
+    height: template.printAreaHeight * scale,
+  };
+  const sx = template.printAreaWidth / designZone.width;
+  const sy = template.printAreaHeight / designZone.height;
+  const designMap = {
+    x: template.printAreaLeft - designZone.x * sx,
+    y: template.printAreaTop - designZone.y * sy,
+    scaleX: sx,
+    scaleY: sy,
+  };
+  return {
+    placement,
+    template,
+    spec: stageSpecForPlacement(stage, placement),
+    frame,
+    areaStageRect,
+    designMap,
+  };
+}
+
+/**
+ * The artwork wrap for the composite: frame group (virtual scale) →
+ * clip group (the captured print-area rect, via clipFunc, in template
+ * pixels) → design-map group (design space → template pixels).
+ * Children render in plain design space; nothing about them changes.
+ * With no layout it is a passthrough fragment, so callers wrap
+ * unconditionally and the no-stage render is byte-identical.
+ */
+function StageArtworkGroups({
+  layout,
+  children,
+}: {
+  layout: StageLayout | null;
+  children: React.ReactNode;
+}) {
+  if (!layout) return <>{children}</>;
+  const t = layout.template;
+  return (
+    <Group
+      x={layout.frame.x}
+      y={layout.frame.y}
+      scaleX={layout.frame.scale}
+      scaleY={layout.frame.scale}
+    >
+      <Group
+        clipFunc={(ctx) => {
+          ctx.beginPath();
+          ctx.rect(
+            t.printAreaLeft,
+            t.printAreaTop,
+            t.printAreaWidth,
+            t.printAreaHeight,
+          );
+          ctx.closePath();
+        }}
+      >
+        <Group
+          x={layout.designMap.x}
+          y={layout.designMap.y}
+          scaleX={layout.designMap.scaleX}
+          scaleY={layout.designMap.scaleY}
+        >
+          {children}
+        </Group>
+      </Group>
+    </Group>
+  );
+}
+
+/** A template-frame image (garment background photo or ghost shading). */
+function StageFrameImage({
+  url,
+  width,
+  height,
+}: {
+  url: string;
+  width: number;
+  height: number;
+}) {
+  const [img] = useImage(url, "anonymous");
+  if (!img) return null;
+  return (
+    <KonvaImage image={img} x={0} y={0} width={width} height={height} />
+  );
+}
+
+/* Guide-layer print-area outline for the captured stage: the area as
+ * it sits on the garment frame, labelled with the captured spec. */
+function StageAreaGuide({ layout }: { layout: StageLayout }) {
+  const area = layout.areaStageRect;
+  const { spec, template } = layout;
+  return (
+    <>
+      <Rect
+        x={area.x}
+        y={area.y}
+        width={area.width}
+        height={area.height}
+        fill="rgba(114,88,232,0.035)"
+        stroke="#bfb5ff"
+        strokeWidth={1}
+        dash={[5, 5]}
+        cornerRadius={3}
+      />
+      <Text
+        x={area.x}
+        y={area.y + area.height + 6}
+        width={area.width}
+        text={
+          spec
+            ? `PRINT AREA · ${spec.printWidthPx}×${spec.printHeightPx}px @${spec.targetDpi} DPI`
+            : `PRINT AREA · ${template.printAreaWidth}×${template.printAreaHeight}`
+        }
+        align="center"
+        fontSize={8}
         fontFamily="DM Sans"
         fill="#b0a5ee"
         letterSpacing={1}
@@ -1206,12 +1500,30 @@ function ImageNodeView({
 /* active text node. Standard react-konva editing pattern.            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The CP2 stage composite's affine chain (frame fit ∘ design map),
+ * flattened to numbers: it takes a text node's design-space position
+ * to the stage-space point where the composite actually renders it,
+ * so the inline editor overlay tracks composited text exactly.
+ */
+export interface StageTextMap {
+  frameX: number;
+  frameY: number;
+  frameScale: number;
+  mapX: number;
+  mapY: number;
+  mapScaleX: number;
+  mapScaleY: number;
+}
+
 interface TextEditorOverlayProps {
   stageRef: React.RefObject<Konva.Stage | null>;
   node: TextNode | null;
   zoom: number;
   /** Changes whenever the view-only pan/zoom transform changes. */
   viewKey?: string;
+  /** CP2 stage composite mapping; null = plain design space. */
+  stageMap?: StageTextMap | null;
   onCommit: (text: string) => void;
   onCancel: () => void;
 }
@@ -1221,6 +1533,7 @@ function TextEditorOverlay({
   node,
   zoom,
   viewKey,
+  stageMap,
   onCommit,
   onCancel,
 }: TextEditorOverlayProps) {
@@ -1251,19 +1564,36 @@ function TextEditorOverlay({
     // Node screen position via the stage's absolute transform, so the
     // overlay tracks the node under the view pan/zoom as well as the
     // plain zoom prop (ignores rotation — text nodes are rarely
-    // rotated before editing).
-    const abs = stageRef.current
-      .getAbsoluteTransform()
-      .point({ x: node.x, y: node.y });
-    const effZoom = stageRef.current.getAbsoluteScale().x || zoom;
+    // rotated before editing). Under the CP2 stage composite the
+    // node's design-space position first passes through the stage
+    // mapping (frame fit ∘ design map) — the point where the text
+    // is actually rendered inside the garment frame.
+    const rendered = stageMap
+      ? {
+          x:
+            stageMap.frameX +
+            stageMap.frameScale *
+              (stageMap.mapX + stageMap.mapScaleX * node.x),
+          y:
+            stageMap.frameY +
+            stageMap.frameScale *
+              (stageMap.mapY + stageMap.mapScaleY * node.y),
+        }
+      : { x: node.x, y: node.y };
+    const abs = stageRef.current.getAbsoluteTransform().point(rendered);
+    const stageScale = stageRef.current.getAbsoluteScale().x || zoom;
+    const effZoomX =
+      stageScale * (stageMap ? stageMap.frameScale * stageMap.mapScaleX : 1);
+    const effZoomY =
+      stageScale * (stageMap ? stageMap.frameScale * stageMap.mapScaleY : 1);
     setPosition({
       left: containerRect.left + abs.x,
       top: containerRect.top + abs.y,
-      width: Math.max(40, node.width * effZoom),
-      height: Math.max(28, node.fontSize * 1.4 * effZoom),
-      scale: effZoom,
+      width: Math.max(40, node.width * effZoomX),
+      height: Math.max(28, node.fontSize * 1.4 * effZoomY),
+      scale: effZoomY,
     });
-  }, [node?.id, node?.x, node?.y, node?.width, node?.fontSize, zoom, stageRef, node, viewKey]);
+  }, [node?.id, node?.x, node?.y, node?.width, node?.fontSize, zoom, stageRef, node, viewKey, stageMap]);
 
   if (!node || !position) return null;
 
@@ -1327,6 +1657,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       zoom,
       side,
       templateMeta,
+      productStage,
       onSelect,
       onChange,
       onCommit,
@@ -1344,6 +1675,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const bgLayerRef = useRef<Konva.Layer | null>(null);
     const guideLayerRef = useRef<Konva.Layer | null>(null);
     const designLayerRef = useRef<Konva.Layer | null>(null);
+    const ghostLayerRef = useRef<Konva.Layer | null>(null);
     const snapLayerRef = useRef<Konva.Layer | null>(null);
     const transformerRef = useRef<Konva.Transformer | null>(null);
     const nodeRefs = useRef<Map<string, Konva.Node>>(new Map());
@@ -1368,6 +1700,41 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         ) as TextNode | undefined) ?? null)
       : null;
 
+    // ── REAL product stage (CP2) ──────────────────────────────────
+    // The captured stage for the active side, resolved against the
+    // design zone artwork is authored in (the resolved template's
+    // trim, or the product template's print area — the same zone the
+    // DPI auditor measures through, so canvas, auditor and Rule B
+    // export all read ONE geometry). Null = no captured stage for
+    // this product/side: every layer below renders exactly as before.
+    const stageLayout = useMemo(() => {
+      if (blankPage || !productStage) return null;
+      const designZone =
+        templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+      return computeStageLayout(productStage, side, designZone);
+    }, [blankPage, productStage, templateMeta, productType, side]);
+    // Ref mirror for the imperative handlers (exports, snapping,
+    // pointer math), which must read the CURRENT layout without
+    // re-binding on every placement switch.
+    const stageLayoutRef = useRef<StageLayout | null>(null);
+    stageLayoutRef.current = stageLayout;
+    // Flattened mapping for the inline text editor overlay.
+    const stageTextMap = useMemo<StageTextMap | null>(
+      () =>
+        stageLayout
+          ? {
+              frameX: stageLayout.frame.x,
+              frameY: stageLayout.frame.y,
+              frameScale: stageLayout.frame.scale,
+              mapX: stageLayout.designMap.x,
+              mapY: stageLayout.designMap.y,
+              mapScaleX: stageLayout.designMap.scaleX,
+              mapScaleY: stageLayout.designMap.scaleY,
+            }
+          : null,
+      [stageLayout],
+    );
+
     // Attach/detach the transformer whenever selection changes or nodes change.
     useEffect(() => {
       const tr = transformerRef.current;
@@ -1385,15 +1752,40 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       tr.getLayer()?.batchDraw();
     }, [selectedId, textEditId, nodes]);
 
+    // A press on empty stage (mouse, select tool) arms a possible
+    // view pan: if the press turns into a drag, the move handler
+    // promotes it to a real pan (see handleMouseMoveAny); a press
+    // released without dragging stays a plain click and clears the
+    // selection on mouse-up, exactly as a stage click always has.
+    const panCandidate = useRef<{
+      px: number;
+      py: number;
+      vx: number;
+      vy: number;
+    } | null>(null);
+
     const handleStageMouseDown = useCallback(
       (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
         // Clicking the empty stage area (background or guide, which have
         // listening={false}) lands on the stage itself — clear selection.
         if (e.target === stageRef.current) {
+          if (e.type === "mousedown" && tool === "select") {
+            const stage = stageRef.current;
+            const p = stage?.getPointerPosition();
+            if (stage && p) {
+              panCandidate.current = {
+                px: p.x,
+                py: p.y,
+                vx: stage.x(),
+                vy: stage.y(),
+              };
+              return;
+            }
+          }
           onSelect(null);
         }
       },
-      [onSelect],
+      [onSelect, tool],
     );
 
     // ── Snapping (smart guides) ───────────────────────────────────
@@ -1425,7 +1817,13 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           w: rect.width / s,
           h: rect.height / s,
         };
+        // Snap targets are stage-space rects: under the CP2 stage
+        // composite the visible print area is the captured rect as it
+        // sits on the garment frame; otherwise the resolved trim /
+        // sheet / product print area, as before.
+        const layout = stageLayoutRef.current;
         const trim =
+          layout?.areaStageRect ??
           templateMeta?.stage.trim ??
           (blankPage
             ? {
@@ -1479,8 +1877,13 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         };
         const vSnap = snapAxis([box.x, box.x + box.w / 2, box.x + box.w], vTargets);
         const hSnap = snapAxis([box.y, box.y + box.h / 2, box.y + box.h], hTargets);
-        if (vSnap) target.x(target.x() + vSnap.delta);
-        if (hSnap) target.y(target.y() + hSnap.delta);
+        // The winning delta is measured in stage units; the dragged
+        // node's local axes may sit under the CP2 composite's groups,
+        // whose accumulated scale converts it back to local units.
+        const kx = layout ? layout.frame.scale * layout.designMap.scaleX : 1;
+        const ky = layout ? layout.frame.scale * layout.designMap.scaleY : 1;
+        if (vSnap) target.x(target.x() + vSnap.delta / kx);
+        if (hSnap) target.y(target.y() + hSnap.delta / ky);
         const next = {
           v: vSnap ? [vSnap.line] : [],
           h: hSnap ? [hSnap.line] : [],
@@ -1621,7 +2024,21 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const [draftPoints, setDraftPoints] = useState<number[] | null>(null);
     const drawingStroke = useRef(false);
     const layerPos = useCallback(() => {
-      return designLayerRef.current?.getRelativePointerPosition() ?? null;
+      const p =
+        designLayerRef.current?.getRelativePointerPosition() ?? null;
+      if (!p) return null;
+      const layout = stageLayoutRef.current;
+      if (!layout) return p;
+      // The pointer arrives in stage units, but strokes are committed
+      // in design (model) space — invert the CP2 composite's affine
+      // chain (frame fit ∘ design map) so a stroke lands exactly
+      // where it renders inside the print area.
+      const tx = (p.x - layout.frame.x) / layout.frame.scale;
+      const ty = (p.y - layout.frame.y) / layout.frame.scale;
+      return {
+        x: (tx - layout.designMap.x) / layout.designMap.scaleX,
+        y: (ty - layout.designMap.y) / layout.designMap.scaleY,
+      };
     }, []);
     const handleDrawStart = useCallback(() => {
       if (tool !== "draw" && tool !== "line" && tool !== "arrow") return;
@@ -1737,6 +2154,22 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       [maybeStartPan, tool, handleDrawStart, handleEraseStart, handleStageMouseDown],
     );
     const handleMouseMoveAny = useCallback(() => {
+      // Promote an armed empty-stage press into a real view pan once
+      // it travels past the click threshold — dragging empty stage
+      // pans; node drags never arm the candidate, so layer dragging
+      // and selection are untouched.
+      if (!panStart.current && panCandidate.current) {
+        const stage = stageRef.current;
+        const p = stage?.getPointerPosition();
+        if (p) {
+          const c = panCandidate.current;
+          if (Math.hypot(p.x - c.px, p.y - c.py) > 4) {
+            panStart.current = { px: c.px, py: c.py, vx: c.vx, vy: c.vy };
+            panCandidate.current = null;
+            setPanning(true);
+          }
+        }
+      }
       if (panStart.current) {
         handlePanMove();
         return;
@@ -1748,6 +2181,13 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       handleDrawMove();
     }, [handlePanMove, handleDrawMove, handleEraseMove, tool]);
     const handleMouseUpAny = useCallback(() => {
+      if (panCandidate.current) {
+        // An empty-stage press that never became a drag was a click:
+        // clear the selection, as a stage click always has.
+        panCandidate.current = null;
+        onSelect(null);
+        return;
+      }
       if (panStart.current) {
         endPan();
         return;
@@ -1757,7 +2197,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         return;
       }
       handleDrawEnd();
-    }, [endPan, handleDrawEnd, handleEraseEnd, tool]);
+    }, [endPan, handleDrawEnd, handleEraseEnd, tool, onSelect]);
 
     // Run `fn` with the stage transform reset to the plain prop zoom,
     // so exports never see the view-only pan/zoom transform.
@@ -1860,10 +2300,15 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           if (!stage) return null;
           const prevBgVisible = bg ? bg.visible() : true;
           const prevGuideVisible = guide ? guide.visible() : true;
+          const ghost = ghostLayerRef.current;
+          const prevGhostVisible = ghost ? ghost.visible() : true;
           const snap = snapLayerRef.current;
           const prevSnapVisible = snap ? snap.visible() : true;
           bg?.visible(false);
           guide?.visible(false);
+          // The ghost shading template is mockup dressing, not design
+          // content — a design-only capture must not bake it in.
+          ghost?.visible(false);
           snap?.visible(false);
           tr?.nodes([]);
           const url = withViewReset(() =>
@@ -1871,6 +2316,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           );
           bg?.visible(prevBgVisible);
           guide?.visible(prevGuideVisible);
+          ghost?.visible(prevGhostVisible);
           snap?.visible(prevSnapVisible);
           // Re-attach transformer if we still have a selection
           if (selectedId) {
@@ -1908,7 +2354,37 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         exportPrintFile: () => {
           const layer = designLayerRef.current;
           const tr = transformerRef.current;
-          if (!layer || !templateMeta) return null;
+          if (!layer) return null;
+          // CP2 Rule B: when a captured stage is active, the print
+          // file is the artwork inside the CAPTURED print area,
+          // rendered at the CAPTURED spec's exact pixel grid — the
+          // same supplier_print_specs row the DPI auditor reads.
+          const layout = stageLayoutRef.current;
+          if (layout?.spec) {
+            const area = layout.areaStageRect;
+            tr?.nodes([]);
+            const ratio =
+              layout.spec.printWidthPx / (area.width * zoom);
+            const url = withViewReset(() =>
+              withMaskRatio(ratio, () =>
+                layer.toDataURL({
+                  mimeType: "image/png",
+                  pixelRatio: ratio,
+                  x: area.x,
+                  y: area.y,
+                  width: area.width,
+                  height: area.height,
+                }),
+              ),
+            );
+            if (selectedId) {
+              const node = nodeRefs.current.get(selectedId);
+              if (node) tr?.nodes([node]);
+            }
+            tr?.getLayer()?.batchDraw();
+            return url;
+          }
+          if (!templateMeta) return null;
           const trim = templateMeta.stage.trim;
           tr?.nodes([]);
           // Output must land on the exact spec grid regardless of the
@@ -1942,6 +2418,11 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).
     const stageWidth = STAGE_WIDTH * zoom;
     const stageHeight = STAGE_HEIGHT * zoom;
+    // CP2 ghost: our stored copy of the supplier's template shading
+    // image once ingested, else the supplier CDN original.
+    const ghostUrl = stageLayout
+      ? (stageLayout.template.storedImagePath ?? stageLayout.template.imageUrl)
+      : null;
 
     return (
       <div
@@ -1998,6 +2479,32 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 shadowOpacity={0.14}
                 shadowOffsetY={3}
               />
+            ) : stageLayout ? (
+              /* CP2 composite BASE: the garment inside the captured
+                 template frame — the supplier's background photo when
+                 one was captured, else the template's background
+                 color, else the garment color from Product setup. */
+              <Group
+                x={stageLayout.frame.x}
+                y={stageLayout.frame.y}
+                scaleX={stageLayout.frame.scale}
+                scaleY={stageLayout.frame.scale}
+              >
+                <Rect
+                  x={0}
+                  y={0}
+                  width={stageLayout.template.templateWidth}
+                  height={stageLayout.template.templateHeight}
+                  fill={stageLayout.template.backgroundColor ?? garmentColor}
+                />
+                {stageLayout.template.backgroundUrl ? (
+                  <StageFrameImage
+                    url={stageLayout.template.backgroundUrl}
+                    width={stageLayout.template.templateWidth}
+                    height={stageLayout.template.templateHeight}
+                  />
+                ) : null}
+              </Group>
             ) : templateMeta?.mockupUrl ? (
               <MockupPhoto url={templateMeta.mockupUrl} />
             ) : (
@@ -2030,13 +2537,19 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   fontFamily="DM Sans, sans-serif"
                 />
               </>
+            ) : stageLayout ? (
+              <StageAreaGuide layout={stageLayout} />
             ) : (
               <PrintAreaGuide productType={productType} templateMeta={templateMeta} />
             )}
           </Layer>
 
-          {/* 3. Design layer — user content + Transformer. */}
+          {/* 3. Design layer — user content + Transformer. Under the
+                 CP2 composite the artwork stack renders inside the
+                 stage groups (frame → print-area clip → design map);
+                 without a captured stage the wrap is a passthrough. */}
           <Layer ref={designLayerRef}>
+            <StageArtworkGroups layout={stageLayout}>
             {nodes.map((node) => {
               const rendererProps: NodeRendererProps = {
                 node,
@@ -2091,6 +2604,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 listening={false}
               />
             ) : null}
+            </StageArtworkGroups>
             <Transformer
               ref={transformerRef}
               rotateEnabled
@@ -2108,6 +2622,27 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               padding={5}
               ignoreStroke
             />
+          </Layer>
+
+          {/* 3b. Ghost layer (CP2) — the supplier's template shading
+                 over the artwork, so the print sits inside the fabric.
+                 Non-interactive. Mockup captures include it; the
+                 design-only capture hides it. */}
+          <Layer ref={ghostLayerRef} listening={false}>
+            {stageLayout && ghostUrl ? (
+              <Group
+                x={stageLayout.frame.x}
+                y={stageLayout.frame.y}
+                scaleX={stageLayout.frame.scale}
+                scaleY={stageLayout.frame.scale}
+              >
+                <StageFrameImage
+                  url={ghostUrl}
+                  width={stageLayout.template.templateWidth}
+                  height={stageLayout.template.templateHeight}
+                />
+              </Group>
+            ) : null}
           </Layer>
 
           {/* 4. Snap-guide overlay — smart guides shown while dragging.
@@ -2132,7 +2667,11 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               />
             ))}
             {/* Eraser preview: the swept trail and the brush circle.
-                Same overlay layer, so exports never see them. */}
+                Same overlay layer, so exports never see them. The
+                trail lives in design space, so under the CP2
+                composite it takes the same stage wrap as the artwork
+                (passthrough without a captured stage). */}
+            <StageArtworkGroups layout={stageLayout}>
             {eraseTrail && eraseTrail.length >= 2 && (
               <Line
                 points={eraseTrail}
@@ -2153,6 +2692,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 fill="#e451730d"
               />
             )}
+            </StageArtworkGroups>
           </Layer>
         </Stage>
 
@@ -2165,6 +2705,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           stageRef={stageRef}
           node={editingTarget}
           zoom={zoom}
+          stageMap={stageTextMap}
           viewKey={`${view.k},${view.x},${view.y}`}
           onCommit={(text) => {
             if (editingTarget) {

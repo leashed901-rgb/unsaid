@@ -23,7 +23,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import "./studio-fabric.css";
-import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
+import {
+  CanvasEditor,
+  stageSpecForSide,
+  type CanvasEditorHandle,
+} from "./canvas-editor";
 import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
 import {
   defaultImageNode,
@@ -44,7 +48,13 @@ import { extractPdfPageImage } from "@/lib/fabric/pdf-extract";
 import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
 import { THEMES, themePreset } from "@/lib/admin/studio-themes";
-import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
+import {
+  auditDesign,
+  nodeCanvasSize,
+  TARGET_DPI,
+  type DesignAudit,
+} from "@/lib/fabric/dpi";
+import type { ProductStage } from "@/lib/fabric/product-stage";
 import {
   colorNameToHex,
   type ResolvedTemplate,
@@ -330,6 +340,23 @@ export default function DesignStudio() {
   const [catalogResults, setCatalogResults] = useState<CatalogListItem[]>([]);
   const [catalogBusy, setCatalogBusy] = useState(false);
   const [catalogDetail, setCatalogDetail] = useState<CatalogDetail | null>(null);
+  // CP2: the bound product's captured supplier stage (specs + mockup
+  // templates) from GET /api/admin/studio/product-stage. null = no
+  // captured stage — the editor then behaves exactly as before.
+  const [productStage, setProductStage] = useState<ProductStage | null>(null);
+  const loadProductStage = useCallback(async (catalogProductId: string) => {
+    try {
+      const res = await fetch(
+        `/api/admin/studio/product-stage?catalogProductId=${encodeURIComponent(catalogProductId)}`,
+      );
+      if (!res.ok) throw new Error("no-stage");
+      setProductStage((await res.json()) as ProductStage);
+    } catch {
+      // 404 (no capture for this product) or a network hiccup: the
+      // plain stage, zero visible disruption.
+      setProductStage(null);
+    }
+  }, []);
   const [productType, setProductType] = useState<ProductType>("Classic Tee");
   const [garmentColor, setGarmentColor] = useState("#ffffff");
   const [garmentColorName, setGarmentColorName] = useState<string | null>(null);
@@ -806,6 +833,8 @@ export default function DesignStudio() {
         if (!res.ok) throw new Error(data.error || "Could not load product");
         const detail = data as CatalogDetail;
         setCatalogDetail(detail);
+        // CP2: hydrate the editor's real product stage for this product.
+        void loadProductStage(item.id);
         setProductType(detail.template.productType);
         if (!productTitle) setProductTitle(detail.product.name);
         if (!categoryId && detail.product.category_id) {
@@ -829,7 +858,7 @@ export default function DesignStudio() {
         toast("Product load failed: " + e.message);
       }
     },
-    [productTitle, categoryId, retailPrice, markDirty, toast],
+    [productTitle, categoryId, retailPrice, markDirty, toast, loadProductStage],
   );
 
   /* ---- Save / reopen ---- */
@@ -1071,6 +1100,9 @@ export default function DesignStudio() {
         setSelectedId(null);
 
         if (d.supplier_catalog_product_id) {
+          // CP2: hydrate the editor's real product stage, same as a
+          // fresh product pick.
+          void loadProductStage(d.supplier_catalog_product_id);
           const cRes = await fetch(`/api/admin/studio/catalog/${d.supplier_catalog_product_id}`);
           if (cRes.ok) {
             const cData = await cRes.json();
@@ -1079,6 +1111,7 @@ export default function DesignStudio() {
           }
         } else {
           setCatalogDetail(null);
+          setProductStage(null);
         }
         setShowOpen(false);
         setSaveStatus("All changes saved");
@@ -1087,7 +1120,7 @@ export default function DesignStudio() {
         toast("Open failed: " + e.message);
       }
     },
-    [toast],
+    [toast, loadProductStage],
   );
 
   const newDesign = useCallback(() => {
@@ -1111,6 +1144,7 @@ export default function DesignStudio() {
     setSide("Front");
     setSelectedId(null);
     setCatalogDetail(null);
+    setProductStage(null);
     setAssets([]);
     setPreflight(null);
     setPublishedUrl(null);
@@ -1443,10 +1477,16 @@ export default function DesignStudio() {
         // supplier template is resolved.
         const url = editorRef.current?.exportPrintFile() ?? editorRef.current?.exportPNG(3);
         if (!url) throw new Error(`Export failed on ${s}`);
+        // CP2: the stored metadata names the grid the file was
+        // actually rendered on — the captured supplier spec for this
+        // side when a stage exists, else the template spec.
+        const stageSpec = productStage
+          ? stageSpecForSide(productStage, s)?.spec
+          : undefined;
         await uploadFile("print", url, s, {
-          width: templateMeta?.spec.widthPx,
-          height: templateMeta?.spec.heightPx,
-          printDpi: templateMeta?.spec.dpi,
+          width: stageSpec?.printWidthPx ?? templateMeta?.spec.widthPx,
+          height: stageSpec?.printHeightPx ?? templateMeta?.spec.heightPx,
+          printDpi: stageSpec?.targetDpi ?? templateMeta?.spec.dpi,
         });
       }
       const mockup = editorRef.current?.exportMockup(1.5, "image/jpeg");
@@ -1457,7 +1497,7 @@ export default function DesignStudio() {
       if (originalSide !== side) setSide(originalSide);
       toast("Export failed: " + e.message);
     }
-  }, [ensureDesign, sides, side, uploadFile, templateMeta, toast]);
+  }, [ensureDesign, sides, side, uploadFile, templateMeta, toast, productStage]);
 
   const downloadPNG = useCallback(() => {
     const url = editorRef.current?.exportPNG(3);
@@ -1500,7 +1540,19 @@ export default function DesignStudio() {
       return;
     }
     try {
-      const spec = templateMeta.spec;
+      // CP2: true size comes from the captured supplier spec for
+      // this side when a stage exists — the same grid the PNG was
+      // rendered on — else the template spec.
+      const stageSpec = productStage
+        ? stageSpecForSide(productStage, side)?.spec
+        : undefined;
+      const spec = stageSpec
+        ? {
+            widthPx: stageSpec.printWidthPx,
+            heightPx: stageSpec.printHeightPx,
+            dpi: stageSpec.targetDpi,
+          }
+        : templateMeta.spec;
       const pdf = await buildPrintPdf(png, spec.widthPx / spec.dpi, spec.heightPx / spec.dpi);
       await uploadFile("print-pdf", pdf, side, {
         width: spec.widthPx,
@@ -1513,10 +1565,52 @@ export default function DesignStudio() {
     } catch (e: any) {
       toast("PDF export failed: " + e.message);
     }
-  }, [templateMeta, side, uploadFile, toast]);
+  }, [templateMeta, side, uploadFile, toast, productStage]);
 
   /* ---- Production gates (Konva spec): DPI auditor + Rule A lock ---- */
-  const audit = auditDesign(sides, templateMeta);
+  // CP2: when a captured stage exists, the auditor measures each side
+  // against the CAPTURED supplier spec for that side (supplier_print_
+  // specs, via the stage payload) — the same geometry the stage
+  // renders and Rule B exports on. A side with no captured spec falls
+  // back to the template spec; with no stage at all, today's single
+  // audit runs unchanged.
+  const audit: DesignAudit = (() => {
+    if (!productStage || !templateMeta) return auditDesign(sides, templateMeta);
+    const merged: DesignAudit = {
+      worstDpi: null,
+      failing: [],
+      perNode: new Map(),
+      isPrintReady: true,
+    };
+    for (const s of Object.keys(sides) as Surface[]) {
+      const hit = stageSpecForSide(productStage, s);
+      const perSide = auditDesign(
+        { [s]: sides[s] },
+        hit
+          ? {
+              ...templateMeta,
+              spec: {
+                ...templateMeta.spec,
+                widthPx: hit.spec.printWidthPx,
+                heightPx: hit.spec.printHeightPx,
+                dpi: hit.spec.targetDpi,
+                source: "supplier",
+              },
+            }
+          : templateMeta,
+      );
+      if (perSide.worstDpi != null) {
+        merged.worstDpi =
+          merged.worstDpi == null
+            ? perSide.worstDpi
+            : Math.min(merged.worstDpi, perSide.worstDpi);
+      }
+      merged.failing.push(...perSide.failing);
+      for (const [k, v] of perSide.perNode) merged.perNode.set(k, v);
+      merged.isPrintReady = merged.isPrintReady && perSide.isPrintReady;
+    }
+    return merged;
+  })();
   const gateReasons: string[] = [];
   if (!audit.isPrintReady) {
     gateReasons.push(
@@ -2323,6 +2417,7 @@ export default function DesignStudio() {
                 zoom={zoom}
                 side={side}
                 templateMeta={mode === "product" ? templateMeta : null}
+                productStage={mode === "product" ? productStage : null}
                 blankPage={activeBlankPage}
                 onSelect={handleSelect}
                 onChange={handleChange}
