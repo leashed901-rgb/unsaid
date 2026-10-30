@@ -83,41 +83,30 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // Footer link maps — real App Router routes.
-  const exploreLinks: FooterLink[] = [
-    { label: "Shop all products", href: "/shop" },
-    { label: "Best sellers", href: "/shop" },
-    { label: "New arrivals", href: "/shop" },
-    { label: "Bundles & gifts", href: "/shop" },
-    { label: "UnSaid signature line", href: "/signature" },
-  ];
+  // Footer link maps — the owner's structure (from his faq.html):
+  // brand blurb + Our world / Help & care / Inspirations, every link
+  // a real top-level route.
   const ourWorldLinks: FooterLink[] = [
-    { label: "How it works", href: "/our-world/how-it-works" },
-    { label: "Gift finder", href: "/our-world/gift-finder" },
-    { label: "Guides & stories", href: "/our-world/guides-stories" },
-    { label: "KinnectAI", href: "/our-world/kinnectai" },
-    { label: "Our story", href: "/our-world/our-story" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "Gift finder", href: "/gift-finder" },
+    { label: "Guides & stories", href: "/guides-stories" },
+    { label: "KinnectAI", href: "/kinnectai" },
+    { label: "Our story", href: "/our-story" },
   ];
   const helpLinks: FooterLink[] = [
-    { label: "Contact us", href: "/help/contact-us" },
+    { label: "Contact us", href: "/contact" },
     { label: "FAQ", href: "/help/faq" },
-    { label: "Shipping & returns", href: "/help/shipping-returns" },
-    { label: "Track your order", href: "/help/track-your-order" },
-    { label: "Size guide", href: "/help/size-guide" },
-    { label: "Login", href: "/help/login" },
+    { label: "Shipping & returns", href: "/shipping-returns" },
+    { label: "Track your order", href: "/track-order" },
+    { label: "Size guide", href: "/size-guide" },
+    { label: "Login", href: "/login" },
   ];
   const inspirationsLinks: FooterLink[] = [
-    { label: "Funeral homes", href: "/our-world" },
-    { label: "Senior living", href: "/our-world" },
-    { label: "Schools & hospitals", href: "/our-world" },
-    { label: "Wedding planners", href: "/our-world" },
-    { label: "Corporate gifting", href: "/our-world" },
-  ];
-  const collectionsLinks: FooterLink[] = [
-    { label: "Kin Keeper Month", href: "/collections/kin-keeper-month" },
-    { label: "Family by Choice", href: "/collections/family-by-choice" },
-    { label: "Just Because", href: "/collections/just-because" },
-    { label: "Day Ones", href: "/collections/day-ones" },
+    { label: "Funeral homes", href: "/funeral-homes" },
+    { label: "Senior living", href: "/senior-living" },
+    { label: "Schools & hospitals", href: "/schools-hospitals" },
+    { label: "Wedding planners", href: "/wedding-planners" },
+    { label: "Corporate gifting", href: "/corporate-gifting" },
   ];
 
   // Admin routes and the marketplace are standalone workspaces — no storefront
@@ -271,25 +260,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-top">
           <div className="footer-brand">
             <Link className="wordmark footer-wordmark" href="/" aria-label="UnSaid home">un<span>said</span><i>®</i></Link>
-            <p>For all the things you<br />never quite say.</p>
+            <p>Thoughtful keepsakes and simple ways to gather, preserve and share the stories behind the things we keep.</p>
             <div className="social-links">
               <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
               <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
               <Link href="/help/contact-us" aria-label="Email"><Mail size={17} /></Link>
             </div>
           </div>
-          <FooterColumn title="Explore" links={exploreLinks} />
           <FooterColumn title="Our world" links={ourWorldLinks} />
           <FooterColumn title="Help & care" links={helpLinks} />
           <FooterColumn title="Inspirations" links={inspirationsLinks} />
-          <FooterColumn title="Collections" links={collectionsLinks} />
         </div>
         <div className="footer-bottom">
-          <span>© 2025 UnSaid. Made with meaning.</span>
+          <span>© Unsaid Memories. Part of the KinnectAI family of products.</span>
           <div>
             <Link href="/help/privacy">Privacy</Link>
-            <Link href="/help/faq">Terms</Link>
-            <Link href="/help/faq">Accessibility</Link>
+            <Link href="/help/terms">Terms</Link>
+            <Link href="/help/accessibility">Accessibility</Link>
             <Link href="/sitemap">Sitemap</Link>
           </div>
           <span className="footer-location">Designed for connection <span>✳</span></span>
@@ -330,7 +317,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="option-label size-label">
                 <span>Choose size</span>
-                <Link href="/help/size-guide">Size guide</Link>
+                <Link href="/size-guide">Size guide</Link>
               </div>
               <div className="size-options">
                 {quickProduct.sizes.map((s) => (

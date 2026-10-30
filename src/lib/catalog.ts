@@ -75,12 +75,14 @@ export const ourWorldArticles: { slug: string; eyebrow: string; title: string; b
 
 // Help articles — used by /help and /help/[slug].
 export const helpArticles: { slug: string; title: string; question: string; answer: string[] }[] = [
-  { slug: "contact-us", title: "Contact us", question: "How do I get in touch?", answer: ["Email us at hello@unsaid.example.", "We reply within one business day, usually faster."] },
+  { slug: "contact-us", title: "Contact us", question: "How do I get in touch?", answer: ["The fastest way is the contact page — your message goes straight to our support team as a ticket, and you get a reference for it.", "We reply within one business day, usually faster."] },
   { slug: "faq", title: "FAQ", question: "Common questions, quick answers.", answer: ["Ordering, shipping, returns, designing — the questions we hear most, answered plainly.", "If you don't see yours, just reach out through the contact page."] },
   { slug: "shipping-returns", title: "Shipping & returns", question: "How long will my order take?", answer: ["Complimentary shipping on orders $75 and over; otherwise shipping is calculated at checkout from the live rates of the maker shipping your items.", "Everything is made to order first, then shipped — checkout shows a delivery estimate for your exact basket before you pay.", "Returns are accepted within 30 days with no restocking fee, and misprints or damage are always refunded in full."] },
   { slug: "track-your-order", title: "Track your order", question: "Where is my order?", answer: ["Once your order ships, you'll get a tracking link by email.", "Tracking is also available in your account — sign in, open Account, and every order shows its status, carrier, and tracking number."] },
   { slug: "size-guide", title: "Size guide", question: "How does it fit?", answer: ["Our apparel runs true to size.", "When in doubt, size up for a relaxed fit, size down for a closer fit.", "Mugs and drinkware are sized in fluid ounces."] },
   { slug: "login", title: "Login", question: "Access your account.", answer: ["Tap Account at the top of any page to sign in right where you are — your bag, your place on the page, and any checkout in progress all stay exactly as they were.", "Signed in, your account holds your orders and tracking, saved addresses, and payment methods."] },
+  { slug: "terms", title: "Terms", question: "The terms the shop runs on.", answer: ["Everything here is made to order. When you place an order, our maker partners produce your pieces and ship them to the address you give at checkout; your contract is with Unsaid Memories, and we stay responsible for your order end to end.", "Prices are shown in US dollars and confirmed at checkout, including the shipping quoted for your basket. Orders of $75 or more ship free. Payment is taken through Stripe when you check out; your order is confirmed once payment succeeds.", "Because pieces are made for you, delivery estimates are exactly that — estimates. The delivery option you choose at checkout shows the window for your basket, and your confirmation email carries your order reference for tracking.", "If something arrives wrong — a misprint, damage, or a defect — tell us within 30 days and we will refund or replace it in full, personalised pieces included. Change-of-mind returns are accepted within 30 days with no restocking fee, as our returns policy sets out.", "Designs you create in the studio stay yours. By publishing a design to a product you give us the licence we need to make and sell that product; you are responsible for having the rights to anything you upload.", "These terms can change as the shop grows; the version in place when you order is the one that applies to that order."] },
+  { slug: "accessibility", title: "Accessibility", question: "Using this shop, comfortably.", answer: ["We want everyone to be able to gather, preserve and share their stories here. The shop is built to work with keyboards and screen readers: pages have clear headings, images carry descriptions, and interactive elements can be reached and used without a mouse.", "Text is set in sizes and contrasts chosen to stay readable, and the layout adapts from large screens down to a phone without hiding content.", "If anything here is hard to use — a page you cannot read, a form you cannot complete, a step that only works one way — please tell us through the contact page. Accessibility reports go to the same support team as everything else, and we will help you complete whatever you were trying to do while we fix the barrier.", "We review accessibility as the shop changes, and we treat a barrier you report as a bug, not a suggestion."] },
   { slug: "privacy", title: "Privacy & cookies", question: "What we collect, and why.", answer: ["We keep only what the shop needs to work: your account details, your orders, and the addresses you save, so we can take payment, make your pieces, and deliver them.", "A few small cookies keep the shop running — one keeps you signed in, one remembers your bag between visits, and one remembers the cookie choice you made in our cookie notice. If you allow it, we also use analytics cookies to understand which pages people visit, so we can make the shop better.", "Your card details are handled by Stripe and never touch our database. Saved cards live at Stripe; we only keep a note of the brand and last four digits so you can recognise them.", "You can shop and check out the same way whether you accept cookies or not — declining simply means we skip the analytics."] },
 ];
 
@@ -174,16 +176,16 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
     eyebrow: "More than a gift",
     groups: [
       { title: "Discover", links: [
-        { label: "How it works", href: "/our-world/how-it-works" },
-        { label: "Gift finder", href: "/our-world/gift-finder" },
-        { label: "Guides & stories", href: "/our-world/guides-stories" },
-        { label: "Our story", href: "/our-world/our-story" },
+        { label: "How it works", href: "/how-it-works" },
+        { label: "Gift finder", href: "/gift-finder" },
+        { label: "Guides & stories", href: "/guides-stories" },
+        { label: "Our story", href: "/our-story" },
       ] },
       { title: "Explore", links: [
         { label: "The Memory Box", href: "/our-world/the-memory-box" },
-        { label: "KinnectAI", href: "/our-world/kinnectai" },
+        { label: "KinnectAI", href: "/kinnectai" },
         { label: "Community partnerships", href: "/our-world" },
-        { label: "Corporate gifting", href: "/our-world" },
+        { label: "Corporate gifting", href: "/corporate-gifting" },
         { label: "Learn more about our world", href: "/our-world" },
       ] },
     ],
