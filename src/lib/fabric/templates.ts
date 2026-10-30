@@ -97,6 +97,28 @@ const DEFAULT_DPI = 300;
 const BLEED_IN = 0.125;
 const SAFE_IN = 0.25;
 
+/**
+ * "Canvas" names the poster substrate only when the name presents it
+ * as wall art: leading the name ("Canvas (in)", "Canvas Print"), in a
+ * substrate phrase ("canvas prints / wraps / pictures", "framed
+ * canvas", "stretched canvases"), carrying a size suffix ("Thin
+ * Canvas (in)"), or trailing ("Easel Back Canvas"). A bare mid-name
+ * "canvas" is a brand or fabric word instead — the previous rule
+ * matched it anywhere, so "Bella + Canvas" apparel classified as
+ * Poster. (Walk-caught 2026-10-30; impact-audited over every distinct
+ * catalog name: only apparel and canvas fabric goods change kind.)
+ */
+function isCanvasWallArt(name: string): boolean {
+  const lower = name.toLowerCase();
+  return (
+    /^canvas\b/.test(lower) ||
+    /\bcanvas (print|prints|wrap|wraps|pictures?)\b/.test(lower) ||
+    /\bcanvas \(/.test(lower) ||
+    /\b(framed|faux|easel back|gallery|stretched) canvases?\b/.test(lower) ||
+    /\bcanvas\s*$/.test(lower)
+  );
+}
+
 export function classifyKind(name: string): TemplateKind {
   const n = ` ${name.toLowerCase()} `;
   if (/tumbler/.test(n)) return "tumbler";
@@ -105,7 +127,8 @@ export function classifyKind(name: string): TemplateKind {
   if (/enamel|camp cup|camping mug/.test(n)) return "cup";
   if (/mug|cup/.test(n)) return "mug";
   if (/tote/.test(n)) return "tote";
-  if (/poster|print set|wall art|canvas/.test(n)) return "poster";
+  if (/poster|print set|wall art/.test(n)) return "poster";
+  if (isCanvasWallArt(name)) return "poster";
   if (/tee|t-shirt|tshirt|shirt|tank|onesie|bodysuit|apparel|hood/.test(n))
     return "tee";
   return "generic";

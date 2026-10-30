@@ -56,10 +56,12 @@ import {
 } from "@/lib/fabric/dpi";
 import type { ProductStage } from "@/lib/fabric/product-stage";
 import {
+  classifyKind,
   colorNameToHex,
   type ResolvedTemplate,
   type Surface,
 } from "@/lib/fabric/templates";
+import { KIND_TO_PRODUCT_TYPE_FALLBACK } from "@/lib/fabric/catalog-shared";
 import type {
   AnnotationState,
   BookState,
@@ -97,7 +99,7 @@ interface CatalogListItem {
   variant_count: number | null;
   category_path: string[];
   kind: string;
-  productType: ProductType;
+  productType: ProductType | null;
   minPrice: number | null;
   colors: string[];
 }
@@ -370,19 +372,25 @@ export default function DesignStudio() {
   // templates) from GET /api/admin/studio/product-stage. null = no
   // captured stage — the editor then behaves exactly as before.
   const [productStage, setProductStage] = useState<ProductStage | null>(null);
-  const loadProductStage = useCallback(async (catalogProductId: string) => {
-    try {
-      const res = await fetch(
-        `/api/admin/studio/product-stage?catalogProductId=${encodeURIComponent(catalogProductId)}`,
-      );
-      if (!res.ok) throw new Error("no-stage");
-      setProductStage((await res.json()) as ProductStage);
-    } catch {
-      // 404 (no capture for this product) or a network hiccup: the
-      // plain stage, zero visible disruption.
-      setProductStage(null);
-    }
-  }, []);
+  const loadProductStage = useCallback(
+    async (catalogProductId: string): Promise<ProductStage | null> => {
+      try {
+        const res = await fetch(
+          `/api/admin/studio/product-stage?catalogProductId=${encodeURIComponent(catalogProductId)}`,
+        );
+        if (!res.ok) throw new Error("no-stage");
+        const stage = (await res.json()) as ProductStage;
+        setProductStage(stage);
+        return stage;
+      } catch {
+        // 404 (no capture for this product) or a network hiccup: the
+        // plain stage, zero visible disruption.
+        setProductStage(null);
+        return null;
+      }
+    },
+    [],
+  );
   const [productType, setProductType] = useState<ProductType>("Classic Tee");
   const [garmentColor, setGarmentColor] = useState("#ffffff");
   const [garmentColorName, setGarmentColorName] = useState<string | null>(null);
@@ -925,7 +933,10 @@ export default function DesignStudio() {
         const detail = data as CatalogDetail;
         setCatalogDetail(detail);
         // CP2: hydrate the editor's real product stage for this product.
-        void loadProductStage(item.id);
+        // Awaited so the toast below can announce the CAPTURED spec
+        // when one is bound — the same numbers the canvas guide
+        // shows — instead of the template's default spec.
+        const stage = await loadProductStage(item.id);
         setProductType(detail.template.productType);
         if (!productTitle) setProductTitle(detail.product.name);
         if (!categoryId && detail.product.category_id) {
@@ -942,14 +953,17 @@ export default function DesignStudio() {
           setGarmentColor(colorNameToHex(firstColor));
         }
         markDirty();
+        const stageHit = stage ? stageSpecForSide(stage, side) : null;
         toast(
-          `Template loaded: ${detail.template.spec.widthPx}×${detail.template.spec.heightPx}px @${detail.template.spec.dpi} DPI (${detail.template.spec.source} spec)`,
+          stageHit
+            ? `Template loaded: ${stageHit.spec.printWidthPx}×${stageHit.spec.printHeightPx}px @${stageHit.spec.targetDpi} DPI (supplier spec)`
+            : `Template loaded: ${detail.template.spec.widthPx}×${detail.template.spec.heightPx}px @${detail.template.spec.dpi} DPI (${detail.template.spec.source} spec)`,
         );
       } catch (e: any) {
         toast("Product load failed: " + e.message);
       }
     },
-    [productTitle, categoryId, retailPrice, markDirty, toast, loadProductStage],
+    [productTitle, categoryId, retailPrice, markDirty, toast, loadProductStage, side],
   );
 
   /* ---- Save / reopen ---- */
@@ -1999,6 +2013,17 @@ export default function DesignStudio() {
             }
           : null;
 
+  /* Walk-fix (2026-10-30): the Product tab's print-size/resolution
+   * readout follows the BOUND stage. When a captured stage is bound,
+   * it presents the captured supplier spec for the active side — the
+   * same numbers the canvas guide shows — not the template's default
+   * spec. No captured stage (or none for this side) → null, and the
+   * readout renders the template spec exactly as before. */
+  const boundStageSpec =
+    productStage && catalogDetail
+      ? stageSpecForSide(productStage, side)?.spec ?? null
+      : null;
+
   /* Product-card grid + pager, shared by search results and the card
    * browser's product level (Level 3). */
   const catalogProductGrid = (
@@ -2022,7 +2047,10 @@ export default function DesignStudio() {
             : <div className="design-art">▧</div>}
           <p style={{ fontWeight: 600 }}>{p.name}</p>
           <p className="small-muted">
-            {p.supplier_name ?? ""} · {p.productType}
+            {/* Kind label: the route derives it from classifyKind for
+                every card; the fallback re-derives it the same way so
+                a card never renders without one. */}
+            {p.supplier_name ?? ""} · {p.productType ?? KIND_TO_PRODUCT_TYPE_FALLBACK[classifyKind(p.name)]}
             {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
             {p.variant_count != null ? ` · ${p.variant_count} variants` : ""}
           </p>
@@ -3033,8 +3061,8 @@ export default function DesignStudio() {
                   <div className="detail-list">
                     <div><span className="detail-label">Product</span><span className="detail-value">{catalogDetail.product.name}</span></div>
                     <div><span className="detail-label">Supplier</span><span className="detail-value">{catalogDetail.product.supplier_name ?? "—"}</span></div>
-                    <div><span className="detail-label">Print size</span><span className="detail-value">{catalogDetail.template.spec.widthPx}×{catalogDetail.template.spec.heightPx}px</span></div>
-                    <div><span className="detail-label">Resolution</span><span className="detail-value">{catalogDetail.template.spec.dpi} DPI · {catalogDetail.template.spec.source} spec</span></div>
+                    <div><span className="detail-label">Print size</span><span className="detail-value">{boundStageSpec ? `${boundStageSpec.printWidthPx}×${boundStageSpec.printHeightPx}px` : `${catalogDetail.template.spec.widthPx}×${catalogDetail.template.spec.heightPx}px`}</span></div>
+                    <div><span className="detail-label">Resolution</span><span className="detail-value">{boundStageSpec ? `${boundStageSpec.targetDpi} DPI · supplier spec` : `${catalogDetail.template.spec.dpi} DPI · ${catalogDetail.template.spec.source} spec`}</span></div>
                     <div><span className="detail-label">Bleed / safe</span><span className="detail-value">{catalogDetail.template.spec.bleedPx}px / {catalogDetail.template.spec.safePx}px</span></div>
                     <div><span className="detail-label">Variants</span><span className="detail-value">{catalogDetail.variants.length}</span></div>
                   </div>
