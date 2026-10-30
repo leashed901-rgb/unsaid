@@ -44,18 +44,32 @@ interface DesignFacts {
 }
 
 function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
+  // A flipped node (negative scale) renders in the negative direction
+  // from its anchor; span() maps (origin, size, scale) to the true
+  // on-canvas start + positive size either way.
+  const span = (origin: number, size: number, scale: number) => {
+    const a = origin;
+    const b = origin + size * scale;
+    return { start: Math.min(a, b), size: Math.abs(b - a) };
+  };
   switch (n.kind) {
-    case "text":
-      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.fontSize * 1.3 * n.scaleY };
+    case "text": {
+      const sx = span(n.x, n.width, n.scaleX);
+      const sy = span(n.y, n.fontSize * 1.3, n.scaleY);
+      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
+    }
     case "rect":
-    case "image":
-      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.height * n.scaleY };
+    case "image": {
+      const sx = span(n.x, n.width, n.scaleX);
+      const sy = span(n.y, n.height, n.scaleY);
+      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
+    }
     case "circle":
       return {
-        x: n.x - n.radius * n.scaleX,
-        y: n.y - n.radius * n.scaleY,
-        w: n.radius * 2 * n.scaleX,
-        h: n.radius * 2 * n.scaleY,
+        x: n.x - n.radius * Math.abs(n.scaleX),
+        y: n.y - n.radius * Math.abs(n.scaleY),
+        w: n.radius * 2 * Math.abs(n.scaleX),
+        h: n.radius * 2 * Math.abs(n.scaleY),
       };
     case "line": {
       if (!n.points.length) return { x: n.x, y: n.y, w: 0, h: 0 };
@@ -66,11 +80,15 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         minY = Math.min(minY, n.points[i + 1]);
         maxY = Math.max(maxY, n.points[i + 1]);
       }
+      const xa = n.x + minX * n.scaleX;
+      const xb = n.x + maxX * n.scaleX;
+      const ya = n.y + minY * n.scaleY;
+      const yb = n.y + maxY * n.scaleY;
       return {
-        x: n.x + minX * n.scaleX,
-        y: n.y + minY * n.scaleY,
-        w: Math.max(0, (maxX - minX) * n.scaleX),
-        h: Math.max(0, (maxY - minY) * n.scaleY),
+        x: Math.min(xa, xb),
+        y: Math.min(ya, yb),
+        w: Math.abs(xb - xa),
+        h: Math.abs(yb - ya),
       };
     }
     case "group": {
@@ -85,11 +103,15 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         y1 = Math.max(y1, b.y + b.h);
       }
       if (!n.children.length) return { x: n.x, y: n.y, w: 0, h: 0 };
+      const gxa = n.x + x0 * n.scaleX;
+      const gxb = n.x + x1 * n.scaleX;
+      const gya = n.y + y0 * n.scaleY;
+      const gyb = n.y + y1 * n.scaleY;
       return {
-        x: n.x + x0 * n.scaleX,
-        y: n.y + y0 * n.scaleY,
-        w: Math.max(0, (x1 - x0) * n.scaleX),
-        h: Math.max(0, (y1 - y0) * n.scaleY),
+        x: Math.min(gxa, gxb),
+        y: Math.min(gya, gyb),
+        w: Math.abs(gxb - gxa),
+        h: Math.abs(gyb - gya),
       };
     }
   }

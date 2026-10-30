@@ -637,12 +637,16 @@ function TextNodeView({
       }}
       onTransformEnd={(e: TransformEndEvt) => {
         const t = e.target as Konva.Text;
-        const newScale = t.scaleX();
-        // For text we bake the scale into fontSize for crisp editing.
+        const sx = t.scaleX();
+        const sy = t.scaleY();
+        // For text we bake the scale's MAGNITUDE into fontSize for
+        // crisp editing — but the SIGN stays on scaleX/scaleY, because
+        // the sign is exactly how a flip is stored; resetting it to 1
+        // would silently un-flip the layer.
         onChange(node.id, {
-          scaleX: 1,
-          scaleY: 1,
-          fontSize: Math.max(6, Math.round(node.fontSize * newScale)),
+          scaleX: sx < 0 ? -1 : 1,
+          scaleY: sy < 0 ? -1 : 1,
+          fontSize: Math.max(6, Math.round(node.fontSize * Math.abs(sx))),
         });
         onCommit();
       }}

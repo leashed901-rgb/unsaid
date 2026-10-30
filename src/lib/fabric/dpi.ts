@@ -65,11 +65,13 @@ export function nodeCanvasSize(node: DesignNode): { w: number; h: number } {
   switch (node.kind) {
     case "image":
     case "rect":
-      return { w: node.width * node.scaleX, h: node.height * node.scaleY };
+      // Math.abs: flipped nodes carry negative scales — a footprint is
+      // always a positive size.
+      return { w: node.width * Math.abs(node.scaleX), h: node.height * Math.abs(node.scaleY) };
     case "circle":
-      return { w: node.radius * 2 * node.scaleX, h: node.radius * 2 * node.scaleY };
+      return { w: node.radius * 2 * Math.abs(node.scaleX), h: node.radius * 2 * Math.abs(node.scaleY) };
     case "text":
-      return { w: node.width * node.scaleX, h: node.fontSize * 1.3 * node.scaleY };
+      return { w: node.width * Math.abs(node.scaleX), h: node.fontSize * 1.3 * Math.abs(node.scaleY) };
     case "line": {
       // Stroke footprint = the points' extent, scaled.
       if (!node.points.length) return { w: 0, h: 0 };
@@ -81,8 +83,8 @@ export function nodeCanvasSize(node: DesignNode): { w: number; h: number } {
         maxY = Math.max(maxY, node.points[i + 1]);
       }
       return {
-        w: Math.max(0, (maxX - minX) * node.scaleX),
-        h: Math.max(0, (maxY - minY) * node.scaleY),
+        w: Math.max(0, (maxX - minX) * Math.abs(node.scaleX)),
+        h: Math.max(0, (maxY - minY) * Math.abs(node.scaleY)),
       };
     }
     case "group": {
@@ -95,7 +97,7 @@ export function nodeCanvasSize(node: DesignNode): { w: number; h: number } {
         w = Math.max(w, child.x + cs.w);
         h = Math.max(h, child.y + cs.h);
       }
-      return { w: w * node.scaleX, h: h * node.scaleY };
+      return { w: w * Math.abs(node.scaleX), h: h * Math.abs(node.scaleY) };
     }
   }
 }

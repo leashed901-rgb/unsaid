@@ -389,6 +389,23 @@ export default function DesignStudio() {
   const handleCommit = useCallback(() => markDirty(), [markDirty]);
   const handleTextEditMode = useCallback((id: string | null) => setTextEditId(id), []);
 
+  // Flip the selected layer: a flip is stored as the SIGN of the
+  // node's scale (scaleX/scaleY -1), so it saves, reloads and prints
+  // exactly like any other transform.
+  const flipSelected = useCallback(
+    (axis: "x" | "y") => {
+      if (!selectedNode) return;
+      handleChange(
+        selectedNode.id,
+        (axis === "x"
+          ? { scaleX: -(selectedNode.scaleX || 1) }
+          : { scaleY: -(selectedNode.scaleY || 1) }) as Partial<DesignNode>,
+      );
+      handleCommit();
+    },
+    [selectedNode, handleChange, handleCommit],
+  );
+
   const setCanvasZoom = useCallback((z: number) => {
     setZoom(Math.max(0.65, Math.min(1.35, z)));
   }, []);
@@ -1336,6 +1353,8 @@ export default function DesignStudio() {
                   <b style={{ fontSize: 11 }}>{drawStroke.strokeWidth}px</b>
                 </>
               )}
+              <button className="iconbtn" title="Flip selected sideways" data-tip="Mirror the selected piece left-to-right. Pick a layer on the canvas first." disabled={!selectedNode} onClick={() => flipSelected("x")}>⇋</button>
+              <button className="iconbtn" title="Flip selected upside-down" data-tip="Flip the selected piece upside-down. Pick a layer on the canvas first." disabled={!selectedNode} onClick={() => flipSelected("y")}>⇅</button>
             </div>
             <div className="tool-group">
               <button
@@ -1451,6 +1470,14 @@ export default function DesignStudio() {
                     </div>
                     <div className="field"><label>Rotation °</label>
                       <input type="number" value={Math.round(selectedNode.rotation)} onChange={(e) => handleChange(selectedNode.id, { rotation: Number(e.target.value) } as Partial<DesignNode>)} data-tip="Turn the piece, in degrees. 0 is straight — try a small number like 5 or −5 for a gentle tilt." />
+                    </div>
+                  </div>
+                  <div className="field-row">
+                    <div className="field"><label>Flip / mirror</label>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => flipSelected("x")} data-tip="Mirror the selected piece left-to-right, like looking at it in a mirror. Click again to flip it back.">⇋ Flip sideways</button>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => flipSelected("y")} data-tip="Flip the selected piece upside-down. Click again to flip it back.">⇅ Flip upside-down</button>
+                      </div>
                     </div>
                   </div>
                   {selectedNode.kind === "image" && (() => {
