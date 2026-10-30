@@ -43,6 +43,7 @@ import {
 } from "@/lib/taxonomy";
 import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
 import { PromoBand } from "@/components/promo-band";
+import { ShopFeatureBands } from "@/components/shop-feature-bands";
 
 // Unique icon for every department and common subcategory
 function catIcon(name: string, parentName: string = ""): React.ReactNode {
@@ -570,6 +571,10 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
           )}
         </div>
       </div>
+
+      {/* The owner's feature bands — Featured collections + Your
+          people — on every shop page, above the site footer. */}
+      <ShopFeatureBands />
     </div>
   );
 }

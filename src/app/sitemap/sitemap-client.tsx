@@ -3,8 +3,16 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
+import { findNodePathByName, taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
+
+// Only relationships that exist in the taxonomy get a sitemap link —
+// the lib/catalog list still describes "Ride or Die", but no such
+// category exists in the taxonomy or the DB, so its page 404'd.
+const relationshipChain = findNodePathByName("Relationships");
+const relationshipSlugs = new Set(
+  (relationshipChain?.[relationshipChain.length - 1]?.children ?? []).map((c) => c.slug),
+);
 
 // The non-shop pages of the store, from the app's own route data.
 const PAGE_LINKS: { label: string; href: string }[] = [
@@ -31,7 +39,9 @@ const PAGE_LINKS: { label: string; href: string }[] = [
   { label: "Help & care", href: "/help" },
   ...helpArticles.map((a) => ({ label: `Help — ${a.title}`, href: `/help/${a.slug}` })),
   { label: "Relationships", href: "/relationships" },
-  ...relationships.map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
+  ...relationships
+    .filter((r) => relationshipSlugs.has(r.slug))
+    .map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
   { label: "Our world", href: "/our-world" },
   ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
 ];
