@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Asterisk,
   GraduationCap,
   Heart,
   HeartHandshake,
@@ -31,15 +32,18 @@ const ICONS = {
 
 function BandCardView({ card }: { card: BandCard }) {
   const Icon = card.icon ? ICONS[card.icon] : null;
+  // If a catalogue CDN asset ever fails to load, fall back to the
+  // branded placeholder rather than a broken-image icon.
+  const [imgFailed, setImgFailed] = useState(false);
   return (
     <Link href={card.href} className="band-card">
       <span className="band-card-media">
-        {card.image ? (
+        {card.image && !imgFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={card.image} alt="" loading="lazy" />
+          <img src={card.image} alt="" loading="lazy" onError={() => setImgFailed(true)} />
         ) : (
           <span className="band-card-placeholder" aria-hidden="true">
-            ✳
+            <Asterisk size={34} />
           </span>
         )}
         {card.badge && <span className="band-card-badge">{card.badge}</span>}
