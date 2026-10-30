@@ -58,10 +58,10 @@ export function OrderTransition({ orderId, current, allowed }: { orderId: string
     <div>
       <label className="fabric-label">Move order from {current}</label>
       <div style={{ display: "flex", gap: 8 }}>
-        <select className="fabric-select" value={to} onChange={(e) => setTo(e.target.value)}>
+        <select className="fabric-select" value={to} onChange={(e) => setTo(e.target.value)} data-tip="Pick the order's next stage — for example, from “confirmed” to “in production” when the printer starts work.">
           {allowed.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
         </select>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !to}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !to} data-tip="Move this order to the stage you picked. The order's history keeps a record of every move."
           onClick={() => run(() => post(`/api/admin/erp/orders/${orderId}`, { action: "transition", to }), `Order moved to ${to}.`)}>
           Apply
         </button>
@@ -77,9 +77,9 @@ export function OrderNoteForm({ orderId }: { orderId: string }) {
   return (
     <div>
       <label className="fabric-label">Add note</label>
-      <textarea className="fabric-textarea" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Internal note…" />
+      <textarea className="fabric-textarea" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Internal note…" data-tip="Notes are private — only staff see them. Customers never see order notes." />
       <div style={{ marginTop: 8 }}>
-        <button className="fabric-btn" disabled={busy || !body.trim()}
+        <button className="fabric-btn" disabled={busy || !body.trim()} data-tip="Save this note on the order's record, with today's date."
           onClick={() => run(async () => { await post(`/api/admin/erp/orders/${orderId}`, { action: "note", body }); setBody(""); }, "Note added.")}>
           Add note
         </button>
@@ -95,14 +95,14 @@ export function SupplierPush({ orderId, fulfillments }: { orderId: string; fulfi
   return (
     <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy} data-tip="Send this order to the printing suppliers. Printful orders start as drafts — nothing is printed and nothing is charged until you press Confirm."
           onClick={() => run(async () => {
             const r = await post(`/api/admin/erp/orders/${orderId}/push`, { action: "push" });
             setDetail(JSON.stringify(r, null, 2));
           }, "Push completed — see detail below.")}>
           Push to suppliers
         </button>
-        <button className="fabric-btn" disabled={busy}
+        <button className="fabric-btn" disabled={busy} data-tip="Ask the suppliers for the newest tracking numbers and delivery news for this order."
           onClick={() => run(async () => {
             const r = await post(`/api/admin/erp/orders/${orderId}/push`, { action: "sync" });
             setDetail(JSON.stringify(r, null, 2));
@@ -110,7 +110,7 @@ export function SupplierPush({ orderId, fulfillments }: { orderId: string; fulfi
           Sync tracking
         </button>
         {fulfillments.filter((f) => f.status === "submitted" && f.supplier_order_external_id).map((f) => (
-          <button key={f.id} className="fabric-btn" disabled={busy}
+          <button key={f.id} className="fabric-btn" disabled={busy} data-tip="Tell the supplier to start printing for real. This is the point of no return — after this, the item gets made and your account is charged."
             onClick={() => run(() => post(`/api/admin/erp/orders/${orderId}/push`, { action: "confirm", fulfillmentOrderId: f.id }), "Sent to production.")}>
             Confirm #{f.supplier_order_external_id} to production
           </button>
@@ -132,7 +132,7 @@ export function FulfillmentAdvance({ fulfillmentId, status }: { fulfillmentId: s
   return (
     <span>
       {next ? (
-        <button className="fabric-btn fabric-btn-sm" disabled={busy}
+        <button className="fabric-btn fabric-btn-sm" disabled={busy} data-tip={`Move this packing job one step forward, to “${next}”.`}
           onClick={() => run(() => post(`/api/admin/erp/fulfillment`, { fulfillmentId, to: next }), `Moved to ${next}.`)}>
           → {next}
         </button>
@@ -144,6 +144,12 @@ export function FulfillmentAdvance({ fulfillmentId, status }: { fulfillmentId: s
 
 // ── Returns ──────────────────────────────────────────────────────────────────
 
+const RETURN_TIPS: Record<string, string> = {
+  approve: "Approve this return — the customer may send the item back.",
+  receive: "Mark the returned item as arrived back with you.",
+  complete: "Finish this return. Any refund is given from Accounting or the customer's page.",
+};
+
 export function ReturnActions({ rmaId, status }: { rmaId: string; status: string }) {
   const { busy, error, ok, run } = useAction();
   const actions: { key: "approve" | "receive" | "complete"; label: string }[] = [];
@@ -153,7 +159,7 @@ export function ReturnActions({ rmaId, status }: { rmaId: string; status: string
   return (
     <span style={{ display: "inline-flex", gap: 6 }}>
       {actions.map((a) => (
-        <button key={a.key} className="fabric-btn fabric-btn-sm" disabled={busy}
+        <button key={a.key} className="fabric-btn fabric-btn-sm" disabled={busy} data-tip={RETURN_TIPS[a.key]}
           onClick={() => run(() => post(`/api/admin/erp/returns`, { rmaId, action: a.key }), `${a.label} done.`)}>
           {a.label}
         </button>
@@ -172,13 +178,13 @@ export function InventoryRowActions({ skuId, warehouseId, skuLabel }: { skuId: s
   return (
     <div style={{ minWidth: 220 }}>
       <div style={{ display: "flex", gap: 6 }}>
-        <select className="fabric-select" value={mode} onChange={(e) => setMode(e.target.value as any)} style={{ maxWidth: 105 }}>
+        <select className="fabric-select" value={mode} onChange={(e) => setMode(e.target.value as any)} style={{ maxWidth: 105 }} data-tip="“Adjust” adds or takes away a number (use a minus, like −2). “Count” sets the exact number you physically counted. “Damaged” writes off broken stock.">
           <option value="adjust">Adjust ±</option>
           <option value="count">Count =</option>
           <option value="damage">Damaged</option>
         </select>
         <input className="fabric-input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="Qty" style={{ maxWidth: 80 }} />
-        <button className="fabric-btn fabric-btn-sm" disabled={busy || qty === ""}
+        <button className="fabric-btn fabric-btn-sm" disabled={busy || qty === ""} data-tip="Save this stock change for this item. The count updates right away."
           onClick={() => run(() => post(`/api/admin/erp/inventory`, {
             action: mode === "damage" ? "damage" : mode, skuId, warehouseId, quantity: Number(qty),
             reason: `${mode} via inventory list (${skuLabel})`,
@@ -229,7 +235,7 @@ export function ReceiveStockForm({ variants, warehouses }: {
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !skuId || !warehouseId || !quantity}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !skuId || !warehouseId || !quantity} data-tip="Add this delivery to the warehouse count. Use it when new stock arrives."
           onClick={() => run(() => post(`/api/admin/erp/inventory`, {
             action: "receive", skuId, warehouseId, quantity: Number(quantity),
             unitCost: unitCost ? Number(unitCost) : undefined, binLocation: bin || undefined,
@@ -278,7 +284,7 @@ export function TransferForm({ variants, warehouses }: {
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
-        <button className="fabric-btn" disabled={busy || !quantity || from === to}
+        <button className="fabric-btn" disabled={busy || !quantity || from === to} data-tip="Move stock from one warehouse to the other. The total you own stays the same — only the location changes."
           onClick={() => run(() => post(`/api/admin/erp/inventory`, {
             action: "transfer", skuId, warehouseId: from, toWarehouseId: to, quantity: Number(quantity),
             reason: "Warehouse transfer",
@@ -299,6 +305,7 @@ export function CatalogStatusToggle({ productId, status }: { productId: string; 
   return (
     <span>
       <button className="fabric-btn fabric-btn-sm" disabled={busy}
+        data-tip={status === "published" ? "Hide this product from the shop. It stays in your list — nothing is deleted, and you can publish it again any time." : "Publish this product so shoppers can see it and buy it."}
         onClick={() => run(() => post(`/api/admin/erp/catalog`, { productId, status: next }), `Product ${next === "published" ? "published" : "hidden (draft)"}.`)}>
         {status === "published" ? "Hide" : "Publish"}
       </button>
@@ -319,7 +326,7 @@ export function CreateCategoryForm({ parents }: { parents: { id: string; label: 
           <option value="">Top level</option>
           {parents.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !name.trim()}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !name.trim()} data-tip="Create this category — a shelf in your shop that products sit on, like “Mugs” or “Wall Art”."
           onClick={() => run(async () => {
             const res = await fetch(`/api/admin/categories`, {
               method: "POST", headers: { "Content-Type": "application/json" },
@@ -365,7 +372,7 @@ export function LabelForm({ fulfillments }: { fulfillments: { id: string; label:
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !fulfillmentId || !tracking}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !fulfillmentId || !tracking} data-tip="Record this parcel's label and tracking number, so the customer can follow their delivery."
           onClick={() => run(() => post(`/api/admin/erp/shipping`, { fulfillmentId, carrier, trackingNumber: tracking }), "Label recorded.")}>
           Print postage label (record)
         </button>
@@ -386,7 +393,7 @@ export function VendorForm() {
       <div style={{ display: "flex", gap: 8 }}>
         <input className="fabric-input" value={legalName} onChange={(e) => setLegalName(e.target.value)} placeholder="Vendor legal name" />
         <input className="fabric-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !legalName.trim()}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !legalName.trim()} data-tip="Add this company as a vendor — a business you buy stock or supplies from."
           onClick={() => run(() => post(`/api/admin/erp/purchasing`, { action: "create_vendor", legalName, email: email || undefined }), "Vendor created.")}>
           Add vendor
         </button>
@@ -435,7 +442,7 @@ export function PurchaseOrderForm({ vendors, variants }: {
         </div>
       </div>
       <div style={{ marginTop: 10 }}>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !vendorId || !description || !quantity || !unitCost}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !vendorId || !description || !quantity || !unitCost} data-tip="Create a purchase order — your written promise to buy these items from this vendor. It becomes a bill when the goods arrive."
           onClick={() => run(() => post(`/api/admin/erp/purchasing`, {
             action: "create_po", vendorId,
             lines: [{ description, quantity: Number(quantity), unitCost: Number(unitCost), skuId: skuId || undefined }],
@@ -456,7 +463,7 @@ export function ReceivePoButton({ billId, warehouses }: { billId: string; wareho
       <select className="fabric-select" value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} style={{ maxWidth: 160 }}>
         {warehouses.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
       </select>
-      <button className="fabric-btn fabric-btn-sm" disabled={busy || !warehouseId}
+      <button className="fabric-btn fabric-btn-sm" disabled={busy || !warehouseId} data-tip="Mark this delivery as arrived, and add its items to stock in the warehouse you picked."
         onClick={() => run(() => post(`/api/admin/erp/purchasing`, { action: "receive_po", billId, warehouseId }), "Received into stock.")}>
         Receive
       </button>
@@ -500,7 +507,7 @@ export function CreateOrderForm({ variants }: { variants: { id: string; label: s
         </div>
       </div>
       <div style={{ marginTop: 12 }}>
-        <button className="fabric-btn fabric-btn-primary" disabled={busy || !email || !skuId}
+        <button className="fabric-btn fabric-btn-primary" disabled={busy || !email || !skuId} data-tip="Create this order. It lands in the Orders list just like an order from the shop's website."
           onClick={() => run(async () => {
             const variant = variants.find((v) => v.id === skuId);
             const r = await post(`/api/admin/erp/orders`, {
@@ -519,7 +526,7 @@ export function CreateOrderForm({ variants }: { variants: { id: string; label: s
 
 export function PrintButton() {
   return (
-    <button className="fabric-btn fabric-btn-primary fabric-no-print" onClick={() => window.print()}>
+    <button className="fabric-btn fabric-btn-primary fabric-no-print" onClick={() => window.print()} data-tip="Print the packing slip — the paper that goes inside the parcel so the customer knows what's in the box.">
       Print packing slip
     </button>
   );

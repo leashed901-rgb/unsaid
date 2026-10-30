@@ -71,7 +71,7 @@ export function Card({ title, children, href }: { title: string; children: React
     <section className="fabric-card acct-card">
       <div className="acct-card-head">
         <h3>{title}</h3>
-        {href ? <Link href={href} className="acct-link">View all →</Link> : null}
+        {href ? <Link href={href} className="acct-link" data-tip="Open the full list on its own page.">View all →</Link> : null}
       </div>
       {children}
     </section>

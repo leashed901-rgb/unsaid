@@ -206,21 +206,21 @@ export default function CustomerActions({ customer }: { customer: CustomerLite }
 
   return (
     <div className="crm-menu">
-      <button className="crm-btn crm-ghost crm-sm" onClick={() => setOpen((o) => !o)} type="button">
+      <button className="crm-btn crm-ghost crm-sm" onClick={() => setOpen((o) => !o)} type="button" data-tip="Things you can do with this customer — message them, take a payment, add a note, and more.">
         Actions ▾
       </button>
       {open && (
         <div className="crm-menu-list">
-          <button onClick={() => choose("view")}>View customer</button>
-          <button onClick={() => choose("edit")}>Edit customer</button>
-          <button onClick={() => choose("message")}>Send message</button>
-          <button onClick={() => choose("call")}>Call customer</button>
-          <button onClick={() => choose("note")}>Add note</button>
-          <button onClick={() => choose("payment")}>Take payment</button>
-          <button onClick={() => choose("invoice")}>Create invoice</button>
-          <button onClick={() => choose("refund")}>Issue refund</button>
-          <button onClick={() => choose("magic")}>Send magic link</button>
-          <button onClick={() => choose("archive")} style={{ color: "#c62f3b" }}>Archive customer</button>
+          <button onClick={() => choose("view")} data-tip="Open this customer's full page — their orders, balance, and history.">View customer</button>
+          <button onClick={() => choose("edit")} data-tip="Change this customer's details — name, email, phone, address.">Edit customer</button>
+          <button onClick={() => choose("message")} data-tip="Write to this customer by email or text message.">Send message</button>
+          <button onClick={() => choose("call")} data-tip="Create a reminder to call this customer, and keep a record of it.">Call customer</button>
+          <button onClick={() => choose("note")} data-tip="Add a private note — only staff see it. The customer never does.">Add note</button>
+          <button onClick={() => choose("payment")} data-tip="Record money this customer paid you — card, cash, or bank transfer.">Take payment</button>
+          <button onClick={() => choose("invoice")} data-tip="Create a bill for this customer. It starts as a draft in Accounting.">Create invoice</button>
+          <button onClick={() => choose("refund")} data-tip="Give money back to this customer. You'll be asked for a reason.">Issue refund</button>
+          <button onClick={() => choose("magic")} data-tip="Email this customer a one-click sign-in link for their shop account — no password needed.">Send magic link</button>
+          <button onClick={() => choose("archive")} style={{ color: "#c62f3b" }} data-tip="Archive this customer — they become inactive and leave the everyday lists. Their orders and history stay saved.">Archive customer</button>
         </div>
       )}
       {editOpen && <CustomerFormModal customer={customer} onClose={() => setEditOpen(false)} />}

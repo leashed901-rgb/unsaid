@@ -225,6 +225,9 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Security & 2FA", href: "/admin/system/security" },
     ],
   },
+  // No module code: the Help Center is visible to every signed-in
+  // admin, always. Plain-language guides for the whole admin.
+  { id: "help", label: "Help Center", icon: "CircleHelp", href: "/admin/help" },
 ];
 
 /** Every href the tree points at — used by the completeness sweep. */

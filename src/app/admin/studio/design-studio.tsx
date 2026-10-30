@@ -923,31 +923,31 @@ export default function DesignStudio() {
       <header className="topbar">
         <div className="brand"><span className="brandmark">✳</span> fabric</div>
         <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{projectName}</b></div>
-        <a className="btn btn-ghost btn-sm" href="/admin/products" title="Open product library">
+        <a className="btn btn-ghost btn-sm" href="/admin/products" data-tip="Open the product list — every product you can design on or sell.">
           <span aria-hidden="true">▤</span> Products
         </a>
-        <a className="btn btn-ghost btn-sm" href="/admin/studio/collection-builder" title="Build a collection from designs">
+        <a className="btn btn-ghost btn-sm" href="/admin/studio/collection-builder" data-tip="Build a collection — group designs into a set that's shown and sold together.">
           <span aria-hidden="true">▦</span> Collections
         </a>
         <div className="topspacer"></div>
-        <span className="badge">{STATUS_LABEL[designStatus] ?? designStatus}</span>
-        <div className="status"><span className="dot"></span><span>{saveStatus}</span></div>
-        <button className="btn btn-ghost btn-sm" onClick={newDesign}>＋ New</button>
-        <button className="btn btn-ghost btn-sm" onClick={openDesignList}>↥ <span>Open project</span></button>
-        <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()}>↧ <span>Save design</span></button>
-        <button className="btn btn-primary btn-sm" onClick={() => setRightTab("review")}>Review & publish ↗</button>
+        <span className="badge" data-tip="Where this design stands: Draft (private), In review (waiting for a check), Approved (ready to publish), or Published (live in the shop).">{STATUS_LABEL[designStatus] ?? designStatus}</span>
+        <div className="status" data-tip="The save state of this design. If it says “Unsaved changes”, press Save design before you leave."><span className="dot"></span><span>{saveStatus}</span></div>
+        <button className="btn btn-ghost btn-sm" onClick={newDesign} data-tip="Start a fresh, empty design. The one you're looking at stays saved.">＋ New</button>
+        <button className="btn btn-ghost btn-sm" onClick={openDesignList} data-tip="Open one of your saved designs and carry on where you left off.">↥ <span>Open project</span></button>
+        <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()} data-tip="Save this design exactly as it looks now, so you can leave and come back to it at any time.">↧ <span>Save design</span></button>
+        <button className="btn btn-primary btn-sm" onClick={() => setRightTab("review")} data-tip="Go to the final checks and publish this design to your shop. Nothing goes on sale until you press Publish there.">Review & publish ↗</button>
       </header>
 
       {/* ============ GLOBAL NAV ============ */}
       <nav className="global-nav" aria-label="Main navigation">
-        <a href="/admin"><button>⌂ Dashboard</button></a>
-        <a href="/admin/customers"><button>♙ CRM</button></a>
-        <a href="/admin/orders"><button>▣ Orders</button></a>
-        <a href="/admin/products"><button>▤ Products</button></a>
-        <a href="/admin/collections"><button>▦ Collections</button></a>
+        <a href="/admin"><button data-tip="Your shop's home page — headline numbers and the latest orders.">⌂ Dashboard</button></a>
+        <a href="/admin/customers"><button data-tip="Your customers — everyone who bought or enquired.">♙ CRM</button></a>
+        <a href="/admin/orders"><button data-tip="Every order, and what to do with each one.">▣ Orders</button></a>
+        <a href="/admin/products"><button data-tip="Your product list — publish, hide, and edit.">▤ Products</button></a>
+        <a href="/admin/collections"><button data-tip="Your collections — groups of products sold together.">▦ Collections</button></a>
         <span className="nav-divider"></span>
         <button className="active">✳ Design Studio</button>
-        <button onClick={() => setShowPost((v) => !v)}>⚙ Print post-processing</button>
+        <button onClick={() => setShowPost((v) => !v)} data-tip="Print post-processing — technical polish for experts: vector traces and halftone effects applied to the artwork before printing.">⚙ Print post-processing</button>
       </nav>
 
       {/* ============ MAIN 3-COLUMN LAYOUT ============ */}
@@ -1489,9 +1489,9 @@ export default function DesignStudio() {
               </div>
               <div className="divider"></div>
               <div className="action-stack">
-                <button className="btn btn-primary" onClick={() => saveDesign()}>Save designed product ↗</button>
-                <button className="btn btn-ghost" onClick={() => saveDesign()}>↧ Save to cloud</button>
-                <button className="btn btn-ghost" onClick={exportPrintFiles}>⇩ Export print files to storage</button>
+                <button className="btn btn-primary" onClick={() => saveDesign()} data-tip="Save this designed product — the design, the product, the price, and the description, all together.">Save designed product ↗</button>
+                <button className="btn btn-ghost" onClick={() => saveDesign()} data-tip="Save the design to your account's cloud storage, so it's there on any computer you sign in on.">↧ Save to cloud</button>
+                <button className="btn btn-ghost" onClick={exportPrintFiles} data-tip="Create the actual print files now — the sharp, full-size artwork the printer will use — and store them ready for orders.">⇩ Export print files to storage</button>
               </div>
             </div>
           )}
@@ -1504,7 +1504,7 @@ export default function DesignStudio() {
                 product with variants mapped from {catalogDetail?.product.supplier_name ?? "the supplier"} and
                 links this design to every variant.
               </p>
-              <div className="gate-box">
+              <div className="gate-box" data-tip="The production gate is a safety check before anything goes on sale: is the picture sharp enough to print well (300 DPI), and does the whole collection use one supplier? If anything fails, Publish stays locked and the reason is written here, in red.">
                 <p className="eyebrow">Production gate</p>
                 <p className="small-muted">
                   Supplier: <b>{catalogDetail?.product.supplier_name ?? "Unassigned"}</b>
@@ -1522,7 +1522,7 @@ export default function DesignStudio() {
                 ))}
                 {!publishBlocked && <p className="small-muted" style={{ color: "#22754a" }}>✓ All production gates pass</p>}
               </div>
-              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={runPreflightCheck}>Run preflight</button>
+              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={runPreflightCheck} data-tip="Run the final safety check — artwork sharpness (DPI), print area, and supplier rules — and see anything that would block publishing.">Run preflight</button>
               {preflight && (
                 <div style={{ marginTop: 10 }}>
                   {preflight.ok
@@ -1538,19 +1538,25 @@ export default function DesignStudio() {
               )}
               <div className="divider"></div>
               <div className="action-stack">
-                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "draft" && designStatus !== "publish_failed"} onClick={() => lifecycle("submit")}>
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "draft" && designStatus !== "publish_failed"} onClick={() => lifecycle("submit")} data-tip="Send this design for a review — the step where it gets a careful check before it can go on sale.">
                   Submit for review
                 </button>
-                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "needs_review"} onClick={() => lifecycle("approve")}>
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "needs_review"} onClick={() => lifecycle("approve")} data-tip="Approve the design. It still isn't on sale — approving just says “this is ready to publish”.">
                   Approve — ready to publish
                 </button>
-                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "ready_to_publish" || publishBlocked} title={publishBlocked ? gateReasons[0] : undefined} onClick={() => lifecycle("publish")}>
-                  {lifecycleBusy ? "Working…" : publishBlocked ? "🔒 Publish locked" : "Publish to storefront ↗"}
-                </button>
-                <button className="btn btn-ghost" disabled={lifecycleBusy || designStatus !== "published"} onClick={() => lifecycle("unpublish")}>
+                <span style={{ display: "block" }} data-tip={publishBlocked
+                  ? `Not yet — the production gate is holding this back: ${gateReasons[0] ?? "a check hasn't passed"}. DPI means how sharp your picture is: printers need 300 DPI. If a picture is too small for the space it's stretched over, it prints blurry — so publishing stays locked until the artwork is sharp enough, and until the whole collection uses one supplier. The gate box above this button names the exact reason.`
+                  : designStatus === "ready_to_publish"
+                    ? "Put this design on sale in your shop, right now. Customers will be able to buy it. The sharp print files are exported at the same time."
+                    : "Publishing comes last: first Submit for review, then Approve. Then this button unlocks and the design goes on sale."}>
+                  <button className="btn btn-primary" style={{ width: "100%" }} disabled={lifecycleBusy || designStatus !== "ready_to_publish" || publishBlocked} onClick={() => lifecycle("publish")}>
+                    {lifecycleBusy ? "Working…" : publishBlocked ? "🔒 Publish locked" : "Publish to storefront ↗"}
+                  </button>
+                </span>
+                <button className="btn btn-ghost" disabled={lifecycleBusy || designStatus !== "published"} onClick={() => lifecycle("unpublish")} data-tip="Take this design off sale. It disappears from the shop, but the design itself stays saved — you can publish it again any time.">
                   Unpublish
                 </button>
-                <button className="btn btn-ghost" disabled={lifecycleBusy} onClick={() => lifecycle("archive")}>
+                <button className="btn btn-ghost" disabled={lifecycleBusy} onClick={() => lifecycle("archive")} data-tip="File this design away in the archive. It's removed from your working list but never deleted — you can bring it back.">
                   Archive design
                 </button>
               </div>
@@ -1560,7 +1566,7 @@ export default function DesignStudio() {
                 </p>
               )}
               <div className="divider"></div>
-              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={() => setShowPost(true)}>
+              <button className="btn btn-ghost" style={{ width: "100%" }} onClick={() => setShowPost(true)} data-tip="Post-processing — expert tools that polish the artwork file itself (vector traces, halftone effects) before printing. Most designs never need this.">
                 ⚙ Open SVG post-processing (Fabric.js)
               </button>
             </div>

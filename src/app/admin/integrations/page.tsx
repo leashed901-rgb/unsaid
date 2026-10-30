@@ -46,24 +46,24 @@ export default async function IntegrationsOverviewPage() {
       <Subnav />
 
       <div className="fabric-kpi-grid">
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="Your printing suppliers (like Printful and Gelato). “Connected” means their key is saved and their product catalog has been copied in.">
           <div className="fabric-kpi-label">Suppliers connected</div>
           <div className="fabric-kpi-value">
             {suppliers.filter((s) => s.health === "connected").length}/{suppliers.length}
           </div>
           <div className="fabric-kpi-foot">with credentials and a synced catalog</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="How many social networks have their app keys registered — the behind-the-scenes setup that lets you connect accounts. This is done once, in Connections & Keys.">
           <div className="fabric-kpi-label">Social networks configured</div>
           <div className="fabric-kpi-value">{configuredCount}/{SOCIAL_PROVIDERS.length}</div>
           <div className="fabric-kpi-foot">OAuth apps registered</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="Social accounts you've actually signed in and linked — these are the ones posts can go out from.">
           <div className="fabric-kpi-label">Social accounts connected</div>
           <div className="fabric-kpi-value">{connectedCount}</div>
           <div className="fabric-kpi-foot">across all networks</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="Social posts you've written and scheduled for later. They go out by themselves at the time you picked.">
           <div className="fabric-kpi-label">Scheduled posts</div>
           <div className="fabric-kpi-value">{upcoming ?? 0}</div>
           <div className="fabric-kpi-foot">{publishedPosts ?? 0} already published</div>
@@ -87,7 +87,8 @@ export default async function IntegrationsOverviewPage() {
               <tr key={s.id}>
                 <td><b>{s.name}</b><div className="int-muted">{s.api_base_url ?? s.slug}</div></td>
                 <td>
-                  <span className={`fabric-pill ${s.health === "connected" ? "green" : s.health === "no_credentials" ? "gray" : ""}`}>
+                  <span className={`fabric-pill ${s.health === "connected" ? "green" : s.health === "no_credentials" ? "gray" : ""}`}
+                    data-tip={s.health === "connected" ? "Working — the key is saved and this supplier's products are copied in." : s.health === "credentials_no_catalog" ? "The key is saved, but no products have been copied in yet." : s.health === "sync_failed" ? "The last copy-in (a “sync”) failed. The Last sync column says what went wrong." : "No key saved yet — add it under Connections & Keys."}>
                     {HEALTH_LABEL[s.health] ?? s.health}
                   </span>
                   {!s.credentialsSet && s.credentialKeys.length > 0 && (
@@ -130,7 +131,8 @@ export default async function IntegrationsOverviewPage() {
                             : "OAuth app not configured"}
                       </div>
                     </div>
-                    <Link href="/admin/integrations/social" className="fabric-btn fabric-btn-sm">
+                    <Link href="/admin/integrations/social" className="fabric-btn fabric-btn-sm"
+                      data-tip={mine.length ? "See and manage the account connected here." : "Connect your account. You'll sign in on the network's own website — your password never touches this admin."}>
                       {mine.length ? "Manage" : "Connect"}
                     </Link>
                   </div>
@@ -155,10 +157,10 @@ export default async function IntegrationsOverviewPage() {
               </div>
             ))}
             <div className="int-actions">
-              <Link href="/admin/integrations/partners" className="fabric-btn fabric-btn-primary fabric-btn-sm">
+              <Link href="/admin/integrations/partners" className="fabric-btn fabric-btn-primary fabric-btn-sm" data-tip="Register and manage partner portals — other sites that can receive your product shares.">
                 Manage portals
               </Link>
-              <Link href="/admin/integrations/calendar" className="fabric-btn fabric-btn-sm">
+              <Link href="/admin/integrations/calendar" className="fabric-btn fabric-btn-sm" data-tip="See your scheduled social posts on a calendar.">
                 Open calendar
               </Link>
             </div>

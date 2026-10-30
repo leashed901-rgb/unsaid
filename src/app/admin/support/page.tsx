@@ -55,16 +55,16 @@ export default async function SupportQueuePage({ searchParams }: { searchParams:
         <aside>
           <div className="ts-card">
             <h3>Views</h3>
-            <Link className={`ts-side-link ${!sp.status && !sp.view ? "on" : ""}`} href={viewHref({})}>All open<span className="n">{openCount}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "open" ? "on" : ""}`} href={viewHref({ status: "open" })}>Open<span className="n">{all.filter((t: any) => t.status === "open").length}</span></Link>
-            <Link className={`ts-side-link ${sp.assignee === "unassigned" ? "on" : ""}`} href={viewHref({ assignee: "unassigned" })}>Unassigned<span className="n">{unassigned}</span></Link>
-            <Link className={`ts-side-link ${sp.assignee === "me" ? "on" : ""}`} href={viewHref({ assignee: "me" })}>Mine<span className="n">{mine}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "pending" ? "on" : ""}`} href={viewHref({ status: "pending" })}>Awaiting requester<span className="n">{awaiting}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "resolved" ? "on" : ""}`} href={viewHref({ status: "resolved" })}>Resolved<span className="n">{resolved}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "any" ? "on" : ""}`} href={viewHref({ status: "any" })}>All statuses</Link>
+            <Link className={`ts-side-link ${!sp.status && !sp.view ? "on" : ""}`} href={viewHref({})} data-tip="Every ticket that still needs an answer or a fix.">All open<span className="n">{openCount}</span></Link>
+            <Link className={`ts-side-link ${sp.status === "open" ? "on" : ""}`} href={viewHref({ status: "open" })} data-tip="Tickets marked “open” — work in progress.">Open<span className="n">{all.filter((t: any) => t.status === "open").length}</span></Link>
+            <Link className={`ts-side-link ${sp.assignee === "unassigned" ? "on" : ""}`} href={viewHref({ assignee: "unassigned" })} data-tip="Tickets nobody has claimed yet. These need someone — maybe you.">Unassigned<span className="n">{unassigned}</span></Link>
+            <Link className={`ts-side-link ${sp.assignee === "me" ? "on" : ""}`} href={viewHref({ assignee: "me" })} data-tip="Tickets assigned to you personally.">Mine<span className="n">{mine}</span></Link>
+            <Link className={`ts-side-link ${sp.status === "pending" ? "on" : ""}`} href={viewHref({ status: "pending" })} data-tip="You've replied and you're waiting for the person to answer back. The ball is in their court.">Awaiting requester<span className="n">{awaiting}</span></Link>
+            <Link className={`ts-side-link ${sp.status === "resolved" ? "on" : ""}`} href={viewHref({ status: "resolved" })} data-tip="Finished tickets — the person's problem was solved.">Resolved<span className="n">{resolved}</span></Link>
+            <Link className={`ts-side-link ${sp.status === "any" ? "on" : ""}`} href={viewHref({ status: "any" })} data-tip="Absolutely every ticket, open and finished alike.">All statuses</Link>
             <h4>By user type</h4>
             {["customer", "employee", "partner", "franchise", "external"].map((t) => (
-              <Link key={t} className={`ts-side-link ${sp.requester_type === t ? "on" : ""}`} href={viewHref({ requester_type: t })}>
+              <Link key={t} className={`ts-side-link ${sp.requester_type === t ? "on" : ""}`} href={viewHref({ requester_type: t })} data-tip="Show only tickets from this kind of person.">
                 {REQUESTER_LABELS[t]}<span className="n">{byType(t)}</span>
               </Link>
             ))}
@@ -117,8 +117,8 @@ export default async function SupportQueuePage({ searchParams }: { searchParams:
               <input className="ts-input" name="q" placeholder="Search subject, ref, email…" defaultValue={sp.q ?? ""} />
             </div>
             <div className="ts-row" style={{ marginTop: 10 }}>
-              <button className="ts-btn sm" type="submit">Apply filters</button>
-              <Link className="ts-btn sm gray" href="/admin/support">Reset</Link>
+              <button className="ts-btn sm" type="submit" data-tip="Filter the ticket list using the choices above.">Apply filters</button>
+              <Link className="ts-btn sm gray" href="/admin/support" data-tip="Clear every filter and go back to the full open-ticket list.">Reset</Link>
             </div>
           </form>
           <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}>
@@ -132,13 +132,13 @@ export default async function SupportQueuePage({ searchParams }: { searchParams:
                     const sla = evaluateSla(t);
                     return (
                       <tr key={t.id}>
-                        <td><Link href={`/admin/support/${t.id}`}><b>{t.ticket_ref}</b></Link><br /><span style={{ color: "var(--muted)" }}>{t.subject}</span></td>
+                        <td><Link href={`/admin/support/${t.id}`} data-tip="Open this ticket — read the conversation and reply from here."><b>{t.ticket_ref}</b></Link><br /><span style={{ color: "var(--muted)" }}>{t.subject}</span></td>
                         <td>{t.requester_name || t.requester_email || "—"}<br /><span className="ts-pill gray">{REQUESTER_LABELS[t.requester_type] || t.requester_type}</span></td>
-                        <td><span className={`ts-pill ${STATUS_PILL[t.status] ?? ""}`}>{t.status}</span></td>
-                        <td><span className={`ts-pill ${PRIO_PILL[t.priority] ?? ""}`}>{t.priority}</span></td>
+                        <td><span className={`ts-pill ${STATUS_PILL[t.status] ?? ""}`} data-tip={t.status === "open" ? "Open — needs work." : t.status === "pending" ? "Waiting on the requester to reply." : t.status === "resolved" ? "Solved." : t.status === "closed" ? "Closed and filed away." : "Where this ticket stands right now."}>{t.status}</span></td>
+                        <td><span className={`ts-pill ${PRIO_PILL[t.priority] ?? ""}`} data-tip="How urgent this ticket is. Urgent and high should be answered first.">{t.priority}</span></td>
                         <td>{DEPARTMENTS.find((d) => d.code === t.category)?.label || t.category}</td>
                         <td>{staffName(t.assigned_staff_id) || <span style={{ color: "var(--muted)" }}>Unassigned</span>}</td>
-                        <td>{sla.resolution === "breached" || sla.firstResponse === "breached" ? <span className="ts-pill red">breached</span> : sla.resolution === "due" || sla.firstResponse === "due" ? <span className="ts-pill amber">due soon</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
+                        <td>{sla.resolution === "breached" || sla.firstResponse === "breached" ? <span className="ts-pill red" data-tip="“SLA” is your promised reply time. Breached means this ticket waited longer than promised — answer it first.">breached</span> : sla.resolution === "due" || sla.firstResponse === "due" ? <span className="ts-pill amber" data-tip="“SLA” is your promised reply time. This ticket is getting close to the deadline — answer it soon.">due soon</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
                         <td title={fmtDateTime(t.last_message_at || t.created_at)}>{timeAgo(t.last_message_at || t.created_at)}</td>
                       </tr>
                     );

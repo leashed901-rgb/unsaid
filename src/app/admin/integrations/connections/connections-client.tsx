@@ -124,6 +124,7 @@ export default function ConnectionsClient() {
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <span
+                      data-tip={serviceConnected(svc.fields) ? "Connected — at least one key for this service is saved, so the shop can use it." : "Not connected yet — paste a key below and press Save, and this turns green."}
                       style={{
                         fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
                         background: serviceConnected(svc.fields) ? "#e5f4e5" : "#f3f0e9",
@@ -133,7 +134,8 @@ export default function ConnectionsClient() {
                       {serviceConnected(svc.fields) ? "✓ Connected" : "Not connected yet"}
                     </span>
                     {svc.dashboardUrl && (
-                      <a className="btn btn-ghost btn-sm" href={svc.dashboardUrl} target="_blank" rel="noreferrer">
+                      <a className="btn btn-ghost btn-sm" href={svc.dashboardUrl} target="_blank" rel="noreferrer"
+                        data-tip={`Open ${svc.name} in a new tab. That's their own website — it's where you find your key, and where you manage your account with them.`}>
                         {svc.dashboardLabel} ↗
                       </a>
                     )}
@@ -148,7 +150,8 @@ export default function ConnectionsClient() {
                         <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                           {f.label}
                           {st?.source && (
-                            <span style={{ fontWeight: 400, color: "#22754a", marginLeft: 8 }}>
+                            <span style={{ fontWeight: 400, color: "#22754a", marginLeft: 8 }}
+                              data-tip={st.source === "saved" ? "A key is saved here, in the locked store on this page. Only its last four characters ever show — the full key is never displayed again, even to you." : "This key lives on the server itself, set up behind the scenes. You can still paste a new one here — yours would be used first."}>
                               {st.source === "saved" ? `Saved here (ends in ${st.lastFour ?? "••••"})` : `Set on the server (ends in ${st.lastFour ?? "••••"})`}
                             </span>
                           )}
@@ -162,12 +165,15 @@ export default function ConnectionsClient() {
                             value={drafts[f.keyName] ?? ""}
                             onChange={(e) => setDrafts((p) => ({ ...p, [f.keyName]: e.target.value }))}
                             style={{ flex: "1 1 320px", padding: "9px 11px", borderRadius: 9, border: "1px solid #d8d8e0", fontSize: 14 }}
+                            data-tip={f.secret ? "Paste your key here. For your safety it is never shown again after you save — the page will only ever show its last four characters." : "Type or paste the value here, then press Save."}
                           />
-                          <button className="btn btn-primary btn-sm" disabled={busy === f.keyName} onClick={() => save(f.keyName, `${svc.name} ${f.label}`)}>
+                          <button className="btn btn-primary btn-sm" disabled={busy === f.keyName} onClick={() => save(f.keyName, `${svc.name} ${f.label}`)}
+                            data-tip="Save this key. It is stored locked away (encrypted), and your shop starts using it right away.">
                             {busy === f.keyName ? "Saving…" : "Save"}
                           </button>
                           {st?.source === "saved" && (
-                            <button className="btn btn-ghost btn-sm" disabled={busy === f.keyName} onClick={() => remove(f.keyName, `${svc.name} ${f.label}`)}>
+                            <button className="btn btn-ghost btn-sm" disabled={busy === f.keyName} onClick={() => remove(f.keyName, `${svc.name} ${f.label}`)}
+                              data-tip="Remove the key saved on this page. If the same key also lives on the server, the server's copy will be used instead.">
                               Remove
                             </button>
                           )}
@@ -211,11 +217,13 @@ export default function ConnectionsClient() {
           </p>
         )}
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-          <button className="btn btn-primary btn-sm" disabled={busy === "store-api"} onClick={createStoreKey}>
+          <button className="btn btn-primary btn-sm" disabled={busy === "store-api"} onClick={createStoreKey}
+            data-tip="Make a brand-new key for your other app. Copy it straight away — it is shown only once. Any old key stops working the moment you create a new one.">
             {storeKey.exists ? "Create a new key" : "Create my key"}
           </button>
           {storeKey.exists && (
-            <button className="btn btn-ghost btn-sm" disabled={busy === "store-api"} onClick={revokeStoreKey}>
+            <button className="btn btn-ghost btn-sm" disabled={busy === "store-api"} onClick={revokeStoreKey}
+              data-tip="Switch the Store API off completely. Your other app will not be able to read products until you create a new key.">
               Turn off
             </button>
           )}

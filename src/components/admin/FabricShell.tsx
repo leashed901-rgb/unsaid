@@ -26,10 +26,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, ArrowLeft } from "lucide-react";
+import { LogOut, ArrowLeft, LifeBuoy } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import type { ModuleCode } from "@/lib/admin/modules";
 import { onWorkspaceEvent } from "@/lib/workspace-bus";
+import TooltipHost from "@/components/admin/Tooltip";
 
 /** His global-nav order: business row, divider, studio + settings group. */
 const GNAV_ORDER = [
@@ -48,7 +49,68 @@ const GNAV_ORDER = [
   "website",
   "admin-users",
   "system",
+  "help",
 ];
+
+/** Plain-language explanations for the global nav (data-tip). One
+ *  calm sentence each — what lives there, in the owner's words. */
+const SECTION_TIPS: Record<string, string> = {
+  dashboard: "Your shop at a glance — orders, money, and what needs your attention.",
+  crm: "Your customers — their details, orders, notes, and follow-ups.",
+  orders: "Orders, and everything after a sale: packing, inventory, products, purchasing, and shipping.",
+  ecommerce: "How your online shop itself is set up — collections, publishing, shipping, taxes, returns.",
+  accounting: "The money books — invoices, bills, payments, refunds, taxes, and reports.",
+  marketplace: "Your storefront's listings, orders, payments, and settings, gathered in one place.",
+  support: "Help requests from customers and partners — read, answer, and resolve them here.",
+  analytics: "Charts and reports — what's selling, and where your visitors come from.",
+  studio: "Design Studio — place your artwork on products, then publish them to the shop.",
+  "trust-safety": "Safety and fairness — identity checks, fraud review, disputes, and policies.",
+  integrations: "Connections to outside services — your printing suppliers, social accounts, and secret keys.",
+  website: "Your shop's website — its pages, words, and pictures (the CMS).",
+  "admin-users": "Who can sign in to this admin, and what each person is allowed to do.",
+  system: "Settings for the whole business — organization, brand, security, and system health.",
+  help: "Help Center — plain-language guides for every part of this admin.",
+};
+
+/** Plain-language explanations for the module page strip, by href.
+ *  Anything not listed falls back to a simple "opens this page" tip. */
+const HREF_TIPS: Record<string, string> = {
+  "/admin/orders": "Every order, newest first. Click an order to open it.",
+  "/admin/fulfillment": "The packing queue — orders waiting to be picked, packed, and shipped.",
+  "/admin/inventory": "How many of each item you have, and where it sits. Fix counts here.",
+  "/admin/products": "Your product list — publish, hide, and edit products.",
+  "/admin/shipping": "Shipping labels and tracking numbers for parcels.",
+  "/admin/returns": "Items customers sent back, and what to do with each one.",
+  "/admin/purchasing": "Buying stock and supplies from vendors — purchase orders live here.",
+  "/admin/studio": "Open the Design Studio — artwork placed on products.",
+  "/admin/collections": "Collections — groups of products shown together in the shop.",
+  "/admin/customers": "Your full customer list.",
+  "/admin/crm/segments": "Groups of customers, like “VIPs” or “hasn't ordered in a while”.",
+  "/admin/crm/leads": "People who showed interest but haven't bought yet.",
+  "/admin/crm/automations": "Messages and tasks that run by themselves — like a thank-you email after an order.",
+  "/admin/crm/dedupe": "Tidy-up tools — find and merge customers who appear twice.",
+  "/admin/accounting/invoices": "Bills you send customers — create, send, and mark them paid.",
+  "/admin/accounting/refunds": "Money given back to customers, and card disputes to answer.",
+  "/admin/accounting/payments": "Money in and out — every payment recorded.",
+  "/admin/accounting/taxes": "Sales tax collected and owed.",
+  "/admin/accounting/reports/trial-balance": "Financial reports — profit & loss, balance sheet, and more.",
+  "/admin/support": "Customer help requests waiting for an answer.",
+  "/admin/support/reporting": "How the support desk is doing — answer times and solved tickets.",
+  "/admin/support/config": "How the support desk is set up — departments, teams, and rules.",
+  "/admin/integrations": "Connection health — suppliers, social accounts, partner portals.",
+  "/admin/integrations/connections": "Add or replace the secret keys that connect Stripe, your suppliers, and your trackers.",
+  "/admin/integrations/social": "Connect your social accounts so posts can go out for you.",
+  "/admin/integrations/calendar": "Scheduled social posts, on a calendar.",
+  "/admin/users": "People who can sign in to this admin.",
+  "/admin/users/roles": "Roles decide what each person can see and change.",
+  "/admin/users/invitations": "Invitations sent to people who haven't joined yet.",
+  "/admin/system": "An overview of the whole system's settings and health.",
+  "/admin/system/organization": "Your business's legal name, address, and contact details.",
+  "/admin/system/brand": "Your logo, colors, and the name customers see.",
+  "/admin/system/security": "Passwords and two-step sign-in (2FA) for the admin.",
+  "/admin/website/cms": "Edit the words and pictures on your shop's pages.",
+  "/admin/help": "Plain-language guides for everything in this admin.",
+};
 
 const MAX_TABS = 15;
 const LIVE_ID = "tab_live";
@@ -278,11 +340,21 @@ export default function FabricShell({
   // own topbar + nav; the shell steps aside so the canvas gets every
   // pixel — in tab frames too.
   if (pathname === "/admin/studio") {
-    return <div className="f-studio-bare">{children}</div>;
+    return (
+      <>
+        <TooltipHost />
+        <div className="f-studio-bare">{children}</div>
+      </>
+    );
   }
   // Tab frames render bare content — no second shell inside a frame.
   if (embed || clientEmbed) {
-    return <div className="f-embed">{children}</div>;
+    return (
+      <>
+        <TooltipHost />
+        <div className="f-embed">{children}</div>
+      </>
+    );
   }
 
   const isActiveHref = (href: string) =>
@@ -332,12 +404,13 @@ export default function FabricShell({
 
   return (
     <div className="fabric-admin">
+      <TooltipHost />
       <header className="f-topbar">
-        <div className="f-brand">
+        <div className="f-brand" data-tip="UnSaid Memories — this admin is your shop's control room. Everything that runs your store lives here.">
           <span className="f-brandmark">✳</span>
           fabric
         </div>
-        <div className="f-crumb">
+        <div className="f-crumb" data-tip="Where you are: the section, then the page inside it.">
           {activeSection ? (
             <>
               {activeSection.label}
@@ -353,15 +426,26 @@ export default function FabricShell({
           )}
         </div>
         <div className="f-topspacer" />
-        <span className="f-status">
+        <span className="f-status" data-tip="Good news: most of this admin saves by itself as you work. You rarely need to hunt for a Save button.">
           <span className="f-dot" /> All changes saved
         </span>
-        <Link href="/" className="f-btn f-btn-ghost f-btn-sm">
+        <Link
+          href="/admin/help"
+          className="f-btn f-btn-ghost f-btn-sm"
+          data-tip="Open the Help Center — plain-language guides for every part of this admin."
+          onClick={(e) => {
+            e.preventDefault();
+            openTab("/admin/help", "Help Center");
+          }}
+        >
+          <LifeBuoy size={13} /> Help
+        </Link>
+        <Link href="/" className="f-btn f-btn-ghost f-btn-sm" data-tip="Open your shop's public website — the pages your customers see.">
           <ArrowLeft size={13} /> Storefront
         </Link>
-        {role && <span className="f-rolepill">{role}</span>}
-        {email && <span className="f-email">{email}</span>}
-        <button type="button" className="f-btn f-btn-ghost f-btn-sm" onClick={signOut}>
+        {role && <span className="f-rolepill" data-tip="Your role decides which parts of the admin you can open. The owner can change roles under Admin Users.">{role}</span>}
+        {email && <span className="f-email" data-tip="You are signed in with this email address.">{email}</span>}
+        <button type="button" className="f-btn f-btn-ghost f-btn-sm" onClick={signOut} data-tip="Sign out of the admin. Your open tabs and saved work will be right here when you sign back in.">
           <LogOut size={13} /> Sign out
         </button>
       </header>
@@ -375,6 +459,7 @@ export default function FabricShell({
               key={item.id}
               href={sectionHref(item)}
               className={sectionActive(item) ? "active" : undefined}
+              data-tip={SECTION_TIPS[item.id] ?? `Open ${displayLabel(item)}. It opens in a tab, so the page you're on stays untouched.`}
               onClick={(e) => {
                 e.preventDefault();
                 openTab(sectionHref(item), displayLabel(item));
@@ -394,7 +479,7 @@ export default function FabricShell({
             aria-selected={activeTab?.id === t.id}
             className={`f-tab ${activeTab?.id === t.id ? "active" : ""}`}
             onClick={() => setActiveId(t.id)}
-            title={t.path}
+            data-tip={`Switch to “${t.title}”. Anything you typed there is still there — tabs never throw your work away.`}
           >
             <span className="f-tab-title">{t.title}</span>
             {!t.live && (
@@ -402,6 +487,7 @@ export default function FabricShell({
                 type="button"
                 className="f-tab-x"
                 aria-label={`Close ${t.title}`}
+                data-tip="Close this tab. This only closes the view — anything you saved on that page stays saved."
                 onClick={(e) => {
                   e.stopPropagation();
                   closeTab(t.id);
@@ -422,6 +508,7 @@ export default function FabricShell({
               key={c.href + c.label}
               href={c.href}
               className={isActiveHref(c.href) ? "active" : undefined}
+              data-tip={HREF_TIPS[c.href] ?? `Open the ${c.label} page. It opens in a tab, so this page stays right where you left it.`}
               onClick={(e) => {
                 e.preventDefault();
                 openTab(c.href, c.label);
