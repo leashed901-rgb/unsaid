@@ -1,13 +1,16 @@
 /**
  * /api/admin/system/settings — organization + settings sections.
- * GET — the tenant row's public fields plus every settings section
+ * Storage: `tenants` holds identity columns only; every section lives
+ * in `tenant_settings` (see lib/admin/data.ts).
+ * GET — the tenant's public fields plus every settings section
  *       (website, ecommerce, financial, operations, governance,
  *       documents, cms) and branding.
  * PUT — { section, values }:
- *         'organization' → tenant columns (name, domain, contact_email,
- *                          timezone, currency, status)
- *         'branding'     → tenants.branding merge
- *         anything else  → tenants.settings[section] merge
+ *         'organization' → name + status land on the tenant row
+ *                          (is_active), the rest merges into the
+ *                          'organization' settings section
+ *         'branding'     → 'branding' settings section merge
+ *         anything else  → that settings section, merged
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi, requireModuleApi } from "@/lib/admin/gate";
@@ -61,15 +64,21 @@ export async function PUT(req: NextRequest) {
     const db = createServerClient();
 
     if (section === "organization") {
-      const patch: Record<string, unknown> = {};
-      for (const k of ["name", "domain", "contact_email", "timezone", "currency", "status"]) {
-        if (typeof values[k] === "string") patch[k] = (values[k] as string).trim() || null;
+      const orgValues: Record<string, unknown> = {};
+      for (const k of ["domain", "contact_email", "timezone", "currency", "status"]) {
+        if (typeof values[k] === "string") orgValues[k] = (values[k] as string).trim() || null;
       }
-      if (Object.keys(patch).length === 0) {
+      const tenantPatch: Record<string, unknown> = {};
+      if (typeof values.name === "string" && values.name.trim()) tenantPatch.name = values.name.trim();
+      if (typeof values.status === "string") tenantPatch.is_active = values.status === "active";
+      if (Object.keys(tenantPatch).length === 0 && Object.keys(orgValues).length === 0) {
         return NextResponse.json({ error: "No organization fields to update." }, { status: 400 });
       }
-      const { error } = await db.from("tenants").update(patch).eq("id", getTenantId());
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (Object.keys(tenantPatch).length > 0) {
+        const { error } = await db.from("tenants").update(tenantPatch).eq("id", getTenantId());
+        if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      if (Object.keys(orgValues).length > 0) await updateTenantSettingsSection("organization", orgValues);
       return NextResponse.json({ ok: true });
     }
     if (section === "branding") {

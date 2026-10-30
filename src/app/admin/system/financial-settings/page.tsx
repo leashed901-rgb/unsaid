@@ -80,14 +80,16 @@ export default async function FinancialSettingsPage() {
               <div className="adm-empty">No fiscal years opened yet — Accounting opens the first year with its books.</div>
             ) : (
               <table className="adm-table">
-                <thead><tr><th>Fiscal year</th><th>Status</th></tr></thead>
+                <thead><tr><th>Fiscal year</th><th>Start</th><th>End</th><th>Adjustment year</th></tr></thead>
                 <tbody>
                   {(years ?? []).map((y, i) => {
                     const row = y as Record<string, unknown>;
                     return (
                       <tr key={i}>
-                        <td>{String(row.name ?? row.label ?? row.id ?? "—")}</td>
-                        <td>{String(row.status ?? row.is_closed ?? "—")}</td>
+                        <td>FY {String(row.fiscal_year ?? "—")}</td>
+                        <td>{String(row.start_date ?? "—")}</td>
+                        <td>{String(row.end_date ?? "—")}</td>
+                        <td>{row.is_adjustment_year ? "Yes" : "No"}</td>
                       </tr>
                     );
                   })}

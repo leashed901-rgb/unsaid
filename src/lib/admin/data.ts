@@ -9,10 +9,22 @@ import { normalizeLevel, type AccessLevel, type ModuleCode } from "./modules";
  * getAdminContext, APIs call requireAdminApi/requireModuleApi).
  */
 
+/**
+ * Tenant + settings. The `tenants` table carries only identity columns
+ * (id, name, slug, type, is_active, created_at) — every settings section
+ * (organization extras, branding, website, ecommerce, financial,
+ * operations, governance, documents, cms) lives in the `tenant_settings`
+ * table (tenant_id, section, data jsonb), created by
+ * supabase/migrations/20261029_tenant_settings.sql. getTenantRow()
+ * synthesizes one record so pages read tenant.settings.<section>,
+ * tenant.branding and the organization accessors uniformly.
+ */
 export interface TenantRow {
   id: string;
   name: string | null;
   slug: string | null;
+  type: string | null;
+  is_active: boolean;
   domain: string | null;
   status: string | null;
   contact_email: string | null;
@@ -26,40 +38,72 @@ export interface TenantRow {
 
 export async function getTenantRow(): Promise<TenantRow | null> {
   const db = createServerClient();
+  const tenantId = getTenantId();
   const { data } = await db
     .from("tenants")
-    .select("id, name, slug, domain, status, contact_email, timezone, currency, settings, branding, created_at, updated_at")
-    .eq("id", getTenantId())
+    .select("id, name, slug, type, is_active, created_at")
+    .eq("id", tenantId)
     .limit(1);
   const row = data?.[0];
   if (!row) return null;
+
+  const settings: Record<string, any> = {};
+  let updatedAt = row.created_at as string;
+  const { data: sectionRows } = await db
+    .from("tenant_settings")
+    .select("section, data, updated_at")
+    .eq("tenant_id", tenantId);
+  for (const s of sectionRows ?? []) {
+    settings[s.section as string] = (s.data as Record<string, any>) ?? {};
+    if (s.updated_at && new Date(s.updated_at as string) > new Date(updatedAt)) {
+      updatedAt = s.updated_at as string;
+    }
+  }
+  const org = (settings.organization as Record<string, any>) ?? {};
   return {
-    ...row,
-    settings: (row.settings as Record<string, any>) ?? {},
-    branding: (row.branding as Record<string, any>) ?? {},
-  } as TenantRow;
+    id: row.id as string,
+    name: row.name as string | null,
+    slug: row.slug as string | null,
+    type: row.type as string | null,
+    is_active: Boolean(row.is_active),
+    domain: (org.domain as string) ?? null,
+    status: (org.status as string) ?? (row.is_active ? "active" : "suspended"),
+    contact_email: (org.contact_email as string) ?? null,
+    timezone: (org.timezone as string) ?? null,
+    currency: (org.currency as string) ?? null,
+    settings,
+    branding: (settings.branding as Record<string, any>) ?? {},
+    created_at: row.created_at as string,
+    updated_at: updatedAt,
+  };
 }
 
-/** Merge a section into tenants.settings (jsonb) and return the new settings. */
+/** Merge values into one tenant_settings section; returns the section. */
 export async function updateTenantSettingsSection(
   section: string,
   values: Record<string, unknown>,
 ): Promise<Record<string, any>> {
   const db = createServerClient();
-  const tenant = await getTenantRow();
-  const settings = { ...(tenant?.settings ?? {}), [section]: { ...((tenant?.settings ?? {})[section] ?? {}), ...values } };
-  const { error } = await db.from("tenants").update({ settings }).eq("id", getTenantId());
+  const tenantId = getTenantId();
+  const { data: existing } = await db
+    .from("tenant_settings")
+    .select("data")
+    .eq("tenant_id", tenantId)
+    .eq("section", section)
+    .limit(1);
+  const merged = { ...((existing?.[0]?.data as Record<string, any>) ?? {}), ...values };
+  const { error } = await db
+    .from("tenant_settings")
+    .upsert(
+      { tenant_id: tenantId, section, data: merged, updated_at: new Date().toISOString() },
+      { onConflict: "tenant_id,section" },
+    );
   if (error) throw new Error(error.message);
-  return settings;
+  return merged;
 }
 
 export async function updateTenantBranding(values: Record<string, unknown>): Promise<Record<string, any>> {
-  const db = createServerClient();
-  const tenant = await getTenantRow();
-  const branding = { ...(tenant?.branding ?? {}), ...values };
-  const { error } = await db.from("tenants").update({ branding }).eq("id", getTenantId());
-  if (error) throw new Error(error.message);
-  return branding;
+  return updateTenantSettingsSection("branding", values);
 }
 
 export interface StaffRow {
