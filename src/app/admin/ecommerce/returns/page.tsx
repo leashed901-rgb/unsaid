@@ -51,9 +51,9 @@ export default async function EcommerceReturnsPage() {
             section="ecommerce"
             initial={eco}
             fields={[
-              { key: "returns_window_days", label: "Return window (days)", type: "number" },
-              { key: "returns_policy", label: "Returns policy text", type: "textarea", placeholder: "What shoppers read on the returns page — window, condition, who pays return shipping, how refunds land…" },
-              { key: "returns_address", label: "Returns ship-to address", type: "textarea" },
+              { key: "returns_window_days", label: "Return window (days)", type: "number", tip: "How many days after delivery a customer has to ask for a return." },
+              { key: "returns_policy", label: "Returns policy text", type: "textarea", tip: "The returns policy in plain words — shoppers read this on the shop’s returns page.", placeholder: "What shoppers read on the returns page — window, condition, who pays return shipping, how refunds land…" },
+              { key: "returns_address", label: "Returns ship-to address", type: "textarea", tip: "The address customers send returned parcels back to." },
             ]}
           />
         </div>

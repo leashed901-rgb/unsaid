@@ -870,6 +870,7 @@ function TextEditorOverlay({
   return (
     <textarea
       ref={textareaRef}
+      data-tip="Type your words here. Click anywhere else (or press Ctrl+Enter) to keep them; Escape cancels and restores the old words."
       value={text}
       onChange={(e) => setText(e.target.value)}
       onBlur={() => onCommit(text)}

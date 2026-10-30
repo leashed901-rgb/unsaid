@@ -35,7 +35,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
         title={member.display_name || member.email || "Staff member"}
         sub={`${member.email ?? ""} · staff since ${fmtDate(member.created_at)}`}
       >
-        <Link className="adm-btn adm-btn-ghost" href="/admin/users">← All users</Link>
+        <Link className="adm-btn adm-btn-ghost" href="/admin/users" data-tip="Back to the full list of staff accounts.">← All users</Link>
         {ctx.portalUserId !== member.id && <StaffStatusButton id={member.id} isActive={member.is_active} />}
       </PageHead>
 
@@ -94,7 +94,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
               </table>
             )}
             <p className="adm-help">
-              Change grants on the <Link href="/admin/users/roles" style={{ textDecoration: "underline" }}>Roles &amp; Permissions</Link> matrix.
+              Change grants on the <Link href="/admin/users/roles" style={{ textDecoration: "underline" }} data-tip="Open the permissions matrix — the grid where you set what each person can do in each part of the admin.">Roles &amp; Permissions</Link> matrix.
             </p>
           </div>
           <div className="adm-card">

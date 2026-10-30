@@ -32,6 +32,7 @@ export default async function ReturnsPage({
       <div className="fabric-toolbar" style={{ flexWrap: "wrap" }}>
         {VIEWS.map((v) => (
           <Link key={v.key} href={`/admin/returns?view=${v.key}`}
+            data-tip={`Show the “${v.label}” returns — return authorizations at this stage.`}
             className={`fabric-btn fabric-btn-sm ${active === v.key ? "fabric-btn-primary" : ""}`}>
             {v.label}
           </Link>
@@ -47,7 +48,7 @@ export default async function ReturnsPage({
             {rows.map((r: any) => (
               <tr key={r.id}>
                 <td className="font-mono text-xs">{r.rma_number}</td>
-                <td>{r.erp_orders ? <Link href={`/admin/orders/${r.order_id}`}>{r.erp_orders.order_number}</Link> : "—"}</td>
+                <td>{r.erp_orders ? <Link href={`/admin/orders/${r.order_id}`} data-tip="Open this order’s full record — items, customer, and history.">{r.erp_orders.order_number}</Link> : "—"}</td>
                 <td>{r.erp_orders?.customer_email || "—"}</td>
                 <td>{r.reason_code || "—"}</td>
                 <td>{(r.lines || []).map((l: any) => `${Number(l.quantity_requested)}× (recv ${Number(l.quantity_received || 0)})`).join(", ") || "—"}</td>

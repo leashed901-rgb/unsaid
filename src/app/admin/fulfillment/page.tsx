@@ -25,12 +25,13 @@ export default async function FulfillmentPage({
       <div className="fabric-toolbar" style={{ flexWrap: "wrap" }}>
         {Object.entries(FULFILLMENT_QUEUES).map(([key, q]) => (
           <Link key={key} href={`/admin/fulfillment?queue=${key}`}
+            data-tip={`Show the “${q.label}” queue — packing jobs at this stage of their journey.`}
             className={`fabric-btn fabric-btn-sm ${active === key ? "fabric-btn-primary" : ""}`}>
             {q.label}
           </Link>
         ))}
         <span style={{ flex: 1 }} />
-        <Link href="/admin/shipping" className="fabric-btn fabric-btn-sm">Label Station</Link>
+        <Link href="/admin/shipping" className="fabric-btn fabric-btn-sm" data-tip="Open the Label Station — where shipping labels are made and tracking numbers recorded.">Label Station</Link>
       </div>
 
       <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
@@ -42,7 +43,7 @@ export default async function FulfillmentPage({
             {rows.map((f: any) => (
               <tr key={f.id}>
                 <td className="font-mono text-xs">{f.fulfillment_number}</td>
-                <td>{f.erp_orders ? <Link href={`/admin/orders/${f.order_id}`}>{f.erp_orders.order_number}</Link> : "—"}</td>
+                <td>{f.erp_orders ? <Link href={`/admin/orders/${f.order_id}`} data-tip="Open this order’s full record — items, customer, and history.">{f.erp_orders.order_number}</Link> : "—"}</td>
                 <td>{f.erp_orders?.customer_email || "—"}</td>
                 <td>{(f.method || "ship").replace(/_/g, " ")}</td>
                 <td><span className="fabric-pill blue">{f.status}</span></td>
@@ -51,7 +52,7 @@ export default async function FulfillmentPage({
                 <td>
                   <span style={{ display: "inline-flex", gap: 6 }}>
                     <FulfillmentAdvance fulfillmentId={f.id} status={f.status} />
-                    <Link href={`/admin/orders/${f.order_id}/packing-slip`} className="fabric-btn fabric-btn-sm">Packing slip</Link>
+                    <Link href={`/admin/orders/${f.order_id}/packing-slip`} className="fabric-btn fabric-btn-sm" data-tip="Open the packing slip for this parcel — the paper that goes inside the box.">Packing slip</Link>
                   </span>
                 </td>
               </tr>

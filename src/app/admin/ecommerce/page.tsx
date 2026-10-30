@@ -30,26 +30,26 @@ export default async function EcommerceOverviewPage() {
   const openReturns = (returns.data ?? []).filter((r) => !["completed", "closed", "rejected"].includes(String(r.status ?? "").toLowerCase())).length;
 
   const cards = [
-    { href: "/admin/ecommerce/collections", title: "Product Collections", desc: `${(collections.data ?? []).length} collections, ${(collections.data ?? []).filter((c) => c.is_active).length} active` },
-    { href: "/admin/ecommerce/publishing", title: "Product Publishing", desc: `${published} published · ${drafts} drafts` },
-    { href: "/admin/ecommerce/orders", title: "Ecommerce Orders", desc: `${(orders.data ?? []).length} orders · ${fmtMoney(revenue)} gross` },
-    { href: "/admin/ecommerce/shipping", title: "Shipping Settings", desc: `${(profiles.data ?? []).length} shipping profiles` },
-    { href: "/admin/ecommerce/taxes", title: "Ecommerce Taxes", desc: String(eco.tax_mode ?? "Tax mode not set") },
-    { href: "/admin/ecommerce/returns", title: "Ecommerce Returns", desc: `${openReturns} open return authorizations` },
+    { href: "/admin/ecommerce/collections", tip: "Open your collections — the grouped shelves shoppers browse, like gifts for mothers or new babies.", title: "Product Collections", desc: `${(collections.data ?? []).length} collections, ${(collections.data ?? []).filter((c) => c.is_active).length} active` },
+    { href: "/admin/ecommerce/publishing", tip: "Open publishing — put products on sale or take them off, one by one.", title: "Product Publishing", desc: `${published} published · ${drafts} drafts` },
+    { href: "/admin/ecommerce/orders", tip: "Open the shop’s order stream — every order the website has taken.", title: "Ecommerce Orders", desc: `${(orders.data ?? []).length} orders · ${fmtMoney(revenue)} gross` },
+    { href: "/admin/ecommerce/shipping", tip: "Open shipping settings — what customers are charged for delivery, and how long it takes.", title: "Shipping Settings", desc: `${(profiles.data ?? []).length} shipping profiles` },
+    { href: "/admin/ecommerce/taxes", tip: "Open tax settings — how the shop works out sales tax at checkout.", title: "Ecommerce Taxes", desc: String(eco.tax_mode ?? "Tax mode not set") },
+    { href: "/admin/ecommerce/returns", tip: "Open returns — the returns waiting on you, and the policy shoppers read.", title: "Ecommerce Returns", desc: `${openReturns} open return authorizations` },
   ];
 
   return (
     <div>
       <PageHead title="Ecommerce" sub="The storefront operation: collections, publishing, orders, shipping, taxes and returns." />
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
-        <Kpi label="Collections" value={(collections.data ?? []).length} foot="Storefront groupings" />
-        <Kpi label="Published Products" value={published} foot={`${drafts} drafts waiting`} />
-        <Kpi label="Orders" value={(orders.data ?? []).length} foot={`${fmtMoney(revenue)} gross volume`} />
-        <Kpi label="Open Returns" value={openReturns} foot="RMAs needing action" />
+        <Kpi label="Collections" value={(collections.data ?? []).length} foot="Storefront groupings" tip="How many collections your shop has — the grouped shelves shoppers browse." />
+        <Kpi label="Published Products" value={published} foot={`${drafts} drafts waiting`} tip="Products live in the shop right now, ready for shoppers to buy." />
+        <Kpi label="Orders" value={(orders.data ?? []).length} foot={`${fmtMoney(revenue)} gross volume`} tip="Every order the shop has taken, and the total money they add up to before costs." />
+        <Kpi label="Open Returns" value={openReturns} foot="RMAs needing action" tip="Returns that still need something from you — a decision, a parcel, or a refund." />
       </div>
       <div className="adm-grid adm-grid-3">
         {cards.map((c) => (
-          <Link key={c.href} href={c.href} className="adm-card" style={{ textDecoration: "none" }}>
+          <Link key={c.href} href={c.href} className="adm-card" style={{ textDecoration: "none" }} data-tip={(c as any).tip}>
             <h3>{c.title}</h3>
             <p style={{ margin: 0, fontSize: 13, color: "var(--muted-foreground)" }}>{c.desc}</p>
           </Link>

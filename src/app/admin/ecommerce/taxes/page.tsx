@@ -23,10 +23,10 @@ export default async function EcommerceTaxesPage() {
             section="ecommerce"
             initial={eco}
             fields={[
-              { key: "tax_mode", label: "Tax collection mode", type: "select", options: ["stripe_tax", "manual_rates", "not_collected"], help: "stripe_tax computes at checkout from the Stripe Tax setup; manual_rates uses the fallback rate below." },
-              { key: "tax_default_rate_pct", label: "Fallback tax rate (%)", type: "text", placeholder: "e.g. 8.25" },
-              { key: "tax_nexus_states", label: "Nexus states / regions", type: "text", placeholder: "TN, CA, NY…" },
-              { key: "tax_prices_include", label: "Prices shown include tax", type: "select", options: ["no", "yes"] },
+              { key: "tax_mode", label: "Tax collection mode", type: "select", options: ["stripe_tax", "manual_rates", "not_collected"], tip: "How checkout works out sales tax: Stripe Tax does it for you, manual rates uses your fallback percentage below, or not collected means no tax is added.", help: "stripe_tax computes at checkout from the Stripe Tax setup; manual_rates uses the fallback rate below." },
+              { key: "tax_default_rate_pct", label: "Fallback tax rate (%)", type: "text", placeholder: "e.g. 8.25", tip: "The percentage used when manual rates are on — for example, 8.25 means $8.25 of tax on a $100 order." },
+              { key: "tax_nexus_states", label: "Nexus states / regions", type: "text", placeholder: "TN, CA, NY…", tip: "The states where your business has a presence (“nexus”) and must collect tax. Your accountant can confirm the list." },
+              { key: "tax_prices_include", label: "Prices shown include tax", type: "select", options: ["no", "yes"], tip: "“Yes” means the price on the product page already contains the tax; “no” means tax is added on top at checkout." },
             ]}
           />
         </div>

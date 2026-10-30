@@ -47,22 +47,22 @@ export function InviteUserForm() {
       {msg && <div className={`adm-alert${msg.kind === "err" ? " adm-alert-error" : " adm-alert-ok"}`}>{msg.text}</div>}
       <div className="adm-field">
         <label className="adm-label">Email</label>
-        <input className="adm-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="person@unsaidmemories.com" />
+        <input className="adm-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="person@unsaidmemories.com" data-tip="The new staff member’s email address — their invitation and their sign-in name both go there." />
       </div>
       <div className="adm-field">
         <label className="adm-label">Display name</label>
-        <input className="adm-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
+        <input className="adm-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" data-tip="Their full name — it’s shown around the admin next to everything they do." />
       </div>
       <div className="adm-field">
         <label className="adm-label">Role</label>
-        <select className="adm-select" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select className="adm-select" value={role} onChange={(e) => setRole(e.target.value)} data-tip="Their job title. What they can actually open and change is set separately, on the Roles & Permissions page.">
           {["Super Admin", "Manager", "Staff", "Support Agent", "Accountant", "Fulfillment"].map((r) => (
             <option key={r} value={r}>{r}</option>
           ))}
         </select>
         <div className="adm-help">Module access is granted separately on the Roles &amp; Permissions page.</div>
       </div>
-      <button className="adm-btn" type="submit" disabled={busy}>{busy ? "Sending…" : "Invite user"}</button>
+      <button className="adm-btn" type="submit" disabled={busy} data-tip="Create their account and send the invitation email. They set their own password from that email.">{busy ? "Sending…" : "Invite user"}</button>
     </form>
   );
 }
@@ -82,7 +82,7 @@ export function StaffStatusButton({ id, isActive }: { id: string; isActive: bool
     router.refresh();
   }
   return (
-    <button type="button" className={`adm-btn adm-btn-sm ${isActive ? "adm-btn-ghost" : ""}`} disabled={busy} onClick={toggle}>
+    <button type="button" className={`adm-btn adm-btn-sm ${isActive ? "adm-btn-ghost" : ""}`} disabled={busy} onClick={toggle} data-tip={isActive ? "Switch this staff account off. The person can no longer sign in to the admin — nothing is deleted, and you can switch it back on any time." : "Switch this staff account back on, so the person can sign in to the admin again."}>
       {isActive ? "Deactivate" : "Reactivate"}
     </button>
   );
@@ -153,6 +153,7 @@ export function PermissionsMatrix({
                         disabled={full || busyKey === `${s.id}:${m}`}
                         onChange={(e) => setGrant(s.id, m, e.target.value)}
                         aria-label={`${MODULE_LABELS[m]} access for ${s.display_name || s.email}`}
+                        data-tip={`How much ${s.display_name || s.email} can do in ${MODULE_LABELS[m]}: None shuts the door, Read is look-only, Write allows everyday changes, Full includes the sensitive actions.`}
                       >
                         <option value="none">None</option>
                         <option value="read">Read</option>
@@ -192,12 +193,12 @@ export function PortalAccountActions({ userId, banned, confirmed }: { userId: st
   return (
     <span style={{ display: "inline-flex", gap: 6 }}>
       {!confirmed && (
-        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy} onClick={() => act("confirm")}>Confirm email</button>
+        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy} onClick={() => act("confirm")} data-tip="Mark this customer’s email as confirmed for them, so they don’t have to click the link in their signup email.">Confirm email</button>
       )}
       {banned ? (
-        <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act("unban")}>Unban</button>
+        <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act("unban")} data-tip="Let this customer sign in to the shop again.">Unban</button>
       ) : (
-        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy} onClick={() => act("ban")}>Ban</button>
+        <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" disabled={busy} onClick={() => act("ban")} data-tip="Block this customer from signing in to the shop. Their account and order history stay on record, and you can unban them any time.">Ban</button>
       )}
     </span>
   );
