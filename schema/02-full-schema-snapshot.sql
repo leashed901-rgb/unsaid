@@ -1,7 +1,9 @@
 -- Unsaid Memories — full schema snapshot
--- Generated 2026-10-30T11:14:38.257Z from the live database (schema only, no data).
+-- Generated 2026-10-30T11:43:14.769Z from the live database (schema only, no data).
 -- Apply to a fresh Supabase project in one pass, then run the app migrations in supabase/migrations/ if any are newer than this snapshot.
 
+CREATE EXTENSION IF NOT EXISTS "pg_cron";
+CREATE EXTENSION IF NOT EXISTS "pg_net";
 CREATE EXTENSION IF NOT EXISTS "pg_stat_statements";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS "supabase_vault";
@@ -1692,7 +1694,8 @@ CREATE TABLE IF NOT EXISTS public."profiles" (
   "id" uuid NOT NULL,
   "active_tenant_id" uuid,
   "display_name" text,
-  "created_at" timestamp with time zone NOT NULL DEFAULT now()
+  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+  "stripe_customer_id" text
 );
 CREATE TABLE IF NOT EXISTS public."projects" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
