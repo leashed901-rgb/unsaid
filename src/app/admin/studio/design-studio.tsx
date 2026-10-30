@@ -955,9 +955,9 @@ export default function DesignStudio() {
         {/* ---- LEFT SIDEBAR ---- */}
         <aside className="sidebar leftbar">
           <div className="tabrow">
-            <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")}>Product</button>
-            <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")}>Designs</button>
-            <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")}>Text</button>
+            <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")} data-tip="Choose the blank product you’re designing on, from the suppliers’ catalogs.">Product</button>
+            <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")} data-tip="Your design library — themes, your uploaded artwork, and AI picture-making.">Designs</button>
+            <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")} data-tip="Add words to your design, in ready-made lettering styles.">Text</button>
           </div>
 
           {leftTab === "product" && (
@@ -967,6 +967,7 @@ export default function DesignStudio() {
                 <p className="small-muted">Designs start from a real catalog product — its print spec, mockup and variants drive the studio.</p>
                 <div className="search"><span>⌕</span><input
                   placeholder="Search 20,000+ products…"
+                  data-tip="Search the suppliers’ catalogs — try “mug”, “hoodie”, or “tumbler”."
                   value={catalogQuery}
                   onChange={(e) => setCatalogQuery(e.target.value)}
                 /></div>
@@ -979,6 +980,7 @@ export default function DesignStudio() {
                     <div
                       key={p.id}
                       className="design-card"
+                      data-tip="Design on this product — the canvas, print size, and prices all come from it."
                       onClick={() => chooseCatalogProduct(p)}
                       style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
                     >
@@ -1011,6 +1013,7 @@ export default function DesignStudio() {
                       <div className="field" style={{ marginTop: 10 }}>
                         <label>Variant color</label>
                         <select
+                          data-tip="Preview your design on this color of the product — the safe way to check light artwork on dark fabric."
                           value={garmentColorName ?? ""}
                           onChange={(e) => {
                             setGarmentColorName(e.target.value);
@@ -1034,6 +1037,7 @@ export default function DesignStudio() {
                 <div className="section-head"><h3>Design themes</h3><span className="badge">34 themes</span></div>
                 <div className="search"><span>⌕</span><input
                   placeholder="Search themes..."
+                  data-tip="Find a theme by name."
                   value={themeSearch}
                   onChange={(e) => setThemeSearch(e.target.value)}
                 /></div>
@@ -1041,7 +1045,7 @@ export default function DesignStudio() {
                   {filteredThemes.map(([emoji, name]) => (
                     <button
                       key={name}
-                      className={`theme ${selectedTheme === name ? "selected" : ""}`}
+                      className={`theme ${selectedTheme === name ? "selected" : ""}`} data-tip={`The “${name}” theme — a starting mood for a design.`}
                       onClick={() => setSelectedTheme(name)}
                     >
                       <span className="emoji">{emoji}</span>
@@ -1053,7 +1057,7 @@ export default function DesignStudio() {
               <div className="divider"></div>
               <div className="left-section">
                 <div className="section-head"><h3>Design library</h3>
-                  <label className="btn btn-ghost btn-sm" style={{ cursor: "pointer" }}>
+                  <label className="btn btn-ghost btn-sm" style={{ cursor: "pointer" }} data-tip="Upload a picture from your computer — your own photo or artwork — to use in this design.">
                     ＋ Upload
                     <input
                       type="file"
@@ -1078,7 +1082,7 @@ export default function DesignStudio() {
                       <div
                         key={a.id}
                         className="design-card"
-                        title={addable ? "Add to canvas" : a.kind}
+                        data-tip={addable ? "Click to put this picture on the canvas — then drag it where you want it." : undefined}
                         onClick={() => { if (addable) addImageNodeFromUrl(publicUrl, a.kind === "inspiration" ? "AI inspiration" : "Artwork"); }}
                         style={addable ? { cursor: "pointer" } : undefined}
                       >
@@ -1104,6 +1108,7 @@ export default function DesignStudio() {
                         type="button"
                         className={`ratio-btn ${aiRatio === r ? "active" : ""}`}
                         onClick={() => setAiRatio(r)}
+                        data-tip={r === "1:1" ? "Square (1:1) — the AI paints a square picture." : r === "4:5" ? "Apparel (4:5) — a tall rectangle, the classic shirt-print shape." : "Landscape (3:2) — a wide picture, wider than it is tall."}
                       >
                         {r === "1:1" ? "1:1 Square" : r === "4:5" ? "4:5 Apparel" : "3:2 Landscape"}
                       </button>
@@ -1113,21 +1118,22 @@ export default function DesignStudio() {
                 <div className="field"><label>Idea</label>
                   <textarea
                     value={aiPrompt}
+                    data-tip="Describe the picture you’re imagining, in your own words — the AI paints from this description."
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder="A loyal dog waiting by a screen door at golden hour…"
                     rows={3}
                   />
                 </div>
                 <div className="field"><label>Style preset</label>
-                  <select value={aiPreset} onChange={(e) => setAiPreset(e.target.value)}>
+                  <select value={aiPreset} onChange={(e) => setAiPreset(e.target.value)} data-tip="A ready-made art style for the AI picture — it steers the look, like watercolor or a bold poster.">
                     {AI_PRESETS.map((p) => <option key={p}>{p}</option>)}
                   </select>
                 </div>
                 <div className="field-row">
-                  <button className="btn btn-primary" style={{ flex: 1 }} disabled={aiBusy} onClick={() => generateInspiration(false)}>
+                  <button className="btn btn-primary" style={{ flex: 1 }} disabled={aiBusy} onClick={() => generateInspiration(false)} data-tip="Ask the AI to paint your idea. It takes a few moments.">
                     {aiBusy ? "Generating…" : "✦ Generate"}
                   </button>
-                  <button className="btn btn-ghost" disabled={aiBusy} onClick={() => generateInspiration(true)}>Surprise me</button>
+                  <button className="btn btn-ghost" disabled={aiBusy} onClick={() => generateInspiration(true)} data-tip="Let the AI choose the idea itself and paint something unexpected.">Surprise me</button>
                 </div>
                 {aiPreview && (
                   <div style={{ marginTop: 10 }}>
@@ -1136,6 +1142,7 @@ export default function DesignStudio() {
                     <button
                       className="btn btn-primary"
                       style={{ width: "100%", marginTop: 6 }}
+                      data-tip="Put this AI picture on the canvas, where you can move it, size it, and print it."
                       onClick={() => addImageNodeFromUrl(aiPreview.url, "AI inspiration")}
                     >Add to canvas</button>
                   </div>
@@ -1148,10 +1155,11 @@ export default function DesignStudio() {
             <section id="textPanel">
               <div className="section-head"><h3>Add typography</h3></div>
               <p className="small-muted">Make it yours with editable text on the canvas.</p>
-              <div className="field"><label>Text content</label><input defaultValue="Your design starts here" id="quickText" /></div>
+              <div className="field"><label>Text content</label><input defaultValue="Your design starts here" id="quickText" data-tip="Type the words you want on the design, then press the button below to place them." /></div>
               <button
                 className="btn btn-primary"
                 style={{ width: "100%" }}
+                data-tip="Place these words on the canvas as text you can move, size, and restyle."
                 onClick={() => {
                   const input = document.getElementById("quickText") as HTMLInputElement;
                   addText(input?.value || "Your text");
@@ -1160,16 +1168,16 @@ export default function DesignStudio() {
               <div className="divider"></div>
               <p className="eyebrow">Text styles</p>
               <div className="design-cards">
-                <div className="design-card" onClick={() => addText("GOOD VIBES ONLY", "Space Grotesk", 30)}>
+                <div className="design-card" data-tip="Add this lettering style to the canvas — you can change the words afterwards." onClick={() => addText("GOOD VIBES ONLY", "Space Grotesk", 30)}>
                   <div className="design-art" style={{ fontSize: 15, fontWeight: 800, letterSpacing: -1 }}>GOOD<br />VIBES ONLY</div><p>Bold statement</p>
                 </div>
-                <div className="design-card" onClick={() => addText("made with love", "Georgia", 28)}>
+                <div className="design-card" data-tip="Add this lettering style to the canvas — you can change the words afterwards." onClick={() => addText("made with love", "Georgia", 28)}>
                   <div className="design-art" style={{ font: "italic 23px Georgia" }}>made with love</div><p>Classic script</p>
                 </div>
-                <div className="design-card" onClick={() => addText("EST. 2026", "DM Sans", 25)}>
+                <div className="design-card" data-tip="Add this lettering style to the canvas — you can change the words afterwards." onClick={() => addText("EST. 2026", "DM Sans", 25)}>
                   <div className="design-art" style={{ fontSize: 17, letterSpacing: 3 }}>EST. 2026</div><p>Minimal</p>
                 </div>
-                <div className="design-card" onClick={() => addText("MAIN CHARACTER", "Space Grotesk", 23)}>
+                <div className="design-card" data-tip="Add this lettering style to the canvas — you can change the words afterwards." onClick={() => addText("MAIN CHARACTER", "Space Grotesk", 23)}>
                   <div className="design-art" style={{ fontSize: 13, fontWeight: 800 }}>MAIN<br />CHARACTER</div><p>Retro block</p>
                 </div>
               </div>
@@ -1182,28 +1190,29 @@ export default function DesignStudio() {
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
-              <button className="hist-btn" title="Undo (Ctrl+Z)" disabled={historyDepth.undo === 0} onClick={undo}>↶ Undo Action</button>
-              <button className="hist-btn" title="Redo (Ctrl+Shift+Z)" disabled={historyDepth.redo === 0} onClick={redo}>↷ Redo Change</button>
+              <button className="hist-btn" data-tip="Step back — undo the last change you made to the design. (Keyboard: Ctrl+Z)" disabled={historyDepth.undo === 0} onClick={undo}>↶ Undo Action</button>
+              <button className="hist-btn" data-tip="Step forward — redo a change you just undid. (Keyboard: Ctrl+Shift+Z)" disabled={historyDepth.redo === 0} onClick={redo}>↷ Redo Change</button>
               {(historyDepth.undo > 0 || historyDepth.redo > 0) && (
                 <span className="small-muted" style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 10, textTransform: "uppercase", letterSpacing: ".04em" }}>
                   Command State Stack Active · {historyDepth.undo}↩ {historyDepth.redo}↪
                 </span>
               )}
-              <button className="iconbtn active" title="Select / move">↖</button>
-              <button className="iconbtn" title="Add text" onClick={() => addText("Your text")}>T</button>
-              <button className="iconbtn" title="Add rectangle" onClick={() => addShape("rect")}>▭</button>
-              <button className="iconbtn" title="Add circle" onClick={() => addShape("circle")}>◯</button>
+              <button className="iconbtn active" data-tip="The select tool — click anything on the canvas to pick it, then drag it where you want it.">↖</button>
+              <button className="iconbtn" data-tip="Add a line of text to the canvas." onClick={() => addText("Your text")}>T</button>
+              <button className="iconbtn" data-tip="Add a rectangle shape to the canvas — handy for color blocks and backdrops." onClick={() => addShape("rect")}>▭</button>
+              <button className="iconbtn" data-tip="Add a circle shape to the canvas." onClick={() => addShape("circle")}>◯</button>
             </div>
             <div className="tool-group">
               <button
                 className="btn btn-ghost btn-sm"
+                data-tip="Switch between the front and the back of the product. Each side is its own design — what you place here stays on this side."
                 onClick={() => { setSide(side === "Front" ? "Back" : "Front"); setSelectedId(null); }}
               >⇄ Flip to {side === "Front" ? "back" : "front"}</button>
               <span className="small-muted">
                 {(["Front", "Back"] as Surface[]).map((s) => `${s}: ${sides[s].length}`).join(" · ")}
               </span>
-              <button className="iconbtn" title="Download PNG (this surface)" onClick={downloadPNG}>⇩</button>
-              <button className="iconbtn" title="Fit to view" onClick={() => setCanvasZoom(1)}>⤢</button>
+              <button className="iconbtn" data-tip="Download a PNG picture of this side of the design, exactly as it looks now." onClick={downloadPNG}>⇩</button>
+              <button className="iconbtn" data-tip="Fit the whole product back into view at its normal size." onClick={() => setCanvasZoom(1)}>⤢</button>
             </div>
           </div>
           <div className="canvas-area" id="canvasArea">
@@ -1248,10 +1257,10 @@ export default function DesignStudio() {
           <div className="canvas-footer">
             <span>{catalogDetail ? catalogDetail.product.name : productType} · {side} view</span>
             <div className="zoom-control">
-              <button onClick={() => setCanvasZoom(zoom - 0.1)} aria-label="Zoom out">−</button>
+              <button onClick={() => setCanvasZoom(zoom - 0.1)} aria-label="Zoom out" data-tip="Zoom out — see more of the workspace at once.">−</button>
               <span>{Math.round(zoom * 100)}%</span>
-              <button onClick={() => setCanvasZoom(zoom + 0.1)} aria-label="Zoom in">＋</button>
-              <button style={{ fontSize: 11 }} onClick={() => setCanvasZoom(1)}>Reset</button>
+              <button onClick={() => setCanvasZoom(zoom + 0.1)} aria-label="Zoom in" data-tip="Zoom in — a closer look at the details.">＋</button>
+              <button style={{ fontSize: 11 }} onClick={() => setCanvasZoom(1)} data-tip="Back to the normal view size (100%).">Reset</button>
             </div>
           </div>
         </section>
@@ -1259,9 +1268,9 @@ export default function DesignStudio() {
         {/* ---- RIGHT SIDEBAR ---- */}
         <aside className="sidebar rightbar">
           <div className="right-tabs">
-            <button className={`right-tab ${rightTab === "design" ? "active" : ""}`} onClick={() => setRightTab("design")}>Design</button>
-            <button className={`right-tab ${rightTab === "product" ? "active" : ""}`} onClick={() => setRightTab("product")}>Product</button>
-            <button className={`right-tab ${rightTab === "review" ? "active" : ""}`} onClick={() => setRightTab("review")}>Review</button>
+            <button className={`right-tab ${rightTab === "design" ? "active" : ""}`} onClick={() => setRightTab("design")} data-tip="Design tools — the size, color, and position of the piece you’ve selected.">Design</button>
+            <button className={`right-tab ${rightTab === "product" ? "active" : ""}`} onClick={() => setRightTab("product")} data-tip="Product setup — its name, price, category, and the words shoppers read.">Product</button>
+            <button className={`right-tab ${rightTab === "review" ? "active" : ""}`} onClick={() => setRightTab("review")} data-tip="Final checks, then publishing — the safety gate that must pass before anything goes on sale.">Review</button>
           </div>
 
           {rightTab === "design" && (
@@ -1274,34 +1283,35 @@ export default function DesignStudio() {
                 <div>
                   <div className="field"><label>Vector Positioning Center</label>
                     <div className="align-grid">
-                      <button type="button" onClick={() => alignSelected("LEFT")}>Align L</button>
-                      <button type="button" onClick={() => alignSelected("CENTER_H")}>Center H</button>
-                      <button type="button" onClick={() => alignSelected("RIGHT")}>Align R</button>
-                      <button type="button" onClick={() => alignSelected("TOP")}>Align T</button>
-                      <button type="button" onClick={() => alignSelected("CENTER_V")}>Center V</button>
-                      <button type="button" onClick={() => alignSelected("BOTTOM")}>Align B</button>
+                      <button type="button" onClick={() => alignSelected("LEFT")} data-tip="Line the selected piece up with the left edge of the print area.">Align L</button>
+                      <button type="button" onClick={() => alignSelected("CENTER_H")} data-tip="Center the selected piece side-to-side in the print area.">Center H</button>
+                      <button type="button" onClick={() => alignSelected("RIGHT")} data-tip="Line the selected piece up with the right edge of the print area.">Align R</button>
+                      <button type="button" onClick={() => alignSelected("TOP")} data-tip="Line the selected piece up with the top edge of the print area.">Align T</button>
+                      <button type="button" onClick={() => alignSelected("CENTER_V")} data-tip="Center the selected piece top-to-bottom in the print area.">Center V</button>
+                      <button type="button" onClick={() => alignSelected("BOTTOM")} data-tip="Line the selected piece up with the bottom edge of the print area.">Align B</button>
                     </div>
                   </div>
                   <div className="field"><label>Layer name</label>
                     <input
                       value={selectedNode.name || "Artwork"}
+                      data-tip="This layer’s name — just for your own tidiness. Shoppers never see it."
                       onChange={(e) => handleChange(selectedNode.id, { name: e.target.value } as Partial<DesignNode>)}
                     />
                   </div>
                   <div className="field-row">
                     <div className="field"><label>X position</label>
-                      <input type="number" value={Math.round(selectedNode.x)} onChange={(e) => handleChange(selectedNode.id, { x: Number(e.target.value) } as Partial<DesignNode>)} />
+                      <input type="number" value={Math.round(selectedNode.x)} onChange={(e) => handleChange(selectedNode.id, { x: Number(e.target.value) } as Partial<DesignNode>)} data-tip="How far the piece sits from the left edge of the canvas — a bigger number moves it right." />
                     </div>
                     <div className="field"><label>Y position</label>
-                      <input type="number" value={Math.round(selectedNode.y)} onChange={(e) => handleChange(selectedNode.id, { y: Number(e.target.value) } as Partial<DesignNode>)} />
+                      <input type="number" value={Math.round(selectedNode.y)} onChange={(e) => handleChange(selectedNode.id, { y: Number(e.target.value) } as Partial<DesignNode>)} data-tip="How far the piece sits from the top of the canvas — a bigger number moves it down." />
                     </div>
                   </div>
                   <div className="field-row">
                     <div className="field"><label>Opacity</label>
-                      <input type="number" min={0} max={1} step={0.05} value={selectedNode.opacity} onChange={(e) => handleChange(selectedNode.id, { opacity: Number(e.target.value) } as Partial<DesignNode>)} />
+                      <input type="number" min={0} max={1} step={0.05} value={selectedNode.opacity} onChange={(e) => handleChange(selectedNode.id, { opacity: Number(e.target.value) } as Partial<DesignNode>)} data-tip="How see-through the piece is: 1 is fully solid, 0 is invisible, and 0.5 lets the fabric half show through." />
                     </div>
                     <div className="field"><label>Rotation °</label>
-                      <input type="number" value={Math.round(selectedNode.rotation)} onChange={(e) => handleChange(selectedNode.id, { rotation: Number(e.target.value) } as Partial<DesignNode>)} />
+                      <input type="number" value={Math.round(selectedNode.rotation)} onChange={(e) => handleChange(selectedNode.id, { rotation: Number(e.target.value) } as Partial<DesignNode>)} data-tip="Turn the piece, in degrees. 0 is straight — try a small number like 5 or −5 for a gentle tilt." />
                     </div>
                   </div>
                   {selectedNode.kind === "image" && (() => {
@@ -1322,6 +1332,7 @@ export default function DesignStudio() {
                             <span>{label}</span>
                             <input
                               type="range" min={min} max={max} step={step} value={f[key]}
+                              data-tip={key === "brightness" ? "Brightness — slide right to lighten the picture, left to darken it." : key === "contrast" ? "Contrast — slide right for bolder differences between light and dark; left softens them." : "Saturation — slide right for richer, stronger color; left washes the color towards grey."}
                               onChange={(e) => setF({ [key]: Number(e.target.value) })}
                             />
                             <b>{f[key]}</b>
@@ -1332,6 +1343,7 @@ export default function DesignStudio() {
                           <button
                             type="button"
                             className={`ratio-btn ${(selectedNode as any).blend === "multiply" ? "active" : ""}`}
+                            data-tip="Texture blend: with Multiply on, the artwork melts into the fabric like real ink instead of sitting flat on top. Click to switch it on or off."
                             onClick={() => handleChange(selectedNode.id, { blend: (selectedNode as any).blend === "multiply" ? "normal" : "multiply" } as Partial<DesignNode>)}
                           >Multiply</button>
                         </div>
@@ -1340,17 +1352,18 @@ export default function DesignStudio() {
                   })()}
                   {"fill" in selectedNode && (
                     <div className="field"><label>Color</label>
-                      <input type="color" value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#7258e8"}
+                      <input type="color" data-tip="Pick this piece’s color." value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#7258e8"}
                         onChange={(e) => handleChange(selectedNode.id, { fill: e.target.value } as Partial<DesignNode>)} />
                     </div>
                   )}
                   {selectedNode.kind === "text" && (
                     <>
                       <div className="field"><label>Text</label>
-                        <input value={(selectedNode as any).text} onChange={(e) => handleChange(selectedNode.id, { text: e.target.value } as Partial<DesignNode>)} />
+                        <input value={(selectedNode as any).text} data-tip="The words themselves — type to change what the text says." onChange={(e) => handleChange(selectedNode.id, { text: e.target.value } as Partial<DesignNode>)} />
                       </div>
                       <div className="field"><label>Font family</label>
                         <select
+                          data-tip="Pick the lettering style. The font is fully loaded before it’s applied, so the print matches what you see."
                           value={(selectedNode as any).fontFamily}
                           onChange={async (e) => {
                             const family = e.target.value;
@@ -1365,14 +1378,14 @@ export default function DesignStudio() {
                       </div>
                       <div className="field-row">
                         <div className="field"><label>Font size</label>
-                          <input type="number" min={6} max={120} value={(selectedNode as any).fontSize} onChange={(e) => handleChange(selectedNode.id, { fontSize: Number(e.target.value) } as Partial<DesignNode>)} />
+                          <input type="number" min={6} max={120} value={(selectedNode as any).fontSize} onChange={(e) => handleChange(selectedNode.id, { fontSize: Number(e.target.value) } as Partial<DesignNode>)} data-tip="How big the letters are." />
                         </div>
                         <div className="field"><label>Letter spacing</label>
-                          <input type="number" min={-2} max={30} step={0.5} value={(selectedNode as any).letterSpacing ?? 0} onChange={(e) => handleChange(selectedNode.id, { letterSpacing: Number(e.target.value) } as Partial<DesignNode>)} />
+                          <input type="number" min={-2} max={30} step={0.5} value={(selectedNode as any).letterSpacing ?? 0} onChange={(e) => handleChange(selectedNode.id, { letterSpacing: Number(e.target.value) } as Partial<DesignNode>)} data-tip="The gap between letters — bigger numbers spread the word wider." />
                         </div>
                       </div>
                       <div className="field"><label>Line height</label>
-                        <input type="number" min={0.8} max={2.5} step={0.05} value={(selectedNode as any).lineHeight ?? 1.15} onChange={(e) => handleChange(selectedNode.id, { lineHeight: Number(e.target.value) } as Partial<DesignNode>)} />
+                        <input type="number" min={0.8} max={2.5} step={0.05} value={(selectedNode as any).lineHeight ?? 1.15} onChange={(e) => handleChange(selectedNode.id, { lineHeight: Number(e.target.value) } as Partial<DesignNode>)} data-tip="The gap between lines, when the text runs onto more than one line." />
                       </div>
                       <div className="field"><label>Curved Lettering</label>
                         <div className="slider-row">
@@ -1380,6 +1393,7 @@ export default function DesignStudio() {
                           <button
                             type="button"
                             className={`ratio-btn ${(selectedNode as any).curve ? "active" : ""}`}
+                            data-tip="Bend the words along an arc — like lettering over a pocket or around a badge. Click to switch it on or off."
                             onClick={() => handleChange(selectedNode.id, { curve: (selectedNode as any).curve ? null : { radius: 150, spacingDeg: 12 } } as Partial<DesignNode>)}
                           >{(selectedNode as any).curve ? "On" : "Off"}</button>
                         </div>
@@ -1388,12 +1402,14 @@ export default function DesignStudio() {
                             <div className="slider-row">
                               <span>Radius</span>
                               <input type="range" min={50} max={500} step={5} value={(selectedNode as any).curve.radius}
+                                data-tip="How tight the curve is: small numbers bend the words sharply, big numbers make a gentle arc."
                                 onChange={(e) => handleChange(selectedNode.id, { curve: { ...(selectedNode as any).curve, radius: Number(e.target.value) } } as Partial<DesignNode>)} />
                               <b>{(selectedNode as any).curve.radius}px</b>
                             </div>
                             <div className="slider-row">
                               <span>Spacing</span>
                               <input type="range" min={2} max={30} step={1} value={(selectedNode as any).curve.spacingDeg}
+                                data-tip="How far apart the letters sit along the curve."
                                 onChange={(e) => handleChange(selectedNode.id, { curve: { ...(selectedNode as any).curve, spacingDeg: Number(e.target.value) } } as Partial<DesignNode>)} />
                               <b>{(selectedNode as any).curve.spacingDeg}°</b>
                             </div>
@@ -1408,12 +1424,12 @@ export default function DesignStudio() {
                       setSides((prev) => ({ ...prev, [side]: [...prev[side], copy] }));
                       setSelectedId(copy.id);
                       markDirty();
-                    }}>⧉ Duplicate</button>
+                    }} data-tip="Make an exact copy of the selected piece, placed just beside the original.">⧉ Duplicate</button>
                     <button className="btn btn-ghost btn-sm" onClick={() => {
                       setSides((prev) => ({ ...prev, [side]: prev[side].filter((n) => n.id !== selectedId) }));
                       setSelectedId(null);
                       markDirty();
-                    }}>⌫ Delete</button>
+                    }} data-tip="Remove the selected piece from this design. If you change your mind, Undo brings it back.">⌫ Delete</button>
                   </div>
                 </div>
               )}
@@ -1430,13 +1446,13 @@ export default function DesignStudio() {
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropLayer(n.id)}
                     onClick={() => setSelectedId(n.id)}
-                    title="Drag to reorder"
+                    data-tip="One layer of your design. Click to select it — or drag it up or down this list to change what sits on top."
                   >
                     <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : "▧"}</span>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name || "Artwork"}</span>
                     <span className="layer-arrows">
-                      <button type="button" title="Bring forward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, -1); }}>↑</button>
-                      <button type="button" title="Send backward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, 1); }}>↓</button>
+                      <button type="button" data-tip="Bring this layer one step forward — it will cover more of the layers beneath it." onClick={(e) => { e.stopPropagation(); moveLayer(n.id, -1); }}>↑</button>
+                      <button type="button" data-tip="Send this layer one step back — the layers above it will cover more of it." onClick={(e) => { e.stopPropagation(); moveLayer(n.id, 1); }}>↓</button>
                     </span>
                   </div>
                 ))}
@@ -1448,16 +1464,16 @@ export default function DesignStudio() {
             <div id="productInspector">
               <div className="section-head"><h3>Product setup</h3></div>
               <div className="field"><label>Base product</label>
-                <input value={catalogDetail ? `${catalogDetail.product.name} (${catalogDetail.product.supplier_name ?? ""})` : "None — pick from the Product tab"} readOnly />
+                <input value={catalogDetail ? `${catalogDetail.product.name} (${catalogDetail.product.supplier_name ?? ""})` : "None — pick from the Product tab"} readOnly data-tip="The blank product this design is printed on — chosen from the Product panel on the left." />
               </div>
               <div className="field"><label>Project name</label>
-                <input value={projectName} onChange={(e) => { setProjectName(e.target.value); markDirty(); }} placeholder="Name this design project" />
+                <input value={projectName} onChange={(e) => { setProjectName(e.target.value); markDirty(); }} placeholder="Name this design project" data-tip="Your private name for this project, so you can find it later. Only you see it." />
               </div>
               <div className="field"><label>Product title</label>
-                <input value={productTitle} onChange={(e) => { setProductTitle(e.target.value); markDirty(); }} placeholder="Customer-facing product name" />
+                <input value={productTitle} onChange={(e) => { setProductTitle(e.target.value); markDirty(); }} placeholder="Customer-facing product name" data-tip="The name shoppers see on the product page." />
               </div>
               <div className="field"><label>Retail price (USD)</label>
-                <input type="number" min="0" step=".01" value={retailPrice} onChange={(e) => { setRetailPrice(e.target.value); markDirty(); }} />
+                <input type="number" min="0" step=".01" value={retailPrice} onChange={(e) => { setRetailPrice(e.target.value); markDirty(); }} data-tip="What shoppers pay, in dollars. The supplier’s cost and your estimated margin are shown just below." />
               </div>
               {catalogDetail && (() => {
                 const costs = catalogDetail.variants.map((v) => v.price_snapshot).filter((p): p is number => p != null);
@@ -1471,7 +1487,7 @@ export default function DesignStudio() {
                 ) : null;
               })()}
               <div className="field"><label>Product category</label>
-                <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); markDirty(); }}>
+                <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); markDirty(); }} data-tip="The shelf this product sits on in your shop — shoppers browse by category.">
                   <option value="">Choose a category…</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{"— ".repeat(Math.min(c.depth, 3))}{c.name}</option>
@@ -1479,13 +1495,13 @@ export default function DesignStudio() {
                 </select>
               </div>
               <div className="field"><label>Collection / folder</label>
-                <select value={collectionId} onChange={(e) => { setCollectionId(e.target.value); markDirty(); }}>
+                <select value={collectionId} onChange={(e) => { setCollectionId(e.target.value); markDirty(); }} data-tip="The collection this product belongs to. A collection must use one printing supplier — if this choice mixes suppliers, the warning below explains.">
                   <option value="">No collection</option>
                   {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
               <div className="field"><label>Product description</label>
-                <textarea value={description} onChange={(e) => { setDescription(e.target.value); markDirty(); }} placeholder="Describe the product, materials, fit, and who it's for..." rows={4} />
+                <textarea value={description} onChange={(e) => { setDescription(e.target.value); markDirty(); }} placeholder="Describe the product, materials, fit, and who it's for..." rows={4} data-tip="The words on the product page — what it is, what it’s made of, and who it’s for." />
               </div>
               <div className="divider"></div>
               <div className="action-stack">

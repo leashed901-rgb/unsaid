@@ -15,7 +15,7 @@ function TreeNodes({ nodes, activeId, depth }: { nodes: any[]; activeId?: string
     <ul>
       {nodes.map((n) => (
         <li key={n.id}>
-          <Link href={`/admin/catalog?categoryId=${n.id}`} className={activeId === n.id ? "active" : ""}>
+          <Link href={`/admin/catalog?categoryId=${n.id}`} className={activeId === n.id ? "active" : ""} data-tip={`Show only the products filed under “${n.name}” — the same shelf shoppers see in the shop.`}>
             {n.name}
           </Link>
           {n.children?.length > 0 && <TreeNodes nodes={n.children} activeId={activeId} depth={depth + 1} />}
@@ -62,7 +62,7 @@ export default async function CatalogAdminPage({
         <div className="fabric-card fabric-sidebar-tree">
           <div style={{ fontWeight: 700, marginBottom: 6 }}>Categories</div>
           <ul>
-            <li><Link href="/admin/catalog" className={!params.categoryId ? "active" : ""}>All products</Link></li>
+            <li><Link href="/admin/catalog" className={!params.categoryId ? "active" : ""} data-tip="Show every product, whatever shelf it sits on.">All products</Link></li>
           </ul>
           <TreeNodes nodes={tree} activeId={params.categoryId} depth={0} />
           <div style={{ marginTop: 14 }}>
@@ -73,10 +73,11 @@ export default async function CatalogAdminPage({
 
         <div>
           <div className="fabric-toolbar" style={{ flexWrap: "wrap" }}>
-            <Link href="/admin/catalog" className={`fabric-btn fabric-btn-sm ${source === "storefront" ? "fabric-btn-primary" : ""}`}>Storefront products</Link>
-            <Link href="/admin/catalog?source=supplier" className={`fabric-btn fabric-btn-sm ${source === "supplier" ? "fabric-btn-primary" : ""}`}>Supplier catalog</Link>
+            <Link href="/admin/catalog" className={`fabric-btn fabric-btn-sm ${source === "storefront" ? "fabric-btn-primary" : ""}`} data-tip="Your own shop’s products — the ones already set up to sell.">Storefront products</Link>
+            <Link href="/admin/catalog?source=supplier" className={`fabric-btn fabric-btn-sm ${source === "supplier" ? "fabric-btn-primary" : ""}`} data-tip="The printing suppliers’ full catalogs — thousands of blank products you can design on and add to your shop.">Supplier catalog</Link>
             {source === "supplier" && (suppliers || []).map((s: any) => (
               <Link key={s.id} href={`/admin/catalog?source=supplier&supplierId=${s.id}`}
+                data-tip={`Show only ${s.name}’s catalog — the products this printer can make and ship for you.`}
                 className={`fabric-btn fabric-btn-sm ${params.supplierId === s.id ? "fabric-btn-primary" : ""}`}>
                 {s.name}
               </Link>
@@ -87,8 +88,8 @@ export default async function CatalogAdminPage({
             <input type="hidden" name="source" value={source} />
             {params.categoryId && <input type="hidden" name="categoryId" value={params.categoryId} />}
             {params.supplierId && <input type="hidden" name="supplierId" value={params.supplierId} />}
-            <input className="fabric-input fabric-search" name="q" defaultValue={params.q || ""} placeholder="Search products…" />
-            <button className="fabric-btn fabric-btn-sm" type="submit">Search</button>
+            <input className="fabric-input fabric-search" name="q" defaultValue={params.q || ""} placeholder="Search products…" data-tip="Type part of a product’s name, then press Search." />
+            <button className="fabric-btn fabric-btn-sm" type="submit" data-tip="Look for the words you typed in this catalog.">Search</button>
           </form>
 
           <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
@@ -112,6 +113,7 @@ export default async function CatalogAdminPage({
                     <td>
                       <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
                         <Link className="fabric-btn fabric-btn-sm fabric-btn-primary"
+                          data-tip="Send this product straight into the Design Studio and start designing on it."
                           href={`/admin/studio?catalogProduct=${p.id}&source=${source}&name=${encodeURIComponent(p.name)}`}>
                           Quick add → Design Studio
                         </Link>
@@ -127,9 +129,9 @@ export default async function CatalogAdminPage({
 
           {totalPages > 1 && (
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 16 }}>
-              {page > 1 && <Link href={`/admin/catalog?source=${source}&page=${page - 1}`} className="fabric-btn fabric-btn-sm">← Prev</Link>}
+              {page > 1 && <Link href={`/admin/catalog?source=${source}&page=${page - 1}`} className="fabric-btn fabric-btn-sm" data-tip="Go back one page in the catalog.">← Prev</Link>}
               <span style={{ padding: "7px 12px", fontSize: 13, color: "#7c7e89" }}>Page {page} of {totalPages}</span>
-              {page < totalPages && <Link href={`/admin/catalog?source=${source}&page=${page + 1}`} className="fabric-btn fabric-btn-sm">Next →</Link>}
+              {page < totalPages && <Link href={`/admin/catalog?source=${source}&page=${page + 1}`} className="fabric-btn fabric-btn-sm" data-tip="Go forward one page in the catalog.">Next →</Link>}
             </div>
           )}
         </div>

@@ -35,10 +35,10 @@ export default async function WebsiteAnalyticsPage() {
     <div>
       <PageHead title="Website Analytics" sub="Audience and funnel from real records — accounts, subscribers, carts and orders." />
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
-        <Kpi label="Accounts (30d)" value={accounts30} foot={`${authUsers.length} total accounts`} />
-        <Kpi label="Newsletter Subscribers" value={subs.length} foot={`${subs30} new in 30 days`} />
-        <Kpi label="Carts Started (30d)" value={carts30} foot="Checkout funnel entry" />
-        <Kpi label="Orders (30d)" value={orders30} foot={carts30 > 0 ? `${Math.round((orders30 / carts30) * 1000) / 10}% cart → order` : "No carts yet"} />
+        <Kpi label="Accounts (30d)" value={accounts30} foot={`${authUsers.length} total accounts`} tip="New shopper accounts created on the storefront in the last 30 days." />
+        <Kpi label="Newsletter Subscribers" value={subs.length} foot={`${subs30} new in 30 days`} tip="Everyone on your email list — people who asked to hear from the shop." />
+        <Kpi label="Carts Started (30d)" value={carts30} foot="Checkout funnel entry" tip="Shopping carts started in the last 30 days — shoppers who began, whether or not they finished." />
+        <Kpi label="Orders (30d)" value={orders30} foot={carts30 > 0 ? `${Math.round((orders30 / carts30) * 1000) / 10}% cart → order` : "No carts yet"} tip="Orders placed in the last 30 days, and how many carts turned into orders." />
       </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">

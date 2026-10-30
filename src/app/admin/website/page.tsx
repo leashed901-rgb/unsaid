@@ -24,12 +24,12 @@ export default async function WebsiteSettingsPage() {
             section="website"
             initial={web}
             fields={[
-              { key: "seo_title", label: "Default page title", type: "text", placeholder: "UnSaid — Say what photos can't" },
-              { key: "seo_description", label: "Default meta description", type: "textarea", placeholder: "The sentence search results show for the home page…" },
-              { key: "og_image_url", label: "Social share image URL", type: "text", placeholder: "https://…" },
-              { key: "cookie_consent_text", label: "Cookie consent text", type: "textarea" },
-              { key: "privacy_policy_url", label: "Privacy policy URL", type: "text", placeholder: "/privacy" },
-              { key: "terms_url", label: "Terms URL", type: "text", placeholder: "/terms" },
+              { key: "seo_title", label: "Default page title", type: "text", tip: "The words shown in the browser tab and as the headline in Google results, for pages that don’t set their own title.", placeholder: "UnSaid — Say what photos can't" },
+              { key: "seo_description", label: "Default meta description", type: "textarea", tip: "The short sentence Google shows under your link in search results — write the one you’d want a stranger to read first.", placeholder: "The sentence search results show for the home page…" },
+              { key: "og_image_url", label: "Social share image URL", type: "text", placeholder: "https://…", tip: "The picture shown when someone shares your shop on Facebook or in a text message. Paste the web address of an image." },
+              { key: "cookie_consent_text", label: "Cookie consent text", type: "textarea", tip: "The words in the cookie notice bar shoppers see on their first visit." },
+              { key: "privacy_policy_url", label: "Privacy policy URL", type: "text", placeholder: "/privacy", tip: "Where your privacy policy lives — usually just /privacy on your own shop." },
+              { key: "terms_url", label: "Terms URL", type: "text", placeholder: "/terms", tip: "Where your terms of service live — usually just /terms on your own shop." },
             ]}
           />
         </div>

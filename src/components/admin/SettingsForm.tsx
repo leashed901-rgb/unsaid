@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 export interface SettingsField {
   key: string;
   label: string;
+  /** Plain-language tooltip for this field's control (data-tip). */
+  tip?: string;
   type?: "text" | "email" | "number" | "select" | "textarea";
   options?: string[];
   help?: string;
@@ -69,6 +71,7 @@ export default function SettingsForm({
             <select
               id={`sf-${section}-${f.key}`}
               className="adm-select"
+              data-tip={f.tip}
               value={values[f.key]}
               onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
             >
@@ -81,6 +84,7 @@ export default function SettingsForm({
             <textarea
               id={`sf-${section}-${f.key}`}
               className="adm-textarea"
+              data-tip={f.tip}
               rows={4}
               value={values[f.key]}
               placeholder={f.placeholder}
@@ -90,6 +94,7 @@ export default function SettingsForm({
             <input
               id={`sf-${section}-${f.key}`}
               className="adm-input"
+              data-tip={f.tip}
               type={f.type ?? "text"}
               value={values[f.key]}
               placeholder={f.placeholder}
@@ -99,7 +104,7 @@ export default function SettingsForm({
           {f.help && <div className="adm-help">{f.help}</div>}
         </div>
       ))}
-      <button type="submit" className="adm-btn" disabled={state === "saving"}>
+      <button type="submit" className="adm-btn" disabled={state === "saving"} data-tip="Save these settings — the store starts using them right away.">
         {state === "saving" ? "Saving…" : submitLabel}
       </button>
     </form>

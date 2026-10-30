@@ -27,8 +27,8 @@ export default async function WebsiteCmsPage() {
               initial={cms}
               submitLabel="Save navigation"
               fields={[
-                { key: "nav_links", label: "Header navigation (one per line: Label | /path)", type: "textarea", placeholder: "Shop | /shop&#10;Collections | /collections&#10;Create | /design" },
-                { key: "footer_note", label: "Footer note", type: "textarea", placeholder: "The line under the footer columns…" },
+                { key: "nav_links", label: "Header navigation (one per line: Label | /path)", type: "textarea", tip: "The menu across the top of your shop. One link per line: the words, a bar, then the page address — like Shop | /shop.", placeholder: "Shop | /shop&#10;Collections | /collections&#10;Create | /design" },
+                { key: "footer_note", label: "Footer note", type: "textarea", tip: "A short line printed at the very bottom of every page, under the footer columns.", placeholder: "The line under the footer columns…" },
               ]}
             />
           </div>
@@ -39,7 +39,7 @@ export default async function WebsiteCmsPage() {
               initial={cms}
               submitLabel="Save offers"
               fields={[
-                { key: "discounts", label: "Active offers (one per line: CODE | % off | description)", type: "textarea", placeholder: "WELCOME10 | 10 | 10% off a first designed piece" },
+                { key: "discounts", label: "Active offers (one per line: CODE | % off | description)", type: "textarea", tip: "Your live discount codes, one per line: the code, the percent off, and a few words about it. These are the offers the shop advertises.", placeholder: "WELCOME10 | 10 | 10% off a first designed piece" },
               ]}
             />
           </div>
@@ -52,8 +52,8 @@ export default async function WebsiteCmsPage() {
               initial={cms}
               submitLabel="Save banners"
               fields={[
-                { key: "promo_banner_text", label: "Promo banner text", type: "text", placeholder: "Free shipping over $75" },
-                { key: "promo_banner_link", label: "Promo banner link", type: "text", placeholder: "/collections" },
+                { key: "promo_banner_text", label: "Promo banner text", type: "text", placeholder: "Free shipping over $75", tip: "The strip of words across the very top of the shop — your headline offer. Leave it empty to hide the banner." },
+                { key: "promo_banner_link", label: "Promo banner link", type: "text", placeholder: "/collections", tip: "Where shoppers land when they click the top banner — usually the page the offer is about." },
               ]}
             />
           </div>
@@ -64,10 +64,10 @@ export default async function WebsiteCmsPage() {
               initial={cms}
               submitLabel="Save blocks"
               fields={[
-                { key: "hero_title", label: "Home hero title", type: "text" },
-                { key: "hero_subtitle", label: "Home hero subtitle", type: "textarea" },
-                { key: "hero_image_url", label: "Home hero image URL", type: "text", placeholder: "https://…" },
-                { key: "global_blocks", label: "Global content blocks", type: "textarea", placeholder: "Reusable copy blocks the storefront renders (guarantees, shipping promise, how-it-works)…", help: "Kept as one managed text record so every surface shows the same words." },
+                { key: "hero_title", label: "Home hero title", type: "text", tip: "The big headline at the top of your home page — the first words a visitor reads." },
+                { key: "hero_subtitle", label: "Home hero subtitle", type: "textarea", tip: "The smaller sentence under the home page headline, in your own voice." },
+                { key: "hero_image_url", label: "Home hero image URL", type: "text", placeholder: "https://…", tip: "The main picture on your home page. Paste the web address of the image." },
+                { key: "global_blocks", label: "Global content blocks", type: "textarea", tip: "Reusable paragraphs the shop shows in several places — your guarantees, shipping promise, and how-it-works words — kept in one place so they always match.", placeholder: "Reusable copy blocks the storefront renders (guarantees, shipping promise, how-it-works)…", help: "Kept as one managed text record so every surface shows the same words." },
               ]}
             />
           </div>

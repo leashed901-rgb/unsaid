@@ -38,7 +38,7 @@ export default async function AdminUsersPage() {
                 return (
                   <tr key={s.id}>
                     <td>
-                      <Link href={`/admin/users/${s.id}`} style={{ fontWeight: 600 }}>
+                      <Link href={`/admin/users/${s.id}`} style={{ fontWeight: 600 }} data-tip="Open this person’s staff record — their details, security, and module access.">
                         {s.display_name || s.email || "—"}
                       </Link>
                       <br />
@@ -61,7 +61,7 @@ export default async function AdminUsersPage() {
                     <td>{fmtDate(auth?.last_sign_in_at)}</td>
                     <td>
                       <span style={{ display: "inline-flex", gap: 6 }}>
-                        <Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/users/${s.id}`}>Edit</Link>
+                        <Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/users/${s.id}`} data-tip="Open this person’s staff record to change their details or role.">Edit</Link>
                         {ctx.portalUserId !== s.id && <StaffStatusButton id={s.id} isActive={s.is_active} />}
                       </span>
                     </td>

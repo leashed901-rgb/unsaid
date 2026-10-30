@@ -40,10 +40,11 @@ export default async function AdminProductsPage({
             defaultValue={q}
             placeholder="Search products…"
             className="fabric-search"
+            data-tip="Type part of a product’s name, then press Search to find it in your list."
           />
-          <button type="submit" className="fabric-btn fabric-btn-sm">Search</button>
+          <button type="submit" className="fabric-btn fabric-btn-sm" data-tip="Look through your products for the words you typed.">Search</button>
         </form>
-        <Link href="/admin/studio" className="fabric-btn fabric-btn-primary fabric-btn-sm">
+        <Link href="/admin/studio" className="fabric-btn fabric-btn-primary fabric-btn-sm" data-tip="Open the Design Studio and start a brand-new design on a product.">
           + New Design
         </Link>
       </div>
@@ -82,11 +83,12 @@ export default async function AdminProductsPage({
                     <Link
                       href={`/admin/studio?product=${p.id}`}
                       className="fabric-btn fabric-btn-sm fabric-btn-primary"
+                      data-tip="Open this product in the Design Studio and put your artwork on it."
                     >
                       Design
                     </Link>
                     {p.slug && (
-                      <Link href={`/product/${p.slug}`} className="fabric-btn fabric-btn-sm">
+                      <Link href={`/product/${p.slug}`} className="fabric-btn fabric-btn-sm" data-tip="See this product’s page exactly as shoppers see it.">
                         View
                       </Link>
                     )}
@@ -104,7 +106,7 @@ export default async function AdminProductsPage({
       {totalPages > 1 && (
         <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 16 }}>
           {page > 1 && (
-            <Link href={`/admin/products?q=${encodeURIComponent(q)}&page=${page - 1}`} className="fabric-btn fabric-btn-sm">
+            <Link href={`/admin/products?q=${encodeURIComponent(q)}&page=${page - 1}`} className="fabric-btn fabric-btn-sm" data-tip="Go back one page in the product list.">
               ← Prev
             </Link>
           )}
@@ -112,7 +114,7 @@ export default async function AdminProductsPage({
             Page {page} of {totalPages}
           </span>
           {page < totalPages && (
-            <Link href={`/admin/products?q=${encodeURIComponent(q)}&page=${page + 1}`} className="fabric-btn fabric-btn-sm">
+            <Link href={`/admin/products?q=${encodeURIComponent(q)}&page=${page + 1}`} className="fabric-btn fabric-btn-sm" data-tip="Go forward one page in the product list.">
               Next →
             </Link>
           )}

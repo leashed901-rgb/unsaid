@@ -44,19 +44,19 @@ export default async function AnalyticsDashboardPage() {
   return (
     <div>
       <PageHead title="Analytics & Reports" sub="The store's numbers from live records — orders, customers, accounts, carts, inventory and support.">
-        <Link className="adm-btn" href="/admin/analytics/explorer">Reports Explorer</Link>
+        <Link className="adm-btn" href="/admin/analytics/explorer" data-tip="Open the Reports Explorer — pick a measure and a number of days, and see it day by day, with a spreadsheet download.">Reports Explorer</Link>
       </PageHead>
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
-        <Kpi label="Today's Revenue" value={fmtMoney(revenueToday)} foot={`${ordersToday} orders today`} />
-        <Kpi label="New Customers (30d)" value={newCustomers30} foot={`${(customersRes.data ?? []).length} total in CRM`} />
-        <Kpi label="Accounts Created (30d)" value={accounts30} foot={`${authUsers.length} total accounts`} />
-        <Kpi label="Ecommerce Conversion (30d)" value={conversion} foot={`${orders30} orders from ${carts30} carts`} />
+        <Kpi label="Today's Revenue" value={fmtMoney(revenueToday)} foot={`${ordersToday} orders today`} tip="Money from orders placed since midnight, before costs and refunds." />
+        <Kpi label="New Customers (30d)" value={newCustomers30} foot={`${(customersRes.data ?? []).length} total in CRM`} tip="People added to your customer list in the last 30 days." />
+        <Kpi label="Accounts Created (30d)" value={accounts30} foot={`${authUsers.length} total accounts`} tip="New shopper accounts created on the storefront in the last 30 days." />
+        <Kpi label="Ecommerce Conversion (30d)" value={conversion} foot={`${orders30} orders from ${carts30} carts`} tip="Out of every 100 carts started, how many became orders — higher is better." />
       </div>
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
-        <Kpi label="Low Inventory" value={lowStock} foot="SKUs at 5 or fewer on hand" />
-        <Kpi label="Open Support Tickets" value={openTickets} foot="Across every user type" />
-        <Kpi label="Orders (loaded)" value={orders.length} foot="Most recent 500 storefront orders" />
-        <Kpi label="Carts (30d)" value={carts30} foot="Checkout funnel start" />
+        <Kpi label="Low Inventory" value={lowStock} foot="SKUs at 5 or fewer on hand" tip="Items down to five or fewer in stock — worth a look before they sell out." />
+        <Kpi label="Open Support Tickets" value={openTickets} foot="Across every user type" tip="Help requests still waiting for an answer or a resolution." />
+        <Kpi label="Orders (loaded)" value={orders.length} foot="Most recent 500 storefront orders" tip="The orders this page counted — up to the most recent 500." />
+        <Kpi label="Carts (30d)" value={carts30} foot="Checkout funnel start" tip="Shopping carts started in the last 30 days — the top of your sales funnel." />
       </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
