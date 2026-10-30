@@ -514,9 +514,16 @@ export default function FabricShell({
           carries its section links the same way (components/admin/
           CrmShell, rendered by src/app/admin/crm/layout.tsx), so the
           strip is likewise suppressed whenever the CRM section is the
-          active one. No other module's strip is affected; the workspace
-          tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && (
+          active one. The Accounting module carries its section links
+          in its own fixed module sidebar — the original pattern the
+          Orders and CRM frames were modeled on, rendered by
+          src/app/admin/accounting/layout.tsx with the module's own
+          grouped nav (every Accounting tree href is among its items,
+          and the items carry the strip's tips for the pages the strip
+          explained) — so the strip is likewise suppressed whenever
+          the Accounting section is the active one. No other module's
+          strip is affected; the workspace tabs above are untouched. */}
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
