@@ -270,16 +270,41 @@ export function isError(
   return x instanceof NextResponse;
 }
 
-function denialResponse(): NextResponse {
+function denialResponse(): NextResponse & { error: NextResponse } {
   const res = NextResponse.json(
     { error: "Admin sign-in required." },
     { status: 401 },
-  );
-  (res as unknown as { error: NextResponse }).error = res;
+  ) as NextResponse & { error: NextResponse };
+  res.error = res;
   return res;
 }
 
-export async function requireAdmin(_req?: unknown) {
+export interface AdminGateSuccess {
+  error?: undefined;
+  supabase: Awaited<ReturnType<typeof createAuthClient>>;
+  user: NonNullable<
+    Awaited<
+      ReturnType<
+        Awaited<ReturnType<typeof createAuthClient>>["auth"]["getUser"]
+      >
+    >["data"]["user"]
+  >;
+  context: AdminContext;
+  userId: string;
+  email: string | null;
+  portalUserId: string | null;
+  displayName: string | null;
+  roleType: string | null;
+  isOwner: boolean;
+}
+
+export type AdminGate =
+  | (NextResponse & { error: NextResponse })
+  | AdminGateSuccess;
+
+export async function requireAdmin(
+  _req?: unknown,
+): Promise<AdminGate> {
   const ctx = await getAdminContext();
   if (!ctx) return denialResponse();
   const supabase = await createAuthClient();
