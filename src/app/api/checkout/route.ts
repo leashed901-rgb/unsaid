@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
-import { getStripe } from "@/lib/stripe";
+import { getStripeFromVault } from "@/lib/stripe-customer";
 import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
 import { quoteShipping, persistOrderEstimates } from "@/lib/commerce/shipping";
@@ -56,7 +56,9 @@ export async function POST(req: NextRequest) {
 
   let stripe: Stripe;
   try {
-    stripe = getStripe();
+    // Connections & Keys first (a saved key wins), env fallback —
+    // pasting a live key on the Connections page switches checkout.
+    stripe = await getStripeFromVault();
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

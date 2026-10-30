@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
-import { getStripe } from "@/lib/stripe";
+import { getStripeFromVault } from "@/lib/stripe-customer";
+import { getIntegrationKey } from "@/lib/integrations/keys";
+import { sendOrderConfirmationEmail } from "@/lib/commerce/order-email";
 import { resolveLineSupplier } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
 import Stripe from "stripe";
@@ -44,7 +46,10 @@ async function linkTwinToCustomer(sb: any, orderId: string, crmCustomerId: strin
 }
 
 export async function POST(req: NextRequest) {
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  // Signing secret resolves Connections-vault-first (env fallback)
+  // so the Connections page tells the truth for Stripe. Signature
+  // verification stays mandatory either way.
+  const webhookSecret = (await getIntegrationKey("STRIPE_WEBHOOK_SECRET")) || undefined;
   if (!webhookSecret) {
     return NextResponse.json(
       { error: "STRIPE_WEBHOOK_SECRET is not configured — webhook refused" },
@@ -58,7 +63,7 @@ export async function POST(req: NextRequest) {
 
   let stripe: Stripe;
   try {
-    stripe = getStripe();
+    stripe = await getStripeFromVault();
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
@@ -236,6 +241,15 @@ export async function POST(req: NextRequest) {
     console.error("[stripe webhook] sale journal posting failed:", e);
   }
 
+  // The buyer's receipt. Main path only: this block runs exactly
+  // once per order (redeliveries take the already-paid branches
+  // above), so nobody is emailed twice. sendOrderConfirmationEmail
+  // never throws; a mail failure is reported, never fatal.
+  const confirmation = await sendOrderConfirmationEmail(order as any, twin?.orderNumber ?? null);
+  if (!confirmation.sent) {
+    console.error("[stripe webhook] confirmation email not sent:", confirmation.reason);
+  }
+
   return NextResponse.json({
     received: true,
     order_id: orderId,
@@ -246,5 +260,7 @@ export async function POST(req: NextRequest) {
     erp_twin: twin?.orderNumber ?? null,
     crm_customer: crmCustomer,
     journal_entry: journalEntry,
+    confirmation_email: confirmation.sent ? confirmation.id : null,
+    confirmation_email_error: confirmation.sent ? undefined : confirmation.reason,
   });
 }
