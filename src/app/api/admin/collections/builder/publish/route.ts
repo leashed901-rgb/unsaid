@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
 import { requireAdmin } from "@/lib/admin/gate";
 import { slugifyCollectionName } from "@/lib/collection-builder";
 import { resolveBuilderDesigns } from "@/lib/fabric/builder-designs";
 
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 /**
  * POST /api/admin/collections/builder/publish

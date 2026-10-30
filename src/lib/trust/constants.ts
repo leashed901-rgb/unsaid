@@ -1,3 +1,4 @@
+import { getTenantId } from "@/lib/tenant";
 // Trust & Safety + Support Desk — shared vocabulary.
 // Adapted from AAPAWZ src/lib/support/tickets.ts (branch 10-28-2026) for Unsaid:
 // no seller portal — requester types cover customers, staff, partners and
@@ -5,7 +6,7 @@
 // subject account id (customer or partner) a case is about.
 
 export function tenantId(): string {
-  return process.env.UNSAID_TENANT_ID || process.env.NEXT_PUBLIC_TENANT_ID || "652fd2be-d19a-4778-835d-db38094d7718";
+  return getTenantId();
 }
 
 export const TICKET_STATUSES = ["open", "pending", "resolved", "closed"] as const;

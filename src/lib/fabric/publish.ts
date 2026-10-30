@@ -1,3 +1,4 @@
+import { getTenantId } from "@/lib/tenant";
 /**
  * Fabric studio — publish pipeline (server-side).
  *
@@ -27,7 +28,7 @@ import { slugifyCollectionName } from "@/lib/collection-builder";
 
 type Db = ReturnType<typeof createServerClient>;
 
-export const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+export const PLATFORM_TENANT_ID = getTenantId();
 
 export interface PublishResult {
   productId: string;
