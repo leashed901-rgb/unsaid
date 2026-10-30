@@ -27,6 +27,22 @@ import { FooterColumn, type FooterLink } from "@/components/footer-column";
 // needed.
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  // Announcement banner from Website → CMS & Content. Falls back
+  // to the built-in line when no banner is saved (or while loading),
+  // so the bar always says something true.
+  const [banner, setBanner] = useState<{ text: string; link: string | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/public/site-banner")
+      .then((r) => r.json())
+      .then((d) => {
+        if (live && d?.text) setBanner({ text: d.text, link: d.link ?? null });
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const cartCount = useStore((s) => s.cartCount);
   const quickProduct = useStore((s) => s.quickProduct);
@@ -128,7 +144,18 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="announcement">
-        <span className="announce-dot" /> A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} />
+        <span className="announce-dot" />{" "}
+        {banner ? (
+          banner.link ? (
+            <Link href={banner.link} style={{ color: "inherit", textDecoration: "none" }}>
+              {banner.text} <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>{banner.text} <ArrowRight size={13} /></>
+          )
+        ) : (
+          <>A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} /></>
+        )}
       </div>
 
       <header className="site-header">
