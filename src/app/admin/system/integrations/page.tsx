@@ -1,6 +1,6 @@
 import { getAdminContext } from "@/lib/admin/gate";
 import { createServerClient } from "@/lib/supabase";
-import { PROVIDERS } from "@/app/api/admin/system/integrations/route";
+import { PROVIDERS } from "@/lib/admin/integrations";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
 import { SupplierEditor } from "@/components/admin/SystemWidgets";
 
