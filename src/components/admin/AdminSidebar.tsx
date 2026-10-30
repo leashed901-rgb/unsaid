@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutGrid, Palette, Users, Package, Landmark, Store, ShieldCheck, LifeBuoy,
   BarChart3, ShoppingBag, Globe, UserCog, Settings, ChevronDown, ArrowLeft,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 import { ADMIN_NAV_TREE } from "@/lib/admin/nav-tree";
@@ -13,7 +14,7 @@ import type { ModuleCode } from "@/lib/admin/modules";
 
 const ICONS: Record<string, LucideIcon> = {
   LayoutGrid, Palette, Users, Package, Landmark, Store, ShieldCheck, LifeBuoy,
-  BarChart3, ShoppingBag, Globe, UserCog, Settings,
+  BarChart3, ShoppingBag, Globe, UserCog, Settings, Megaphone,
 };
 
 /**
