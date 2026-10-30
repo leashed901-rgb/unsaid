@@ -80,22 +80,31 @@ export function pgConnectionCandidates(): PgCandidate[] {
   return out;
 }
 
-export type PgReachable = {
-  pool: PgPool;
-  label: string;
-  attempts: { label: string; ok: boolean }[];
-};
+export type PgReachable =
+  | {
+      pool: PgPool;
+      label: string;
+      attempts: { label: string; ok: boolean; error?: string }[];
+    }
+  | {
+      pool: null;
+      label: null;
+      attempts: { label: string; ok: boolean; error?: string }[];
+    };
 
 /**
  * Walk the candidate list and return the first pool that completes a
  * `connect()`. Every failed candidate's pool is destroyed; the winner is
- * left CONNECTED and must be `end()`ed by the caller.
+ * left CONNECTED and must be `end()`ed by the caller. The failure shape
+ * still carries the full per-candidate attempts (with error messages) so
+ * callers can report WHICH candidate failed and WHY — never a bare
+ * "unreachable".
  */
-export async function getReachablePgPool(): Promise<PgReachable | null> {
+export async function getReachablePgPool(): Promise<PgReachable> {
   const candidates = pgConnectionCandidates();
-  if (!candidates.length) return null;
+  const attempts: { label: string; ok: boolean; error?: string }[] = [];
+  if (!candidates.length) return { pool: null, label: null, attempts };
   const PoolCtor = await getPgPoolCtor();
-  const attempts: { label: string; ok: boolean }[] = [];
   for (const c of candidates) {
     const pool = new PoolCtor({
       connectionString: c.url,
@@ -108,10 +117,14 @@ export async function getReachablePgPool(): Promise<PgReachable | null> {
       client.release();
       attempts.push({ label: c.label, ok: true });
       return { pool, label: c.label, attempts };
-    } catch {
+    } catch (err) {
       await pool.end().catch(() => {});
-      attempts.push({ label: c.label, ok: false });
+      attempts.push({
+        label: c.label,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
-  return null;
+  return { pool: null, label: null, attempts };
 }

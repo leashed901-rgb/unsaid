@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  let reachable;
+  let reachable: Awaited<ReturnType<typeof getReachablePgPool>>;
   try {
     reachable = await getReachablePgPool();
   } catch (err) {
@@ -70,9 +70,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!reachable) {
+  if (!reachable.pool) {
     return NextResponse.json(
-      { error: "No candidate database connection was reachable.", attempts: [] },
+      {
+        error: "No candidate database connection was reachable.",
+        attempts: reachable.attempts,
+      },
       { status: 503 },
     );
   }

@@ -32,8 +32,13 @@ const CREATE_TABLE_SQL = `
 async function ensureTable(): Promise<boolean> {
   // Connection discovery (lib/pg-ctor): the configured DATABASE_URL host is
   // stale, so the corrected pooler candidates are tried in order.
-  const reachable = await getReachablePgPool();
-  if (!reachable) return false;
+  let reachable;
+  try {
+    reachable = await getReachablePgPool();
+  } catch {
+    return false;
+  }
+  if (!reachable.pool) return false;
   try {
     await reachable.pool.query(CREATE_TABLE_SQL);
     return true;
