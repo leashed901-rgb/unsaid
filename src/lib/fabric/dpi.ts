@@ -70,6 +70,33 @@ export function nodeCanvasSize(node: DesignNode): { w: number; h: number } {
       return { w: node.radius * 2 * node.scaleX, h: node.radius * 2 * node.scaleY };
     case "text":
       return { w: node.width * node.scaleX, h: node.fontSize * 1.3 * node.scaleY };
+    case "line": {
+      // Stroke footprint = the points' extent, scaled.
+      if (!node.points.length) return { w: 0, h: 0 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i + 1 < node.points.length; i += 2) {
+        minX = Math.min(minX, node.points[i]);
+        maxX = Math.max(maxX, node.points[i]);
+        minY = Math.min(minY, node.points[i + 1]);
+        maxY = Math.max(maxY, node.points[i + 1]);
+      }
+      return {
+        w: Math.max(0, (maxX - minX) * node.scaleX),
+        h: Math.max(0, (maxY - minY) * node.scaleY),
+      };
+    }
+    case "group": {
+      // Union of the children's footprints (children are local coords),
+      // scaled by the group's own transform.
+      let w = 0;
+      let h = 0;
+      for (const child of node.children) {
+        const cs = nodeCanvasSize(child);
+        w = Math.max(w, child.x + cs.w);
+        h = Math.max(h, child.y + cs.h);
+      }
+      return { w: w * node.scaleX, h: h * node.scaleY };
+    }
   }
 }
 
@@ -95,10 +122,22 @@ export function auditDesign(
   if (!template) return { worstDpi: null, failing, perNode, isPrintReady: true };
   const zone = zoneFromTemplate(template);
   let worst: number | null = null;
-  for (const nodes of Object.values(sides)) {
+  // Recurse into groups: an image inside a group prints at the
+  // group's accumulated scale, so its effective footprint grows.
+  const walk = (nodes: DesignNode[], scaleMul: number): { node: Extract<DesignNode, { kind: "image" }>; effW: number; effH: number }[] => {
+    const out: ReturnType<typeof walk> = [];
     for (const node of nodes) {
-      if (node.kind !== "image") continue;
-      const { w, h } = nodeCanvasSize(node);
+      if (node.kind === "image") {
+        const { w, h } = nodeCanvasSize(node);
+        out.push({ node, effW: w * scaleMul, effH: h * scaleMul });
+      } else if (node.kind === "group") {
+        out.push(...walk(node.children, scaleMul * node.scaleX));
+      }
+    }
+    return out;
+  };
+  for (const nodes of Object.values(sides)) {
+    for (const { node, effW: w, effH: h } of walk(nodes, 1)) {
       const audit = calculateNodeDPI(
         node.naturalWidth ?? 0,
         node.naturalHeight ?? 0,

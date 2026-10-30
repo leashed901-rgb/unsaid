@@ -32,6 +32,16 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import dynamic from "next/dynamic";
+
+const PdpCustomizer = dynamic(() => import("./customizer"), {
+  ssr: false,
+  loading: () => (
+    <div className="cz-loading" aria-hidden="true">
+      Loading the design studio…
+    </div>
+  ),
+});
 import { displayTitle, money } from "@/lib/pdp-display";
 
 // ── Types — the server page's normalized record ──────────────────────
@@ -61,6 +71,35 @@ export interface PdpReview {
   verified: boolean;
 }
 
+export interface PdpVariant {
+  id: string;
+  size: string | null;
+  color: string | null;
+  price: number | null;
+}
+
+/** One published design a shopper can put on this product. */
+export interface PdpCustomizerArtwork {
+  id: string;
+  name: string;
+  /** Front-surface canvas nodes (studio v2 state) for the live preview. */
+  frontNodes: unknown[];
+  garmentColor: string | null;
+  /** True when this artwork is the design this product was published from. */
+  isOwn: boolean;
+}
+
+/** Present only on products that support shopper customization. */
+export interface PdpCustomizerData {
+  baseProductId: string;
+  /** Print-zone (trim) rect in 420×500 stage coordinates. */
+  trim: { x: number; y: number; width: number; height: number };
+  /** Print grid the saved print file is rendered on. */
+  spec: { widthPx: number; heightPx: number; dpi: number };
+  kind: string;
+  artworks: PdpCustomizerArtwork[];
+}
+
 export interface PdpRecord {
   slug: string;
   id: string;
@@ -88,6 +127,10 @@ export interface PdpRecord {
   related: PdpRelated[];
   /** UnSaid Picks — real products from other departments, deduped. */
   picks: PdpRelated[];
+  /** Real variant rows (ids + dimensions + prices) for cart adds. */
+  variants: PdpVariant[];
+  /** Shopper customization data, or null when unsupported. */
+  customizer: PdpCustomizerData | null;
 }
 
 type SessionUser = { name: string | null; email: string | null } | null;
@@ -445,6 +488,23 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               </button>
             </div>
           </div>
+
+          {/* PDP CUSTOMIZER — additive panel, present only when this
+              product carries published designs (see the loader leg).
+              The standard buy box below is untouched. */}
+          {record.customizer && (
+            <PdpCustomizer
+              data={record.customizer}
+              productId={record.id}
+              title={title}
+              media={images}
+              variants={record.variants}
+              qty={qty}
+              sizeLabel={record.optionKind === "size" ? chosenOption : null}
+              colorLabel={record.optionKind === "color" ? chosenOption : null}
+              onToast={toast}
+            />
+          )}
 
           {/* REAL variants only — the whole block is omitted when the
               listing carries none (never fake size options). */}

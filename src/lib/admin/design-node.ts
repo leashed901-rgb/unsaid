@@ -7,7 +7,7 @@
  * onto the undo/redo history stack.
  */
 
-export type DesignNodeKind = "text" | "rect" | "circle" | "image";
+export type DesignNodeKind = "text" | "rect" | "circle" | "image" | "line" | "group";
 
 export interface BaseNode {
   id: string;
@@ -19,6 +19,12 @@ export interface BaseNode {
   opacity: number;
   scaleX: number;
   scaleY: number;
+  /**
+   * Layer lock: a locked node still renders and exports, but cannot be
+   * dragged or transformed until unlocked. Optional — states saved
+   * before locking existed simply have it unset (unlocked).
+   */
+  locked?: boolean;
 }
 
 export interface TextNode extends BaseNode {
@@ -66,6 +72,18 @@ export interface ImageNode extends BaseNode {
   width: number;
   height: number;
   src: string;
+  /**
+   * Source-pixel crop window (Konva cropX/cropY/cropWidth/cropHeight).
+   * The node width/height stay the DISPLAY size; Konva stretches the
+   * crop window into it. Unset = the full source image.
+   */
+  crop?: { x: number; y: number; width: number; height: number };
+  /**
+   * Chroma key: pixels near `color` (hex) become transparent, with
+   * `tolerance` 0..1 feathering the edge. Applied through the Konva
+   * filter pipeline alongside brightness/contrast/saturation.
+   */
+  chromaKey?: { color: string; tolerance: number } | null;
   /** Intrinsic pixel size of the source asset — drives the DPI auditor. */
   naturalWidth?: number;
   naturalHeight?: number;
@@ -75,7 +93,32 @@ export interface ImageNode extends BaseNode {
   blend?: "multiply" | "normal";
 }
 
-export type DesignNode = TextNode | RectNode | CircleNode | ImageNode;
+/**
+ * Freehand drawing / annotation stroke (Konva.Line). Points are flat
+ * [x1, y1, x2, y2, …] in the node's local space; the node x/y anchors
+ * the stroke like every other node.
+ */
+export interface LineNode extends BaseNode {
+  kind: "line";
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  /** Konva Line tension (0 = polyline, 0.5 = smooth curve). */
+  tension?: number;
+}
+
+/**
+ * A group of nodes that move, scale, rotate and lock as one unit.
+ * Children keep LOCAL coordinates (relative to the group's anchor);
+ * grouping converts surface coords → local, ungrouping converts back.
+ * Single-level by design — the studio never nests groups in groups.
+ */
+export interface GroupNode extends BaseNode {
+  kind: "group";
+  children: DesignNode[];
+}
+
+export type DesignNode = TextNode | RectNode | CircleNode | ImageNode | LineNode | GroupNode;
 
 /** Canvas-side dimensions of the design stage (matches STAGE_WIDTH). */
 export const DESIGN_STAGE_W = 420;
@@ -198,6 +241,25 @@ export function defaultCircleNode(overrides: Partial<CircleNode> = {}): CircleNo
     fill: "#7258e8",
     stroke: "#ffffff",
     strokeWidth: 2,
+    rotation: 0,
+    opacity: 1,
+    scaleX: 1,
+    scaleY: 1,
+    ...overrides,
+  };
+}
+
+export function defaultLineNode(overrides: Partial<LineNode> = {}): LineNode {
+  return {
+    id: nextId("line"),
+    kind: "line",
+    name: "Drawing",
+    x: 0,
+    y: 0,
+    points: [],
+    stroke: "#202126",
+    strokeWidth: 3,
+    tension: 0.5,
     rotation: 0,
     opacity: 1,
     scaleX: 1,

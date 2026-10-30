@@ -57,6 +57,41 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         w: n.radius * 2 * n.scaleX,
         h: n.radius * 2 * n.scaleY,
       };
+    case "line": {
+      if (!n.points.length) return { x: n.x, y: n.y, w: 0, h: 0 };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i + 1 < n.points.length; i += 2) {
+        minX = Math.min(minX, n.points[i]);
+        maxX = Math.max(maxX, n.points[i]);
+        minY = Math.min(minY, n.points[i + 1]);
+        maxY = Math.max(maxY, n.points[i + 1]);
+      }
+      return {
+        x: n.x + minX * n.scaleX,
+        y: n.y + minY * n.scaleY,
+        w: Math.max(0, (maxX - minX) * n.scaleX),
+        h: Math.max(0, (maxY - minY) * n.scaleY),
+      };
+    }
+    case "group": {
+      // Union of child bounds in local space, mapped through the
+      // group's own anchor + scale.
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const child of n.children) {
+        const b = nodeBounds(child);
+        x0 = Math.min(x0, b.x);
+        y0 = Math.min(y0, b.y);
+        x1 = Math.max(x1, b.x + b.w);
+        y1 = Math.max(y1, b.y + b.h);
+      }
+      if (!n.children.length) return { x: n.x, y: n.y, w: 0, h: 0 };
+      return {
+        x: n.x + x0 * n.scaleX,
+        y: n.y + y0 * n.scaleY,
+        w: Math.max(0, (x1 - x0) * n.scaleX),
+        h: Math.max(0, (y1 - y0) * n.scaleY),
+      };
+    }
   }
 }
 
