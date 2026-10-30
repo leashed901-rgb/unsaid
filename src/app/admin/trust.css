@@ -18,7 +18,8 @@
 .ts-pill.amber { background: #fff4d6; color: #8a6100; }
 .ts-pill.gray { background: #efeff3; color: #55565e; }
 .ts-btn { display: inline-block; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--purple); background: var(--purple); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
-.ts-btn.ghost { background: #fff; color: var(--purple); }
+/* Owner button rule: white background ⇒ black text. */
+.ts-btn.ghost { background: #fff; color: var(--ink); }
 .ts-btn.gray { background: #fff; color: var(--ink); border-color: var(--line); }
 .ts-btn.red { background: #b3261e; border-color: #b3261e; }
 .ts-btn.sm { padding: 4px 10px; font-size: 12px; }

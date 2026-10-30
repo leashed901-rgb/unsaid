@@ -52,7 +52,8 @@
 .int-queue { display: flex; flex-direction: column; gap: 10px; }
 .int-queue-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .int-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.int-danger { color: #9c2222; border-color: #f0c4c4; }
+/* Owner button rule: white .fabric-btn ⇒ black text (danger stays in the border). */
+.int-danger { color: var(--ink); border-color: #f0c4c4; }
 .int-split { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
 @media (max-width: 1100px) { .int-split { grid-template-columns: 1fr; } }
 .int-thumb { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--soft); flex: none; }
