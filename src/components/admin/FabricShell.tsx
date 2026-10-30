@@ -2,10 +2,14 @@
 
 /**
  * FabricShell — the admin shell from Sunny's fabric workspace design
- * (fabric_business_workspace.html): NO sidebar. A 68px fabric topbar
- * (brand, breadcrumb, save status, user, sign out) over a 48px
- * horizontal global nav, with the active module's pages on a slim
- * sub-strip. The studio route gets the full viewport.
+ * (fabric_business_workspace.html): NO sidebar. A 68px topbar (menu
+ * trigger, breadcrumb, save status, user, sign out) over the workspace
+ * tabs, with the active module's pages on a slim sub-strip. The full
+ * system navigation lives in a slide-out mega menu off the topbar —
+ * the owner removed the permanent 48px horizontal global nav because
+ * it truncated the workspace, and the "fabric" brand block with it
+ * (2026-10-30): the topbar carries no brand wordmark now. The studio
+ * route gets the full viewport.
  *
  * Workspace tabs (Sunny's State-Memoized Virtual Window system):
  * navigation opens browser-style tabs inside the shell instead of
@@ -26,7 +30,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, ArrowLeft, LifeBuoy } from "lucide-react";
+import { LogOut, ArrowLeft, LifeBuoy, Menu, X } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import type { ModuleCode } from "@/lib/admin/modules";
 import { onWorkspaceEvent } from "@/lib/workspace-bus";
@@ -185,6 +189,7 @@ export default function FabricShell({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const iframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeIdRef = useRef<string | null>(null);
@@ -196,6 +201,16 @@ export default function FabricShell({
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("embed") === "1") setClientEmbed(true);
   }, []);
+
+  // Mega menu: Esc closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const activeTab = tabs.find((t) => t.id === activeId) ?? tabs.find((t) => t.live) ?? null;
   const activePath = activeTab?.path ?? pathname;
@@ -406,10 +421,16 @@ export default function FabricShell({
     <div className="fabric-admin">
       <TooltipHost />
       <header className="f-topbar">
-        <div className="f-brand" data-tip="UnSaid Memories — this admin is your shop's control room. Everything that runs your store lives here.">
-          <span className="f-brandmark">✳</span>
-          fabric
-        </div>
+        <button
+          type="button"
+          className="f-menu-btn"
+          onClick={() => setMenuOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          data-tip="Open the full menu — every part of your admin."
+        >
+          <Menu size={17} /> Menu
+        </button>
         <div className="f-crumb" data-tip="Where you are: the section, then the page inside it.">
           {activeSection ? (
             <>
@@ -449,27 +470,6 @@ export default function FabricShell({
           <LogOut size={13} /> Sign out
         </button>
       </header>
-
-      <nav className="f-gnav" aria-label="Admin modules">
-        {ordered.map((item, i) =>
-          item === "|" ? (
-            <span className="f-gnav-divider" key={`div-${i}`} />
-          ) : (
-            <Link
-              key={item.id}
-              href={sectionHref(item)}
-              className={sectionActive(item) ? "active" : undefined}
-              data-tip={SECTION_TIPS[item.id] ?? `Open ${displayLabel(item)}. It opens in a tab, so the page you're on stays untouched.`}
-              onClick={(e) => {
-                e.preventDefault();
-                openTab(sectionHref(item), displayLabel(item));
-              }}
-            >
-              {displayLabel(item)}
-            </Link>
-          ),
-        )}
-      </nav>
 
       <div className="f-tabstrip" role="tablist" aria-label="Open workspace tabs">
         {tabs.map((t) => (
@@ -553,6 +553,74 @@ export default function FabricShell({
             />
           ))}
       </main>
+
+      {/* ── Mega menu — the ENTIRE system navigation in one slide-out
+          panel (owner order 2026-10-30). It succeeds the permanent
+          48px module-nav strip, which truncated the workspace: the
+          navigation now visits, overlaid from the left, instead of
+          living on the chrome — the workspace never resizes for it.
+          Same static tree, same grants filter, same labels, tips and
+          openTab behavior as the strips. Closes on ✕, backdrop, Esc,
+          or choosing a destination. ── */}
+      <div className={`f-mega-wrap${menuOpen ? " open" : ""}`} aria-hidden={!menuOpen}>
+        <div className="f-mega-backdrop" onClick={() => setMenuOpen(false)} />
+        <aside className="f-mega" role="dialog" aria-modal="true" aria-label="Full admin menu">
+          <div className="f-mega-head">
+            <div>
+              <div className="f-mega-title">UnSaid</div>
+              <p className="f-mega-sub">Every part of your shop's control room.</p>
+            </div>
+            <button
+              type="button"
+              className="f-mega-x"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close the menu"
+              data-tip="Close the menu and go back to the page you were on."
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="f-mega-grid">
+            {ordered
+              .filter((item): item is AdminNavSection => item !== "|")
+              .map((s) => (
+                <div className={`f-mega-group${activeSection?.id === s.id ? " active" : ""}`} key={s.id}>
+                  <Link
+                    href={sectionHref(s)}
+                    className="f-mega-heading"
+                    data-tip={SECTION_TIPS[s.id] ?? `Open ${displayLabel(s)}. It opens in a tab, so the page you're on stays untouched.`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMenuOpen(false);
+                      openTab(sectionHref(s), displayLabel(s));
+                    }}
+                  >
+                    {displayLabel(s)}
+                  </Link>
+                  {s.children && s.children.length > 0 ? (
+                    s.children.map((c) => (
+                      <Link
+                        key={c.href + c.label}
+                        href={c.href}
+                        className={`f-mega-link${isActiveHref(c.href) ? " active" : ""}`}
+                        data-tip={HREF_TIPS[c.href] ?? `Open the ${c.label} page. It opens in a tab, so this page stays right where you left it.`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setMenuOpen(false);
+                          openTab(c.href, c.label);
+                        }}
+                      >
+                        {c.label}
+                      </Link>
+                    ))
+                  ) : (
+                    <span className="f-mega-note">{SECTION_TIPS[s.id]}</span>
+                  )}
+                </div>
+              ))}
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
