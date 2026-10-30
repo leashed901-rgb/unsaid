@@ -11,14 +11,22 @@
  * the provider URL as durable storage) → index in design_assets →
  * return { assetId, imageUrl (signed), prompt, style }.
  *
- * Body: { prompt, style?, designId?, projectId?, surprise? }
+ * Body: { prompt, style?, designId?, projectId?, surprise?, themeName? }
  * With surprise:true the server picks a curated seed prompt (§12.7's
  * local-seed approach) and returns it so the user can refine it.
+ * With a valid themeName, the tenant's saved theme prompt and brand
+ * profile (see /api/admin/studio/theme-settings) are composed into
+ * the generation prompt — user prompt → theme prompt → brand
+ * guidance → style suffix — and the response reports what was
+ * applied (appliedTheme / appliedBrand). No themeName (or no saved
+ * settings) composes exactly as before.
  */
 
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
+import { getTenantId } from "@/lib/tenant";
+import { THEMES } from "@/lib/admin/studio-themes";
 import { PLATFORM_TENANT_ID } from "@/lib/fabric/publish";
 import { BUCKETS, signedUrl, uploadBytes, uploadDataUrl } from "@/lib/fabric/storage";
 
@@ -61,6 +69,13 @@ interface InspireBody {
   designId?: unknown;
   projectId?: unknown;
   surprise?: unknown;
+  /**
+   * The studio's currently selected theme (a name from
+   * lib/admin/studio-themes). When valid, the tenant's theme prompt
+   * + brand profile are composed into the generation prompt.
+   * Unknown names are ignored, never an error.
+   */
+  themeName?: unknown;
   /** Aspect-ratio lock from the studio (e.g. "4:5") or explicit size. */
   ratio?: unknown;
   width?: unknown;
@@ -132,14 +147,79 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const db = createServerClient();
+
+  // ── Theme + brand composition ──────────────────────────────────
+  // When the studio sends a valid themeName, load the tenant's
+  // saved settings (same tables + tenant resolution as
+  // /api/admin/studio/theme-settings) and compose them between the
+  // user's prompt and the style suffix, in this order:
+  //   user prompt → theme prompt → brand guidance → style suffix.
+  // Settings are an enhancement only: an unknown theme name is
+  // ignored, and any load failure (or simply no saved settings)
+  // leaves the composed prompt byte-identical to the pre-settings
+  // behavior below.
+  let appliedTheme: string | null = null;
+  let appliedBrand = false;
+  const contextParts: string[] = [];
+  const themeName =
+    typeof body.themeName === "string" ? body.themeName.trim() : "";
+  if (themeName && THEMES.some((t) => t.name === themeName)) {
+    try {
+      const tenantId = getTenantId();
+      const [themeRes, brandRes] = await Promise.all([
+        db
+          .from("theme_prompts")
+          .select("prompt")
+          .eq("tenant_id", tenantId)
+          .eq("theme_name", themeName)
+          .maybeSingle(),
+        db
+          .from("brand_profiles")
+          .select("brand_summary, brand_colors, brand_voice, prompt_guidance")
+          .eq("tenant_id", tenantId)
+          .maybeSingle(),
+      ]);
+      const themePrompt =
+        typeof themeRes.data?.prompt === "string"
+          ? themeRes.data.prompt.trim()
+          : "";
+      if (themePrompt) {
+        contextParts.push(themePrompt);
+        appliedTheme = themeName;
+      }
+      const b = brandRes.data;
+      if (b) {
+        const brandParts = [
+          typeof b.brand_summary === "string" ? b.brand_summary.trim() : "",
+          typeof b.brand_colors === "string" && b.brand_colors.trim()
+            ? `Brand colors: ${b.brand_colors.trim()}`
+            : "",
+          typeof b.brand_voice === "string" && b.brand_voice.trim()
+            ? `Brand voice: ${b.brand_voice.trim()}`
+            : "",
+          typeof b.prompt_guidance === "string" ? b.prompt_guidance.trim() : "",
+        ].filter(Boolean);
+        if (brandParts.length) {
+          contextParts.push(brandParts.join(", "));
+          appliedBrand = true;
+        }
+      }
+    } catch {
+      // Settings could not be loaded — generate exactly as before.
+      appliedTheme = null;
+      appliedBrand = false;
+      contextParts.length = 0;
+    }
+  }
+
   const suffix =
     STYLE_SUFFIXES[style] ??
     "clean composition, strong silhouette, merchandise-ready graphic, centered subject, crisp edges, high contrast";
-  const finalPrompt =
-    `${prompt}. ${suffix}, avoid mockup photography, ` +
-    "avoid garment/product photos, no watermark";
-
-  const db = createServerClient();
+  const finalPrompt = contextParts.length
+    ? `${prompt}. ${contextParts.join(". ")}. ${suffix}, avoid mockup photography, avoid garment/product photos, no watermark`
+    : `${prompt}. ${suffix}, avoid mockup photography, ` +
+      "avoid garment/product photos, no watermark";
   const slug =
     prompt
       .toLowerCase()
@@ -330,6 +410,12 @@ export async function POST(req: NextRequest) {
     model: genModel,
     sketchAssetId,
     sketchImageUrl,
+    // Theme-settings reporting: appliedTheme = the theme whose saved
+    // prompt was composed into this generation (null when none was);
+    // appliedBrand = the tenant's brand profile contributed at
+    // least one non-empty field to the composed prompt.
+    appliedTheme,
+    appliedBrand,
   });
 }
 
@@ -344,6 +430,7 @@ export async function GET() {
       prompt: "string (required, <=700 chars)",
       style: "string (optional preset name)",
       surprise: "boolean (optional — curated seed prompt)",
+      themeName: "string (optional — a studio theme name; composes the tenant's saved theme prompt + brand profile into the prompt)",
       designId: "string (optional)",
       projectId: "string (optional)",
       imageDataUrl: "string (optional — sketch PNG data URL; saved to the vault, then tried as an image-to-image input)",
@@ -355,6 +442,8 @@ export async function GET() {
       mode: '"img2img" | "reference" | "text"',
       sketchAssetId: "string | null",
       sketchImageUrl: "string | null",
+      appliedTheme: "string | null",
+      appliedBrand: "boolean",
     },
     configured: Boolean(process.env.POLLINATIONS_API_KEY),
     presets: Object.keys(STYLE_SUFFIXES),
