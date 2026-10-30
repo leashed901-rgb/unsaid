@@ -30,6 +30,7 @@ import {
 } from "@/lib/suppliers/printful";
 import { dispatchMappedGroup } from "@/lib/fulfillment/dispatch";
 import { printfulPackingSlip } from "@/lib/fulfillment/payload-factory";
+import { getIntegrationKey } from "@/lib/integrations/keys";
 
 const TENANT_ID = PLATFORM_TENANT_ID;
 const db = () => createServerClient();
@@ -181,10 +182,10 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
       });
       continue;
     }
-    if (!printfulConfigured()) {
+    if (!(await getIntegrationKey("PRINTFUL_API_KEY"))) {
       results.push({
         supplierSlug: slug, status: "push_failed", items: itemIds,
-        error: `Printful not configured (missing: ${printfulMissingConfig().join(", ")})`,
+        error: "Printful not configured (missing: PRINTFUL_API_KEY)",
       });
       continue;
     }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import FabricShell from "@/components/admin/FabricShell";
 import { getAdminContext, allowedModulesForShell } from "@/lib/admin/gate";
 import "./admin.css";
@@ -24,14 +25,17 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [ctx, allowed] = await Promise.all([
+  const [ctx, allowed, hdrs] = await Promise.all([
     getAdminContext().catch(() => null),
     allowedModulesForShell(),
+    headers(),
   ]);
+  const embed = hdrs.get("x-workspace-embed") === "1";
 
   return (
     <div className="pawz-theme">
       <FabricShell
+        embed={embed}
         allowedModules={allowed === null ? null : [...allowed]}
         email={ctx?.email ?? null}
         role={ctx?.isPlatformAdmin ? "Platform Admin" : ctx?.role ?? null}

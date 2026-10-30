@@ -5,8 +5,17 @@
  * (fabric_business_workspace.html): NO sidebar. A 68px fabric topbar
  * (brand, breadcrumb, save status, user, sign out) over a 48px
  * horizontal global nav, with the active module's pages on a slim
- * sub-strip. The studio route gets the full viewport — the canvas is
- * the reason there is no sidebar.
+ * sub-strip. The studio route gets the full viewport.
+ *
+ * Workspace tabs (Sunny's State-Memoized Virtual Window system):
+ * navigation opens browser-style tabs inside the shell instead of
+ * replacing the page. The entry page stays mounted as the "live"
+ * tab; other tabs are frames (embed mode) that stay mounted while
+ * hidden, so switching tabs never loses a half-filled form or a
+ * scroll position. The tab set (not form contents) syncs to the
+ * cloud per user and restores on any device. Max 15 tabs.
+ * A BroadcastChannel relay refreshes background frames when data
+ * changes in another tab (products published, orders pushed).
  *
  * Navigation data is the same STATIC tree the old sidebar rendered
  * (lib/admin/nav-tree.ts), filtered by the same module grants.
@@ -15,10 +24,12 @@
  */
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, ArrowLeft } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import type { ModuleCode } from "@/lib/admin/modules";
+import { onWorkspaceEvent } from "@/lib/workspace-bus";
 
 /** His global-nav order: business row, divider, studio + settings group. */
 const GNAV_ORDER = [
@@ -39,12 +50,26 @@ const GNAV_ORDER = [
   "system",
 ];
 
+const MAX_TABS = 15;
+const LIVE_ID = "tab_live";
+
+interface WsTab {
+  id: string;
+  title: string;
+  path: string;
+  live?: boolean;
+}
+
+const frameSrc = (path: string) => `${path}${path.includes("?") ? "&" : "?"}embed=1`;
+
 export default function FabricShell({
+  embed,
   allowedModules,
   email,
   role,
   children,
 }: {
+  embed?: boolean;
   allowedModules: ModuleCode[] | null;
   email: string | null;
   role: string | null;
@@ -72,10 +97,198 @@ export default function FabricShell({
   }
   for (const s of byId.values()) ordered.push(s);
 
+  const titleForPath = (path: string): string => {
+    let best: string | null = null;
+    let bestLen = -1;
+    for (const s of sections) {
+      if (s.href && (path === s.href || path.startsWith(s.href + "/")) && s.href.length > bestLen) {
+        best = s.label;
+        bestLen = s.href.length;
+      }
+      for (const c of s.children ?? []) {
+        if ((path === c.href || path.startsWith(c.href + "/")) && c.href.length > bestLen) {
+          best = c.label;
+          bestLen = c.href.length;
+        }
+      }
+    }
+    if (best) return best;
+    if (path === "/admin") return "Dashboard";
+    const seg = path.split("/").filter(Boolean).pop() ?? "Admin";
+    return seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, " ");
+  };
+
+  /* ── Workspace tab state ─────────────────────────────────────── */
+  const [tabs, setTabs] = useState<WsTab[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const iframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeIdRef = useRef<string | null>(null);
+  activeIdRef.current = activeId;
+
+  // Client-side embed detection — the deterministic path for tab
+  // frames (the middleware header is the server-render fast path).
+  const [clientEmbed, setClientEmbed] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("embed") === "1") setClientEmbed(true);
+  }, []);
+
+  const activeTab = tabs.find((t) => t.id === activeId) ?? tabs.find((t) => t.live) ?? null;
+  const activePath = activeTab?.path ?? pathname;
+
+  const flashNotice = (msg: string) => {
+    setNotice(msg);
+    setTimeout(() => setNotice((n) => (n === msg ? null : n)), 6000);
+  };
+
+  // Boot: the entry page becomes the live tab; cloud tabs restore.
+  useEffect(() => {
+    (async () => {
+      const live: WsTab = { id: LIVE_ID, title: titleForPath(pathname), path: pathname, live: true };
+      let initial: WsTab[] = [live];
+      let initialActive = LIVE_ID;
+      try {
+        const res = await fetch("/api/admin/workspace-tabs");
+        if (res.ok) {
+          const d = await res.json();
+          const cloud: WsTab[] = (d.tabs ?? [])
+            .filter((t: any) => t.path && t.path !== pathname && t.id !== LIVE_ID)
+            .map((t: any) => ({ id: String(t.id), title: String(t.title ?? "Tab"), path: String(t.path) }));
+          initial = [live, ...cloud].slice(0, MAX_TABS);
+          if (d.activeTabId && initial.some((t) => t.id === d.activeTabId)) initialActive = d.activeTabId;
+        }
+      } catch {
+        /* offline — local tabs only */
+      }
+      setTabs(initial);
+      setActiveId(initialActive);
+      setRestored(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The live tab follows real navigation inside its own page.
+  useEffect(() => {
+    setTabs((prev) =>
+      prev.map((t) => (t.live ? { ...t, path: pathname, title: titleForPath(pathname) } : t)),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Cloud sync (debounced) once restored.
+  useEffect(() => {
+    if (!restored) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      fetch("/api/admin/workspace-tabs", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          activeTabId: activeId,
+          tabs: tabs.map((t) => ({ id: t.id, title: t.title, path: t.path })),
+        }),
+      }).catch(() => undefined);
+    }, 700);
+  }, [tabs, activeId, restored]);
+
+  // Cross-tab relay: refresh background frames when data changes.
+  useEffect(
+    () =>
+      onWorkspaceEvent((e) => {
+        const rules: Record<string, string[]> = {
+          "products:changed": ["/admin/products", "/admin/collections", "/admin/ecommerce", "/admin/catalog"],
+          "orders:changed": ["/admin/orders", "/admin/shipping"],
+          "content:changed": ["/admin"],
+        };
+        const prefixes = rules[e.type];
+        if (!prefixes) return;
+        let refreshed = false;
+        setTabs((cur) => {
+          for (const t of cur) {
+            if (!t.live && t.id !== activeIdRef.current && prefixes.some((p) => t.path.startsWith(p))) {
+              const f = iframeRefs.current.get(t.id);
+              if (f) {
+                f.src = frameSrc(t.path);
+                refreshed = true;
+              }
+            }
+          }
+          return cur;
+        });
+        if (refreshed) flashNotice("↻ A change in another tab refreshed an open view.");
+      }),
+    [],
+  );
+
+  const openTab = (path: string, title?: string) => {
+    const existing = tabs.find((t) => t.path === path);
+    if (existing) {
+      setActiveId(existing.id);
+      return;
+    }
+    if (tabs.length >= MAX_TABS) {
+      flashNotice(`You have ${MAX_TABS} tabs open — close one to open another.`);
+      return;
+    }
+    const tab: WsTab = {
+      id: `tab_${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`,
+      title: title ?? titleForPath(path),
+      path,
+    };
+    setTabs((prev) => [...prev, tab]);
+    setActiveId(tab.id);
+  };
+
+  const closeTab = (id: string) => {
+    setTabs((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      if (activeIdRef.current === id) {
+        const fallback = next[next.length - 1];
+        setActiveId(fallback ? fallback.id : LIVE_ID);
+      }
+      return next;
+    });
+    iframeRefs.current.delete(id);
+  };
+
+  const syncFrame = (id: string) => {
+    const f = iframeRefs.current.get(id);
+    if (!f) return;
+    try {
+      const loc = f.contentWindow?.location;
+      if (!loc) return;
+      const clean = loc.pathname + (loc.search || "").replace(/[?&]embed=1/, "").replace(/\?$/, "");
+      const docTitle = f.contentDocument?.title?.split("—")[0]?.trim();
+      setTabs((prev) =>
+        prev.map((t) =>
+          t.id === id
+            ? { ...t, path: clean || t.path, title: docTitle && docTitle.length > 1 ? docTitle : t.title }
+            : t,
+        ),
+      );
+    } catch {
+      /* cross-origin guard — same-origin by construction */
+    }
+  };
+
+  /* ── Early returns (after all hooks) ─────────────────────────── */
+  // The Design Studio is a self-contained fabric workspace with its
+  // own topbar + nav; the shell steps aside so the canvas gets every
+  // pixel — in tab frames too.
+  if (pathname === "/admin/studio") {
+    return <div className="f-studio-bare">{children}</div>;
+  }
+  // Tab frames render bare content — no second shell inside a frame.
+  if (embed || clientEmbed) {
+    return <div className="f-embed">{children}</div>;
+  }
+
   const isActiveHref = (href: string) =>
     href === "/admin"
-      ? pathname === "/admin"
-      : pathname === href || pathname.startsWith(href + "/");
+      ? activePath === "/admin"
+      : activePath === href || activePath.startsWith(href + "/");
 
   const sectionActive = (s: AdminNavSection) =>
     (s.href ? isActiveHref(s.href) : false) ||
@@ -96,15 +309,16 @@ export default function FabricShell({
   }
 
   const sectionHref = (s: AdminNavSection) => s.href ?? s.children?.[0]?.href ?? "/admin";
-
-  // The Design Studio is a self-contained fabric workspace: it renders
-  // Sunny's own topbar + global nav (with the studio's Save product /
-  // Open project actions wired to canvas state) and its 3-column
-  // layout is sized calc(100vh - 116px) against the full viewport.
-  // The shell steps aside entirely so the canvas gets every pixel.
-  if (pathname === "/admin/studio") {
-    return <div className="f-studio-bare">{children}</div>;
-  }
+  const displayLabel = (item: AdminNavSection) =>
+    item.id === "support"
+      ? "Support Desk"
+      : item.id === "analytics"
+        ? "Analytics"
+        : item.id === "studio"
+          ? "Design Studio"
+          : item.id === "system"
+            ? "Settings"
+            : item.label;
 
   async function signOut() {
     try {
@@ -161,20 +375,45 @@ export default function FabricShell({
               key={item.id}
               href={sectionHref(item)}
               className={sectionActive(item) ? "active" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                openTab(sectionHref(item), displayLabel(item));
+              }}
             >
-              {item.id === "support"
-                ? "Support Desk"
-                : item.id === "analytics"
-                  ? "Analytics"
-                  : item.id === "studio"
-                    ? "Design Studio"
-                    : item.id === "system"
-                      ? "Settings"
-                      : item.label}
+              {displayLabel(item)}
             </Link>
           ),
         )}
       </nav>
+
+      <div className="f-tabstrip" role="tablist" aria-label="Open workspace tabs">
+        {tabs.map((t) => (
+          <div
+            key={t.id}
+            role="tab"
+            aria-selected={activeTab?.id === t.id}
+            className={`f-tab ${activeTab?.id === t.id ? "active" : ""}`}
+            onClick={() => setActiveId(t.id)}
+            title={t.path}
+          >
+            <span className="f-tab-title">{t.title}</span>
+            {!t.live && (
+              <button
+                type="button"
+                className="f-tab-x"
+                aria-label={`Close ${t.title}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeTab(t.id);
+                }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        ))}
+        {notice && <span className="f-tab-note">{notice}</span>}
+      </div>
 
       {activeSection?.children && activeSection.children.length > 1 && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
@@ -183,6 +422,10 @@ export default function FabricShell({
               key={c.href + c.label}
               href={c.href}
               className={isActiveHref(c.href) ? "active" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                openTab(c.href, c.label);
+              }}
             >
               {c.label}
             </Link>
@@ -190,8 +433,27 @@ export default function FabricShell({
         </nav>
       )}
 
-      <main className="f-view">
-        <div className="f-wrap">{children}</div>
+      <main className="f-view f-view-tabs">
+        {/* The live tab: the real route tree, always mounted. */}
+        <div className="f-pane" style={{ display: activeTab?.live || !activeTab ? undefined : "none" }}>
+          <div className="f-wrap">{children}</div>
+        </div>
+        {tabs
+          .filter((t) => !t.live)
+          .map((t) => (
+            <iframe
+              key={t.id}
+              ref={(el) => {
+                if (el) iframeRefs.current.set(t.id, el);
+                else iframeRefs.current.delete(t.id);
+              }}
+              className="f-frame"
+              style={{ display: activeTab?.id === t.id ? undefined : "none" }}
+              src={frameSrc(t.path)}
+              onLoad={() => syncFrame(t.id)}
+              title={t.title}
+            />
+          ))}
       </main>
     </div>
   );

@@ -149,6 +149,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     module: "integrations",
     children: [
       { label: "Overview", href: "/admin/integrations" },
+      { label: "Connections & Keys", href: "/admin/integrations/connections" },
       { label: "Social Accounts", href: "/admin/integrations/social" },
       { label: "Scheduling Calendar", href: "/admin/integrations/calendar" },
       { label: "Share a Product", href: "/admin/integrations/share" },

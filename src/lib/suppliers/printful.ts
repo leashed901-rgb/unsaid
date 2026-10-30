@@ -44,9 +44,11 @@ async function spaced() {
 }
 
 async function printfulFetch(path: string, init: RequestInit = {}): Promise<any> {
-  const missing = printfulMissingConfig();
-  if (missing.length) throw new PrintfulNotConfiguredError(missing);
-  const { apiKey, base, storeId } = printfulConfig();
+  const { base, storeId } = printfulConfig();
+  // Key resolution: Connections-page key wins, env is the fallback.
+  const { getIntegrationKey } = await import("@/lib/integrations/keys");
+  const apiKey = await getIntegrationKey("PRINTFUL_API_KEY");
+  if (!apiKey) throw new PrintfulNotConfiguredError(["PRINTFUL_API_KEY"]);
   await spaced();
   const headers: Record<string, string> = {
     Authorization: `Bearer ${apiKey}`,

@@ -122,7 +122,8 @@ export async function dispatchMappedGroup(args: {
   if (!args.shipTo) {
     return { status: "refused", error: "shipping address cannot be parsed to a carrier address (no ZIP) — refusing to push" };
   }
-  const apiKey = process.env[endpoint.keyEnv] || "";
+  const { getIntegrationKey } = await import("@/lib/integrations/keys");
+  const apiKey = await getIntegrationKey(endpoint.keyEnv);
   if (!apiKey) {
     return { status: "push_failed", error: `${slug} not configured (missing ${endpoint.keyEnv})` };
   }

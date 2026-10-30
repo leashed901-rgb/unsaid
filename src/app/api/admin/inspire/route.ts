@@ -111,7 +111,8 @@ export async function POST(req: NextRequest) {
   const genWidth = clampDim(body.width) ?? ratioSize?.[0] ?? 1024;
   const genHeight = clampDim(body.height) ?? ratioSize?.[1] ?? 1024;
 
-  const apiKey = process.env.POLLINATIONS_API_KEY || "";
+  const { getIntegrationKey } = await import("@/lib/integrations/keys");
+  const apiKey = await getIntegrationKey("POLLINATIONS_API_KEY");
   if (!apiKey) {
     return Response.json(
       {

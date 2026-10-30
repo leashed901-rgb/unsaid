@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase";
+import { verifyStoreApiKey } from "@/lib/integrations/keys";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Store API — read-only product feed for her other app.
+ * Auth: header `x-store-api-key: usk_…` (created on the Connections
+ * page; only its hash is stored). Returns the published products
+ * (the same catalog the store's product pages serve).
+ *
+ * GET /api/store/v1/products?limit=50&offset=0
+ */
+export async function GET(req: NextRequest) {
+  const key = req.headers.get("x-store-api-key") ?? "";
+  if (!(await verifyStoreApiKey(key))) {
+    return NextResponse.json({ error: "Invalid or missing Store API key." }, { status: 401 });
+  }
+  const limit = Math.min(200, Math.max(1, Number(req.nextUrl.searchParams.get("limit") ?? 50) || 50));
+  const offset = Math.max(0, Number(req.nextUrl.searchParams.get("offset") ?? 0) || 0);
+  const db = createServerClient();
+  const { data: products, error } = await db
+    .from("supplier_catalog_products")
+    .select("id, name, slug, brand_name, image_url, images, variant_count, created_at")
+    .eq("external_id_type", "studio")
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  const ids = (products ?? []).map((p: any) => p.id);
+  const priceByProduct = new Map<string, number>();
+  if (ids.length) {
+    const { data: variants } = await db
+      .from("supplier_catalog_variants")
+      .select("supplier_catalog_product_id, price_snapshot")
+      .in("supplier_catalog_product_id", ids);
+    for (const v of variants ?? []) {
+      const price = Number((v as any).price_snapshot);
+      if (!Number.isFinite(price)) continue;
+      const cur = priceByProduct.get((v as any).supplier_catalog_product_id);
+      if (cur === undefined || price < cur) priceByProduct.set((v as any).supplier_catalog_product_id, price);
+    }
+  }
+
+  return NextResponse.json({
+    products: (products ?? []).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      brand: p.brand_name,
+      image: p.image_url,
+      images: p.images ?? [],
+      variantCount: p.variant_count,
+      priceFrom: priceByProduct.get(p.id) ?? null,
+      url: `/product/${p.id}`,
+      updatedAt: p.created_at,
+    })),
+    limit,
+    offset,
+  });
+}

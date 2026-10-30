@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/admin/integrations", label: "Overview" },
+  { href: "/admin/integrations/connections", label: "Connections & Keys" },
   { href: "/admin/integrations/social", label: "Social accounts" },
   { href: "/admin/integrations/calendar", label: "Calendar & queue" },
   { href: "/admin/integrations/share", label: "Share a product" },

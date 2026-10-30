@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteShell } from "@/components/site-shell";
+import AnalyticsLoader from "@/components/analytics-loader";
 
 // Fonts are loaded via <link> (Google Fonts CDN) instead of next/font/google.
 // next/font/google crashes the Vercel Turbopack build with
@@ -29,6 +30,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <SiteShell>{children}</SiteShell>
+        <AnalyticsLoader />
         <Toaster />
       </body>
     </html>

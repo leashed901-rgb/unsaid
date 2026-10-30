@@ -806,6 +806,13 @@ export default function DesignStudio() {
         }
         setDesignStatus(data.status);
         if (data.url) setPublishedUrl(data.url);
+        if (action === "publish" || action === "unpublish") {
+          // Cross-tab relay: product lists open in other tabs refresh.
+          try {
+            const { broadcastWorkspaceEvent } = await import("@/lib/workspace-bus");
+            broadcastWorkspaceEvent("products:changed", { designId: id, action });
+          } catch { /* relay is best-effort */ }
+        }
         toast(
           action === "publish"
             ? `Published — ${data.url}`

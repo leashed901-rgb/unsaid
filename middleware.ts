@@ -7,6 +7,12 @@ import { updateSession } from "@/lib/supabase/middleware";
  *   with a `next` param so they land back where they were headed.
  */
 export async function middleware(request: NextRequest) {
+  // Workspace tabs: pages loaded inside a shell tab frame carry
+  // ?embed=1 — stamp it as a header so the admin layout renders the
+  // bare content (no second shell inside the frame).
+  if (request.nextUrl.pathname.startsWith("/admin") && request.nextUrl.searchParams.get("embed") === "1") {
+    request.headers.set("x-workspace-embed", "1");
+  }
   const { supabaseResponse, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
