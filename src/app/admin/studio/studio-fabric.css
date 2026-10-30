@@ -158,3 +158,4 @@
 .studio-actionbar>*{flex:0 0 auto}
 .studio-actionbar .topspacer{flex:1 1 auto}
 .studio-actionbar .crumb{padding-left:0;border-left:0;white-space:nowrap}
+.studio-seclinks{display:flex;gap:6px;align-items:center;flex:0 0 auto}

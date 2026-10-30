@@ -1698,7 +1698,27 @@ export default function DesignStudio() {
     <div className="studio-root">
       {/* ============ ACTION BAR — slim, no logo/brand (owner order 2026-10-30: the fabric logo is removed from the studio altogether; the project actions compress into this one bar) ============ */}
       <header className="studio-actionbar">
+        {/* Section links — the studio section's pages live on this ONE bar
+            (owner order 2026-10-30 15:37 CDT: one bar, not three). Same
+            labels and hrefs as the shell's section strip (nav-tree studio
+            children); the shell strip no longer renders for this page.
+            "Studio" is this page (btn-soft = current). */}
+        <nav className="studio-seclinks" aria-label="Design Studio pages">
+          <a className="btn btn-soft btn-sm" href="/admin/studio" data-tip="The Design Studio — place your artwork on products, then publish them to the shop.">Studio</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/studio/collection-builder" data-tip="Build a collection — group designs into a set that's shown and sold together.">Collection Builder</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/studio" data-tip="Your designs — this studio, where every design is made and saved.">Designs</a>
+          <a className="btn btn-ghost btn-sm" href="/admin/collections" data-tip="Your collections — groups of products shown and sold together in the shop.">Collections</a>
+        </nav>
         <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{projectName}</b></div>
+        {/* Mode tools — moved up onto this bar from the workspace (same
+            buttons, same handlers; the separate mode row is gone). */}
+        <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
+          <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
+          <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
+          <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
+          <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
+          <button className={`btn btn-sm ${mode === "annotate" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("annotate")} data-tip="Annotate a PDF: open a print PDF — one this studio made, or one you upload — and draw, write and mark changes over the page, then export a flattened PDF with your marks baked in.">🖊 Annotate PDF</button>
+        </div>
         <a className="btn btn-ghost btn-sm" href="/admin/products" data-tip="Open the product list — every product you can design on or sell.">
           <span aria-hidden="true">▤</span> Products
         </a>
@@ -2176,13 +2196,8 @@ export default function DesignStudio() {
 
         {/* ---- WORKSPACE (canvas) ---- */}
         <section className="workspace">
-          <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-            <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
-            <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
-            <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
-            <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
-            <button className={`btn btn-sm ${mode === "annotate" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("annotate")} data-tip="Annotate a PDF: open a print PDF — one this studio made, or one you upload — and draw, write and mark changes over the page, then export a flattened PDF with your marks baked in.">🖊 Annotate PDF</button>
-          </div>
+          {/* Mode tools live on the consolidated action bar above
+              (owner order 2026-10-30: one bar — no separate mode row). */}
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
