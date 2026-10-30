@@ -44,7 +44,7 @@ export default async function AdminProductsPage({
           />
           <button type="submit" className="fabric-btn fabric-btn-sm" data-tip="Look through your products for the words you typed.">Search</button>
         </form>
-        <Link href="/admin/studio" className="fabric-btn fabric-btn-primary fabric-btn-sm" data-tip="Open the Design Studio and start a brand-new design on a product.">
+        <Link href="/admin/studio/new-design" className="fabric-btn fabric-btn-primary fabric-btn-sm" data-tip="Start a brand-new design the guided way — pick a category, then a subcategory, then the product, one step at a time.">
           + New Design
         </Link>
       </div>
@@ -81,9 +81,9 @@ export default async function AdminProductsPage({
                 <td>
                   <div className="fabric-actions">
                     <Link
-                      href={`/admin/studio?product=${p.id}`}
+                      href="/admin/studio/new-design"
                       className="fabric-btn fabric-btn-sm fabric-btn-primary"
-                      data-tip="Open this product in the Design Studio and put your artwork on it."
+                      data-tip="Start a new design the guided way — pick a category, then a subcategory, then the product, one step at a time."
                     >
                       Design
                     </Link>
