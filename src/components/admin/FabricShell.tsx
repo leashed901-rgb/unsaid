@@ -554,14 +554,17 @@ export default function FabricShell({
           ))}
       </main>
 
-      {/* ── Mega menu — the ENTIRE system navigation in one slide-out
-          panel (owner order 2026-10-30). It succeeds the permanent
-          48px module-nav strip, which truncated the workspace: the
+      {/* ── Mega menu — the system's top level in one slide-out panel
+          (owner orders 2026-10-30). It succeeds the permanent 48px
+          module-nav strip, which truncated the workspace: the
           navigation now visits, overlaid from the left, instead of
           living on the chrome — the workspace never resizes for it.
-          Same static tree, same grants filter, same labels, tips and
-          openTab behavior as the strips. Closes on ✕, backdrop, Esc,
-          or choosing a destination. ── */}
+          The panel holds ONE CARD PER MODULE and nothing else: the
+          owner ruled the full child-link columns "a bit much" to
+          scroll, so each module's own pages live in that module's
+          sidebar (separate workstream), not here. Same static tree,
+          same grants filter, same labels, tips and openTab behavior.
+          Closes on ✕, backdrop, Esc, or choosing a destination. ── */}
       <div className={`f-mega-wrap${menuOpen ? " open" : ""}`} aria-hidden={!menuOpen}>
         <div className="f-mega-backdrop" onClick={() => setMenuOpen(false)} />
         <aside className="f-mega" role="dialog" aria-modal="true" aria-label="Full admin menu">
@@ -584,39 +587,23 @@ export default function FabricShell({
             {ordered
               .filter((item): item is AdminNavSection => item !== "|")
               .map((s) => (
-                <div className={`f-mega-group${activeSection?.id === s.id ? " active" : ""}`} key={s.id}>
-                  <Link
-                    href={sectionHref(s)}
-                    className="f-mega-heading"
-                    data-tip={SECTION_TIPS[s.id] ?? `Open ${displayLabel(s)}. It opens in a tab, so the page you're on stays untouched.`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setMenuOpen(false);
-                      openTab(sectionHref(s), displayLabel(s));
-                    }}
-                  >
-                    {displayLabel(s)}
-                  </Link>
-                  {s.children && s.children.length > 0 ? (
-                    s.children.map((c) => (
-                      <Link
-                        key={c.href + c.label}
-                        href={c.href}
-                        className={`f-mega-link${isActiveHref(c.href) ? " active" : ""}`}
-                        data-tip={HREF_TIPS[c.href] ?? `Open the ${c.label} page. It opens in a tab, so this page stays right where you left it.`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setMenuOpen(false);
-                          openTab(c.href, c.label);
-                        }}
-                      >
-                        {c.label}
-                      </Link>
-                    ))
-                  ) : (
-                    <span className="f-mega-note">{SECTION_TIPS[s.id]}</span>
-                  )}
-                </div>
+                <Link
+                  key={s.id}
+                  href={sectionHref(s)}
+                  className={`f-mega-card${activeSection?.id === s.id ? " active" : ""}`}
+                  aria-current={activeSection?.id === s.id ? "page" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    openTab(sectionHref(s), displayLabel(s));
+                  }}
+                >
+                  <span className="f-mega-card-title">{displayLabel(s)}</span>
+                  <span className="f-mega-card-desc">
+                    {SECTION_TIPS[s.id] ??
+                      `Open ${displayLabel(s)}. It opens in a tab, so the page you're on stays untouched.`}
+                  </span>
+                </Link>
               ))}
           </div>
         </aside>
