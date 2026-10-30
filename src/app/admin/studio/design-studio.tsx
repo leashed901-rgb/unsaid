@@ -1664,10 +1664,9 @@ export default function DesignStudio() {
           : null;
 
   return (
-    <>
-      {/* ============ TOPBAR ============ */}
-      <header className="topbar">
-        <div className="brand"><span className="brandmark">✳</span> fabric</div>
+    <div className="studio-root">
+      {/* ============ ACTION BAR — slim, no logo/brand (owner order 2026-10-30: the fabric logo is removed from the studio altogether; the project actions compress into this one bar) ============ */}
+      <header className="studio-actionbar">
         <div className="crumb"><span>Studio</span> <span style={{ margin: "0 7px", color: "#c4c4cd" }}>/</span> <b>{projectName}</b></div>
         <a className="btn btn-ghost btn-sm" href="/admin/products" data-tip="Open the product list — every product you can design on or sell.">
           <span aria-hidden="true">▤</span> Products
@@ -1684,17 +1683,10 @@ export default function DesignStudio() {
         <button className="btn btn-primary btn-sm" onClick={() => setRightTab("review")} data-tip="Go to the final checks and publish this design to your shop. Nothing goes on sale until you press Publish there.">Review & publish ↗</button>
       </header>
 
-      {/* ============ GLOBAL NAV ============ */}
-      <nav className="global-nav" aria-label="Main navigation">
-        <a href="/admin"><button data-tip="Your shop's home page — headline numbers and the latest orders.">⌂ Dashboard</button></a>
-        <a href="/admin/crm"><button data-tip="Your customers — everyone who bought or enquired.">♙ CRM</button></a>
-        <a href="/admin/orders"><button data-tip="Every order, and what to do with each one.">▣ Orders</button></a>
-        <a href="/admin/products"><button data-tip="Your product list — publish, hide, and edit.">▤ Products</button></a>
-        <a href="/admin/collections"><button data-tip="Your collections — groups of products sold together.">▦ Collections</button></a>
-        <span className="nav-divider"></span>
-        <button className="active">✳ Design Studio</button>
-        <button onClick={() => setShowPost((v) => !v)} data-tip="Print post-processing — technical polish for experts: vector traces and halftone effects applied to the artwork before printing.">⚙ Print post-processing</button>
-      </nav>
+      {/* The internal global-nav strip no longer renders — it duplicated the
+          shell's navigation (owner order 2026-10-30). Its destinations remain
+          reachable via the shell nav, and Print post-processing remains
+          reachable from the Review tab ("Open SVG post-processing"). */}
 
       {/* ============ MAIN 3-COLUMN LAYOUT ============ */}
       <main className="layout" id="designStudioRoute">
@@ -2801,6 +2793,6 @@ export default function DesignStudio() {
 
       {/* Toast */}
       <div className={`toast ${toastVisible ? "show" : ""}`}>{toastMsg}</div>
-    </>
+    </div>
   );
 }
