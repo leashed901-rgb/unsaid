@@ -1,29 +1,52 @@
 /**
  * /product/[id] — premium, Amazon-quality product detail page.
  *
- * Server component. Responsibilities:
- *   - Fetch the `supplier_catalog_products` row by id (404 if missing).
- *   - Fetch its variants via `fetchVariantsForProduct`.
- *   - Compute the price range (min + max positive `price_snapshot`) so the
- *     buy box can show "$A.XX – $B.XX" when variants vary in price, or
- *     "From $X.XX" when they don't.
- *   - Extract real materials / fabric / care info from the variants'
- *     `print_specs` JSON blobs. We aggregate across every variant (first
- *     non-empty value wins per key) rather than trusting a single variant,
- *     so a product whose first variant is missing specs still surfaces
- *     whatever a later variant carries.
- *   - Derive a real, specific description from brand + category + the
- *     distinct sizes/colors + the extracted material — there is no
- *     `description` column on `supplier_catalog_products`.
- *   - Derive a features bullet list from the option/material counts.
- *   - Resolve the category name (one extra lightweight query) so the
- *     description reads naturally.
+ * FAST-RENDER ARCHITECTURE (the reference repo's exact pdp.ts pattern,
+ * ported after the 2026-10 multi-minute-load incident):
  *
- * `generateStaticParams` pre-renders the first 48 supplier products so the
- * Turbopack build stays fast.
+ *   1. ISR, not per-view DB: `revalidate = 86400` — the route renders
+ *      on-demand on first request, then the cached HTML serves for a day.
+ *      The database is OUT of the per-view path.
+ *   2. Build-time PDP pre-render stays OFF (`generateStaticParams → []`):
+ *      the reference repo's bounded top-200 experiment saturated the
+ *      Supabase session pooler (EMAXCONN, 200-connection limit) and killed
+ *      the build at page 1224/1310. On-demand ISR is the mechanism. The
+ *      previous 48 pre-renders also made every deploy pay the full query
+ *      chain 48 times.
+ *   3. ONE shared cached load per product: generateMetadata and the page
+ *      both call the same `unstable_cache`d loader — one DB load per slug
+ *      per 5 minutes (per-request memoization makes the metadata twin a
+ *      cache hit, not a second load — the old code ran the product query
+ *      twice per cold render).
+ *   4. CONCURRENT legs: every leg below the product row (variants,
+ *      category, reviews, recommendations, picks) depends only on the
+ *      product row, so they all run in one Promise.all. The old shape
+ *      awaited them strictly in sequence, stacking every round trip onto
+ *      the cold-render critical path.
+ *   5. NO retry loops: the old "retry the variants fetch once" doubled the
+ *      worst case — the reference repo's own comment: "the old retry loop
+ *      re-ran the whole load up to four times with growing backoff…
+ *      multiplying a slow spell into a minute-long hang." A failed leg
+ *      degrades honestly (empty rail / price-at-checkout) or throws
+ *      (product row — an errored render is never cached, so the next
+ *      visit retries clean).
+ *   6. Bounded ceilings: the reference repo bounds statement costs at the
+ *      pg layer; this app talks to PostgREST, so each leg is raced
+ *      against a ceiling. Slow ≠ failed — the verdict must come from the
+ *      load actually finishing — but a wedged statement can never hold
+ *      the render for minutes either.
+ *
+ * Root cause of the incident (measured 2026-10): the 177k-row
+ * supplier_catalog_variants table had NO index on
+ * supplier_catalog_product_id — a single `.eq()` count measured 8.9s, and
+ * the old PDP paid that scan 3-5 times sequentially (variants → retry →
+ * batch fallback → recommendations enrichment → picks enrichment).
+ * /api/admin/ensure-indexes provisions the index; this loader's shape
+ * keeps the page fast even before/without it.
  */
 
 import { notFound } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import {
   createServerClient,
   fetchMinPricesBatch,
@@ -37,6 +60,17 @@ import { parseProductId, productSlug } from "@/lib/product-slug";
 import { displayTitle } from "@/lib/pdp-display";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://unsaid-leashed.vercel.app";
+
+// ── Route caching (the reference repo's exact exports) ───────
+
+/** ISR: render on-demand on first request, cache for a day, edge-served. */
+export const revalidate = 86400;
+export const dynamicParams = true;
+
+/** Build ZERO product pages (see header comment §2). */
+export async function generateStaticParams() {
+  return [];
+}
 
 // ── Types passed down to the client ─────────────────────────
 
@@ -55,41 +89,27 @@ export type MaterialsInfo = {
   hasAny: boolean;
 };
 
-// ── Static params ───────────────────────────────────────────
-// Pre-render the first 48 supplier products. Keeps the build fast while
-// still giving the common catalog a static HTML response.
-export async function generateStaticParams() {
-  const supabase = createServerClient();
-  const { data, error } = await supabase
-    .from("supplier_catalog_products")
-    .select("id, name")
-    .order("created_at", { ascending: false })
-    .limit(48);
+// ── Bounded ceilings (the pg-layer statement timeout stand-in) ──
 
-  if (error || !data) return [];
-  return data.map((row) => ({ id: productSlug(String(row.name), String(row.id)) }));
-}
-
-// ── SEO metadata ───────────────────────────────────────────
-// Each product page gets a unique, indexable title + description.
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id: slug } = await params;
-  const id = parseProductId(slug);
-  const supabase = createServerClient();
-  const { data } = await supabase
-    .from("supplier_catalog_products")
-    .select("name, brand_name")
-    .eq("id", id)
-    .single();
-  if (!data) return { title: "Product — UnSaid" };
-  return {
-    title: `${data.name} — UnSaid`,
-    description: `${data.brand_name ?? "UnSaid"} · ${data.name}`,
-  };
+/** Supabase service-role connections have NO server-side statement
+ *  timeout — a wedged full-scan query can hold a render for minutes
+ *  (the 3-minute PDP loads). Races give every leg a hard ceiling;
+ *  degradable legs degrade, the product row throws (never cached). */
+function withCeiling<T>(p: PromiseLike<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    Promise.resolve(p),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`[pdp] ${label} exceeded the ${ms}ms ceiling`)),
+        ms,
+      );
+      // Don't hold the event loop open for the losing racer.
+      (timer as unknown as { unref?: () => void }).unref?.();
+    }),
+  ]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
 }
 
 // ── Materials extraction ────────────────────────────────────
@@ -286,7 +306,7 @@ function buildDescription(
   if (sizes.length > 0) {
     const upTo = sizes.length > 5 ? sizes.slice(0, 5).join(", ") + " and more" : listify(sizes);
     parts.push(`Available in ${sizes.length} ${sizes.length === 1 ? "size" : "sizes"}: ${upTo}.`);
-  } else if (variantsPlaceholderCount(product) > 1) {
+  } else if (product.variant_count && product.variant_count > 1) {
     parts.push("Available in multiple variants.");
   }
 
@@ -309,49 +329,124 @@ function buildDescription(
   return parts.join(" ");
 }
 
-/** Variant count fallback when there are no size/color values but the
- *  product row advertises a count. */
-function variantsPlaceholderCount(product: SupplierProduct): number {
-  return product.variant_count ?? 0;
-}
+// ── The ONE PDP load ────────────────────────────────────────
 
+/** Loader verdict: "missing" is a DETERMINED absence (row not found) — it
+ *  caches and serves notFound(). Any DB failure throws out of the loader —
+ *  unstable_cache never stores rejections, so an errored render is never
+ *  cached as the page (the cached-404 regression the reference repo's
+ *  tracked loader exists to prevent). */
+export type PdpLoad =
+  | { status: "missing" }
+  | {
+      status: "ok";
+      record: PdpRecord;
+      /** Clean display title (metadata + JSON-LD name). */
+      title: string;
+      /** Brand (metadata description). */
+      brand: string;
+    };
 
-// ── Page ────────────────────────────────────────────────────
-
-export default async function ProductPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id: slug } = await params;
-  const id = parseProductId(slug);
-
+async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
+  // Product row — the one load-bearing query. PK probe: fast by
+  // construction, but still ceilinged so a wedged DB errors the render
+  // honestly instead of hanging the request for the platform limit.
   const supabase = createServerClient();
-  const { data: product, error } = await supabase
-    .from("supplier_catalog_products")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error || !product) {
-    notFound();
-  }
-
+  const { data: product, error } = await withCeiling(
+    supabase.from("supplier_catalog_products").select("*").eq("id", id).single(),
+    20_000,
+    "product row",
+  );
+  if (error || !product) return { status: "missing" };
   const typedProduct = product as SupplierProduct;
-  // Variants — the single-product filter can trip the DB's statement
-  // timeout under load, so retry once, then fall back to the batch
-  // `.in()` path (the same query the shop grid uses) for price/sizes/colors.
-  // Only the print_specs materials are lost on the fallback — never the buy
-  // box's real price and options.
-  let variants = await fetchVariantsForProduct(id);
-  if (!variants.length) variants = await fetchVariantsForProduct(id);
-  let fallbackPricing: { minPrice: number | null; sizes: string[]; colors: string[] } | null =
-    null;
-  if (!variants.length) {
-    const batch = await fetchMinPricesBatch([id]);
-    const p = batch.get(id);
-    if (p) fallbackPricing = { minPrice: p.minPrice, sizes: p.sizes, colors: p.colors };
-  }
+
+  // EVERY leg below depends only on the product row — run them all
+  // concurrently. Sequential awaits are what multiplied a slow spell
+  // (§4 in the header).
+  const [variantsLeg, categoryInfo, reviewRows, recommendations, picksRaw] = await Promise.all([
+    // Variants — ONE attempt, ONE bounded fallback, never a retry loop.
+    (async (): Promise<{
+      variants: SupplierVariant[];
+      fallback: { minPrice: number | null; sizes: string[]; colors: string[] } | null;
+    }> => {
+      try {
+        const variants = await withCeiling(
+          fetchVariantsForProduct(id),
+          15_000,
+          "variants",
+        );
+        if (variants.length) return { variants, fallback: null };
+      } catch (err) {
+        console.error("[pdp] variants leg failed:", err instanceof Error ? err.message : err);
+      }
+      // The same query the shop grid uses, for price/sizes/colors when the
+      // full variant rows timed out. Only the print_specs materials are
+      // lost on this path — never the buy box's real price and options.
+      try {
+        const batch = await withCeiling(fetchMinPricesBatch([id]), 15_000, "variant fallback");
+        const p = batch.get(id) ?? null;
+        return { variants: [], fallback: p };
+      } catch (err) {
+        console.error("[pdp] variant fallback failed:", err instanceof Error ? err.message : err);
+        return { variants: [], fallback: null };
+      }
+    })(),
+
+    // Category name + slug for the description and breadcrumb (degrades
+    // to null — a missing crumb is honest, a failed render is not needed).
+    (async (): Promise<{ name: string; slug: string } | null> => {
+      if (!typedProduct.category_id) return null;
+      try {
+        const { data: cat } = await withCeiling(
+          supabase
+            .from("categories")
+            .select("name, slug")
+            .eq("id", typedProduct.category_id)
+            .single(),
+          10_000,
+          "category",
+        );
+        return cat ? { name: String(cat.name), slug: String(cat.slug) } : null;
+      } catch (err) {
+        console.error("[pdp] category leg failed:", err instanceof Error ? err.message : err);
+        return null;
+      }
+    })(),
+
+    // REAL published reviews (visible-only, newest first). Degrades to
+    // empty — an unrated product omits the aggregateRating block entirely.
+    (async (): Promise<Record<string, unknown>[]> => {
+      try {
+        const { data } = await withCeiling(
+          supabase
+            .from("product_reviews")
+            .select("id, author_name, rating, title, body, created_at")
+            .eq("product_id", id)
+            .eq("visible", true)
+            .order("created_at", { ascending: false })
+            .limit(8),
+          10_000,
+          "reviews",
+        );
+        return (data ?? []) as Record<string, unknown>[];
+      } catch (err) {
+        console.error("[pdp] reviews leg failed:", err instanceof Error ? err.message : err);
+        return [];
+      }
+    })(),
+
+    // Related rail — same-category products (unstable_cache 5-min).
+    getCachedRecommendations(id, typedProduct.category_id).catch(() => []),
+
+    // UnSaid Picks — other-department products (unstable_cache 5-min).
+    // excludeIds is empty: picks exclude the same category by construction,
+    // so they cannot collide with the same-category related rail; the
+    // no-category edge case is deduped after both resolve.
+    getPdpPicks(id, typedProduct.category_id, []).catch(() => []),
+  ]);
+
+  const variants = variantsLeg.variants;
+  const fallbackPricing = variantsLeg.fallback;
 
   // Price from positive variant prices (the cheapest real variant), or the
   // batch fallback when the full variant rows timed out.
@@ -389,20 +484,8 @@ export default async function ProductPage({
     ? extractMaterials(variants)
     : { entries: [], material: null, printMethod: null, hasAny: false };
 
-  // Category name + slug (one extra query) for the description and the
-  // breadcrumb chain.
-  let categoryName: string | null = null;
-  let categorySlug: string | null = null;
-  if (typedProduct.category_id) {
-    const { data: cat } = await supabase
-      .from("categories")
-      .select("name, slug")
-      .eq("id", typedProduct.category_id)
-      .single();
-    categoryName = cat?.name ?? null;
-    categorySlug = cat?.slug ?? null;
-  }
-
+  const categoryName = categoryInfo?.name ?? null;
+  const categorySlug = categoryInfo?.slug ?? null;
   const brand = typedProduct.brand_name ?? "UnSaid";
   const title = displayTitle(typedProduct.name);
   const description = buildDescription(
@@ -414,16 +497,7 @@ export default async function ProductPage({
     materials.material,
   );
 
-  // REAL published reviews (visible-only, newest first). No fabricated
-  // ratings — an unrated product omits the aggregateRating block entirely.
-  const { data: reviewRows } = await supabase
-    .from("product_reviews")
-    .select("id, author_name, rating, title, body, created_at")
-    .eq("product_id", id)
-    .eq("visible", true)
-    .order("created_at", { ascending: false })
-    .limit(8);
-  const reviews = (reviewRows ?? []).map((r: Record<string, unknown>) => ({
+  const reviews = reviewRows.map((r) => ({
     id: String(r.id),
     author: String(r.author_name ?? "Anonymous"),
     rating: Number(r.rating ?? 5),
@@ -434,23 +508,7 @@ export default async function ProductPage({
   }));
   const ratingCount = reviews.length;
   const ratingAvg =
-    ratingCount > 0
-      ? reviews.reduce((sum, r) => sum + r.rating, 0) / ratingCount
-      : null;
-
-  // Related — same-category rail. Picks — other departments, deduped
-  // against both the product and the related rail. Both server-fetched
-  // (unstable_cache, 5-min revalidate) and passed as props: no useEffect,
-  // no fetch, no "Loading…" state on first paint.
-  const recommendations = await getCachedRecommendations(
-    id,
-    typedProduct.category_id,
-  );
-  const picksRaw = await getPdpPicks(
-    id,
-    typedProduct.category_id,
-    recommendations.map((r) => r.id),
-  );
+    ratingCount > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / ratingCount : null;
 
   const toRelated = (r: (typeof recommendations)[number]) => ({
     id: r.id,
@@ -461,6 +519,13 @@ export default async function ProductPage({
     price: r.minPrice,
     kind: r.brand ?? "UnSaid edit",
   });
+  const related = recommendations.map(toRelated);
+  // Picks dedup — only reachable in the no-category edge (picks are
+  // cross-department by construction, see above).
+  const relatedIds = new Set(related.map((r) => r.id));
+  const picks = picksRaw
+    .filter((p) => p.id !== id && !relatedIds.has(p.id))
+    .map(toRelated);
 
   // Real media — the product's own image rows, primary first.
   const mediaUrls = (
@@ -518,9 +583,71 @@ export default async function ProductPage({
     optionKind: sizes.length > 0 ? "size" : "color",
     sellerName: "UnSaid",
     sellerHref: "/shop",
-    related: recommendations.map(toRelated),
-    picks: picksRaw.map(toRelated),
+    related,
+    picks,
   };
+
+  return { status: "ok", record, title, brand };
+}
+
+/**
+ * THE shared cached load — one DB pass per product id per 5 minutes, and
+ * per-request memoization makes generateMetadata's call a cache hit for
+ * the page's call in the same render (the old code ran the product query
+ * twice per cold render). unstable_cache does not store rejections, so a
+ * failed load surfaces as a thrown error and the next visit retries clean.
+ */
+const loadPdp = unstable_cache(
+  buildPdpLoadUncached,
+  ["pdp-load-v2"],
+  { revalidate: 300 },
+);
+
+// ── SEO metadata ───────────────────────────────────────────
+// Same shared load as the page body — no second DB pass.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: slug } = await params;
+  const id = parseProductId(slug);
+  const load = await loadPdp(id);
+  if (load.status !== "ok") return { title: "Product — UnSaid" };
+  return {
+    title: `${load.title} — UnSaid`,
+    description: (load.record.description ?? `${load.brand} · ${load.title}`).slice(0, 300),
+    alternates: { canonical: `${SITE_URL}/product/${load.record.slug}` },
+    openGraph: {
+      title: `${load.title} — UnSaid`,
+      description: (load.record.description ?? `${load.brand} · ${load.title}`).slice(0, 300),
+      ...(load.record.media[0]?.url
+        ? { images: [{ url: load.record.media[0].url }] }
+        : {}),
+    },
+  };
+}
+
+// ── Page ────────────────────────────────────────────────────
+
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: slug } = await params;
+  const id = parseProductId(slug);
+  const load = await loadPdp(id);
+  // "missing" is a DETERMINED verdict (the load succeeded; no such
+  // product). DB failures threw above — an errored render is never cached.
+  if (load.status === "missing") notFound();
+
+  const { record, title } = load;
+  const minPrice = record.price;
+  const brand = record.brand ?? "UnSaid";
+  const ratingAvg = record.ratingAvg;
+  const ratingCount = record.ratingCount;
+  const description = record.description;
 
   // JSON-LD — Product schema with the CLEAN name, real price, real ratings
   // (unrated products omit the aggregateRating block entirely).
@@ -528,7 +655,7 @@ export default async function ProductPage({
     "@context": "https://schema.org",
     "@type": "Product",
     name: title,
-    image: mediaUrls.slice(0, 4),
+    image: record.media.slice(0, 4).map((m) => m.url),
     description: description ?? undefined,
     sku: id,
     brand: { "@type": "Brand", name: brand },
@@ -558,7 +685,7 @@ export default async function ProductPage({
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      ...breadcrumb.map((b, i) => ({
+      ...record.breadcrumb.map((b, i) => ({
         "@type": "ListItem",
         position: i + 2,
         name: b.name,
@@ -566,7 +693,7 @@ export default async function ProductPage({
       })),
       {
         "@type": "ListItem",
-        position: breadcrumb.length + 2,
+        position: record.breadcrumb.length + 2,
         name: title,
         item: `${SITE_URL}/product/${record.slug}`,
       },

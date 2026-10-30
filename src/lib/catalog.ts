@@ -83,9 +83,13 @@ export const helpArticles: { slug: string; title: string; question: string; answ
   { slug: "login", title: "Login", question: "Access your account.", answer: ["Account login is a next step.", "For now, checkout is available as a guest."] },
 ];
 
-// Mega menu config — Shop = 8 top departments across 4 columns (no nested
-// children; each link routes straight to the department page). The 4-column
-// layout + arrow icons render via the existing `.mega-groups` CSS.
+// Mega menu config — Shop = ALL 13 top-level departments across 4 columns
+// (3 + 3 + 3 + 4; no nested children; each link routes straight to the
+// department page). The 4-column layout + arrow icons render via the
+// existing `.mega-groups` CSS. Slugs are the static-taxonomy slugs — the
+// shop route resolves them against Supabase by slug first, then by NAME
+// (the DB slugs differ: wall-art-2, cards-stationery, games,
+// collections-occasions…), so every department resolves.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string; cta: { label: string; href: string } }> = {
   Shop: {
     eyebrow: "Shop all departments",
@@ -93,17 +97,22 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       { title: "Apparel & Carry", links: [
         { label: "Apparel", href: "/shop/apparel" },
         { label: "Accessories", href: "/shop/accessories" },
+        { label: "Headwear", href: "/shop/headwear" },
       ] },
       { title: "Art & Decor", links: [
         { label: "Wall Art", href: "/shop/wall-art" },
         { label: "Home & Living", href: "/shop/home-and-living" },
+        { label: "Wellness", href: "/shop/wellness" },
       ] },
-      { title: "Lifestyle", links: [
-        { label: "Headwear", href: "/shop/headwear" },
+      { title: "Everyday", links: [
         { label: "Drinkware", href: "/shop/drinkware" },
+        { label: "Technology", href: "/shop/technology" },
+        { label: "Games & Puzzles", href: "/shop/games-and-puzzles" },
       ] },
-      { title: "Paper & Business", links: [
+      { title: "Paper, Gifting & Business", links: [
         { label: "Cards & stationery", href: "/shop/cards-and-stationery" },
+        { label: "Keepsakes", href: "/shop/keepsakes" },
+        { label: "Collections & Occasions", href: "/shop/collections-and-occasions" },
         { label: "Business & commercial", href: "/shop/business-and-commercial" },
       ] },
     ],
