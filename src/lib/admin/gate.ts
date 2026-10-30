@@ -152,17 +152,15 @@ async function loadAdminContext(): Promise<AdminContext | null> {
   };
 }
 
-let ctxCache: { at: number; ctx: AdminContext | null } | null = null;
-
 /** The signed-in staff context, or null when the caller is not staff.
- *  Cached for a few seconds per process to keep the gate cheap on
- *  pages that call it repeatedly during one render. */
+ *  NEVER cache this across requests: a process-level cache keyed by
+ *  nothing served one request's context (including a non-staff null)
+ *  to every other request in the window — a second, intermittent cause
+ *  of staff seeing a gutted admin, found 2026-10-30 when the owner's
+ *  session was bounced to /login right behind a customer request.
+ *  The load is three indexed queries; correctness wins. */
 export async function getAdminContext(): Promise<AdminContext | null> {
-  const now = Date.now();
-  if (ctxCache && now - ctxCache.at < 3000) return ctxCache.ctx;
-  const ctx = await loadAdminContext();
-  ctxCache = { at: now, ctx };
-  return ctx;
+  return loadAdminContext();
 }
 
 export async function requireAdminApi(): Promise<NextResponse | null> {
