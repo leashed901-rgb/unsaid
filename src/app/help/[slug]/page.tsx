@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { helpArticles, findHelpArticle } from "@/lib/catalog";
-import { faqCategories, faqEntries } from "@/lib/faq";
+import { BrandPage } from "@/components/brand-page";
+import { BRAND_ASIDE, brandFaq, findBrandPage } from "@/lib/brand-pages";
 
 export function generateStaticParams() {
   return helpArticles.map((a) => ({ slug: a.slug }));
@@ -29,47 +30,36 @@ export default async function HelpArticlePage({ params }: Props) {
   if (!article) notFound();
 
   if (slug === "faq") {
+    // The owner's own FAQ page (faq.html) is the brand authority for
+    // this route — his design, his questions, his voice, rendered in
+    // the storefront system. Two of his answers were merged with the
+    // verified operational facts (delivery estimates; the returns
+    // policy on file) where his text and the app differed — see the
+    // reconciliation note in src/lib/brand-pages.ts (brandFaq).
+    const faqPage = findBrandPage("faq")!;
     return (
-      <main className="help-main">
-        <p className="help-back">
-          <Link href="/help">
-            <ArrowLeft size={14} /> All help
-          </Link>
-        </p>
-        <div className="help-head">
-          <span className="eyebrow">Help &amp; care / FAQ</span>
-          <h1>
-            Questions, <em>answered.</em>
-          </h1>
-          <p>
-            The things people ask us most — ordering, shipping, returns, designing, and your
-            account. Still stuck? <Link href="/help/contact-us">Contact us</Link> and a real person
-            will reply within one business day.
-          </p>
-        </div>
-
-        {faqCategories.map((category) => {
-          const entries = faqEntries.filter((e) => e.category === category);
-          if (!entries.length) return null;
-          return (
-            <section key={category}>
-              <h2 className="help-section-title">{category}</h2>
-              <div className="help-grid">
-                {entries.map((entry) => (
-                  <div key={entry.question} className="help-card help-card-static">
-                    <span className="help-card-question">{entry.question}</span>
-                    {entry.answer.map((para, i) => (
-                      <span key={i} className="help-card-answer">
-                        {para}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </main>
+      <BrandPage page={faqPage}>
+        <section className="brand-content" style={{ paddingTop: 0 }}>
+          <div className="brand-section-head">
+            <div>
+              <div className="eyebrow">EXPLORE THE DETAILS</div>
+              <h2>{faqPage.sectionTitle}</h2>
+            </div>
+            <p>{BRAND_ASIDE}</p>
+          </div>
+          <div className="brand-faq-list">
+            {brandFaq.map((item) => (
+              <details className="brand-faq" key={item.q}>
+                <summary>
+                  <span>{item.q}</span>
+                  <b aria-hidden="true">+</b>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </BrandPage>
     );
   }
 

@@ -45,7 +45,7 @@ const STOPWORDS = new Set([
 ]);
 
 /** Occasion / relationship expansions: pattern → extra search keywords. */
-const OCCASIONS: { key: string; pattern: RegExp; keywords: string[] }[] = [
+export const OCCASION_EXPANSIONS: { key: string; pattern: RegExp; keywords: string[] }[] = [
   {
     key: "sympathy",
     pattern: /(lost|loss|passed away|passing|died|death|griev|sympathy|condolence|widow|funeral|memorial|bereave)/i,
@@ -77,6 +77,7 @@ const OCCASIONS: { key: string; pattern: RegExp; keywords: string[] }[] = [
   { key: "valentine", pattern: /valentine/i, keywords: ["valentine", "love"] },
   { key: "pet", pattern: /\b(dog|cat|pet|puppy|kitten)\b/i, keywords: ["dog", "pet"] },
   { key: "anniversary", pattern: /anniversary/i, keywords: ["anniversary", "love"] },
+  { key: "graduation", pattern: /graduat/i, keywords: ["graduation", "graduate"] },
 ];
 
 export function parseBudget(message: string): number | null {
@@ -105,7 +106,7 @@ export function extractKeywords(message: string): string[] {
 
 export async function findCandidates(message: string): Promise<CandidateResult> {
   const budgetCap = parseBudget(message);
-  const occasionHit = OCCASIONS.find((o) => o.pattern.test(message)) ?? null;
+  const occasionHit = OCCASION_EXPANSIONS.find((o) => o.pattern.test(message)) ?? null;
 
   const keywords = [...new Set([
     ...extractKeywords(message),

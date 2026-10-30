@@ -3,8 +3,16 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
+import { findNodePathByName, taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
+
+// Only relationships that exist in the taxonomy get a sitemap link —
+// the lib/catalog list still describes "Ride or Die", but no such
+// category exists in the taxonomy or the DB, so its page 404'd.
+const relationshipChain = findNodePathByName("Relationships");
+const relationshipSlugs = new Set(
+  (relationshipChain?.[relationshipChain.length - 1]?.children ?? []).map((c) => c.slug),
+);
 
 // The non-shop pages of the store, from the app's own route data.
 const PAGE_LINKS: { label: string; href: string }[] = [
@@ -14,10 +22,26 @@ const PAGE_LINKS: { label: string; href: string }[] = [
   { label: "UnSaid signature", href: "/signature" },
   { label: "Your bag", href: "/cart" },
   { label: "Your account", href: "/account" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Gift finder", href: "/gift-finder" },
+  { label: "Guides & stories", href: "/guides-stories" },
+  { label: "KinnectAI", href: "/kinnectai" },
+  { label: "Our story", href: "/our-story" },
+  { label: "Corporate gifting", href: "/corporate-gifting" },
+  { label: "Funeral homes", href: "/funeral-homes" },
+  { label: "Senior living", href: "/senior-living" },
+  { label: "Schools & hospitals", href: "/schools-hospitals" },
+  { label: "Wedding planners", href: "/wedding-planners" },
+  { label: "Shipping & returns", href: "/shipping-returns" },
+  { label: "Size guide", href: "/size-guide" },
+  { label: "Track your order", href: "/track-order" },
+  { label: "Contact us", href: "/contact" },
   { label: "Help & care", href: "/help" },
   ...helpArticles.map((a) => ({ label: `Help — ${a.title}`, href: `/help/${a.slug}` })),
   { label: "Relationships", href: "/relationships" },
-  ...relationships.map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
+  ...relationships
+    .filter((r) => relationshipSlugs.has(r.slug))
+    .map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
   { label: "Our world", href: "/our-world" },
   ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
 ];

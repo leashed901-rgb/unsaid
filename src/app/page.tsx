@@ -2,15 +2,86 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Gift, Heart, ShieldCheck, Truck,
 } from "lucide-react";
-import { products, departments, collections } from "@/lib/catalog";
-import { ProductCard } from "@/components/product-card";
+import { departments, collections } from "@/lib/catalog";
+import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
+import { createServerClient } from "@/lib/supabase";
+import { unstable_cache } from "next/cache";
 
 import { RelationshipArt } from "@/components/relationship-art";
 
 // Home page — content sections only. Site chrome (announcement bar, header,
 // mega menu, quick-add modal, search overlay, mobile drawer, footer) lives in
 // SiteShell, which is mounted in the root layout.
-export default function Home() {
+//
+// Featured products come from the LIVE catalogue (supplier_catalog_
+// products): the demo list in lib/catalog linked to product URLs that
+// never resolved — the PDP only serves catalogue products — which is
+// what broke the home page's product cards. Studio-published designs
+// lead; the rest are the newest priced products with photos.
+type FeaturedRow = {
+  id: string; name: string; image_url: string | null;
+  brand_name: string | null; external_id: string | null; variant_count: number | null;
+};
+
+async function withPrices(
+  sb: ReturnType<typeof createServerClient>,
+  rows: FeaturedRow[],
+): Promise<CatalogProduct[]> {
+  const min = new Map<string, number>();
+  for (let i = 0; i < rows.length; i += 100) {
+    const chunk = rows.slice(i, i + 100);
+    const { data } = await sb
+      .from("supplier_catalog_variants")
+      .select("supplier_catalog_product_id, price_snapshot")
+      .in("supplier_catalog_product_id", chunk.map((r) => r.id))
+      .not("price_snapshot", "is", null);
+    for (const v of data ?? []) {
+      const price = Number(v.price_snapshot);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      const key = v.supplier_catalog_product_id as string;
+      const cur = min.get(key);
+      if (cur === undefined || price < cur) min.set(key, price);
+    }
+  }
+  return rows
+    .filter((r) => min.has(r.id))
+    .map((r) => ({
+      id: r.id, name: r.name, brand: r.brand_name, image: r.image_url,
+      images: null, variantCount: r.variant_count ?? 0,
+      minPrice: min.get(r.id)!, sizes: [], colors: [],
+    }));
+}
+
+const getHomeFeatured = unstable_cache(
+  async (): Promise<CatalogProduct[]> => {
+    const sb = createServerClient();
+    const cols = "id, name, image_url, brand_name, external_id, variant_count";
+    const { data: studio } = await sb
+      .from("supplier_catalog_products")
+      .select(cols)
+      .like("external_id", "studio-%")
+      .order("created_at", { ascending: false })
+      .limit(12);
+    let featured = await withPrices(sb, (studio ?? []) as FeaturedRow[]);
+    if (featured.length < 8) {
+      const { data: recent } = await sb
+        .from("supplier_catalog_products")
+        .select(cols)
+        .not("image_url", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(400);
+      const priced = await withPrices(sb, (recent ?? []) as FeaturedRow[]);
+      const seen = new Set(featured.map((f) => f.id));
+      featured = [...featured, ...priced.filter((f) => !seen.has(f.id))];
+    }
+    return featured.slice(0, 8);
+  },
+  ["home-featured"],
+  { revalidate: 3600, tags: ["home-featured"] },
+);
+
+export default async function Home() {
+  const featured = await getHomeFeatured();
   return (
     <main>
       <section className="hero">
@@ -24,7 +95,7 @@ export default function Home() {
           <p>Wear it. Give it. Keep it close. Thoughtful pieces for the people who make your world.</p>
           <div className="hero-ctas">
             <Link className="button button-light" href="/shop">Shop the collection <ArrowRight size={16} /></Link>
-            <Link className="hero-secondary" href="/our-world">Discover our world <ArrowUpRight size={15} /></Link>
+            <Link className="hero-secondary" href="/our-story">Discover our world <ArrowUpRight size={15} /></Link>
           </div>
         </div>
       </section>
@@ -48,12 +119,12 @@ export default function Home() {
           </div>
         </div>
         <div className="product-toolbar">
-          <div className="product-count">A few things we love <span>08 products</span></div>
+          <div className="product-count">A few things we love <span>{String(featured.length).padStart(2, "0")} featured</span></div>
           <Link href="/shop" className="filter-link">Explore all <ArrowUpRight size={15} /></Link>
         </div>
         <div className="product-grid">
-          {products.slice(0, 4).map((p, i) => (
-            <ProductCard key={p.id} p={p} index={i} />
+          {featured.slice(0, 4).map((p, i) => (
+            <CatalogCard key={p.id} p={p} index={i} />
           ))}
         </div>
       </section>
@@ -160,7 +231,7 @@ export default function Home() {
             <Link className="relationship" href="/relationships/work-bestie"><div className="rel-icon">✦</div><strong>Work Bestie</strong><span>Better, together ↗</span><i className="rel-blob" /></Link>
             <Link className="relationship" href="/relationships/chosen-family"><div className="rel-icon">♡</div><strong>Chosen Family</strong><span>Love is who you choose ↗</span><i className="rel-blob" /></Link>
             <Link className="relationship" href="/relationships/mentor"><div className="rel-icon">✧</div><strong>Mentor</strong><span>For the ones who guide ↗</span><i className="rel-blob" /></Link>
-            <Link className="relationship" href="/relationships/ride-or-die"><div className="rel-icon">∞</div><strong>Ride or Die</strong><span>Always in your corner ↗</span><i className="rel-blob" /></Link>
+            <Link className="relationship" href="/relationships"><div className="rel-icon">∞</div><strong>Ride or Die</strong><span>Always in your corner ↗</span><i className="rel-blob" /></Link>
           </div>
         </div>
       </section>

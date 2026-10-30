@@ -1,6 +1,8 @@
 import ShopApp from "@/app/shop/shop-app";
-import { taxonomy } from "@/lib/taxonomy";
+import { findNodePathByName } from "@/lib/taxonomy";
 import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
+import type { CatalogProduct } from "@/components/catalog-card";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
@@ -19,41 +21,91 @@ async function renderCollection(slugs: string[]) {
   );
 }
 
-export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+/** Curated DB collections that are not taxonomy categories (e.g. Kin
+ *  Score, slug "kim-score") — render their real member products from
+ *  product_collections instead of 404ing. */
+async function renderDbCollection(slug: string) {
+  const sb = createServerClient();
+  const { data: col } = await sb
+    .from("collections")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!col) return null;
+  const { data: links } = await sb
+    .from("product_collections")
+    .select("product_id")
+    .eq("collection_id", col.id);
+  const ids = [...new Set((links ?? []).map((l) => String(l.product_id)))];
+  if (!ids.length) {
+    return (
+      <ShopApp slugs={[]} initialProducts={[]} initialTotal={0} perPage={PER_PAGE} />
+    );
+  }
+  const { data: rows } = await sb
+    .from("supplier_catalog_products")
+    .select("id, name, image_url, images, brand_name, variant_count")
+    .in("id", ids);
+  const pricing = await fetchMinPricesBatch(ids);
+  const products: CatalogProduct[] = (rows ?? []).map((p) => {
+    const pr = pricing.get(p.id as string);
+    return {
+      id: p.id as string,
+      name: p.name as string,
+      brand: p.brand_name as string | null,
+      image: (p.image_url as string | null) || (p.images as string[] | null)?.[0] || null,
+      images: p.images as string[] | null,
+      variantCount: pr?.variantCount ?? (p.variant_count as number | null) ?? 0,
+      minPrice: pr?.minPrice ?? null,
+      sizes: pr?.sizes ?? [],
+      colors: pr?.colors ?? [],
+    };
+  });
+  return (
+    <ShopApp
+      slugs={[]}
+      initialProducts={products}
+      initialTotal={products.length}
+      perPage={PER_PAGE}
+    />
+  );
+}
 
-  // Collections live under UnSaid Holidays in the taxonomy
-  // /collections/day-ones → ["unsaid-holidays", "day-ones"]
-  // /collections/kin-keeper-month → ["unsaid-holidays", "kin-keeper-month"]
-  const holidaysNode = (taxonomy as any[]).find((n: any) => n.name === "UnSaid Holidays");
-  if (holidaysNode) {
-    const child = holidaysNode.children.find((c: any) => c.slug === slug);
-    if (child) return renderCollection([holidaysNode.slug, child.slug]);
+export default async function CollectionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug: rawSlug } = await params;
+  let slug = rawSlug;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    /* keep raw */
   }
 
-  // Also check Home & Living > Collections
-  const homeNode = (taxonomy as any[]).find((n: any) => n.name === "Home & Living");
-  if (homeNode) {
-    const collectionsNode = homeNode.children.find((c: any) => c.name === "Collections");
-    if (collectionsNode) {
-      const child = collectionsNode.children.find((c: any) => c.slug === slug);
-      if (child) return renderCollection([homeNode.slug, collectionsNode.slug, child.slug]);
+  // Taxonomy collections — "UnSaid Holidays" and the Home & Living
+  // "Collections" node are both nested below department level; the
+  // old top-level find() missed them and every collection page 404'd.
+  // /collections/day-ones → Collections & Occasions > UnSaid Holidays > Day Ones
+  for (const nodeName of ["UnSaid Holidays", "Collections"]) {
+    const chain = findNodePathByName(nodeName);
+    const node = chain?.[chain.length - 1];
+    const child = node?.children.find((c) => c.slug === slug);
+    if (chain && child) {
+      return renderCollection([...chain.map((n) => n.slug), child.slug]);
     }
   }
+
+  // Curated DB collections (Kin Score & friends).
+  const dbPage = await renderDbCollection(slug);
+  if (dbPage) return dbPage;
 
   notFound();
 }
 
 export async function generateStaticParams() {
   const params: { slug: string }[] = [];
-  const holidaysNode = (taxonomy as any[]).find((n: any) => n.name === "UnSaid Holidays");
-  if (holidaysNode) {
-    for (const c of holidaysNode.children) params.push({ slug: c.slug });
-  }
-  const homeNode = (taxonomy as any[]).find((n: any) => n.name === "Home & Living");
-  const collectionsNode = homeNode?.children.find((c: any) => c.name === "Collections");
-  if (collectionsNode) {
-    for (const c of collectionsNode.children) params.push({ slug: c.slug });
+  for (const nodeName of ["UnSaid Holidays", "Collections"]) {
+    const chain = findNodePathByName(nodeName);
+    const node = chain?.[chain.length - 1];
+    for (const c of node?.children ?? []) params.push({ slug: c.slug });
   }
   return params;
 }

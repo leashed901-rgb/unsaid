@@ -42,6 +42,17 @@ async function collectUrls(): Promise<SitemapUrl[]> {
     { url: `${BASE}/sitemap`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${BASE}/cart`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
     { url: `${BASE}/account`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    // The owner's footer pages (top-level routes).
+    ...[
+      "how-it-works", "gift-finder", "guides-stories", "kinnectai", "our-story",
+      "corporate-gifting", "funeral-homes", "senior-living", "schools-hospitals",
+      "wedding-planners", "shipping-returns", "size-guide", "track-order", "contact",
+    ].map((slug) => ({
+      url: `${BASE}/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
   ];
 
   for (const r of relationships) {
