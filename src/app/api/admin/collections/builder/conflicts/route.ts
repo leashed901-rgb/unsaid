@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import {
+import { requireAdminApi } from "@/lib/admin/gate";
   buildConflictReport,
   type BuilderDesign,
 } from "@/lib/collection-builder";
@@ -16,6 +17,8 @@ export const dynamic = "force-dynamic";
  * suppliers, and any designs with no resolvable supplier.
  */
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const body = await req.json();

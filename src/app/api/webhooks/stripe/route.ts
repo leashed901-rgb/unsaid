@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import Stripe from "stripe";
+import { getTenantId } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 // POST /api/webhooks/stripe — Stripe payment confirmation.
 // PAYMENT FIRST, FULFILLMENT SECOND. On payment_intent.succeeded:

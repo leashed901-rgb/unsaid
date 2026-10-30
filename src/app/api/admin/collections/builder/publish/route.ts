@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { slugifyCollectionName } from "@/lib/collection-builder";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 /**
  * POST /api/admin/collections/builder/publish
@@ -26,6 +28,8 @@ const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
  * shirt shipping separately without an explicit override.
  */
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const body = await req.json();

@@ -23,6 +23,7 @@
  */
 
 import { NextResponse, type NextRequest } from "next/server";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,6 +74,8 @@ function buildPrompt(input: {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -136,6 +139,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   return NextResponse.json({
     endpoint: "/api/admin/descriptions/generate",
     method: "POST",

@@ -37,11 +37,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createServerClient, fetchCategoryByPath } from "@/lib/supabase";
 import { productSlug } from "@/lib/product-slug";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 /**
  * Categories are platform-shared (tenant_id = NULL). Match NULL only.
@@ -138,6 +140,8 @@ async function resolveOrCreateCategory(
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -263,6 +267,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   return NextResponse.json({
     endpoint: "/api/admin/publish",
     method: "POST",

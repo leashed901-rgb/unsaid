@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import Stripe from "stripe";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 // POST /api/admin/orders/[id]/refund — refund via Stripe.
 // Body: { amount? } (partial refund in dollars; omit for full refund)
 // Petstore finance-spine pattern: money moves ONLY here, never in cancel.
 // Guards: must have a Stripe payment intent, not already refunded.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const amount = body.amount != null ? Number(body.amount) : null;

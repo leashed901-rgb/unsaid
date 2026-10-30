@@ -19,6 +19,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { NextRequest } from "next/server";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +49,8 @@ function buildFullPrompt(prompt: string, style?: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   let body: InspireBody = {};
   try {
     body = (await req.json()) as InspireBody;
@@ -144,6 +147,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   return Response.json({
     endpoint: "/api/admin/inspire",
     method: "POST",

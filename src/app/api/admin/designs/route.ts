@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const dynamic = "force-dynamic";
 
 /** POST /api/admin/designs — save a studio design to Supabase, optionally linked to a product */
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const body = await req.json();
     const { name, canvas_state, product_id, supplier_catalog_product_id } = body;
@@ -41,6 +44,8 @@ export async function POST(req: NextRequest) {
 
 /** GET /api/admin/designs — list designs */
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const db = createServerClient();
     const { data, error } = await db

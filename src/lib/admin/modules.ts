@@ -1,0 +1,131 @@
+/**
+ * Admin module permissions matrix for Unsaid.
+ *
+ * Adapted from AAPAWZ src/lib/admin/modules.ts (branch 10-28-2026):
+ * the pattern is the prize — a closed ModuleCode union, a runtime list
+ * that must stay in lockstep, AccessLevel read|write|full with a rank
+ * order, and grants stored per user in public.portal_module_permissions
+ * (portal_user_id, module_key, permission_level; the stored value 'all'
+ * is read as 'full', matching the AAPAWZ M3 store semantics).
+ *
+ * Unsaid's code list drops the AAPAWZ pet/marketplace codes
+ * (appointments, lms, telemed, sellers, staff_groomer_management,
+ * subscriptions, ai_ops) and keeps the set this app actually runs.
+ */
+
+export type ModuleCode =
+  | "crm"
+  | "orders"
+  | "accounting"
+  | "inventory"
+  | "catalog"
+  | "studio"
+  | "integrations"
+  | "trust_safety"
+  | "support"
+  | "analytics"
+  | "ecommerce"
+  | "website"
+  | "administration";
+
+/** Runtime list of every grantable module code — must stay in lockstep
+ *  with the ModuleCode union above; the admin UI offers exactly these. */
+export const MODULE_CODES: ModuleCode[] = [
+  "crm",
+  "orders",
+  "accounting",
+  "inventory",
+  "catalog",
+  "studio",
+  "integrations",
+  "trust_safety",
+  "support",
+  "analytics",
+  "ecommerce",
+  "website",
+  "administration",
+];
+
+export const MODULE_LABELS: Record<ModuleCode, string> = {
+  crm: "CRM",
+  orders: "Orders",
+  accounting: "Accounting",
+  inventory: "Inventory",
+  catalog: "Catalog & Marketplace",
+  studio: "Design Studio",
+  integrations: "Integrations",
+  trust_safety: "Trust & Safety",
+  support: "Support Desk",
+  analytics: "Analytics & Reports",
+  ecommerce: "Ecommerce",
+  website: "Website",
+  administration: "Administration",
+};
+
+export type AccessLevel = "read" | "write" | "full";
+
+export const ACCESS_LEVELS: AccessLevel[] = ["read", "write", "full"];
+
+const RANK: Record<string, number> = { none: 0, read: 1, write: 2, full: 3 };
+
+/** Normalize a stored permission_level ('all' is the platform 'full'). */
+export function normalizeLevel(stored: string | null | undefined): AccessLevel | "none" {
+  if (!stored) return "none";
+  if (stored === "all") return "full";
+  if (stored === "read" || stored === "write" || stored === "full") return stored;
+  return "none";
+}
+
+export function levelAtLeast(have: string | null | undefined, need: AccessLevel): boolean {
+  return (RANK[normalizeLevel(have)] ?? 0) >= (RANK[need] ?? 0);
+}
+
+/** Map an /api/admin/* path prefix to the module that gates it.
+ *  Unmapped prefixes fall back to plain admin access (requireAdminApi). */
+const API_MODULE_PREFIXES: Array<[string, ModuleCode]> = [
+  ["/api/admin/crm", "crm"],
+  ["/api/admin/customers", "crm"],
+  ["/api/admin/orders", "orders"],
+  ["/api/admin/returns", "orders"],
+  ["/api/admin/accounting", "accounting"],
+  ["/api/admin/invoices", "accounting"],
+  ["/api/admin/banking", "accounting"],
+  ["/api/admin/deposits", "accounting"],
+  ["/api/admin/gift-cards", "accounting"],
+  ["/api/admin/disputes", "accounting"],
+  ["/api/admin/taxes", "accounting"],
+  ["/api/admin/inventory", "inventory"],
+  ["/api/admin/products", "catalog"],
+  ["/api/admin/categories", "catalog"],
+  ["/api/admin/catalog", "catalog"],
+  ["/api/admin/collections", "catalog"],
+  ["/api/admin/listings", "catalog"],
+  ["/api/admin/publish", "catalog"],
+  ["/api/admin/designs", "studio"],
+  ["/api/admin/studio", "studio"],
+  ["/api/admin/integrations", "integrations"],
+  ["/api/admin/sync-catalog", "integrations"],
+  ["/api/admin/sync-algolia", "integrations"],
+  ["/api/admin/trust-safety", "trust_safety"],
+  ["/api/admin/support", "support"],
+  ["/api/admin/analytics", "analytics"],
+  ["/api/admin/dashboard", "analytics"],
+  ["/api/admin/ecommerce", "ecommerce"],
+  ["/api/admin/website", "website"],
+  ["/api/admin/users", "administration"],
+  ["/api/admin/system", "administration"],
+  ["/api/admin/settings", "administration"],
+  ["/api/admin/audit", "administration"],
+];
+
+export function moduleForAdminPath(pathname: string): ModuleCode | null {
+  for (const [prefix, mod] of API_MODULE_PREFIXES) {
+    if (pathname === prefix || pathname.startsWith(prefix + "/")) return mod;
+  }
+  return null;
+}
+
+/** HTTP method → minimum access level it needs on the gating module. */
+export function levelForMethod(method: string): AccessLevel {
+  return method === "GET" || method === "HEAD" ? "read" : "write";
+}
