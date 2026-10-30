@@ -2434,24 +2434,12 @@ export default function DesignStudio() {
             </div>
             <div className="canvas-tip">{mode === "sketch" ? "✦ Sketch with the pencil, shapes and words — everything on the board is a layer you can move, erase and restyle · When it reads right, Deliver to AI paints it" : mode === "gang" ? "✦ Drag artworks to arrange them on the sheet · Drag a corner to resize, the top handle to rotate · The export is one transparent PNG at exactly 300 DPI" : "✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe"}</div>
           </div>
-          <div className="studio-production-auditor">
-            <div className="auditor-left">
-              <span>Fulfillment System: <b className="auditor-supplier">{catalogDetail?.product.supplier_name ?? "Unassigned"}</b></span>
-              <span className="auditor-sep" />
-              <span>
-                {selectedNode?.kind === "image" && selectedAudit
-                  ? <>DPI: <b className={selectedAudit.isPrintReady ? "auditor-ok" : "auditor-bad"}>{selectedAudit.dpi}</b> <span className="auditor-dim">({selectedAudit.physicalWidthIn.toFixed(1)}&quot; x {selectedAudit.physicalHeightIn.toFixed(1)}&quot; · {selectedAudit.naturalResolution})</span></>
-                  : selectedNode
-                    ? <>Layer Type: <b>Vector Content</b> <span className="auditor-dim">({selectedNode.kind} — resolution independent)</span></>
-                    : audit.worstDpi !== null
-                      ? <>Design DPI: <b className={audit.isPrintReady ? "auditor-ok" : "auditor-bad"}>{audit.worstDpi}</b> <span className="auditor-dim">(lowest artwork layer)</span></>
-                      : <span className="auditor-dim">DPI: No active artwork layer selected</span>}
-              </span>
-            </div>
-            {publishBlocked && (
-              <span className="auditor-lock">⚠️ Hard Lock: {collectionLock ? "Collection supplier conflict" : "Configuration does not meet criteria"}</span>
-            )}
-          </div>
+          {/* The black production bar that lived here is gone (owner
+              order 2026-10-30: DPI belongs in the publish flow, not in
+              studio chrome — "a step, not a black bar"). The supplier
+              assignment, the design's DPI verdict, and any gate lock
+              live in the Review tab's Production gate box; the auditor
+              logic above still feeds them and still blocks Publish. */}
           <div className="canvas-footer">
             <span>{catalogDetail ? catalogDetail.product.name : productType} · {side} view</span>
             <div className="zoom-control">
@@ -2951,6 +2939,13 @@ export default function DesignStudio() {
                       ? <span style={{ color: "#22754a" }}>✓ lowest layer {audit.worstDpi} DPI (≥ {TARGET_DPI})</span>
                       : <span style={{ color: "#b3372f" }}>✗ lowest layer {audit.worstDpi} DPI — {TARGET_DPI} required</span>}
                 </p>
+                {selectedNode?.kind === "image" && selectedAudit && (
+                  <p className="small-muted">
+                    Selected picture: {selectedAudit.isPrintReady
+                      ? <span style={{ color: "#22754a" }}>✓ {selectedAudit.dpi} DPI at {selectedAudit.physicalWidthIn.toFixed(1)}&quot; x {selectedAudit.physicalHeightIn.toFixed(1)}&quot; (original {selectedAudit.naturalResolution})</span>
+                      : <span style={{ color: "#b3372f" }}>✗ {selectedAudit.dpi} DPI at {selectedAudit.physicalWidthIn.toFixed(1)}&quot; x {selectedAudit.physicalHeightIn.toFixed(1)}&quot; (original {selectedAudit.naturalResolution}) — too low, it would print blurry</span>}
+                  </p>
+                )}
                 {gateReasons.map((r, i) => (
                   <p key={i} className="small-muted" style={{ color: "#b3372f" }}>⚠ {r}</p>
                 ))}

@@ -2562,9 +2562,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         <span className="fabric-product-label">
           {productType.toUpperCase()} · {side.toUpperCase()}
         </span>
-        {/* CP2.1 spill warning: sits at the canvas's bottom edge,
-            directly above the production auditor bar. HTML, so no
-            export ever sees it. */}
+        {/* CP2.1 spill warning: sits at the canvas's bottom edge.
+            HTML, so no export ever sees it. */}
         {stageLayout && spill ? (
           <span
             role="alert"
