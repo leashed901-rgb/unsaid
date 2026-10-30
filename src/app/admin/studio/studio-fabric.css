@@ -237,3 +237,15 @@
 .canvas-bottom-rail .rail-zoom input[type=range]{width:210px;accent-color:var(--purple);cursor:pointer}
 .canvas-bottom-rail .rail-pct{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--ink);min-width:52px;text-align:center}
 @media(max-width:850px){.canvas-bottom-rail{gap:10px;padding:8px 10px}.canvas-bottom-rail .rail-zoom input[type=range]{width:120px}}
+
+/* Product drag-onto-canvas (2026-10-30): catalog product cards are
+   draggable (grab cursor; the card itself is the drag source, its
+   image is not). While a product drag is over the canvas area, the
+   area takes a purple outline + tint and a floating pill says, in
+   full-contrast white on purple (readable-text law), what the drop
+   will do. The pill is pointer-events:none so it can never block
+   the drop it announces. */
+.design-card[draggable="true"]{cursor:grab}
+.design-card[draggable="true"]:active{cursor:grabbing}
+.canvas-area.catalog-drop-over{outline:3px solid var(--purple);outline-offset:-3px;background-color:#f0ecff}
+.canvas-drop-affordance{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;background:var(--purple);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:9px 14px;border-radius:30px;box-shadow:0 10px 26px rgba(37,37,59,.22);max-width:calc(100% - 32px)}
