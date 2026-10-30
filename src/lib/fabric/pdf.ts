@@ -34,14 +34,23 @@ async function jpegBytes(draw: (ctx: CanvasRenderingContext2D, w: number, h: num
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-function assemblePdf(parts: {
+interface PdfPageParts {
   pageWpt: number;
   pageHpt: number;
   imgW: number;
   imgH: number;
   colorJpeg: Uint8Array;
   maskJpeg: Uint8Array;
-}): Uint8Array {
+}
+
+/**
+ * Assemble a PDF of N pages. Object layout: 1 = Catalog, 2 = Pages,
+ * then per page i (0-based): Page = 3+3i, Contents = 4+3i, color
+ * image = 5+3i, alpha SMask = 6+3i. For N = 1 the numbering is exactly
+ * what the original single-page assembler produced, so existing
+ * consumers see byte-compatible structure.
+ */
+function assemblePdf(pages: PdfPageParts[]): Uint8Array {
   const enc = new TextEncoder();
   const chunks: Uint8Array[] = [];
   const offsets: number[] = [];
@@ -56,41 +65,49 @@ function assemblePdf(parts: {
     pushText(`${n} 0 obj\n`);
   };
 
+  const kids = pages.map((_, i) => `${3 + 3 * i} 0 R`).join(" ");
   pushText("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
   beginObj(1);
   pushText("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
   beginObj(2);
-  pushText("<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
-  beginObj(3);
-  pushText(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${parts.pageWpt.toFixed(2)} ${parts.pageHpt.toFixed(2)}] ` +
-      `/Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n`,
-  );
-  const content = `q ${parts.pageWpt.toFixed(2)} 0 0 ${parts.pageHpt.toFixed(2)} 0 0 cm /Im0 Do Q`;
-  beginObj(4);
-  pushText(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
-  beginObj(5);
-  pushText(
-    `<< /Type /XObject /Subtype /Image /Width ${parts.imgW} /Height ${parts.imgH} ` +
-      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /SMask 6 0 R /Length ${parts.colorJpeg.length} >>\nstream\n`,
-  );
-  push(parts.colorJpeg);
-  pushText("\nendstream\nendobj\n");
-  beginObj(6);
-  pushText(
-    `<< /Type /XObject /Subtype /Image /Width ${parts.imgW} /Height ${parts.imgH} ` +
-      `/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length ${parts.maskJpeg.length} >>\nstream\n`,
-  );
-  push(parts.maskJpeg);
-  pushText("\nendstream\nendobj\n");
+  pushText(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`);
+  pages.forEach((parts, i) => {
+    const pageObj = 3 + 3 * i;
+    const contentObj = 4 + 3 * i;
+    const imageObj = 5 + 3 * i;
+    const maskObj = 6 + 3 * i;
+    beginObj(pageObj);
+    pushText(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${parts.pageWpt.toFixed(2)} ${parts.pageHpt.toFixed(2)}] ` +
+        `/Resources << /XObject << /Im0 ${imageObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`,
+    );
+    const content = `q ${parts.pageWpt.toFixed(2)} 0 0 ${parts.pageHpt.toFixed(2)} 0 0 cm /Im0 Do Q`;
+    beginObj(contentObj);
+    pushText(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    beginObj(imageObj);
+    pushText(
+      `<< /Type /XObject /Subtype /Image /Width ${parts.imgW} /Height ${parts.imgH} ` +
+        `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /SMask ${maskObj} 0 R /Length ${parts.colorJpeg.length} >>\nstream\n`,
+    );
+    push(parts.colorJpeg);
+    pushText("\nendstream\nendobj\n");
+    beginObj(maskObj);
+    pushText(
+      `<< /Type /XObject /Subtype /Image /Width ${parts.imgW} /Height ${parts.imgH} ` +
+        `/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /DCTDecode /Length ${parts.maskJpeg.length} >>\nstream\n`,
+    );
+    push(parts.maskJpeg);
+    pushText("\nendstream\nendobj\n");
+  });
 
+  const objectCount = 2 + 3 * pages.length;
   const xrefAt = length;
-  let xref = `xref\n0 7\n0000000000 65535 f \n`;
-  for (let n = 1; n <= 6; n++) {
+  let xref = `xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`;
+  for (let n = 1; n <= objectCount; n++) {
     xref += `${String(offsets[n]).padStart(10, "0")} 00000 n \n`;
   }
   pushText(xref);
-  pushText(`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
+  pushText(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF`);
   const out = new Uint8Array(length);
   let at = 0;
   for (const c of chunks) {
@@ -109,15 +126,12 @@ function toDataUrl(bytes: Uint8Array): string {
   return `data:application/pdf;base64,${btoa(bin)}`;
 }
 
-/**
- * Build the print PDF from a print PNG data URL (the Rule B render).
- * physicalWIn / physicalHIn = the trim size in inches (spec ÷ DPI).
- */
-export async function buildPrintPdf(
+/** Encode one page's PNG into its PDF parts (color JPEG + alpha SMask). */
+async function encodePage(
   printPngDataUrl: string,
   physicalWIn: number,
   physicalHIn: number,
-): Promise<string> {
+): Promise<PdfPageParts> {
   const img = await loadImage(printPngDataUrl);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
@@ -146,13 +160,43 @@ export async function buildPrintPdf(
     }
     ctx.putImageData(data, 0, 0);
   }, w, h);
-  const pdf = assemblePdf({
+  return {
     pageWpt: physicalWIn * 72,
     pageHpt: physicalHIn * 72,
     imgW: w,
     imgH: h,
     colorJpeg,
     maskJpeg,
-  });
-  return toDataUrl(pdf);
+  };
+}
+
+/**
+ * Build the print PDF from a print PNG data URL (the Rule B render).
+ * physicalWIn / physicalHIn = the trim size in inches (spec ÷ DPI).
+ */
+export async function buildPrintPdf(
+  printPngDataUrl: string,
+  physicalWIn: number,
+  physicalHIn: number,
+): Promise<string> {
+  const page = await encodePage(printPngDataUrl, physicalWIn, physicalHIn);
+  return toDataUrl(assemblePdf([page]));
+}
+
+export interface BookPdfPage {
+  pngDataUrl: string;
+  /** Trim width/height of this page in inches — becomes its MediaBox. */
+  wIn: number;
+  hIn: number;
+}
+
+/**
+ * Build a print-ready multi-page PDF (the book editor's export): one
+ * PDF page per book page, each at its own trim size, in page order.
+ */
+export async function buildMultiPagePdf(pages: BookPdfPage[]): Promise<string> {
+  if (!pages.length) throw new Error("A book needs at least one page.");
+  const parts: PdfPageParts[] = [];
+  for (const p of pages) parts.push(await encodePage(p.pngDataUrl, p.wIn, p.hIn));
+  return toDataUrl(assemblePdf(parts));
 }

@@ -20,6 +20,72 @@ export interface CanvasStateV2 {
   supplierCatalogProductId: string | null;
   templateKind: string;
   surfaces: Record<Surface, DesignNode[]>;
+  /**
+   * Additive workspace extensions (Konva completion build). All
+   * optional — older saved designs simply don't have them, and every
+   * reader treats absence as "none". They ride the same canvas_state
+   * JSON; no migration is involved.
+   */
+  boards?: SketchBoard[];
+  gangSheets?: GangSheet[];
+  book?: BookState | null;
+  annotations?: AnnotationState | null;
+}
+
+/** A freehand sketch board: draw first, deliver to AI when ready. */
+export interface SketchBoard {
+  id: string;
+  name: string;
+  nodes: DesignNode[];
+}
+
+/** One placed artwork on a DTF gang sheet (positions in inches). */
+export interface GangItem {
+  id: string;
+  src: string;
+  name: string;
+  xIn: number;
+  yIn: number;
+  wIn: number;
+  /** height / width of the source image. */
+  aspect: number;
+  rotation: number;
+}
+
+/** A DTF gang sheet: many artworks arranged on one printable sheet. */
+export interface GangSheet {
+  id: string;
+  name: string;
+  widthIn: number;
+  heightIn: number;
+  items: GangItem[];
+}
+
+export interface BookPage {
+  id: string;
+  label: string;
+  nodes: DesignNode[];
+}
+
+/** A multi-page book design (cover + interior pages). */
+export interface BookState {
+  trimWIn: number;
+  trimHIn: number;
+  pages: BookPage[];
+}
+
+/**
+ * A PDF annotation board: the first node of `nodes` is the locked
+ * page image; the rest are the annotation layers drawn over it.
+ */
+export interface AnnotationState {
+  sourceName: string;
+  /** The page image the annotations sit on (asset URL or data URL). */
+  imageSrc: string;
+  /** Physical page size when known (from the PDF MediaBox). */
+  physWIn: number | null;
+  physHIn: number | null;
+  nodes: DesignNode[];
 }
 
 export interface PreflightIssue {
@@ -44,20 +110,35 @@ interface DesignFacts {
 }
 
 function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
+  // A flipped node (negative scale) renders in the negative direction
+  // from its anchor; span() maps (origin, size, scale) to the true
+  // on-canvas start + positive size either way.
+  const span = (origin: number, size: number, scale: number) => {
+    const a = origin;
+    const b = origin + size * scale;
+    return { start: Math.min(a, b), size: Math.abs(b - a) };
+  };
   switch (n.kind) {
-    case "text":
-      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.fontSize * 1.3 * n.scaleY };
+    case "text": {
+      const sx = span(n.x, n.width, n.scaleX);
+      const sy = span(n.y, n.fontSize * 1.3, n.scaleY);
+      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
+    }
     case "rect":
-    case "image":
-      return { x: n.x, y: n.y, w: n.width * n.scaleX, h: n.height * n.scaleY };
+    case "image": {
+      const sx = span(n.x, n.width, n.scaleX);
+      const sy = span(n.y, n.height, n.scaleY);
+      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
+    }
     case "circle":
       return {
-        x: n.x - n.radius * n.scaleX,
-        y: n.y - n.radius * n.scaleY,
-        w: n.radius * 2 * n.scaleX,
-        h: n.radius * 2 * n.scaleY,
+        x: n.x - n.radius * Math.abs(n.scaleX),
+        y: n.y - n.radius * Math.abs(n.scaleY),
+        w: n.radius * 2 * Math.abs(n.scaleX),
+        h: n.radius * 2 * Math.abs(n.scaleY),
       };
-    case "line": {
+    case "line":
+    case "arrow": {
       if (!n.points.length) return { x: n.x, y: n.y, w: 0, h: 0 };
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (let i = 0; i + 1 < n.points.length; i += 2) {
@@ -66,11 +147,15 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         minY = Math.min(minY, n.points[i + 1]);
         maxY = Math.max(maxY, n.points[i + 1]);
       }
+      const xa = n.x + minX * n.scaleX;
+      const xb = n.x + maxX * n.scaleX;
+      const ya = n.y + minY * n.scaleY;
+      const yb = n.y + maxY * n.scaleY;
       return {
-        x: n.x + minX * n.scaleX,
-        y: n.y + minY * n.scaleY,
-        w: Math.max(0, (maxX - minX) * n.scaleX),
-        h: Math.max(0, (maxY - minY) * n.scaleY),
+        x: Math.min(xa, xb),
+        y: Math.min(ya, yb),
+        w: Math.abs(xb - xa),
+        h: Math.abs(yb - ya),
       };
     }
     case "group": {
@@ -85,11 +170,15 @@ function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number
         y1 = Math.max(y1, b.y + b.h);
       }
       if (!n.children.length) return { x: n.x, y: n.y, w: 0, h: 0 };
+      const gxa = n.x + x0 * n.scaleX;
+      const gxb = n.x + x1 * n.scaleX;
+      const gya = n.y + y0 * n.scaleY;
+      const gyb = n.y + y1 * n.scaleY;
       return {
-        x: n.x + x0 * n.scaleX,
-        y: n.y + y0 * n.scaleY,
-        w: Math.max(0, (x1 - x0) * n.scaleX),
-        h: Math.max(0, (y1 - y0) * n.scaleY),
+        x: Math.min(gxa, gxb),
+        y: Math.min(gya, gyb),
+        w: Math.abs(gxb - gxa),
+        h: Math.abs(gyb - gya),
       };
     }
   }
@@ -117,6 +206,18 @@ export function asCanvasStateV2(raw: unknown): CanvasStateV2 | null {
       Front: Array.isArray(surfaces.Front) ? (surfaces.Front as DesignNode[]) : [],
       Back: Array.isArray(surfaces.Back) ? (surfaces.Back as DesignNode[]) : [],
     },
+    // Additive workspace extensions pass through untouched (they are
+    // the studio's own data; preflight only validates surfaces).
+    ...(Array.isArray(s.boards) ? { boards: s.boards as SketchBoard[] } : {}),
+    ...(Array.isArray(s.gangSheets)
+      ? { gangSheets: s.gangSheets as GangSheet[] }
+      : {}),
+    ...(s.book && typeof s.book === "object"
+      ? { book: s.book as BookState }
+      : {}),
+    ...(s.annotations && typeof s.annotations === "object"
+      ? { annotations: s.annotations as AnnotationState }
+      : {}),
   };
 }
 

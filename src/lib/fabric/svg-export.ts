@@ -23,6 +23,7 @@ import type {
   CircleNode,
   DesignNode,
   ImageNode,
+  ArrowNode,
   LineNode,
   RectNode,
   TextNode,
@@ -35,6 +36,37 @@ function esc(s: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/* Mask shapes on the same 100x100 grid the canvas renderer uses. */
+const MASK_HEART_PATH =
+  "M50 88 C20 62 4 44 4 28 C4 13 16 4 28 4 C38 4 47 10 50 19 C53 10 62 4 72 4 C84 4 96 13 96 28 C96 44 80 62 50 88 Z";
+const MASK_STAR_PATH =
+  "M50 2 L61.8 37.1 L98.5 38.2 L69.1 60.9 L79.4 96.8 L50 75.6 L20.6 96.8 L30.9 60.9 L1.5 38.2 L38.2 37.1 Z";
+
+/** The clipPath body for an image mask, in the node's local (already
+ *  k-scaled) box coordinates — mirrors MaskShape in canvas-editor. */
+function maskShapeSvg(
+  mask: import("@/lib/admin/design-node").ImageMask,
+  w: number,
+  h: number,
+  k: number,
+): string {
+  switch (mask.shape) {
+    case "circle":
+      return `<circle cx="${(w / 2).toFixed(2)}" cy="${(h / 2).toFixed(2)}" r="${(Math.min(w, h) / 2).toFixed(2)}"/>`;
+    case "rect":
+      return `<rect x="0" y="0" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${((mask.cornerRadius ?? 18) * k).toFixed(2)}"/>`;
+    case "heart":
+      return `<path d="${MASK_HEART_PATH}" transform="scale(${(w / 100).toFixed(4)} ${(h / 100).toFixed(4)})"/>`;
+    case "star":
+      return `<path d="${MASK_STAR_PATH}" transform="scale(${(w / 100).toFixed(4)} ${(h / 100).toFixed(4)})"/>`;
+    case "text": {
+      const text = (mask.text ?? "LOVE").toUpperCase() || "LOVE";
+      const fontSize = Math.min(h * 0.92, (w / Math.max(1, text.length)) * 1.7);
+      return `<text x="${(w / 2).toFixed(2)}" y="${(h / 2).toFixed(2)}" font-family="${esc(mask.fontFamily ?? "Space Grotesk")}" font-size="${fontSize.toFixed(2)}" font-weight="bold" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`;
+    }
+  }
 }
 
 interface Ctx {
@@ -100,6 +132,16 @@ function nodeToSvg(node: DesignNode, ctx: Ctx): string {
       const n = node as ImageNode;
       const w = n.width * k;
       const h = n.height * k;
+      // Masking: a clipPath with the mask shape wraps the image,
+      // mirroring the canvas renderer's cached-group compositing.
+      const maskClip = (core: string): string => {
+        if (!n.mask) return core;
+        const mid = `mask${ctx.uid++}`;
+        ctx.defs.push(
+          `<clipPath id="${mid}">${maskShapeSvg(n.mask, w, h, k)}</clipPath>`,
+        );
+        return `<g clip-path="url(#${mid})">${core}</g>`;
+      };
       if (n.crop && n.naturalWidth && n.naturalHeight) {
         const id = `crop${ctx.uid++}`;
         const sx = w / n.crop.width / 1; // svg px per source px, x
@@ -110,7 +152,12 @@ function nodeToSvg(node: DesignNode, ctx: Ctx): string {
         ctx.defs.push(
           `<clipPath id="${id}"><rect x="0" y="0" width="${w.toFixed(2)}" height="${h.toFixed(2)}"/></clipPath>`,
         );
-        return `<g ${transform}><g clip-path="url(#${id})"><image href="${esc(n.src)}" x="${(-n.crop.x * (w / n.crop.width)).toFixed(2)}" y="${(-n.crop.y * (h / n.crop.height)).toFixed(2)}" width="${imgW.toFixed(2)}" height="${imgH.toFixed(2)}" preserveAspectRatio="none"/></g></g>`;
+        const core = `<g clip-path="url(#${id})"><image href="${esc(n.src)}" x="${(-n.crop.x * (w / n.crop.width)).toFixed(2)}" y="${(-n.crop.y * (h / n.crop.height)).toFixed(2)}" width="${imgW.toFixed(2)}" height="${imgH.toFixed(2)}" preserveAspectRatio="none"/></g>`;
+        return `<g ${transform}>${maskClip(core)}</g>`;
+      }
+      if (n.mask) {
+        const core = `<image href="${esc(n.src)}" x="0" y="0" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="none"/>`;
+        return `<g ${transform}>${maskClip(core)}</g>`;
       }
       return `<image href="${esc(n.src)}" x="0" y="0" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="none" ${transform}/>`;
     }
@@ -137,6 +184,28 @@ function nodeToSvg(node: DesignNode, ctx: Ctx): string {
         d = `M ${scaled.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L ")}`;
       }
       return `<path d="${d}" fill="none" stroke="${esc(n.stroke)}" stroke-width="${(n.strokeWidth * k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" ${transform}/>`;
+    }
+    case "arrow": {
+      const n = node as ArrowNode;
+      const pts: [number, number][] = [];
+      for (let i = 0; i + 1 < n.points.length; i += 2) {
+        pts.push([n.points[i] * k, n.points[i + 1] * k]);
+      }
+      if (pts.length < 2) return "";
+      const d = `M ${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L ")}`;
+      // Arrowhead: a filled triangle at the last point, aimed along the
+      // final segment — the vector twin of the Konva Arrow's pointer.
+      const [tx, ty] = pts[pts.length - 1];
+      const [px, py] = pts[pts.length - 2];
+      const ang = Math.atan2(ty - py, tx - px);
+      const headLen = (n.pointerLength ?? 16) * k;
+      const headWid = ((n.pointerWidth ?? 13) * k) / 2;
+      const bx = tx - Math.cos(ang) * headLen;
+      const by = ty - Math.sin(ang) * headLen;
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+      const head = `${tx.toFixed(2)},${ty.toFixed(2)} ${(bx + nx * headWid).toFixed(2)},${(by + ny * headWid).toFixed(2)} ${(bx - nx * headWid).toFixed(2)},${(by - ny * headWid).toFixed(2)}`;
+      return `<path d="${d}" fill="none" stroke="${esc(n.stroke)}" stroke-width="${(n.strokeWidth * k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" ${transform}/><polygon points="${head}" fill="${esc(n.stroke)}" ${transform}/>`;
     }
     case "group": {
       const inner = node.children
