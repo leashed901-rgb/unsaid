@@ -295,3 +295,37 @@ export async function requireAdminActor(): Promise<
  */
 export const PLATFORM_TENANT_ID: string =
   process.env.SUPABASE_TENANT_ID ?? process.env.UNSAID_TENANT_ID ?? "";
+
+/**
+ * Compatibility export for the CRM module, built against a gate returning
+ * { admin } on success and { response } on denial:
+ *   const gate = await requireCrmAdmin(req);
+ *   if ("response" in gate) return gate.response;
+ *   gate.admin.userId …
+ * Same staff check as requireAdminApi.
+ */
+export async function requireCrmAdmin(
+  _req?: unknown,
+): Promise<
+  | { admin: { userId: string; email: string | null; role: string } }
+  | { response: NextResponse }
+> {
+  const denial = await requireAdminApi();
+  if (denial) return { response: denial };
+  const ctx = await getAdminContext();
+  if (!ctx) {
+    return {
+      response: NextResponse.json(
+        { error: "Admin sign-in required." },
+        { status: 401 },
+      ),
+    };
+  }
+  return {
+    admin: {
+      userId: ctx.userId,
+      email: ctx.email,
+      role: ctx.role ?? (ctx.isPlatformAdmin ? "platform_admin" : "staff"),
+    },
+  };
+}
