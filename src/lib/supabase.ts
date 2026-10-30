@@ -61,6 +61,103 @@ export type SupplierVariant = {
 // ── Query helpers for supplier catalog ───────────────────────
 
 /**
+ * Split a free-text catalog search into words for AND-of-ilikes matching:
+ * a product matches when EVERY word appears somewhere in its name, in any
+ * order. "Bella 3001" must find "Unisex Staple T-Shirt | Bella + Canvas
+ * 3001" — a single ilike with the whole phrase ("%Bella 3001%") never
+ * would. LIKE wildcards inside a word are escaped so "%" or "_" in a
+ * query search for those characters literally. An empty/whitespace-only
+ * search yields no words, i.e. no name filter.
+ */
+function searchWords(search?: string): string[] {
+  if (!search) return [];
+  return search
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter(Boolean)
+    .map((w) => w.replace(/[%_\\]/g, (ch) => `\\${ch}`));
+}
+
+/** Lite category row — the tree the storefront/marketplace groups by. */
+export type CategoryLite = {
+  id: string;
+  name: string;
+  slug: string;
+  parent_id: string | null;
+};
+
+/** Fetch the whole active category tree (245 nodes) in one query. */
+export async function fetchCategoryLite(): Promise<CategoryLite[]> {
+  const supabase = createServerClient();
+  const { data } = await supabase
+    .from("categories")
+    .select("id, name, slug, parent_id")
+    .eq("is_active", true)
+    .order("sort_order");
+  return (data ?? []) as CategoryLite[];
+}
+
+/** A category id + all its descendant ids (products are tagged at leaves,
+ *  so anything grouped by a category means its whole subtree). */
+export function descendantCategoryIds(tree: CategoryLite[], id: string): string[] {
+  const children = new Map<string, string[]>();
+  for (const n of tree) {
+    if (n.parent_id) {
+      const list = children.get(n.parent_id) ?? [];
+      list.push(n.id);
+      children.set(n.parent_id, list);
+    }
+  }
+  const out: string[] = [];
+  const queue = [id];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    out.push(cur);
+    for (const c of children.get(cur) ?? []) queue.push(c);
+  }
+  return out;
+}
+
+/** Root→leaf chain (inclusive) for a category id, from the lite tree. */
+export function categoryChain(tree: CategoryLite[], id: string): CategoryLite[] {
+  const byId = new Map(tree.map((n) => [n.id, n]));
+  const chain: CategoryLite[] = [];
+  let cur = byId.get(id);
+  while (cur) {
+    chain.unshift(cur);
+    cur = cur.parent_id ? byId.get(cur.parent_id) : undefined;
+  }
+  return chain;
+}
+
+/**
+ * Apply tokenized catalog search to a supplier_catalog_products query:
+ * EVERY word must appear in the product's name, its brand, or the name of
+ * any category in the product's category path — a word matching a category
+ * name expands to that category's whole subtree, since products are
+ * tagged at leaf categories. This is the joined read the storefront and
+ * the studio share: same table, same category tree, same words.
+ */
+function applyCatalogSearch(query: any, tree: CategoryLite[], search?: string): any {
+  for (const raw of searchWords(search)) {
+    // or() filter grammar cannot carry commas/parens inside a value.
+    const word = raw.replace(/[,()]/g, "");
+    if (!word) continue;
+    const needle = word.toLowerCase();
+    const catIds = new Set<string>();
+    for (const node of tree) {
+      if (node.name.toLowerCase().includes(needle)) {
+        for (const d of descendantCategoryIds(tree, node.id)) catIds.add(d);
+      }
+    }
+    const clauses = [`name.ilike.%${word}%`, `brand_name.ilike.%${word}%`];
+    if (catIds.size) clauses.push(`category_id.in.(${[...catIds].join(",")})`);
+    query = query.or(clauses.join(","));
+  }
+  return query;
+}
+
+/**
  * Fetch supplier catalog products with server-side pagination.
  * Returns products that have images first, then those without.
  */
@@ -71,7 +168,8 @@ export async function fetchSupplierProducts(opts: {
   hasImagesOnly?: boolean;
   limit?: number;
   offset?: number;
-  /** Name search (ilike). */
+  /** Search — tokenized: every word must appear in the product name, its
+   *  brand, or a category name on its category path. */
   search?: string;
   /** Filter by supplier_id. */
   supplier?: string;
@@ -79,6 +177,8 @@ export async function fetchSupplierProducts(opts: {
   const supabase = createServerClient();
   const limit = opts.limit ?? 24;
   const offset = opts.offset ?? 0;
+  // Search joins the category tree (words can match category names too).
+  const searchTree = searchWords(opts.search).length ? await fetchCategoryLite() : null;
 
   let query = supabase
     .from("supplier_catalog_products")
@@ -95,8 +195,8 @@ export async function fetchSupplierProducts(opts: {
     query = query.not("image_url", "is", null);
   }
 
-  if (opts.search) {
-    query = query.ilike("name", `%${opts.search}%`);
+  if (searchTree) {
+    query = applyCatalogSearch(query, searchTree, opts.search);
   }
 
   if (opts.supplier) {
@@ -375,7 +475,9 @@ export async function fetchProductsByCategoryRecursive(
     .select("*", { count: "exact" })
     .eq("is_hidden", false)
     .in("category_id", idsArray);
-  if (opts.search) q = q.ilike("name", `%${opts.search}%`);
+  if (searchWords(opts.search).length) {
+    q = applyCatalogSearch(q, await fetchCategoryLite(), opts.search);
+  }
   if (opts.supplier) q = q.eq("supplier_id", opts.supplier);
   const { data, count, error } = await q
     .order("image_url", { ascending: false, nullsFirst: false })

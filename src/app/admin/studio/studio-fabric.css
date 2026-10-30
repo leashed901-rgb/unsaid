@@ -205,3 +205,26 @@
    placeholders/search glyph tint (.search), status readouts (.status),
    eyebrows and body copy. The consolidated bar's buttons were already
    compliant (btn-ghost / btn-soft = ink, btn-primary = white on purple). */
+
+/* Product picker pagination (catalog organization, 2026-10-30): Prev/Next
+   in the picker's existing small-ghost-button language; ink text in every
+   state — a disabled pager button keeps full-ink labels, it only loses
+   the hover lift and takes the default cursor. */
+.catalog-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.catalog-pager .btn:disabled{cursor:default}
+.catalog-pager .btn:disabled:hover{transform:none}
+
+/* Three-level card browser (catalog organization, 2026-10-30): breadcrumb
+   row + category cards inside the product picker, modeled on the picker's
+   own design-card language. Crumb buttons are full-ink controls; the
+   current level's crumb is marked by weight, never by fading. */
+.browse-crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:12px}
+.browse-crumbs button{background:none;border:0;padding:0;color:var(--ink);font-weight:600;cursor:pointer;font-size:12px}
+.browse-crumbs button:hover{color:var(--purple);text-decoration:underline}
+.browse-crumbs button:disabled{color:var(--ink);font-weight:700;cursor:default;text-decoration:none}
+.browse-crumbs .crumb-step{display:inline-flex;gap:6px;align-items:center}
+.browse-crumbs .sep{color:var(--muted)}
+.browse-card{border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;padding:10px;text-align:left}
+.browse-card p{margin:0;font-size:11px}
+.browse-card p + p{margin-top:4px}
+.browse-card:hover{border-color:#b7aaff}
