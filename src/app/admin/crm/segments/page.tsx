@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CrmNav from "@/components/crm/CrmNav";
 import { NewSegmentButton } from "@/components/crm/SegmentTools";
 import { getDb, getTenantId, evaluateSegment, type SegmentDefinition } from "@/lib/crm/data";
 
@@ -56,7 +55,6 @@ export default async function SegmentsPage() {
         </div>
         <NewSegmentButton />
       </div>
-      <CrmNav current="/admin/crm/segments" />
 
       {GROUPS.map((g) => {
         const inGroup = segments.filter((s) => s.segment_type === g.key);

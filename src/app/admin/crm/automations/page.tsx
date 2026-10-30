@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import CrmNav from "@/components/crm/CrmNav";
 import { AutomationForm, AutomationRowControls } from "@/components/crm/AutomationTools";
 import { TRIGGERS } from "@/lib/crm/constants";
 import { getDb, getTenantId, fmtDateTime } from "@/lib/crm/data";
@@ -91,7 +90,6 @@ export default async function AutomationsPage() {
         </div>
         <AutomationForm segments={(segs || []) as { id: string; name: string }[]} templates={templateList} />
       </div>
-      <CrmNav current="/admin/crm/automations" />
 
       {GROUPS.map((g) => {
         const rows = automations.filter((a) => a.segment_definition?.trigger === g.trigger);

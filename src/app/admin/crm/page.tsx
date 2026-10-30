@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CrmNav from "@/components/crm/CrmNav";
 import CustomerActions, { CustomerLite } from "@/components/crm/CustomerActions";
 import NewCustomerButton from "@/components/crm/NewCustomerButton";
 import SavedViews from "@/components/crm/SavedViews";
@@ -92,7 +91,6 @@ export default async function CrmCustomersPage({
           <NewCustomerButton />
         </div>
       </div>
-      <CrmNav current="/admin/crm" />
 
       {/* 1.2 Customer Overview — the tree's stat row, above the list. */}
       <div className="crm-stats">

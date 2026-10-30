@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CrmNav from "@/components/crm/CrmNav";
 import { NewLeadButton, LeadRowControls } from "@/components/crm/LeadTools";
 import { LEAD_SOURCES } from "@/lib/crm/constants";
 import { getDb, getTenantId, fmtDateTime } from "@/lib/crm/data";
@@ -72,7 +71,6 @@ export default async function LeadsPage({
         </div>
         <NewLeadButton />
       </div>
-      <CrmNav current="/admin/crm/leads" />
 
       <div className="crm-grid2">
         <div className="crm-card">

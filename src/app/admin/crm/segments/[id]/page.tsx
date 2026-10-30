@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CrmNav from "@/components/crm/CrmNav";
 import CustomerActions, { CustomerLite } from "@/components/crm/CustomerActions";
 import { SegmentRowControls, EditSegmentButton, DeleteSegmentButton } from "@/components/crm/SegmentTools";
 import { getDb, getTenantId, evaluateSegment, customerName, fmtMoney, fmtDate, type SegmentDefinition } from "@/lib/crm/data";
@@ -39,7 +38,6 @@ export default async function SegmentDetailPage({ params }: { params: Promise<{ 
           <DeleteSegmentButton segmentId={segment.id} />
         </span>
       </div>
-      <CrmNav current="/admin/crm/segments" />
 
       <div className="crm-stats">
         <div className="crm-stat"><div className="crm-stat-label">Live members</div><div className="crm-stat-value">{members.length}</div><div className="crm-stat-sub">evaluated from rules right now</div></div>

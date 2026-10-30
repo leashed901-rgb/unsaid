@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CrmNav from "@/components/crm/CrmNav";
 import CustomerActions, { CustomerLite } from "@/components/crm/CustomerActions";
 import { NotesPanel, ComposerPanel, DocumentsPanel, DocumentStatusSelect, OptInsPanel, TagsPanel, AddToCampaignControl } from "@/components/crm/ProfilePanels";
 import { TemplateForm, DeleteTemplateButton } from "@/components/crm/TemplateTools";
@@ -97,7 +96,6 @@ export default async function CustomerProfilePage({
         </div>
         <CustomerActions customer={c as unknown as CustomerLite} />
       </div>
-      <CrmNav current="/admin/crm" />
 
       <div className="crm-stats">
         <div className="crm-stat"><div className="crm-stat-label">Lifetime value</div><div className="crm-stat-value">{fmtMoney(c.lifetime_value)}</div></div>
