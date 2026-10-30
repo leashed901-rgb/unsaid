@@ -22,7 +22,7 @@ async function renderCollection(slugs: string[]) {
 }
 
 /** Curated DB collections that are not taxonomy categories (e.g. Kin
- *  Score, slug "kim-score") — render their real member products from
+ *  Score, slug "kin-score") — render their real member products from
  *  product_collections instead of 404ing. */
 async function renderDbCollection(slug: string) {
   const sb = createServerClient();
