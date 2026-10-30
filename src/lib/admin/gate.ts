@@ -382,3 +382,6 @@ export async function requireCrmAdmin(
     },
   };
 }
+
+/** Integrations module alias — same env-resolved tenant id value. */
+export const TENANT_ID: string = PLATFORM_TENANT_ID;

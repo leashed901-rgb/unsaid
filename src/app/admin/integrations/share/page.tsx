@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { createServerClient } from "@/lib/supabase";
+import { TENANT_ID } from "@/lib/admin/gate";
+import Subnav from "../subnav";
+
+export const metadata: Metadata = { title: "Share a product — Admin" };
+export const dynamic = "force-dynamic";
+
+export default async function ShareIndexPage() {
+  const db = createServerClient();
+  const { data: products } = await db
+    .from("products")
+    .select("id, name, slug, status, created_at")
+    .eq("tenant_id", TENANT_ID)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  return (
+    <div>
+      <div className="fabric-page-head">
+        <h1>Share a product</h1>
+        <p>Pick a published product to share to your connected social accounts — now, or on the calendar.</p>
+      </div>
+      <Subnav />
+      <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
+        <table className="fabric-table">
+          <thead>
+            <tr><th>Product</th><th>Status</th><th>Created</th><th></th></tr>
+          </thead>
+          <tbody>
+            {(products ?? []).map((p) => (
+              <tr key={p.id}>
+                <td><b>{p.name}</b><div className="int-muted">/product/{p.slug}</div></td>
+                <td><span className="fabric-pill gray">{p.status}</span></td>
+                <td>{new Date(p.created_at).toLocaleDateString()}</td>
+                <td>
+                  {p.status === "published" ? (
+                    <Link href={`/admin/integrations/share/${p.id}`} className="fabric-btn fabric-btn-primary fabric-btn-sm">
+                      Share
+                    </Link>
+                  ) : (
+                    <span className="int-muted">Publish it first — only published products can be shared.</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {(products ?? []).length === 0 && (
+              <tr><td colSpan={4}><div className="fabric-empty">No products yet.</div></td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

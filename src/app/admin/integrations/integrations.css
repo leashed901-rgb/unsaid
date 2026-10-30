@@ -1,0 +1,58 @@
+/* Integrations module — extends the shared fabric admin tokens. */
+.int-wrap { display: block; }
+.int-subnav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+.int-subnav a {
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px;
+}
+.int-subnav a:hover { border-color: var(--purple); color: var(--purple); }
+.int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.int-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.int-card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.int-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.int-muted { color: var(--muted); font-size: 13px; }
+.int-row { display: flex; align-items: center; gap: 10px; }
+.int-grow { flex: 1; min-width: 0; }
+.int-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--soft); flex: none; }
+.int-input, .int-select, .int-textarea {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
+  font: inherit; background: #fff; color: var(--ink);
+}
+.int-textarea { min-height: 90px; resize: vertical; }
+.int-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 5px; text-transform: uppercase; letter-spacing: .04em; }
+.int-banner { border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; font-size: 14px; }
+.int-banner.ok { background: #e9f9f1; border: 1px solid #bfe9d4; color: #0d6e43; }
+.int-banner.err { background: #fdeeee; border: 1px solid #f5c6c6; color: #9c2222; }
+.int-banner.warn { background: #fff7e6; border: 1px solid #f0ddae; color: #7a5b12; }
+.int-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.int-check input { margin-top: 3px; }
+.int-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.int-cal-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; }
+.int-day { min-height: 118px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.int-day.dim { opacity: .45; }
+.int-day.today { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+.int-day.dragover { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.int-daynum { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.int-post {
+  display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--soft);
+  border-radius: 9px; padding: 6px 8px; margin: 0 0 6px; font-size: 12px; cursor: grab; color: var(--ink);
+}
+.int-post:active { cursor: grabbing; }
+.int-post b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.int-post .int-nets { color: var(--muted); font-size: 11px; }
+.int-status { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: capitalize; }
+.int-status.scheduled { background: #eef2ff; color: #3b4fd8; }
+.int-status.published { background: #e9f9f1; color: #0d6e43; }
+.int-status.partially_published { background: #fff3d6; color: #8a5a00; }
+.int-status.failed { background: #fdeeee; color: #9c2222; }
+.int-status.draft { background: #f0f0f4; color: #55565f; }
+.int-status.cancelled { background: #f0f0f4; color: #8a8b96; text-decoration: line-through; }
+.int-status.publishing { background: #fff3d6; color: #8a5a00; }
+.int-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.int-queue { display: flex; flex-direction: column; gap: 10px; }
+.int-queue-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.int-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.int-danger { color: #9c2222; border-color: #f0c4c4; }
+.int-split { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+@media (max-width: 1100px) { .int-split { grid-template-columns: 1fr; } }
+.int-thumb { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--soft); flex: none; }
