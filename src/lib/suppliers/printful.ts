@@ -44,10 +44,13 @@ async function spaced() {
 }
 
 async function printfulFetch(path: string, init: RequestInit = {}): Promise<any> {
-  const { base, storeId } = printfulConfig();
-  // Key resolution: Connections-page key wins, env is the fallback.
+  const { base, storeId: envStoreId } = printfulConfig();
+  // Key resolution: Connections-page key wins, env is the fallback —
+  // for the store id as well as the API key (account-level tokens
+  // cannot place orders without X-PF-Store-Id).
   const { getIntegrationKey } = await import("@/lib/integrations/keys");
   const apiKey = await getIntegrationKey("PRINTFUL_API_KEY");
+  const storeId = (await getIntegrationKey("PRINTFUL_STORE_ID")) || envStoreId;
   if (!apiKey) throw new PrintfulNotConfiguredError(["PRINTFUL_API_KEY"]);
   await spaced();
   const headers: Record<string, string> = {
