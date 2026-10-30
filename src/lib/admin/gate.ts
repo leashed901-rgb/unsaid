@@ -59,68 +59,85 @@ async function loadAdminContext(): Promise<AdminContext | null> {
   const db = createServerClient();
   const email = user.email?.toLowerCase() ?? null;
 
-  // Platform administrators: full access. The table is keyed by user_id
-  // and/or email depending on how the row was provisioned — check both,
-  // and never let a shape mismatch 500 the gate (fall through to the
-  // portal_users check instead).
-  let isPlatformAdmin = false;
-  try {
-    const byId = await db.from("platform_admins").select("id").eq("user_id", user.id).limit(1);
-    if (byId.data && byId.data.length > 0) isPlatformAdmin = true;
-    if (!isPlatformAdmin && email) {
-      const byEmail = await db.from("platform_admins").select("id").eq("email", email).limit(1);
-      if (byEmail.data && byEmail.data.length > 0) isPlatformAdmin = true;
-    }
-  } catch {
-    isPlatformAdmin = false;
-  }
-
-  // Staff identity.
+  // Staff identity: portal_users is keyed by the Supabase Auth user_id;
+  // role lives in role_type, ownership in is_owner (verified live).
   let portalUserId: string | null = null;
   let role: string | null = null;
+  let isOwner = false;
   try {
     const { data } = await db
       .from("portal_users")
-      .select("id, role, is_active")
+      .select("id, role_type, is_owner, is_active")
       .eq("user_id", user.id)
       .order("is_active", { ascending: false })
       .limit(1);
     const row = data?.[0];
     if (row && row.is_active !== false) {
       portalUserId = row.id as string;
-      role = (row.role as string | null) ?? null;
+      role = (row.role_type as string | null) ?? null;
+      isOwner = row.is_owner === true;
     }
   } catch {
     portalUserId = null;
   }
 
+  // Platform administrators: platform_admins.user_id references the
+  // portal_users row id (verified live), so this check runs second.
+  let isPlatformAdmin = false;
+  if (portalUserId) {
+    try {
+      const { data } = await db
+        .from("platform_admins")
+        .select("user_id, expires_at")
+        .eq("user_id", portalUserId)
+        .limit(1);
+      const row = data?.[0];
+      if (row && (!row.expires_at || new Date(row.expires_at as string) > new Date())) {
+        isPlatformAdmin = true;
+      }
+    } catch {
+      isPlatformAdmin = false;
+    }
+  }
+
   if (!isPlatformAdmin && !portalUserId) return null;
 
+  // Grants: merged from BOTH stores — the platform_module_permissions
+  // view (staff_id, module_code, access_level — the seeded effective
+  // grants) and the portal_module_permissions table (portal_user_id,
+  // module_key, permission_level — where the matrix UI writes). The
+  // gate enforces the union at the highest level, matching exactly
+  // what the Roles & Permissions page displays.
   const grants: Partial<Record<ModuleCode, AccessLevel>> = {};
   if (portalUserId) {
+    const RANK: Record<AccessLevel, number> = { read: 1, write: 2, full: 3 };
+    const absorb = (key: unknown, raw: unknown) => {
+      const lvl = normalizeLevel(raw as string);
+      if (lvl === "none" || typeof key !== "string") return;
+      const prev = grants[key as ModuleCode];
+      if (!prev || RANK[lvl] > RANK[prev]) grants[key as ModuleCode] = lvl;
+    };
+    try {
+      const { data } = await db
+        .from("platform_module_permissions")
+        .select("module_code, access_level")
+        .eq("staff_id", portalUserId);
+      for (const g of data ?? []) absorb(g.module_code, g.access_level);
+    } catch { /* view unavailable — table store below still applies */ }
     try {
       const { data } = await db
         .from("portal_module_permissions")
         .select("module_key, permission_level")
         .eq("portal_user_id", portalUserId);
-      const RANK: Record<AccessLevel, number> = { read: 1, write: 2, full: 3 };
-      for (const g of data ?? []) {
-        const lvl = normalizeLevel(g.permission_level as string);
-        if (lvl === "none") continue;
-        const key = g.module_key as ModuleCode;
-        const prev = grants[key];
-        if (!prev || RANK[lvl] > RANK[prev]) grants[key] = lvl;
-      }
-    } catch {
-      // grants stay empty — owner/platform-admin paths above still pass.
-    }
+      for (const g of data ?? []) absorb(g.module_key, g.permission_level);
+    } catch { /* grants stay as absorbed from the view */ }
   }
 
   return {
     userId: user.id,
     email,
     isPlatformAdmin,
-    isOwner: role === "owner",
+    isOwner,
     portalUserId,
     role,
     grants,

@@ -68,12 +68,16 @@ export const ACCESS_LEVELS: AccessLevel[] = ["read", "write", "full"];
 
 const RANK: Record<string, number> = { none: 0, read: 1, write: 2, full: 3 };
 
-/** Normalize a stored permission_level ('all' is the platform 'full'). */
+/** Normalize a stored permission_level ('all' is the platform 'full').
+ *  Unsaid's grant stores also carry domain levels seeded for specific
+ *  modules (orders: 'fulfill', support: 'reply') — any other non-empty
+ *  stored level counts as 'write': it is an explicit grant of action,
+ *  never a read-only one. */
 export function normalizeLevel(stored: string | null | undefined): AccessLevel | "none" {
   if (!stored) return "none";
   if (stored === "all") return "full";
   if (stored === "read" || stored === "write" || stored === "full") return stored;
-  return "none";
+  return "write";
 }
 
 export function levelAtLeast(have: string | null | undefined, need: AccessLevel): boolean {
