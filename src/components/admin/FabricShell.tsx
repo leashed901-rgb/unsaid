@@ -545,9 +545,23 @@ export default function FabricShell({
           tree's only website hrefs are the Website section's own),
           so the active section resolves to Website itself on every
           Website path — and the breadcrumb names Website correctly
-          too. No other module's strip is affected; the workspace
+          too. The Analytics & Reports module carries its section
+          links the same way (components/admin/AnalyticsShell,
+          rendered by src/app/admin/analytics/layout.tsx), so the
+          strip is likewise suppressed on every Analytics page. Note
+          the guard is path-based as well as section-based, exactly
+          as for Ecommerce: the Marketplace section's "Marketplace
+          Analytics" child points at /admin/analytics and precedes
+          the Analytics section in tree order, so on Analytics paths
+          the active section resolves to Marketplace — the section
+          check alone would leave the Marketplace strip sitting
+          above the Analytics sidebar. (The breadcrumb likewise
+          resolves through Marketplace on these paths today —
+          "Marketplace / Marketplace Analytics" and "Marketplace /
+          Reports Explorer" — pre-existing shell behavior, unchanged
+          here.) No other module's strip is affected; the workspace
           tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && !isActiveHref("/admin/ecommerce") && (
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
