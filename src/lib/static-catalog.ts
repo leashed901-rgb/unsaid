@@ -11,9 +11,10 @@
  *      (e.g. the four "Hoodies" branches folded into one) match every
  *      such DB category; their recursive product sets are unioned
  *      (disjoint — a product has one category_id — so totals add
- *      exactly). This check runs FIRST: a merged node can also have an
- *      exact name-path match (the DB kept one branch at the new path),
- *      and that single branch is only part of the merged set.
+ *      exactly). For merged nodes this check runs FIRST: a merged node
+ *      can also have an exact name-path match (the DB kept one branch
+ *      at the new path), and that single branch is only part of the
+ *      merged set.
  *   2. Exact NAME-path walk (static names → DB parent chain) when the
  *      name is unique in the department. This covers most nodes,
  *      including the restored breakouts /shop/apparel/men and
@@ -23,6 +24,28 @@
  *      "Hoodies & Sweatshirts", …) union their static children's sets.
  *   4. A node with no DB match anywhere renders an honest empty page
  *      (e.g. "Mugs & Drinkware", 0 products in the spec).
+ *
+ * Taxonomy completion (2026-10-30) changed two things:
+ *
+ *   a. Restored breakout subtrees — Apparel → Kids / Men / Women /
+ *      Apparel for Babies, whose children were dissolved by the
+ *      re-parenting and are now restored in the static tree — resolve
+ *      EXACT-PATH-FIRST (see resolveDbCategoryIds): their static
+ *      subtree mirrors the DB subtree 1:1, so the exact branch is the
+ *      node's complete set. Without this, /shop/apparel/men/hoodies
+ *      would union all four "Hoodies" branches (3,659 products)
+ *      instead of serving the Men's 605. The union remains available
+ *      there only as a last-resort fallback. Every pre-existing node
+ *      keeps the legacy strategy order above, unchanged.
+ *   b. Secondary links: products carry one primary category_id, but
+ *      derived children (Babies product types, Business & commercial
+ *      families, Framed prints by frame material) attach through
+ *      public.product_taxonomy_links (migration 20261030080000,
+ *      populated by scripts/classify-taxonomy-links.cjs) — AAPAWZ's
+ *      one-primary + facet-attach model. A linked product keeps its
+ *      primary page AND appears on the derived node's page; node
+ *      membership = primary category sets + links for the node's
+ *      static slug path.
  */
 
 import { unstable_cache } from "next/cache";
@@ -98,9 +121,35 @@ function walkDbByNames(
   return found;
 }
 
+/** Static children union (strategy 3), shared by both precedence orders. */
+function unionChildrenIds(
+  node: TaxonomyNode,
+  names: string[],
+  cats: Category[],
+  children: Map<string | null, Category[]>,
+  byId: Map<string, Category>,
+): string[] {
+  const ids: string[] = [];
+  for (const child of node.children) {
+    ids.push(
+      ...resolveDbCategoryIds(child, [...names, child.name], cats, children, byId),
+    );
+  }
+  return [...new Set(ids)];
+}
+
+/**
+ * Apparel breakout roots restored by the taxonomy completion build.
+ * Inside these subtrees the static tree mirrors the DB category tree
+ * 1:1 (the children dissolved by the re-parenting are back), so the
+ * exact name-path is authoritative there.
+ */
+const BREAKOUT_ROOTS = new Set(["Kids", "Men", "Women", "Apparel for Babies"]);
+
 /**
  * Resolve a static node to the DB category ids whose recursive product
- * sets make up the node's products. `viaChildren` marks strategy 3.
+ * sets make up the node's PRIMARY products (secondary links are merged
+ * separately in the fetch below).
  */
 function resolveDbCategoryIds(
   node: TaxonomyNode,
@@ -109,13 +158,32 @@ function resolveDbCategoryIds(
   children: Map<string | null, Category[]>,
   byId: Map<string, Category>,
 ): string[] {
-  // Strategy 1: merged re-parented node — several DB categories in the
-  // same department share this name; union them all, even when one of
-  // them also matches the exact name path.
   const dept = names[0];
   const sameName = cats.filter(
     (c) => c.name === node.name && dbRootName(c, byId) === dept,
   );
+
+  // Restored breakout subtrees: exact name-path FIRST — the exact DB
+  // branch is the node's complete set (e.g. Apparel/Men/Hoodies = the
+  // Men's 605, not the 3,659-product all-branches "Hoodies" union).
+  // The same-name union survives only as the last-resort fallback it
+  // was meant to be.
+  const inBreakout =
+    dept === "Apparel" && names.length > 1 && BREAKOUT_ROOTS.has(names[1]);
+  if (inBreakout) {
+    const exact = walkDbByNames(names, children);
+    if (exact) return [exact.id];
+    if (sameName.length === 1) return [sameName[0].id];
+    if (node.children.length)
+      return unionChildrenIds(node, names, cats, children, byId);
+    if (sameName.length > 1) return sameName.map((c) => c.id);
+    return [];
+  }
+
+  // Strategy 1 (all pre-existing nodes, unchanged): merged re-parented
+  // node — several DB categories in the same department share this
+  // name; union them all, even when one of them also matches the exact
+  // name path.
   if (sameName.length > 1) return sameName.map((c) => c.id);
 
   // Strategy 2: exact name-path walk (unique names only reach here).
@@ -124,15 +192,8 @@ function resolveDbCategoryIds(
   if (sameName.length === 1) return [sameName[0].id];
 
   // Strategy 3: grouping node — union the static children's sets.
-  if (node.children.length) {
-    const ids: string[] = [];
-    for (const child of node.children) {
-      ids.push(
-        ...resolveDbCategoryIds(child, [...names, child.name], cats, children, byId),
-      );
-    }
-    return [...new Set(ids)];
-  }
+  if (node.children.length)
+    return unionChildrenIds(node, names, cats, children, byId);
   return [];
 }
 
@@ -158,6 +219,37 @@ async function enrichProducts(rawProducts: SupplierProduct[]): Promise<EnrichedP
   });
 }
 
+/**
+ * Secondary-link membership for a static slug path
+ * (public.product_taxonomy_links via the taxonomy_link_* RPCs from
+ * migration 20261030080000). Defensive: any RPC failure reads as "no
+ * links", so a database without the migration behaves exactly like the
+ * pre-link resolver.
+ */
+async function fetchLinkedProducts(
+  pathKey: string,
+  window: number,
+): Promise<{ products: SupplierProduct[]; total: number }> {
+  try {
+    const supabase = createServerClient();
+    const [countRes, rowsRes] = await Promise.all([
+      supabase.rpc("taxonomy_link_count", { p_path: pathKey }),
+      supabase.rpc("taxonomy_link_products", {
+        p_path: pathKey,
+        p_limit: window,
+        p_offset: 0,
+      }),
+    ]);
+    if (countRes.error || rowsRes.error) return { products: [], total: 0 };
+    return {
+      products: (rowsRes.data as SupplierProduct[] | null) ?? [],
+      total: Number(countRes.data) || 0,
+    };
+  } catch {
+    return { products: [], total: 0 };
+  }
+}
+
 // ── Main fetch ──────────────────────────────────────────────
 
 async function fetchStaticPathProductsUncached(
@@ -175,20 +267,28 @@ async function fetchStaticPathProductsUncached(
   const children = dbChildrenMap(cats);
   const byId = new Map(cats.map((c) => [c.id, c]));
   const ids = resolveDbCategoryIds(found.node, names, cats, children, byId);
-  if (!ids.length) return { products: [], total: 0 };
 
-  if (ids.length === 1) {
+  const window = Math.min(TENANT_SAFE_LIMIT, offset + limit);
+  const linked = await fetchLinkedProducts(slugs.join("/"), window);
+
+  // Fast path (pre-completion behavior, untouched): exactly one DB
+  // category and no secondary links — the DB pages the result itself.
+  if (ids.length === 1 && linked.total === 0) {
     const r = await fetchProductsByCategoryRecursive(ids[0], limit, offset);
     return { products: await enrichProducts(r.products), total: r.total };
   }
+  if (!ids.length && linked.total === 0) return { products: [], total: 0 };
 
-  // Union of disjoint subtrees: fetch a wide window per subtree, merge in
-  // created_at order (the recursive fetch's own order), dedupe defensively.
-  const window = Math.min(TENANT_SAFE_LIMIT, offset + limit);
+  // Window merge: the primary subtrees' sets (0..n of them) plus the
+  // node's secondary links, merged in created_at order (the recursive
+  // fetch's own order), deduped by product id. Primary sets are
+  // disjoint (one category_id per product) and links never duplicate a
+  // product within a path, so totals add exactly.
   const parts = await Promise.all(
     ids.map((id) => fetchProductsByCategoryRecursive(id, window, 0)),
   );
-  const total = parts.reduce((sum, p) => sum + p.total, 0);
+  const total =
+    parts.reduce((sum, p) => sum + p.total, 0) + linked.total;
   const seen = new Set<string>();
   const merged: SupplierProduct[] = [];
   for (const p of parts) {
@@ -197,6 +297,11 @@ async function fetchStaticPathProductsUncached(
       seen.add(prod.id);
       merged.push(prod);
     }
+  }
+  for (const prod of linked.products) {
+    if (seen.has(prod.id)) continue;
+    seen.add(prod.id);
+    merged.push(prod);
   }
   merged.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   return {
