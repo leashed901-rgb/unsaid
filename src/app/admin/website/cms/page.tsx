@@ -2,6 +2,7 @@ import { getAdminContext } from "@/lib/admin/gate";
 import { getTenantRow } from "@/lib/admin/data";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
 import SettingsForm from "@/components/admin/SettingsForm";
+import SettingsImageUpload from "@/components/admin/SettingsImageUpload";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +67,17 @@ export default async function WebsiteCmsPage() {
               fields={[
                 { key: "hero_title", label: "Home hero title", type: "text", tip: "The big headline at the top of your home page — the first words a visitor reads." },
                 { key: "hero_subtitle", label: "Home hero subtitle", type: "textarea", tip: "The smaller sentence under the home page headline, in your own voice." },
-                { key: "hero_image_url", label: "Home hero image URL", type: "text", placeholder: "https://…", tip: "The main picture on your home page. Paste the web address of the image." },
                 { key: "global_blocks", label: "Global content blocks", type: "textarea", tip: "Reusable paragraphs the shop shows in several places — your guarantees, shipping promise, and how-it-works words — kept in one place so they always match.", placeholder: "Reusable copy blocks the storefront renders (guarantees, shipping promise, how-it-works)…", help: "Kept as one managed text record so every surface shows the same words." },
               ]}
+            />
+            <SettingsImageUpload
+              section="cms"
+              settingKey="hero_image_url"
+              slot="hero-image"
+              label="Home hero image"
+              initialUrl={cms.hero_image_url == null ? "" : String(cms.hero_image_url)}
+              tip="Upload the main picture for your home page — it is saved for you; no web address to paste."
+              help="The main picture at the top of your home page, beside the headline — the first image a visitor sees."
             />
           </div>
         </div>
