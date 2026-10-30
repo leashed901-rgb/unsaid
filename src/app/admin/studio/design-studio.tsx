@@ -36,7 +36,7 @@ import {
   type LineNode,
 } from "@/lib/admin/design-node";
 import { nodesToSvg } from "@/lib/fabric/svg-export";
-import { buildPrintPdf } from "@/lib/fabric/pdf";
+import { buildMultiPagePdf, buildPrintPdf, type BookPdfPage } from "@/lib/fabric/pdf";
 import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
 import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
@@ -174,6 +174,14 @@ const STATUS_LABEL: Record<string, string> = {
 /* Blank-page geometry for the non-product workspace modes (module
  * scope: pure helpers shared by callbacks and render). */
 const SKETCH_RECT = { x: 10, y: 10, width: 400, height: 480 };
+/** Book trim presets (inches) — the code-level book archetype: a page
+ *  size plus the shared node model; the print spec is trim x 300 DPI. */
+const BOOK_TRIMS: Array<{ label: string; w: number; h: number }> = [
+  { label: "8.5\u2033 \u00d7 11\u2033 \u2014 letter / contractor's book", w: 8.5, h: 11 },
+  { label: "6\u2033 \u00d7 9\u2033 \u2014 paperback", w: 6, h: 9 },
+  { label: "8\u2033 \u00d7 10\u2033 \u2014 keepsake book", w: 8, h: 10 },
+  { label: "11\u2033 \u00d7 8.5\u2033 \u2014 landscape", w: 11, h: 8.5 },
+];
 function fitPageRect(wIn: number, hIn: number) {
   const s = Math.min(380 / Math.max(0.1, wIn), 440 / Math.max(0.1, hIn));
   const w = Math.round(wIn * s);
@@ -212,6 +220,8 @@ export default function DesignStudio() {
   const [gangBusy, setGangBusy] = useState(false);
   const [gangInfo, setGangInfo] = useState<string | null>(null);
   const [productRender, setProductRender] = useState<string | null>(null);
+  const [bookBusy, setBookBusy] = useState(false);
+  const [bookInfo, setBookInfo] = useState<string | null>(null);
   /* Sketch → AI delivery state. */
   const [sketchPrompt, setSketchPrompt] = useState("");
   const [sketchBusy, setSketchBusy] = useState(false);
@@ -392,30 +402,39 @@ export default function DesignStudio() {
         : mode === "annotate"
           ? (annotation?.nodes ?? [])
           : sides[side];
+  /* The adapter reads its routing from a ref so the function itself is
+   * STABLE: several editing callbacks (addText, addShape, …) were
+   * memoized before this adapter existed and capture the first
+   * replaceEditorNodes they ever saw — with a stable, ref-routed
+   * adapter those old closures still write to the surface the user is
+   * looking at NOW, whichever mode that is. */
+  const routeRef = useRef({ mode, side, activeBoardId, activePageIdx });
+  routeRef.current = { mode, side, activeBoardId, activePageIdx };
   const replaceEditorNodes = useCallback(
     (updater: (prev: DesignNode[]) => DesignNode[]) => {
-      if (mode === "sketch") {
+      const route = routeRef.current;
+      if (route.mode === "sketch") {
         setBoards((prev) =>
-          prev.map((b) => (b.id === activeBoardId ? { ...b, nodes: updater(b.nodes) } : b)),
+          prev.map((b) => (b.id === route.activeBoardId ? { ...b, nodes: updater(b.nodes) } : b)),
         );
-      } else if (mode === "book") {
+      } else if (route.mode === "book") {
         setBook((prev) =>
           prev
             ? {
                 ...prev,
                 pages: prev.pages.map((p, i) =>
-                  i === activePageIdx ? { ...p, nodes: updater(p.nodes) } : p,
+                  i === route.activePageIdx ? { ...p, nodes: updater(p.nodes) } : p,
                 ),
               }
             : prev,
         );
-      } else if (mode === "annotate") {
+      } else if (route.mode === "annotate") {
         setAnnotation((prev) => (prev ? { ...prev, nodes: updater(prev.nodes) } : prev));
       } else {
-        setSides((prev) => ({ ...prev, [side]: updater(prev[side]) }));
+        setSides((prev) => ({ ...prev, [route.side]: updater(prev[route.side]) }));
       }
     },
-    [mode, side, activeBoardId, activePageIdx],
+    [],
   );
 
   /* ---- Canvas callbacks ---- */
@@ -468,6 +487,17 @@ export default function DesignStudio() {
       if (m === "sketch") {
         if (boards.length === 0) addBoard("Sketch 1");
         setTool("draw");
+      } else if (m === "book") {
+        setBook((prev) => prev ?? {
+          trimWIn: 8.5,
+          trimHIn: 11,
+          pages: [
+            { id: nextId("page"), label: "Cover", nodes: [] },
+            { id: nextId("page"), label: "Page 2", nodes: [] },
+          ],
+        });
+        setActivePageIdx(0);
+        setTool("select");
       } else if (m === "gang") {
         setGangSheets((prev) => {
           if (prev.length) return prev;
@@ -1100,6 +1130,38 @@ export default function DesignStudio() {
   );
 
   /* ---- Export print files (all designed surfaces) + mockup ---- */
+  /** Render every book page at 300 DPI and bind them into one print PDF. */
+  const exportBookPdf = useCallback(async () => {
+    if (!book || !editorRef.current) return;
+    setBookBusy(true);
+    setBookInfo(null);
+    try {
+      const id = await ensureDesign();
+      if (!id) throw new Error("Save the design first.");
+      const rect = fitPageRect(book.trimWIn, book.trimHIn);
+      const ratio = (book.trimWIn * 300) / rect.width;
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const pages: BookPdfPage[] = [];
+      const original = activePageIdx;
+      for (let i = 0; i < book.pages.length; i++) {
+        setActivePageIdx(i);
+        await wait(550);
+        const png = await editorRef.current.exportRegionPng(rect, ratio, { includeBackground: true });
+        if (!png) throw new Error(`Page ${i + 1} could not be rendered.`);
+        pages.push({ pngDataUrl: png, wIn: book.trimWIn, hIn: book.trimHIn });
+      }
+      setActivePageIdx(original);
+      const pdf = await buildMultiPagePdf(pages);
+      await uploadFile("print-pdf", pdf, undefined, { filename: "book-print.pdf" });
+      setBookInfo(`${pages.length} pages · ${book.trimWIn}″ × ${book.trimHIn}″ trim · saved into this design's files as the book print PDF`);
+      toast("Book PDF exported");
+    } catch (e) {
+      toast("Book export failed: " + (e as Error).message);
+    } finally {
+      setBookBusy(false);
+    }
+  }, [book, activePageIdx, ensureDesign, uploadFile, toast]);
+
   const exportPrintFiles = useCallback(async () => {
     const editor = editorRef.current;
     if (!editor) return;
@@ -1629,6 +1691,53 @@ export default function DesignStudio() {
             </section>
           )}
 
+          {mode === "book" && (
+            <section id="bookPanel">
+              <div className="left-section">
+                <div className="section-head"><h3>Book pages</h3><span className="badge">{book?.pages.length ?? 0}</span></div>
+                <p className="small-muted">A book is a cover plus inside pages — a contractor’s price book, a keepsake book, a catalog. Every page has its own layers, designed with the same tools as everything else. The book saves with the design.</p>
+                <div className="field"><label>Book size (trim)</label>
+                  <select
+                    value={book ? `${book.trimWIn}x${book.trimHIn}` : "8.5x11"}
+                    onChange={(e) => { const [w, h] = e.target.value.split("x").map(Number); setBook((prev) => (prev ? { ...prev, trimWIn: w, trimHIn: h } : prev)); markDirty(); }}
+                    data-tip="The finished size of the book once printed and trimmed. Every page exports at exactly this size."
+                  >
+                    {BOOK_TRIMS.map((t) => (<option key={t.label} value={`${t.w}x${t.h}`}>{t.label}</option>))}
+                  </select>
+                </div>
+                <div className="category-list">
+                  {(book?.pages ?? []).map((pg, i) => (
+                    <div key={pg.id} className={`category ${i === activePageIdx ? "active" : ""}`} onClick={() => { setActivePageIdx(i); setSelectedId(null); }} data-tip="Open this page on the canvas and design it.">
+                      <span className="cat-icon">{i === 0 ? "📕" : "📄"}</span>
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{pg.label}</span>
+                      <span className="small-muted">{pg.nodes.length}</span>
+                    </div>
+                  ))}
+                </div>
+                <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={() => { setBook((prev) => (prev ? { ...prev, pages: [...prev.pages, { id: nextId("page"), label: `Page ${prev.pages.length + 1}`, nodes: [] }] } : prev)); markDirty(); }} data-tip="Add a new blank page to the end of the book.">+ Add page</button>
+                {book && activePage && (
+                  <>
+                    <div className="field" style={{ marginTop: 10 }}><label>Page name</label>
+                      <input value={activePage.label} onChange={(e) => { const v = e.target.value; setBook((prev) => (prev ? { ...prev, pages: prev.pages.map((pg, i) => (i === activePageIdx ? { ...pg, label: v } : pg)) } : prev)); markDirty(); }} data-tip="Name this page — the cover, a chapter, a price list — so the page list stays readable." />
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <button className="btn btn-ghost btn-sm" onClick={() => { setBook((prev) => { if (!prev) return prev; const copy = { ...prev.pages[activePageIdx], id: nextId("page"), label: `${prev.pages[activePageIdx].label} copy`, nodes: JSON.parse(JSON.stringify(prev.pages[activePageIdx].nodes)) as DesignNode[] }; const pages = [...prev.pages]; pages.splice(activePageIdx + 1, 0, copy); return { ...prev, pages }; }); markDirty(); }} data-tip="Duplicate this page — handy when inside pages share a layout.">Duplicate</button>
+                      <button className="btn btn-ghost btn-sm" disabled={activePageIdx === 0} onClick={() => { setBook((prev) => { if (!prev || activePageIdx === 0) return prev; const pages = [...prev.pages]; [pages[activePageIdx - 1], pages[activePageIdx]] = [pages[activePageIdx], pages[activePageIdx - 1]]; return { ...prev, pages }; }); setActivePageIdx(activePageIdx - 1); markDirty(); }} data-tip="Move this page earlier in the book.">↑ Earlier</button>
+                      <button className="btn btn-ghost btn-sm" disabled={activePageIdx >= book.pages.length - 1} onClick={() => { setBook((prev) => { if (!prev || activePageIdx >= prev.pages.length - 1) return prev; const pages = [...prev.pages]; [pages[activePageIdx + 1], pages[activePageIdx]] = [pages[activePageIdx], pages[activePageIdx + 1]]; return { ...prev, pages }; }); setActivePageIdx(activePageIdx + 1); markDirty(); }} data-tip="Move this page later in the book.">↓ Later</button>
+                      <button className="btn btn-ghost btn-sm" disabled={book.pages.length <= 1} onClick={() => { setBook((prev) => (prev ? { ...prev, pages: prev.pages.filter((_, i) => i !== activePageIdx) } : prev)); setActivePageIdx(Math.max(0, activePageIdx - 1)); markDirty(); }} data-tip="Delete this page from the book.">Delete page</button>
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="left-section">
+                <div className="section-head"><h3>Export the book</h3></div>
+                <p className="small-muted">Binds every page into one print-ready PDF — one page per sheet, each at the trim size above, rendered at 300 DPI. The PDF is saved into this design’s files.</p>
+                <button className="btn btn-primary" disabled={bookBusy || !book || book.pages.length === 0} onClick={exportBookPdf} data-tip="Render every page and save the finished book PDF now.">{bookBusy ? "Binding pages…" : "📖 Export book PDF"}</button>
+                {bookInfo && <p className="small-muted" style={{ marginTop: 8 }}>{bookInfo}</p>}
+              </div>
+            </section>
+          )}
+
           {mode === "product" && leftTab === "product" && (
             <section id="productPanel">
               <div className="left-section">
@@ -1860,6 +1969,7 @@ export default function DesignStudio() {
             <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
             <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
             <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
+            <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
           </div>
           <div className="canvas-toolbar">
             <div className="tool-group">
