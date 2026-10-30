@@ -21,6 +21,7 @@ import {
   createServerClient,
   type SupplierProduct,
 } from "./supabase";
+import { taxonomy } from "@/lib/taxonomy";
 import type { CatalogProduct } from "@/components/catalog-card";
 
 /** 5 minutes — matches Kim's revalidate requirement. */
@@ -28,6 +29,63 @@ const REVALIDATE_SECONDS = 300;
 
 /** Enriched product shape returned to grids (matches /api/products). */
 export type EnrichedProduct = CatalogProduct;
+
+// ── Name-based category resolution ─────────────────────────────
+// Supabase slugs don't always match the static taxonomy slugs
+// ("wall-art" vs "wall-art-2", "cards-and-stationery" vs
+// "cards-stationery", "home-living" vs "home-and-living"…), but the
+// NAMES always match — so we resolve Supabase categories by name.
+
+/** Map a URL slug path to a category-NAME path via the static taxonomy. */
+export function slugsToNames(slugs: string[]): string[] | null {
+  let nodes: any[] = taxonomy;
+  const names: string[] = [];
+  for (const slug of slugs) {
+    const found = nodes.find((n: any) => n.slug === slug);
+    if (!found) return null;
+    names.push(found.name);
+    nodes = found.children || [];
+  }
+  return names;
+}
+
+/** Resolve a Supabase category (id, name, slug + ancestors) by NAME path.
+ *  Returns the same shape as fetchCategoryByPath so it's a drop-in. */
+export async function resolveCategoryByNames(
+  names: string[],
+): Promise<{ category: { id: string; name: string; slug: string }; ancestors: { id: string; name: string; slug: string }[] } | null> {
+  const supabase = createServerClient();
+  let parentId: string | null = null;
+  const chain: { id: string; name: string; slug: string }[] = [];
+  for (const name of names) {
+    let query = supabase
+      .from("categories")
+      .select("id, name, slug")
+      .eq("name", name)
+      .eq("is_active", true);
+    if (parentId !== null) query = query.eq("parent_id", parentId);
+    else query = query.is("parent_id", null);
+    const { data, error } = await query.limit(1);
+    if (error || !data || data.length === 0) return null;
+    chain.push(data[0] as { id: string; name: string; slug: string });
+    parentId = data[0].id;
+  }
+  if (!chain.length) return null;
+  return { category: chain[chain.length - 1], ancestors: chain.slice(0, -1) };
+}
+
+/** Resolve a category by slug path, falling back to NAME resolution when
+ *  the slug walk fails (slug mismatches). Returns the fetchCategoryByPath
+ *  shape. */
+export async function resolveCategoryBySlugOrName(
+  slugs: string[],
+): Promise<{ category: { id: string; name: string; slug: string }; ancestors: { id: string; name: string; slug: string }[] } | null> {
+  const slugResult = await fetchCategoryByPath(slugs);
+  if (slugResult) return slugResult;
+  const names = slugsToNames(slugs);
+  if (!names) return null;
+  return resolveCategoryByNames(names);
+}
 
 async function enrichProducts(
   rawProducts: SupplierProduct[],
@@ -70,9 +128,11 @@ async function fetchCategoryProductsUncached(
     rawProducts = r.products;
     total = r.total;
   } else {
-    const result = await fetchCategoryByPath(slugs);
-    if (!result) return { products: [], total: 0 };
-    const r = await fetchProductsByCategoryRecursive(result.category.id, limit, offset);
+    // Resolve by slug first, then by NAME (robust against slug mismatches
+    // between the static taxonomy and Supabase — wall-art vs wall-art-2 etc).
+    const resolved = await resolveCategoryBySlugOrName(slugs);
+    if (!resolved) return { products: [], total: 0 };
+    const r = await fetchProductsByCategoryRecursive(resolved.category.id, limit, offset);
     rawProducts = r.products;
     total = r.total;
   }

@@ -1,55 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCategoryProducts } from "@/lib/products-server";
+import {
+  fetchProductsByCategoryRecursive,
+  fetchSupplierProducts,
+  fetchMinPricesBatch,
+  type SupplierProduct,
+} from "@/lib/supabase";
+import { getCachedCategoryProducts, resolveCategoryBySlugOrName } from "@/lib/catalog-cache";
 
 // GET /api/products?path=apparel/men&page=2&perPage=32
 //   &search=mug&supplier=<supplier_id>&category=<category_id>
 // Returns enriched supplier catalog products for the given category slug path.
 // Supports pagination for the client "Load More" (page 1 = first perPage items).
-// If path is empty (shop root), returns a broad set across all categories.
-// New filters (adapted contract): search (name match), supplier (supplier_id),
-// category (category_id — takes precedence over path).
-export async function GET(req: NextRequest) {
-  try {
-  const path = req.nextUrl.searchParams.get("path") || "";
-  const slugs = path.split("/").filter(Boolean);
-  const search = req.nextUrl.searchParams.get("search") || "";
-  const supplier = req.nextUrl.searchParams.get("supplier") || "";
-  const categoryId = req.nextUrl.searchParams.get("category") || "";
-  const page = Math.max(1, parseInt(req.nextUrl.searchParams.get("page") || "1", 10) || 1);
-  const perPage = Math.min(100, Math.max(1, parseInt(req.nextUrl.searchParams.get("perPage") || "32", 10) || 32));
-  const offset = (page - 1) * perPage;
+// Plain path queries share the SAME cached fetch as the SSR pages
+// (getCachedCategoryProducts — 5-min cache + NAME-based category resolution),
+// so the API and the SSR always return identical data. Filters
+// (search / supplier / direct category_id) bypass the cache and query
+// Supabase directly.
 
-  let rawProducts;
-  let total: number;
-
-  if (categoryId) {
-    // Direct category filter (takes precedence over path).
-    const r = await fetchProductsByCategoryRecursive(categoryId, perPage, offset, { search, supplier });
-    rawProducts = r.products;
-    total = r.total;
-  } else if (!slugs.length) {
-    // Root — broad fetch across all categories
-    const r = await fetchSupplierProducts({ limit: perPage, offset, search, supplier });
-    rawProducts = r.products;
-    total = r.total;
-  } else {
-    const result = await fetchCategoryByPath(slugs);
-    if (!result) {
-      return NextResponse.json({ products: [], total: 0 });
-    }
-    const r = await fetchProductsByCategoryRecursive(result.category.id, perPage, offset);
-    rawProducts = r.products;
-    total = r.total;
-  }
-
-  if (!rawProducts.length) {
-    return NextResponse.json({ products: [], total });
-  }
-
-  const ids = rawProducts.map((p) => p.id);
-  const pricing = await fetchMinPricesBatch(ids);
-
-  const products = rawProducts.map((p) => {
+function enrich(rawProducts: SupplierProduct[], pricing: Map<string, { minPrice: number | null; variantCount: number; sizes: string[]; colors: string[] }>) {
+  return rawProducts.map((p) => {
     const pr = pricing.get(p.id);
     return {
       id: p.id,
@@ -63,8 +32,53 @@ export async function GET(req: NextRequest) {
       colors: pr?.colors ?? [],
     };
   });
+}
 
-  return NextResponse.json({ products, total });
+export async function GET(req: NextRequest) {
+  try {
+    const path = req.nextUrl.searchParams.get("path") || "";
+    const slugs = path.split("/").filter(Boolean);
+    const search = req.nextUrl.searchParams.get("search") || "";
+    const supplier = req.nextUrl.searchParams.get("supplier") || "";
+    const categoryId = req.nextUrl.searchParams.get("category") || "";
+    const page = Math.max(1, parseInt(req.nextUrl.searchParams.get("page") || "1", 10) || 1);
+    const perPage = Math.min(100, Math.max(1, parseInt(req.nextUrl.searchParams.get("perPage") || "32", 10) || 32));
+    const offset = (page - 1) * perPage;
+
+    // ── Plain path query (no filters): shared cached fetch + name resolution ──
+    if (!search && !supplier && !categoryId) {
+      const r = await getCachedCategoryProducts(path, perPage, offset);
+      return NextResponse.json({ products: r.products, total: r.total });
+    }
+
+    // ── Filtered queries: direct Supabase ──
+    let rawProducts: SupplierProduct[];
+    let total: number;
+
+    if (categoryId) {
+      // Direct category filter (takes precedence over path).
+      const r = await fetchProductsByCategoryRecursive(categoryId, perPage, offset, { search, supplier });
+      rawProducts = r.products;
+      total = r.total;
+    } else if (!slugs.length) {
+      // Root + filters — broad fetch across all categories.
+      const r = await fetchSupplierProducts({ limit: perPage, offset, search, supplier });
+      rawProducts = r.products;
+      total = r.total;
+    } else {
+      // Path + filters — resolve by slug-or-name (mismatch-safe), then filter.
+      const resolved = await resolveCategoryBySlugOrName(slugs);
+      if (!resolved) return NextResponse.json({ products: [], total: 0 });
+      const r = await fetchProductsByCategoryRecursive(resolved.category.id, perPage, offset, { search, supplier });
+      rawProducts = r.products;
+      total = r.total;
+    }
+
+    if (!rawProducts.length) return NextResponse.json({ products: [], total });
+
+    const ids = rawProducts.map((p) => p.id);
+    const pricing = await fetchMinPricesBatch(ids);
+    return NextResponse.json({ products: enrich(rawProducts, pricing), total });
   } catch (e) {
     // Missing Supabase env vars at runtime or unexpected failure — return
     // empty so the grid shows "No products here yet" instead of a 500.

@@ -20,8 +20,8 @@
 
 import ShopApp from "../shop-app";
 import { taxonomy, findCategoryByPath } from "@/lib/taxonomy";
-import { fetchCategoryByPath, fetchChildren } from "@/lib/supabase";
-import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+import { fetchChildren } from "@/lib/supabase";
+import { getCachedCategoryProducts, resolveCategoryBySlugOrName } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
@@ -48,7 +48,9 @@ export default async function ShopCategoryPage({
   if (!slug.length) {
     valid = true; // shop root
   } else {
-    const dbResult = await fetchCategoryByPath(slug);
+    // Slug walk first; falls back to NAME resolution (slug mismatches:
+    // wall-art vs wall-art-2, cards-and-stationery vs cards-stationery…).
+    const dbResult = await resolveCategoryBySlugOrName(slug);
     if (dbResult) {
       valid = true;
       dbCategory = dbResult.category;
