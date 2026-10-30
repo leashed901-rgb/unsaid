@@ -1,5 +1,5 @@
 import { createServerClient } from "@/lib/supabase";
-import { tenantId, money, round2, fmtDate, custName } from "@/lib/accounting";
+import { tenantId, money, round2, fmtDate, custName, attachCustomerNames } from "@/lib/accounting";
 import { PageHead, Kpis, Card, DataTable, Pill, statusTone } from "@/components/accounting/ui";
 import { MiniForm, ApiButton } from "@/components/accounting/actions";
 
@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 export default async function DisputesPage() {
   const db = createServerClient();
   const tenant = await tenantId(db);
-  const { data: disputes } = await db.from("acct_disputes").select("*, crm_customers(first_name, last_name, company_name)")
+  const { data: disputes } = await db.from("acct_disputes").select("*")
     .eq("tenant_id", tenant).order("created_at", { ascending: false }).limit(300);
-  const rows = disputes || [];
+  const rows = await attachCustomerNames(db, disputes);
   const url = "/api/admin/accounting/disputes";
   const ytdChargebacks = round2(rows.filter(d => d.kind === "chargeback").reduce((s, d) => s + Number(d.amount), 0));
   return (

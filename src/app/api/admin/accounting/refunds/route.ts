@@ -1,5 +1,5 @@
 import { guard, ctx, ok, fail, body } from "../_shared";
-import { round2, postJournal, nextNumber, bookContext, todayISO } from "@/lib/accounting";
+import { round2, postJournal, nextNumber, bookContext, todayISO, attachCustomerNames } from "@/lib/accounting";
 
 export const dynamic = "force-dynamic";
 
@@ -8,11 +8,11 @@ export async function GET() {
   try {
     const { db, tenant } = await ctx();
     const [{ data: refunds }, { data: policy }] = await Promise.all([
-      db.from("acct_refunds").select("*, crm_customers(first_name, last_name, company_name)").eq("tenant_id", tenant)
+      db.from("acct_refunds").select("*").eq("tenant_id", tenant)
         .order("created_at", { ascending: false }).limit(300),
       db.from("acct_refund_policies").select("*").eq("tenant_id", tenant).limit(1).single(),
     ]);
-    return ok({ refunds: refunds || [], policy: policy || null });
+    return ok({ refunds: await attachCustomerNames(db, refunds), policy: policy || null });
   } catch (e) { return fail(e, 500); }
 }
 

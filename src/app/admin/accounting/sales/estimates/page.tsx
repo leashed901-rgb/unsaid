@@ -1,5 +1,5 @@
 import { createServerClient } from "@/lib/supabase";
-import { tenantId, money, fmtDate, custName } from "@/lib/accounting";
+import { tenantId, money, fmtDate, custName, attachCustomerNames } from "@/lib/accounting";
 import { PageHead, Card, DataTable, Pill, statusTone } from "@/components/accounting/ui";
 import { LinesForm, ApiButton } from "@/components/accounting/actions";
 import Link from "next/link";
@@ -9,8 +9,9 @@ export const dynamic = "force-dynamic";
 export default async function EstimatesPage() {
   const db = createServerClient();
   const tenant = await tenantId(db);
-  const { data: estimates } = await db.from("acct_estimates").select("*, crm_customers(first_name, last_name, company_name)")
+  const { data: estimates } = await db.from("acct_estimates").select("*")
     .eq("tenant_id", tenant).order("created_at", { ascending: false }).limit(300);
+  const estimateRows = await attachCustomerNames(db, estimates);
   const { data: customers } = await db.from("crm_customers").select("id, first_name, last_name, company_name").eq("tenant_id", tenant).eq("is_active", true).order("legal_name");
   return (
     <div>
@@ -47,7 +48,7 @@ export default async function EstimatesPage() {
               );
             },
           },
-        ]} rows={estimates || []} />
+        ]} rows={estimateRows} />
       </Card>
     </div>
   );

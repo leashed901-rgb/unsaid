@@ -150,3 +150,24 @@ export function custName(c: any): string {
   const person = [c.first_name, c.last_name].filter(Boolean).join(" ");
   return person || "—";
 }
+
+/**
+ * The 2026102901 extension tables (acct_refunds, acct_disputes,
+ * acct_estimates, acct_recurring_invoices) carry customer_id values but no
+ * database FK to crm_customers, so PostgREST resource embeds of
+ * crm_customers(...) fail and silently empty the parent query. Resolve the
+ * names with a second query and attach them in the embedded shape the
+ * pages already render.
+ */
+export async function attachCustomerNames(db: any, rows: any[] | null): Promise<any[]> {
+  const list = rows || [];
+  const ids = [...new Set(list.map((r) => r.customer_id).filter(Boolean))];
+  if (!ids.length) return list;
+  const { data: customers } = await db
+    .from("crm_customers")
+    .select("id, first_name, last_name, company_name")
+    .in("id", ids);
+  const byId = new Map((customers || []).map((c: any) => [c.id, c]));
+  for (const r of list) r.crm_customers = byId.get(r.customer_id) || null;
+  return list;
+}

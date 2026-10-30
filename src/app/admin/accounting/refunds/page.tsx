@@ -1,5 +1,5 @@
 import { createServerClient } from "@/lib/supabase";
-import { tenantId, money, round2, fmtDate, custName } from "@/lib/accounting";
+import { tenantId, money, round2, fmtDate, custName, attachCustomerNames } from "@/lib/accounting";
 import { PageHead, Kpis, Card, DataTable, Pill, statusTone } from "@/components/accounting/ui";
 import { MiniForm, ApiButton } from "@/components/accounting/actions";
 
@@ -8,11 +8,11 @@ export const dynamic = "force-dynamic";
 export default async function RefundsPage() {
   const db = createServerClient();
   const tenant = await tenantId(db);
-  const { data: refunds } = await db.from("acct_refunds").select("*, crm_customers(first_name, last_name, company_name)")
+  const { data: refunds } = await db.from("acct_refunds").select("*")
     .eq("tenant_id", tenant).order("created_at", { ascending: false }).limit(300);
   const { data: policy } = await db.from("acct_refund_policies").select("*").eq("tenant_id", tenant).limit(1).single();
   const { data: disputes } = await db.from("acct_disputes").select("id, status, amount").eq("tenant_id", tenant);
-  const rows = refunds || [];
+  const rows = await attachCustomerNames(db, refunds);
   const url = "/api/admin/accounting/refunds";
   const totalIssued = round2(rows.filter(r => r.status === "issued").reduce((s, r) => s + Number(r.amount), 0));
   const byType = (t: string) => round2(rows.filter(r => r.refund_type === t).reduce((s, r) => s + Number(r.amount), 0));
