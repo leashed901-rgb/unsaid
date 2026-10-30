@@ -1,0 +1,454 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { ArrowRight, Lock, ShoppingBag, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MixedSupplierNotice } from "@/components/commerce/mixed-supplier-notice";
+import { primaryCtaStyle } from "@/components/commerce/cta-style";
+import { fetchCart } from "@/lib/commerce/cart-client";
+
+const money = (n: number, c = "USD") =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: c }).format(n);
+
+type Address = {
+  name: string;
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  email: string;
+  phone: string;
+};
+
+type QuoteGroup = {
+  supplier_id: string;
+  supplier_name: string;
+  item_count: number;
+  methods: {
+    profile_id: string;
+    method_name: string;
+    cost: number;
+    currency: string;
+    min_days: number | null;
+    max_days: number | null;
+  }[];
+};
+
+function PaymentStep({
+  clientSecret,
+  orderId,
+  total,
+}: {
+  clientSecret: string;
+  orderId: string;
+  total: number;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const router = useRouter();
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pay() {
+    if (!stripe || !elements) return;
+    setPaying(true);
+    setError(null);
+    const { error: err, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      redirect: "if_required",
+      confirmParams: {
+        return_url: `${window.location.origin}/checkout/success?order_id=${orderId}`,
+      },
+    });
+    if (err) {
+      setError(err.message || "Payment failed. Your card was not charged.");
+      setPaying(false);
+      return;
+    }
+    if (paymentIntent?.status === "succeeded" || paymentIntent?.status === "processing") {
+      router.push(`/checkout/success?order_id=${orderId}`);
+      return;
+    }
+    setError(`Payment status: ${paymentIntent?.status ?? "unknown"}`);
+    setPaying(false);
+  }
+
+  return (
+    <div className="space-y-4">
+      <PaymentElement />
+      {error && (
+        <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
+      )}
+      <Button className="w-full" size="lg" style={primaryCtaStyle} onClick={pay} disabled={!stripe || paying}>
+        <Lock className="mr-2 h-4 w-4" />
+        {paying ? "Processing…" : `Pay ${money(total)}`}
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        Order {orderId.slice(0, 8)}… is reserved while you pay. If payment fails, no
+        fulfillment starts and nothing is sent to a supplier.
+      </p>
+    </div>
+  );
+}
+
+export function CheckoutClient({ customerId, email }: { customerId: string; email: string }) {
+  const [loading, setLoading] = useState(true);
+  const [cartId, setCartId] = useState<string | null>(null);
+  const [lines, setLines] = useState<any[]>([]);
+  const [subtotal, setSubtotal] = useState(0);
+  const [mixed, setMixed] = useState<any>(null);
+  const [address, setAddress] = useState<Address>({
+    name: "",
+    line1: "",
+    line2: "",
+    city: "",
+    state: "",
+    postal_code: "",
+    country: "US",
+    email,
+    phone: "",
+  });
+  const [quoteGroups, setQuoteGroups] = useState<QuoteGroup[]>([]);
+  const [selections, setSelections] = useState<Record<string, string>>({});
+  const [quoteBusy, setQuoteBusy] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderTotal, setOrderTotal] = useState(0);
+  const [publishableKey, setPublishableKey] = useState<string | null>(null);
+
+  const loadQuote = useCallback(
+    async (addr: Address, cartLines: any[]) => {
+      if (!cartLines.length) return;
+      setQuoteBusy(true);
+      try {
+        const res = await fetch("/api/shipping/estimates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lines: cartLines.map((l) => ({
+              product_variant_id: l.product_variant_id,
+              supplier_catalog_variant_id: l.supplier_catalog_variant_id,
+              design_publication_id: l.design_publication_id,
+              quantity: l.quantity,
+              label: l.label,
+            })),
+            country: addr.country || "US",
+            postal_code: addr.postal_code || undefined,
+          }),
+        });
+        if (!res.ok) throw new Error("Could not quote shipping for that destination.");
+        const quote = await res.json();
+        setQuoteGroups(quote.groups ?? []);
+        setSelections((prev) => {
+          const next: Record<string, string> = { ...prev };
+          for (const g of quote.groups ?? []) {
+            if (!next[g.supplier_id] || !g.methods.some((m: any) => m.profile_id === next[g.supplier_id])) {
+              if (g.methods[0]) next[g.supplier_id] = g.methods[0].profile_id;
+            }
+          }
+          return next;
+        });
+      } catch (e: any) {
+        setError(e.message);
+      } finally {
+        setQuoteBusy(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const cfg = await fetch("/api/checkout/config").then((r) => r.json());
+        if (cfg.publishable_key) setPublishableKey(cfg.publishable_key);
+
+        const cart: any = await fetchCart(customerId);
+        const detailLines = cart?.detail?.lines ?? [];
+        setCartId(cart?.cart?.id ?? null);
+        setLines(detailLines);
+        setSubtotal(cart?.detail?.subtotal ?? 0);
+        setMixed(cart?.detail?.mixed_supplier ?? null);
+
+        // Prefill from the customer's saved default address.
+        const addrRes = await fetch("/api/customers/me/addresses", { cache: "no-store" });
+        if (addrRes.ok) {
+          const { addresses } = await addrRes.json();
+          const first = (addresses ?? [])[0];
+          if (first) {
+            setAddress((a) => ({
+              ...a,
+              name: [first.first_name, first.last_name].filter(Boolean).join(" ") || a.name,
+              line1: first.line1 ?? a.line1,
+              line2: first.line2 ?? "",
+              city: first.city ?? a.city,
+              state: first.state ?? "",
+              postal_code: first.postal_code ?? a.postal_code,
+              country: (first.country_code ?? first.country ?? "US").toUpperCase(),
+              phone: first.phone ?? a.phone,
+            }));
+          }
+        }
+        await loadQuote(
+          {
+            name: "", line1: "", line2: "", city: "", state: "",
+            postal_code: "", country: "US", email, phone: "",
+          },
+          detailLines
+        );
+      } catch (e: any) {
+        setError(e.message || "Could not load checkout.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerId]);
+
+  const shippingTotal = useMemo(() => {
+    let total = 0;
+    for (const g of quoteGroups) {
+      const chosen = g.methods.find((m) => m.profile_id === selections[g.supplier_id]) ?? g.methods[0];
+      if (chosen) total += chosen.cost;
+    }
+    return Math.round(total * 100) / 100;
+  }, [quoteGroups, selections]);
+
+  async function placeOrder() {
+    if (!cartId) return;
+    if (!address.line1 || !address.city || !address.postal_code) {
+      setError("Enter a street address, city, and postal code so we can ship your order.");
+      return;
+    }
+    setPlacing(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cart_id: cartId,
+          shipping_address: address,
+          shipping_selections: selections,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Checkout failed (${res.status})`);
+      setClientSecret(data.client_secret);
+      setOrderId(data.order_id);
+      setOrderTotal(data.total);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setPlacing(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
+
+  if (!lines.length) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
+          <ShoppingBag className="h-10 w-10 text-muted-foreground" />
+          <p className="text-lg font-semibold">Nothing to check out yet</p>
+          <p className="text-sm text-muted-foreground">Your bag is empty. Add a piece from the shop first.</p>
+          <Button asChild>
+            <Link href="/shop">Browse the shop <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="space-y-6">
+        {error && (
+          <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
+        )}
+        {mixed && <MixedSupplierNotice supplierCount={mixed.groups.length} groups={mixed.groups} />}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>1 · Shipping address</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label htmlFor="co-name">Full name</Label>
+              <Input id="co-name" value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} autoComplete="name" />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="co-line1">Street address</Label>
+              <Input id="co-line1" value={address.line1} onChange={(e) => setAddress({ ...address, line1: e.target.value })} autoComplete="address-line1" />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="co-line2">Apartment, suite (optional)</Label>
+              <Input id="co-line2" value={address.line2} onChange={(e) => setAddress({ ...address, line2: e.target.value })} autoComplete="address-line2" />
+            </div>
+            <div>
+              <Label htmlFor="co-city">City</Label>
+              <Input id="co-city" value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} autoComplete="address-level2" />
+            </div>
+            <div>
+              <Label htmlFor="co-state">State / region</Label>
+              <Input id="co-state" value={address.state} onChange={(e) => setAddress({ ...address, state: e.target.value })} autoComplete="address-level1" />
+            </div>
+            <div>
+              <Label htmlFor="co-zip">Postal code</Label>
+              <Input
+                id="co-zip"
+                value={address.postal_code}
+                onChange={(e) => setAddress({ ...address, postal_code: e.target.value })}
+                onBlur={() => loadQuote(address, lines)}
+                autoComplete="postal-code"
+              />
+            </div>
+            <div>
+              <Label htmlFor="co-country">Country (2-letter)</Label>
+              <Input
+                id="co-country"
+                value={address.country}
+                maxLength={2}
+                onChange={(e) => setAddress({ ...address, country: e.target.value.toUpperCase() })}
+                onBlur={() => loadQuote(address, lines)}
+                autoComplete="country"
+              />
+            </div>
+            <div>
+              <Label htmlFor="co-email">Email for receipt</Label>
+              <Input id="co-email" type="email" value={address.email} onChange={(e) => setAddress({ ...address, email: e.target.value })} autoComplete="email" />
+            </div>
+            <div>
+              <Label htmlFor="co-phone">Phone (optional)</Label>
+              <Input id="co-phone" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} autoComplete="tel" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Truck className="h-5 w-5" /> 2 · Delivery method
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {quoteBusy && <Skeleton className="h-16 w-full" />}
+            {!quoteBusy && quoteGroups.length === 0 && (
+              <p className="text-sm text-muted-foreground">No shipping methods are available for this cart yet.</p>
+            )}
+            {quoteGroups.map((g) => (
+              <div key={g.supplier_id}>
+                <p className="mb-2 text-sm font-medium">
+                  From {g.supplier_name} ({g.item_count} item{g.item_count === 1 ? "" : "s"})
+                </p>
+                {g.methods.length === 0 ? (
+                  <p className="text-sm text-destructive">No shipping methods configured for this supplier.</p>
+                ) : (
+                  <RadioGroup
+                    value={selections[g.supplier_id] ?? g.methods[0].profile_id}
+                    onValueChange={(v) => setSelections((s) => ({ ...s, [g.supplier_id]: v }))}
+                  >
+                    {g.methods.map((m) => (
+                      <label
+                        key={m.profile_id}
+                        className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3"
+                      >
+                        <RadioGroupItem value={m.profile_id} />
+                        <span className="flex-1 text-sm">{m.method_name}</span>
+                        {m.min_days != null && (
+                          <span className="text-xs text-muted-foreground">{m.min_days}–{m.max_days} business days</span>
+                        )}
+                        <span className="text-sm font-medium">{money(m.cost, m.currency)}</span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>3 · Payment</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!clientSecret && (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Review your address and delivery choices, then continue to secure
+                  card payment. Your order is created first; fulfillment only
+                  starts after Stripe confirms payment.
+                </p>
+                <Button className="w-full" size="lg" style={primaryCtaStyle} onClick={placeOrder} disabled={placing || !stripePromise}>
+                  {placing ? "Preparing secure payment…" : `Continue to payment — ${money(subtotal + shippingTotal)}`}
+                </Button>
+              </div>
+            )}
+            {clientSecret && orderId && stripePromise && (
+              <Elements stripe={stripePromise} options={{ clientSecret }}>
+                <PaymentStep clientSecret={clientSecret} orderId={orderId} total={orderTotal} />
+              </Elements>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="h-fit">
+        <CardHeader>
+          <CardTitle>Order summary</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          {lines.map((l) => (
+            <div key={l.id} className="flex justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block truncate">{l.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  Qty {l.quantity}
+                  {l.supplier_name ? ` · ${l.supplier_name}` : ""}
+                  {l.design_publication_id ? " · Custom design" : ""}
+                </span>
+              </span>
+              <span className="font-medium">{money(Number(l.unit_price ?? 0) * l.quantity)}</span>
+            </div>
+          ))}
+          <div className="flex justify-between border-t pt-3">
+            <span className="text-muted-foreground">Subtotal</span>
+            <span>{money(subtotal)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Shipping</span>
+            <span>{money(shippingTotal)}</span>
+          </div>
+          <div className="flex justify-between border-t pt-3 text-base font-semibold">
+            <span>Total</span>
+            <span>{money(clientSecret ? orderTotal : subtotal + shippingTotal)}</span>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

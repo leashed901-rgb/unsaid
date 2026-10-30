@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
+import { getStripe } from "@/lib/stripe";
+import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
+import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
+import { quoteShipping, persistOrderEstimates } from "@/lib/commerce/shipping";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 
@@ -10,14 +14,26 @@ export const dynamic = "force-dynamic";
 const PLATFORM_TENANT_ID = getTenantId();
 
 // POST /api/checkout — create order from cart + Stripe PaymentIntent.
-// Body: { cart_id, shipping_address: { name, line1, line2, city, state, postal_code, country, email, phone }, shipping_method? }
-// Flow (payment-first, petstore guarded-act pattern):
-//   1. Load cart + items, re-price every line from DB (never trust client).
-//   2. Create orders row (status=pending) + order_items rows.
-//   3. Create Stripe PaymentIntent with metadata[order_id].
-//   4. Mark cart converted. Fulfillment happens ONLY via webhook after payment.
+// Body: {
+//   cart_id,
+//   shipping_address: { name, line1, line2, city, state, postal_code, country, email, phone },
+//   shipping_selections?: { [supplier_id]: shipping_profile_id }
+// }
+// Flow (payment-first):
+//   1. Auth required — a person must be signed in to check out.
+//   2. Load cart + items, re-price every line from DB (never trust client).
+//   3. Resolve each line's supplier (variant_fulfillment_routes priority)
+//      and quote shipping per supplier group from shipping_profiles —
+//      the server computes shipping; the client only picks method ids.
+//   4. Create orders row (status=pending_payment) incl. shipping_cost, and
+//      order_items rows carrying design_publication_id +
+//      design_file_snapshot_url (the AAPAWZ pattern: full line data is
+//      persisted server-side before the Stripe object exists; the webhook
+//      re-resolves everything from the order, never from Stripe metadata).
+//   5. Persist order_shipping_estimates with the customer's selections.
+//   6. Create Stripe PaymentIntent (amount = subtotal + shipping) with
+//      metadata[order_id]. Fulfillment fires ONLY via the webhook.
 export async function POST(req: NextRequest) {
-  // Kim: checkout requires authentication.
   const authClient = await createAuthClient();
   const { data: { user } } = await authClient.auth.getUser();
   if (!user) {
@@ -31,14 +47,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { cart_id, shipping_address, shipping_method } = body;
+  const { cart_id, shipping_address, shipping_selections } = body;
   if (!cart_id) return NextResponse.json({ error: "cart_id required" }, { status: 400 });
   if (!shipping_address?.line1 || !shipping_address?.city || !shipping_address?.postal_code) {
     return NextResponse.json({ error: "shipping_address with line1, city, postal_code required" }, { status: 400 });
   }
+  const country = String(shipping_address.country || "US").toUpperCase();
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  if (!stripeKey) return NextResponse.json({ error: "Stripe not configured" }, { status: 500 });
+  let stripe: Stripe;
+  try {
+    stripe = getStripe();
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
 
   const sb = createServerClient();
 
@@ -49,60 +70,106 @@ export async function POST(req: NextRequest) {
   const { data: cartItems } = await sb.from("cart_items").select("*").eq("cart_id", cart.id);
   if (!cartItems?.length) return NextResponse.json({ error: "cart is empty" }, { status: 400 });
 
-  // 2. Re-price from DB.
+  // 2. Re-price from DB + label lines for notices.
   let subtotal = 0;
   const pricedItems: any[] = [];
   for (const ci of cartItems) {
     let price: number | null = null;
+    let label: string | null = null;
     if (ci.supplier_catalog_variant_id) {
-      const { data: v } = await sb.from("supplier_catalog_variants").select("price_snapshot").eq("id", ci.supplier_catalog_variant_id).maybeSingle();
+      const { data: v } = await sb.from("supplier_catalog_variants").select("price_snapshot, name").eq("id", ci.supplier_catalog_variant_id).maybeSingle();
       price = v?.price_snapshot != null ? Number(v.price_snapshot) : null;
+      label = v?.name ?? null;
     } else if (ci.product_variant_id) {
-      const { data: v } = await sb.from("product_variants").select("price").eq("id", ci.product_variant_id).maybeSingle();
+      const { data: v } = await sb.from("product_variants").select("price, sku, products(name)").eq("id", ci.product_variant_id).maybeSingle();
       price = v?.price != null ? Number(v.price) : null;
+      label = (v as any)?.products?.name ?? v?.sku ?? null;
     } else {
       price = ci.unit_price != null ? Number(ci.unit_price) : null;
     }
     if (price == null) return NextResponse.json({ error: `item ${ci.id} has no price` }, { status: 400 });
     subtotal += price * ci.quantity;
-    pricedItems.push({ ...ci, unit_price: price });
+    pricedItems.push({ ...ci, unit_price: price, label });
   }
-  const total = Math.round(subtotal * 100) / 100;
+  subtotal = Math.round(subtotal * 100) / 100;
 
-  // 3. Create order (pending_payment — the DB default).
+  // 3. Supplier routing + shipping quote (server-side numbers only).
+  const routing = await resolveCartRouting(sb, pricedItems);
+  const quote = await quoteShipping(sb, {
+    tenantId: PLATFORM_TENANT_ID,
+    lines: pricedItems,
+    country,
+    postalCode: shipping_address.postal_code,
+    routing,
+  });
+
+  // 4. Create order (pending_payment). Shipping total is finalized from the
+  // persisted estimates below; start from the cheapest combination and let
+  // persistOrderEstimates return the selected total.
   const { data: order, error: oe } = await sb.from("orders").insert({
     tenant_id: PLATFORM_TENANT_ID,
-    customer_id: cart.customer_id,
+    customer_id: cart.customer_id ?? user.id,
     status: "pending_payment",
-    total,
+    total: subtotal,
     shipping_address,
-    shipping_method: shipping_method ?? null,
   }).select().single();
   if (oe) return NextResponse.json({ error: oe.message }, { status: 500 });
 
-  // 4. Order items.
-  const { error: ie } = await sb.from("order_items").insert(
-    pricedItems.map((pi) => ({
+  // 5. Persist estimates + selections → shipping total + method label.
+  let shippingTotal = 0;
+  let methodLabel: string | null = null;
+  try {
+    const persisted = await persistOrderEstimates(sb, {
+      tenantId: PLATFORM_TENANT_ID,
+      orderId: order.id,
+      quote,
+      country,
+      postalCode: shipping_address.postal_code,
+      selections: shipping_selections ?? {},
+    });
+    shippingTotal = persisted.shipping_total;
+    methodLabel = persisted.method_label || null;
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
+
+  const total = Math.round((subtotal + shippingTotal) * 100) / 100;
+  await sb.from("orders").update({
+    total,
+    shipping_cost: shippingTotal,
+    shipping_method: methodLabel,
+  }).eq("id", order.id);
+
+  // 6. Order items — design carriage included (publication id + print-file
+  // snapshot resolved now, so fulfillment never chases the studio).
+  const itemRows: any[] = [];
+  for (const pi of pricedItems) {
+    let snapshot: string | null = (pi as any).design_file_snapshot_url ?? null;
+    if (!snapshot && pi.design_publication_id) {
+      snapshot = await resolveDesignSnapshot(sb, pi.design_publication_id);
+    }
+    itemRows.push({
       order_id: order.id,
       tenant_id: PLATFORM_TENANT_ID,
       product_variant_id: pi.product_variant_id,
       supplier_catalog_variant_id: pi.supplier_catalog_variant_id,
       design_publication_id: pi.design_publication_id,
+      design_file_snapshot_url: snapshot,
       quantity: pi.quantity,
       unit_price: pi.unit_price,
-    }))
-  );
+    });
+  }
+  const { error: ie } = await sb.from("order_items").insert(itemRows);
   if (ie) return NextResponse.json({ error: ie.message }, { status: 500 });
 
-  // 5. Stripe PaymentIntent.
-  const stripe = new Stripe(stripeKey);
+  // 7. Stripe PaymentIntent for the full amount (goods + shipping).
   let intent;
   try {
     intent = await stripe.paymentIntents.create({
       amount: Math.round(total * 100),
       currency: "usd",
       metadata: { order_id: order.id, tenant_id: PLATFORM_TENANT_ID },
-      receipt_email: shipping_address.email ?? undefined,
+      receipt_email: shipping_address.email ?? user.email ?? undefined,
     });
   } catch (e: any) {
     return NextResponse.json({ error: `Stripe error: ${e.message}` }, { status: 502 });
@@ -110,13 +177,22 @@ export async function POST(req: NextRequest) {
 
   await sb.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
 
-  // 6. Convert cart.
+  // 8. Convert cart.
   await sb.from("carts").update({ status: "converted", updated_at: new Date().toISOString() }).eq("id", cart.id);
 
   return NextResponse.json({
     order_id: order.id,
     client_secret: intent.client_secret,
+    subtotal,
+    shipping_total: shippingTotal,
     total,
     status: "pending_payment",
+    suppliers: routing.groups.map((g) => ({
+      supplier_id: g.supplier_id,
+      supplier_name: g.supplier_name,
+      line_count: g.lines.length,
+    })),
+    mixed_supplier: mixedSupplierCopy(routing),
+    unrouted_items: routing.unrouted.length,
   }, { status: 201 });
 }
