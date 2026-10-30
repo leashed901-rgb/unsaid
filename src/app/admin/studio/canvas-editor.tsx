@@ -1107,6 +1107,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const bgLayerRef = useRef<Konva.Layer | null>(null);
     const guideLayerRef = useRef<Konva.Layer | null>(null);
     const designLayerRef = useRef<Konva.Layer | null>(null);
+    const snapLayerRef = useRef<Konva.Layer | null>(null);
     const transformerRef = useRef<Konva.Transformer | null>(null);
     const nodeRefs = useRef<Map<string, Konva.Node>>(new Map());
 
@@ -1156,6 +1157,100 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         }
       },
       [onSelect],
+    );
+
+    // ── Snapping (smart guides) ───────────────────────────────────
+    // While a node is dragged, snap its bounding box to the stage
+    // centre/edges, the print-area (trim) edges/centre and the other
+    // top-level nodes' edges/centres. Matched lines render on a
+    // dedicated overlay layer. Snapping reads the node's live Konva
+    // position and nudges it — the node's own drag-end handler then
+    // commits the snapped position into the design model, so saved
+    // coordinates are always plain design-space numbers.
+    const [snapGuides, setSnapGuides] = useState<{ v: number[]; h: number[] }>({
+      v: [],
+      h: [],
+    });
+    const handleDragSnap = useCallback(
+      (e: Konva.KonvaEventObject<DragEvent>) => {
+        if (tool !== "select") return;
+        const stage = stageRef.current;
+        const target = e.target;
+        if (!stage || target === stage) return;
+        if (target.getClassName() === "Transformer") return;
+        const draggedId = target.id();
+        if (!draggedId || !nodeRefs.current.has(draggedId)) return;
+        const s = stage.scaleX() || 1;
+        const rect = target.getClientRect();
+        const box = {
+          x: (rect.x - stage.x()) / s,
+          y: (rect.y - stage.y()) / s,
+          w: rect.width / s,
+          h: rect.height / s,
+        };
+        const trim =
+          templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+        const vTargets: number[] = [
+          0,
+          STAGE_WIDTH / 2,
+          STAGE_WIDTH,
+          trim.x,
+          trim.x + trim.width / 2,
+          trim.x + trim.width,
+        ];
+        const hTargets: number[] = [
+          0,
+          STAGE_HEIGHT / 2,
+          STAGE_HEIGHT,
+          trim.y,
+          trim.y + trim.height / 2,
+          trim.y + trim.height,
+        ];
+        nodeRefs.current.forEach((kn, id) => {
+          if (id === draggedId || kn === target) return;
+          const r = kn.getClientRect();
+          const bx = (r.x - stage.x()) / s;
+          const by = (r.y - stage.y()) / s;
+          const bw = r.width / s;
+          const bh = r.height / s;
+          vTargets.push(bx, bx + bw / 2, bx + bw);
+          hTargets.push(by, by + bh / 2, by + bh);
+        });
+        const threshold = 6 / s; // ≈6 screen px of magnetic pull
+        const snapAxis = (edges: number[], targets: number[]) => {
+          let best: { delta: number; line: number } | null = null;
+          for (const edge of edges) {
+            for (const t of targets) {
+              const d = t - edge;
+              if (
+                Math.abs(d) <= threshold &&
+                (!best || Math.abs(d) < Math.abs(best.delta))
+              ) {
+                best = { delta: d, line: t };
+              }
+            }
+          }
+          return best;
+        };
+        const vSnap = snapAxis([box.x, box.x + box.w / 2, box.x + box.w], vTargets);
+        const hSnap = snapAxis([box.y, box.y + box.h / 2, box.y + box.h], hTargets);
+        if (vSnap) target.x(target.x() + vSnap.delta);
+        if (hSnap) target.y(target.y() + hSnap.delta);
+        const next = {
+          v: vSnap ? [vSnap.line] : [],
+          h: hSnap ? [hSnap.line] : [],
+        };
+        setSnapGuides((prev) =>
+          prev.v.join() === next.v.join() && prev.h.join() === next.h.join()
+            ? prev
+            : next,
+        );
+      },
+      [tool, templateMeta, productType],
+    );
+    const clearSnapGuides = useCallback(
+      () => setSnapGuides({ v: [], h: [] }),
+      [],
     );
 
     // ── Freehand drawing ──────────────────────────────────────────
@@ -1217,12 +1312,16 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           if (!stage) return null;
           const prevBgVisible = bg ? bg.visible() : true;
           const prevGuideVisible = guide ? guide.visible() : true;
+          const snap = snapLayerRef.current;
+          const prevSnapVisible = snap ? snap.visible() : true;
           bg?.visible(false);
           guide?.visible(false);
+          snap?.visible(false);
           tr?.nodes([]);
           const url = stage.toDataURL({ pixelRatio });
           bg?.visible(prevBgVisible);
           guide?.visible(prevGuideVisible);
+          snap?.visible(prevSnapVisible);
           // Re-attach transformer if we still have a selection
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
@@ -1234,13 +1333,17 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         exportMockup: (pixelRatio = 2, mimeType = "image/png") => {
           const stage = stageRef.current;
           const guide = guideLayerRef.current;
+          const snap = snapLayerRef.current;
           const tr = transformerRef.current;
           if (!stage) return null;
           const prevGuideVisible = guide ? guide.visible() : true;
+          const prevSnapVisible = snap ? snap.visible() : true;
           guide?.visible(false);
+          snap?.visible(false);
           tr?.nodes([]);
           const url = stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 });
           guide?.visible(prevGuideVisible);
+          snap?.visible(prevSnapVisible);
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
             if (node) tr?.nodes([node]);
@@ -1303,6 +1406,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           onTouchMove={handleDrawMove}
           onMouseUp={handleDrawEnd}
           onTouchEnd={handleDrawEnd}
+          onDragMove={handleDragSnap}
+          onDragEnd={clearSnapGuides}
         >
           {/* 1. Background layer — supplier photo mockup when a real
                  catalog product is loaded, else the vector silhouette. */}
@@ -1378,6 +1483,29 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               padding={5}
               ignoreStroke
             />
+          </Layer>
+
+          {/* 4. Snap-guide overlay — smart guides shown while dragging.
+                 Non-interactive and hidden from every export. */}
+          <Layer ref={snapLayerRef} listening={false}>
+            {snapGuides.v.map((x) => (
+              <Line
+                key={`snap-v-${x}`}
+                points={[x, -60, x, STAGE_HEIGHT + 60]}
+                stroke="#e45173"
+                strokeWidth={1 / zoom}
+                dash={[5 / zoom, 4 / zoom]}
+              />
+            ))}
+            {snapGuides.h.map((y) => (
+              <Line
+                key={`snap-h-${y}`}
+                points={[-60, y, STAGE_WIDTH + 60, y]}
+                stroke="#e45173"
+                strokeWidth={1 / zoom}
+                dash={[5 / zoom, 4 / zoom]}
+              />
+            ))}
           </Layer>
         </Stage>
 
