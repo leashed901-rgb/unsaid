@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
-import { requireAdminApi } from "@/lib/admin/gate";
+import { requireAdmin } from "@/lib/admin/gate";
 import {
   buildConflictReport,
   type BuilderDesign,
 } from "@/lib/collection-builder";
+import { resolveBuilderDesigns } from "@/lib/fabric/builder-designs";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +18,8 @@ export const dynamic = "force-dynamic";
  * suppliers, and any designs with no resolvable supplier.
  */
 export async function POST(req: NextRequest) {
-  const gate = await requireAdminApi();
-  if (gate) return gate;
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
   try {
     const supabase = createServerClient();
     const body = await req.json();
@@ -35,36 +36,17 @@ export async function POST(req: NextRequest) {
 
     const { data, error } = await supabase
       .from("designs")
-      .select(
-        `
-        id, name, status, supplier_catalog_product_id, updated_at,
-        supplier_catalog_products (
-          id, name, supplier_id, category_id, image_url,
-          suppliers ( id, name, slug )
-        )
-      `,
-      )
+      .select("id, name, status, supplier_catalog_product_id, updated_at")
       .in("id", designIds);
 
     if (error) throw error;
 
-    const designs: BuilderDesign[] = (data ?? []).map((d: any) => {
-      const cp = d.supplier_catalog_products;
-      const s = cp?.suppliers;
-      return {
-        id: d.id,
-        name: d.name,
-        status: d.status,
-        supplier_catalog_product_id: d.supplier_catalog_product_id,
-        supplier_id: s?.id ?? cp?.supplier_id ?? null,
-        supplier_name: s?.name ?? null,
-        supplier_slug: s?.slug ?? null,
-        catalog_product_name: cp?.name ?? null,
-        catalog_category_id: cp?.category_id ?? null,
-        image_url: cp?.image_url ?? null,
-        updated_at: d.updated_at,
-      };
-    });
+    // Suppliers resolve via separate lookups — the PostgREST embed
+    // path does not exist in the real schema (see builder-designs.ts).
+    const designs: BuilderDesign[] = await resolveBuilderDesigns(
+      supabase,
+      data ?? [],
+    );
 
     return NextResponse.json(buildConflictReport(designs));
   } catch (e: any) {

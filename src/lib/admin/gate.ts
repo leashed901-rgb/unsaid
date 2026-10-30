@@ -212,3 +212,38 @@ export async function allowedModulesForShell(): Promise<Set<ModuleCode> | null> 
     return null;
   }
 }
+
+/**
+ * Compatibility export for module agents (fabric/trust/integrations built
+ * against this shape before the canonical gate landed):
+ *   const gate = await requireAdmin();
+ *   if (gate.error) return gate.error;
+ *   const { user } = gate;
+ * Enforces the same staff check as requireAdminApi (session + platform_admins
+ * or active portal_users row) — strictly stronger than the session-only
+ * bodies it replaces.
+ */
+export async function requireAdmin() {
+  const ctx = await getAdminContext();
+  if (!ctx) {
+    return {
+      error: NextResponse.json(
+        { error: "Admin sign-in required." },
+        { status: 401 },
+      ),
+    } as const;
+  }
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return {
+      error: NextResponse.json(
+        { error: "Admin sign-in required." },
+        { status: 401 },
+      ),
+    } as const;
+  }
+  return { supabase, user, context: ctx } as const;
+}

@@ -57,6 +57,9 @@ import {
   type TextNode,
 } from "@/lib/admin/design-node";
 import {
+  CUP_BODY,
+  CUP_HANDLE,
+  CUP_RIM,
   HOOD_POINTS,
   HOOD_POCKET_L,
   HOOD_POCKET_R,
@@ -73,12 +76,17 @@ import {
   STAGE_WIDTH,
   TOTE_BODY,
   TOTE_HANDLE,
+  TUMBLER_BODY_POINTS,
+  TUMBLER_LID,
   getProductTemplate,
 } from "@/lib/admin/product-templates";
+import type { ResolvedTemplate } from "@/lib/fabric/templates";
 
 export interface CanvasEditorHandle {
   /** Hide bg + guide layers, capture the design layer at 3x, restore. */
   exportPNG: (pixelRatio?: number) => string | null;
+  /** Capture silhouette + design (guides hidden) as a product mockup. */
+  exportMockup: (pixelRatio?: number) => string | null;
   /** Current stage zoom scale (used by the parent for the % display). */
   getZoom: () => number;
 }
@@ -90,6 +98,12 @@ export interface CanvasEditorProps {
   selectedId: string | null;
   zoom: number;
   side: "Front" | "Back";
+  /**
+   * Resolved supplier template (from /api/admin/studio/catalog/[id]).
+   * When present, the guide layer draws the REAL zones — bleed, trim,
+   * safe — and the bg layer shows the supplier's own product photo.
+   */
+  templateMeta?: ResolvedTemplate | null;
   /** Stage mouse down on empty area OR a node → set selection (null = clear). */
   onSelect: (id: string | null) => void;
   /** Live update while dragging / transforming (no history snapshot). */
@@ -155,6 +169,69 @@ function ProductSilhouette({ productType, color }: SilhouetteProps) {
           fill={color}
           stroke="#e2e2e8"
           strokeWidth={2}
+        />
+      </>
+    );
+  }
+
+  if (silhouette === "tumbler") {
+    return (
+      <>
+        <Rect
+          x={TUMBLER_LID.x}
+          y={TUMBLER_LID.y}
+          width={TUMBLER_LID.width}
+          height={TUMBLER_LID.height}
+          fill={color}
+          cornerRadius={TUMBLER_LID.cornerRadius}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+        />
+        <Line
+          points={TUMBLER_BODY_POINTS}
+          closed
+          fill={color}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+          lineJoin="round"
+          {...shadow}
+        />
+      </>
+    );
+  }
+
+  if (silhouette === "cup") {
+    return (
+      <>
+        <Arc
+          x={CUP_HANDLE.x}
+          y={CUP_HANDLE.y}
+          innerRadius={CUP_HANDLE.innerRadius}
+          outerRadius={CUP_HANDLE.outerRadius}
+          angle={CUP_HANDLE.angle}
+          rotation={CUP_HANDLE.rotation}
+          fill={color}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+        />
+        <Rect
+          x={CUP_BODY.x}
+          y={CUP_BODY.y}
+          width={CUP_BODY.width}
+          height={CUP_BODY.height}
+          fill={color}
+          cornerRadius={CUP_BODY.cornerRadius}
+          stroke="#e2e2e8"
+          strokeWidth={2}
+          {...shadow}
+        />
+        <Rect
+          x={CUP_RIM.x}
+          y={CUP_RIM.y}
+          width={CUP_RIM.width}
+          height={CUP_RIM.height}
+          fill="#d9d9de"
+          cornerRadius={CUP_RIM.cornerRadius}
         />
       </>
     );
@@ -287,9 +364,68 @@ function ProductSilhouette({ productType, color }: SilhouetteProps) {
 /* Print-area guide — drawn on the (non-interactive) guide layer.      */
 /* ------------------------------------------------------------------ */
 
-function PrintAreaGuide({ productType }: { productType: ProductType }) {
+function PrintAreaGuide({
+  productType,
+  templateMeta,
+}: {
+  productType: ProductType;
+  templateMeta?: ResolvedTemplate | null;
+}) {
   const template = getProductTemplate(productType);
   const area = template.printArea;
+
+  // With a resolved supplier template, draw the three real zones:
+  // bleed (outermost), trim (the print area), safe (innermost).
+  if (templateMeta) {
+    const { bleed, trim, safe } = templateMeta.stage;
+    return (
+      <>
+        <Rect
+          x={bleed.x}
+          y={bleed.y}
+          width={bleed.width}
+          height={bleed.height}
+          stroke="#e88a8a"
+          strokeWidth={1}
+          dash={[3, 4]}
+          cornerRadius={3}
+        />
+        <Rect
+          x={trim.x}
+          y={trim.y}
+          width={trim.width}
+          height={trim.height}
+          fill="rgba(114,88,232,0.035)"
+          stroke="#bfb5ff"
+          strokeWidth={1}
+          dash={[5, 5]}
+          cornerRadius={3}
+        />
+        <Rect
+          x={safe.x}
+          y={safe.y}
+          width={safe.width}
+          height={safe.height}
+          stroke="#9fc7a8"
+          strokeWidth={1}
+          dash={[2, 4]}
+          cornerRadius={3}
+        />
+        <Text
+          x={trim.x}
+          y={trim.y + trim.height + 6}
+          width={trim.width}
+          text={`PRINT AREA · ${templateMeta.spec.widthPx}×${templateMeta.spec.heightPx}px @${templateMeta.spec.dpi} DPI`}
+          align="center"
+          fontSize={8}
+          fontFamily="DM Sans"
+          fill="#b0a5ee"
+          letterSpacing={1}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <Rect
@@ -315,6 +451,26 @@ function PrintAreaGuide({ productType }: { productType: ProductType }) {
         letterSpacing={1}
       />
     </>
+  );
+}
+
+/* Supplier product photo as the mockup layer (contain-fit in stage). */
+function MockupPhoto({ url }: { url: string }) {
+  const [img] = useImage(url, "anonymous");
+  if (!img) return null;
+  const maxW = STAGE_WIDTH - 24;
+  const maxH = STAGE_HEIGHT - 24;
+  const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+  const w = img.width * scale;
+  const h = img.height * scale;
+  return (
+    <KonvaImage
+      image={img}
+      x={(STAGE_WIDTH - w) / 2}
+      y={(STAGE_HEIGHT - h) / 2}
+      width={w}
+      height={h}
+    />
   );
 }
 
@@ -669,6 +825,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       selectedId,
       zoom,
       side,
+      templateMeta,
       onSelect,
       onChange,
       onCommit,
@@ -755,6 +912,23 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           tr?.getLayer()?.batchDraw();
           return url;
         },
+        exportMockup: (pixelRatio = 2) => {
+          const stage = stageRef.current;
+          const guide = guideLayerRef.current;
+          const tr = transformerRef.current;
+          if (!stage) return null;
+          const prevGuideVisible = guide ? guide.visible() : true;
+          guide?.visible(false);
+          tr?.nodes([]);
+          const url = stage.toDataURL({ pixelRatio });
+          guide?.visible(prevGuideVisible);
+          if (selectedId) {
+            const node = nodeRefs.current.get(selectedId);
+            if (node) tr?.nodes([node]);
+          }
+          tr?.getLayer()?.batchDraw();
+          return url;
+        },
         getZoom: () => zoom,
       }),
       [zoom, selectedId],
@@ -782,14 +956,19 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           onMouseDown={handleStageMouseDown}
           onTouchStart={handleStageMouseDown}
         >
-          {/* 1. Background layer — product silhouette only. */}
+          {/* 1. Background layer — supplier photo mockup when a real
+                 catalog product is loaded, else the vector silhouette. */}
           <Layer ref={bgLayerRef} listening={false}>
-            <ProductSilhouette productType={productType} color={garmentColor} />
+            {templateMeta?.mockupUrl ? (
+              <MockupPhoto url={templateMeta.mockupUrl} />
+            ) : (
+              <ProductSilhouette productType={productType} color={garmentColor} />
+            )}
           </Layer>
 
-          {/* 2. Guide layer — print area + label. Non-interactive. */}
+          {/* 2. Guide layer — bleed / trim / safe zones. Non-interactive. */}
           <Layer ref={guideLayerRef} listening={false}>
-            <PrintAreaGuide productType={productType} />
+            <PrintAreaGuide productType={productType} templateMeta={templateMeta} />
           </Layer>
 
           {/* 3. Design layer — user content + Transformer. */}
