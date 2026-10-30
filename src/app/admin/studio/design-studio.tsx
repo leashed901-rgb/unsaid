@@ -350,6 +350,7 @@ export default function DesignStudio() {
   const [aiPreset, setAiPreset] = useState(AI_PRESETS[0]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiPreview, setAiPreview] = useState<{ url: string; prompt: string } | null>(null);
+  const [aiAppliedNote, setAiAppliedNote] = useState<string | null>(null);
   const [aiRatio, setAiRatio] = useState<"1:1" | "4:5" | "3:2">("1:1");
   const [collectionLock, setCollectionLock] = useState<{ lockedSupplier: string; ownSupplier: string } | null>(null);
   const [dragLayerId, setDragLayerId] = useState<string | null>(null);
@@ -1215,6 +1216,7 @@ export default function DesignStudio() {
   const generateInspiration = useCallback(
     async (surprise: boolean) => {
       setAiBusy(true);
+      setAiAppliedNote(null);
       try {
         const res = await fetch("/api/admin/inspire", {
           method: "POST",
@@ -1226,11 +1228,24 @@ export default function DesignStudio() {
             designId,
             projectId,
             ratio: aiRatio,
+            ...(selectedTheme ? { themeName: selectedTheme } : {}),
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Generation failed");
         setAiPreview({ url: data.imageUrl, prompt: data.prompt });
+        const appliedTheme =
+          typeof data.appliedTheme === "string" ? data.appliedTheme : null;
+        const appliedBrand = data.appliedBrand === true;
+        setAiAppliedNote(
+          appliedTheme && appliedBrand
+            ? `Used your ${appliedTheme} prompt + brand settings.`
+            : appliedTheme
+              ? `Used your ${appliedTheme} prompt.`
+              : appliedBrand
+                ? "Used your brand settings."
+                : null,
+        );
         if (surprise && data.prompt) setAiPrompt(data.prompt);
         toast("Inspiration generated — add it to the canvas when ready");
       } catch (e: any) {
@@ -1239,7 +1254,7 @@ export default function DesignStudio() {
         setAiBusy(false);
       }
     },
-    [aiPrompt, aiPreset, aiRatio, designId, projectId, toast],
+    [aiPrompt, aiPreset, aiRatio, designId, projectId, selectedTheme, toast],
   );
 
   /* ---- Export print files (all designed surfaces) + mockup ---- */
@@ -2182,6 +2197,9 @@ export default function DesignStudio() {
                   </button>
                   <button className="btn btn-ghost" disabled={aiBusy} onClick={() => generateInspiration(true)} data-tip="Let the AI choose the idea itself and paint something unexpected.">Surprise me</button>
                 </div>
+                {aiAppliedNote && (
+                  <p className="small-muted" style={{ marginTop: 8 }}>{aiAppliedNote}</p>
+                )}
                 {aiPreview && (
                   <div style={{ marginTop: 10 }}>
                     <img src={aiPreview.url} alt={aiPreview.prompt} style={{ width: "100%", borderRadius: 8, border: "1px solid #e6e6ec" }} />
