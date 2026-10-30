@@ -1,0 +1,45 @@
+/**
+ * GET /api/admin/studio/supplier-options?catalogProductId=<uuid> — the
+ * supplier options for one catalog product (New Design wizard, Step 4).
+ *
+ * Thin route over loadSupplierOptionsForCatalogProduct in
+ * lib/fabric/product-stage — the SAME resolution path the product
+ * stage uses (catalog row → supplier + external_id → canonical blank
+ * → captured specs / templates / costs). No live supplier call is ever
+ * made here; a supplier with no captured cost row reports cost: null
+ * and the wizard says "price not captured yet" — never a guess.
+ */
+
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin/gate";
+import { loadSupplierOptionsForCatalogProduct } from "@/lib/fabric/product-stage";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
+
+  const catalogProductId = new URL(req.url).searchParams.get("catalogProductId");
+  if (!catalogProductId) {
+    return NextResponse.json(
+      { error: "Say which product: pass catalogProductId=<catalog row id>." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const result = await loadSupplierOptionsForCatalogProduct(catalogProductId);
+    if (!result) {
+      return NextResponse.json({ error: "Catalog product not found" }, { status: 404 });
+    }
+    return NextResponse.json(result);
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Supplier lookup failed." },
+      { status: 500 },
+    );
+  }
+}

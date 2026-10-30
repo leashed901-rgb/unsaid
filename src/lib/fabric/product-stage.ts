@@ -219,6 +219,201 @@ export async function loadProductStageByBlueprint(
   return loadProductStage(slug, supplier);
 }
 
+/* ------------------------------------------------------------------ */
+/* Supplier options for one catalog product (New Design wizard,       */
+/* Step 4). Same resolution path as the stage loaders above — the     */
+/* catalog row's external_id + supplier resolve the canonical blank   */
+/* through resolveCanonicalSlug(); the options are then every         */
+/* supplier with captured rows for that blank in supplier_print_specs */
+/* / supplier_mockup_templates / supplier_product_costs, plus the     */
+/* catalog product's own supplier (always an option: it is the        */
+/* listing the canvas can actually bind). Costs come ONLY from        */
+/* supplier_product_costs — a supplier with no captured cost row gets  */
+/* cost: null and the UI must say "price not captured yet"; no number */
+/* is ever derived or guessed here.                                   */
+/* ------------------------------------------------------------------ */
+
+export interface SupplierCostSummary {
+  /** Cheapest captured variant cost for this supplier + blank. */
+  minBaseCostUsd: number;
+  variantCount: number;
+  anyInStock: boolean;
+  /** Most recent capture across this supplier's cost rows. */
+  lastCheckedAt: string;
+}
+
+export interface SupplierOption {
+  /** supplier_name as stored (the supplier slug, e.g. "printful"). */
+  supplier: string;
+  displayName: string;
+  /** The supplier of the catalog product the wizard started from —
+   *  the one whose listing the studio can bind today. */
+  isOwnSupplier: boolean;
+  specs: StagePrintSpec[];
+  hasTemplate: boolean;
+  templateCount: number;
+  cost: SupplierCostSummary | null;
+}
+
+export interface SupplierOptions {
+  canonical: { slug: string; name: string } | null;
+  ownSupplier: string;
+  ownSupplierName: string | null;
+  options: SupplierOption[];
+}
+
+function displayNameFor(slug: string, ownSlug: string, ownName: string | null): string {
+  if (slug === ownSlug && ownName) return ownName;
+  return slug
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+/**
+ * Supplier options for a supplier_catalog_products row id. Null when
+ * the catalog product (or its supplier) does not exist. When the
+ * product's blank has no canonical resolution yet, the result carries
+ * canonical: null and a single option — the product's own supplier,
+ * with no specs and no cost (nothing captured, nothing invented).
+ */
+export async function loadSupplierOptionsForCatalogProduct(
+  catalogProductId: string,
+): Promise<SupplierOptions | null> {
+  const db = createServerClient();
+  const { data: product } = await db
+    .from("supplier_catalog_products")
+    .select("external_id, supplier_id")
+    .eq("id", catalogProductId)
+    .maybeSingle();
+  if (!product?.supplier_id) return null;
+
+  const { data: supplierRow } = await db
+    .from("suppliers")
+    .select("slug, name")
+    .eq("id", product.supplier_id)
+    .maybeSingle();
+  if (!supplierRow?.slug) return null;
+  const ownSupplier = normalizeSupplier(supplierRow.slug);
+  const ownSupplierName: string | null = supplierRow.name ?? null;
+
+  const specsBySupplier = new Map<string, StagePrintSpec[]>();
+  const templatesBySupplier = new Map<string, number>();
+  const costsBySupplier = new Map<string, SupplierCostSummary>();
+  let canonical: SupplierOptions["canonical"] = null;
+
+  const canonicalSlug = product.external_id
+    ? await resolveCanonicalSlug(ownSupplier, product.external_id)
+    : null;
+  if (canonicalSlug) {
+    const { data: canon } = await db
+      .from("canonical_products")
+      .select("id, sku_slug, name")
+      .eq("sku_slug", canonicalSlug)
+      .maybeSingle();
+    if (canon) {
+      canonical = { slug: canon.sku_slug, name: canon.name };
+      const [{ data: specRows }, { data: tplRows }, { data: costRows }] = await Promise.all([
+        db
+          .from("supplier_print_specs")
+          .select(`supplier_name, ${SPEC_COLUMNS}`)
+          .eq("canonical_product_id", canon.id)
+          .order("placement_tag"),
+        db
+          .from("supplier_mockup_templates")
+          .select("supplier_name")
+          .eq("canonical_product_id", canon.id),
+        db
+          .from("supplier_product_costs")
+          .select("supplier_name, base_cost_usd, is_in_stock, last_checked_at")
+          .eq("canonical_product_id", canon.id),
+      ]);
+      for (const r of specRows ?? []) {
+        const key = normalizeSupplier(r.supplier_name ?? "");
+        if (!key) continue;
+        const list = specsBySupplier.get(key) ?? [];
+        list.push({
+          placement: r.placement_tag,
+          printWidthPx: r.print_width_px,
+          printHeightPx: r.print_height_px,
+          targetDpi: r.target_dpi,
+          offsetTopPercent: Number(r.offset_top_percent ?? 0),
+          offsetLeftPercent: Number(r.offset_left_percent ?? 0),
+          capturedAt: r.captured_at,
+        });
+        specsBySupplier.set(key, list);
+      }
+      for (const r of tplRows ?? []) {
+        const key = normalizeSupplier(r.supplier_name ?? "");
+        if (!key) continue;
+        templatesBySupplier.set(key, (templatesBySupplier.get(key) ?? 0) + 1);
+      }
+      for (const r of costRows ?? []) {
+        const key = normalizeSupplier(r.supplier_name ?? "");
+        if (!key) continue;
+        const cost = Number(r.base_cost_usd);
+        if (!Number.isFinite(cost)) continue;
+        const prev = costsBySupplier.get(key);
+        if (!prev) {
+          costsBySupplier.set(key, {
+            minBaseCostUsd: cost,
+            variantCount: 1,
+            anyInStock: Boolean(r.is_in_stock),
+            lastCheckedAt: r.last_checked_at,
+          });
+        } else {
+          prev.minBaseCostUsd = Math.min(prev.minBaseCostUsd, cost);
+          prev.variantCount += 1;
+          prev.anyInStock = prev.anyInStock || Boolean(r.is_in_stock);
+          if (String(r.last_checked_at) > String(prev.lastCheckedAt)) {
+            prev.lastCheckedAt = r.last_checked_at;
+          }
+        }
+      }
+    }
+  }
+
+  const keys = new Set<string>([
+    ownSupplier,
+    ...specsBySupplier.keys(),
+    ...templatesBySupplier.keys(),
+    ...costsBySupplier.keys(),
+  ]);
+  const options: SupplierOption[] = [...keys].map((key) => {
+    const cost = costsBySupplier.get(key);
+    return {
+      supplier: key,
+      displayName: displayNameFor(key, ownSupplier, ownSupplierName),
+      isOwnSupplier: key === ownSupplier,
+      specs: specsBySupplier.get(key) ?? [],
+      hasTemplate: (templatesBySupplier.get(key) ?? 0) > 0,
+      templateCount: templatesBySupplier.get(key) ?? 0,
+      cost: cost
+        ? {
+            minBaseCostUsd: cost.minBaseCostUsd,
+            variantCount: cost.variantCount,
+            anyInStock: cost.anyInStock,
+            lastCheckedAt: cost.lastCheckedAt,
+          }
+        : null,
+    };
+  });
+
+  // Rank: captured cost first, cheapest first (the architecture's
+  // picker order); suppliers without a captured cost after them —
+  // the product's own supplier first among those, then by name.
+  options.sort((a, b) => {
+    if (a.cost && b.cost) return a.cost.minBaseCostUsd - b.cost.minBaseCostUsd;
+    if (a.cost) return -1;
+    if (b.cost) return 1;
+    if (a.isOwnSupplier !== b.isOwnSupplier) return a.isOwnSupplier ? -1 : 1;
+    return a.displayName.localeCompare(b.displayName);
+  });
+
+  return { canonical, ownSupplier, ownSupplierName, options };
+}
+
 /**
  * Load a stage starting from the studio's own catalog binding: a
  * supplier_catalog_products row id (the id designs carry as

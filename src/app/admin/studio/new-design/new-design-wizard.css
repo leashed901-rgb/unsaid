@@ -268,6 +268,109 @@
   padding: 12px 0;
 }
 
+/* ---- Steps 4–6 (Checkpoint 2) ---- */
+.ndw-cards-wide {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.ndw-card-selected {
+  border-color: #7258e8;
+  border-width: 2px;
+  background: #f7f5ff;
+}
+.ndw-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #202126;
+  background: #e9e4fd;
+  border: 1px solid #7258e8;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin: 0 0 8px;
+}
+.ndw-field {
+  margin-bottom: 18px;
+}
+.ndw-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #202126;
+  margin-bottom: 6px;
+}
+.ndw-field input[type="text"] {
+  width: 100%;
+  max-width: 480px;
+  font: inherit;
+  font-size: 14px;
+  color: #202126;
+  background: #fff;
+  border: 1px solid #c9c9d2;
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+.ndw-field-hint {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #3f4048;
+  margin: 6px 0 0;
+}
+.ndw-fieldset {
+  border: 1px solid #d8d8e0;
+  border-radius: 10px;
+  padding: 14px 16px 10px;
+  margin: 0 0 6px;
+}
+.ndw-fieldset legend {
+  font-size: 13px;
+  font-weight: 700;
+  color: #202126;
+  padding: 0 6px;
+}
+.ndw-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ndw-radio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #202126;
+}
+.ndw-radio-row:hover {
+  background: #f4f4f8;
+}
+.ndw-radio-row input[type="radio"] {
+  margin-top: 3px;
+  flex: none;
+}
+.ndw-radio-meta {
+  color: #3f4048;
+}
+.ndw-inline-create {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 2px 0 8px 34px;
+}
+.ndw-inline-create input[type="text"] {
+  font: inherit;
+  font-size: 13px;
+  color: #202126;
+  background: #fff;
+  border: 1px solid #c9c9d2;
+  border-radius: 9px;
+  padding: 8px 12px;
+  min-width: 220px;
+}
+
 /* ---- Chosen-product summary ---- */
 .ndw-summary {
   display: flex;

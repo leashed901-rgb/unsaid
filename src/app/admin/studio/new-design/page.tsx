@@ -11,10 +11,11 @@ export const metadata: Metadata = {
  * New Design wizard (Wizard #1 in notes/wizard-catalog.md) — the guided
  * entry into the Design Studio. CHECKPOINT 1: the stepper shell plus
  * steps 1–3 (Category → Subcategory → Product) against the same catalog
- * contract the studio picker reads. Steps 4–6 (Supplier, Organize,
- * Canvas) are the next checkpoint; the flow ends at product selection.
- * The studio itself is untouched — this is an additive entry flow that
- * will hand off into it.
+ * contract the studio picker reads. CHECKPOINT 2: steps 4–6 — Supplier
+ * (captured specs/costs via the product-stage path), Organize (project
+ * name + the studio's collection folders), and the Canvas handoff,
+ * which lands in /admin/studio with the chosen product bound through
+ * the studio's own chooseCatalogProduct path.
  */
 export default function NewDesignPage() {
   return <NewDesignWizard />;
