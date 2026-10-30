@@ -26,6 +26,7 @@ import "./studio-fabric.css";
 import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
 import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
 import {
+  defaultImageNode,
   defaultTextNode,
   FONT_FAMILY_OPTIONS,
   loadGoogleFont,
@@ -38,6 +39,7 @@ import {
 } from "@/lib/admin/design-node";
 import { nodesToSvg } from "@/lib/fabric/svg-export";
 import { buildMultiPagePdf, buildPrintPdf, type BookPdfPage } from "@/lib/fabric/pdf";
+import { extractPdfPageImage } from "@/lib/fabric/pdf-extract";
 import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
 import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
@@ -222,6 +224,8 @@ export default function DesignStudio() {
   const [gangInfo, setGangInfo] = useState<string | null>(null);
   const [productRender, setProductRender] = useState<string | null>(null);
   const [bookBusy, setBookBusy] = useState(false);
+  const [annotateBusy, setAnnotateBusy] = useState(false);
+  const [annotateInfo, setAnnotateInfo] = useState<string | null>(null);
   const [bookInfo, setBookInfo] = useState<string | null>(null);
   /* Sketch → AI delivery state. */
   const [sketchPrompt, setSketchPrompt] = useState("");
@@ -791,6 +795,10 @@ export default function DesignStudio() {
       return null;
     }
   }, [buildState, catalogDetail, projectId, projectName, productTitle, description, retailPrice, categoryId, collectionId, garmentColor, productType, designId, toast]);
+  // Always-current saveDesign for flows that set state and then need
+  // that NEW state persisted (the annotator opening a page).
+  const saveDesignRef = useRef(saveDesign);
+  saveDesignRef.current = saveDesign;
 
   /** Export the sheet at 300 DPI; save it as its own design when it fits the vault. */
   const exportGangSheet = useCallback(async () => {
@@ -1027,6 +1035,17 @@ export default function DesignStudio() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
+      // Keep the vault/asset lists truthful: a file uploaded a second
+      // ago (a print PDF, a book PDF, artwork) must be openable right
+      // away — e.g. exporting a print PDF and immediately annotating
+      // it — without reopening the design first.
+      try {
+        const fresh = await fetch(`/api/admin/designs/${id}`);
+        if (fresh.ok) {
+          const fd = await fresh.json();
+          if (Array.isArray(fd.assets)) setAssets(fd.assets);
+        }
+      } catch { /* the upload itself already succeeded */ }
       return data as { ref: string; url: string | null; asset_id: string };
     },
     [ensureDesign],
@@ -1131,6 +1150,137 @@ export default function DesignStudio() {
   );
 
   /* ---- Export print files (all designed surfaces) + mockup ---- */
+  /* ---- PDF annotator ----
+   * Render path (stated honestly): there is no PDF renderer in this
+   * bundle, so the annotator opens PDFs whose pages are embedded page
+   * images — which is exactly what THIS studio's print PDFs are (see
+   * lib/fabric/pdf-extract). The page image becomes a locked base
+   * layer; everything drawn over it is a normal layer; the flattened
+   * export re-renders page + marks into a fresh print PDF at the
+   * page's true physical size. */
+  const beginAnnotation = useCallback(
+    async (sourceName: string, pageDataUrl: string, physWIn: number, physHIn: number) => {
+      const up = await uploadFile("artwork", pageDataUrl, undefined, { filename: `page-${sourceName.replace(/[^a-z0-9]+/gi, "-")}.png` });
+      const src = up?.url ?? pageDataUrl;
+      const rect = fitPageRect(physWIn, physHIn);
+      const base: DesignNode = {
+        ...defaultImageNode(src, { name: sourceName }),
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        locked: true,
+      } as DesignNode;
+      setAnnotation({ sourceName, imageSrc: src, physWIn, physHIn, nodes: [base] });
+      setSelectedId(null);
+      markDirty();
+      // Persist the opened page right away (the sketch Deliver flow
+      // does the same) — the save runs after this render settles, so
+      // it captures the annotation state set just above.
+      setTimeout(() => { void saveDesignRef.current(); }, 700);
+      toast(`“${sourceName}” is open — draw, write and mark it up, then export the flattened PDF`);
+    },
+    [uploadFile, markDirty, toast],
+  );
+
+  const openPdfBytes = useCallback(
+    async (bytes: Uint8Array, name: string) => {
+      const page = extractPdfPageImage(bytes);
+      if (!page) {
+        toast("That PDF's pages are drawn as vector shapes, not page pictures, so this annotator cannot open it. Open the design's print PNG instead — it annotates the same way.");
+        return;
+      }
+      const blob = new Blob([page.jpegBytes as BlobPart], { type: "image/jpeg" });
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+      await beginAnnotation(name, dataUrl, page.wIn, page.hIn);
+    },
+    [beginAnnotation, toast],
+  );
+
+  const handleAnnotateFile = useCallback(
+    async (file: File) => {
+      setAnnotateBusy(true);
+      try {
+        if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          await openPdfBytes(bytes, file.name);
+        } else if (file.type.startsWith("image/")) {
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result));
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          });
+          const img = new window.Image();
+          await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = dataUrl; });
+          // A loose picture has no stated physical size — read it at
+          // 300 DPI, the studio's print standard, and say so.
+          await beginAnnotation(file.name, dataUrl, img.naturalWidth / 300, img.naturalHeight / 300);
+          setAnnotateInfo(`“${file.name}” was read at 300 DPI (${(img.naturalWidth / 300).toFixed(1)}″ × ${(img.naturalHeight / 300).toFixed(1)}″).`);
+        } else {
+          toast("Open a PDF or a picture of the page (PNG or JPG).");
+        }
+      } catch (e) {
+        toast("Could not open that file: " + (e as Error).message);
+      } finally {
+        setAnnotateBusy(false);
+      }
+    },
+    [openPdfBytes, beginAnnotation, toast],
+  );
+
+  const openPdfAsset = useCallback(
+    async (a: AssetItem) => {
+      setAnnotateBusy(true);
+      try {
+        const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/design-files/${a.storage_path}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("the saved PDF could not be fetched");
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        await openPdfBytes(bytes, a.storage_path.split("/").pop() ?? "print PDF");
+      } catch (e) {
+        toast("Could not open that PDF: " + (e as Error).message);
+      } finally {
+        setAnnotateBusy(false);
+      }
+    },
+    [openPdfBytes, toast],
+  );
+
+  /** Flatten page + annotation layers into a new print PDF in the vault. */
+  const exportAnnotatedPdf = useCallback(async () => {
+    if (!annotation || !editorRef.current) return;
+    setAnnotateBusy(true);
+    try {
+      const baseNode = annotation.nodes[0];
+      const rect = baseNode && baseNode.kind === "image"
+        ? { x: baseNode.x, y: baseNode.y, width: baseNode.width, height: baseNode.height }
+        : fitPageRect(annotation.physWIn ?? 8.5, annotation.physHIn ?? 11);
+      // Probe the page image's native size for a full-resolution
+      // flatten; if it cannot be reloaded right now, fall back to a
+      // 2x render rather than refusing the export outright.
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      const loaded = await new Promise<boolean>((resolve) => { img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = annotation.imageSrc; });
+      const ratio = loaded && img.naturalWidth > 0 ? img.naturalWidth / rect.width : 2;
+      const png = await editorRef.current.exportRegionPng(rect, ratio, { includeBackground: true });
+      if (!png) throw new Error("The annotated page could not be rendered.");
+      const pdf = await buildPrintPdf(png, annotation.physWIn ?? 8.5, annotation.physHIn ?? 11);
+      await uploadFile("print-pdf", pdf, undefined, { filename: "annotated.pdf" });
+      setAnnotateInfo(`Flattened PDF saved into this design's files — ${(annotation.physWIn ?? 8.5).toFixed(1)}″ × ${(annotation.physHIn ?? 11).toFixed(1)}″, page + ${Math.max(0, annotation.nodes.length - 1)} annotation layer(s) baked in.`);
+      toast("Annotated PDF exported");
+    } catch (e) {
+      toast("Annotated export failed: " + (e as Error).message);
+    } finally {
+      setAnnotateBusy(false);
+    }
+  }, [annotation, uploadFile, toast]);
+
   /** Render every book page at 300 DPI and bind them into one print PDF. */
   const exportBookPdf = useCallback(async () => {
     if (!book || !editorRef.current) return;
@@ -1739,6 +1889,43 @@ export default function DesignStudio() {
             </section>
           )}
 
+          {mode === "annotate" && (
+            <section id="annotatePanel">
+              <div className="left-section">
+                <div className="section-head"><h3>Annotate a PDF</h3></div>
+                <p className="small-muted">Open a print PDF and mark it up — circle the change, arrow the problem, write the note — then export a flattened PDF with your marks baked in. The page sits on the board as a locked bottom layer; everything you add is a normal layer you can move, restyle or delete. Annotations save with the design.</p>
+                <p className="small-muted">One honest limit: this opens PDFs whose pages are page pictures — which is what this studio’s own print PDFs are. A PDF drawn entirely from vector shapes cannot be opened this way; its print PNG annotates the same.</p>
+                {assets.filter((a) => a.kind === "print-pdf").length > 0 && (
+                  <>
+                    <p className="small-muted" style={{ marginTop: 8 }}>This design’s saved PDFs:</p>
+                    <div style={{ display: "grid", gap: 6 }}>
+                      {assets.filter((a) => a.kind === "print-pdf").map((a) => (
+                        <button key={a.id} className="btn btn-ghost btn-sm" disabled={annotateBusy} onClick={() => openPdfAsset(a)} data-tip="Open this saved print PDF on the annotation board.">📄 {a.storage_path.split("/").pop()}</button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <label className="btn btn-ghost btn-sm" style={{ cursor: "pointer", marginTop: 8 }} data-tip="Open a PDF — or a picture of a page (PNG or JPG) — from this computer.">
+                  ⬆ Open a PDF or page picture…
+                  <input type="file" accept="application/pdf,image/*" style={{ display: "none" }} onChange={(e) => { const f = e.target.files?.[0]; if (f) handleAnnotateFile(f); e.target.value = ""; }} />
+                </label>
+                {annotation && (
+                  <p className="small-muted" style={{ marginTop: 10 }}>
+                    Open now: <b>{annotation.sourceName}</b> — {(annotation.physWIn ?? 0).toFixed(1)}″ × {(annotation.physHIn ?? 0).toFixed(1)}″ · {Math.max(0, annotation.nodes.length - 1)} annotation layer(s)
+                  </p>
+                )}
+              </div>
+              {annotation && (
+                <div className="left-section">
+                  <div className="section-head"><h3>Export annotated PDF</h3></div>
+                  <p className="small-muted">Flattens the page and every mark over it into one new print PDF at the page’s true size, saved into this design’s files.</p>
+                  <button className="btn btn-primary" disabled={annotateBusy} onClick={exportAnnotatedPdf} data-tip="Bake the page and your annotations into one flattened PDF now.">{annotateBusy ? "Working…" : "🖊 Export flattened PDF"}</button>
+                  {annotateInfo && <p className="small-muted" style={{ marginTop: 8 }}>{annotateInfo}</p>}
+                </div>
+              )}
+            </section>
+          )}
+
           {mode === "product" && leftTab === "product" && (
             <section id="productPanel">
               <div className="left-section">
@@ -1971,6 +2158,7 @@ export default function DesignStudio() {
             <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
             <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
             <button className={`btn btn-sm ${mode === "book" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("book")} data-tip="Book: design a multi-page book — a cover plus as many inside pages as you like, each page with its own layers — then export one print-ready PDF with a page per sheet at the trim size.">📖 Book</button>
+            <button className={`btn btn-sm ${mode === "annotate" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("annotate")} data-tip="Annotate a PDF: open a print PDF — one this studio made, or one you upload — and draw, write and mark changes over the page, then export a flattened PDF with your marks baked in.">🖊 Annotate PDF</button>
           </div>
           <div className="canvas-toolbar">
             <div className="tool-group">
