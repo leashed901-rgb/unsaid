@@ -506,7 +506,10 @@ export async function publishDesign(
     return {
       productId: productId!,
       slug: productRow?.slug ?? "",
-      url: `/products/${productRow?.slug ?? ""}`,
+      // The shopper PDP route is /product/[id] — there is no
+      // /products/[slug] route, so the old slug form 404'd wherever
+      // the studio showed its "Live at" link (found 2026-10-30).
+      url: `/product/${productId}`,
       pdpUrl: `/product/${productId}`,
       variantCount: variantIds.length,
       created,
