@@ -5,6 +5,7 @@ import { resolveLineSupplier } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
+import { ensureErpTwin } from "@/lib/orders/twin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
 
   const { data: order } = await sb
     .from("orders")
-    .select("id, status")
+    .select("id, status, total, shipping_cost, shipping_address")
     .eq("id", orderId)
     .eq("tenant_id", PLATFORM_TENANT_ID)
     .maybeSingle();
@@ -98,7 +99,8 @@ export async function POST(req: NextRequest) {
     .limit(1);
   if (existing?.length) {
     await sb.from("orders").update({ status: "paid" }).eq("id", orderId);
-    return NextResponse.json({ received: true, already_handled: true });
+    const twin = await ensureErpTwin(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
+    return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null });
   }
 
   // Mark paid.
@@ -177,6 +179,18 @@ export async function POST(req: NextRequest) {
     if (!error) draftsCreated++;
   }
 
+  // The ERP twin: without it the paid order never appears in the
+  // Orders module, where supplier submission lives. A twin failure
+  // must not fail this webhook (the payment is real and Stripe
+  // would retry the whole payment flow) — it is reported in the
+  // response and self-heals on any redelivery via the guard above.
+  let twin: { orderNumber: string; created: boolean } | null = null;
+  try {
+    twin = await ensureErpTwin(sb, PLATFORM_TENANT_ID, order as any);
+  } catch (e) {
+    console.error("[stripe webhook] ERP twin creation failed:", e);
+  }
+
   return NextResponse.json({
     received: true,
     order_id: orderId,
@@ -184,5 +198,6 @@ export async function POST(req: NextRequest) {
     fulfillment_drafts: draftsCreated,
     design_snapshots_filled: designSnapshotsFilled,
     unrouted_items: unrouted,
+    erp_twin: twin?.orderNumber ?? null,
   });
 }
