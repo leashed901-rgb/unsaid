@@ -35,7 +35,18 @@ export default async function ShopCategoryPage({
 }: {
   params: Promise<{ slug: string[] }>;
 }) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  // Route params arrive percent-encoded in this Next build (proven by
+  // probe: "décor" arrives as "d%C3%A9cor", "tee-+-mug-+-cap" as
+  // "tee-%2B-mug-%2B-cap"), which silently 404'd the two taxonomy
+  // slugs that aren't plain ASCII. Decode before resolving.
+  const slug = rawSlug.map((s) => {
+    try {
+      return decodeURIComponent(s);
+    } catch {
+      return s;
+    }
+  });
   const path = slug.join("/");
 
   // Static resolution ONLY — the tree is the routing source of truth.

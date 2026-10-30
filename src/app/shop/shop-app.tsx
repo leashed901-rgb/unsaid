@@ -275,7 +275,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
     if (loadingMore) return;
     const nextPage = page + 1;
     setLoadingMore(true);
-    fetch(`/api/products?path=${slugs.join("/")}&page=${nextPage}&perPage=${perPage}`)
+    fetch(`/api/products?path=${encodeURIComponent(slugs.join("/"))}&page=${nextPage}&perPage=${perPage}`)
       .then((r) => r.json())
       .then((data) => {
         const more: CatalogProduct[] = data.products || [];

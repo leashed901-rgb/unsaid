@@ -638,6 +638,25 @@ export function shopPath(path: string[]): string {
   return path.length ? `/shop/${path.join("/")}` : "/shop";
 }
 
+/** Find a node by NAME anywhere in the tree, returning the full chain
+ *  from the department down to it. Grouping nodes like "Relationships"
+ *  and "UnSaid Holidays" are nested under Collections & Occasions —
+ *  a top-level-only find() misses them (that is what 404'd every
+ *  /relationships/<slug> and /collections/<slug> page). */
+export function findNodePathByName(
+  name: string,
+  nodes: TaxonomyNode[] = taxonomy,
+  trail: TaxonomyNode[] = [],
+): TaxonomyNode[] | null {
+  for (const n of nodes) {
+    const t = [...trail, n];
+    if (n.name === name) return t;
+    const hit = findNodePathByName(name, n.children ?? [], t);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 export function findCategoryByPath(slugs: string[]): { node: TaxonomyNode; ancestors: TaxonomyNode[] } | null {
   let nodes = taxonomy;
   let found: TaxonomyNode | null = null;

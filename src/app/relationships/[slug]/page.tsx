@@ -1,5 +1,5 @@
 import ShopApp from "@/app/shop/shop-app";
-import { taxonomy, findCategoryByPath } from "@/lib/taxonomy";
+import { findNodePathByName } from "@/lib/taxonomy";
 import { getCachedCategoryProducts } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 
@@ -8,16 +8,27 @@ const PER_PAGE = 32;
 export const metadata = { title: "Relationships — UnSaid" };
 
 export default async function RelationshipDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  let slug = rawSlug;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    /* keep raw */
+  }
 
-  // Map URL slug to taxonomy path: /relationships/kin-keeper → ["relationships", "kin-keeper"]
-  const relNode = (taxonomy as any[]).find((n: any) => n.name === "Relationships");
-  if (!relNode) notFound();
+  // "Relationships" is nested under Collections & Occasions — resolve
+  // the full chain (the old top-level find() missed it and 404'd every
+  // relationship page) and render that category's real products.
+  const chain = findNodePathByName("Relationships");
+  if (!chain) notFound();
+  const relNode = chain[chain.length - 1];
 
-  const child = relNode.children.find((c: any) => c.slug === slug || c.name.toLowerCase().replace(/\s+/g, "-") === slug);
+  const child = relNode.children.find(
+    (c) => c.slug === slug || c.name.toLowerCase().replace(/\s+/g, "-") === slug,
+  );
   if (!child) notFound();
 
-  const slugs = [relNode.slug, child.slug];
+  const slugs = [...chain.map((n) => n.slug), child.slug];
   const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
   return (
     <ShopApp
@@ -30,6 +41,7 @@ export default async function RelationshipDetailPage({ params }: { params: Promi
 }
 
 export async function generateStaticParams() {
-  const relNode = (taxonomy as any[]).find((n: any) => n.name === "Relationships");
-  return (relNode?.children || []).map((c: any) => ({ slug: c.slug }));
+  const chain = findNodePathByName("Relationships");
+  const relNode = chain?.[chain.length - 1];
+  return (relNode?.children ?? []).map((c) => ({ slug: c.slug }));
 }

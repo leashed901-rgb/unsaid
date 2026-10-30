@@ -135,7 +135,7 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
         { label: "Mentor", href: "/relationships/mentor" },
         { label: "Godparent", href: "/relationships/godparent" },
         { label: "Sister-Friend", href: "/relationships/sister-friend" },
-        { label: "Ride or Die", href: "/relationships/ride-or-die" },
+        { label: "Ride or Die", href: "/relationships" },
       ] },
       { title: "Shop by feeling", links: [
         { label: "I see you", href: "/relationships" },
