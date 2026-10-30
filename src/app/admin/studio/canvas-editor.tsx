@@ -47,6 +47,7 @@ import {
   Circle,
   Image as KonvaImage,
   Transformer,
+  Group,
 } from "react-konva";
 import useImage from "use-image";
 import {
@@ -86,7 +87,15 @@ export interface CanvasEditorHandle {
   /** Hide bg + guide layers, capture the design layer at 3x, restore. */
   exportPNG: (pixelRatio?: number) => string | null;
   /** Capture silhouette + design (guides hidden) as a product mockup. */
-  exportMockup: (pixelRatio?: number) => string | null;
+  exportMockup: (pixelRatio?: number, mimeType?: string) => string | null;
+  /**
+   * Rule B production file: export ONLY the design layer, cropped to
+   * the print-zone (trim) rect, at the exact supplier pixel grid
+   * (spec.widthPx x spec.heightPx — physical inches x DPI), computed
+   * from the zone footprint so window size / zoom never change the
+   * output dimensions. Null when no supplier template is resolved.
+   */
+  exportPrintFile: () => string | null;
   /** Current stage zoom scale (used by the parent for the % display). */
   getZoom: () => number;
 }
@@ -518,10 +527,63 @@ function TextNodeView({
   registerRef,
 }: NodeRendererProps & { node: TextNode }) {
   const ref = useRef<Konva.Text>(null);
+  const groupRef = useRef<Konva.Group>(null);
   useEffect(() => {
-    registerRef(node.id, ref.current);
+    registerRef(node.id, node.curve ? groupRef.current : ref.current);
     return () => registerRef(node.id, null);
-  }, [node.id, registerRef]);
+  }, [node.id, registerRef, node.curve]);
+
+  // Curved lettering: per-letter Text nodes placed on an arc inside a
+  // Group (Konva has no native text-on-path). The group carries the
+  // node's transform; letters are resolution-independent vectors.
+  if (node.curve) {
+    const { radius, spacingDeg } = node.curve;
+    const chars = (isEditing ? "" : node.text).split("");
+    const startAngle = -((chars.length - 1) * spacingDeg) / 2;
+    return (
+      <Group
+        ref={groupRef}
+        {...useCommonNodeProps(node)}
+        onClick={(e: MouseEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+        onTap={(e: TouchEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+        onDblClick={() => onStartEdit(node.id)}
+        onDblTap={() => onStartEdit(node.id)}
+        onDragEnd={(e: DragEndEvt) => {
+          onChange(node.id, { x: e.target.x(), y: e.target.y() });
+          onCommit();
+        }}
+        onTransformEnd={(e: TransformEndEvt) => {
+          const t = e.target as unknown as Konva.Group;
+          onChange(node.id, {
+            x: t.x(), y: t.y(),
+            scaleX: t.scaleX(), scaleY: t.scaleY(),
+            rotation: t.rotation(),
+          });
+          onCommit();
+        }}
+      >
+        {chars.map((ch, i) => {
+          const angle = startAngle + i * spacingDeg;
+          const rad = (angle * Math.PI) / 180;
+          return (
+            <Text
+              key={i}
+              x={radius * Math.sin(rad)}
+              y={-radius * Math.cos(rad)}
+              text={ch}
+              fontSize={node.fontSize}
+              fontFamily={node.fontFamily}
+              fontStyle={node.fontStyle}
+              fill={node.fill}
+              rotation={angle}
+              offsetX={node.fontSize / 4}
+              listening={false}
+            />
+          );
+        })}
+      </Group>
+    );
+  }
 
   return (
     <Text
@@ -535,7 +597,8 @@ function TextNodeView({
       align={node.align}
       width={node.width}
       wrap="word"
-      lineHeight={1.15}
+      lineHeight={node.lineHeight ?? 1.15}
+      letterSpacing={node.letterSpacing ?? 0}
       onClick={(e: MouseEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
@@ -677,6 +740,32 @@ function ImageNodeView({
     return () => registerRef(node.id, null);
   }, [node.id, registerRef]);
 
+  // Report the asset's intrinsic size once — the DPI auditor needs it.
+  const naturalReported = useRef(false);
+  useEffect(() => {
+    if (img && !node.naturalWidth && !naturalReported.current) {
+      naturalReported.current = true;
+      onChange(node.id, { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight });
+    }
+  }, [img, node.id, node.naturalWidth, onChange]);
+
+  // Konva filter engine: Brighten / Contrast / HSL with node caching.
+  useEffect(() => {
+    const kimg = ref.current;
+    if (!kimg || !img) return;
+    if (node.filters) {
+      kimg.filters([Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.HSL]);
+      kimg.brightness(node.filters.brightness);
+      kimg.contrast(node.filters.contrast);
+      kimg.saturation(node.filters.saturation);
+      kimg.cache();
+    } else {
+      kimg.filters([]);
+      kimg.clearCache();
+    }
+    kimg.getLayer()?.batchDraw();
+  }, [img, node.filters]);
+
   return (
     <KonvaImage
       ref={ref}
@@ -684,6 +773,7 @@ function ImageNodeView({
       image={img}
       width={node.width}
       height={node.height}
+      globalCompositeOperation={node.blend === "multiply" ? "multiply" : "source-over"}
       onClick={(e: MouseEvt) => {
         e.cancelBubble = true;
         onSelect(node.id);
@@ -912,7 +1002,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           tr?.getLayer()?.batchDraw();
           return url;
         },
-        exportMockup: (pixelRatio = 2) => {
+        exportMockup: (pixelRatio = 2, mimeType = "image/png") => {
           const stage = stageRef.current;
           const guide = guideLayerRef.current;
           const tr = transformerRef.current;
@@ -920,8 +1010,33 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           const prevGuideVisible = guide ? guide.visible() : true;
           guide?.visible(false);
           tr?.nodes([]);
-          const url = stage.toDataURL({ pixelRatio });
+          const url = stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 });
           guide?.visible(prevGuideVisible);
+          if (selectedId) {
+            const node = nodeRefs.current.get(selectedId);
+            if (node) tr?.nodes([node]);
+          }
+          tr?.getLayer()?.batchDraw();
+          return url;
+        },
+        exportPrintFile: () => {
+          const layer = designLayerRef.current;
+          const tr = transformerRef.current;
+          if (!layer || !templateMeta) return null;
+          const trim = templateMeta.stage.trim;
+          tr?.nodes([]);
+          // Output must land on the exact spec grid regardless of the
+          // on-screen zoom: layer coords are pre-zoom, the layer's
+          // absolute scale includes zoom, so divide it back out.
+          const ratio = templateMeta.spec.widthPx / (trim.width * zoom);
+          const url = layer.toDataURL({
+            mimeType: "image/png",
+            pixelRatio: ratio,
+            x: trim.x,
+            y: trim.y,
+            width: trim.width,
+            height: trim.height,
+          });
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
             if (node) tr?.nodes([node]);
@@ -931,7 +1046,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         },
         getZoom: () => zoom,
       }),
-      [zoom, selectedId],
+      [zoom, selectedId, templateMeta],
     );
 
     // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).

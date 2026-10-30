@@ -12,6 +12,34 @@ export const dynamic = "force-dynamic";
  *
  * Body: { designIds: string[], mode?: "add" | "remove" }
  */
+/**
+ * GET /api/admin/collections/[id]/designs — member design ids of a
+ * collection. The studio's Rule A supplier gate uses this to check a
+ * design against its target collection before publish.
+ */
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
+  try {
+    const { id } = await params;
+    const db = createServerClient();
+    const { data, error } = await db
+      .from("designs")
+      .select("id")
+      .eq("collection_id", id);
+    if (error) throw error;
+    return NextResponse.json({ designIds: (data ?? []).map((d: any) => d.id) });
+  } catch (e: any) {
+    return NextResponse.json(
+      { error: e?.message ?? "Failed to load collection designs" },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },

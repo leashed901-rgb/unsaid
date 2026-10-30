@@ -30,6 +30,11 @@ export interface TextNode extends BaseNode {
   fill: string;
   align: "left" | "center" | "right";
   width: number;
+  /** Optional typography extensions (Konva spec additions). */
+  letterSpacing?: number;
+  lineHeight?: number;
+  /** Curved lettering: letters are placed on an arc when set. */
+  curve?: { radius: number; spacingDeg: number } | null;
 }
 
 export interface RectNode extends BaseNode {
@@ -50,11 +55,24 @@ export interface CircleNode extends BaseNode {
   strokeWidth: number;
 }
 
+export interface ImageFilters {
+  brightness: number; // -1..1 (Konva Brighten)
+  contrast: number; // -100..100 (Konva Contrast)
+  saturation: number; // 0..2 (Konva HSL)
+}
+
 export interface ImageNode extends BaseNode {
   kind: "image";
   width: number;
   height: number;
   src: string;
+  /** Intrinsic pixel size of the source asset — drives the DPI auditor. */
+  naturalWidth?: number;
+  naturalHeight?: number;
+  /** Konva filter engine values (unset = no filters applied). */
+  filters?: ImageFilters;
+  /** Mockup realism: multiply weaves the fabric texture into the art. */
+  blend?: "multiply" | "normal";
 }
 
 export type DesignNode = TextNode | RectNode | CircleNode | ImageNode;
@@ -67,10 +85,46 @@ export const FONT_FAMILY_OPTIONS = [
   "Space Grotesk",
   "DM Sans",
   "Manrope",
+  "Anton",
+  "Archivo Black",
+  "Bebas Neue",
+  "Lobster",
+  "Montserrat",
+  "Oswald",
+  "Pacifico",
+  "Playfair Display",
+  "Poppins",
   "Arial",
   "Georgia",
   "Courier New",
 ] as const;
+
+/** Families served locally/system — everything else loads from Google Fonts. */
+const LOCAL_FONTS = new Set(["Arial", "Georgia", "Courier New"]);
+const fontLinkLoaded = new Set<string>();
+
+/**
+ * Load a Google Font on the fly and WAIT until the browser has it
+ * parsed (FontFace set), so Konva text renders — and exports — in the
+ * real typeface instead of falling back mid-snapshot.
+ */
+export async function loadGoogleFont(family: string): Promise<boolean> {
+  if (LOCAL_FONTS.has(family)) return true;
+  try {
+    if (!fontLinkLoaded.has(family)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}:wght@400;700&display=swap`;
+      document.head.appendChild(link);
+      fontLinkLoaded.add(family);
+    }
+    await document.fonts.load(`16px "${family}"`);
+    await document.fonts.load(`700 16px "${family}"`);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Quick text colors offered in the inspector. */
 export const TEXT_COLOR_SWATCHES = [

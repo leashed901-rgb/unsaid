@@ -105,3 +105,32 @@
 .postprocess-panel textarea {
   width: 100%;
 }
+
+/* ── Konva spec additions: ratio lock, auditor bar, alignment, sliders ── */
+.ratio-row{display:flex;gap:6px}
+.ratio-btn{flex:1;border:1px solid var(--line);background:#fff;color:#666875;font-size:11px;font-weight:700;padding:8px 4px;border-radius:8px;cursor:pointer;transition:.15s}
+.ratio-btn:hover{border-color:#b5a8ff}
+.ratio-btn.active{border:2px solid var(--purple);background:#f0ecff;color:var(--purple);padding:7px 4px}
+.studio-production-auditor{background:#17171c;color:#d7d7de;padding:9px 16px;font:11px ui-monospace,'SF Mono',Menlo,monospace;display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid #26262e;flex-wrap:wrap}
+.auditor-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.auditor-supplier{color:#f5b73e;font-weight:700}
+.auditor-sep{width:1px;height:12px;background:#3a3a44}
+.auditor-ok{color:#3ecf7a}
+.auditor-bad{color:#ff6b6b;font-weight:700}
+.auditor-dim{color:#8e8e99}
+.auditor-lock{color:#ff6b6b;font-family:'DM Sans',sans-serif;font-weight:600;animation:auditorPulse 1.6s ease-in-out infinite}
+@keyframes auditorPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.align-grid button{background:#fff;border:1px solid var(--line);border-radius:7px;padding:7px 2px;font-size:10px;font-weight:700;color:#555762;cursor:pointer}
+.align-grid button:hover{background:#f2efff;color:var(--purple);border-color:#cfc5ff}
+.slider-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-size:11px;color:#555762}
+.slider-row span{width:74px;flex:0 0 auto}
+.slider-row input[type=range]{flex:1;accent-color:var(--purple)}
+.slider-row b{width:34px;text-align:right;font-size:11px}
+.gate-box{border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin-bottom:12px;background:#fbfbfe}
+.gate-box .eyebrow{margin-bottom:7px}
+.gate-box p{margin:0 0 5px}
+.layer-row{cursor:grab}
+.layer-arrows{display:inline-flex;gap:2px;margin-left:auto}
+.layer-arrows button{border:1px solid var(--line);background:#fff;border-radius:5px;width:20px;height:20px;font-size:11px;line-height:1;color:#666875;cursor:pointer;padding:0}
+.layer-arrows button:hover{color:var(--purple);border-color:#cfc5ff}

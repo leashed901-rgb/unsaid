@@ -78,6 +78,30 @@ export async function POST(
       const parsed = parseDataUrl(body.dataUrl);
       bytes = parsed.bytes;
       contentType = parsed.mime;
+      // Storage payload verification (Sunny's verifier rules): the
+      // declared format must match the file kind's production format,
+      // and oversized payloads fail HERE with a named limit instead of
+      // dying silently at the serverless body cap.
+      const EXPECTED_MIME: Record<string, string[]> = {
+        print: ["image/png"],
+        postprocessed: ["image/png"],
+        mockup: ["image/jpeg", "image/png"],
+      };
+      const expected = EXPECTED_MIME[kind];
+      if (expected && !expected.includes(contentType)) {
+        return NextResponse.json(
+          { error: `Payload format anomaly: ${kind} files must be ${expected.join(" or ")}, got ${contentType}` },
+          { status: 400 },
+        );
+      }
+      const sizeMb = bytes.length / (1024 * 1024);
+      const sizeCapMb = kind === "mockup" ? 4.5 : 25;
+      if (sizeMb > sizeCapMb) {
+        return NextResponse.json(
+          { error: `Payload size ${sizeMb.toFixed(2)}MB exceeds the ${sizeCapMb}MB limit for ${kind} files` },
+          { status: 413 },
+        );
+      }
       ext = contentType.includes("jpeg") ? "jpg" : contentType.includes("svg") ? "svg" : "png";
       if (kind === "print" || kind === "postprocessed") bucket = BUCKETS.print;
       if (kind === "mockup") bucket = BUCKETS.mockups;

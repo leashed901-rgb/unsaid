@@ -26,9 +26,12 @@ import "./studio-fabric.css";
 import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
 import {
   defaultTextNode,
+  FONT_FAMILY_OPTIONS,
+  loadGoogleFont,
   type DesignNode,
 } from "@/lib/admin/design-node";
-import type { ProductType } from "@/lib/admin/product-templates";
+import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
+import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
   colorNameToHex,
   type ResolvedTemplate,
@@ -193,6 +196,9 @@ export default function DesignStudio() {
   const [aiPreset, setAiPreset] = useState(AI_PRESETS[0]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiPreview, setAiPreview] = useState<{ url: string; prompt: string } | null>(null);
+  const [aiRatio, setAiRatio] = useState<"1:1" | "4:5" | "3:2">("1:1");
+  const [collectionLock, setCollectionLock] = useState<{ lockedSupplier: string; ownSupplier: string } | null>(null);
+  const [dragLayerId, setDragLayerId] = useState<string | null>(null);
   const [preflight, setPreflight] = useState<{ ok: boolean; errors: any[]; warnings: any[] } | null>(null);
   const [lifecycleBusy, setLifecycleBusy] = useState(false);
   const [showOpen, setShowOpen] = useState(false);
@@ -557,6 +563,7 @@ export default function DesignStudio() {
             surprise,
             designId,
             projectId,
+            ratio: aiRatio,
           }),
         });
         const data = await res.json();
@@ -570,7 +577,7 @@ export default function DesignStudio() {
         setAiBusy(false);
       }
     },
-    [aiPrompt, aiPreset, designId, projectId, toast],
+    [aiPrompt, aiPreset, aiRatio, designId, projectId, toast],
   );
 
   /* ---- Export print files (all designed surfaces) + mockup ---- */
@@ -591,7 +598,10 @@ export default function DesignStudio() {
           setSide(s);
           await new Promise((r) => setTimeout(r, 400));
         }
-        const url = editorRef.current?.exportPNG(3);
+        // Rule B: cropped design-layer export on the exact supplier
+        // pixel grid; falls back to the 3x stage export only when no
+        // supplier template is resolved.
+        const url = editorRef.current?.exportPrintFile() ?? editorRef.current?.exportPNG(3);
         if (!url) throw new Error(`Export failed on ${s}`);
         await uploadFile("print", url, s, {
           width: templateMeta?.spec.widthPx,
@@ -599,7 +609,7 @@ export default function DesignStudio() {
           printDpi: templateMeta?.spec.dpi,
         });
       }
-      const mockup = editorRef.current?.exportMockup(2);
+      const mockup = editorRef.current?.exportMockup(1.5, "image/jpeg");
       if (mockup) await uploadFile("mockup", mockup, originalSide);
       if (originalSide !== side) setSide(originalSide);
       toast("Print files + mockup stored");
@@ -621,6 +631,74 @@ export default function DesignStudio() {
     a.click();
   }, [projectName, side, toast]);
 
+  /* ---- Production gates (Konva spec): DPI auditor + Rule A lock ---- */
+  const audit = auditDesign(sides, templateMeta);
+  const gateReasons: string[] = [];
+  if (!audit.isPrintReady) {
+    gateReasons.push(
+      `Low resolution: ${audit.failing.map((f) => `${f.name} at ${f.dpi} DPI`).join(", ")} — ${TARGET_DPI} DPI required`,
+    );
+  }
+  if (collectionLock) {
+    gateReasons.push(
+      `Collection locked to ${collectionLock.lockedSupplier}. This product belongs to ${collectionLock.ownSupplier}.`,
+    );
+  }
+  const publishBlocked = gateReasons.length > 0;
+
+  /* Rule A: whenever a target collection is chosen, verify this
+     design's supplier against the collection's existing members. */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!collectionId || !catalogDetail) {
+        setCollectionLock(null);
+        return;
+      }
+      try {
+        const mRes = await fetch(`/api/admin/collections/${collectionId}/designs`);
+        const mData = await mRes.json();
+        const memberIds: string[] = (mData.designIds ?? []).filter(
+          (id: string) => id !== designId,
+        );
+        const ids = designId ? [...memberIds, designId] : memberIds;
+        if (!ids.length) {
+          if (!cancelled) setCollectionLock(null);
+          return;
+        }
+        const cRes = await fetch("/api/admin/collections/builder/conflicts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ designIds: ids }),
+        });
+        const report = await cRes.json();
+        if (cancelled) return;
+        const groups: any[] = report.groups ?? [];
+        const ownName = catalogDetail.product.supplier_name ?? "";
+        if (groups.length > 1) {
+          const ownGroup = groups.find((g) =>
+            designId ? g.design_ids.includes(designId) : g.supplier_name === ownName,
+          );
+          const locked = groups.find((g) => g !== ownGroup) ?? groups[0];
+          setCollectionLock({
+            lockedSupplier: locked.supplier_name,
+            ownSupplier: ownGroup?.supplier_name ?? ownName,
+          });
+        } else if (groups.length === 1 && !designId && groups[0].supplier_name !== ownName) {
+          setCollectionLock({ lockedSupplier: groups[0].supplier_name, ownSupplier: ownName });
+        } else {
+          setCollectionLock(null);
+        }
+      } catch {
+        if (!cancelled) setCollectionLock(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [collectionId, designId, catalogDetail]);
+
+
   /* ---- Lifecycle ---- */
   const runPreflightCheck = useCallback(async () => {
     const id = await ensureDesign();
@@ -637,6 +715,13 @@ export default function DesignStudio() {
 
   const lifecycle = useCallback(
     async (action: "submit" | "approve" | "publish" | "unpublish" | "archive") => {
+      if (action === "publish" && publishBlocked) {
+        // Hard gate (DPI auditor + Rule A): the publish pipeline
+        // refuses to run until the configuration meets criteria.
+        setRightTab("review");
+        toast(`Publish locked — ${gateReasons[0]}`);
+        return;
+      }
       const id = await ensureDesign();
       if (!id) return;
       setLifecycleBusy(true);
@@ -665,7 +750,7 @@ export default function DesignStudio() {
         setLifecycleBusy(false);
       }
     },
-    [ensureDesign, exportPrintFiles, toast],
+    [ensureDesign, exportPrintFiles, toast, publishBlocked, gateReasons],
   );
 
   /* ---- Add text / shapes ---- */
@@ -708,6 +793,52 @@ export default function DesignStudio() {
     name.toLowerCase().includes(themeSearch.toLowerCase()),
   );
   const selectedNode = nodes.find((n) => n.id === selectedId) || null;
+  const selectedAudit = selectedNode ? audit.perNode.get(selectedNode.id) : undefined;
+
+  /* ---- Alignment matrix (Vector Positioning Center) ---- */
+  const alignSelected = (dir: "LEFT" | "CENTER_H" | "RIGHT" | "TOP" | "CENTER_V" | "BOTTOM") => {
+    if (!selectedNode) return;
+    const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+    const { w, h } = nodeCanvasSize(selectedNode);
+    // Text nodes anchor at their top-left with width = node.width; the
+    // generic footprint covers image/rect/circle uniformly.
+    const patch: Partial<DesignNode> = {};
+    if (dir === "LEFT") (patch as any).x = area.x;
+    if (dir === "CENTER_H") (patch as any).x = Math.round(area.x + (area.width - w) / 2);
+    if (dir === "RIGHT") (patch as any).x = Math.round(area.x + area.width - w);
+    if (dir === "TOP") (patch as any).y = area.y;
+    if (dir === "CENTER_V") (patch as any).y = Math.round(area.y + (area.height - h) / 2);
+    if (dir === "BOTTOM") (patch as any).y = Math.round(area.y + area.height - h);
+    handleChange(selectedNode.id, patch);
+    markDirty();
+  };
+
+  /* ---- Layer reorder (visual order = reversed array order) ---- */
+  const moveLayer = (id: string, dir: 1 | -1) => {
+    setSides((prev) => {
+      const arr = [...prev[side]].reverse(); // visual top-first
+      const i = arr.findIndex((n) => n.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return prev;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      return { ...prev, [side]: arr.reverse() };
+    });
+    markDirty();
+  };
+  const dropLayer = (targetId: string) => {
+    if (!dragLayerId || dragLayerId === targetId) return;
+    setSides((prev) => {
+      const arr = [...prev[side]].reverse();
+      const from = arr.findIndex((n) => n.id === dragLayerId);
+      const to = arr.findIndex((n) => n.id === targetId);
+      if (from < 0 || to < 0) return prev;
+      const [moved] = arr.splice(from, 1);
+      arr.splice(to, 0, moved);
+      return { ...prev, [side]: arr.reverse() };
+    });
+    setDragLayerId(null);
+    markDirty();
+  };
   const variantColors = Array.from(
     new Set((catalogDetail?.variants ?? []).map((v) => v.color).filter(Boolean) as string[]),
   );
@@ -866,17 +997,45 @@ export default function DesignStudio() {
                   {assets.length === 0 && (
                     <p className="small-muted">Uploaded artwork and saved files for this design appear here.</p>
                   )}
-                  {assets.map((a) => (
-                    <div key={a.id} className="design-card">
-                      <div className="design-art" style={{ fontSize: 12 }}>{a.kind}</div>
-                      <p className="small-muted">{a.storage_path.split("/").pop()}</p>
-                    </div>
-                  ))}
+                  {assets.map((a) => {
+                    const publicUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/design-files/${a.storage_path}`;
+                    const addable = ["artwork", "inspiration", "mockup"].includes(a.kind);
+                    return (
+                      <div
+                        key={a.id}
+                        className="design-card"
+                        title={addable ? "Add to canvas" : a.kind}
+                        onClick={() => { if (addable) addImageNodeFromUrl(publicUrl, a.kind === "inspiration" ? "AI inspiration" : "Artwork"); }}
+                        style={addable ? { cursor: "pointer" } : undefined}
+                      >
+                        <div className="design-art" style={{ fontSize: 12, padding: 0, overflow: "hidden" }}>
+                          {/\.(png|jpe?g|webp)$/i.test(a.storage_path)
+                            ? <img src={publicUrl} alt={a.kind} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                            : a.kind}
+                        </div>
+                        <p className="small-muted">{a.prompt ? a.prompt.slice(0, 42) : a.storage_path.split("/").pop()}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
               <div className="divider"></div>
               <div className="left-section">
                 <div className="section-head"><h3>Create design with AI</h3><span className="badge">Pollinations</span></div>
+                <div className="field"><label>Aspect Ratio Lock</label>
+                  <div className="ratio-row" role="group" aria-label="Aspect ratio lock">
+                    {(["1:1", "4:5", "3:2"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        className={`ratio-btn ${aiRatio === r ? "active" : ""}`}
+                        onClick={() => setAiRatio(r)}
+                      >
+                        {r === "1:1" ? "1:1 Square" : r === "4:5" ? "4:5 Apparel" : "3:2 Landscape"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="field"><label>Idea</label>
                   <textarea
                     value={aiPrompt}
@@ -987,6 +1146,24 @@ export default function DesignStudio() {
             </div>
             <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · Guides: red = bleed, violet = trim, green = safe</div>
           </div>
+          <div className="studio-production-auditor">
+            <div className="auditor-left">
+              <span>Fulfillment System: <b className="auditor-supplier">{catalogDetail?.product.supplier_name ?? "Unassigned"}</b></span>
+              <span className="auditor-sep" />
+              <span>
+                {selectedNode?.kind === "image" && selectedAudit
+                  ? <>DPI: <b className={selectedAudit.isPrintReady ? "auditor-ok" : "auditor-bad"}>{selectedAudit.dpi}</b> <span className="auditor-dim">({selectedAudit.physicalWidthIn.toFixed(1)}&quot; x {selectedAudit.physicalHeightIn.toFixed(1)}&quot; · {selectedAudit.naturalResolution})</span></>
+                  : selectedNode
+                    ? <>Layer Type: <b>Vector Content</b> <span className="auditor-dim">({selectedNode.kind} — resolution independent)</span></>
+                    : audit.worstDpi !== null
+                      ? <>Design DPI: <b className={audit.isPrintReady ? "auditor-ok" : "auditor-bad"}>{audit.worstDpi}</b> <span className="auditor-dim">(lowest artwork layer)</span></>
+                      : <span className="auditor-dim">DPI: No active artwork layer selected</span>}
+              </span>
+            </div>
+            {publishBlocked && (
+              <span className="auditor-lock">⚠️ Hard Lock: {collectionLock ? "Collection supplier conflict" : "Configuration does not meet criteria"}</span>
+            )}
+          </div>
           <div className="canvas-footer">
             <span>{catalogDetail ? catalogDetail.product.name : productType} · {side} view</span>
             <div className="zoom-control">
@@ -1014,6 +1191,16 @@ export default function DesignStudio() {
               )}
               {selectedNode && (
                 <div>
+                  <div className="field"><label>Vector Positioning Center</label>
+                    <div className="align-grid">
+                      <button type="button" onClick={() => alignSelected("LEFT")}>Align L</button>
+                      <button type="button" onClick={() => alignSelected("CENTER_H")}>Center H</button>
+                      <button type="button" onClick={() => alignSelected("RIGHT")}>Align R</button>
+                      <button type="button" onClick={() => alignSelected("TOP")}>Align T</button>
+                      <button type="button" onClick={() => alignSelected("CENTER_V")}>Center V</button>
+                      <button type="button" onClick={() => alignSelected("BOTTOM")}>Align B</button>
+                    </div>
+                  </div>
                   <div className="field"><label>Layer name</label>
                     <input
                       value={selectedNode.name || "Artwork"}
@@ -1036,6 +1223,40 @@ export default function DesignStudio() {
                       <input type="number" value={Math.round(selectedNode.rotation)} onChange={(e) => handleChange(selectedNode.id, { rotation: Number(e.target.value) } as Partial<DesignNode>)} />
                     </div>
                   </div>
+                  {selectedNode.kind === "image" && (() => {
+                    const f = (selectedNode as any).filters ?? { brightness: 0, contrast: 0, saturation: 1 };
+                    const setF = (patch: any) => {
+                      const next = { ...f, ...patch };
+                      const isDefault = next.brightness === 0 && next.contrast === 0 && next.saturation === 1;
+                      handleChange(selectedNode.id, { filters: isDefault ? undefined : next } as Partial<DesignNode>);
+                    };
+                    return (
+                      <div className="field"><label>Artwork Image Controls</label>
+                        {([
+                          ["Brightness", "brightness", -1, 1, 0.05],
+                          ["Contrast", "contrast", -100, 100, 5],
+                          ["Saturation", "saturation", 0, 2, 0.1],
+                        ] as const).map(([label, key, min, max, step]) => (
+                          <div className="slider-row" key={key}>
+                            <span>{label}</span>
+                            <input
+                              type="range" min={min} max={max} step={step} value={f[key]}
+                              onChange={(e) => setF({ [key]: Number(e.target.value) })}
+                            />
+                            <b>{f[key]}</b>
+                          </div>
+                        ))}
+                        <div className="slider-row">
+                          <span>Texture blend</span>
+                          <button
+                            type="button"
+                            className={`ratio-btn ${(selectedNode as any).blend === "multiply" ? "active" : ""}`}
+                            onClick={() => handleChange(selectedNode.id, { blend: (selectedNode as any).blend === "multiply" ? "normal" : "multiply" } as Partial<DesignNode>)}
+                          >Multiply</button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {"fill" in selectedNode && (
                     <div className="field"><label>Color</label>
                       <input type="color" value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#7258e8"}
@@ -1047,8 +1268,56 @@ export default function DesignStudio() {
                       <div className="field"><label>Text</label>
                         <input value={(selectedNode as any).text} onChange={(e) => handleChange(selectedNode.id, { text: e.target.value } as Partial<DesignNode>)} />
                       </div>
-                      <div className="field"><label>Font size</label>
-                        <input type="number" min={6} max={120} value={(selectedNode as any).fontSize} onChange={(e) => handleChange(selectedNode.id, { fontSize: Number(e.target.value) } as Partial<DesignNode>)} />
+                      <div className="field"><label>Font family</label>
+                        <select
+                          value={(selectedNode as any).fontFamily}
+                          onChange={async (e) => {
+                            const family = e.target.value;
+                            // Load + verify the webfont BEFORE applying,
+                            // so canvas text and exports never fall back.
+                            await loadGoogleFont(family);
+                            handleChange(selectedNode.id, { fontFamily: family } as Partial<DesignNode>);
+                          }}
+                        >
+                          {FONT_FAMILY_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
+                        </select>
+                      </div>
+                      <div className="field-row">
+                        <div className="field"><label>Font size</label>
+                          <input type="number" min={6} max={120} value={(selectedNode as any).fontSize} onChange={(e) => handleChange(selectedNode.id, { fontSize: Number(e.target.value) } as Partial<DesignNode>)} />
+                        </div>
+                        <div className="field"><label>Letter spacing</label>
+                          <input type="number" min={-2} max={30} step={0.5} value={(selectedNode as any).letterSpacing ?? 0} onChange={(e) => handleChange(selectedNode.id, { letterSpacing: Number(e.target.value) } as Partial<DesignNode>)} />
+                        </div>
+                      </div>
+                      <div className="field"><label>Line height</label>
+                        <input type="number" min={0.8} max={2.5} step={0.05} value={(selectedNode as any).lineHeight ?? 1.15} onChange={(e) => handleChange(selectedNode.id, { lineHeight: Number(e.target.value) } as Partial<DesignNode>)} />
+                      </div>
+                      <div className="field"><label>Curved Lettering</label>
+                        <div className="slider-row">
+                          <span>On arc</span>
+                          <button
+                            type="button"
+                            className={`ratio-btn ${(selectedNode as any).curve ? "active" : ""}`}
+                            onClick={() => handleChange(selectedNode.id, { curve: (selectedNode as any).curve ? null : { radius: 150, spacingDeg: 12 } } as Partial<DesignNode>)}
+                          >{(selectedNode as any).curve ? "On" : "Off"}</button>
+                        </div>
+                        {(selectedNode as any).curve && (
+                          <>
+                            <div className="slider-row">
+                              <span>Radius</span>
+                              <input type="range" min={50} max={500} step={5} value={(selectedNode as any).curve.radius}
+                                onChange={(e) => handleChange(selectedNode.id, { curve: { ...(selectedNode as any).curve, radius: Number(e.target.value) } } as Partial<DesignNode>)} />
+                              <b>{(selectedNode as any).curve.radius}px</b>
+                            </div>
+                            <div className="slider-row">
+                              <span>Spacing</span>
+                              <input type="range" min={2} max={30} step={1} value={(selectedNode as any).curve.spacingDeg}
+                                onChange={(e) => handleChange(selectedNode.id, { curve: { ...(selectedNode as any).curve, spacingDeg: Number(e.target.value) } } as Partial<DesignNode>)} />
+                              <b>{(selectedNode as any).curve.spacingDeg}°</b>
+                            </div>
+                          </>
+                        )}
                       </div>
                     </>
                   )}
@@ -1072,15 +1341,23 @@ export default function DesignStudio() {
               <div className="category-list">
                 {nodes.length === 0 && <div className="small-muted">Your canvas is ready for its first design.</div>}
                 {[...nodes].reverse().map((n) => (
-                  <button
+                  <div
                     key={n.id}
-                    className={`category ${n.id === selectedId ? "active" : ""}`}
+                    className={`category layer-row ${n.id === selectedId ? "active" : ""}`}
+                    draggable
+                    onDragStart={() => setDragLayerId(n.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => dropLayer(n.id)}
                     onClick={() => setSelectedId(n.id)}
+                    title="Drag to reorder"
                   >
                     <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : "▧"}</span>
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.name || "Artwork"}</span>
-                    <span className="count">◉</span>
-                  </button>
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name || "Artwork"}</span>
+                    <span className="layer-arrows">
+                      <button type="button" title="Bring forward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, -1); }}>↑</button>
+                      <button type="button" title="Send backward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, 1); }}>↓</button>
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1146,6 +1423,24 @@ export default function DesignStudio() {
                 product with variants mapped from {catalogDetail?.product.supplier_name ?? "the supplier"} and
                 links this design to every variant.
               </p>
+              <div className="gate-box">
+                <p className="eyebrow">Production gate</p>
+                <p className="small-muted">
+                  Supplier: <b>{catalogDetail?.product.supplier_name ?? "Unassigned"}</b>
+                  {collectionId ? " · Collection checked (Rule A)" : " · No collection"}
+                </p>
+                <p className="small-muted">
+                  Resolution: {audit.worstDpi === null
+                    ? "no raster artwork — vector/text only"
+                    : audit.isPrintReady
+                      ? <span style={{ color: "#22754a" }}>✓ lowest layer {audit.worstDpi} DPI (≥ {TARGET_DPI})</span>
+                      : <span style={{ color: "#b3372f" }}>✗ lowest layer {audit.worstDpi} DPI — {TARGET_DPI} required</span>}
+                </p>
+                {gateReasons.map((r, i) => (
+                  <p key={i} className="small-muted" style={{ color: "#b3372f" }}>⚠ {r}</p>
+                ))}
+                {!publishBlocked && <p className="small-muted" style={{ color: "#22754a" }}>✓ All production gates pass</p>}
+              </div>
               <button className="btn btn-ghost" style={{ width: "100%" }} onClick={runPreflightCheck}>Run preflight</button>
               {preflight && (
                 <div style={{ marginTop: 10 }}>
@@ -1168,8 +1463,8 @@ export default function DesignStudio() {
                 <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "needs_review"} onClick={() => lifecycle("approve")}>
                   Approve — ready to publish
                 </button>
-                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "ready_to_publish"} onClick={() => lifecycle("publish")}>
-                  {lifecycleBusy ? "Working…" : "Publish to storefront ↗"}
+                <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "ready_to_publish" || publishBlocked} title={publishBlocked ? gateReasons[0] : undefined} onClick={() => lifecycle("publish")}>
+                  {lifecycleBusy ? "Working…" : publishBlocked ? "🔒 Publish locked" : "Publish to storefront ↗"}
                 </button>
                 <button className="btn btn-ghost" disabled={lifecycleBusy || designStatus !== "published"} onClick={() => lifecycle("unpublish")}>
                   Unpublish

@@ -61,6 +61,10 @@ interface InspireBody {
   designId?: unknown;
   projectId?: unknown;
   surprise?: unknown;
+  /** Aspect-ratio lock from the studio (e.g. "4:5") or explicit size. */
+  ratio?: unknown;
+  width?: unknown;
+  height?: unknown;
 }
 
 export async function POST(req: NextRequest) {
@@ -91,6 +95,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Aspect-ratio lock: explicit width/height win; otherwise the ratio
+  // maps to a generation size whose shape matches the print area.
+  const RATIO_SIZES: Record<string, [number, number]> = {
+    "1:1": [1024, 1024],
+    "4:5": [1024, 1280],
+    "3:2": [1280, 853],
+  };
+  const clampDim = (v: unknown) =>
+    typeof v === "number" && Number.isFinite(v)
+      ? Math.min(2048, Math.max(256, Math.round(v)))
+      : null;
+  const ratioSize =
+    typeof body.ratio === "string" ? RATIO_SIZES[body.ratio] : undefined;
+  const genWidth = clampDim(body.width) ?? ratioSize?.[0] ?? 1024;
+  const genHeight = clampDim(body.height) ?? ratioSize?.[1] ?? 1024;
+
   const apiKey = process.env.POLLINATIONS_API_KEY || "";
   if (!apiKey) {
     return Response.json(
@@ -113,8 +133,8 @@ export async function POST(req: NextRequest) {
     `${POLLINATIONS_BASE}/image/${encodeURIComponent(finalPrompt)}`,
   );
   url.searchParams.set("model", "flux");
-  url.searchParams.set("width", "1024");
-  url.searchParams.set("height", "1024");
+  url.searchParams.set("width", String(genWidth));
+  url.searchParams.set("height", String(genHeight));
   url.searchParams.set("nologo", "true");
 
   let upstream: Response;
@@ -186,8 +206,8 @@ export async function POST(req: NextRequest) {
       storage_path: path,
       bucket: BUCKETS.assets,
       mime_type: "image/png",
-      width: 1024,
-      height: 1024,
+      width: genWidth,
+      height: genHeight,
       provider: "pollinations",
       prompt,
       metadata: { style: style || null, model: "flux", finalPrompt },
