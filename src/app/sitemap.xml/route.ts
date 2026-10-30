@@ -1,4 +1,3 @@
-import type { MetadataRoute } from "next";
 import { taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
 import { createServerClient } from "@/lib/supabase";
@@ -8,13 +7,19 @@ import { productSlug } from "@/lib/product-slug";
 // hourly. Static pages come from the app's own route data, shop pages
 // from the real taxonomy, collections and products from the database
 // (the same rows shoppers see). The human-readable version is /sitemap.
+// Implemented as a route handler (not the app/sitemap.ts metadata
+// convention) because the metadata file conflicts with the /sitemap
+// page in the production build — that conflict failed three deploys
+// on 2026-10-30 before it was caught.
 
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://unsaidmemories.com").replace(/\/$/, "");
 
 export const revalidate = 3600;
 
-function taxonomyUrls(): MetadataRoute.Sitemap {
-  const urls: MetadataRoute.Sitemap = [];
+type SitemapUrl = { url: string; lastModified?: Date; changeFrequency?: string; priority?: number };
+
+function taxonomyUrls(): SitemapUrl[] {
+  const urls: SitemapUrl[] = [];
   const walk = (node: TaxonomyNode, prefix: string) => {
     const path = prefix ? `${prefix}/${node.slug}` : node.slug;
     urls.push({ url: `${BASE}/shop/${path}`, changeFrequency: "weekly", priority: 0.7 });
@@ -24,9 +29,9 @@ function taxonomyUrls(): MetadataRoute.Sitemap {
   return urls;
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+async function collectUrls(): Promise<SitemapUrl[]> {
   const now = new Date();
-  const urls: MetadataRoute.Sitemap = [
+  const urls: SitemapUrl[] = [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${BASE}/shop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/departments`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
@@ -84,4 +89,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   return urls;
+}
+
+function esc(x: string): string {
+  return x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export async function GET(): Promise<Response> {
+  const urls = await collectUrls();
+  const parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+  for (const u of urls) {
+    parts.push("<url>");
+    parts.push(`<loc>${esc(u.url)}</loc>`);
+    if (u.lastModified) parts.push(`<lastmod>${u.lastModified.toISOString()}</lastmod>`);
+    if (u.changeFrequency) parts.push(`<changefreq>${u.changeFrequency}</changefreq>`);
+    if (u.priority != null) parts.push(`<priority>${u.priority.toFixed(1)}</priority>`);
+    parts.push("</url>");
+  }
+  parts.push("</urlset>");
+  return new Response(parts.join("\n"), {
+    headers: { "Content-Type": "application/xml; charset=utf-8" },
+  });
 }
