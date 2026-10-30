@@ -34,6 +34,7 @@ import {
 } from "@/lib/admin/design-node";
 import { nodesToSvg } from "@/lib/fabric/svg-export";
 import { buildPrintPdf } from "@/lib/fabric/pdf";
+import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
 import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
@@ -238,7 +239,8 @@ export default function DesignStudio() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tool, setTool] = useState<"select" | "draw">("select");
+  const [tool, setTool] = useState<"select" | "draw" | "erase">("select");
+  const [eraseRadius, setEraseRadius] = useState(14);
   const [drawStroke, setDrawStroke] = useState({ stroke: "#202126", strokeWidth: 4 });
   const [multiIds, setMultiIds] = useState<string[]>([]);
   const [zoom, setZoom] = useState(1);
@@ -308,6 +310,20 @@ export default function DesignStudio() {
       setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
       setSelectedId(node.id);
       setTool("select");
+      markDirty();
+    },
+    [side, markDirty],
+  );
+
+  /** One eraser pass: remove the swept points from this side's stroke
+   *  layers (the strokes re-split into the surviving parts). The tool
+   *  stays active so several passes can be made in a row. */
+  const handleEraseComplete = useCallback(
+    (path: { x: number; y: number }[], radius: number) => {
+      setSides((prev) => ({
+        ...prev,
+        [side]: eraseFromLines(prev[side], path, radius).nodes,
+      }));
       markDirty();
     },
     [side, markDirty],
@@ -1346,6 +1362,13 @@ export default function DesignStudio() {
               <button className="iconbtn" title="Add rectangle" data-tip="Add a rectangle shape to the canvas — handy for color blocks and backdrops." onClick={() => addShape("rect")}>▭</button>
               <button className="iconbtn" title="Add circle" data-tip="Add a circle shape to the canvas." onClick={() => addShape("circle")}>◯</button>
               <button className={`iconbtn ${tool === "draw" ? "active" : ""}`} title="Draw freehand — drag on the canvas" data-tip="Draw freehand on the design. Your stroke becomes a layer you can move, recolor, and resize." onClick={() => setTool(tool === "draw" ? "select" : "draw")}>✎</button>
+              <button className={`iconbtn ${tool === "erase" ? "active" : ""}`} title="Eraser — rub out parts of a drawing" data-tip="The eraser: drag it over a freehand drawing to rub out the parts you sweep across. The drawing splits where you erase. Shapes, text and pictures are not strokes — delete those as layers instead." onClick={() => setTool(tool === "erase" ? "select" : "erase")}>⌦</button>
+              {tool === "erase" && (
+                <>
+                  <input type="range" min={6} max={40} step={1} value={eraseRadius} onChange={(e) => setEraseRadius(Number(e.target.value))} title="Eraser size" data-tip="How wide the eraser is — slide right for a bigger eraser." style={{ width: 80 }} />
+                  <b style={{ fontSize: 11 }}>{eraseRadius}px</b>
+                </>
+              )}
               {tool === "draw" && (
                 <>
                   <input type="color" value={drawStroke.stroke} onChange={(e) => setDrawStroke((p) => ({ ...p, stroke: e.target.value }))} title="Stroke color" style={{ width: 30, height: 26, padding: 0, border: "none", background: "none", cursor: "pointer" }} />
@@ -1390,6 +1413,8 @@ export default function DesignStudio() {
                 tool={tool}
                 drawStroke={drawStroke}
                 onDrawComplete={handleDrawComplete}
+                eraseRadius={eraseRadius}
+                onEraseComplete={handleEraseComplete}
               />
             </div>
             <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe</div>

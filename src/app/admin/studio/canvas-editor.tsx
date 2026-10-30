@@ -127,14 +127,19 @@ export interface CanvasEditorProps {
   onTextEditMode: (id: string | null) => void;
   /**
    * Active canvas tool. "draw" turns stage presses into freehand
-   * strokes (Konva.Line) committed through onDrawComplete; nodes are
-   * not draggable while it is active.
+   * strokes (Konva.Line) committed through onDrawComplete; "erase"
+   * turns them into eraser passes committed through onEraseComplete.
+   * Nodes are not draggable while a non-select tool is active.
    */
-  tool?: "select" | "draw";
+  tool?: "select" | "draw" | "erase";
   /** Stroke style for the draw tool. */
   drawStroke?: { stroke: string; strokeWidth: number };
   /** A finished freehand stroke, in design-layer coordinates. */
   onDrawComplete?: (node: LineNode) => void;
+  /** Eraser brush radius in design units (default 14). */
+  eraseRadius?: number;
+  /** A finished eraser pass: the swept path + radius, design coords. */
+  onEraseComplete?: (path: { x: number; y: number }[], radius: number) => void;
   /** Parent → child signal that text editing should exit (e.g. user pressed Escape elsewhere). */
   textEditId: string | null;
 }
@@ -1117,6 +1122,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       tool = "select",
       drawStroke = { stroke: "#202126", strokeWidth: 4 },
       onDrawComplete,
+      eraseRadius = 14,
+      onEraseComplete,
     } = props;
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -1433,6 +1440,43 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       });
     }, [onDrawComplete, drawStroke]);
 
+    // ── Eraser ────────────────────────────────────────────────────
+    // The gesture collects the swept path in design coordinates with
+    // a live trail + brush cursor preview; on release the whole path
+    // is committed ONCE through onEraseComplete, so one eraser pass
+    // is one history entry in the parent.
+    const erasing = useRef(false);
+    const erasePath = useRef<{ x: number; y: number }[]>([]);
+    const [eraseTrail, setEraseTrail] = useState<number[] | null>(null);
+    const [eraseCursor, setEraseCursor] = useState<{ x: number; y: number } | null>(null);
+    const handleEraseStart = useCallback(() => {
+      if (tool !== "erase") return;
+      const p = layerPos();
+      if (!p) return;
+      erasing.current = true;
+      erasePath.current = [p];
+      setEraseTrail([p.x, p.y]);
+    }, [tool, layerPos]);
+    const handleEraseMove = useCallback(() => {
+      if (tool !== "erase") return;
+      const p = layerPos();
+      if (!p) return;
+      setEraseCursor(p);
+      if (!erasing.current) return;
+      erasePath.current = [...erasePath.current, p];
+      setEraseTrail((prev) => (prev ? [...prev, p.x, p.y] : prev));
+    }, [tool, layerPos]);
+    const handleEraseEnd = useCallback(() => {
+      if (!erasing.current) return;
+      erasing.current = false;
+      const path = erasePath.current;
+      erasePath.current = [];
+      setEraseTrail(null);
+      if (path.length > 0 && onEraseComplete) {
+        onEraseComplete(path, eraseRadius);
+      }
+    }, [onEraseComplete, eraseRadius]);
+
     // Combined stage pointer handlers: pan (space / middle-drag) takes
     // precedence, then the draw tool, then selection.
     const handleMouseDownAny = useCallback(
@@ -1440,26 +1484,36 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         if (maybeStartPan(e)) return;
         if (tool === "draw") {
           handleDrawStart();
+        } else if (tool === "erase") {
+          handleEraseStart();
         } else {
           handleStageMouseDown(e);
         }
       },
-      [maybeStartPan, tool, handleDrawStart, handleStageMouseDown],
+      [maybeStartPan, tool, handleDrawStart, handleEraseStart, handleStageMouseDown],
     );
     const handleMouseMoveAny = useCallback(() => {
       if (panStart.current) {
         handlePanMove();
         return;
       }
+      if (tool === "erase") {
+        handleEraseMove();
+        return;
+      }
       handleDrawMove();
-    }, [handlePanMove, handleDrawMove]);
+    }, [handlePanMove, handleDrawMove, handleEraseMove, tool]);
     const handleMouseUpAny = useCallback(() => {
       if (panStart.current) {
         endPan();
         return;
       }
+      if (tool === "erase") {
+        handleEraseEnd();
+        return;
+      }
       handleDrawEnd();
-    }, [endPan, handleDrawEnd]);
+    }, [endPan, handleDrawEnd, handleEraseEnd, tool]);
 
     // Run `fn` with the stage transform reset to the plain prop zoom,
     // so exports never see the view-only pan/zoom transform.
@@ -1603,7 +1657,13 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           onDragMove={handleDragSnap}
           onDragEnd={clearSnapGuides}
           style={{
-            cursor: panning ? "grabbing" : spaceHeld ? "grab" : undefined,
+            cursor: panning
+              ? "grabbing"
+              : spaceHeld
+                ? "grab"
+                : tool === "erase"
+                  ? "crosshair"
+                  : undefined,
           }}
         >
           {/* 1. Background layer — supplier photo mockup when a real
@@ -1633,7 +1693,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 onCommit,
                 onStartEdit: onTextEditMode,
                 registerRef,
-                drawing: tool === "draw" || panning || spaceHeld,
+                drawing: tool !== "select" || panning || spaceHeld,
               };
               switch (node.kind) {
                 case "text":
@@ -1703,6 +1763,28 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 dash={[5 / zoom, 4 / zoom]}
               />
             ))}
+            {/* Eraser preview: the swept trail and the brush circle.
+                Same overlay layer, so exports never see them. */}
+            {eraseTrail && eraseTrail.length >= 2 && (
+              <Line
+                points={eraseTrail}
+                stroke="#e45173"
+                strokeWidth={1.5 / zoom}
+                dash={[4 / zoom, 3 / zoom]}
+                lineCap="round"
+                lineJoin="round"
+              />
+            )}
+            {tool === "erase" && eraseCursor && (
+              <Circle
+                x={eraseCursor.x}
+                y={eraseCursor.y}
+                radius={eraseRadius}
+                stroke="#e45173"
+                strokeWidth={1.2 / zoom}
+                fill="#e451730d"
+              />
+            )}
           </Layer>
         </Stage>
 
