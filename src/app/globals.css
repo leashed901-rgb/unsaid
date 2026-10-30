@@ -1663,7 +1663,6 @@ body, button, input, select, textarea {
 .pdp-route-wrap .cz-stage{
   position:relative;
   aspect-ratio:420/500;
-  max-height:460px;
   margin:0 auto;
   border-radius:12px;
   overflow:hidden;
@@ -1675,9 +1674,7 @@ body, button, input, select, textarea {
 }
 .pdp-route-wrap .cz-photo-empty{background:linear-gradient(180deg,#f6f2fa,#fff)}
 .pdp-route-wrap .cz-konva{position:absolute;inset:0}
-.pdp-route-wrap .cz-konva .konvajs-content{width:100%!important;height:100%!important}
 .pdp-route-wrap .cz-konva canvas{
-  width:100%!important;height:100%!important;
   mix-blend-mode:multiply;
 }
 .pdp-route-wrap .cz-zone{

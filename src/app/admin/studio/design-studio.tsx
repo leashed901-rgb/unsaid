@@ -29,7 +29,11 @@ import {
   FONT_FAMILY_OPTIONS,
   loadGoogleFont,
   type DesignNode,
+  type GroupNode,
+  type LineNode,
 } from "@/lib/admin/design-node";
+import { nodesToSvg } from "@/lib/fabric/svg-export";
+import { buildPrintPdf } from "@/lib/fabric/pdf";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
 import { auditDesign, nodeCanvasSize, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
@@ -234,6 +238,9 @@ export default function DesignStudio() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tool, setTool] = useState<"select" | "draw">("select");
+  const [drawStroke, setDrawStroke] = useState({ stroke: "#202126", strokeWidth: 4 });
+  const [multiIds, setMultiIds] = useState<string[]>([]);
   const [zoom, setZoom] = useState(1);
   const [textEditId, setTextEditId] = useState<string | null>(null);
   const nodes = sides[side];
@@ -294,6 +301,82 @@ export default function DesignStudio() {
 
   /* ---- Canvas callbacks ---- */
   const handleSelect = useCallback((id: string | null) => setSelectedId(id), []);
+
+  /** A finished freehand stroke becomes a normal line layer. */
+  const handleDrawComplete = useCallback(
+    (node: LineNode) => {
+      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      setSelectedId(node.id);
+      setTool("select");
+      markDirty();
+    },
+    [side, markDirty],
+  );
+
+  /** Group the shift-clicked layers into one group layer. Children
+   *  keep their anchors relative to the group's origin (the topmost
+   *  member's slot in the stack wins the group's z-position). */
+  const groupSelected = useCallback(() => {
+    const members = nodes.filter((n) => multiIds.includes(n.id));
+    if (members.length < 2) return;
+    const gx = Math.min(...members.map((m) => m.x));
+    const gy = Math.min(...members.map((m) => m.y));
+    const memberSet = new Set(members.map((m) => m.id));
+    const groupNode: GroupNode = {
+      id: `group_${Date.now().toString(36)}`,
+      kind: "group",
+      name: `Group · ${members.length} layers`,
+      x: gx,
+      y: gy,
+      rotation: 0,
+      opacity: 1,
+      scaleX: 1,
+      scaleY: 1,
+      children: members.map((m) => ({ ...m, x: m.x - gx, y: m.y - gy })),
+    };
+    setSides((prev) => {
+      const arr = prev[side];
+      const lastIdx = Math.max(...arr.map((n, i) => (memberSet.has(n.id) ? i : -1)));
+      const rest = arr.filter((n) => !memberSet.has(n.id));
+      const insertAt = rest.length - (arr.length - 1 - lastIdx);
+      return { ...prev, [side]: [...rest.slice(0, insertAt), groupNode, ...rest.slice(insertAt)] };
+    });
+    setSelectedId(groupNode.id);
+    setMultiIds([]);
+    markDirty();
+  }, [nodes, multiIds, side, markDirty]);
+
+  /** Ungroup: children return to the surface with the group's full
+   *  transform (translation + rotation + scale) applied, so nothing
+   *  moves on screen. */
+  const ungroupSelected = useCallback(() => {
+    const found = nodes.find((n) => n.id === selectedId);
+    if (!found || found.kind !== "group") return;
+    const g = found as GroupNode;
+    const rad = (g.rotation * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const freed = g.children.map((c) => {
+      const lx = c.x * g.scaleX;
+      const ly = c.y * g.scaleY;
+      return {
+        ...c,
+        x: g.x + lx * cos - ly * sin,
+        y: g.y + lx * sin + ly * cos,
+        scaleX: c.scaleX * g.scaleX,
+        scaleY: c.scaleY * g.scaleY,
+        rotation: c.rotation + g.rotation,
+        opacity: c.opacity * g.opacity,
+      } as DesignNode;
+    });
+    setSides((prev) => {
+      const arr = prev[side];
+      const idx = arr.findIndex((n) => n.id === g.id);
+      return { ...prev, [side]: [...arr.slice(0, idx), ...freed, ...arr.slice(idx + 1)] };
+    });
+    setSelectedId(freed[0]?.id ?? null);
+    markDirty();
+  }, [nodes, selectedId, side, markDirty]);
   const handleChange = useCallback(
     (id: string, patch: Partial<DesignNode>) => {
       setSides((prev) => ({
@@ -697,6 +780,50 @@ export default function DesignStudio() {
     a.download = `${projectName.replace(/[^a-z0-9_-]+/gi, "_") || "design"}-${side.toLowerCase()}.png`;
     a.click();
   }, [projectName, side, toast]);
+
+  /* ---- SVG export: this surface as vectors on the print grid ---- */
+  const downloadSVG = useCallback(() => {
+    if (!templateMeta) {
+      toast("Load a product first — the SVG needs its print grid");
+      return;
+    }
+    const svg = nodesToSvg(nodes, templateMeta.stage.trim, templateMeta.spec);
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${projectName.replace(/[^a-z0-9_-]+/gi, "_") || "design"}-${side.toLowerCase()}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("SVG exported on the print grid — it opens in the post-processor and any vector tool");
+  }, [nodes, templateMeta, projectName, side, toast]);
+
+  /* ---- Print-ready PDF: true-size page, artwork + alpha mask ---- */
+  const exportPrintPdf = useCallback(async () => {
+    const editor = editorRef.current;
+    if (!editor || !templateMeta) {
+      toast("Load a product first — the PDF needs its print size");
+      return;
+    }
+    const png = editor.exportPrintFile();
+    if (!png) {
+      toast("Print render unavailable");
+      return;
+    }
+    try {
+      const spec = templateMeta.spec;
+      const pdf = await buildPrintPdf(png, spec.widthPx / spec.dpi, spec.heightPx / spec.dpi);
+      await uploadFile("print-pdf", pdf, side, {
+        width: spec.widthPx,
+        height: spec.heightPx,
+        printDpi: spec.dpi,
+      });
+      toast(
+        `Print PDF stored at true size (${(spec.widthPx / spec.dpi).toFixed(1)}″ × ${(spec.heightPx / spec.dpi).toFixed(1)}″) — the PNG remains the fulfillment file`,
+      );
+    } catch (e: any) {
+      toast("PDF export failed: " + e.message);
+    }
+  }, [templateMeta, side, uploadFile, toast]);
 
   /* ---- Production gates (Konva spec): DPI auditor + Rule A lock ---- */
   const audit = auditDesign(sides, templateMeta);
@@ -1189,10 +1316,18 @@ export default function DesignStudio() {
                   Command State Stack Active · {historyDepth.undo}↩ {historyDepth.redo}↪
                 </span>
               )}
-              <button className="iconbtn active" title="Select / move">↖</button>
+              <button className={`iconbtn ${tool === "select" ? "active" : ""}`} title="Select / move" onClick={() => setTool("select")}>↖</button>
               <button className="iconbtn" title="Add text" onClick={() => addText("Your text")}>T</button>
               <button className="iconbtn" title="Add rectangle" onClick={() => addShape("rect")}>▭</button>
               <button className="iconbtn" title="Add circle" onClick={() => addShape("circle")}>◯</button>
+              <button className={`iconbtn ${tool === "draw" ? "active" : ""}`} title="Draw freehand — drag on the canvas" data-tip="Draw freehand on the design. Your stroke becomes a layer you can move, recolor, and resize." onClick={() => setTool(tool === "draw" ? "select" : "draw")}>✎</button>
+              {tool === "draw" && (
+                <>
+                  <input type="color" value={drawStroke.stroke} onChange={(e) => setDrawStroke((p) => ({ ...p, stroke: e.target.value }))} title="Stroke color" style={{ width: 30, height: 26, padding: 0, border: "none", background: "none", cursor: "pointer" }} />
+                  <input type="range" min={1} max={24} step={1} value={drawStroke.strokeWidth} onChange={(e) => setDrawStroke((p) => ({ ...p, strokeWidth: Number(e.target.value) }))} title="Stroke width" style={{ width: 80 }} />
+                  <b style={{ fontSize: 11 }}>{drawStroke.strokeWidth}px</b>
+                </>
+              )}
             </div>
             <div className="tool-group">
               <button
@@ -1203,6 +1338,7 @@ export default function DesignStudio() {
                 {(["Front", "Back"] as Surface[]).map((s) => `${s}: ${sides[s].length}`).join(" · ")}
               </span>
               <button className="iconbtn" title="Download PNG (this surface)" onClick={downloadPNG}>⇩</button>
+              <button className="btn btn-ghost btn-sm" title="Download this surface as a vector SVG on the print grid" data-tip="Download this side of the design as a real vector file, sized to the print area — for the post-processor or any vector tool." onClick={downloadSVG}>⬇ SVG</button>
               <button className="iconbtn" title="Fit to view" onClick={() => setCanvasZoom(1)}>⤢</button>
             </div>
           </div>
@@ -1223,9 +1359,12 @@ export default function DesignStudio() {
                 onCommit={handleCommit}
                 onTextEditMode={handleTextEditMode}
                 textEditId={textEditId}
+                tool={tool}
+                drawStroke={drawStroke}
+                onDrawComplete={handleDrawComplete}
               />
             </div>
-            <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · Guides: red = bleed, violet = trim, green = safe</div>
+            <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe</div>
           </div>
           <div className="studio-production-auditor">
             <div className="auditor-left">
@@ -1335,6 +1474,83 @@ export default function DesignStudio() {
                             onClick={() => handleChange(selectedNode.id, { blend: (selectedNode as any).blend === "multiply" ? "normal" : "multiply" } as Partial<DesignNode>)}
                           >Multiply</button>
                         </div>
+                        {(() => {
+                          const natW = (selectedNode as any).naturalWidth as number | undefined;
+                          const natH = (selectedNode as any).naturalHeight as number | undefined;
+                          const crop = (selectedNode as any).crop as { x: number; y: number; width: number; height: number } | undefined;
+                          if (!natW || !natH) {
+                            return <p className="small-muted">Crop unlocks as soon as the image finishes loading.</p>;
+                          }
+                          const c = crop ?? { x: 0, y: 0, width: natW, height: natH };
+                          const pct = {
+                            left: Math.round((c.x / natW) * 100),
+                            right: Math.round(((natW - (c.x + c.width)) / natW) * 100),
+                            top: Math.round((c.y / natH) * 100),
+                            bottom: Math.round(((natH - (c.y + c.height)) / natH) * 100),
+                          };
+                          const setEdge = (edge: "left" | "right" | "top" | "bottom", value: number) => {
+                            const next = { ...c };
+                            if (edge === "left") {
+                              const rightEdge = c.x + c.width;
+                              next.x = Math.min((value / 100) * natW, rightEdge - natW * 0.1);
+                              next.width = rightEdge - next.x;
+                            } else if (edge === "right") {
+                              next.width = Math.max(natW * 0.1, natW - (value / 100) * natW - c.x);
+                            } else if (edge === "top") {
+                              const bottomEdge = c.y + c.height;
+                              next.y = Math.min((value / 100) * natH, bottomEdge - natH * 0.1);
+                              next.height = bottomEdge - next.y;
+                            } else {
+                              next.height = Math.max(natH * 0.1, natH - (value / 100) * natH - c.y);
+                            }
+                            const isFull = next.x <= 0 && next.y <= 0 && next.width >= natW && next.height >= natH;
+                            handleChange(selectedNode.id, { crop: isFull ? undefined : next } as unknown as Partial<DesignNode>);
+                          };
+                          return (
+                            <>
+                              <div className="small-muted" style={{ marginTop: 10 }}>Crop — trim the photo edges (the print file uses the cropped frame)</div>
+                              {(["left", "right", "top", "bottom"] as const).map((edge) => (
+                                <div className="slider-row" key={edge}>
+                                  <span style={{ textTransform: "capitalize" }}>{edge}</span>
+                                  <input type="range" min={0} max={45} step={1} value={pct[edge]} onChange={(e) => setEdge(edge, Number(e.target.value))} />
+                                  <b>{pct[edge]}%</b>
+                                </div>
+                              ))}
+                              {crop && (
+                                <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleChange(selectedNode.id, { crop: undefined } as unknown as Partial<DesignNode>)}>Reset crop</button>
+                              )}
+                            </>
+                          );
+                        })()}
+                        {(() => {
+                          const ck = (selectedNode as any).chromaKey as { color: string; tolerance: number } | null | undefined;
+                          return (
+                            <>
+                              <div className="slider-row" style={{ marginTop: 10 }}>
+                                <span>Chroma key</span>
+                                <button
+                                  type="button"
+                                  className={`ratio-btn ${ck ? "active" : ""}`}
+                                  data-tip="Remove a solid background color from this photo — the color you pick becomes see-through."
+                                  onClick={() => handleChange(selectedNode.id, { chromaKey: ck ? null : { color: "#00ff00", tolerance: 0.25 } } as unknown as Partial<DesignNode>)}
+                                >{ck ? "On" : "Off"}</button>
+                              </div>
+                              {ck && (
+                                <>
+                                  <div className="slider-row">
+                                    <span>Key color</span>
+                                    <input type="color" value={ck.color} onChange={(e) => handleChange(selectedNode.id, { chromaKey: { ...ck, color: e.target.value } } as unknown as Partial<DesignNode>)} />
+                                  </div>
+                                  <div className="slider-row">
+                                    <span>Tolerance</span>
+                                    <input type="range" min={0.02} max={0.6} step={0.02} value={ck.tolerance} onChange={(e) => handleChange(selectedNode.id, { chromaKey: { ...ck, tolerance: Number(e.target.value) } } as unknown as Partial<DesignNode>)} />
+                                    <b>{ck.tolerance.toFixed(2)}</b>
+                                  </div>
+                                </>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     );
                   })()}
@@ -1403,6 +1619,27 @@ export default function DesignStudio() {
                     </>
                   )}
                   <div className="field-row">
+                    <button className="btn btn-ghost btn-sm" data-tip="A locked layer stays exactly where it is — it still prints, but it can't be dragged or resized until you unlock it." onClick={() => handleChange(selectedNode.id, { locked: !selectedNode.locked } as Partial<DesignNode>)}>
+                      {selectedNode.locked ? "🔒 Locked — unlock" : "🔓 Lock layer"}
+                    </button>
+                    {selectedNode.kind === "group" && (
+                      <button className="btn btn-ghost btn-sm" data-tip="Split this group back into its separate layers, exactly where they sit now." onClick={ungroupSelected}>Ungroup</button>
+                    )}
+                  </div>
+                  {selectedNode.kind === "line" && (
+                    <div className="field"><label>Pen stroke</label>
+                      <div className="slider-row">
+                        <span>Color</span>
+                        <input type="color" value={(selectedNode as any).stroke} onChange={(e) => handleChange(selectedNode.id, { stroke: e.target.value } as unknown as Partial<DesignNode>)} />
+                      </div>
+                      <div className="slider-row">
+                        <span>Width</span>
+                        <input type="range" min={1} max={40} step={1} value={(selectedNode as any).strokeWidth} onChange={(e) => handleChange(selectedNode.id, { strokeWidth: Number(e.target.value) } as unknown as Partial<DesignNode>)} />
+                        <b>{(selectedNode as any).strokeWidth}px</b>
+                      </div>
+                    </div>
+                  )}
+                  <div className="field-row">
                     <button className="btn btn-ghost btn-sm" onClick={() => {
                       const copy = { ...selectedNode, id: `${selectedNode.kind}_${Date.now().toString(36)}`, x: selectedNode.x + 18, y: selectedNode.y + 18 } as DesignNode;
                       setSides((prev) => ({ ...prev, [side]: [...prev[side], copy] }));
@@ -1419,22 +1656,36 @@ export default function DesignStudio() {
               )}
               <div className="divider"></div>
               <div className="section-head"><h3>Layers · {side}</h3><span className="small-muted">{nodes.length} items</span></div>
+              {multiIds.length >= 2 ? (
+                <button className="btn btn-primary btn-sm" style={{ marginBottom: 8 }} data-tip="Combine the selected layers into one group that moves, scales, and locks together." onClick={groupSelected}>⛓ Group {multiIds.length} layers</button>
+              ) : (
+                <p className="small-muted" style={{ margin: "0 0 8px" }}>Shift-click layers to select several, then group them.</p>
+              )}
               <div className="category-list">
                 {nodes.length === 0 && <div className="small-muted">Your canvas is ready for its first design.</div>}
                 {[...nodes].reverse().map((n) => (
                   <div
                     key={n.id}
                     className={`category layer-row ${n.id === selectedId ? "active" : ""}`}
+                    style={multiIds.includes(n.id) && n.id !== selectedId ? { outline: "2px solid #7258e8", outlineOffset: -2 } : undefined}
                     draggable
                     onDragStart={() => setDragLayerId(n.id)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropLayer(n.id)}
-                    onClick={() => setSelectedId(n.id)}
-                    title="Drag to reorder"
+                    onClick={(e) => {
+                      if (e.shiftKey) {
+                        setMultiIds((prev) => (prev.includes(n.id) ? prev.filter((id) => id !== n.id) : [...prev, n.id]));
+                      } else {
+                        setMultiIds([]);
+                        setSelectedId(n.id);
+                      }
+                    }}
+                    title="Drag to reorder · Shift-click to multi-select"
                   >
-                    <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : "▧"}</span>
+                    <span className="cat-icon">{n.kind === "text" ? "T" : n.kind === "image" ? "🖼" : n.kind === "line" ? "✎" : n.kind === "group" ? "▦" : "▧"}</span>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{n.name || "Artwork"}</span>
                     <span className="layer-arrows">
+                      <button type="button" title={n.locked ? "Unlock layer" : "Lock layer in place"} onClick={(e) => { e.stopPropagation(); handleChange(n.id, { locked: !n.locked } as Partial<DesignNode>); }}>{n.locked ? "🔒" : "🔓"}</button>
                       <button type="button" title="Bring forward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, -1); }}>↑</button>
                       <button type="button" title="Send backward" onClick={(e) => { e.stopPropagation(); moveLayer(n.id, 1); }}>↓</button>
                     </span>
@@ -1492,6 +1743,8 @@ export default function DesignStudio() {
                 <button className="btn btn-primary" onClick={() => saveDesign()} data-tip="Save this designed product — the design, the product, the price, and the description, all together.">Save designed product ↗</button>
                 <button className="btn btn-ghost" onClick={() => saveDesign()} data-tip="Save the design to your account's cloud storage, so it's there on any computer you sign in on.">↧ Save to cloud</button>
                 <button className="btn btn-ghost" onClick={exportPrintFiles} data-tip="Create the actual print files now — the sharp, full-size artwork the printer will use — and store them ready for orders.">⇩ Export print files to storage</button>
+                <button className="btn btn-ghost" onClick={downloadSVG} data-tip="Download this side of the design as a real vector file, sized to the print area.">⬇ Download SVG (this side)</button>
+                <button className="btn btn-ghost" onClick={exportPrintPdf} data-tip="Create a print-ready PDF at the exact physical size of the print area, with the artwork's transparency preserved — for handing to a printer.">⇩ Export print-ready PDF</button>
               </div>
             </div>
           )}

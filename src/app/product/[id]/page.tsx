@@ -511,6 +511,10 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
         const artworks = designs
           .map((d) => {
             const cs: Record<string, unknown> = (d.canvas_state as Record<string, unknown>) ?? {};
+            // Shopper customizations are private derivatives of a
+            // published artwork (they carry a `customization` block) —
+            // never offer them as artworks to the next shopper.
+            if (cs.customization) return null;
             const surfaces = cs.surfaces as Record<string, unknown[]> | undefined;
             const frontNodes =
               cs.version === 2 && surfaces
@@ -526,7 +530,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
               isOwn: ownIds.has(d.id as string),
             };
           })
-          .filter((a) => a.frontNodes.length > 0);
+          .filter((a): a is NonNullable<typeof a> => !!a && a.frontNodes.length > 0);
         if (!artworks.length) return null;
         return {
           baseProductId: baseId,

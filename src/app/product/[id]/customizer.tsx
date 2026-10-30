@@ -327,6 +327,22 @@ export default function PdpCustomizer({
   const [, setFontTick] = useState(0);
   const groupRef = useRef<Konva.Group | null>(null);
 
+  /* Responsive stage: the design space stays 420×500 (the studio's),
+   * the Stage element fits the card and Konva scales the scene —
+   * the same zoom mechanism the studio canvas uses. (CSS-stretching
+   * the canvas instead collapses its height to 0.) */
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [boxW, setBoxW] = useState(420);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(el.clientWidth || 420));
+    ro.observe(el);
+    setBoxW(el.clientWidth || 420);
+    return () => ro.disconnect();
+  }, []);
+  const stageScale = boxW / STAGE_W;
+
   /* Variant dimensions — cross-filtered like a real configurator. */
   const allSizes = useMemo(
     () => [...new Set(variants.map((v) => v.size).filter(Boolean))] as string[],
@@ -557,8 +573,13 @@ export default function PdpCustomizer({
         ) : (
           <div className="cz-photo cz-photo-empty" aria-hidden="true" />
         )}
-        <div className="cz-konva">
-          <Stage width={STAGE_W} height={STAGE_H}>
+        <div className="cz-konva" ref={wrapRef}>
+          <Stage
+            width={boxW}
+            height={Math.round(STAGE_H * stageScale)}
+            scaleX={stageScale}
+            scaleY={stageScale}
+          >
             <Layer>
               <Group
                 ref={groupRef}

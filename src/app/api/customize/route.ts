@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
   //    storefront product published from that same base (the mirror).
   const { data: variant } = await sb
     .from("supplier_catalog_variants")
-    .select("id, supplier_catalog_product_id, color, price_snapshot")
+    .select("id, supplier_catalog_product_id, color, size, external_id, price_snapshot")
     .eq("id", variantId)
     .maybeSingle();
   if (!variant) return NextResponse.json({ error: "variant not found" }, { status: 404 });
@@ -121,6 +121,42 @@ export async function POST(req: NextRequest) {
     .eq("supplier_catalog_product_id", baseId)
     .limit(24);
   const template = resolveTemplate(baseProduct, baseVariants ?? []);
+
+  // 3b. design_publications.product_variant_id references the
+  //     STOREFRONT product_variants (composite FK with tenant). The
+  //     studio publish mapped those 1:1 from the supplier variants —
+  //     sku carries the supplier external id — under the design's
+  //     published product. Resolve the shopper's supplier variant to
+  //     that row now (sku first, size+color fallback), before any
+  //     writes, so a miss never orphans a design.
+  let storefrontVariantId: string | null = null;
+  if (source.published_product_id) {
+    if (variant.external_id) {
+      const { data: pv } = await sb
+        .from("product_variants")
+        .select("id")
+        .eq("product_id", source.published_product_id)
+        .eq("sku", variant.external_id)
+        .maybeSingle();
+      storefrontVariantId = pv?.id ?? null;
+    }
+    if (!storefrontVariantId && variant.size && variant.color) {
+      const { data: pv } = await sb
+        .from("product_variants")
+        .select("id")
+        .eq("product_id", source.published_product_id)
+        .eq("size", variant.size)
+        .eq("color", variant.color)
+        .maybeSingle();
+      storefrontVariantId = pv?.id ?? null;
+    }
+  }
+  if (!storefrontVariantId) {
+    return NextResponse.json(
+      { error: "this design's product has no storefront variant for that option yet" },
+      { status: 422 },
+    );
+  }
 
   // 4. Clone the source canvas state; bake the transform into Front.
   const sourceState: any = source.canvas_state ?? {};
@@ -174,7 +210,11 @@ export async function POST(req: NextRequest) {
       owner_id: ownerId,
       name: `${source.name} — customized`,
       status: "published",
-      source: "pdp-customizer",
+      // designs_source_check allows konva | upload | ai_draft — a
+      // shopper customization IS a Konva design; the canvas_state
+      // `customization` block (written below) is what marks it as
+      // shopper-made for filtering.
+      source: "konva",
       canvas_state: canvasState,
       supplier_catalog_product_id: baseId,
       product_title: source.product_title ?? source.name,
@@ -276,9 +316,12 @@ export async function POST(req: NextRequest) {
   const { data: pub, error: pubErr } = await sb
     .from("design_publications")
     .insert({
+      // design_publications.id has no DB default — the studio's
+      // publish path supplies it too.
+      id: crypto.randomUUID(),
       tenant_id: PLATFORM_TENANT_ID,
       design_id: designId,
-      product_variant_id: variantId,
+      product_variant_id: storefrontVariantId,
       collection_id: source.collection_id ?? null,
       status: "published",
       mockup_url: mockupUrl,
@@ -287,6 +330,9 @@ export async function POST(req: NextRequest) {
     .select("id")
     .single();
   if (pubErr || !pub) {
+    // Don't leave an orphan design behind a failed publication.
+    await sb.from("design_files").delete().eq("design_id", designId);
+    await sb.from("designs").delete().eq("id", designId);
     return NextResponse.json({ error: pubErr?.message ?? "could not publish the customization" }, { status: 500 });
   }
 
