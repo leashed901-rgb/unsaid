@@ -28,7 +28,7 @@ import {
   printfulCreateDraftOrder, printfulConfirmOrder, printfulGetOrder,
   printfulConfigured, printfulMissingConfig, type PrintfulOrderItem,
 } from "@/lib/suppliers/printful";
-import { dispatchMappedGroup } from "@/lib/fulfillment/dispatch";
+import { dispatchMappedGroup, claimDraftFulfillment } from "@/lib/fulfillment/dispatch";
 import { printfulPackingSlip } from "@/lib/fulfillment/payload-factory";
 import { getIntegrationKey } from "@/lib/integrations/keys";
 
@@ -219,12 +219,20 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
       });
       const providerOrderId = String(created?.id || "");
       if (!providerOrderId) throw new Error("Printful returned no order id — not marking ordered");
-      const { data: fo, error: foErr } = await sb.from("fulfillment_orders").insert({
-        tenant_id: TENANT_ID, order_id: storefrontOrderId, supplier_id: fresh[0].supplierId,
+      const claimed = await claimDraftFulfillment(sb, TENANT_ID, storefrontOrderId, fresh[0].supplierId, {
         supplier_order_external_id: providerOrderId, status: "submitted",
         cost: created?.costs?.total ? Number(created.costs.total) : null,
-      }).select("id").single();
-      if (foErr) throw new Error(foErr.message);
+      });
+      const fo = claimed
+        ? { id: claimed }
+        : await sb.from("fulfillment_orders").insert({
+            tenant_id: TENANT_ID, order_id: storefrontOrderId, supplier_id: fresh[0].supplierId,
+            supplier_order_external_id: providerOrderId, status: "submitted",
+            cost: created?.costs?.total ? Number(created.costs.total) : null,
+          }).select("id").single().then((r: any) => {
+            if (r.error) throw new Error(r.error.message);
+            return r.data;
+          });
       await sb.from("fulfillment_items").insert(fresh.map((l) => ({
         fulfillment_order_id: fo.id, tenant_id: TENANT_ID, order_item_id: l.itemId,
         supplier_catalog_variant_external_id: l.externalVariantId,
@@ -232,11 +240,16 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
       })));
       results.push({ supplierSlug: slug, status: "ordered", providerOrderId, items: itemIds });
     } catch (e: any) {
-      const { error: failRecErr } = await sb.from("fulfillment_orders").insert({
-        tenant_id: TENANT_ID, order_id: storefrontOrderId, supplier_id: fresh[0].supplierId,
-        supplier_order_external_id: null, status: "failed", cost: null,
-      });
-      if (failRecErr) console.error("push: could not record failed fulfillment:", failRecErr.message);
+      const claimedFail = await claimDraftFulfillment(sb, TENANT_ID, storefrontOrderId, fresh[0].supplierId, {
+        status: "failed",
+      }).catch(() => null);
+      if (!claimedFail) {
+        const { error: failRecErr } = await sb.from("fulfillment_orders").insert({
+          tenant_id: TENANT_ID, order_id: storefrontOrderId, supplier_id: fresh[0].supplierId,
+          supplier_order_external_id: null, status: "failed", cost: null,
+        });
+        if (failRecErr) console.error("push: could not record failed fulfillment:", failRecErr.message);
+      }
       results.push({ supplierSlug: slug, status: "push_failed", items: itemIds, error: e?.message || String(e) });
     }
   }

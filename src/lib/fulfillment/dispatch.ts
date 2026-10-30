@@ -18,6 +18,37 @@ import {
   type ShipTo,
 } from "./payload-factory";
 
+/**
+ * F7 (DB wiring audit): the Stripe webhook creates one DRAFT
+ * fulfillment row per supplier at payment time. Pushes must
+ * TRANSITION that row — inserting a parallel row leaves a stale
+ * draft the customer's tracking view also reads. Claims the
+ * latest open (draft/failed) row for (order, supplier) and applies
+ * the patch; returns its id, or null when no open row exists
+ * (caller falls back to inserting).
+ */
+export async function claimDraftFulfillment(
+  sb: any,
+  tenantId: string,
+  orderId: string,
+  supplierId: string,
+  patch: Record<string, unknown>,
+): Promise<string | null> {
+  const { data: rows } = await sb
+    .from("fulfillment_orders")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("order_id", orderId)
+    .eq("supplier_id", supplierId)
+    .in("status", ["draft", "failed"])
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const id = rows?.[0]?.id as string | undefined;
+  if (!id) return null;
+  await sb.from("fulfillment_orders").update(patch).eq("id", id);
+  return id;
+}
+
 export interface DispatchLine {
   itemId: string;
   quantity: number;
@@ -171,19 +202,28 @@ export async function dispatchMappedGroup(args: {
           : `${slug} returned no order id — not marking ordered`,
       );
     }
-    const { data: fo, error: foErr } = await sb
-      .from("fulfillment_orders")
-      .insert({
-        tenant_id: tenantId,
-        order_id: args.storefrontOrderId,
-        supplier_id: args.supplierId,
-        supplier_order_external_id: providerOrderId,
-        status: "submitted",
-        cost: null,
-      })
-      .select("id")
-      .single();
-    if (foErr) throw new Error(foErr.message);
+    const claimed = await claimDraftFulfillment(sb, tenantId, args.storefrontOrderId, args.supplierId, {
+      supplier_order_external_id: providerOrderId,
+      status: "submitted",
+    });
+    const fo = claimed
+      ? { id: claimed }
+      : await sb
+          .from("fulfillment_orders")
+          .insert({
+            tenant_id: tenantId,
+            order_id: args.storefrontOrderId,
+            supplier_id: args.supplierId,
+            supplier_order_external_id: providerOrderId,
+            status: "submitted",
+            cost: null,
+          })
+          .select("id")
+          .single()
+          .then((r: any) => {
+            if (r.error) throw new Error(r.error.message);
+            return r.data;
+          });
     await sb.from("fulfillment_items").insert(
       lines.map((l) => ({
         fulfillment_order_id: fo.id,
@@ -197,17 +237,22 @@ export async function dispatchMappedGroup(args: {
     return { status: "ordered", providerOrderId };
   } catch (e: any) {
     const message = e?.message || String(e);
-    await sb
-      .from("fulfillment_orders")
-      .insert({
-        tenant_id: tenantId,
-        order_id: args.storefrontOrderId,
-        supplier_id: args.supplierId,
-        supplier_order_external_id: null,
-        status: "failed",
-        cost: null,
-      })
-      .then(undefined, () => undefined);
+    const claimedFail = await claimDraftFulfillment(sb, tenantId, args.storefrontOrderId, args.supplierId, {
+      status: "failed",
+    }).catch(() => null);
+    if (!claimedFail) {
+      await sb
+        .from("fulfillment_orders")
+        .insert({
+          tenant_id: tenantId,
+          order_id: args.storefrontOrderId,
+          supplier_id: args.supplierId,
+          supplier_order_external_id: null,
+          status: "failed",
+          cost: null,
+        })
+        .then(undefined, () => undefined);
+    }
     await log("DISPATCH_FAILED", payload, null, message);
     return { status: "push_failed", error: message };
   }
