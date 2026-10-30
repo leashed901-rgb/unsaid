@@ -8,6 +8,7 @@ import { createServerClient } from "@/lib/supabase";
 import { unstable_cache } from "next/cache";
 
 import { RelationshipArt } from "@/components/relationship-art";
+import { getWebsiteSettings } from "@/lib/site-settings";
 
 // Home page — content sections only. Site chrome (announcement bar, header,
 // mega menu, quick-add modal, search overlay, mobile drawer, footer) lives in
@@ -82,10 +83,18 @@ const getHomeFeatured = unstable_cache(
 
 export default async function Home() {
   const featured = await getHomeFeatured();
+  // Home hero image from Website → CMS & Content (hero_image_url).
+  // The .hero-image slot's own stylesheet picture (/hero-main.jpg)
+  // is the fallback: with no saved image the div renders exactly as
+  // before — no style attribute at all.
+  const settings = await getWebsiteSettings();
+  const heroStyle = settings.heroImageUrl
+    ? { backgroundImage: `url("${settings.heroImageUrl}")` }
+    : undefined;
   return (
     <main>
       <section className="hero">
-        <div className="hero-image" />
+        <div className="hero-image" style={heroStyle} />
         <div className="hero-shade" />
         <div className="hero-copy">
           <div className="eyebrow light">
