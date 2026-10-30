@@ -536,9 +536,18 @@ export default function FabricShell({
           tree order, so on Ecommerce paths the active section
           resolves to Marketplace — the section check alone would
           leave the Marketplace strip sitting above the Ecommerce
-          sidebar. No other module's strip is affected; the workspace
+          sidebar. The Website module carries its section links the
+          same way (components/admin/WebsiteShell, rendered by
+          src/app/admin/website/layout.tsx), so the strip is likewise
+          suppressed whenever the Website section is the active one.
+          Unlike Ecommerce, no path guard is needed here: no other
+          section's children point at /admin/website paths (the
+          tree's only website hrefs are the Website section's own),
+          so the active section resolves to Website itself on every
+          Website path — and the breadcrumb names Website correctly
+          too. No other module's strip is affected; the workspace
           tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && !isActiveHref("/admin/ecommerce") && (
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && !isActiveHref("/admin/ecommerce") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
