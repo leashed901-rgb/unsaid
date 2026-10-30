@@ -39,8 +39,8 @@ export const categories: { slug: string; name: string; description: string }[] =
 // Departments — used by /departments and the department cards.
 export const departments: { slug: string; number: string; title: string; em?: string; description: string; photo: string }[] = [
   { slug: "apparel", number: "01 / APPAREL", title: "Clothing, ", em: "considered.", description: "Elevated everyday layers for every version of you.", photo: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=900&q=85" },
-  { slug: "home-living", number: "02 / HOME & LIVING", title: "Keep it ", em: "close.", description: "Objects that make the everyday feel a little more personal.", photo: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" },
-  { slug: "gifts-objects", number: "03 / GIFTS & OBJECTS", title: "Just because.", description: "No occasion required. The feeling is reason enough.", photo: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85" },
+  { slug: "home-and-living", number: "02 / HOME & LIVING", title: "Keep it ", em: "close.", description: "Objects that make the everyday feel a little more personal.", photo: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" },
+  { slug: "keepsakes", number: "03 / GIFTS & OBJECTS", title: "Just because.", description: "No occasion required. The feeling is reason enough.", photo: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85" },
 ];
 
 // Collections — used by /collections and /collections/[slug].
@@ -83,9 +83,13 @@ export const helpArticles: { slug: string; title: string; question: string; answ
   { slug: "login", title: "Login", question: "Access your account.", answer: ["Account login is a next step.", "For now, checkout is available as a guest."] },
 ];
 
-// Mega menu config — Shop = 8 top departments across 4 columns (no nested
-// children; each link routes straight to the department page). The 4-column
-// layout + arrow icons render via the existing `.mega-groups` CSS.
+// Mega menu config — Shop = ALL 13 top-level departments across 4 columns
+// (3 + 3 + 3 + 4; no nested children; each link routes straight to the
+// department page). The 4-column layout + arrow icons render via the
+// existing `.mega-groups` CSS. Slugs are the static-taxonomy slugs — the
+// shop route resolves them against Supabase by slug first, then by NAME
+// (the DB slugs differ: wall-art-2, cards-stationery, games,
+// collections-occasions…), so every department resolves.
 export const menus: Record<string, { eyebrow: string; groups: { title: string; links: { label: string; href: string }[] }[]; feature: string; cta: { label: string; href: string } }> = {
   Shop: {
     eyebrow: "Shop all departments",
@@ -93,17 +97,22 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
       { title: "Apparel & Carry", links: [
         { label: "Apparel", href: "/shop/apparel" },
         { label: "Accessories", href: "/shop/accessories" },
+        { label: "Headwear", href: "/shop/headwear" },
       ] },
       { title: "Art & Decor", links: [
         { label: "Wall Art", href: "/shop/wall-art" },
         { label: "Home & Living", href: "/shop/home-and-living" },
+        { label: "Wellness", href: "/shop/wellness" },
       ] },
-      { title: "Lifestyle", links: [
-        { label: "Headwear", href: "/shop/headwear" },
+      { title: "Everyday", links: [
         { label: "Drinkware", href: "/shop/drinkware" },
+        { label: "Technology", href: "/shop/technology" },
+        { label: "Games & Puzzles", href: "/shop/games-and-puzzles" },
       ] },
-      { title: "Paper & Business", links: [
+      { title: "Paper, Gifting & Business", links: [
         { label: "Cards & stationery", href: "/shop/cards-and-stationery" },
+        { label: "Keepsakes", href: "/shop/keepsakes" },
+        { label: "Collections & Occasions", href: "/shop/collections-and-occasions" },
         { label: "Business & commercial", href: "/shop/business-and-commercial" },
       ] },
     ],
@@ -148,8 +157,8 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
         { label: "Day Ones", href: "/collections/day-ones" },
       ] },
       { title: "Seasonal edits", links: [
-        { label: "UnSaid Holidays", href: "/shop/unsaid-holidays" },
-        { label: "Celebration moments", href: "/shop/celebrations" },
+        { label: "UnSaid Holidays", href: "/shop/collections-and-occasions/unsaid-holidays" },
+        { label: "Celebration moments", href: "/shop/cards-and-stationery/celebrations" },
         { label: "New season, new meaning", href: "/collections" },
         { label: "Gift-ready bundles", href: "/shop/keepsakes/bundles" },
       ] },

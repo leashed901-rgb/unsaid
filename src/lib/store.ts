@@ -5,7 +5,7 @@ import type { Product } from "./catalog";
 
 type State = {
   cartCount: number;
-  saved: number[];
+  saved: (number | string)[];
   quickProduct: Product | null;
   size: string;
   added: boolean;
@@ -15,7 +15,7 @@ type State = {
   closeQuickAdd: () => void;
   setSize: (s: string) => void;
   addToBag: () => void;
-  toggleSaved: (id: number) => void;
+  toggleSaved: (id: number | string) => void;
   setSearchOpen: (v: boolean) => void;
   setMobileMenu: (v: boolean) => void;
 };
@@ -35,7 +35,7 @@ export const useStore = create<State>((set, get) => ({
     if (!get().size) return;
     set((s) => ({ cartCount: s.cartCount + 1, added: true }));
   },
-  toggleSaved: (id) =>
+  toggleSaved: (id: number | string) =>
     set((s) => ({
       saved: s.saved.includes(id)
         ? s.saved.filter((x) => x !== id)

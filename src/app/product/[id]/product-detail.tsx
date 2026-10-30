@@ -1,1115 +1,675 @@
 "use client";
 
 /**
- * ProductDetail — /product/[id], rebuilt pixel-for-pixel from the
- * allaboutpawz PDP enterprise pattern:
- *   product-detail.tsx  (ProductBuyBox / ProductGallery / PdpStars / ReviewForm)
- *   pdp-experience.tsx  (buy-box-LEFT ~40% / gallery-RIGHT ~60% grid, PdpInfoTabs)
- *   pdp-recs.tsx        ("You may also like" rail + cards)
- *   pdp-reviews.tsx     (reviews summary + list + sort)
+ * ProductDetail — the /product/[id] page body, rendered as an EXACT port of
+ * allaboutpawz `ProductRouteView.tsx` (the owner-approved standalone product
+ * page spec). Same DOM, same class names, same section order, same copy
+ * cadence, same breakpoints:
  *
- * Adaptations for UnSaid Memories (nothing invented):
- *   - aapawz green (brand-teal #126e68) → BLACK everywhere it appeared
- *     (review rating buttons, review submit, rec-card buttons, FBT checkbox).
- *     Red #E53935 kept for price / primary CTA / badges (pixel-for-pixel).
- *   - Brand eyebrow + "Sold by UnSaid" seller line; no supplier names shown.
- *   - Product imagery from Supabase (image_url / images) — "UnSaid product pics".
- *   - FULL BLEED: every section spans the viewport edge-to-edge; inner
- *     content caps at max-w-7xl.
- *   - Fonts: DM Sans inherited from the UnSaid shell.
- *   - Wired to the existing unsaid-prod cart store (@/lib/store) — the
- *     shared store is untouched.
- *   - Server/client boundary unchanged: page.tsx fetches everything and
- *     passes props; this file owns interactivity only.
+ *   crumbs → .pdp grid (.gallery | .pdpinfo)
+ *     LEFT  .gallery — .mainimage (1:1) + .thumbs + .galleryhint +
+ *            .review-panel (REAL published reviews + signed-in form)
+ *     RIGHT .pdpinfo — eyebrow · h1 (bold Inter clamp(32px,3.5vw,45px)) ·
+ *            price · REAL description only · .social · .seller · REAL
+ *            options · qty + Add to bag (real cart store) · Checkout as
+ *            guest → · .trust · .delivery · 4 accordions
+ *   then: UnSaid Picks (3) · "Picks for your people." band ·
+ *         #community Questions & conversation (＋ circle → composer) ·
+ *         #related "You may also like" (4 REAL related products).
  *
- * Dropped — aapawz-specific with no UnSaid equivalent (not design):
- *   Reship & Save cards, Pawz Club strip, Pawzsly AI panel, Stripe express
- *   wallets (checkout is a separate build), GA4 view_item tracking.
+ * Server-rendered from the server page's normalized record (SEO: h1,
+ * description, breadcrumbs, JSON-LD all in the first HTML paint) — this is
+ * a client component only because the buy box, thumbs, composer and review
+ * form are interactive.
+ *
+ * UnSaid palette swap (the ONLY change from the reference): aapawz teal
+ * #087b72 → UnSaid lavender #7860a8 (hover dark #075f59 → #5d4a8f, pale
+ * #edf7f5 → #f1ecf8, band #f3f8f6 → #f6f2fa). Ink #17191c, muted #667078,
+ * line #e5e8ea, Inter — all identical to the reference page.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Check,
-  Heart,
-  Minus,
-  Play,
-  Plus,
-  ShoppingBag,
-  Truck,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { productSlug } from "@/lib/product-slug";
-import type { SupplierProduct, SupplierVariant } from "@/lib/supabase";
-import type { EnrichedProduct } from "@/lib/catalog-cache";
-import type { MaterialsInfo } from "./page";
+import { displayTitle, money } from "@/lib/pdp-display";
 
-// ── Props — unchanged, so page.tsx needs no edits ───────────────────
+// ── Types — the server page's normalized record ──────────────────────
 
-interface ProductDetailProps {
-  product: SupplierProduct;
-  variants: SupplierVariant[];
-  minPrice: number | null;
-  /** Non-null only when variants span a real price range (max > min). */
-  priceRange: { min: number; max: number } | null;
-  /** Real, derived description (brand + category + options + material). */
-  description: string;
-  /** Materials extracted from variant `print_specs`. */
-  materials: MaterialsInfo;
-  /** Derived feature bullets. */
-  features: string[];
-  categoryName: string | null;
-  /** Related products — server-fetched (unstable_cache, 5-min revalidate). */
-  recommendations: EnrichedProduct[];
+export interface PdpOption {
+  label: string;
+  inStock: boolean;
 }
 
-// ── Constants / helpers ─────────────────────────────────────────────
-
-const RED = "#E53935";
-const BLACK = "#0A0A0A";
-const MAX_QTY = 10;
-
-function formatCents(cents: number): string {
-  return `$${(cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-const toCents = (dollars: number | null | undefined): number | null =>
-  dollars != null && dollars > 0 ? Math.round(dollars * 100) : null;
-
-// ── Stars — aapawz PdpStars, verbatim ───────────────────────────────
-
-export function PdpStars({ value, size = 16 }: { value: number; size?: number }) {
-  const rounded = Math.max(0, Math.min(5, Math.round(value)));
-  return (
-    <span
-      className="inline-flex items-center gap-[3px]"
-      role="img"
-      aria-label={`Rated ${value.toFixed(1)} out of 5`}
-    >
-      {[1, 2, 3, 4, 5].map((i) => (
-        <svg
-          key={i}
-          width={size}
-          height={size}
-          viewBox="0 0 24 24"
-          aria-hidden
-          className={i <= rounded ? "fill-neutral-900 text-neutral-900" : "fill-neutral-200 text-neutral-200"}
-        >
-          <path d="M12 2l2.9 6.26 6.6.56-5 4.36 1.5 6.45L12 16.9 5.99 19.63l1.5-6.45-5-4.36 6.6-.56L12 2z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
-// ── Gallery — aapawz ProductGallery, verbatim ───────────────────────
-// main image + thumbnails, zoom on hover, pure white canvas so product
-// shots feel transparent. Badges top-left.
-
-export type GalleryImage = { url: string; alt: string | null };
-export type GalleryBadge = { label: string; tone: "black" | "red" };
-
-export function ProductGallery({
-  images,
-  name,
-  badges,
-}: {
-  images: GalleryImage[];
+export interface PdpRelated {
+  id: string;
+  slug: string;
   name: string;
-  badges?: GalleryBadge[];
-}) {
-  const [active, setActive] = useState(0);
-  const [zooming, setZooming] = useState(false);
-  const [origin, setOrigin] = useState("50% 50%");
-  const frameRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-
-  const main = images[active] ?? images[0];
-
-  const onMove = (e: React.MouseEvent) => {
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setOrigin(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
-  };
-
-  const scrollStrip = (dir: 1 | -1) => {
-    stripRef.current?.scrollBy({ left: dir * 220, behavior: "smooth" });
-  };
-
-  const isVideo = (url: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url);
-
-  if (!main) {
-    return (
-      <div className="flex h-[320px] w-full items-center justify-center rounded-2xl bg-white sm:h-[440px] lg:h-[540px]">
-        <span className="text-[13px] text-neutral-400">No image available</span>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div
-        ref={frameRef}
-        className="relative cursor-zoom-in overflow-hidden rounded-2xl bg-white"
-        onMouseEnter={() => setZooming(true)}
-        onMouseLeave={() => setZooming(false)}
-        onMouseMove={onMove}
-      >
-        {badges && badges.length > 0 && (
-          <div className="absolute left-5 top-5 z-10 flex flex-col items-start gap-2">
-            {badges.map((b) => (
-              <span
-                key={b.label}
-                className={`rounded-full px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-white ${
-                  b.tone === "red" ? "bg-[#E53935]" : "bg-black"
-                }`}
-              >
-                {b.label}
-              </span>
-            ))}
-          </div>
-        )}
-        <img
-          src={main.url}
-          alt={main.alt || name}
-          width={1000}
-          height={1000}
-          className="h-[320px] w-full bg-white object-contain transition-transform duration-200 sm:h-[440px] lg:h-[540px]"
-          style={{
-            transform: zooming ? "scale(1.8)" : "scale(1)",
-            transformOrigin: origin,
-          }}
-        />
-      </div>
-      {images.length > 1 && (
-        <div className="relative mt-4">
-          <button
-            type="button"
-            onClick={() => scrollStrip(-1)}
-            aria-label="Previous images"
-            className="absolute -left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-neutral-200 bg-white shadow-md transition-colors hover:border-neutral-400"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-          <div
-            ref={stripRef}
-            className="no-scrollbar flex gap-3 overflow-x-auto px-6 pb-1"
-            role="tablist"
-            aria-label={`${name} images`}
-          >
-            {images.slice(0, 8).map((img, i) => (
-              <button
-                key={`${img.url}-${i}`}
-                type="button"
-                role="tab"
-                aria-selected={i === active}
-                aria-label={`Show image ${i + 1} of ${name}`}
-                onClick={() => setActive(i)}
-                className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-white transition-all ${
-                  i === active ? "ring-2 ring-[#E53935] ring-offset-2" : "opacity-80 hover:opacity-100"
-                }`}
-              >
-                <img
-                  src={img.url}
-                  alt=""
-                  width={152}
-                  height={152}
-                  loading="lazy"
-                  className="h-full w-full object-contain"
-                />
-                {isVideo(img.url) && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90">
-                      <Play size={13} className="ml-0.5 text-neutral-900" fill="currentColor" aria-hidden />
-                    </span>
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => scrollStrip(1)}
-            aria-label="Next images"
-            className="absolute -right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-neutral-200 bg-white shadow-md transition-colors hover:border-neutral-400"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  brand: string | null;
+  image: string | null;
+  price: number | null;
+  kind: string;
 }
 
-// ── Buy column — aapawz ProductBuyBox pattern, UnSaid wiring ─────────
-// LEFT column (~40%), dense. Sections mirror the aapawz numbering:
-//   1 brand eyebrow · 2 title · 3 rating · 4 price · 6 pack-size cards ·
-//   color pills · 8 quantity · 10 Add to Bag (red) · 11 Buy Now (outline) ·
-//   12 shipping + seller line.
+export interface PdpReview {
+  id: string;
+  author: string;
+  rating: number;
+  title: string | null;
+  body: string | null;
+  createdAt: string | null;
+  verified: boolean;
+}
 
-function ProductBuyBox({
-  product,
-  variants,
-  minPrice,
-  sizes,
-  colors,
-}: {
-  product: SupplierProduct;
-  variants: SupplierVariant[];
-  minPrice: number | null;
-  sizes: string[];
-  colors: string[];
-}) {
-  const size = useStore((s) => s.size);
+export interface PdpRecord {
+  slug: string;
+  id: string;
+  rawName: string;
+  brand: string | null;
+  categoryLabel: string | null;
+  badge: string | null;
+  price: number | null;
+  compareAtPrice: number | null;
+  description: string | null;
+  specifications: string | null;
+  care: string | null;
+  media: { url: string; alt: string | null }[];
+  breadcrumb: { name: string; path: string }[];
+  ratingAvg: number | null;
+  ratingCount: number;
+  /** The product's published reviews (visible-only, newest first). */
+  reviews: PdpReview[];
+  inStock: boolean;
+  options: PdpOption[];
+  /** "size" | "color" — which real variant dimension the options show. */
+  optionKind: "size" | "color";
+  sellerName: string;
+  sellerHref: string;
+  related: PdpRelated[];
+  /** UnSaid Picks — real products from other departments, deduped. */
+  picks: PdpRelated[];
+}
+
+type SessionUser = { name: string | null; email: string | null } | null;
+
+export function ProductDetail({ record }: { record: PdpRecord }) {
+  const router = useRouter();
   const setSize = useStore((s) => s.setSize);
   const addToBag = useStore((s) => s.addToBag);
-  const cartCount = useStore((s) => s.cartCount);
+  const savedHas = useStore((s) => s.saved.includes(record.id));
+  const toggleSaved = useStore((s) => s.toggleSaved);
 
-  const [color, setColor] = useState<string>(colors[0] ?? "");
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-  const [buyNowNote, setBuyNowNote] = useState("");
+  const [option, setOption] = useState<string | null>(null);
+  const [activeThumb, setActiveThumb] = useState(0);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [commentText, setCommentText] = useState("");
+  const [commentStatus, setCommentStatus] = useState("");
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const communityRef = useRef<HTMLElement | null>(null);
+  const shippingAccordRef = useRef<HTMLDetailsElement | null>(null);
 
-  // Default the shared size when this product's size set changes.
+  const [sessionUser, setSessionUser] = useState<SessionUser>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewBody, setReviewBody] = useState("");
+  const [reviewStatus, setReviewStatus] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+
   useEffect(() => {
-    if (sizes.length === 0) return;
-    if (!size || !sizes.includes(size)) setSize(sizes[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sizes.join("|")]);
+    fetch("/api/auth/session")
+      .then((r) => r.json())
+      .then((d) => setSessionUser(d?.user ?? null))
+      .catch(() => setSessionUser(null))
+      .finally(() => setSessionChecked(true));
+  }, []);
 
-  useEffect(() => {
-    if (colors.length && !colors.includes(color)) setColor(colors[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [colors.join("|")]);
+  const toast = (message: string) => {
+    setToastMessage(message);
+    setToastVisible(true);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastVisible(false), 2500);
+  };
 
-  // Active variant = the row matching the current size+color picks.
-  const activeVariant = useMemo(() => {
-    const sized = sizes.length === 0 ? variants : variants.filter((v) => (v.size ?? "").trim() === size);
-    const pool = sized.length > 0 ? sized : variants;
-    const colored =
-      colors.length === 0 || !color
-        ? pool
-        : pool.filter((v) => (v.color ?? "").trim() === color);
-    return (colored.length > 0 ? colored : pool)[0] ?? null;
-  }, [variants, sizes.length, colors.length, size, color]);
-
-  const unitCents = toCents(activeVariant?.price_snapshot) ?? toCents(minPrice) ?? 0;
-  const canBuy = unitCents > 0 && (sizes.length === 0 || !!size);
-
-  const sizePrices = useMemo(() => {
-    const map = new Map<string, number | null>();
-    for (const s of sizes) {
-      const ps = variants
-        .filter((v) => (v.size ?? "").trim() === s)
-        .map((v) => v.price_snapshot)
-        .filter((p): p is number => p != null && p > 0);
-      map.set(s, ps.length ? Math.min(...ps) : null);
+  const handleSubmitReview = async () => {
+    const body = reviewBody.trim();
+    if (body.length < 10) {
+      setReviewStatus("Please write a few words (at least 10 characters).");
+      return;
     }
-    return map;
-  }, [variants, sizes]);
-
-  const handleAddToBag = () => {
-    if (!canBuy) return;
-    addToBag();
-    setAdded(true);
-    setBuyNowNote("");
-    window.setTimeout(() => setAdded(false), 2400);
-  };
-
-  const handleBuyNow = () => {
-    if (!canBuy) return;
-    // Checkout flow is a separate build; keep the existing prod behavior.
-    setBuyNowNote("Checkout coming soon — your bag is ready when you are.");
-    setAdded(false);
-    window.setTimeout(() => setBuyNowNote(""), 3200);
-  };
-
-  const brand = product.brand_name ?? "UnSaid";
-
-  return (
-    <div className="min-w-0">
-      {/* 1 — Brand eyebrow */}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-neutral-700">{brand}</p>
-      </div>
-
-      {/* 2 — Title */}
-      <h1 className="mt-2 text-[28px] font-bold leading-[1.18] tracking-[-0.01em] text-neutral-900 lg:text-[32px]">
-        {product.name}
-      </h1>
-
-      {/* 3 — Rating (honest: no review data in the DB yet) */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
-        <PdpStars value={0} size={15} />
-        <a href="#reviews" className="text-neutral-400 hover:underline">
-          No reviews yet
-        </a>
-      </div>
-
-      {/* 4 — Price */}
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span
-          className="text-[30px] font-bold leading-none tracking-[-0.01em]"
-          style={{ color: RED }}
-        >
-          {unitCents > 0 ? formatCents(unitCents) : "—"}
-        </span>
-        {variants.length > 0 && (
-          <span className="text-[13px] font-medium text-neutral-500">
-            {variants.length} {variants.length === 1 ? "option" : "options"}
-          </span>
-        )}
-      </div>
-
-      {/* 6 — Pack Size cards */}
-      {sizes.length > 0 && (
-        <div className="mt-4">
-          <p className="text-[13px] font-bold text-neutral-900">Pack Size</p>
-          <div className="mt-2 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Pack size">
-            {sizes.map((s, i) => {
-              const isActive = size === s;
-              const p = sizePrices.get(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  onClick={() => {
-                    setSize(s);
-                    setAdded(false);
-                  }}
-                  className={`relative cursor-pointer rounded-xl border-2 bg-white px-3 py-2.5 text-left transition-colors ${
-                    isActive
-                      ? "border-[#E53935]"
-                      : "border-neutral-200 hover:border-neutral-400"
-                  }`}
-                >
-                  {i === 0 && (
-                    <span className="absolute -top-2.5 left-2 rounded-full bg-[#E53935] px-2 py-px text-[9px] font-bold uppercase tracking-[0.04em] text-white">
-                      Most Popular
-                    </span>
-                  )}
-                  <span className="block text-[13.5px] font-bold text-neutral-900">{s}</span>
-                  <span className="mt-0.5 block text-[13px] font-medium text-neutral-600">
-                    {p != null ? formatCents(toCents(p) ?? 0) : ""}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Color pills */}
-      {colors.length > 0 && (
-        <div className="mt-4">
-          <p className="text-[13px] font-bold text-neutral-900">
-            Color:{" "}
-            <span className="font-medium text-neutral-500">
-              {color || "Select color"}
-            </span>
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {colors.map((c) => {
-              const isActive = color === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => {
-                    setColor(isActive ? "" : c);
-                    setAdded(false);
-                  }}
-                  aria-pressed={isActive}
-                  className={`min-h-[40px] rounded-full border px-4 py-1.5 text-[13px] font-semibold transition-colors ${
-                    isActive
-                      ? "border-black bg-black text-white"
-                      : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-500"
-                  }`}
-                >
-                  {c}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 8 — Quantity */}
-      <div className="mt-4">
-        <p className="text-[13px] font-bold text-neutral-900">Quantity</p>
-        <div className="mt-1.5 inline-flex items-center rounded-full border border-neutral-300 bg-white">
-          <button
-            type="button"
-            onClick={() => {
-              setQty((q) => Math.max(1, q - 1));
-              setAdded(false);
-            }}
-            disabled={qty <= 1}
-            aria-label="Decrease quantity"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center text-neutral-900 transition-colors hover:text-black disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <Minus size={15} strokeWidth={2.5} />
-          </button>
-          <span className="w-8 text-center text-[14px] font-bold text-neutral-900" aria-live="polite">
-            {qty}
-          </span>
-          <button
-            type="button"
-            onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
-            disabled={qty >= MAX_QTY}
-            aria-label="Increase quantity"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center text-neutral-900 transition-colors hover:text-black disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <Plus size={15} strokeWidth={2.5} />
-          </button>
-        </div>
-      </div>
-
-      {/* 10 — Add to Bag (red) */}
-      <button
-        type="button"
-        onClick={handleAddToBag}
-        disabled={!canBuy}
-        className={`mt-3 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-bold tracking-[0.01em] transition-colors ${
-          canBuy
-            ? "cursor-pointer bg-[#E53935] text-white hover:bg-[#d32f2f]"
-            : "cursor-not-allowed bg-neutral-200 text-neutral-500"
-        }`}
-      >
-        {added ? (
-          <span className="inline-flex items-center gap-2">
-            <Check size={17} strokeWidth={2.5} /> Added to bag
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-2">
-            <ShoppingBag size={17} /> Add to Bag
-          </span>
-        )}
-      </button>
-
-      {/* 11 — Buy Now (black outline) */}
-      <button
-        type="button"
-        onClick={handleBuyNow}
-        disabled={!canBuy}
-        className={`mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border-2 border-black bg-white px-6 text-[15px] font-bold tracking-[0.01em] transition-colors ${
-          canBuy
-            ? "cursor-pointer text-black hover:bg-neutral-100"
-            : "cursor-not-allowed border-neutral-200 text-neutral-400"
-        }`}
-      >
-        Buy Now
-      </button>
-      {buyNowNote && (
-        <p role="status" className="mt-2 text-[13px] font-medium text-neutral-600">
-          {buyNowNote}
-        </p>
-      )}
-      {added && (
-        <p className="mt-3 flex items-center gap-2 text-[13.5px] text-neutral-700">
-          <Check size={15} strokeWidth={2.5} style={{ color: RED }} />
-          Added to your bag.
-          <Link href="/shop" className="font-bold text-black underline underline-offset-4">
-            Keep shopping
-          </Link>
-        </p>
-      )}
-      {!canBuy && sizes.length > 0 && (
-        <p className="mt-2 text-[13px] font-medium text-neutral-500">
-          Select a size to add to your bag.
-        </p>
-      )}
-
-      {/* 12 — Shipping + seller line */}
-      <p className="mt-4 flex items-center gap-2 text-[13px] text-neutral-600">
-        <Truck size={16} aria-hidden className="shrink-0" />
-        Free shipping on orders over $75 <span aria-hidden className="text-neutral-300">·</span> Sold by{" "}
-        <span className="font-bold text-neutral-900">UnSaid</span>
-      </p>
-
-      {cartCount > 0 && !added && (
-        <p className="mt-2 text-[13px] text-neutral-600">
-          {cartCount} {cartCount === 1 ? "item" : "items"} in your bag ·{" "}
-          <Link href="/shop" className="font-bold text-black underline underline-offset-4">
-            Keep shopping
-          </Link>
-        </p>
-      )}
-    </div>
-  );
-}
-
-// ── Info tabs — aapawz PdpInfoTabs, verbatim ────────────────────────
-// Simple underline tabs. UnSaid tabs: Details | Specifications |
-// Shipping & Returns.
-
-export type PdpInfoTab = { id: string; label: string; content: React.ReactNode };
-
-export function PdpInfoTabs({ tabs }: { tabs: PdpInfoTab[] }) {
-  const [active, setActive] = useState(tabs[0]?.id);
-  if (tabs.length === 0) return null;
-  return (
-    <section className="bg-white px-4 py-8 sm:px-6 lg:px-10 lg:py-10" aria-label="Product information">
-      <div className="mx-auto max-w-7xl">
-        <div role="tablist" className="flex gap-7 overflow-x-auto border-b border-neutral-200">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={active === t.id}
-              onClick={() => setActive(t.id)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-1 py-3 text-[14px] transition-colors ${
-                active === t.id
-                  ? "border-neutral-900 font-bold text-neutral-900"
-                  : "border-transparent font-medium text-neutral-500 hover:text-neutral-900"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {tabs.map((t) => (
-          <div key={t.id} role="tabpanel" hidden={active !== t.id} className="pt-6">
-            {t.content}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// ── "You may also like" — aapawz PdpRailSection pattern ────────────
-// Card layout is the aapawz PdpRecCard verbatim; the quick-add button that
-// was brand-teal is BLACK here. It links to the product page (the shared
-// cart store requires a size selection, which happens on the PDP).
-
-function RecCard({ item }: { item: EnrichedProduct }) {
-  const cents = toCents(item.minPrice);
-  return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-shadow hover:shadow-lg">
-      <Link
-        href={`/product/${productSlug(item.name, item.id)}`}
-        className="relative block bg-white p-4"
-        aria-label={item.name}
-      >
-        <div className="flex h-44 items-center justify-center sm:h-48">
-          {item.image ? (
-            <img
-              src={item.image}
-              alt=""
-              width={400}
-              height={400}
-              loading="lazy"
-              className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
-            />
-          ) : (
-            <span className="text-[11px] text-neutral-400">No image</span>
-          )}
-        </div>
-      </Link>
-      <div className="flex flex-1 flex-col px-4 pb-4">
-        <Link href={`/product/${productSlug(item.name, item.id)}`} className="hover:underline">
-          <p className="line-clamp-2 min-h-[2.6em] text-[13.5px] font-semibold leading-snug text-neutral-900">
-            {item.name}
-          </p>
-        </Link>
-        {cents != null && (
-          <p className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-[15px] font-bold" style={{ color: RED }}>
-              {formatCents(cents)}
-            </span>
-          </p>
-        )}
-        <Link
-          href={`/product/${productSlug(item.name, item.id)}`}
-          aria-label={`View ${item.name}`}
-          className="mt-2.5 flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-neutral-300 bg-white text-[13px] font-bold text-black transition-colors hover:border-black/60 hover:bg-black/5"
-        >
-          View Product
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function YouMayAlsoLike({ recommendations }: { recommendations: EnrichedProduct[] }) {
-  // Seeded from server props. No fetch on mount, no loading state.
-  const [items] = useState<EnrichedProduct[]>(recommendations);
-  if (items.length === 0) return null;
-  return (
-    <section className="bg-white px-4 py-8 sm:px-6 lg:px-10 lg:py-10" aria-label="You may also like">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">
-              You may also like
-            </p>
-            <h2 className="mt-1 text-[22px] font-bold tracking-[-0.01em] text-neutral-900 lg:text-[24px]">
-              Things you may like
-            </h2>
-          </div>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-5">
-          {items.slice(0, 4).map((item) => (
-            <RecCard key={item.id} item={item} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ── Reviews — aapawz PdpReviews pattern ────────────────────────────
-// No review rows exist in the DB, so this renders the honest empty state
-// ("No reviews yet") plus the write-a-review form. Green (brand-teal) →
-// BLACK on the rating buttons and the submit button.
-
-type PdpReview = {
-  id: string;
-  rating: number;
-  title?: string | null;
-  body?: string | null;
-  author: string;
-  verified?: boolean;
-  createdAt?: string | null;
-};
-
-function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
-function ReviewForm({ productId }: { productId: string }) {
-  const [author, setAuthor] = useState("");
-  const [rating, setRating] = useState(5);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-
-  const submit = async () => {
-    setError(null);
-    if (author.trim().length < 2) return setError("Please add your name (at least 2 characters).");
-    if (body.trim().length < 10) return setError("Please write a few words (at least 10 characters).");
-    setSubmitting(true);
+    if (!sessionUser) {
+      setReviewStatus("Sign in to write a review.");
+      return;
+    }
+    setReviewBusy(true);
+    setReviewStatus("Sending…");
     try {
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, author, rating, title, body }),
+        body: JSON.stringify({
+          productId: record.id,
+          author: sessionUser.name || sessionUser.email,
+          rating: reviewRating,
+          title: reviewTitle.trim() || undefined,
+          body,
+        }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || "Could not submit your review. Please try again.");
-        return;
-      }
-      setDone(true);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Network error — please try again.");
+      if (!res.ok) throw new Error(data?.error || "Your review couldn't be saved.");
+      setReviewTitle("");
+      setReviewBody("");
+      setReviewRating(5);
+      setReviewStatus(
+        "Thanks — your review is awaiting moderation and will appear here once approved.",
+      );
+    } catch (err: any) {
+      setReviewStatus(err?.message || "Your review couldn't be saved — it's still in the box above.");
     } finally {
-      setSubmitting(false);
+      setReviewBusy(false);
     }
   };
 
-  if (done) {
-    return (
-      <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-8 text-center">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-black">
-          <Check size={20} strokeWidth={2.5} className="text-white" />
-        </div>
-        <p className="mt-3 text-[14px] font-bold text-neutral-900">
-          Thank you — your review is pending approval.
-        </p>
-        <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-neutral-500">
-          Our team reads every review before it appears on the site.
-        </p>
-      </div>
-    );
-  }
+  const title = displayTitle(record.rawName);
+  const images = record.media;
+  const mainImage = images[activeThumb]?.url ?? images[0]?.url ?? null;
+  const crumbs = record.breadcrumb;
+  const eyebrow = [record.brand, record.categoryLabel, record.badge]
+    .filter(Boolean)
+    .join(" · ");
+  const sellerInitial = record.sellerName.trim().charAt(0).toUpperCase();
+  const options = record.options.filter((o) => o.label && o.label.trim().length > 0);
+  const chosenOption = option ?? options[0]?.label ?? null;
 
-  const inputCls =
-    "w-full rounded-lg border border-neutral-300 bg-white px-4 py-3 text-[14px] text-neutral-900 placeholder:text-neutral-400 focus:border-black focus:outline-none focus:ring-2 focus:ring-black/10";
-  const labelCls = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500";
+  const scrollTo = (el: HTMLElement | null) =>
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const handleAdd = () => {
+    const n = Math.max(1, Math.min(99, qty));
+    const price = record.price ?? 0;
+    if (price > 0) {
+      // The shared cart store gates addToBag on a chosen size — seed it with
+      // the real selection (or "One size") so the bag count is honest.
+      setSize(chosenOption ?? "One size");
+      for (let i = 0; i < n; i++) addToBag();
+      toast(`Added ${n > 1 ? `${n} × ` : ""}${title} to your bag ✓`);
+    } else {
+      toast("Pricing for this listing is confirmed at checkout");
+    }
+  };
+
+  const handleGuestCheckout = () => {
+    handleAdd();
+    toast("Your bag is ready — checkout continues from the bag icon");
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/product/${record.slug}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title,
+          text: `${title} · ${record.price != null ? money(record.price) : ""}`,
+          url,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        toast("Product link copied");
+      } else {
+        toast("Copy this product link from your browser address bar");
+      }
+    } catch (e) {
+      if (e instanceof Error && e.name !== "AbortError") toast("Unable to share right now");
+    }
+  };
+
+  const handleSave = () => {
+    toggleSaved(record.id);
+    toast(savedHas ? "Removed from favourites" : "Saved to favourites");
+  };
+
+  const handleViewShop = () => {
+    router.push(record.sellerHref);
+  };
+
+  const toggleComposer = () => {
+    setComposerOpen((open) => {
+      if (!open) {
+        setTimeout(() => document.getElementById("conversationText")?.focus(), 60);
+      }
+      return !open;
+    });
+  };
+
+  const handleSubmitComment = async () => {
+    const value = commentText.trim();
+    if (!value) {
+      setCommentStatus("Write a question or comment first.");
+      return;
+    }
+    setCommentStatus("Sending…");
+    try {
+      const res = await fetch("/api/product-questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: record.id,
+          productName: title,
+          author: sessionUser?.name || sessionUser?.email || "Guest",
+          body: value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Your message couldn't be sent.");
+      setCommentText("");
+      setCommentStatus(`Sent — we'll reply by email, and answers appear here once published.`);
+    } catch (err: any) {
+      setCommentStatus(err?.message || "Your message couldn't be sent — it's still in the box above.");
+    }
+  };
+
+  const openShippingAccordion = () => {
+    if (shippingAccordRef.current) {
+      shippingAccordRef.current.open = true;
+      scrollTo(shippingAccordRef.current);
+    }
+  };
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-6 lg:p-8">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Write a review</p>
-      <h3 className="mt-2 text-[20px] font-bold text-neutral-900">Share your experience</h3>
+    <main className="pdp-route-wrap" aria-label={`${title} product details`}>
+      {/* Breadcrumbs — Home / shop chain / product */}
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        {crumbs.map((c) => (
+          <React.Fragment key={`${c.name}-${c.path}`}>
+            <span>/</span>
+            <Link href={c.path || "/shop"}>{c.name}</Link>
+          </React.Fragment>
+        ))}
+        <span>/</span>
+        {title}
+      </nav>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelCls} htmlFor={`rr-name-${productId}`}>
-            Your name *
-          </label>
-          <input
-            id={`rr-name-${productId}`}
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            placeholder="e.g. Maya"
-            maxLength={80}
-            className={inputCls}
-          />
-        </div>
-        <div>
-          <span className={labelCls}>Your rating *</span>
-          <div className="flex min-h-[46px] items-center gap-1.5" role="radiogroup" aria-label="Rating">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setRating(n)}
-                role="radio"
-                aria-checked={rating === n}
-                aria-label={`Rate ${n} out of 5`}
-                className={`h-11 w-11 cursor-pointer rounded-lg border text-[13px] font-bold transition-colors ${
-                  n === rating
-                    ? "border-black bg-black/10 text-black"
-                    : "border-neutral-300 bg-white text-neutral-500 hover:border-black"
-                }`}
-              >
-                {n}
-              </button>
-            ))}
+      <section className="pdp" id="product">
+        {/* LEFT — gallery, review panel */}
+        <div className="gallery">
+          <div className="mainimage">
+            {mainImage ? <img src={mainImage} alt={title} referrerPolicy="no-referrer" /> : null}
           </div>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <label className={labelCls} htmlFor={`rr-title-${productId}`}>
-          Title
-        </label>
-        <input
-          id={`rr-title-${productId}`}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Sum it up in a few words"
-          maxLength={100}
-          className={inputCls}
-        />
-      </div>
-
-      <div className="mt-4">
-        <label className={labelCls} htmlFor={`rr-body-${productId}`}>
-          Your review *
-        </label>
-        <textarea
-          id={`rr-body-${productId}`}
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          rows={4}
-          placeholder="What did you think of this piece?"
-          maxLength={1500}
-          className={inputCls}
-        />
-      </div>
-
-      {error && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-2.5 text-[13px] font-medium text-[#E53935]">
-          {error}
-        </p>
-      )}
-
-      <button
-        type="button"
-        onClick={submit}
-        disabled={submitting}
-        className={`mt-5 inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border px-8 text-[13px] font-bold uppercase tracking-[0.08em] transition-colors ${
-          submitting
-            ? "cursor-wait border-neutral-200 bg-neutral-200 text-neutral-500"
-            : "border-neutral-300 bg-white text-black hover:border-black/60 hover:bg-black/5"
-        }`}
-      >
-        {submitting ? "Submitting…" : "Submit review"}
-      </button>
-    </div>
-  );
-}
-
-function PdpReviews({ productId }: { productId: string }) {
-  // No review rows in the DB yet — honest empty state, exactly the
-  // aapawz pattern for zero reviews.
-  const reviews: PdpReview[] = [];
-  const [sort, setSort] = useState<"recent" | "highest" | "lowest">("recent");
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
-
-  const sorted = useMemo(() => {
-    const arr = [...reviews];
-    if (sort === "highest") arr.sort((x, y) => y.rating - x.rating);
-    else if (sort === "lowest") arr.sort((x, y) => x.rating - y.rating);
-    return arr;
-  }, [reviews, sort]);
-
-  return (
-    <section id="reviews" className="scroll-mt-24 bg-white px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-[20px] font-bold tracking-[-0.01em] text-neutral-900 lg:text-[22px]">
-            Customer Reviews
-          </h2>
-          <label className="flex items-center gap-2 text-[13px] text-neutral-500">
-            Sort by:
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as "recent" | "highest" | "lowest")}
-              className="cursor-pointer rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-[13px] font-medium text-neutral-900"
-            >
-              <option value="recent">Most Recent</option>
-              <option value="highest">Highest Rated</option>
-              <option value="lowest">Lowest Rated</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-5 flex flex-col gap-8 lg:flex-row lg:gap-14">
-          {/* Summary */}
-          <div className="shrink-0">
-            <div className="flex items-center gap-3">
-              <span className="text-[40px] font-bold leading-none tracking-[-0.02em] text-neutral-900">
-                —
-              </span>
-              <div>
-                <PdpStars value={0} size={16} />
-                <p className="mt-1 text-[13px] text-neutral-500">No reviews yet</p>
-              </div>
+          {images.length > 1 && (
+            <div className="thumbs">
+              {images.slice(0, 6).map((m, i) => (
+                <button
+                  key={`${m.url}-${i}`}
+                  type="button"
+                  className={`thumb ${i === activeThumb ? "active" : ""}`}
+                  aria-label={`View product image ${i + 1}`}
+                  onClick={() => setActiveThumb(i)}
+                >
+                  <img src={m.url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                </button>
+              ))}
             </div>
-          </div>
+          )}
+          <div className="galleryhint">Product photography · Select a thumbnail to explore more</div>
 
-          {/* Review list */}
-          <div className="min-w-0 flex-1">
-            {sorted.length > 0 ? (
-              <ul className="divide-y divide-neutral-200 border-y border-neutral-200">
-                {sorted.map((r) => (
-                  <li key={r.id} className="flex gap-4 py-5">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[13px] font-bold text-neutral-600" aria-hidden>
-                          {r.author.charAt(0).toUpperCase()}
-                        </span>
-                        <span className="text-[13.5px] font-bold text-neutral-900">{r.author}</span>
-                        {r.verified && (
-                          <span className="text-[11.5px] text-neutral-400">· Verified Purchase</span>
-                        )}
-                      </div>
-                      <div className="mt-2">
-                        <PdpStars value={r.rating} size={13} />
-                      </div>
-                      {r.title && (
-                        <h3 className="mt-1.5 text-[14.5px] font-bold text-neutral-900">{r.title}</h3>
-                      )}
-                      {r.body && (
-                        <p className="mt-1 max-w-2xl text-[13.5px] leading-[1.75] text-neutral-600">{r.body}</p>
-                      )}
-                      {r.createdAt && (
-                        <p className="mt-1.5 text-[12px] text-neutral-400">{fmtDate(r.createdAt)}</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={saved[r.id] ? "Unsave review" : "Save review"}
-                      aria-pressed={!!saved[r.id]}
-                      onClick={() => setSaved((s) => ({ ...s, [r.id]: !s[r.id] }))}
-                      className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-                        saved[r.id]
-                          ? "border-[#E53935] text-[#E53935]"
-                          : "border-neutral-200 text-neutral-400 hover:border-neutral-400 hover:text-neutral-700"
-                      }`}
-                    >
-                      <Heart size={16} fill={saved[r.id] ? "currentColor" : "none"} aria-hidden />
-                    </button>
-                  </li>
+          {/* Review panel — the product's REAL published reviews, plus the
+              signed-in submission form. "No reviews yet" is allowed HERE as
+              the honest empty state (the ban applies to card rating lines). */}
+          <div className="review-panel" id="reviews">
+            <div className="review-head">
+              <div>
+                <p className="review-title">Customer reviews</p>
+                <p>
+                  {record.ratingAvg != null && record.ratingCount > 0
+                    ? `${record.ratingAvg.toFixed(1)} (${record.ratingCount})`
+                    : "No reviews yet"}
+                </p>
+              </div>
+              <span className="tag">Customer feedback</span>
+            </div>
+            {record.reviews.length > 0 && (
+              <div className="review-list">
+                {record.reviews.map((r) => (
+                  <article className="review" key={r.id}>
+                    <p className="review-stars" aria-label={`Rated ${r.rating} out of 5`}>
+                      {"★".repeat(Math.max(0, Math.min(5, Math.round(r.rating))))}
+                      {"☆".repeat(5 - Math.max(0, Math.min(5, Math.round(r.rating))))}
+                    </p>
+                    {r.title && (
+                      <p className="review-headline">
+                        <strong>{r.title}</strong>
+                      </p>
+                    )}
+                    {r.body && <p>{r.body}</p>}
+                    <p className="review-meta">
+                      {r.author}
+                      {r.verified ? " · Verified buyer" : ""}
+                      {r.createdAt
+                        ? ` · ${new Date(r.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}`
+                        : ""}
+                    </p>
+                  </article>
                 ))}
-              </ul>
+              </div>
+            )}
+            {sessionUser ? (
+              <div className="review-form">
+                <p className="review-form-title">Write a review</p>
+                <div className="review-stars-input" role="radiogroup" aria-label="Your rating">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={reviewRating === n}
+                      className={reviewRating >= n ? "star active" : "star"}
+                      onClick={() => setReviewRating(n)}
+                    >
+                      {reviewRating >= n ? "★" : "☆"}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={reviewTitle}
+                  onChange={(e) => setReviewTitle(e.target.value)}
+                  maxLength={120}
+                  placeholder="Headline (optional)"
+                  aria-label="Review headline"
+                />
+                <textarea
+                  value={reviewBody}
+                  onChange={(e) => setReviewBody(e.target.value)}
+                  maxLength={2000}
+                  placeholder="How did this feel to give — or receive?"
+                  aria-label="Your review"
+                />
+                <div className="composer-actions">
+                  <p aria-live="polite">{reviewStatus}</p>
+                  <button type="button" onClick={handleSubmitReview} disabled={reviewBusy}>
+                    Submit review
+                  </button>
+                </div>
+                <p className="review-note">Reviews are published after moderation.</p>
+              </div>
             ) : (
-              <p className="rounded-2xl border border-neutral-200 bg-neutral-50 p-8 text-center text-[14px] text-neutral-500">
-                No reviews yet — be the first to share your thoughts.
+              <p className="review-note">
+                {sessionChecked ? "Sign in to write a review." : ""}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-8 max-w-3xl">
-          <ReviewForm productId={productId} />
-        </div>
-      </div>
-    </section>
-  );
-}
+        {/* RIGHT — the buy column */}
+        <div className="pdpinfo">
+          <div className="eyebrow">{eyebrow || "UnSaid edit"}</div>
+          <h1>{title}</h1>
+          <div className="price">
+            {record.price != null ? money(record.price) : "Price at checkout"}
+            {record.compareAtPrice &&
+            record.price &&
+            record.compareAtPrice > record.price ? (
+              <s>{money(record.compareAtPrice)}</s>
+            ) : null}
+          </div>
 
-// ── Page assembly ───────────────────────────────────────────────────
-// aapawz PdpExperience pattern: buy box LEFT (~40%), gallery RIGHT
-// (~60%), sticky gallery on desktop. Buy box first on mobile (decision
-// before imagery). Then info tabs, "You may also like", reviews.
-// Every section is FULL BLEED (edge-to-edge backgrounds, max-w-7xl inner).
+          {/* The REAL description only — nothing when the catalog doesn't
+              carry one (no placeholder copy). */}
+          {record.description && <p className="desc">{record.description}</p>}
 
-export function ProductDetail({
-  product,
-  variants,
-  minPrice,
-  priceRange,
-  description,
-  materials,
-  features,
-  categoryName,
-  recommendations,
-}: ProductDetailProps) {
-  const sizes = useMemo(() => {
-    const set = new Set<string>();
-    for (const v of variants) {
-      if (v.size && v.size.trim()) set.add(v.size.trim());
-    }
-    return Array.from(set);
-  }, [variants]);
+          <div className="social">
+            <button type="button" onClick={handleShare}>↗ Share product</button>
+            <button type="button" onClick={handleSave}>
+              {savedHas ? "♥ Saved to favourites" : "♡ Save to favourites"}
+            </button>
+            <button type="button" onClick={() => scrollTo(communityRef.current)}>
+              ＋ Join the conversation
+            </button>
+          </div>
 
-  const colors = useMemo(() => {
-    const set = new Set<string>();
-    for (const v of variants) {
-      if (v.color && v.color.trim()) set.add(v.color.trim());
-    }
-    return Array.from(set);
-  }, [variants]);
-
-  const galleryImages: GalleryImage[] = useMemo(() => {
-    const list: GalleryImage[] = [];
-    if (product.image_url) list.push({ url: product.image_url, alt: product.name });
-    if (Array.isArray(product.images)) {
-      for (const img of product.images) {
-        if (typeof img === "string" && img && !list.some((l) => l.url === img)) {
-          list.push({ url: img, alt: product.name });
-        }
-      }
-    }
-    return list;
-  }, [product]);
-
-  const tabs: PdpInfoTab[] = [
-    {
-      id: "details",
-      label: "Details",
-      content: (
-        <div className="max-w-3xl">
-          <p className="text-[14px] leading-[1.75] text-neutral-600">{description}</p>
-          {features.length > 0 && (
-            <ul className="mt-5 space-y-2">
-              {features.map((f, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-[13.5px] text-neutral-700">
-                  <Check size={15} strokeWidth={2.5} className="mt-0.5 shrink-0 text-neutral-900" aria-hidden />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="mt-5 text-[13px] text-neutral-500">
-            Sold by <span className="font-bold text-neutral-900">UnSaid</span>
-          </p>
-        </div>
-      ),
-    },
-    {
-      id: "specifications",
-      label: "Specifications",
-      content: materials.hasAny ? (
-        <dl className="max-w-3xl divide-y divide-neutral-100">
-          {materials.entries.map((e) => (
-            <div key={e.label} className="flex gap-6 py-3">
-              <dt className="w-40 shrink-0 text-[13px] font-bold text-neutral-900">{e.label}</dt>
-              <dd className="text-[13.5px] text-neutral-600">{e.value}</dd>
+          <div className="seller" id="seller">
+            <div className="avatar" aria-hidden="true">{sellerInitial}</div>
+            <div className="sellerinfo">
+              <strong>{record.sellerName}</strong>
+              <small>Marketplace shop · Seller profile and policies</small>
+              <button type="button" className="viewshop" onClick={handleViewShop}>
+                View seller shop ↗
+              </button>
             </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="max-w-3xl text-[14px] leading-relaxed text-neutral-500">
-          Material details being finalized.
-        </p>
-      ),
-    },
-    {
-      id: "shipping",
-      label: "Shipping & Returns",
-      content: (
-        <div className="grid max-w-4xl gap-8 sm:grid-cols-2">
-          <div>
-            <h3 className="text-[14px] font-bold text-neutral-900">Shipping</h3>
-            <p className="mt-2 text-[13.5px] leading-[1.75] text-neutral-600">
-              Every piece is made to order. Complimentary shipping on all
-              orders over $75.
-            </p>
           </div>
-          <div>
-            <h3 className="text-[14px] font-bold text-neutral-900">Returns</h3>
-            <p className="mt-2 text-[13.5px] leading-[1.75] text-neutral-600">
-              Returns are accepted within 30 days of delivery.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-  ];
 
-  return (
-    <main>
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="bg-white px-4 pt-5 sm:px-6 lg:px-10"
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-[12.5px] text-neutral-500">
-          <Link href="/shop" className="hover:text-neutral-900 hover:underline">
-            Shop
-          </Link>
-          {categoryName && (
+          {/* REAL variants only — the whole block is omitted when the
+              listing carries none (never fake size options). */}
+          {options.length > 0 && (
             <>
-              <span aria-hidden className="text-neutral-300">/</span>
-              <span>{categoryName}</span>
+              <div className="optionlabel">
+                <span>{record.optionKind === "color" ? "Choose color" : "Choose size"}</span>
+                <span aria-live="polite">{chosenOption}</span>
+              </div>
+              <div className="options">
+                {options.map((o) => (
+                  <button
+                    key={o.label}
+                    type="button"
+                    className={`option ${chosenOption === o.label ? "active" : ""}`}
+                    aria-pressed={chosenOption === o.label}
+                    onClick={() => setOption(o.label)}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
             </>
           )}
-          <span aria-hidden className="text-neutral-300">/</span>
-          <span className="font-semibold text-neutral-900">{product.name}</span>
-        </div>
-      </nav>
 
-      {/* Hero — buy box LEFT, gallery RIGHT */}
-      <section className="bg-white px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-10">
-            {/* Buy box FIRST on mobile (decision before imagery) */}
-            <div className="min-w-0">
-              <ProductBuyBox
-                product={product}
-                variants={variants}
-                minPrice={minPrice}
-                sizes={sizes}
-                colors={colors}
-              />
+          <div className="optionlabel">
+            <span>Quantity</span>
+            <span>{record.inStock ? "In stock" : "Backorder"}</span>
+          </div>
+          <div className="buyrow">
+            <div className="qty" aria-label="Quantity">
+              <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                −
+              </button>
+              <span id="qtyValue">{qty}</span>
+              <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(99, q + 1))}>
+                +
+              </button>
             </div>
-            {/* Gallery second on mobile, right on desktop */}
-            <div className="min-w-0">
-              <div className="lg:sticky lg:top-24">
-                <ProductGallery images={galleryImages} name={product.name} badges={[]} />
-              </div>
-            </div>
+            <button type="button" className="add" id="pdpAdd" onClick={handleAdd}>
+              Add to bag · {record.price != null ? money(record.price * qty) : "—"}
+            </button>
+          </div>
+          <button type="button" className="guest" id="pdpCheckout" onClick={handleGuestCheckout}>
+            Checkout as guest →
+          </button>
+          <div className="trust">
+            <span>✓</span> No account required<br />
+            <span>✓</span> Delivery terms shown before payment<br />
+            <span>✓</span> Secure checkout when connected
+          </div>
+
+          <div className="delivery">
+            <strong>Delivery &amp; returns</strong>
+            <p>Estimated delivery and seller-specific return terms should be confirmed before checkout.</p>
+            <button type="button" onClick={openShippingAccordion}>
+              View delivery details ↓
+            </button>
+          </div>
+
+          <div className="accord" id="details">
+            <details open>
+              <summary>Product details</summary>
+              {/* The description renders ONCE, in the buy column under the
+                  price — it is deliberately NOT repeated here. */}
+              {record.specifications?.trim() ? (
+                <p>{record.specifications.trim()}</p>
+              ) : (
+                <p>Confirm dimensions and product specifications with the seller before purchase.</p>
+              )}
+            </details>
+            <details>
+              <summary>Materials &amp; care</summary>
+              {record.care?.trim() ? (
+                <p>{record.care.trim()}</p>
+              ) : (
+                <p>
+                  Materials, cleaning instructions, and care information should be provided by the seller on the live listing.
+                </p>
+              )}
+            </details>
+            <details ref={shippingAccordRef}>
+              <summary>Shipping &amp; returns</summary>
+              <p>
+                Shipping estimates, delivery options, and the seller&apos;s return policy should be visible before payment.
+              </p>
+            </details>
+            <details>
+              <summary>About the seller</summary>
+              <p>
+                {record.sellerName} is a marketplace shop. Seller verification, fulfilment details, and shop policies can
+                be surfaced here.
+              </p>
+              <button type="button" className="visit-shop" onClick={handleViewShop}>
+                Visit shop profile ↗
+              </button>
+            </details>
           </div>
         </div>
       </section>
 
-      <PdpInfoTabs tabs={tabs} />
+      {/* UNSAID PICKS — REAL products from other departments. Renders only
+          when at least 2 resolve (never editorial stock cards). */}
+      {record.picks.length >= 2 && (
+        <section className="section" id="pawsly">
+          <div className="sectionhead">
+            <div>
+              <div className="eyebrow">A little help choosing</div>
+              <h2>UnSaid Picks</h2>
+            </div>
+            <p>Thoughtful suggestions built around your words, your people, and what you never quite said out loud.</p>
+          </div>
+          <div className="picks">
+            {record.picks.map((pick) => (
+              <article className="pick" key={pick.id}>
+                {pick.image && (
+                  <div className="pickimg">
+                    <img src={pick.image} alt={displayTitle(pick.name)} loading="lazy" referrerPolicy="no-referrer" />
+                  </div>
+                )}
+                <div className="pickbody">
+                  <div className="tag">{pick.brand ?? pick.kind}</div>
+                  <h3>{displayTitle(pick.name)}</h3>
+                  <p>{pick.price != null ? money(pick.price) : "Price at checkout"}</p>
+                  <Link className="picklink" href={`/product/${pick.slug}`}>
+                    View product ↗
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <YouMayAlsoLike recommendations={recommendations} />
+      {/* PICKS FOR YOUR PEOPLE — personalization band */}
+      <section className="section">
+        <div className="pawsly">
+          <div>
+            <div className="eyebrow">Personalized for your people</div>
+            <h2>Picks for your people.</h2>
+            <p>
+              Tell us a little about who you&apos;re shopping for and get a more relevant edit of keepsakes, everyday
+              essentials, and the words that say it right.
+            </p>
+          </div>
+          <button type="button" onClick={() => router.push("/signature")}>
+            Personalize my picks ↗
+          </button>
+        </div>
+      </section>
 
-      <PdpReviews productId={product.id} />
+      {/* QUESTIONS & CONVERSATION — the question & comment box */}
+      <section className="section" id="community" ref={communityRef}>
+        <div className="sectionhead">
+          <div>
+            <div className="eyebrow">Product conversation</div>
+            <h2>Questions &amp; conversation</h2>
+          </div>
+          <p>Ask us a question or share a useful tip about this product.</p>
+        </div>
+        <div className="conversation-line">
+          <span>Have a question about this product?</span>
+          <button
+            className="conversation-plus"
+            type="button"
+            aria-label="Start a conversation"
+            aria-expanded={composerOpen}
+            onClick={toggleComposer}
+          >
+            {composerOpen ? "−" : "＋"}
+          </button>
+        </div>
+        {composerOpen && (
+          <div className="conversation-composer" id="conversationComposer">
+            <textarea
+              id="conversationText"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              maxLength={500}
+              placeholder="Write your question or comment…"
+              aria-label="Write your question or comment"
+            />
+            <div className="composer-actions">
+              <p id="commentStatus" aria-live="polite">{commentStatus}</p>
+              <button type="button" onClick={handleSubmitComment}>Submit</button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* YOU MAY ALSO LIKE — real related products */}
+      {record.related.length > 0 && (
+        <section className="section" id="related">
+          <div className="sectionhead">
+            <div>
+              <div className="eyebrow">More to discover</div>
+              <h2>You may also like</h2>
+            </div>
+            <p>Related items from across the marketplace, without distracting from the product and its buy box.</p>
+          </div>
+          <div className="related">
+            {record.related.map((p) => (
+              <Link
+                href={`/product/${p.slug}`}
+                className="rel"
+                key={p.id}
+                aria-label={`View ${displayTitle(p.name)}`}
+              >
+                {p.image && (
+                  <img src={p.image} alt={displayTitle(p.name)} loading="lazy" referrerPolicy="no-referrer" />
+                )}
+                <div className="relbody">
+                  <small>{p.kind}</small>
+                  <h3>{displayTitle(p.name)}</h3>
+                  <strong>{p.price != null ? money(p.price) : "—"}</strong>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className={`pdptoast ${toastVisible ? "show" : ""}`} role="status" aria-live="polite">
+        {toastMessage}
+      </div>
     </main>
   );
 }
