@@ -12,6 +12,11 @@ import { getTenantId } from "@/lib/tenant";
  *     link order_items.design_publication_id resolves through)
  *   designs.published_product_id + status='published'
  *   provider_jobs audit row for the whole operation
+ *   supplier_catalog_products/supplier_catalog_variants MIRROR rows
+ *     (id = the storefront product id) — this is what makes publishing
+ *     create the product page by default: the PDP and the shop grid
+ *     read the supplier catalog, so the mirror IS the product page.
+ *     Unpublishing deletes the mirror (it is a pure projection).
  *
  * Idempotent: re-publishing a design updates its existing product and
  * variants instead of creating duplicates.
@@ -34,6 +39,7 @@ export interface PublishResult {
   productId: string;
   slug: string;
   url: string;
+  pdpUrl: string;
   variantCount: number;
   created: boolean;
 }
@@ -84,7 +90,7 @@ export async function publishDesign(
   // has multiple FKs to suppliers, so embedding is ambiguous (PGRST201).
   const { data: catalog } = await db
     .from("supplier_catalog_products")
-    .select("id, name, supplier_id, category_id")
+    .select("id, name, supplier_id, category_id, image_url")
     .eq("id", design.supplier_catalog_product_id)
     .single();
   let supplierSlug = "supplier";
@@ -99,7 +105,7 @@ export async function publishDesign(
 
   const { data: catalogVariants } = await db
     .from("supplier_catalog_variants")
-    .select("id, external_id, size, color, price_snapshot")
+    .select("id, external_id, size, color, price_snapshot, print_specs")
     .eq("supplier_catalog_product_id", design.supplier_catalog_product_id)
     .order("price_snapshot", { ascending: true })
     .limit(100);
@@ -241,6 +247,7 @@ export async function publishDesign(
     }
 
     const variantIds: string[] = [];
+    const mirrorVariants: { sku: string; size: string | null; color: string | null; print_specs: unknown }[] = [];
     // Variants reused from another product (tenant SKU collision) —
     // if every variant resolves there, that product is adopted below.
     const foreignVariantProducts = new Map<string, string>();
@@ -253,6 +260,7 @@ export async function publishDesign(
       const sku = cv.external_id
         ? `${supplierSlug.toUpperCase()}-${cv.external_id}`
         : `UNSAID-${productId!.slice(0, 8).toUpperCase()}`;
+      mirrorVariants.push({ sku, size: cv.size ?? null, color: cv.color ?? null, print_specs: (cv as any).print_specs ?? {} });
       const existingId = bySku.get(sku);
       if (existingId) {
         await db
@@ -352,6 +360,70 @@ export async function publishDesign(
       .update({ status: "published", published_product_id: productId })
       .eq("id", designId);
 
+    // ── Product-page mirror ──────────────────────────────────────
+    // The PDP (/product/[id]) and the shop grid read
+    // supplier_catalog_products, NOT the storefront products table.
+    // Publishing therefore also upserts a catalog mirror keyed by the
+    // SAME id as the storefront product, so the product page exists
+    // the moment the product card does. Gallery prefers the design's
+    // own mockup (public design-files bucket) and falls back to the
+    // source catalog product's image.
+    let pdpMirrored = false;
+    if (catalog?.supplier_id) {
+      const supabaseUrl =
+        process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
+      const mockupUrl = (design as any).mockup_path
+        ? `${supabaseUrl}/storage/v1/object/public/design-files/${(design as any).mockup_path}`
+        : null;
+      const imageUrl = mockupUrl || (catalog as any).image_url || null;
+      const { error: mirrorErr } = await db
+        .from("supplier_catalog_products")
+        .upsert(
+          {
+            id: productId,
+            supplier_id: catalog.supplier_id,
+            external_id: `studio-${designId}`,
+            external_id_type: "studio",
+            name: title,
+            brand_name: "UnSaid",
+            category_id: categoryId,
+            image_url: imageUrl,
+            images: imageUrl ? [imageUrl] : [],
+            slug: productRow?.slug ?? null,
+            variant_count: mirrorVariants.length,
+          },
+          { onConflict: "id" },
+        );
+      if (mirrorErr) throw mirrorErr;
+      // Refresh this product's mirror variants, then upsert on the
+      // (supplier_id, external_id) key — the same tenant-SKU adoption
+      // semantics as product_variants above.
+      await db
+        .from("supplier_catalog_variants")
+        .delete()
+        .eq("supplier_catalog_product_id", productId!);
+      if (mirrorVariants.length) {
+        const { error: mvErr } = await db
+          .from("supplier_catalog_variants")
+          .upsert(
+            mirrorVariants.map((mv) => ({
+              id: randomUUID(),
+              supplier_id: catalog.supplier_id,
+              supplier_catalog_product_id: productId,
+              external_id: mv.sku,
+              name: [mv.size, mv.color].filter(Boolean).join(" / ") || title,
+              size: mv.size,
+              color: mv.color,
+              print_specs: mv.print_specs ?? {},
+              price_snapshot: price,
+            })),
+            { onConflict: "supplier_id,external_id" },
+          );
+        if (mvErr) throw mvErr;
+      }
+      pdpMirrored = true;
+    }
+
     if (job) {
       await db
         .from("provider_jobs")
@@ -363,6 +435,8 @@ export async function publishDesign(
             slug: productRow?.slug,
             variantCount: variantIds.length,
             created,
+            pdpUrl: `/product/${productId}`,
+            pdpMirrored,
           },
           finished_at: now,
         })
@@ -373,6 +447,7 @@ export async function publishDesign(
       productId: productId!,
       slug: productRow?.slug ?? "",
       url: `/products/${productRow?.slug ?? ""}`,
+      pdpUrl: `/product/${productId}`,
       variantCount: variantIds.length,
       created,
     };
@@ -383,6 +458,8 @@ export async function publishDesign(
     // with a duplicate-SKU error. Only the attempt's own product is
     // removed — an adopted/pre-existing product is never touched.
     if (created && productId) {
+      await db.from("supplier_catalog_variants").delete().eq("supplier_catalog_product_id", productId);
+      await db.from("supplier_catalog_products").delete().eq("id", productId);
       await db.from("design_publications").delete().eq("design_id", designId);
       await db.from("product_variants").delete().eq("product_id", productId);
       await db.from("products").delete().eq("id", productId);
@@ -415,6 +492,16 @@ export async function unpublishDesign(db: Db, designId: string): Promise<void> {
     await db
       .from("products")
       .update({ status: "draft" })
+      .eq("id", design.published_product_id);
+    // The catalog mirror is a pure projection of the published
+    // product — unpublishing removes the product page with the card.
+    await db
+      .from("supplier_catalog_variants")
+      .delete()
+      .eq("supplier_catalog_product_id", design.published_product_id);
+    await db
+      .from("supplier_catalog_products")
+      .delete()
       .eq("id", design.published_product_id);
   }
   await db

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
 import { publishDesign, unpublishDesign } from "@/lib/fabric/publish";
@@ -131,6 +132,9 @@ export async function POST(
           );
         }
         const result = await publishDesign(db, id);
+        // The PDP route is ISR-cached (24h) — bust any cached 404 so
+        // the product page is live the moment publish returns.
+        try { revalidatePath(`/product/${result.productId}`); } catch { /* non-request context */ }
         return NextResponse.json({ ok: true, status: "published", ...result });
       }
       case "unpublish": {
@@ -141,6 +145,9 @@ export async function POST(
           );
         }
         await unpublishDesign(db, id);
+        if (design.published_product_id) {
+          try { revalidatePath(`/product/${design.published_product_id}`); } catch { /* non-request context */ }
+        }
         return NextResponse.json({ ok: true, status: "ready_to_publish" });
       }
       case "archive": {
