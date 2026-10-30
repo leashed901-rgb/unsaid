@@ -77,6 +77,7 @@ export const OCCASION_EXPANSIONS: { key: string; pattern: RegExp; keywords: stri
   { key: "valentine", pattern: /valentine/i, keywords: ["valentine", "love"] },
   { key: "pet", pattern: /\b(dog|cat|pet|puppy|kitten)\b/i, keywords: ["dog", "pet"] },
   { key: "anniversary", pattern: /anniversary/i, keywords: ["anniversary", "love"] },
+  { key: "graduation", pattern: /graduat/i, keywords: ["graduation", "graduate"] },
 ];
 
 export function parseBudget(message: string): number | null {

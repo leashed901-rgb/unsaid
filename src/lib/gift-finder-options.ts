@@ -22,10 +22,10 @@ export const OCCASIONS: { value: string; label: string; expansionKey: string }[]
   { value: "wedding", label: "Wedding", expansionKey: "wedding" },
   { value: "anniversary", label: "Anniversary", expansionKey: "anniversary" },
   { value: "birthday", label: "Birthday", expansionKey: "birthday" },
-  { value: "new-baby", label: "New baby", expansionKey: "new baby" },
+  { value: "new-baby", label: "New baby", expansionKey: "baby" },
   { value: "graduation", label: "Graduation", expansionKey: "graduation" },
-  { value: "thank-you", label: "Thank you", expansionKey: "thank you" },
-  { value: "holiday", label: "The holidays", expansionKey: "holidays" },
+  { value: "thank-you", label: "Thank you", expansionKey: "thankyou" },
+  { value: "holiday", label: "The holidays", expansionKey: "christmas" },
 ];
 
 export const MATERIALS: { value: string; label: string }[] = [
