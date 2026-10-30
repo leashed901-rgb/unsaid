@@ -41,6 +41,7 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -1726,6 +1727,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     } = props;
 
     const stageRef = useRef<Konva.Stage | null>(null);
+    /** The editor's root element (.fabric-canvas-frame) — the fit
+     *  measurement walks up from here to the canvas-area box. */
+    const frameDivRef = useRef<HTMLDivElement | null>(null);
     const bgLayerRef = useRef<Konva.Layer | null>(null);
     const guideLayerRef = useRef<Konva.Layer | null>(null);
     const designLayerRef = useRef<Konva.Layer | null>(null);
@@ -2038,6 +2042,61 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const [view, setView] = useState({ k: 1, x: 0, y: 0 });
     const viewRef = useRef(view);
     viewRef.current = view;
+
+    // ── Fit-to-column baseline (owner order 2026-10-30) ──────────
+    // The stage used to render at a hard-fixed 420×500 CSS px
+    // (STAGE_WIDTH × STAGE_HEIGHT at zoom 1) no matter how wide the
+    // canvas column is — the owner's screenshot showed the small
+    // board marooned in dead dotted space. Now the board EXPANDS to
+    // the space it is given: `fit` is the largest uniform scale at
+    // which the whole 420×500 design space fits inside the measured
+    // .canvas-area box (its content box, padding excluded), and the
+    // rendered stage scale becomes zoom × fit × view.k. The `zoom`
+    // prop is thereby RE-BASED: 100% = fit-to-column, and the
+    // parent's % label, +/− buttons and Reset all speak relative to
+    // fit with no parent change. Design units never change — design
+    // space stays 420×500, and every export ratio that used to
+    // divide by `zoom` now divides by effZoom, so print grids and
+    // export dimensions are computed exactly as before.
+    // Fit is the min of the two axis fits (aspect kept, whole board
+    // visible, centered by the area's place-items): a purely
+    // width-driven fit would overflow the area's height more than
+    // twofold at the owner's own screen size, and .canvas-area is
+    // overflow:hidden — the board would be clipped, not fitted.
+    // The observed box (.canvas-area) does not resize when fit
+    // changes (flex:1, overflow hidden), so no observer loop.
+    const [fit, setFit] = useState(1);
+    useLayoutEffect(() => {
+      const host =
+        frameDivRef.current?.closest(".canvas-area") ??
+        frameDivRef.current?.parentElement?.parentElement ??
+        null;
+      if (!host) return;
+      const measure = () => {
+        const cs = window.getComputedStyle(host);
+        const w =
+          host.clientWidth -
+          (parseFloat(cs.paddingLeft) || 0) -
+          (parseFloat(cs.paddingRight) || 0);
+        const h =
+          host.clientHeight -
+          (parseFloat(cs.paddingTop) || 0) -
+          (parseFloat(cs.paddingBottom) || 0);
+        if (w <= 0 || h <= 0) return;
+        const next = Math.min(w / STAGE_WIDTH, h / STAGE_HEIGHT);
+        const clamped = Math.min(5, Math.max(0.4, next));
+        setFit((prev) =>
+          Math.abs(prev - clamped) > 0.002 ? clamped : prev,
+        );
+      };
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const ro = new ResizeObserver(measure);
+      ro.observe(host);
+      return () => ro.disconnect();
+    }, []);
+    /** Effective baseline scale: the zoom prop re-based onto fit. */
+    const effZoom = zoom * fit;
     const [spaceHeld, setSpaceHeld] = useState(false);
     // Synchronous mirror of spaceHeld: the key listener sets it in the
     // event handler itself, so a press that lands in the same frame as
@@ -2090,21 +2149,21 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         const pointer = stage.getPointerPosition();
         if (!pointer) return;
         const cur = viewRef.current;
-        const total = zoom * cur.k;
+        const total = effZoom * cur.k;
         const designPt = {
           x: (pointer.x - cur.x) / total,
           y: (pointer.y - cur.y) / total,
         };
         const factor = e.evt.deltaY < 0 ? 1.09 : 1 / 1.09;
         const k = Math.min(3, Math.max(0.45, cur.k * factor));
-        const totalNext = zoom * k;
+        const totalNext = effZoom * k;
         setView({
           k,
           x: pointer.x - designPt.x * totalNext,
           y: pointer.y - designPt.y * totalNext,
         });
       },
-      [zoom],
+      [effZoom],
     );
 
     const maybeStartPan = useCallback(
@@ -2328,8 +2387,10 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       handleDrawEnd();
     }, [endPan, handleDrawEnd, handleEraseEnd, tool, onSelect]);
 
-    // Run `fn` with the stage transform reset to the plain prop zoom,
-    // so exports never see the view-only pan/zoom transform.
+    // Run `fn` with the stage transform reset to the fitted baseline
+    // scale (effZoom, no pan), so exports never see the view-only
+    // pan/zoom transform — and never the fit either, beyond the same
+    // baseline the export ratios divide back out.
     const withViewReset = useCallback(
       <T,>(fn: () => T): T => {
         const stage = stageRef.current;
@@ -2340,7 +2401,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           x: stage.x(),
           y: stage.y(),
         };
-        stage.scale({ x: zoom, y: zoom });
+        stage.scale({ x: effZoom, y: effZoom });
         stage.position({ x: 0, y: 0 });
         stage.draw();
         try {
@@ -2351,7 +2412,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           stage.draw();
         }
       },
-      [zoom],
+      [effZoom],
     );
 
     // Masked images render through a cached group; re-cache those
@@ -2493,7 +2554,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
             const area = layout.areaStageRect;
             tr?.nodes([]);
             const ratio =
-              layout.spec.printWidthPx / (area.width * zoom);
+              layout.spec.printWidthPx / (area.width * effZoom);
             const url = withViewReset(() =>
               withMaskRatio(ratio, () =>
                 layer.toDataURL({
@@ -2518,8 +2579,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           tr?.nodes([]);
           // Output must land on the exact spec grid regardless of the
           // on-screen zoom: layer coords are pre-zoom, the layer's
-          // absolute scale includes zoom, so divide it back out.
-          const ratio = templateMeta.spec.widthPx / (trim.width * zoom);
+          // absolute scale includes the fitted baseline, so divide
+          // it back out.
+          const ratio = templateMeta.spec.widthPx / (trim.width * effZoom);
           const url = withViewReset(() =>
             withMaskRatio(ratio, () =>
               layer.toDataURL({
@@ -2539,14 +2601,17 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           tr?.getLayer()?.batchDraw();
           return url;
         },
+        // Total zoom RELATIVE TO FIT — the same number the parent's
+        // % label shows (100% = fit-to-column, wheel zoom included).
         getZoom: () => zoom * viewRef.current.k,
       }),
       [zoom, selectedId, templateMeta, withViewReset, withMaskRatio],
     );
 
-    // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).
-    const stageWidth = STAGE_WIDTH * zoom;
-    const stageHeight = STAGE_HEIGHT * zoom;
+    // Stage dimensions scale with the fitted baseline (zoom × fit):
+    // at 100% the board fills the measured canvas column.
+    const stageWidth = STAGE_WIDTH * effZoom;
+    const stageHeight = STAGE_HEIGHT * effZoom;
     // CP2 ghost: our stored copy of the supplier's template shading
     // image once ingested, else the supplier CDN original.
     const ghostUrl = stageLayout
@@ -2555,6 +2620,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
 
     return (
       <div
+        ref={frameDivRef}
         className="fabric-canvas-frame"
         style={{ width: stageWidth, height: stageHeight, position: "relative" }}
         data-zoom={zoom}
@@ -2594,8 +2660,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           ref={stageRef}
           width={stageWidth}
           height={stageHeight}
-          scaleX={zoom * view.k}
-          scaleY={zoom * view.k}
+          scaleX={effZoom * view.k}
+          scaleY={effZoom * view.k}
           x={view.x}
           y={view.y}
           onWheel={handleWheel}
@@ -2816,8 +2882,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 key={`snap-v-${x}`}
                 points={[x, -60, x, STAGE_HEIGHT + 60]}
                 stroke="#e45173"
-                strokeWidth={1 / zoom}
-                dash={[5 / zoom, 4 / zoom]}
+                strokeWidth={1 / effZoom}
+                dash={[5 / effZoom, 4 / effZoom]}
               />
             ))}
             {snapGuides.h.map((y) => (
@@ -2825,8 +2891,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 key={`snap-h-${y}`}
                 points={[-60, y, STAGE_WIDTH + 60, y]}
                 stroke="#e45173"
-                strokeWidth={1 / zoom}
-                dash={[5 / zoom, 4 / zoom]}
+                strokeWidth={1 / effZoom}
+                dash={[5 / effZoom, 4 / effZoom]}
               />
             ))}
             {/* Eraser preview: the swept trail and the brush circle.
@@ -2839,8 +2905,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               <Line
                 points={eraseTrail}
                 stroke="#e45173"
-                strokeWidth={1.5 / zoom}
-                dash={[4 / zoom, 3 / zoom]}
+                strokeWidth={1.5 / effZoom}
+                dash={[4 / effZoom, 3 / effZoom]}
                 lineCap="round"
                 lineJoin="round"
               />
@@ -2851,7 +2917,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 y={eraseCursor.y}
                 radius={eraseRadius}
                 stroke="#e45173"
-                strokeWidth={1.2 / zoom}
+                strokeWidth={1.2 / effZoom}
                 fill="#e451730d"
               />
             )}
@@ -2867,7 +2933,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           key={editingTarget?.id ?? "none"}
           stageRef={stageRef}
           node={editingTarget}
-          zoom={zoom}
+          zoom={effZoom}
           stageMap={stageTextMap}
           viewKey={`${view.k},${view.x},${view.y}`}
           onCommit={(text) => {
