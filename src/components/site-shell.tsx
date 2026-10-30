@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
+import { taxonomy } from "@/lib/taxonomy";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
 
 // SiteShell wraps every page with the storefront chrome:
@@ -184,22 +185,59 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <div className="art-orb" />
               </div>
             </div>
-            <div className="mega-groups">
-              {menus[activeMenu].groups.map((group) => (
-                <div className="mega-group" key={group.title}>
-                  <h3>{group.title}</h3>
-                  {group.links.map((link) => (
-                    <Link
-                      href={link.href}
-                      key={link.label}
-                      onClick={() => setActiveMenu(null)}
-                    >
-                      {link.label} <ArrowUpRight size={12} />
-                    </Link>
-                  ))}
-                </div>
-              ))}
-            </div>
+            {activeMenu === "Shop" ? (
+              /* Shop mega menu — generated from the STATIC taxonomy
+                 (13 departments, 251 nodes). Every link is a real
+                 /shop page in the static tree: no 404s, no hardcoded
+                 category links. */
+              <div className="mega-groups">
+                {taxonomy.map((dept) => (
+                  <div className="mega-group" key={dept.slug}>
+                    <h3>
+                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
+                        {dept.name}
+                      </Link>
+                    </h3>
+                    {dept.children.slice(0, 7).map((child) => (
+                      <Link
+                        href={`/shop/${dept.slug}/${child.slug}`}
+                        key={child.slug}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        {child.name} <ArrowUpRight size={12} />
+                      </Link>
+                    ))}
+                    {dept.children.length > 7 && (
+                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
+                        View all {dept.name} <ArrowUpRight size={12} />
+                      </Link>
+                    )}
+                    {dept.children.length === 0 && (
+                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
+                        Shop {dept.name} <ArrowUpRight size={12} />
+                      </Link>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mega-groups">
+                {menus[activeMenu].groups.map((group) => (
+                  <div className="mega-group" key={group.title}>
+                    <h3>{group.title}</h3>
+                    {group.links.map((link) => (
+                      <Link
+                        href={link.href}
+                        key={link.label}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        {link.label} <ArrowUpRight size={12} />
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -374,20 +412,40 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <X size={22} />
               </button>
             </div>
-            {Object.entries(menus).map(([key, menu]) => (
-              <details key={key} className="mobile-menu-group">
-                <summary>{key}<Plus size={16} /></summary>
-                {menu.groups.flatMap((g) => g.links).map((link) => (
+            {/* Shop departments — from the static taxonomy tree. */}
+            {taxonomy.map((dept) => (
+              <details key={dept.slug} className="mobile-menu-group">
+                <summary>{dept.name}<Plus size={16} /></summary>
+                <Link href={`/shop/${dept.slug}`} onClick={() => setMobileMenu(false)}>
+                  All {dept.name}
+                </Link>
+                {dept.children.map((child) => (
                   <Link
-                    key={link.label}
-                    href={link.href}
+                    key={child.slug}
+                    href={`/shop/${dept.slug}/${child.slug}`}
                     onClick={() => setMobileMenu(false)}
                   >
-                    {link.label}
+                    {child.name}
                   </Link>
                 ))}
               </details>
             ))}
+            {Object.entries(menus)
+              .filter(([key]) => key !== "Shop")
+              .map(([key, menu]) => (
+                <details key={key} className="mobile-menu-group">
+                  <summary>{key}<Plus size={16} /></summary>
+                  {menu.groups.flatMap((g) => g.links).map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMobileMenu(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </details>
+              ))}
             <Link
               href="/shop"
               className="button button-dark drawer-cta"
