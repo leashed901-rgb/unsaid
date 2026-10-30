@@ -20,7 +20,7 @@ import type { NextRequest } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
 import { PLATFORM_TENANT_ID } from "@/lib/fabric/publish";
-import { BUCKETS, signedUrl, uploadBytes } from "@/lib/fabric/storage";
+import { BUCKETS, signedUrl, uploadBytes, uploadDataUrl } from "@/lib/fabric/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,6 +65,15 @@ interface InspireBody {
   ratio?: unknown;
   width?: unknown;
   height?: unknown;
+  /**
+   * Sketch-to-AI: a data-URL PNG of the user's sketch board. When
+   * present, the sketch is first saved to the design's asset vault,
+   * then offered to Pollinations as an image-to-image input
+   * (model "kontext"). If that path is unavailable, the response
+   * reports mode "reference": the sketch stays pinned as the
+   * reference and the picture is generated from the words alone.
+   */
+  imageDataUrl?: unknown;
 }
 
 export async function POST(req: NextRequest) {
@@ -130,26 +139,110 @@ export async function POST(req: NextRequest) {
     `${prompt}. ${suffix}, avoid mockup photography, ` +
     "avoid garment/product photos, no watermark";
 
-  const url = new URL(
-    `${POLLINATIONS_BASE}/image/${encodeURIComponent(finalPrompt)}`,
-  );
-  url.searchParams.set("model", "flux");
-  url.searchParams.set("width", String(genWidth));
-  url.searchParams.set("height", String(genHeight));
-  url.searchParams.set("nologo", "true");
+  const db = createServerClient();
+  const slug =
+    prompt
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "concept";
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(url, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(90_000),
-    });
-  } catch {
-    return Response.json(
-      { error: "Image generation timed out. Try again." },
-      { status: 504 },
+  // ── Sketch-to-AI (whiteboard delivery) ──────────────────────────
+  // Save the sketch to the design's asset vault FIRST (it is the
+  // user's own work — it must survive even if generation fails),
+  // then try image-to-image with it. Any failure of the img2img
+  // attempt falls back to words-only generation with the sketch
+  // reported back as the pinned reference (mode "reference").
+  let mode: "text" | "img2img" | "reference" = "text";
+  let genModel = "flux";
+  let sketchAssetId: string | null = null;
+  let sketchImageUrl: string | null = null;
+  let upstream: Response | null = null;
+
+  const sketchDataUrl =
+    typeof body.imageDataUrl === "string" &&
+    body.imageDataUrl.startsWith("data:image/") &&
+    body.imageDataUrl.length < 12_000_000
+      ? body.imageDataUrl
+      : null;
+  if (sketchDataUrl) {
+    try {
+      const sketchPath = `sketches/${Date.now()}-${slug}.png`;
+      const ref = (await uploadDataUrl(db, BUCKETS.assets, sketchPath, sketchDataUrl)).ref;
+      const { data: sketchAsset } = await db
+        .from("design_assets")
+        .insert({
+          tenant_id: PLATFORM_TENANT_ID,
+          project_id: typeof body.projectId === "string" ? body.projectId : null,
+          design_id: typeof body.designId === "string" ? body.designId : null,
+          kind: "sketch",
+          storage_path: sketchPath,
+          bucket: BUCKETS.assets,
+          mime_type: "image/png",
+          provider: "studio-sketch",
+          prompt,
+          metadata: { source: "whiteboard" },
+        })
+        .select("id")
+        .single();
+      sketchAssetId = sketchAsset?.id ?? null;
+      sketchImageUrl = await signedUrl(db, ref);
+
+      if (sketchImageUrl) {
+        const i2i = new URL(
+          `${POLLINATIONS_BASE}/image/${encodeURIComponent(finalPrompt)}`,
+        );
+        i2i.searchParams.set("model", "kontext");
+        i2i.searchParams.set("image", sketchImageUrl);
+        i2i.searchParams.set("width", String(genWidth));
+        i2i.searchParams.set("height", String(genHeight));
+        i2i.searchParams.set("nologo", "true");
+        try {
+          const r = await fetch(i2i, {
+            headers: { Authorization: `Bearer ${apiKey}` },
+            cache: "no-store",
+            signal: AbortSignal.timeout(90_000),
+          });
+          const ct = r.headers.get("content-type") ?? "";
+          if (r.ok && ct.startsWith("image/")) {
+            upstream = r;
+            mode = "img2img";
+            genModel = "kontext";
+          } else {
+            mode = "reference";
+          }
+        } catch {
+          mode = "reference";
+        }
+      }
+    } catch {
+      // Vault/generation hiccup on the sketch path — never lose the
+      // request: fall through to the plain text-to-image flow.
+      mode = "reference";
+    }
+  }
+
+  if (!upstream) {
+    const url = new URL(
+      `${POLLINATIONS_BASE}/image/${encodeURIComponent(finalPrompt)}`,
     );
+    url.searchParams.set("model", "flux");
+    url.searchParams.set("width", String(genWidth));
+    url.searchParams.set("height", String(genHeight));
+    url.searchParams.set("nologo", "true");
+
+    try {
+      upstream = await fetch(url, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(90_000),
+      });
+    } catch {
+      return Response.json(
+        { error: "Image generation timed out. Try again." },
+        { status: 504 },
+      );
+    }
   }
 
   if (!upstream.ok) {
@@ -187,13 +280,6 @@ export async function POST(req: NextRequest) {
   const bytes = Buffer.from(await upstream.arrayBuffer());
 
   // Persist to Supabase Storage + index in design_assets (§12.3).
-  const db = createServerClient();
-  const slug =
-    prompt
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "concept";
   const path = `inspiration/${Date.now()}-${slug}.png`;
   const ref = await uploadBytes(db, BUCKETS.assets, path, bytes, "image/png");
 
@@ -211,7 +297,13 @@ export async function POST(req: NextRequest) {
       height: genHeight,
       provider: "pollinations",
       prompt,
-      metadata: { style: style || null, model: "flux", finalPrompt },
+      metadata: {
+        style: style || null,
+        model: genModel,
+        finalPrompt,
+        mode,
+        sketchAssetId,
+      },
     })
     .select("id")
     .single();
@@ -229,6 +321,15 @@ export async function POST(req: NextRequest) {
     ref,
     prompt,
     style: style || null,
+    // Sketch-to-AI reporting: "img2img" = the picture was generated
+    // FROM the sketch; "reference" = image-to-image was unavailable,
+    // the sketch is saved in the vault (sketchAssetId) and pinned as
+    // the reference while the picture came from the words alone;
+    // "text" = no sketch was sent.
+    mode,
+    model: genModel,
+    sketchAssetId,
+    sketchImageUrl,
   });
 }
 
@@ -245,8 +346,16 @@ export async function GET() {
       surprise: "boolean (optional — curated seed prompt)",
       designId: "string (optional)",
       projectId: "string (optional)",
+      imageDataUrl: "string (optional — sketch PNG data URL; saved to the vault, then tried as an image-to-image input)",
     },
-    returns: { assetId: "string", imageUrl: "string (signed)", prompt: "string" },
+    returns: {
+      assetId: "string",
+      imageUrl: "string (signed)",
+      prompt: "string",
+      mode: '"img2img" | "reference" | "text"',
+      sketchAssetId: "string | null",
+      sketchImageUrl: "string | null",
+    },
     configured: Boolean(process.env.POLLINATIONS_API_KEY),
     presets: Object.keys(STYLE_SUFFIXES),
   });

@@ -20,6 +20,72 @@ export interface CanvasStateV2 {
   supplierCatalogProductId: string | null;
   templateKind: string;
   surfaces: Record<Surface, DesignNode[]>;
+  /**
+   * Additive workspace extensions (Konva completion build). All
+   * optional — older saved designs simply don't have them, and every
+   * reader treats absence as "none". They ride the same canvas_state
+   * JSON; no migration is involved.
+   */
+  boards?: SketchBoard[];
+  gangSheets?: GangSheet[];
+  book?: BookState | null;
+  annotations?: AnnotationState | null;
+}
+
+/** A freehand sketch board: draw first, deliver to AI when ready. */
+export interface SketchBoard {
+  id: string;
+  name: string;
+  nodes: DesignNode[];
+}
+
+/** One placed artwork on a DTF gang sheet (positions in inches). */
+export interface GangItem {
+  id: string;
+  src: string;
+  name: string;
+  xIn: number;
+  yIn: number;
+  wIn: number;
+  /** height / width of the source image. */
+  aspect: number;
+  rotation: number;
+}
+
+/** A DTF gang sheet: many artworks arranged on one printable sheet. */
+export interface GangSheet {
+  id: string;
+  name: string;
+  widthIn: number;
+  heightIn: number;
+  items: GangItem[];
+}
+
+export interface BookPage {
+  id: string;
+  label: string;
+  nodes: DesignNode[];
+}
+
+/** A multi-page book design (cover + interior pages). */
+export interface BookState {
+  trimWIn: number;
+  trimHIn: number;
+  pages: BookPage[];
+}
+
+/**
+ * A PDF annotation board: the first node of `nodes` is the locked
+ * page image; the rest are the annotation layers drawn over it.
+ */
+export interface AnnotationState {
+  sourceName: string;
+  /** The page image the annotations sit on (asset URL or data URL). */
+  imageSrc: string;
+  /** Physical page size when known (from the PDF MediaBox). */
+  physWIn: number | null;
+  physHIn: number | null;
+  nodes: DesignNode[];
 }
 
 export interface PreflightIssue {
@@ -139,6 +205,18 @@ export function asCanvasStateV2(raw: unknown): CanvasStateV2 | null {
       Front: Array.isArray(surfaces.Front) ? (surfaces.Front as DesignNode[]) : [],
       Back: Array.isArray(surfaces.Back) ? (surfaces.Back as DesignNode[]) : [],
     },
+    // Additive workspace extensions pass through untouched (they are
+    // the studio's own data; preflight only validates surfaces).
+    ...(Array.isArray(s.boards) ? { boards: s.boards as SketchBoard[] } : {}),
+    ...(Array.isArray(s.gangSheets)
+      ? { gangSheets: s.gangSheets as GangSheet[] }
+      : {}),
+    ...(s.book && typeof s.book === "object"
+      ? { book: s.book as BookState }
+      : {}),
+    ...(s.annotations && typeof s.annotations === "object"
+      ? { annotations: s.annotations as AnnotationState }
+      : {}),
   };
 }
 

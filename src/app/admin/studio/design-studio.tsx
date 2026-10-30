@@ -30,6 +30,7 @@ import {
   loadGoogleFont,
   type DesignNode,
   type GroupNode,
+  type ImageNode,
   type LineNode,
 } from "@/lib/admin/design-node";
 import { nodesToSvg } from "@/lib/fabric/svg-export";
@@ -42,7 +43,13 @@ import {
   type ResolvedTemplate,
   type Surface,
 } from "@/lib/fabric/templates";
-import type { CanvasStateV2 } from "@/lib/fabric/preflight";
+import type {
+  AnnotationState,
+  BookState,
+  CanvasStateV2,
+  GangSheet,
+  SketchBoard,
+} from "@/lib/fabric/preflight";
 
 const PostProcessor = dynamic(() => import("./post-processor"), {
   ssr: false,
@@ -161,6 +168,16 @@ const STATUS_LABEL: Record<string, string> = {
   archived: "Archived",
 };
 
+/* Blank-page geometry for the non-product workspace modes (module
+ * scope: pure helpers shared by callbacks and render). */
+const SKETCH_RECT = { x: 10, y: 10, width: 400, height: 480 };
+function fitPageRect(wIn: number, hIn: number) {
+  const s = Math.min(380 / Math.max(0.1, wIn), 440 / Math.max(0.1, hIn));
+  const w = Math.round(wIn * s);
+  const h = Math.round(hIn * s);
+  return { x: Math.round((420 - w) / 2), y: Math.round((500 - h) / 2), width: w, height: h };
+}
+
 export default function DesignStudio() {
   /* ---- Design identity + lifecycle ---- */
   const [designId, setDesignId] = useState<string | null>(null);
@@ -171,20 +188,53 @@ export default function DesignStudio() {
   /* ---- Canvas state (per surface) ---- */
   const [sides, setSides] = useState<Record<Surface, DesignNode[]>>({ Front: [], Back: [] });
   const [side, setSide] = useState<Surface>("Front");
+
+  /* ---- Workspace modes + additive canvas-state extensions ----
+   * The studio edits one ACTIVE node list at a time: the product
+   * surface, a sketch board, a book page, or the annotation board.
+   * editorNodes / replaceEditorNodes (below) route every canvas
+   * operation to the active list; the product surfaces behave
+   * exactly as they always have. All of this rides the design's
+   * canvas_state JSON — no new tables, no migration. */
+  const [mode, setMode] = useState<"product" | "sketch" | "gang" | "book" | "annotate">("product");
+  const [boards, setBoards] = useState<SketchBoard[]>([]);
+  const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
+  const [gangSheets, setGangSheets] = useState<GangSheet[]>([]);
+  const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
+  const [book, setBook] = useState<BookState | null>(null);
+  const [activePageIdx, setActivePageIdx] = useState(0);
+  const [annotation, setAnnotation] = useState<AnnotationState | null>(null);
+  /* Sketch → AI delivery state. */
+  const [sketchPrompt, setSketchPrompt] = useState("");
+  const [sketchBusy, setSketchBusy] = useState(false);
+  const [sketchResult, setSketchResult] = useState<{
+    imageUrl: string;
+    mode: string;
+    sketchImageUrl: string | null;
+  } | null>(null);
+
   /* Undo/redo history (state-snapshot pattern): every committed
-   * change to the sides JSON pushes the previous snapshot; undo/redo
-   * swap snapshots without re-recording. Cap 30, per the reference
+   * change to the whole document JSON (surfaces + workspace
+   * extensions) pushes the previous snapshot; undo/redo swap
+   * snapshots without re-recording. Cap 30, per the reference
    * StudioHistoryManager depth. */
+  const docJson = JSON.stringify({
+    sides,
+    boards,
+    gangSheets,
+    book,
+    annotations: annotation,
+  });
   const historyRef = useRef<{ undo: string[]; redo: string[] }>({ undo: [], redo: [] });
   const lastSidesRef = useRef<string>("");
   const applyingHistoryRef = useRef(false);
   const [historyDepth, setHistoryDepth] = useState({ undo: 0, redo: 0 });
   useEffect(() => {
-    lastSidesRef.current = JSON.stringify(sides);
+    lastSidesRef.current = docJson;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    const current = JSON.stringify(sides);
+    const current = docJson;
     if (applyingHistoryRef.current) {
       applyingHistoryRef.current = false;
       lastSidesRef.current = current;
@@ -199,11 +249,28 @@ export default function DesignStudio() {
       setHistoryDepth({ undo: h.undo.length, redo: 0 });
     }
     lastSidesRef.current = current;
-  }, [sides]);
+  }, [docJson]);
   const applyHistorySnapshot = useCallback((json: string) => {
     applyingHistoryRef.current = true;
     lastSidesRef.current = json;
-    setSides(JSON.parse(json));
+    const parsed = JSON.parse(json) as {
+      sides?: Record<Surface, DesignNode[]>;
+      boards?: SketchBoard[];
+      gangSheets?: GangSheet[];
+      book?: BookState | null;
+      annotations?: AnnotationState | null;
+    };
+    // Snapshots taken before the workspace extensions existed were
+    // bare `sides` objects — treat those as sides-only restores.
+    if (parsed && typeof parsed === "object" && "sides" in parsed) {
+      setSides(parsed.sides as Record<Surface, DesignNode[]>);
+      setBoards(parsed.boards ?? []);
+      setGangSheets(parsed.gangSheets ?? []);
+      setBook(parsed.book ?? null);
+      setAnnotation(parsed.annotations ?? null);
+    } else {
+      setSides(parsed as unknown as Record<Surface, DesignNode[]>);
+    }
     setSelectedId(null);
     markDirty();
   }, []);
@@ -211,18 +278,18 @@ export default function DesignStudio() {
     const h = historyRef.current;
     const prev = h.undo.pop();
     if (!prev) return;
-    h.redo.push(JSON.stringify(sides));
+    h.redo.push(docJson);
     setHistoryDepth({ undo: h.undo.length, redo: h.redo.length });
     applyHistorySnapshot(prev);
-  }, [sides, applyHistorySnapshot]);
+  }, [docJson, applyHistorySnapshot]);
   const redo = useCallback(() => {
     const h = historyRef.current;
     const next = h.redo.pop();
     if (!next) return;
-    h.undo.push(JSON.stringify(sides));
+    h.undo.push(docJson);
     setHistoryDepth({ undo: h.undo.length, redo: h.redo.length });
     applyHistorySnapshot(next);
-  }, [sides, applyHistorySnapshot]);
+  }, [docJson, applyHistorySnapshot]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -301,39 +368,136 @@ export default function DesignStudio() {
 
   const markDirty = useCallback(() => setSaveStatus("Unsaved changes"), []);
 
+  /* ---- Active-list adapter ----
+   * editorNodes is the node list the canvas + inspector + layers
+   * panel operate on right now; replaceEditorNodes rewrites it.
+   * In product mode both are exactly the surface list, so every
+   * existing behaviour is preserved bit-for-bit. */
+  const activeBoard = boards.find((b) => b.id === activeBoardId) ?? null;
+  const activePage = book?.pages[Math.min(activePageIdx, (book?.pages.length ?? 1) - 1)] ?? null;
+  const editorNodes: DesignNode[] =
+    mode === "sketch"
+      ? (activeBoard?.nodes ?? [])
+      : mode === "book"
+        ? (activePage?.nodes ?? [])
+        : mode === "annotate"
+          ? (annotation?.nodes ?? [])
+          : sides[side];
+  const replaceEditorNodes = useCallback(
+    (updater: (prev: DesignNode[]) => DesignNode[]) => {
+      if (mode === "sketch") {
+        setBoards((prev) =>
+          prev.map((b) => (b.id === activeBoardId ? { ...b, nodes: updater(b.nodes) } : b)),
+        );
+      } else if (mode === "book") {
+        setBook((prev) =>
+          prev
+            ? {
+                ...prev,
+                pages: prev.pages.map((p, i) =>
+                  i === activePageIdx ? { ...p, nodes: updater(p.nodes) } : p,
+                ),
+              }
+            : prev,
+        );
+      } else if (mode === "annotate") {
+        setAnnotation((prev) => (prev ? { ...prev, nodes: updater(prev.nodes) } : prev));
+      } else {
+        setSides((prev) => ({ ...prev, [side]: updater(prev[side]) }));
+      }
+    },
+    [mode, side, activeBoardId, activePageIdx],
+  );
+
   /* ---- Canvas callbacks ---- */
   const handleSelect = useCallback((id: string | null) => setSelectedId(id), []);
 
   /** A finished freehand stroke becomes a normal line layer. */
   const handleDrawComplete = useCallback(
     (node: LineNode) => {
-      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       setTool("select");
       markDirty();
     },
-    [side, markDirty],
+    [replaceEditorNodes, markDirty],
   );
 
-  /** One eraser pass: remove the swept points from this side's stroke
-   *  layers (the strokes re-split into the surviving parts). The tool
-   *  stays active so several passes can be made in a row. */
+  /** One eraser pass: remove the swept points from the active list's
+   *  stroke layers (the strokes re-split into the surviving parts).
+   *  The tool stays active so several passes can be made in a row. */
   const handleEraseComplete = useCallback(
     (path: { x: number; y: number }[], radius: number) => {
-      setSides((prev) => ({
-        ...prev,
-        [side]: eraseFromLines(prev[side], path, radius).nodes,
-      }));
+      replaceEditorNodes((prev) => eraseFromLines(prev, path, radius).nodes);
       markDirty();
     },
-    [side, markDirty],
+    [replaceEditorNodes, markDirty],
   );
+
+  /* ---- Workspace mode switching + sketch boards ---- */
+  const addBoard = useCallback(
+    (name?: string) => {
+      const board: SketchBoard = {
+        id: `board_${Date.now().toString(36)}`,
+        name: name ?? `Sketch ${boards.length + 1}`,
+        nodes: [],
+      };
+      setBoards((prev) => [...prev, board]);
+      setActiveBoardId(board.id);
+      setSelectedId(null);
+      markDirty();
+      return board;
+    },
+    [boards.length, markDirty],
+  );
+
+  const switchMode = useCallback(
+    (m: typeof mode) => {
+      setMode(m);
+      setSelectedId(null);
+      setMultiIds([]);
+      if (m === "sketch") {
+        if (boards.length === 0) addBoard("Sketch 1");
+        setTool("draw");
+      } else {
+        setTool("select");
+      }
+    },
+    [boards.length, addBoard],
+  );
+
+  /** Put the AI's painting on the product canvas as a normal layer. */
+  const addAiResultToCanvas = useCallback(() => {
+    if (!sketchResult) return;
+    const area = templateMeta?.stage.trim;
+    const node: DesignNode = {
+      id: `img_${Date.now().toString(36)}`,
+      kind: "image",
+      name: "AI painting from sketch",
+      x: area ? area.x + area.width / 2 - 90 : 120,
+      y: area ? area.y + 24 : 165,
+      width: 180,
+      height: 180,
+      src: sketchResult.imageUrl,
+      rotation: 0,
+      opacity: 1,
+      scaleX: 1,
+      scaleY: 1,
+    } as DesignNode;
+    // Deliberately bypasses the active-list adapter: the painting
+    // belongs on the product surface, whichever mode is on screen.
+    setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+    setMode("product");
+    setSelectedId(node.id);
+    markDirty();
+    toast("AI painting added to the product canvas");
+  }, [sketchResult, templateMeta, side, markDirty, toast]);
 
   /** Group the shift-clicked layers into one group layer. Children
    *  keep their anchors relative to the group's origin (the topmost
    *  member's slot in the stack wins the group's z-position). */
   const groupSelected = useCallback(() => {
-    const members = nodes.filter((n) => multiIds.includes(n.id));
+    const members = editorNodes.filter((n) => multiIds.includes(n.id));
     if (members.length < 2) return;
     const gx = Math.min(...members.map((m) => m.x));
     const gy = Math.min(...members.map((m) => m.y));
@@ -350,23 +514,22 @@ export default function DesignStudio() {
       scaleY: 1,
       children: members.map((m) => ({ ...m, x: m.x - gx, y: m.y - gy })),
     };
-    setSides((prev) => {
-      const arr = prev[side];
+    replaceEditorNodes((arr) => {
       const lastIdx = Math.max(...arr.map((n, i) => (memberSet.has(n.id) ? i : -1)));
       const rest = arr.filter((n) => !memberSet.has(n.id));
       const insertAt = rest.length - (arr.length - 1 - lastIdx);
-      return { ...prev, [side]: [...rest.slice(0, insertAt), groupNode, ...rest.slice(insertAt)] };
+      return [...rest.slice(0, insertAt), groupNode, ...rest.slice(insertAt)];
     });
     setSelectedId(groupNode.id);
     setMultiIds([]);
     markDirty();
-  }, [nodes, multiIds, side, markDirty]);
+  }, [editorNodes, multiIds, replaceEditorNodes, markDirty]);
 
   /** Ungroup: children return to the surface with the group's full
    *  transform (translation + rotation + scale) applied, so nothing
    *  moves on screen. */
   const ungroupSelected = useCallback(() => {
-    const found = nodes.find((n) => n.id === selectedId);
+    const found = editorNodes.find((n) => n.id === selectedId);
     if (!found || found.kind !== "group") return;
     const g = found as GroupNode;
     const rad = (g.rotation * Math.PI) / 180;
@@ -385,42 +548,24 @@ export default function DesignStudio() {
         opacity: c.opacity * g.opacity,
       } as DesignNode;
     });
-    setSides((prev) => {
-      const arr = prev[side];
+    replaceEditorNodes((arr) => {
       const idx = arr.findIndex((n) => n.id === g.id);
-      return { ...prev, [side]: [...arr.slice(0, idx), ...freed, ...arr.slice(idx + 1)] };
+      return [...arr.slice(0, idx), ...freed, ...arr.slice(idx + 1)];
     });
     setSelectedId(freed[0]?.id ?? null);
     markDirty();
-  }, [nodes, selectedId, side, markDirty]);
+  }, [editorNodes, selectedId, replaceEditorNodes, markDirty]);
   const handleChange = useCallback(
     (id: string, patch: Partial<DesignNode>) => {
-      setSides((prev) => ({
-        ...prev,
-        [side]: prev[side].map((n) => (n.id === id ? ({ ...n, ...patch } as DesignNode) : n)),
-      }));
+      replaceEditorNodes((prev) =>
+        prev.map((n) => (n.id === id ? ({ ...n, ...patch } as DesignNode) : n)),
+      );
     },
-    [side],
+    [replaceEditorNodes],
   );
   const handleCommit = useCallback(() => markDirty(), [markDirty]);
   const handleTextEditMode = useCallback((id: string | null) => setTextEditId(id), []);
 
-  // Flip the selected layer: a flip is stored as the SIGN of the
-  // node's scale (scaleX/scaleY -1), so it saves, reloads and prints
-  // exactly like any other transform.
-  const flipSelected = useCallback(
-    (axis: "x" | "y") => {
-      if (!selectedNode) return;
-      handleChange(
-        selectedNode.id,
-        (axis === "x"
-          ? { scaleX: -(selectedNode.scaleX || 1) }
-          : { scaleY: -(selectedNode.scaleY || 1) }) as Partial<DesignNode>,
-      );
-      handleCommit();
-    },
-    [selectedNode, handleChange, handleCommit],
-  );
 
   const setCanvasZoom = useCallback((z: number) => {
     setZoom(Math.max(0.65, Math.min(1.35, z)));
@@ -512,7 +657,13 @@ export default function DesignStudio() {
     supplierCatalogProductId: catalogDetail?.product.id ?? null,
     templateKind: catalogDetail?.template.kind ?? "",
     surfaces: sides,
-  }), [projectName, productType, garmentColor, catalogDetail, sides]);
+    // Workspace extensions — written only when they carry content,
+    // so product-only designs keep their exact previous shape.
+    ...(boards.length ? { boards } : {}),
+    ...(gangSheets.length ? { gangSheets } : {}),
+    ...(book ? { book } : {}),
+    ...(annotation ? { annotations: annotation } : {}),
+  }), [projectName, productType, garmentColor, catalogDetail, sides, boards, gangSheets, book, annotation]);
 
   const saveDesign = useCallback(async (): Promise<string | null> => {
     try {
@@ -558,6 +709,55 @@ export default function DesignStudio() {
     if (designId) return designId;
     return saveDesign();
   }, [designId, saveDesign]);
+
+  /** Render the active sketch board and hand it to the AI inspiration
+   *  flow. The route saves the sketch to the design's vault and tries
+   *  image-to-image; the answer says honestly which path ran. */
+  const deliverSketchToAI = useCallback(async () => {
+    if (!activeBoard || !editorRef.current) return;
+    const prompt = sketchPrompt.trim() || activeBoard.name;
+    setSketchBusy(true);
+    try {
+      const png = await editorRef.current.exportRegionPng(SKETCH_RECT, 2, {
+        includeBackground: true,
+      });
+      if (!png) {
+        toast("Could not render the sketch board");
+        return;
+      }
+      const id = await ensureDesign();
+      const res = await fetch("/api/admin/inspire", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt,
+          designId: id,
+          projectId,
+          imageDataUrl: png,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "AI delivery failed");
+      setSketchResult({
+        imageUrl: data.imageUrl,
+        mode: data.mode,
+        sketchImageUrl: data.sketchImageUrl ?? null,
+      });
+      toast(
+        data.mode === "img2img"
+          ? "The AI painted from your sketch"
+          : "Sketch saved to the vault — the AI painted from your words, with the sketch pinned as the reference",
+      );
+      if (id) {
+        const d = await (await fetch(`/api/admin/designs/${id}`)).json();
+        if (d.assets) setAssets(d.assets);
+      }
+    } catch (e: any) {
+      toast("AI delivery failed: " + e.message);
+    } finally {
+      setSketchBusy(false);
+    }
+  }, [activeBoard, sketchPrompt, ensureDesign, projectId, toast]);
 
   const openDesignList = useCallback(async () => {
     try {
@@ -606,6 +806,18 @@ export default function DesignStudio() {
         } else {
           setSides({ Front: [], Back: [] });
         }
+        // Workspace extensions (additive; absent on older designs).
+        const loadedBoards: SketchBoard[] = Array.isArray(cs.boards) ? cs.boards : [];
+        setBoards(loadedBoards);
+        setActiveBoardId(loadedBoards[0]?.id ?? null);
+        setGangSheets(Array.isArray(cs.gangSheets) ? cs.gangSheets : []);
+        setActiveSheetId(
+          Array.isArray(cs.gangSheets) && cs.gangSheets.length ? cs.gangSheets[0].id : null,
+        );
+        setBook(cs.book && Array.isArray(cs.book.pages) ? cs.book : null);
+        setActivePageIdx(0);
+        setAnnotation(cs.annotations ?? null);
+        setMode("product");
         setSide("Front");
         setSelectedId(null);
 
@@ -639,6 +851,14 @@ export default function DesignStudio() {
     setDescription("");
     setCollectionId("");
     setSides({ Front: [], Back: [] });
+    setBoards([]);
+    setActiveBoardId(null);
+    setGangSheets([]);
+    setActiveSheetId(null);
+    setBook(null);
+    setActivePageIdx(0);
+    setAnnotation(null);
+    setMode("product");
     setSide("Front");
     setSelectedId(null);
     setCatalogDetail(null);
@@ -695,7 +915,7 @@ export default function DesignStudio() {
             scaleX: 1,
             scaleY: 1,
           } as DesignNode;
-          setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+          replaceEditorNodes((prev) => [...prev, node]);
           setSelectedId(node.id);
           markDirty();
           toast("Artwork added to canvas");
@@ -725,7 +945,7 @@ export default function DesignStudio() {
         scaleX: 1,
         scaleY: 1,
       } as DesignNode;
-      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       markDirty();
     },
@@ -991,7 +1211,7 @@ export default function DesignStudio() {
   const addText = useCallback(
     (text: string, fontFamily = "Space Grotesk", fontSize = 28) => {
       const node = defaultTextNode({ text: text || "Your text", fontFamily, fontSize });
-      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       markDirty();
     },
@@ -1016,7 +1236,7 @@ export default function DesignStudio() {
       const node = (kind === "rect"
         ? { ...base, kind: "rect", width: 110, height: 76, cornerRadius: 12 }
         : { ...base, kind: "circle", radius: 52, strokeWidth: 2 }) as DesignNode;
-      setSides((prev) => ({ ...prev, [side]: [...prev[side], node] }));
+      replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       markDirty();
     },
@@ -1026,13 +1246,30 @@ export default function DesignStudio() {
   const filteredThemes = THEMES.filter(([_, name]) =>
     name.toLowerCase().includes(themeSearch.toLowerCase()),
   );
-  const selectedNode = nodes.find((n) => n.id === selectedId) || null;
+  const selectedNode = editorNodes.find((n) => n.id === selectedId) || null;
+
+  // Flip the selected layer: a flip is stored as the SIGN of the
+  // node's scale (scaleX/scaleY -1), so it saves, reloads and prints
+  // exactly like any other transform.
+  const flipSelected = useCallback(
+    (axis: "x" | "y") => {
+      if (!selectedNode) return;
+      handleChange(
+        selectedNode.id,
+        (axis === "x"
+          ? { scaleX: -(selectedNode.scaleX || 1) }
+          : { scaleY: -(selectedNode.scaleY || 1) }) as Partial<DesignNode>,
+      );
+      handleCommit();
+    },
+    [selectedNode, handleChange, handleCommit],
+  );
   const selectedAudit = selectedNode ? audit.perNode.get(selectedNode.id) : undefined;
 
   /* ---- Alignment matrix (Vector Positioning Center) ---- */
   const alignSelected = (dir: "LEFT" | "CENTER_H" | "RIGHT" | "TOP" | "CENTER_V" | "BOTTOM") => {
     if (!selectedNode) return;
-    const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+    const area = activeBlankPage ?? templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
     const { w, h } = nodeCanvasSize(selectedNode);
     // Text nodes anchor at their top-left with width = node.width; the
     // generic footprint covers image/rect/circle uniformly.
@@ -1049,26 +1286,26 @@ export default function DesignStudio() {
 
   /* ---- Layer reorder (visual order = reversed array order) ---- */
   const moveLayer = (id: string, dir: 1 | -1) => {
-    setSides((prev) => {
-      const arr = [...prev[side]].reverse(); // visual top-first
+    replaceEditorNodes((list) => {
+      const arr = [...list].reverse(); // visual top-first
       const i = arr.findIndex((n) => n.id === id);
       const j = i + dir;
-      if (i < 0 || j < 0 || j >= arr.length) return prev;
+      if (i < 0 || j < 0 || j >= arr.length) return list;
       [arr[i], arr[j]] = [arr[j], arr[i]];
-      return { ...prev, [side]: arr.reverse() };
+      return arr.reverse();
     });
     markDirty();
   };
   const dropLayer = (targetId: string) => {
     if (!dragLayerId || dragLayerId === targetId) return;
-    setSides((prev) => {
-      const arr = [...prev[side]].reverse();
+    replaceEditorNodes((list) => {
+      const arr = [...list].reverse();
       const from = arr.findIndex((n) => n.id === dragLayerId);
       const to = arr.findIndex((n) => n.id === targetId);
-      if (from < 0 || to < 0) return prev;
+      if (from < 0 || to < 0) return list;
       const [moved] = arr.splice(from, 1);
       arr.splice(to, 0, moved);
-      return { ...prev, [side]: arr.reverse() };
+      return arr.reverse();
     });
     setDragLayerId(null);
     markDirty();
@@ -1076,6 +1313,26 @@ export default function DesignStudio() {
   const variantColors = Array.from(
     new Set((catalogDetail?.variants ?? []).map((v) => v.color).filter(Boolean) as string[]),
   );
+
+  /* ---- Blank-page geometry for the non-product modes ---- */
+  const activeBlankPage =
+    mode === "sketch"
+      ? { ...SKETCH_RECT, label: activeBoard?.name ?? "Sketch board" }
+      : mode === "book" && book
+        ? { ...fitPageRect(book.trimWIn, book.trimHIn), label: activePage?.label ?? "Page" }
+        : mode === "annotate" && annotation
+          ? {
+              ...(annotation.nodes[0]?.kind === "image"
+                ? {
+                    x: annotation.nodes[0].x,
+                    y: annotation.nodes[0].y,
+                    width: (annotation.nodes[0] as ImageNode).width,
+                    height: (annotation.nodes[0] as ImageNode).height,
+                  }
+                : fitPageRect(annotation.physWIn ?? 8.5, annotation.physHIn ?? 11)),
+              label: annotation.sourceName,
+            }
+          : null;
 
   return (
     <>
@@ -1114,13 +1371,59 @@ export default function DesignStudio() {
       <main className="layout" id="designStudioRoute">
         {/* ---- LEFT SIDEBAR ---- */}
         <aside className="sidebar leftbar">
-          <div className="tabrow">
-            <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")} data-tip="Choose the blank product you’re designing on, from the suppliers’ catalogs.">Product</button>
-            <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")} data-tip="Your design library — themes, your uploaded artwork, and AI picture-making.">Designs</button>
-            <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")} data-tip="Add words to your design, in ready-made lettering styles.">Text</button>
-          </div>
+          {mode === "product" && (
+            <div className="tabrow">
+              <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")} data-tip="Choose the blank product you’re designing on, from the suppliers’ catalogs.">Product</button>
+              <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")} data-tip="Your design library — themes, your uploaded artwork, and AI picture-making.">Designs</button>
+              <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")} data-tip="Add words to your design, in ready-made lettering styles.">Text</button>
+            </div>
+          )}
 
-          {leftTab === "product" && (
+          {mode === "sketch" && (
+            <section id="sketchPanel">
+              <div className="left-section">
+                <div className="section-head"><h3>Sketch boards</h3><span className="badge">{boards.length}</span></div>
+                <p className="small-muted">Sketch the idea first — pencil, shapes and words on a plain board — then hand the board to the AI below. Boards save with the design.</p>
+                <div className="category-list">
+                  {boards.map((b) => (
+                    <div key={b.id} className={`category ${b.id === activeBoardId ? "active" : ""}`} onClick={() => { setActiveBoardId(b.id); setSelectedId(null); }} data-tip="Open this sketch board on the canvas.">
+                      <span className="cat-icon">✏️</span>
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{b.name}</span>
+                      <span className="small-muted">{b.nodes.length}</span>
+                      <button type="button" title="Delete this board" data-tip="Delete this sketch board. The product design itself is not touched." disabled={boards.length <= 1} onClick={(e) => { e.stopPropagation(); setBoards((prev) => prev.filter((x) => x.id !== b.id)); if (activeBoardId === b.id) setActiveBoardId(boards.find((x) => x.id !== b.id)?.id ?? null); markDirty(); }}>✕</button>
+                    </div>
+                  ))}
+                </div>
+                <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={() => addBoard()} data-tip="Start another blank sketch board inside this design — one design can hold many boards.">+ New board</button>
+                {activeBoard && (
+                  <div className="field" style={{ marginTop: 10 }}><label>Board name</label>
+                    <input value={activeBoard.name} onChange={(e) => { setBoards((prev) => prev.map((x) => (x.id === activeBoard.id ? { ...x, name: e.target.value } : x))); markDirty(); }} data-tip="Name this board so you remember what the sketch is for." />
+                  </div>
+                )}
+              </div>
+              <div className="left-section">
+                <div className="section-head"><h3>Deliver to AI</h3></div>
+                <p className="small-muted">The AI paints a finished picture from this board. When image-to-image is available it paints FROM your sketch; otherwise your sketch is saved into the design’s asset vault and pinned here as the reference while the AI paints from your words.</p>
+                <div className="field"><label>Describe the finished picture</label>
+                  <textarea value={sketchPrompt} onChange={(e) => setSketchPrompt(e.target.value)} rows={3} placeholder="e.g. a grandmother and granddaughter baking together, warm storybook style" data-tip="Tell the AI what this sketch should become — the subject, the mood, the style. Your sketch gives it the layout; your words give it the finish." />
+                </div>
+                <button className="btn btn-primary" disabled={sketchBusy || !activeBoard} onClick={deliverSketchToAI} data-tip="Send this board to the AI now. Your sketch is saved to the design's vault either way.">{sketchBusy ? "Painting…" : "✨ Deliver sketch to AI"}</button>
+                {sketchResult && (
+                  <div style={{ marginTop: 12 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={sketchResult.imageUrl} alt="AI painting from your sketch" style={{ width: "100%", borderRadius: 10, border: "1px solid #e4e4ea" }} />
+                    <p className="small-muted" style={{ marginTop: 6 }}>{sketchResult.mode === "img2img" ? "Painted from your sketch." : "Image-to-image was not available — the sketch is saved in the vault and was pinned as the reference; this picture was painted from your words."}</p>
+                    {sketchResult.sketchImageUrl && (
+                      <p className="small-muted">Reference sketch: <a href={sketchResult.sketchImageUrl} target="_blank" rel="noreferrer">open the saved sketch</a></p>
+                    )}
+                    <button className="btn btn-primary btn-sm" onClick={addAiResultToCanvas} data-tip="Put this painting on the product canvas as a normal picture layer you can move, mask, flip and print.">Add to product canvas</button>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {mode === "product" && leftTab === "product" && (
             <section id="productPanel">
               <div className="left-section">
                 <div className="section-head"><h3>1 · Choose a product</h3><span className="badge">Supplier catalog</span></div>
@@ -1191,7 +1494,7 @@ export default function DesignStudio() {
             </section>
           )}
 
-          {leftTab === "designs" && (
+          {mode === "product" && leftTab === "designs" && (
             <section id="designsPanel">
               <div className="left-section">
                 <div className="section-head"><h3>Design themes</h3><span className="badge">34 themes</span></div>
@@ -1311,7 +1614,7 @@ export default function DesignStudio() {
             </section>
           )}
 
-          {leftTab === "text" && (
+          {mode === "product" && leftTab === "text" && (
             <section id="textPanel">
               <div className="section-head"><h3>Add typography</h3></div>
               <p className="small-muted">Make it yours with editable text on the canvas.</p>
@@ -1347,6 +1650,10 @@ export default function DesignStudio() {
 
         {/* ---- WORKSPACE (canvas) ---- */}
         <section className="workspace">
+          <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+            <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
+            <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
+          </div>
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
@@ -1395,16 +1702,17 @@ export default function DesignStudio() {
           </div>
           <div className="canvas-area" id="canvasArea">
             <div className="canvas-frame" id="canvasFrame">
-              <div className="product-label">{productType.toUpperCase()} · {side.toUpperCase()}</div>
+              <div className="product-label">{mode === "product" ? `${productType.toUpperCase()} · ${side.toUpperCase()}` : mode === "sketch" ? "SKETCH BOARD" : mode === "book" ? "BOOK PAGE" : mode === "annotate" ? "PDF ANNOTATION" : "GANG SHEET"}</div>
               <CanvasEditor
                 ref={editorRef}
                 productType={productType}
                 garmentColor={garmentColor}
-                nodes={nodes}
+                nodes={editorNodes}
                 selectedId={selectedId}
                 zoom={zoom}
                 side={side}
-                templateMeta={templateMeta}
+                templateMeta={mode === "product" ? templateMeta : null}
+                blankPage={activeBlankPage}
                 onSelect={handleSelect}
                 onChange={handleChange}
                 onCommit={handleCommit}
@@ -1417,7 +1725,7 @@ export default function DesignStudio() {
                 onEraseComplete={handleEraseComplete}
               />
             </div>
-            <div className="canvas-tip">✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe</div>
+            <div className="canvas-tip">{mode === "sketch" ? "✦ Sketch with the pencil, shapes and words — everything on the board is a layer you can move, erase and restyle · When it reads right, Deliver to AI paints it" : "✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe"}</div>
           </div>
           <div className="studio-production-auditor">
             <div className="auditor-left">
@@ -1748,12 +2056,12 @@ export default function DesignStudio() {
                   <div className="field-row">
                     <button className="btn btn-ghost btn-sm" onClick={() => {
                       const copy = { ...selectedNode, id: `${selectedNode.kind}_${Date.now().toString(36)}`, x: selectedNode.x + 18, y: selectedNode.y + 18 } as DesignNode;
-                      setSides((prev) => ({ ...prev, [side]: [...prev[side], copy] }));
+                      replaceEditorNodes((prev) => [...prev, copy]);
                       setSelectedId(copy.id);
                       markDirty();
                     }} data-tip="Make an exact copy of the selected piece, placed just beside the original.">⧉ Duplicate</button>
                     <button className="btn btn-ghost btn-sm" onClick={() => {
-                      setSides((prev) => ({ ...prev, [side]: prev[side].filter((n) => n.id !== selectedId) }));
+                      replaceEditorNodes((prev) => prev.filter((n) => n.id !== selectedId));
                       setSelectedId(null);
                       markDirty();
                     }} data-tip="Remove the selected piece from this design. If you change your mind, Undo brings it back.">⌫ Delete</button>
@@ -1761,15 +2069,15 @@ export default function DesignStudio() {
                 </div>
               )}
               <div className="divider"></div>
-              <div className="section-head"><h3>Layers · {side}</h3><span className="small-muted">{nodes.length} items</span></div>
+              <div className="section-head"><h3>Layers · {mode === "product" ? side : mode === "sketch" ? (activeBoard?.name ?? "Sketch") : mode === "book" ? (activePage?.label ?? "Page") : mode === "annotate" ? "Annotations" : "Gang sheet"}</h3><span className="small-muted">{editorNodes.length} items</span></div>
               {multiIds.length >= 2 ? (
                 <button className="btn btn-primary btn-sm" style={{ marginBottom: 8 }} data-tip="Combine the selected layers into one group that moves, scales, and locks together." onClick={groupSelected}>⛓ Group {multiIds.length} layers</button>
               ) : (
                 <p className="small-muted" style={{ margin: "0 0 8px" }}>Shift-click layers to select several, then group them.</p>
               )}
               <div className="category-list">
-                {nodes.length === 0 && <div className="small-muted">Your canvas is ready for its first design.</div>}
-                {[...nodes].reverse().map((n) => (
+                {editorNodes.length === 0 && <div className="small-muted">Your canvas is ready for its first design.</div>}
+                {[...editorNodes].reverse().map((n) => (
                   <div
                     key={n.id}
                     className={`category layer-row ${n.id === selectedId ? "active" : ""}`}

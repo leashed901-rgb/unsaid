@@ -90,6 +90,18 @@ import type { ResolvedTemplate } from "@/lib/fabric/templates";
 export interface CanvasEditorHandle {
   /** Reset the view-only pan/zoom transform (wheel/space-drag) to 1:1. */
   resetView: () => void;
+  /**
+   * Capture a rectangular region of the canvas (design coordinates) —
+   * used by the sketch boards, book pages and the PDF annotator,
+   * whose "product" is a plain sheet of paper rather than a garment.
+   * With includeBackground, the background layer (the white sheet)
+   * is composited under the design layer.
+   */
+  exportRegionPng: (
+    rect: { x: number; y: number; width: number; height: number },
+    pixelRatio?: number,
+    opts?: { includeBackground?: boolean },
+  ) => Promise<string | null>;
   /** Hide bg + guide layers, capture the design layer at 3x, restore. */
   exportPNG: (pixelRatio?: number) => string | null;
   /** Capture silhouette + design (guides hidden) as a product mockup. */
@@ -142,6 +154,19 @@ export interface CanvasEditorProps {
   eraseRadius?: number;
   /** A finished eraser pass: the swept path + radius, design coords. */
   onEraseComplete?: (path: { x: number; y: number }[], radius: number) => void;
+  /**
+   * Blank-page mode: instead of a product silhouette + print zones,
+   * the canvas shows a plain sheet of paper at this rect (sketch
+   * boards, book pages, PDF annotation). Snapping treats the sheet's
+   * edges/centre as guides. Null/absent = the product canvas.
+   */
+  blankPage?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    label: string;
+  } | null;
   /** Parent → child signal that text editing should exit (e.g. user pressed Escape elsewhere). */
   textEditId: string | null;
 }
@@ -1110,7 +1135,7 @@ function ImageNodeView({
   }
 
   return (
-    <Group ref={groupRef} name="mask-group" {...common} {...handlers}>
+    <Group ref={groupRef} {...common} name={`mask-group ${node.name}`} {...handlers}>
       <KonvaImage
         ref={ref}
         image={img}
@@ -1261,6 +1286,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       onDrawComplete,
       eraseRadius = 14,
       onEraseComplete,
+      blankPage = null,
     } = props;
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -1349,7 +1375,15 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           h: rect.height / s,
         };
         const trim =
-          templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+          templateMeta?.stage.trim ??
+          (blankPage
+            ? {
+                x: blankPage.x,
+                y: blankPage.y,
+                width: blankPage.width,
+                height: blankPage.height,
+              }
+            : getProductTemplate(productType).printArea);
         const vTargets: number[] = [
           0,
           STAGE_WIDTH / 2,
@@ -1406,7 +1440,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
             : next,
         );
       },
-      [tool, templateMeta, productType],
+      [tool, templateMeta, productType, blankPage],
     );
     const clearSnapGuides = useCallback(
       () => setSnapGuides({ v: [], h: [] }),
@@ -1695,6 +1729,56 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       ref,
       () => ({
         resetView: () => setView({ k: 1, x: 0, y: 0 }),
+        exportRegionPng: async (rect, pixelRatio = 2, opts) => {
+          const layer = designLayerRef.current;
+          const bg = bgLayerRef.current;
+          const tr = transformerRef.current;
+          if (!layer) return null;
+          tr?.nodes([]);
+          try {
+            const part = (l: Konva.Layer | null) =>
+              l?.toDataURL({
+                mimeType: "image/png",
+                pixelRatio,
+                x: rect.x,
+                y: rect.y,
+                width: rect.width,
+                height: rect.height,
+              }) ?? null;
+            const designUrl = withViewReset(() =>
+              withMaskRatio(pixelRatio, () => part(layer)),
+            );
+            if (!designUrl) return null;
+            if (!opts?.includeBackground || !bg) return designUrl;
+            const bgUrl = withViewReset(() => part(bg));
+            if (!bgUrl) return designUrl;
+            const load = (src: string) =>
+              new Promise<HTMLImageElement>((resolve, reject) => {
+                const i = new Image();
+                i.onload = () => resolve(i);
+                i.onerror = reject;
+                i.src = src;
+              });
+            const [bgImg, designImg] = await Promise.all([
+              load(bgUrl),
+              load(designUrl),
+            ]);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(rect.width * pixelRatio));
+            canvas.height = Math.max(1, Math.round(rect.height * pixelRatio));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return designUrl;
+            ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(designImg, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL("image/png");
+          } finally {
+            if (selectedId) {
+              const node = nodeRefs.current.get(selectedId);
+              if (node) tr?.nodes([node]);
+            }
+            tr?.getLayer()?.batchDraw();
+          }
+        },
         exportPNG: (pixelRatio = 3) => {
           const stage = stageRef.current;
           const bg = bgLayerRef.current;
@@ -1822,19 +1906,60 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   : undefined,
           }}
         >
-          {/* 1. Background layer — supplier photo mockup when a real
-                 catalog product is loaded, else the vector silhouette. */}
+          {/* 1. Background layer — a plain sheet of paper in
+                 blank-page mode; else the supplier photo mockup when
+                 a real catalog product is loaded, else the vector
+                 silhouette. */}
           <Layer ref={bgLayerRef} listening={false}>
-            {templateMeta?.mockupUrl ? (
+            {blankPage ? (
+              <Rect
+                x={blankPage.x}
+                y={blankPage.y}
+                width={blankPage.width}
+                height={blankPage.height}
+                fill="#ffffff"
+                stroke="#d9d9e2"
+                strokeWidth={1}
+                shadowColor="#1c1c22"
+                shadowBlur={14}
+                shadowOpacity={0.14}
+                shadowOffsetY={3}
+              />
+            ) : templateMeta?.mockupUrl ? (
               <MockupPhoto url={templateMeta.mockupUrl} />
             ) : (
               <ProductSilhouette productType={productType} color={garmentColor} />
             )}
           </Layer>
 
-          {/* 2. Guide layer — bleed / trim / safe zones. Non-interactive. */}
+          {/* 2. Guide layer — bleed / trim / safe zones (or the sheet
+                 outline in blank-page mode). Non-interactive. */}
           <Layer ref={guideLayerRef} listening={false}>
-            <PrintAreaGuide productType={productType} templateMeta={templateMeta} />
+            {blankPage ? (
+              <>
+                <Rect
+                  x={blankPage.x}
+                  y={blankPage.y}
+                  width={blankPage.width}
+                  height={blankPage.height}
+                  stroke="#b9b9c9"
+                  strokeWidth={1}
+                  dash={[6, 5]}
+                />
+                <Text
+                  x={blankPage.x}
+                  y={blankPage.y + blankPage.height + 8}
+                  width={blankPage.width}
+                  align="center"
+                  text={blankPage.label}
+                  fontSize={12}
+                  fill="#8a8a96"
+                  fontFamily="DM Sans, sans-serif"
+                />
+              </>
+            ) : (
+              <PrintAreaGuide productType={productType} templateMeta={templateMeta} />
+            )}
           </Layer>
 
           {/* 3. Design layer — user content + Transformer. */}
