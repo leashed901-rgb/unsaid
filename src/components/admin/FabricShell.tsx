@@ -521,9 +521,14 @@ export default function FabricShell({
           grouped nav (every Accounting tree href is among its items,
           and the items carry the strip's tips for the pages the strip
           explained) — so the strip is likewise suppressed whenever
-          the Accounting section is the active one. No other module's
-          strip is affected; the workspace tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && (
+          the Accounting section is the active one. The Support Desk
+          module carries its section links the same way as Orders and
+          CRM (components/admin/SupportShell, rendered by
+          src/app/admin/support/layout.tsx), so the strip is likewise
+          suppressed whenever the Support Desk section is the active
+          one. No other module's strip is affected; the workspace
+          tabs above are untouched. */}
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
