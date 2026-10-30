@@ -403,23 +403,54 @@ export async function publishDesign(
         .delete()
         .eq("supplier_catalog_product_id", productId!);
       if (mirrorVariants.length) {
+        const mirrorRows = mirrorVariants.map((mv) => ({
+          id: randomUUID(),
+          supplier_id: catalog.supplier_id,
+          supplier_catalog_product_id: productId,
+          external_id: mv.sku,
+          name: [mv.size, mv.color].filter(Boolean).join(" / ") || title,
+          size: mv.size,
+          color: mv.color,
+          print_specs: mv.print_specs ?? {},
+          price_snapshot: price,
+        }));
         const { error: mvErr } = await db
           .from("supplier_catalog_variants")
-          .upsert(
-            mirrorVariants.map((mv) => ({
-              id: randomUUID(),
-              supplier_id: catalog.supplier_id,
-              supplier_catalog_product_id: productId,
-              external_id: mv.sku,
-              name: [mv.size, mv.color].filter(Boolean).join(" / ") || title,
-              size: mv.size,
-              color: mv.color,
-              print_specs: mv.print_specs ?? {},
-              price_snapshot: price,
-            })),
-            { onConflict: "supplier_id,external_id" },
-          );
+          .upsert(mirrorRows, { onConflict: "supplier_id,external_id" });
         if (mvErr) throw mvErr;
+
+        // Rule C: every published variant gets its payload mapping at
+        // publish time, keyed on the MIRROR variant (the one orders
+        // actually carry). The supplier SKU is the source variant's
+        // external id — Gelato productUid / Prodigi sku / Printful
+        // catalog variant id.
+        const sourceBySku = new Map<string, any>(
+          sourceVariants.map((cv: any) => [
+            cv.external_id
+              ? `${supplierSlug.toUpperCase()}-${cv.external_id}`
+              : `UNSAID-${productId!.slice(0, 8).toUpperCase()}`,
+            cv,
+          ] as [string, any]),
+        );
+        const mappingRows = mirrorRows.map((mr) => {
+          const src: any = sourceBySku.get(mr.external_id);
+          return {
+            tenant_id: PLATFORM_TENANT_ID,
+            supplier_id: catalog.supplier_id,
+            supplier_catalog_variant_id: mr.id,
+            product_sku: mr.external_id,
+            supplier_sku: src?.external_id ?? mr.external_id,
+            print_job_config: {
+              print_area_id: "front",
+              placement: "front",
+              catalog_variant_id: src?.external_id ?? null,
+            },
+          };
+        });
+        const { error: mapErr } = await db
+          .from("supplier_product_mappings")
+          .upsert(mappingRows, { onConflict: "tenant_id,product_sku" });
+        if (mapErr) throw mapErr;
       }
       pdpMirrored = true;
     }

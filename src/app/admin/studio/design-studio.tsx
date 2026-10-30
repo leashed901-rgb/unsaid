@@ -166,6 +166,73 @@ export default function DesignStudio() {
   /* ---- Canvas state (per surface) ---- */
   const [sides, setSides] = useState<Record<Surface, DesignNode[]>>({ Front: [], Back: [] });
   const [side, setSide] = useState<Surface>("Front");
+  /* Undo/redo history (state-snapshot pattern): every committed
+   * change to the sides JSON pushes the previous snapshot; undo/redo
+   * swap snapshots without re-recording. Cap 30, per the reference
+   * StudioHistoryManager depth. */
+  const historyRef = useRef<{ undo: string[]; redo: string[] }>({ undo: [], redo: [] });
+  const lastSidesRef = useRef<string>("");
+  const applyingHistoryRef = useRef(false);
+  const [historyDepth, setHistoryDepth] = useState({ undo: 0, redo: 0 });
+  useEffect(() => {
+    lastSidesRef.current = JSON.stringify(sides);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const current = JSON.stringify(sides);
+    if (applyingHistoryRef.current) {
+      applyingHistoryRef.current = false;
+      lastSidesRef.current = current;
+      return;
+    }
+    const prev = lastSidesRef.current;
+    if (prev && prev !== current) {
+      const h = historyRef.current;
+      h.undo.push(prev);
+      if (h.undo.length > 30) h.undo.shift();
+      h.redo = [];
+      setHistoryDepth({ undo: h.undo.length, redo: 0 });
+    }
+    lastSidesRef.current = current;
+  }, [sides]);
+  const applyHistorySnapshot = useCallback((json: string) => {
+    applyingHistoryRef.current = true;
+    lastSidesRef.current = json;
+    setSides(JSON.parse(json));
+    setSelectedId(null);
+    markDirty();
+  }, []);
+  const undo = useCallback(() => {
+    const h = historyRef.current;
+    const prev = h.undo.pop();
+    if (!prev) return;
+    h.redo.push(JSON.stringify(sides));
+    setHistoryDepth({ undo: h.undo.length, redo: h.redo.length });
+    applyHistorySnapshot(prev);
+  }, [sides, applyHistorySnapshot]);
+  const redo = useCallback(() => {
+    const h = historyRef.current;
+    const next = h.redo.pop();
+    if (!next) return;
+    h.undo.push(JSON.stringify(sides));
+    setHistoryDepth({ undo: h.undo.length, redo: h.redo.length });
+    applyHistorySnapshot(next);
+  }, [sides, applyHistorySnapshot]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [textEditId, setTextEditId] = useState<string | null>(null);
@@ -1108,6 +1175,8 @@ export default function DesignStudio() {
           <div className="canvas-toolbar">
             <div className="tool-group">
               <span className="toolbar-label">Canvas</span>
+              <button className="iconbtn" title="Undo (Ctrl+Z)" disabled={historyDepth.undo === 0} onClick={undo}>↶</button>
+              <button className="iconbtn" title="Redo (Ctrl+Shift+Z)" disabled={historyDepth.redo === 0} onClick={redo}>↷</button>
               <button className="iconbtn active" title="Select / move">↖</button>
               <button className="iconbtn" title="Add text" onClick={() => addText("Your text")}>T</button>
               <button className="iconbtn" title="Add rectangle" onClick={() => addShape("rect")}>▭</button>

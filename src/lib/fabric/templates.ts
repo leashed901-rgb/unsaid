@@ -45,7 +45,7 @@ export interface PrintSpec {
   bleedPx: number;
   /** Safe-area inset from trim, in pixels (each side). */
   safePx: number;
-  source: "supplier" | "default";
+  source: "supplier" | "default" | "registry";
 }
 
 export interface StageRect {

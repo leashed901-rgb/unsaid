@@ -28,6 +28,7 @@ import {
   printfulCreateDraftOrder, printfulConfirmOrder, printfulGetOrder,
   printfulConfigured, printfulMissingConfig, type PrintfulOrderItem,
 } from "@/lib/suppliers/printful";
+import { dispatchMappedGroup } from "@/lib/fulfillment/dispatch";
 
 const TENANT_ID = PLATFORM_TENANT_ID;
 const db = () => createServerClient();
@@ -141,6 +142,37 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
       continue;
     }
 
+    if (slug === "gelato" || slug === "prodigi") {
+      // Rule C: mapped payload translation + dispatch (Gelato /
+      // Prodigi). Groups without complete mappings are refused by
+      // name inside the dispatcher; nothing is pushed blind.
+      const outcome = await dispatchMappedGroup({
+        sb,
+        tenantId: TENANT_ID,
+        slug,
+        supplierId: fresh[0].supplierId,
+        lines: fresh.map((l) => ({
+          itemId: l.itemId,
+          quantity: l.quantity,
+          catalogVariantId: l.catalogVariantId,
+          externalVariantId: l.externalVariantId,
+          designFileUrl: l.designFileUrl,
+        })),
+        storefrontOrderId,
+        orderNumber: erpOrder.order_number,
+        customerId: storefront?.customer_id ?? null,
+        customerEmail: erpOrder.customer_email || "",
+        shipTo: parseShipTo(storefront?.shipping_address, "Customer"),
+      });
+      results.push({
+        supplierSlug: slug,
+        status: outcome.status,
+        providerOrderId: outcome.providerOrderId,
+        error: outcome.error,
+        items: itemIds,
+      });
+      continue;
+    }
     if (slug !== "printful") {
       results.push({
         supplierSlug: slug, status: "push_failed", items: itemIds,
