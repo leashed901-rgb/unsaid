@@ -88,6 +88,33 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // Shipments: fulfillment rows per order, with tracking once the
+    // supplier has shipped (tracking_number is written back by the
+    // fulfillment push when the carrier label exists).
+    const shipmentsByOrder: Record<string, any[]> = {};
+    if (orderIds.length) {
+      const { data: shipments } = await supabase
+        .from("fulfillment_orders")
+        .select("id, order_id, status, tracking_number, tracking_url, supplier_id")
+        .in("order_id", orderIds);
+      const supplierIds = [...new Set(((shipments || []) as any[]).map((sh) => sh.supplier_id).filter(Boolean))];
+      const supplierNames = new Map<string, string>();
+      if (supplierIds.length) {
+        const { data: suppliers } = await supabase.from("suppliers").select("id, name").in("id", supplierIds);
+        for (const sup of suppliers ?? []) supplierNames.set(sup.id, sup.name);
+      }
+      for (const sh of (shipments || []) as any[]) {
+        const key = String(sh.order_id);
+        (shipmentsByOrder[key] = shipmentsByOrder[key] || []).push({
+          id: sh.id,
+          status: sh.status,
+          supplier: sh.supplier_id ? supplierNames.get(sh.supplier_id) ?? null : null,
+          tracking_number: sh.tracking_number ?? null,
+          tracking_url: sh.tracking_url ?? null,
+        });
+      }
+    }
+
     return NextResponse.json({
       orders: (orders || []).map((o: any) => ({
         id: o.id,
@@ -98,6 +125,7 @@ export async function GET(req: NextRequest) {
         shipping_address: o.shipping_address ?? null,
         created_at: o.created_at,
         items: itemsByOrder[String(o.id)] || [],
+        shipments: shipmentsByOrder[String(o.id)] || [],
       })),
       total: (orders || []).length,
     });

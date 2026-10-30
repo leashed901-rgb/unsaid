@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { primaryCtaStyle } from "@/components/commerce/cta-style";
+import { PaymentMethodsCard } from "./payment-methods-card";
 
 const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
@@ -213,6 +214,8 @@ export function AccountClient() {
             )}
           </CardContent>
         </Card>
+
+        <PaymentMethodsCard />
       </div>
 
       <Card>
@@ -250,6 +253,28 @@ export function AccountClient() {
                   {i.color ? ` · ${i.color}` : ""}
                   {i.design_publication_id ? " · Custom design" : ""} × {i.quantity} —{" "}
                   {money(Number(i.unit_price) * i.quantity)}
+                </p>
+              ))}
+              {(o.shipments ?? []).map((sh: any) => (
+                <p key={sh.id} className="mt-1 text-muted-foreground">
+                  {sh.tracking_number ? (
+                    <>
+                      Shipped{sh.supplier ? ` · made by ${sh.supplier}` : ""} · Tracking{" "}
+                      {sh.tracking_url ? (
+                        <a className="text-link" href={sh.tracking_url} target="_blank" rel="noreferrer">
+                          {sh.tracking_number}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-foreground">{sh.tracking_number}</span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      Fulfillment:{" "}
+                      <span className="font-medium text-foreground">{String(sh.status).replace(/_/g, " ")}</span>
+                      {sh.supplier ? ` · ${sh.supplier}` : ""}
+                    </>
+                  )}
                 </p>
               ))}
               <Link className="text-link mt-2 inline-block" href={`/checkout/success?order_id=${o.id}`}>
