@@ -16,6 +16,10 @@
  * supplier's own mockup template frame — bg = garment base, design =
  * artwork clipped to the captured print area, ghost = template
  * shading. See the stage-geometry section below (computeStageLayout).
+ * Stage-fix adds two SCREEN-ONLY shading/sheen layers between the
+ * design and ghost layers (amplified garment luminance over the
+ * artwork, print-area clipped, excluded from every export) and
+ * colorway-aware template resolution + tint (stageVariantIds prop).
  * With no captured stage, every layer renders exactly as above.
  *
  * The Transformer lives on the design layer and attaches to whichever node
@@ -158,6 +162,16 @@ export interface CanvasEditorProps {
    * template on top. Null/absent = today's stage, untouched.
    */
   productStage?: ProductStage | null;
+  /**
+   * Stage-fix: the SELECTED garment colorway's catalog variant ids
+   * (supplier_catalog_variants.external_id as numbers). The stage
+   * resolver prefers the captured template row covering these ids;
+   * when no row covers them, the captured garment photo is tinted
+   * with `garmentColor` so the canvas follows the selection instead
+   * of showing another colorway's photo. Absent = not colorway-aware
+   * (pre-fix behaviour, no tint).
+   */
+  stageVariantIds?: number[] | null;
   /** Stage mouse down on empty area OR a node → set selection (null = clear). */
   onSelect: (id: string | null) => void;
   /** Live update while dragging / transforming (no history snapshot). */
@@ -610,9 +624,25 @@ export function stagePlacementForSide(
 export function pickStageTemplate(
   stage: ProductStage,
   placement: string,
+  variantIds?: readonly number[] | null,
 ): StageMockupTemplate | null {
-  const rows = stage.templates.filter((t) => t.placement === placement);
+  let rows = stage.templates.filter((t) => t.placement === placement);
   if (!rows.length) return null;
+  /* Colorway binding (stage-fix): captured template rows are
+   * per-variant-set — a row's catalog_variant_ids are the variants
+   * its garment photo/ghost were captured for. When the caller knows
+   * the SELECTED colorway's variant ids, a row covering that
+   * colorway wins over the generic deterministic pick below; only
+   * when NO row covers the selection does the generic pick stand
+   * (the caller then tints it — see `stageTemplateMatchesVariants`).
+   * With no variant ids the pick is exactly the pre-fix behaviour. */
+  if (variantIds && variantIds.length) {
+    const wanted = new Set(variantIds);
+    const matched = rows.filter((t) =>
+      t.catalogVariantIds.some((id) => wanted.has(id)),
+    );
+    if (matched.length) rows = matched;
+  }
   const area = (t: StageMockupTemplate) =>
     t.printAreaWidth * t.printAreaHeight;
   return [...rows].sort(
@@ -624,6 +654,54 @@ export function pickStageTemplate(
       (a.printfileId ?? 0) - (b.printfileId ?? 0) ||
       String(a.imageUrl ?? "").localeCompare(String(b.imageUrl ?? "")),
   )[0];
+}
+
+/**
+ * True when `template` was captured for one of `variantIds` (the
+ * selected colorway's catalog variant ids). No ids supplied (null /
+ * undefined) means the caller is not colorway-aware, so the template
+ * stands as-is and no tint fallback applies — the pre-fix behaviour.
+ * An empty list is a colorway with no resolvable variant ids: it
+ * matches nothing, so the tint fallback applies.
+ */
+export function stageTemplateMatchesVariants(
+  template: StageMockupTemplate,
+  variantIds?: readonly number[] | null,
+): boolean {
+  if (variantIds == null) return true;
+  const wanted = new Set(variantIds);
+  return template.catalogVariantIds.some((id) => wanted.has(id));
+}
+
+/**
+ * The first color (in the caller's variant order) whose variants are
+ * covered by a captured template row — i.e. the colorway the bound
+ * stage's garment photo actually shows. The parent uses this to make
+ * the DEFAULT garment-color selection agree with the photo on
+ * canvas, instead of defaulting to whichever variant happens to sort
+ * first (cheapest — "Black" over the Athletic Heather photo).
+ * Null when no variant is covered by any captured row.
+ */
+export function firstCapturedStageColorName(
+  stage: ProductStage,
+  variants: readonly { color: string | null; external_id: string }[],
+): string | null {
+  const captured = new Set<number>();
+  for (const t of stage.templates) {
+    for (const id of t.catalogVariantIds) captured.add(id);
+  }
+  if (!captured.size) return null;
+  const seen = new Set<string>();
+  for (const v of variants) {
+    if (!v.color || seen.has(v.color)) continue;
+    seen.add(v.color);
+    const hit = variants.some(
+      (o) =>
+        o.color === v.color && captured.has(Number(o.external_id)),
+    );
+    if (hit) return v.color;
+  }
+  return null;
 }
 
 /** The captured print spec for one placement, when one was captured. */
@@ -672,10 +750,11 @@ export function computeStageLayout(
   stage: ProductStage,
   side: StageSide,
   designZone: { x: number; y: number; width: number; height: number },
+  variantIds?: readonly number[] | null,
 ): StageLayout | null {
   const placement = stagePlacementForSide(stage, side);
   if (!placement) return null;
-  const template = pickStageTemplate(stage, placement);
+  const template = pickStageTemplate(stage, placement, variantIds);
   if (!template || template.templateWidth <= 0 || template.templateHeight <= 0) {
     return null;
   }
@@ -793,6 +872,123 @@ function StageArtworkGroups({
       </Group>
     </Group>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Shading overlay (stage-fix) — screen-only mockup realism.           */
+/*                                                                     */
+/* Why the CP2.1 ghost alone produced NO visible effect on design      */
+/* layers (measured on the captured Bella + Canvas 3001 front ghost,   */
+/* 2026-10-30): inside the print area the ghost PNG's alpha averages   */
+/* ~19/255 (≈7%) at a mean luminance of ~116 — it is a FAINT shading   */
+/* sheet, not an opaque one. Multiplied at ≈7% strength it moves a     */
+/* mid-tone pixel by only a few percent, and multiply can never        */
+/* change near-black ink at all (black × anything = black), which is   */
+/* exactly the walk case: large near-black text rendered flat.         */
+/*                                                                     */
+/* This overlay therefore AMPLIFIES the garment's own shading and      */
+/* renders it above the design layers, clipped to the print area:      */
+/*                                                                     */
+/*   MULTIPLY pass — the garment photo's luminance, contrast-          */
+/*     amplified (shadow depth ×3), as an opaque grayscale sheet in    */
+/*     its own layer whose canvas carries CSS mix-blend-mode:          */
+/*     multiply (the same DOM-blend mechanism CP2.1 uses for the       */
+/*     ghost layer), at partial opacity. Folds and shadow streaks      */
+/*     darken whatever design sits under them.                         */
+/*   SHEEN pass — the garment photo itself at low opacity, source-     */
+/*     over, in a plain layer. Multiply-family blends preserve pure    */
+/*     black, so this pass is what lets even near-black ink pick up    */
+/*     the fold luminance/grain inside the letters.                    */
+/*                                                                     */
+/* Both passes are SCREEN-ONLY: they live in their own layers, and     */
+/* every export path either captures a different layer (print file,    */
+/* region PNG, SVG) or hides these layers first (stage PNG, mockup)    */
+/* — export behaviour is byte-identical to before this overlay.        */
+/* ------------------------------------------------------------------ */
+
+/** Contrast amplification for the multiply shading sheet. */
+const SHADING_CONTRAST = 3;
+/** Partial opacity of the multiply shading pass. */
+const SHADING_MULTIPLY_OPACITY = 0.55;
+/** Low opacity of the source-over sheen pass (fold grain in dark ink). */
+const SHADING_SHEEN_OPACITY = 0.14;
+
+/**
+ * Build the opaque multiply shading sheet from a garment image:
+ * each pixel becomes the gray `255 − (255 − luminance) × CONTRAST`
+ * (white = no change under multiply; fold shadows become real
+ * grays). Returns null when the image is not readable (e.g. a
+ * CORS-tainted canvas) — the overlay then simply does not render.
+ */
+function buildMultiplyShadingCanvas(
+  img: HTMLImageElement,
+): HTMLCanvasElement | null {
+  try {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, w, h);
+    const px = data.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+      const shade = Math.max(
+        0,
+        Math.min(255, 255 - (255 - lum) * SHADING_CONTRAST),
+      );
+      px[i] = shade;
+      px[i + 1] = shade;
+      px[i + 2] = shade;
+      px[i + 3] = 255;
+    }
+    ctx.putImageData(data, 0, 0);
+    return canvas;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load the shading source for a template frame — the garment
+ * background photo when one was captured (opaque, carries the real
+ * fold luminance), else the template/ghost image itself — and derive
+ * its multiply shading sheet. Nulls while loading / on any failure:
+ * the overlay is an aid, never a blocker.
+ */
+function useStageShading(sourceUrl: string | null): {
+  photo: HTMLImageElement | null;
+  shading: HTMLCanvasElement | null;
+} {
+  const [state, setState] = useState<{
+    photo: HTMLImageElement | null;
+    shading: HTMLCanvasElement | null;
+  }>({ photo: null, shading: null });
+  useEffect(() => {
+    if (!sourceUrl) {
+      setState({ photo: null, shading: null });
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (cancelled) return;
+      setState({ photo: img, shading: buildMultiplyShadingCanvas(img) });
+    };
+    img.onerror = () => {
+      if (!cancelled) setState({ photo: null, shading: null });
+    };
+    img.src = sourceUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceUrl]);
+  return state;
 }
 
 /** A template-frame image (garment background photo or ghost shading). */
@@ -1727,6 +1923,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       side,
       templateMeta,
       productStage,
+      stageVariantIds,
       onSelect,
       onChange,
       onCommit,
@@ -1750,6 +1947,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     const guideLayerRef = useRef<Konva.Layer | null>(null);
     const designLayerRef = useRef<Konva.Layer | null>(null);
     const ghostLayerRef = useRef<Konva.Layer | null>(null);
+    /** Stage-fix shading overlay layers (screen-only realism). */
+    const shadingLayerRef = useRef<Konva.Layer | null>(null);
+    const sheenLayerRef = useRef<Konva.Layer | null>(null);
     const snapLayerRef = useRef<Konva.Layer | null>(null);
     const transformerRef = useRef<Konva.Transformer | null>(null);
     const nodeRefs = useRef<Map<string, Konva.Node>>(new Map());
@@ -1781,12 +1981,38 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // DPI auditor measures through, so canvas, auditor and Rule B
     // export all read ONE geometry). Null = no captured stage for
     // this product/side: every layer below renders exactly as before.
+    // Stable key for the selected colorway's variant ids, so the
+    // layout memo only re-resolves when the colorway actually
+    // changes (the parent builds a fresh array on each render).
+    const stageVariantKey = stageVariantIds
+      ? stageVariantIds.join(",")
+      : null;
     const stageLayout = useMemo(() => {
       if (blankPage || !productStage) return null;
       const designZone =
         templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
-      return computeStageLayout(productStage, side, designZone);
-    }, [blankPage, productStage, templateMeta, productType, side]);
+      return computeStageLayout(
+        productStage,
+        side,
+        designZone,
+        stageVariantIds,
+      );
+    }, [blankPage, productStage, templateMeta, productType, side, stageVariantIds, stageVariantKey]);
+    // Stage-fix tint fallback: the resolved template was captured
+    // for a DIFFERENT colorway than the selected one (no captured
+    // row covers the selection), so its garment photo is tinted
+    // with the selected garment color in the base layer below.
+    const stageTinted = stageLayout
+      ? !stageTemplateMatchesVariants(stageLayout.template, stageVariantIds)
+      : false;
+    // Stage-fix shading overlay source: the garment photo when one
+    // was captured, else the template (ghost) image itself.
+    const shadingSourceUrl = stageLayout
+      ? (stageLayout.template.backgroundUrl ??
+        stageLayout.template.storedImagePath ??
+        stageLayout.template.imageUrl)
+      : null;
+    const stageShading = useStageShading(shadingSourceUrl);
     // Ref mirror for the imperative handlers (exports, snapping,
     // pointer math), which must read the CURRENT layout without
     // re-binding on every placement switch.
@@ -1933,6 +2159,18 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // canvas re-creation.
     useEffect(() => {
       const el = ghostLayerRef.current?.getCanvas()._canvas;
+      if (el) el.style.mixBlendMode = stageLayout ? "multiply" : "";
+    });
+
+    // ── Stage-fix shading blend ───────────────────────────────────
+    // Same DOM-blend mechanism as the ghost layer above, scoped to
+    // the shading layer only: its opaque amplified-luminance sheet
+    // multiplies into the design (and garment) beneath it on the
+    // live stage. The sheen layer deliberately gets NO blend — it
+    // paints the garment photo over the artwork at low opacity so
+    // dark ink picks up fold grain (multiply cannot lift black).
+    useEffect(() => {
+      const el = shadingLayerRef.current?.getCanvas()._canvas;
       if (el) el.style.mixBlendMode = stageLayout ? "multiply" : "";
     });
 
@@ -2488,6 +2726,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           if (!layer) return null;
           tr?.nodes([]);
           try {
+            // Only the design layer (and optionally the bg layer)
+            // are ever captured here — the screen-only shading /
+            // sheen overlay layers cannot enter a region export.
             const part = (l: Konva.Layer | null) =>
               l?.toDataURL({
                 mimeType: "image/png",
@@ -2543,11 +2784,20 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           const prevGhostVisible = ghost ? ghost.visible() : true;
           const snap = snapLayerRef.current;
           const prevSnapVisible = snap ? snap.visible() : true;
+          // Stage-fix: the shading/sheen overlay is a screen-only
+          // realism aid — hidden here exactly like the ghost, so
+          // this capture is identical to the pre-overlay behaviour.
+          const shading = shadingLayerRef.current;
+          const prevShadingVisible = shading ? shading.visible() : true;
+          const sheen = sheenLayerRef.current;
+          const prevSheenVisible = sheen ? sheen.visible() : true;
           bg?.visible(false);
           guide?.visible(false);
           // The ghost shading template is mockup dressing, not design
           // content — a design-only capture must not bake it in.
           ghost?.visible(false);
+          shading?.visible(false);
+          sheen?.visible(false);
           snap?.visible(false);
           tr?.nodes([]);
           const url = withViewReset(() =>
@@ -2556,6 +2806,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           bg?.visible(prevBgVisible);
           guide?.visible(prevGuideVisible);
           ghost?.visible(prevGhostVisible);
+          shading?.visible(prevShadingVisible);
+          sheen?.visible(prevSheenVisible);
           snap?.visible(prevSnapVisible);
           // Re-attach transformer if we still have a selection
           if (selectedId) {
@@ -2573,8 +2825,17 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           if (!stage) return null;
           const prevGuideVisible = guide ? guide.visible() : true;
           const prevSnapVisible = snap ? snap.visible() : true;
+          // Stage-fix: mockup export keeps today's content exactly
+          // (bg + design + ghost) — the screen-only shading/sheen
+          // overlay layers are hidden for the capture and restored.
+          const shading = shadingLayerRef.current;
+          const prevShadingVisible = shading ? shading.visible() : true;
+          const sheen = sheenLayerRef.current;
+          const prevSheenVisible = sheen ? sheen.visible() : true;
           guide?.visible(false);
           snap?.visible(false);
+          shading?.visible(false);
+          sheen?.visible(false);
           tr?.nodes([]);
           const url = withViewReset(() =>
             withMaskRatio(pixelRatio, () =>
@@ -2583,6 +2844,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           );
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);
+          shading?.visible(prevShadingVisible);
+          sheen?.visible(prevSheenVisible);
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
             if (node) tr?.nodes([node]);
@@ -2766,13 +3029,38 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   y={0}
                   width={stageLayout.template.templateWidth}
                   height={stageLayout.template.templateHeight}
-                  fill={stageLayout.template.backgroundColor ?? garmentColor}
+                  fill={
+                    stageTinted
+                      ? garmentColor
+                      : (stageLayout.template.backgroundColor ?? garmentColor)
+                  }
                 />
                 {stageLayout.template.backgroundUrl ? (
                   <StageFrameImage
                     url={stageLayout.template.backgroundUrl}
                     width={stageLayout.template.templateWidth}
                     height={stageLayout.template.templateHeight}
+                  />
+                ) : null}
+                {stageTinted && stageLayout.template.backgroundUrl ? (
+                  /* Stage-fix tint fallback: no captured template
+                     covers the selected colorway, so the captured
+                     garment photo is re-colored in place — a
+                     multiply rect in the selected garment color,
+                     drawn over the photo inside this same layer
+                     (canvas multiply against the photo beneath it).
+                     The photo's folds and shading survive; its
+                     colorway follows the Product-tab selection.
+                     Screen composite only: this layer is hidden /
+                     uncaptured in every export, as before. */
+                  <Rect
+                    x={0}
+                    y={0}
+                    width={stageLayout.template.templateWidth}
+                    height={stageLayout.template.templateHeight}
+                    fill={garmentColor}
+                    opacity={0.92}
+                    globalCompositeOperation="multiply"
                   />
                 ) : null}
               </Group>
@@ -2895,6 +3183,85 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               padding={5}
               ignoreStroke
             />
+          </Layer>
+
+          {/* 3a. Shading overlay (stage-fix) — SCREEN-ONLY realism:
+                 the garment's own amplified luminance over the
+                 artwork, clipped to the captured print area, so
+                 folds/shadow streaks shade the design instead of
+                 the design floating flat on top. Two layers:
+                 multiply shading (this layer's canvas carries CSS
+                 mix-blend-mode: multiply — see the blend effect)
+                 and a low-opacity sheen of the garment photo
+                 (next layer) so near-black ink picks up fold
+                 grain. Both non-interactive, both hidden from /
+                 uncaptured by every export path. */}
+          <Layer ref={shadingLayerRef} listening={false}>
+            {stageLayout && stageShading.shading ? (
+              <Group
+                x={stageLayout.frame.x}
+                y={stageLayout.frame.y}
+                scaleX={stageLayout.frame.scale}
+                scaleY={stageLayout.frame.scale}
+              >
+                <Group
+                  clipFunc={(ctx) => {
+                    const t = stageLayout.template;
+                    ctx.beginPath();
+                    ctx.rect(
+                      t.printAreaLeft,
+                      t.printAreaTop,
+                      t.printAreaWidth,
+                      t.printAreaHeight,
+                    );
+                    ctx.closePath();
+                  }}
+                >
+                  <KonvaImage
+                    image={stageShading.shading}
+                    x={0}
+                    y={0}
+                    width={stageLayout.template.templateWidth}
+                    height={stageLayout.template.templateHeight}
+                    opacity={SHADING_MULTIPLY_OPACITY}
+                    globalCompositeOperation="multiply"
+                  />
+                </Group>
+              </Group>
+            ) : null}
+          </Layer>
+          <Layer ref={sheenLayerRef} listening={false}>
+            {stageLayout && stageShading.photo ? (
+              <Group
+                x={stageLayout.frame.x}
+                y={stageLayout.frame.y}
+                scaleX={stageLayout.frame.scale}
+                scaleY={stageLayout.frame.scale}
+              >
+                <Group
+                  clipFunc={(ctx) => {
+                    const t = stageLayout.template;
+                    ctx.beginPath();
+                    ctx.rect(
+                      t.printAreaLeft,
+                      t.printAreaTop,
+                      t.printAreaWidth,
+                      t.printAreaHeight,
+                    );
+                    ctx.closePath();
+                  }}
+                >
+                  <KonvaImage
+                    image={stageShading.photo}
+                    x={0}
+                    y={0}
+                    width={stageLayout.template.templateWidth}
+                    height={stageLayout.template.templateHeight}
+                    opacity={SHADING_SHEEN_OPACITY}
+                  />
+                </Group>
+              </Group>
+            ) : null}
           </Layer>
 
           {/* 3b. Ghost layer (CP2) — the supplier's template shading

@@ -20,11 +20,12 @@
  *      for SVG → print-file conversion.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import "./studio-fabric.css";
 import {
   CanvasEditor,
+  firstCapturedStageColorName,
   stageSpecForSide,
   type CanvasEditorHandle,
 } from "./canvas-editor";
@@ -989,7 +990,19 @@ export default function DesignStudio() {
           const min = Math.min(...priced.map((v) => v.price_snapshot!));
           setRetailPrice((Math.round(min * 2 * 100) / 100).toFixed(2));
         }
-        const firstColor = detail.variants.find((v) => v.color)?.color ?? null;
+        /* Stage-fix: the DEFAULT color must agree with the stage
+         * photo the canvas is about to show. Captured templates are
+         * per-variant-set, so when a stage is bound, default to the
+         * colorway its rows were captured for (for the Bella +
+         * Canvas 3001: "Athletic Heather" — the only captured set,
+         * whose photo is the heather-gray garment on canvas) rather
+         * than the first variant in price order ("Black" — a label
+         * that contradicted the photo). No captured stage (or no
+         * captured colorway): the previous first-color default. */
+        const firstColor =
+          (stage ? firstCapturedStageColorName(stage, detail.variants) : null) ??
+          detail.variants.find((v) => v.color)?.color ??
+          null;
         if (firstColor) {
           setGarmentColorName(firstColor);
           setGarmentColor(colorNameToHex(firstColor));
@@ -2143,6 +2156,21 @@ export default function DesignStudio() {
     new Set((catalogDetail?.variants ?? []).map((v) => v.color).filter(Boolean) as string[]),
   );
 
+  /* Stage-fix: the selected colorway's catalog variant ids, in the
+   * numeric form supplier_mockup_templates.catalog_variant_ids
+   * carries. The editor's stage resolver matches the captured
+   * template row against these ids; no match → the editor tints the
+   * captured garment photo with garmentColor instead of leaving
+   * another colorway's photo under a new label. Null while no
+   * colorway is selected (the editor then behaves as before). */
+  const selectedStageVariantIds = useMemo<number[] | null>(() => {
+    if (!catalogDetail || !garmentColorName) return null;
+    return (catalogDetail.variants ?? [])
+      .filter((v) => v.color === garmentColorName)
+      .map((v) => Number(v.external_id))
+      .filter((n) => Number.isFinite(n));
+  }, [catalogDetail, garmentColorName]);
+
   /* ---- Blank-page geometry for the non-product modes ---- */
   const activeBlankPage =
     mode === "sketch"
@@ -2765,6 +2793,7 @@ export default function DesignStudio() {
                 side={side}
                 templateMeta={mode === "product" ? templateMeta : null}
                 productStage={mode === "product" ? productStage : null}
+                stageVariantIds={mode === "product" ? selectedStageVariantIds : null}
                 blankPage={activeBlankPage}
                 onSelect={handleSelect}
                 onChange={handleChange}
@@ -3263,7 +3292,16 @@ export default function DesignStudio() {
                 </div>
               )}
               <div className="field"><label>Print area</label>
-                <input value={templateMeta ? `${templateMeta.spec.widthPx}×${templateMeta.spec.heightPx}px · ${templateMeta.spec.dpi} DPI` : "—"} readOnly data-tip="The printable area of the chosen product, from its supplier print spec — artwork is placed inside it and checked against it before publishing." />
+                {/* Stage-fix: this readout reads the SAME bound-stage
+                    source as the spec block above (boundStageSpec,
+                    from stageSpecForSide). It previously read only
+                    templateMeta.spec, so with a captured stage bound
+                    it showed a third, unrelated set of numbers
+                    (the template default 4500×5400px · 300 DPI)
+                    under a correctly bound 1800×2400px · 150 DPI
+                    spec block. Bound stage → captured spec; no
+                    stage → the template spec, like the rest. */}
+                <input value={boundStageSpec ? `${boundStageSpec.printWidthPx}×${boundStageSpec.printHeightPx}px · ${boundStageSpec.targetDpi} DPI` : templateMeta ? `${templateMeta.spec.widthPx}×${templateMeta.spec.heightPx}px · ${templateMeta.spec.dpi} DPI` : "—"} readOnly data-tip="The printable area of the chosen product, from its supplier print spec — artwork is placed inside it and checked against it before publishing." />
               </div>
               <div className="field"><label>Project name</label>
                 <input value={projectName} onChange={(e) => { setProjectName(e.target.value); markDirty(); }} placeholder="Name this design project" data-tip="Your private name for this project, so you can find it later. Only you see it." />

@@ -289,6 +289,24 @@ export const COLOR_NAME_TO_HEX: Record<string, string> = {
   purple: "#7258e8",
   yellow: "#e8c95a",
   orange: "#c45b3c",
+  /* Bella + Canvas 3001 colorways (the captured catalog's colors) —
+   * preview tints for the studio's garment-color render, in the same
+   * approximate spirit as the names above. "athletic heather" is the
+   * exception: it is the captured template's own background_color
+   * (#cececc in supplier_mockup_templates), so the tint matches the
+   * captured Athletic Heather stage exactly. */
+  aqua: "#4fa8a0",
+  army: "#5b6248",
+  ash: "#e8e8e6",
+  asphalt: "#4a4a4c",
+  "athletic heather": "#cececc",
+  autumn: "#b0662f",
+  "baby blue": "#a9c6e2",
+  berry: "#8e2f56",
+  "black heather": "#3a3a3e",
+  "burnt orange": "#c65a21",
+  cardinal: "#8e2233",
+  "charity pink": "#e59bb0",
 };
 
 export function colorNameToHex(name: string | null | undefined): string {
