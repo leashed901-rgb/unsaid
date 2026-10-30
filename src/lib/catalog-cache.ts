@@ -173,3 +173,37 @@ export const getCachedRecommendations = unstable_cache(
   ["catalog-recommendations"],
   { revalidate: REVALIDATE_SECONDS },
 );
+
+/**
+ * UnSaid Picks for the PDP — up to 3 REAL products from OTHER departments
+ * (recent first, image required, deduped against the product itself and the
+ * "You may also like" rail). Mirrors the reference PDP's picks rail: real
+ * catalog items only, never editorial stock cards. Cached 5 minutes.
+ */
+async function fetchPdpPicksUncached(
+  productId: string,
+  categoryId: string | null,
+  excludeIds: string[],
+): Promise<EnrichedProduct[]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("supplier_catalog_products")
+    .select("*")
+    .not("image_url", "is", null)
+    .neq("id", productId)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error || !data) return [];
+  const excluded = new Set([productId, ...excludeIds]);
+  const rows = (data as SupplierProduct[])
+    .filter((p) => !excluded.has(p.id))
+    .filter((p) => !categoryId || p.category_id !== categoryId)
+    .slice(0, 3);
+  return enrichProducts(rows);
+}
+
+export const getPdpPicks = unstable_cache(
+  fetchPdpPicksUncached,
+  ["catalog-pdp-picks"],
+  { revalidate: REVALIDATE_SECONDS },
+);

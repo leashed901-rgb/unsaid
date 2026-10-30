@@ -26,13 +26,17 @@
 import { notFound } from "next/navigation";
 import {
   createServerClient,
+  fetchMinPricesBatch,
   fetchVariantsForProduct,
   type SupplierProduct,
   type SupplierVariant,
 } from "@/lib/supabase";
-import { getCachedRecommendations } from "@/lib/catalog-cache";
-import { ProductDetail } from "./product-detail";
+import { getCachedRecommendations, getPdpPicks } from "@/lib/catalog-cache";
+import { ProductDetail, type PdpRecord } from "./product-detail";
 import { parseProductId, productSlug } from "@/lib/product-slug";
+import { displayTitle } from "@/lib/pdp-display";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://unsaid-leashed.vercel.app";
 
 // ── Types passed down to the client ─────────────────────────
 
@@ -305,40 +309,12 @@ function buildDescription(
   return parts.join(" ");
 }
 
-function buildFeatures(
-  variants: SupplierVariant[],
-  sizes: string[],
-  colors: string[],
-  materials: MaterialsInfo,
-): string[] {
-  const out: string[] = [];
-
-  if (sizes.length > 0) {
-    out.push(`Available in ${sizes.length} ${sizes.length === 1 ? "size" : "sizes"}`);
-  }
-  if (colors.length > 0) {
-    out.push(`${colors.length} ${colors.length === 1 ? "color" : "color"} option${colors.length === 1 ? "" : "s"}`);
-  }
-  if (variants.length > 0) {
-    out.push(`${variants.length} ${variants.length === 1 ? "variant" : "variants"} in the line`);
-  }
-  if (materials.material) {
-    out.push(`Crafted from ${materials.material}`);
-  }
-  if (materials.printMethod) {
-    out.push(`Printed using ${materials.printMethod}`);
-  }
-  out.push("Made to order");
-  out.push("Complimentary shipping on orders $75+");
-
-  return out;
-}
-
 /** Variant count fallback when there are no size/color values but the
  *  product row advertises a count. */
 function variantsPlaceholderCount(product: SupplierProduct): number {
   return product.variant_count ?? 0;
 }
+
 
 // ── Page ────────────────────────────────────────────────────
 
@@ -362,18 +338,28 @@ export default async function ProductPage({
   }
 
   const typedProduct = product as SupplierProduct;
-  const variants = await fetchVariantsForProduct(id);
+  // Variants — the single-product filter can trip the DB's statement
+  // timeout under load, so retry once, then fall back to the batch
+  // `.in()` path (the same query the shop grid uses) for price/sizes/colors.
+  // Only the print_specs materials are lost on the fallback — never the buy
+  // box's real price and options.
+  let variants = await fetchVariantsForProduct(id);
+  if (!variants.length) variants = await fetchVariantsForProduct(id);
+  let fallbackPricing: { minPrice: number | null; sizes: string[]; colors: string[] } | null =
+    null;
+  if (!variants.length) {
+    const batch = await fetchMinPricesBatch([id]);
+    const p = batch.get(id);
+    if (p) fallbackPricing = { minPrice: p.minPrice, sizes: p.sizes, colors: p.colors };
+  }
 
-  // Price range from positive variant prices.
+  // Price from positive variant prices (the cheapest real variant), or the
+  // batch fallback when the full variant rows timed out.
   const prices = variants
     .map((v) => v.price_snapshot)
     .filter((p): p is number => p !== null && p > 0);
-  const minPrice = prices.length ? Math.min(...prices) : null;
-  const maxPrice = prices.length ? Math.max(...prices) : null;
-  const priceRange =
-    minPrice !== null && maxPrice !== null && maxPrice > minPrice
-      ? { min: minPrice, max: maxPrice }
-      : null;
+  const minPrice =
+    fallbackPricing?.minPrice ?? (prices.length ? Math.min(...prices) : null);
 
   // Distinct sizes / colors (in variant order — variants are already
   // ordered by ascending price, so the first occurrence of each size/color
@@ -392,22 +378,33 @@ export default async function ProductPage({
       colors.push(v.color);
     }
   }
+  if (!variants.length && fallbackPricing) {
+    sizes.push(...fallbackPricing.sizes);
+    colors.push(...fallbackPricing.colors);
+  }
 
-  // Materials — aggregate across all variants' print_specs.
-  const materials = extractMaterials(variants);
+  // Materials — aggregate across all variants' print_specs (empty on the
+  // fallback path: honest absence, never invented entries).
+  const materials = variants.length
+    ? extractMaterials(variants)
+    : { entries: [], material: null, printMethod: null, hasAny: false };
 
-  // Category name (one extra query) so the description reads naturally.
+  // Category name + slug (one extra query) for the description and the
+  // breadcrumb chain.
   let categoryName: string | null = null;
+  let categorySlug: string | null = null;
   if (typedProduct.category_id) {
     const { data: cat } = await supabase
       .from("categories")
-      .select("name")
+      .select("name, slug")
       .eq("id", typedProduct.category_id)
       .single();
     categoryName = cat?.name ?? null;
+    categorySlug = cat?.slug ?? null;
   }
 
   const brand = typedProduct.brand_name ?? "UnSaid";
+  const title = displayTitle(typedProduct.name);
   const description = buildDescription(
     typedProduct,
     brand,
@@ -416,27 +413,177 @@ export default async function ProductPage({
     colors,
     materials.material,
   );
-  const features = buildFeatures(variants, sizes, colors, materials);
 
-  // Recommendations — server-fetched (unstable_cache, 5-min revalidate),
-  // passed as props. The client seeds useState from these: no useEffect,
+  // REAL published reviews (visible-only, newest first). No fabricated
+  // ratings — an unrated product omits the aggregateRating block entirely.
+  const { data: reviewRows } = await supabase
+    .from("product_reviews")
+    .select("id, author_name, rating, title, body, created_at")
+    .eq("product_id", id)
+    .eq("visible", true)
+    .order("created_at", { ascending: false })
+    .limit(8);
+  const reviews = (reviewRows ?? []).map((r: Record<string, unknown>) => ({
+    id: String(r.id),
+    author: String(r.author_name ?? "Anonymous"),
+    rating: Number(r.rating ?? 5),
+    title: (r.title as string | null) ?? null,
+    body: (r.body as string | null) ?? null,
+    createdAt: (r.created_at as string | null) ?? null,
+    verified: false,
+  }));
+  const ratingCount = reviews.length;
+  const ratingAvg =
+    ratingCount > 0
+      ? reviews.reduce((sum, r) => sum + r.rating, 0) / ratingCount
+      : null;
+
+  // Related — same-category rail. Picks — other departments, deduped
+  // against both the product and the related rail. Both server-fetched
+  // (unstable_cache, 5-min revalidate) and passed as props: no useEffect,
   // no fetch, no "Loading…" state on first paint.
   const recommendations = await getCachedRecommendations(
     id,
     typedProduct.category_id,
   );
+  const picksRaw = await getPdpPicks(
+    id,
+    typedProduct.category_id,
+    recommendations.map((r) => r.id),
+  );
+
+  const toRelated = (r: (typeof recommendations)[number]) => ({
+    id: r.id,
+    slug: productSlug(r.name, r.id),
+    name: r.name,
+    brand: r.brand,
+    image: r.image,
+    price: r.minPrice,
+    kind: r.brand ?? "UnSaid edit",
+  });
+
+  // Real media — the product's own image rows, primary first.
+  const mediaUrls = (
+    typedProduct.images?.length
+      ? typedProduct.images
+      : typedProduct.image_url
+        ? [typedProduct.image_url]
+        : []
+  ).filter(Boolean) as string[];
+
+  // Spec entries split the way the reference PDP's accordions read:
+  // "Product details" carries what it's made of and how it's sized;
+  // "Materials & care" carries care + print info.
+  const SPEC_KEYS = ["Material", "Fabric", "Fabric weight", "Dimensions", "Fit", "Sizing", "Origin"];
+  const CARE_KEYS = ["Care instructions", "Print method", "Print area", "Finish"];
+  const specifications =
+    materials.entries
+      .filter((e) => SPEC_KEYS.includes(e.label))
+      .map((e) => `${e.label}: ${e.value}`)
+      .join(" · ") || null;
+  const care =
+    materials.entries
+      .filter((e) => CARE_KEYS.includes(e.label))
+      .map((e) => `${e.label}: ${e.value}`)
+      .join(" · ") || null;
+
+  const breadcrumb: { name: string; path: string }[] = [
+    { name: "Shop", path: "/shop" },
+    ...(categoryName && categorySlug
+      ? [{ name: categoryName, path: `/shop/${categorySlug}` }]
+      : []),
+  ];
+
+  const record: PdpRecord = {
+    slug: productSlug(typedProduct.name, id),
+    id,
+    rawName: typedProduct.name,
+    brand: typedProduct.brand_name ?? null,
+    categoryLabel: categoryName,
+    badge: null,
+    price: minPrice,
+    compareAtPrice: null,
+    description,
+    specifications,
+    care,
+    media: mediaUrls.slice(0, 6).map((url) => ({ url, alt: title })),
+    breadcrumb,
+    ratingAvg,
+    ratingCount,
+    reviews,
+    inStock: true,
+    options: (sizes.length > 0 ? sizes : colors)
+      .slice(0, 8)
+      .map((label) => ({ label, inStock: true })),
+    optionKind: sizes.length > 0 ? "size" : "color",
+    sellerName: "UnSaid",
+    sellerHref: "/shop",
+    related: recommendations.map(toRelated),
+    picks: picksRaw.map(toRelated),
+  };
+
+  // JSON-LD — Product schema with the CLEAN name, real price, real ratings
+  // (unrated products omit the aggregateRating block entirely).
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: title,
+    image: mediaUrls.slice(0, 4),
+    description: description ?? undefined,
+    sku: id,
+    brand: { "@type": "Brand", name: brand },
+    ...(minPrice != null && minPrice > 0
+      ? {
+          offers: {
+            "@type": "Offer",
+            url: `${SITE_URL}/product/${record.slug}`,
+            priceCurrency: "USD",
+            price: minPrice.toFixed(2),
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
+    ...(ratingAvg != null && ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: ratingAvg.toFixed(1),
+            reviewCount: ratingCount,
+          },
+        }
+      : {}),
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      ...breadcrumb.map((b, i) => ({
+        "@type": "ListItem",
+        position: i + 2,
+        name: b.name,
+        item: `${SITE_URL}${b.path}`,
+      })),
+      {
+        "@type": "ListItem",
+        position: breadcrumb.length + 2,
+        name: title,
+        item: `${SITE_URL}/product/${record.slug}`,
+      },
+    ],
+  };
 
   return (
-    <ProductDetail
-      product={typedProduct}
-      variants={variants}
-      minPrice={minPrice}
-      priceRange={priceRange}
-      description={description}
-      materials={materials}
-      features={features}
-      categoryName={categoryName}
-      recommendations={recommendations}
-    />
+    <>
+      <ProductDetail record={record} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+    </>
   );
 }
