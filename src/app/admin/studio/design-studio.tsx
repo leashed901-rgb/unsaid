@@ -360,7 +360,7 @@ export default function DesignStudio() {
   const [showPost, setShowPost] = useState(false);
 
   /* ---- UI state ---- */
-  const [leftTab, setLeftTab] = useState<"product" | "designs" | "text">("designs");
+  const [leftTab, setLeftTab] = useState<"designs" | "text">("designs");
   const [rightTab, setRightTab] = useState<"design" | "product" | "review">("design");
   const [themeSearch, setThemeSearch] = useState("");
   const [selectedTheme, setSelectedTheme] = useState("Trending Now");
@@ -1745,7 +1745,6 @@ export default function DesignStudio() {
         <aside className="sidebar leftbar">
           {mode === "product" && (
             <div className="tabrow">
-              <button className={`tab ${leftTab === "product" ? "active" : ""}`} onClick={() => setLeftTab("product")} data-tip="Choose the blank product you’re designing on, from the suppliers’ catalogs.">Product</button>
               <button className={`tab ${leftTab === "designs" ? "active" : ""}`} onClick={() => setLeftTab("designs")} data-tip="Your design library — themes, your uploaded artwork, and AI picture-making.">Designs</button>
               <button className={`tab ${leftTab === "text" ? "active" : ""}`} onClick={() => setLeftTab("text")} data-tip="Add words to your design, in ready-made lettering styles.">Text</button>
             </div>
@@ -1965,77 +1964,6 @@ export default function DesignStudio() {
                   <button className="btn btn-primary" disabled={annotateBusy} onClick={exportAnnotatedPdf} data-tip="Bake the page and your annotations into one flattened PDF now.">{annotateBusy ? "Working…" : "🖊 Export flattened PDF"}</button>
                   {annotateInfo && <p className="small-muted" style={{ marginTop: 8 }}>{annotateInfo}</p>}
                 </div>
-              )}
-            </section>
-          )}
-
-          {mode === "product" && leftTab === "product" && (
-            <section id="productPanel">
-              <div className="left-section">
-                <div className="section-head"><h3>1 · Choose a product</h3><span className="badge">Supplier catalog</span></div>
-                <p className="small-muted">Designs start from a real catalog product — its print spec, mockup and variants drive the studio.</p>
-                <div className="search"><span>⌕</span><input
-                  placeholder="Search 20,000+ products…"
-                  data-tip="Search the suppliers’ catalogs — try “mug”, “hoodie”, or “tumbler”."
-                  value={catalogQuery}
-                  onChange={(e) => setCatalogQuery(e.target.value)}
-                /></div>
-                <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
-                  {catalogBusy && <p className="small-muted">Searching…</p>}
-                  {!catalogBusy && catalogResults.length === 0 && (
-                    <p className="small-muted">No matches — try “mug”, “hoodie”, “tumbler”…</p>
-                  )}
-                  {catalogResults.map((p) => (
-                    <div
-                      key={p.id}
-                      className="design-card"
-                      data-tip="Design on this product — the canvas, print size, and prices all come from it."
-                      onClick={() => chooseCatalogProduct(p)}
-                      style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
-                    >
-                      {p.image_url
-                        ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
-                        : <div className="design-art">▧</div>}
-                      <p style={{ fontWeight: 600 }}>{p.name}</p>
-                      <p className="small-muted">
-                        {p.supplier_name ?? ""} · {p.productType}
-                        {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {catalogDetail && (
-                <>
-                  <div className="divider"></div>
-                  <div className="left-section">
-                    <div className="section-head"><h3>Template</h3><span className="badge">{catalogDetail.template.kind}</span></div>
-                    <div className="detail-list">
-                      <div><span className="detail-label">Product</span><span className="detail-value">{catalogDetail.product.name}</span></div>
-                      <div><span className="detail-label">Supplier</span><span className="detail-value">{catalogDetail.product.supplier_name ?? "—"}</span></div>
-                      <div><span className="detail-label">Print size</span><span className="detail-value">{catalogDetail.template.spec.widthPx}×{catalogDetail.template.spec.heightPx}px</span></div>
-                      <div><span className="detail-label">Resolution</span><span className="detail-value">{catalogDetail.template.spec.dpi} DPI · {catalogDetail.template.spec.source} spec</span></div>
-                      <div><span className="detail-label">Bleed / safe</span><span className="detail-value">{catalogDetail.template.spec.bleedPx}px / {catalogDetail.template.spec.safePx}px</span></div>
-                      <div><span className="detail-label">Variants</span><span className="detail-value">{catalogDetail.variants.length}</span></div>
-                    </div>
-                    {variantColors.length > 0 && (
-                      <div className="field" style={{ marginTop: 10 }}>
-                        <label>Variant color</label>
-                        <select
-                          data-tip="Preview your design on this color of the product — the safe way to check light artwork on dark fabric."
-                          value={garmentColorName ?? ""}
-                          onChange={(e) => {
-                            setGarmentColorName(e.target.value);
-                            setGarmentColor(colorNameToHex(e.target.value));
-                            markDirty();
-                          }}
-                        >
-                          {variantColors.map((c) => <option key={c} value={c}>{c}</option>)}
-                        </select>
-                      </div>
-                    )}
-                  </div>
-                </>
               )}
             </section>
           )}
