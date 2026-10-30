@@ -55,7 +55,8 @@
   transition: .15s; text-decoration: none; white-space: nowrap;
 }
 .f-btn:hover { transform: translateY(-1px); }
-.f-btn-ghost { background: #fff; border: 1px solid var(--f-line); color: #444550; }
+/* Owner button rule: white background ⇒ black text. */
+.f-btn-ghost { background: #fff; border: 1px solid var(--f-line); color: var(--f-ink); }
 .f-btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
 
 /* ── Global nav (48px) ─────────────────────────────────────── */
@@ -116,10 +117,10 @@
 .f-tab.active { background: #f7f7fa; color: var(--f-ink); border-color: var(--f-line); }
 .f-tab-title { overflow: hidden; text-overflow: ellipsis; flex: 1; }
 .f-tab-x {
-  border: none; background: transparent; color: #9a9ca8; font-size: 10px; line-height: 1;
+  border: none; background: transparent; color: var(--f-ink); font-size: 10px; line-height: 1;
   width: 17px; height: 17px; border-radius: 5px; cursor: pointer; padding: 0; flex: 0 0 auto;
 }
-.f-tab-x:hover { background: #f6dcdc; color: #b3372f; }
+.f-tab-x:hover { background: #f6dcdc; color: var(--f-ink); }
 .f-tab-note { font-size: 11px; color: #8a6d1d; padding: 0 8px 8px; white-space: nowrap; }
 .f-view-tabs { display: flex; flex-direction: column; padding: 0 !important; overflow: hidden !important; }
 .f-view-tabs .f-pane { flex: 1; min-height: 0; overflow: auto; padding: 26px clamp(18px, 3vw, 38px); }

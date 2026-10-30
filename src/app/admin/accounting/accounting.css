@@ -40,7 +40,7 @@
 .acct-line-row { display: grid; grid-template-columns: 1fr 90px 130px; gap: 8px; }
 .acct-row-actions { display: flex; flex-wrap: wrap; gap: 2px; }
 .acct-filterbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.acct-filterbar a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; text-decoration: none; color: #55565f; background: #fff; }
+.acct-filterbar a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; text-decoration: none; color: var(--ink); background: #fff; }
 .acct-filterbar a.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 .acct-total-row td { font-weight: 700; border-top: 2px solid var(--line); }
 @media (max-width: 900px) { .acct-shell { flex-direction: column; } .acct-side { width: 100%; flex: none; position: static; } .acct-grid2, .acct-grid3 { grid-template-columns: 1fr; } }
