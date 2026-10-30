@@ -349,6 +349,58 @@ export const HELP_ARTICLES: HelpArticle[] = [
 
 HELP_ARTICLES.push(
   {
+    slug: "new-design-wizard",
+    title: "Start a design the guided way — the New Design wizard",
+    summary: "Six short steps that take you from “I want to design something” to the canvas, with the product, supplier, and filing already chosen.",
+    what: [
+      "The New Design wizard is the guided way into the Design Studio. Instead of opening a blank canvas and hunting for a product, you answer one question at a time — what kind of product, which one exactly, who prints it, and where the design lives — and the canvas opens with all of it already chosen.",
+      "You will find it from “✦ New design” in the Design Studio, from “+ New Design” on the Products page, and from the “Design” button on a product row. You can go back at any step; nothing is final until the canvas opens.",
+    ],
+    doHere: [
+      "Pick a product by category, then subcategory, then the product itself — with real counts and prices at each step.",
+      "See which suppliers can print that product, with their real print sizes and captured costs.",
+      "Name the project and file it into a collection folder before you start, so no design is ever lost or unfiled.",
+      "Open the canvas with the product, supplier, name, and folder already set.",
+    ],
+    tasks: [
+      {
+        title: "Start a new design, step by step",
+        steps: [
+          "Step 1 — Category: pick the kind of product (for example, clothing or mugs). The numbers are the real products on each shelf right now.",
+          "Step 2 — Subcategory: narrow it down inside that category. If a group has nothing narrower inside it, use “All products in…” to see everything on that shelf.",
+          "Step 3 — Product: pick the exact blank you want to design on. Each card shows its supplier, how many variants it has, and its starting price.",
+          "Step 4 — Supplier: pick who prints it. Each card shows the supplier's real print size and sharpness (DPI), whether their own mockup picture has been captured, and their captured cost. Cheapest captured cost comes first.",
+          "Step 5 — Organize: the project name is filled in from the product — change it if you like — then pick the collection folder the design lives in, create a new one, or choose “Decide later in the studio”.",
+          "Step 6 — Canvas: check the summary, then click “Open the canvas in the Design Studio”. The studio opens with your product loaded; its “Template loaded” message confirms the print size. Press “Save design” there to keep your work.",
+        ],
+      },
+      {
+        title: "Understand “Price not captured yet”",
+        steps: [
+          "Supplier prices are captured ahead of time, on a schedule, from what each supplier actually charges — the wizard never guesses a price.",
+          "If a supplier's price has not been captured yet, its card says exactly that. The supplier can still print your design; its price is worked out at publish time.",
+          "As more prices are captured, they appear on the cards automatically, cheapest first.",
+        ],
+      },
+      {
+        title: "Pick a supplier that is not the product's own",
+        steps: [
+          "Most products come from one supplier's catalog, and the canvas designs on that supplier's listing — its card is marked “This product's supplier”.",
+          "Sometimes another supplier has print information captured for the same blank. You can pick it in Step 4, but if there is no linked listing of this product from that supplier yet, Step 6 will say so plainly instead of pretending — pick the product's own supplier to open the canvas.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Only one supplier is listed? That product is not linked to a captured print spec yet, so only its own supplier can be shown. As more suppliers are captured for that blank, they will appear in Step 4.",
+      "The canvas opened but on the standard stage? That product has no captured supplier template yet — the studio says so and uses its standard stage. Your design still saves and publishes the same way.",
+      "You picked the wrong product? Go back — every finished step at the top of the wizard is a button that takes you back to it.",
+    ],
+    keywords: "new design wizard guided start design category subcategory product supplier organize collection folder canvas six steps",
+  },
+);
+
+HELP_ARTICLES.push(
+  {
     slug: "accounting",
     title: "Accounting: invoices, refunds & bills",
     summary: "The money books — what you're owed, what you owe, and the reports that show whether the shop is winning.",

@@ -1116,6 +1116,68 @@ export default function DesignStudio() {
   const saveDesignRef = useRef(saveDesign);
   saveDesignRef.current = saveDesign;
 
+  /* ---- Deep-link handoff: ?catalogProduct= (additive) ----
+   * Two senders emit /admin/studio?catalogProduct=<supplier_catalog_
+   * products id>: the New Design wizard's final step (which also adds
+   * projectName= and collectionId= from its Organize step) and the
+   * /admin/catalog rows' "Quick add → Design Studio" links (which add
+   * source= and name= — informational only; the catalog detail fetch
+   * below is authoritative, so they need no handling). Until now the
+   * studio ignored the param entirely.
+   *
+   * On first mount only: apply projectName / collectionId through the
+   * SAME state the Product tab edits, so the existing saveDesign
+   * payload persists them unchanged; then bind the product EXACTLY as
+   * a picker click does — fetch its catalog detail (the endpoint
+   * chooseCatalogProduct itself reads) and hand the item to
+   * chooseCatalogProduct, which performs the binding + stage
+   * hydration (loadProductStage) + toast. No params = no effect: the
+   * studio behaves exactly as before. */
+  const chooseCatalogProductRef = useRef(chooseCatalogProduct);
+  chooseCatalogProductRef.current = chooseCatalogProduct;
+  const handoffDoneRef = useRef(false);
+  useEffect(() => {
+    if (handoffDoneRef.current) return;
+    handoffDoneRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const catalogProductId = params.get("catalogProduct");
+    const projectNameParam = params.get("projectName");
+    const collectionIdParam = params.get("collectionId");
+    if (projectNameParam) setProjectName(projectNameParam);
+    if (collectionIdParam) setCollectionId(collectionIdParam);
+    if (!catalogProductId) return;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/admin/studio/catalog/${encodeURIComponent(catalogProductId)}`,
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not load product");
+        const detail = data as CatalogDetail;
+        const prices = detail.variants
+          .map((v) => v.price_snapshot)
+          .filter((p): p is number => p != null);
+        await chooseCatalogProductRef.current({
+          id: detail.product.id,
+          name: detail.product.name,
+          supplier_name: detail.product.supplier_name,
+          supplier_slug: detail.product.supplier_slug,
+          image_url: detail.product.image_url,
+          variant_count: detail.variants.length,
+          category_path: detail.product.category_name
+            ? [detail.product.category_name]
+            : [],
+          kind: "",
+          productType: null,
+          minPrice: prices.length ? Math.min(...prices) : null,
+          colors: [],
+        });
+      } catch (e: any) {
+        toast("Product link failed: " + e.message);
+      }
+    })();
+  }, [toast]);
+
   /** Export the sheet at 300 DPI; save it as its own design when it fits the vault. */
   const exportGangSheet = useCallback(async () => {
     if (!activeSheet || !gangRef.current) return;
