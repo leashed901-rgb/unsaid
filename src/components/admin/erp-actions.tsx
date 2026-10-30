@@ -314,6 +314,77 @@ export function CatalogStatusToggle({ productId, status }: { productId: string; 
   );
 }
 
+/** Inline rename for a supplier-catalog product (name + brand). */
+export function CatalogNameEditor({ productId, name, brand }: { productId: string; name: string; brand: string | null }) {
+  const { busy, error, ok, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState({ name, brand: brand ?? "" });
+  if (!open) {
+    return (
+      <button className="fabric-btn fabric-btn-sm" disabled={busy}
+        data-tip="Rename this product — the new name is what shoppers see in the shop."
+        onClick={() => setOpen(true)}>
+        Edit
+      </button>
+    );
+  }
+  return (
+    <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+      <input className="fabric-input" style={{ width: 220 }} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} aria-label="Product name" />
+      <input className="fabric-input" style={{ width: 120 }} value={v.brand} onChange={(e) => setV({ ...v, brand: e.target.value })} placeholder="Brand" aria-label="Brand" />
+      <button className="fabric-btn fabric-btn-sm fabric-btn-primary" disabled={busy || !v.name.trim()}
+        onClick={() => run(async () => {
+          const res = await fetch(`/api/admin/erp/catalog/${productId}`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: v.name.trim(), brand_name: v.brand }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+          setOpen(false);
+        }, "Product updated.")}>
+        Save
+      </button>
+      <button className="fabric-btn fabric-btn-sm" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+      <Feedback error={error} ok={ok} />
+    </span>
+  );
+}
+
+/** Assign / unassign a supplier-catalog product to a collection. */
+export function CatalogCollectionAssign({ productId, collections, assigned }: {
+  productId: string;
+  collections: { id: string; name: string }[];
+  assigned: string[];
+}) {
+  const { busy, error, ok, run } = useAction();
+  const [collectionId, setCollectionId] = useState("");
+  const inCollection = collectionId ? assigned.includes(collectionId) : false;
+  return (
+    <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+      <select className="fabric-select" value={collectionId} onChange={(e) => setCollectionId(e.target.value)} aria-label="Collection"
+        data-tip="Collections are themed shelves — like “Kin Keeper Month”. Adding a product here puts it on that collection's page in the shop.">
+        <option value="">Collection…</option>
+        {collections.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}{assigned.includes(c.id) ? " ✓" : ""}</option>
+        ))}
+      </select>
+      <button className="fabric-btn fabric-btn-sm" disabled={busy || !collectionId}
+        onClick={() => run(async () => {
+          const res = await fetch("/api/admin/erp/catalog/collection", {
+            method: inCollection ? "DELETE" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ catalogProductId: productId, collectionId }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+        }, inCollection ? "Removed from the collection." : "Added to the collection.")}>
+        {inCollection ? "Remove" : "Add"}
+      </button>
+      <Feedback error={error} ok={ok} />
+    </span>
+  );
+}
+
 export function CreateCategoryForm({ parents }: { parents: { id: string; label: string }[] }) {
   const { busy, error, ok, run } = useAction();
   const [name, setName] = useState("");

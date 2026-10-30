@@ -482,7 +482,7 @@ export async function listCatalogProducts(opts: { categoryId?: string; search?: 
 export async function listSupplierCatalog(opts: { search?: string; supplierId?: string; page?: number }) {
   const page = Math.max(1, opts.page || 1); const perPage = 48;
   let q = db().from("supplier_catalog_products")
-    .select("id, supplier_id, external_id, name, brand_name, variant_count, image_url, category_id, slug", { count: "exact" })
+    .select("id, supplier_id, external_id, name, brand_name, variant_count, image_url, category_id, slug, is_hidden", { count: "exact" })
     .order("name").range((page - 1) * perPage, page * perPage - 1);
   if (opts.supplierId) q = q.eq("supplier_id", opts.supplierId);
   if (opts.search) q = q.ilike("name", `%${opts.search}%`);

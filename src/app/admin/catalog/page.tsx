@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerClient } from "@/lib/supabase";
 import { categoryTree, listCatalogProducts, listSupplierCatalog } from "@/lib/orders/erp";
-import { CatalogStatusToggle, CreateCategoryForm } from "@/components/admin/erp-actions";
+import { CatalogStatusToggle, CatalogNameEditor, CatalogCollectionAssign, CreateCategoryForm } from "@/components/admin/erp-actions";
 
 export const metadata: Metadata = { title: "Product Catalog — Admin" };
 export const dynamic = "force-dynamic";
@@ -49,6 +49,24 @@ export default async function CatalogAdminPage({
   const result = source === "supplier"
     ? await listSupplierCatalog({ search: params.q, supplierId: params.supplierId, page })
     : await listCatalogProducts({ categoryId: params.categoryId, search: params.q, page });
+
+  // Collections + current memberships for the supplier rows
+  // (product_collections shares the products/catalog id space).
+  let collections: { id: string; name: string }[] = [];
+  const memberships = new Map<string, string[]>();
+  if (source === "supplier") {
+    const { data: cols } = await sb.from("collections").select("id, name").order("name");
+    collections = (cols ?? []) as any;
+    const ids = (result.products as any[]).map((p) => p.id);
+    if (ids.length) {
+      const { data: links } = await sb.from("product_collections").select("product_id, collection_id").in("product_id", ids);
+      for (const l of links ?? []) {
+        const arr = memberships.get(l.product_id as string) || [];
+        arr.push(l.collection_id as string);
+        memberships.set(l.product_id as string, arr);
+      }
+    }
+  }
   const totalPages = Math.ceil(result.total / result.perPage);
 
   return (
@@ -107,7 +125,10 @@ export default async function CatalogAdminPage({
                     </td>
                     <td>
                       {source === "supplier"
-                        ? <span className="fabric-pill gray">{p.variant_count ?? 0} variants</span>
+                        ? <span style={{ display: "inline-flex", gap: 6 }}>
+                            <span className="fabric-pill gray">{p.variant_count ?? 0} variants</span>
+                            <span className={`fabric-pill ${p.is_hidden ? "gray" : "green"}`}>{p.is_hidden ? "Hidden" : "Live"}</span>
+                          </span>
                         : <span className={`fabric-pill ${p.status === "published" ? "green" : "gray"}`}>{p.status}</span>}
                     </td>
                     <td>
@@ -118,6 +139,9 @@ export default async function CatalogAdminPage({
                           Quick add → Design Studio
                         </Link>
                         {source === "storefront" && <CatalogStatusToggle productId={p.id} status={p.status} />}
+                        {source === "supplier" && <CatalogStatusToggle productId={p.id} status={p.is_hidden ? "draft" : "published"} />}
+                        {source === "supplier" && <CatalogNameEditor productId={p.id} name={p.name} brand={p.brand_name} />}
+                        {source === "supplier" && <CatalogCollectionAssign productId={p.id} collections={collections} assigned={memberships.get(p.id) ?? []} />}
                       </span>
                     </td>
                   </tr>

@@ -141,6 +141,7 @@ async function fetchRelatedFromSupabase(
   let query = supabase
     .from("supplier_catalog_products")
     .select("*")
+    .eq("is_hidden", false)
     .eq("category_id", categoryId);
 
   if (excludeProductId) {

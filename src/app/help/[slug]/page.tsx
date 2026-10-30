@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ContactForm } from "@/components/contact-form";
 import { helpArticles, findHelpArticle } from "@/lib/catalog";
 import { faqCategories, faqEntries } from "@/lib/faq";
 
@@ -87,11 +88,15 @@ export default async function HelpArticlePage({ params }: Props) {
         {article.answer.map((para, i) => (
           <p key={i}>{para}</p>
         ))}
-        <p className="help-more-row" style={{ marginTop: 34 }}>
-          <Link className="button button-dark" href="/shop">
-            Continue shopping <ArrowRight size={16} />
-          </Link>
-        </p>
+        {slug === "contact-us" ? (
+          <ContactForm />
+        ) : (
+          <p className="help-more-row" style={{ marginTop: 34 }}>
+            <Link className="button button-dark" href="/shop">
+              Continue shopping <ArrowRight size={16} />
+            </Link>
+          </p>
+        )}
       </div>
     </main>
   );

@@ -84,6 +84,7 @@ export async function GET(
     const { data: supplierProducts, count } = await supabase
       .from("supplier_catalog_products")
       .select("id, name, brand_name, image_url", { count: "exact" })
+      .eq("is_hidden", false)
       .in("category_id", ids)
       .order("name", { ascending: true })
       .range(offset, offset + perPage - 1);
