@@ -67,7 +67,7 @@ async function loadAdminContext(): Promise<AdminContext | null> {
   try {
     const { data } = await db
       .from("portal_users")
-      .select("id, role_type, is_owner, is_active")
+      .select("id, role_type, is_owner, is_active, invited_at, accepted_at")
       .eq("user_id", user.id)
       .order("is_active", { ascending: false })
       .limit(1);
@@ -76,6 +76,14 @@ async function loadAdminContext(): Promise<AdminContext | null> {
       portalUserId = row.id as string;
       role = (row.role_type as string | null) ?? null;
       isOwner = row.is_owner === true;
+      // Invitation acceptance is stamped on the first gated sign-in.
+      if (row.invited_at && !row.accepted_at) {
+        void db
+          .from("portal_users")
+          .update({ accepted_at: new Date().toISOString() })
+          .eq("id", row.id)
+          .then(() => undefined, () => undefined);
+      }
     }
   } catch {
     portalUserId = null;
