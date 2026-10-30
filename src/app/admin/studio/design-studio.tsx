@@ -359,6 +359,23 @@ export default function DesignStudio() {
   const [designList, setDesignList] = useState<DesignListItem[]>([]);
   const [showPost, setShowPost] = useState(false);
 
+  /* ---- Theme settings box (owner order 2026-10-30) ----
+   * Drafts live here, per theme, so switching themes inside the box
+   * never loses typing. Baselines (…Base) hold the last loaded/saved
+   * values; Save only PUTs what actually changed. */
+  const [showThemeSettings, setShowThemeSettings] = useState(false);
+  const [tsLoaded, setTsLoaded] = useState(false);
+  const [tsLoading, setTsLoading] = useState(false);
+  const [tsLoadError, setTsLoadError] = useState<string | null>(null);
+  const [tsBrand, setTsBrand] = useState({ brandSummary: "", brandColors: "", brandVoice: "", promptGuidance: "" });
+  const [tsBrandBase, setTsBrandBase] = useState({ brandSummary: "", brandColors: "", brandVoice: "", promptGuidance: "" });
+  const [tsThemeName, setTsThemeName] = useState(THEMES[0]?.name ?? "");
+  const [tsPrompts, setTsPrompts] = useState<Record<string, string>>({});
+  const [tsPromptsBase, setTsPromptsBase] = useState<Record<string, string>>({});
+  const [tsSaving, setTsSaving] = useState(false);
+  const [tsSaveError, setTsSaveError] = useState<string | null>(null);
+  const [tsSavedNote, setTsSavedNote] = useState<string | null>(null);
+
   /* ---- UI state ---- */
   const [leftTab, setLeftTab] = useState<"designs" | "text">("designs");
   const [rightTab, setRightTab] = useState<"design" | "product" | "review">("design");
@@ -378,6 +395,94 @@ export default function DesignStudio() {
   }, []);
 
   const markDirty = useCallback(() => setSaveStatus("Unsaved changes"), []);
+
+  /* ---- Theme settings: load + save (API: /api/admin/studio/theme-settings) ---- */
+  const loadThemeSettings = useCallback(async () => {
+    setTsLoading(true);
+    setTsLoadError(null);
+    try {
+      const res = await fetch("/api/admin/studio/theme-settings");
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        brand?: { brandSummary?: string | null; brandColors?: string | null; brandVoice?: string | null; promptGuidance?: string | null } | null;
+        themes?: Record<string, string>;
+      };
+      if (!res.ok) throw new Error(data.error ?? `Could not load your settings (${res.status}).`);
+      const brand = {
+        brandSummary: data.brand?.brandSummary ?? "",
+        brandColors: data.brand?.brandColors ?? "",
+        brandVoice: data.brand?.brandVoice ?? "",
+        promptGuidance: data.brand?.promptGuidance ?? "",
+      };
+      const prompts: Record<string, string> = {};
+      for (const t of THEMES) prompts[t.name] = data.themes?.[t.name] ?? "";
+      setTsBrand(brand);
+      setTsBrandBase(brand);
+      setTsPrompts(prompts);
+      setTsPromptsBase(prompts);
+      setTsLoaded(true);
+    } catch (e) {
+      setTsLoadError(e instanceof Error ? e.message : "Could not load your settings.");
+    } finally {
+      setTsLoading(false);
+    }
+  }, []);
+
+  const openThemeSettings = useCallback(() => {
+    setShowThemeSettings(true);
+    setTsSaveError(null);
+    setTsSavedNote(null);
+    if (!tsLoaded) void loadThemeSettings();
+  }, [tsLoaded, loadThemeSettings]);
+
+  const saveThemeSettings = useCallback(async () => {
+    setTsSaveError(null);
+    setTsSavedNote(null);
+    const brandChanged =
+      tsBrand.brandSummary !== tsBrandBase.brandSummary ||
+      tsBrand.brandColors !== tsBrandBase.brandColors ||
+      tsBrand.brandVoice !== tsBrandBase.brandVoice ||
+      tsBrand.promptGuidance !== tsBrandBase.promptGuidance;
+    const changedThemes = THEMES.filter(
+      (t) => (tsPrompts[t.name] ?? "") !== (tsPromptsBase[t.name] ?? ""),
+    );
+    if (!brandChanged && changedThemes.length === 0) {
+      setTsSavedNote("No changes to save yet.");
+      return;
+    }
+    setTsSaving(true);
+    const put = async (payload: Record<string, unknown>) => {
+      const res = await fetch("/api/admin/studio/theme-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? `Save failed (${res.status}).`);
+      }
+    };
+    try {
+      if (brandChanged) {
+        await put({ brand: { ...tsBrand } });
+        setTsBrandBase({ ...tsBrand });
+      }
+      for (const t of changedThemes) {
+        const draft = tsPrompts[t.name] ?? "";
+        await put({ themeName: t.name, prompt: draft });
+        setTsPromptsBase((prev) => ({ ...prev, [t.name]: draft }));
+      }
+      setTsSavedNote("Saved — the AI will use these the next time it paints.");
+    } catch (e) {
+      setTsSaveError(
+        e instanceof Error
+          ? e.message
+          : "Something went wrong while saving. Your writing is still here — try saving again.",
+      );
+    } finally {
+      setTsSaving(false);
+    }
+  }, [tsBrand, tsBrandBase, tsPrompts, tsPromptsBase]);
 
   /* ---- Active-list adapter ----
    * editorNodes is the node list the canvas + inspector + layers
@@ -1971,7 +2076,12 @@ export default function DesignStudio() {
           {mode === "product" && leftTab === "designs" && (
             <section id="designsPanel">
               <div className="left-section">
-                <div className="section-head"><h3>Design themes</h3><span className="badge">34 themes</span></div>
+                <div className="section-head"><h3>Design themes</h3>
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    <span className="badge">34 themes</span>
+                    <button className="btn btn-ghost btn-sm" onClick={openThemeSettings} data-tip="Set the prompts and brand guidance the AI uses for your themes.">⚙ Theme settings</button>
+                  </span>
+                </div>
                 <div className="search"><span>⌕</span><input
                   placeholder="Search themes..."
                   data-tip="Find a theme by name."
@@ -2803,6 +2913,103 @@ export default function DesignStudio() {
                   <span className="count">{STATUS_LABEL[d.status] ?? d.status}</span>
                 </button>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ THEME SETTINGS MODAL ============ */}
+      {showThemeSettings && (
+        <div className="studio-modal-backdrop" onClick={() => setShowThemeSettings(false)}>
+          <div className="studio-modal studio-modal-wide" onClick={(e) => e.stopPropagation()}>
+            <div className="section-head"><h3>Theme settings</h3>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowThemeSettings(false)}>✕</button>
+            </div>
+            <p className="small-muted" style={{ marginBottom: 14 }}>
+              Tell the AI who your brand is and what each theme should look like. It reads all of this before it paints a picture.
+            </p>
+            {tsLoading && <p className="small-muted" style={{ marginBottom: 10 }}>Loading your settings…</p>}
+            {tsLoadError && (
+              <div style={{ marginBottom: 12 }}>
+                <p className="small-muted" style={{ color: "#b3372f", marginBottom: 8 }}>{tsLoadError}</p>
+                <button className="btn btn-ghost btn-sm" onClick={() => void loadThemeSettings()} data-tip="Try loading your settings again.">Try again</button>
+              </div>
+            )}
+            <div className="section-head"><h3>Your brand</h3></div>
+            <div className="field"><label>Brand summary</label>
+              <textarea
+                rows={3}
+                disabled={tsLoading || !tsLoaded || tsSaving}
+                value={tsBrand.brandSummary}
+                onChange={(e) => setTsBrand((b) => ({ ...b, brandSummary: e.target.value }))}
+                placeholder="What your shop is, who it is for, and what makes it yours."
+                data-tip="What your brand is, in a few sentences — the AI reads this before it paints anything."
+              />
+            </div>
+            <div className="field-row">
+              <div className="field"><label>Brand colors</label>
+                <input
+                  disabled={tsLoading || !tsLoaded || tsSaving}
+                  value={tsBrand.brandColors}
+                  onChange={(e) => setTsBrand((b) => ({ ...b, brandColors: e.target.value }))}
+                  placeholder="e.g. Deep purple, cream, and gold"
+                  data-tip="The colors your brand uses — the AI leans on these in every picture."
+                />
+              </div>
+              <div className="field"><label>Brand voice</label>
+                <input
+                  disabled={tsLoading || !tsLoaded || tsSaving}
+                  value={tsBrand.brandVoice}
+                  onChange={(e) => setTsBrand((b) => ({ ...b, brandVoice: e.target.value }))}
+                  placeholder="e.g. Warm, playful, a little nostalgic"
+                  data-tip="How your brand feels — playful, elegant, cozy — the AI matches this mood in its pictures."
+                />
+              </div>
+            </div>
+            <div className="field"><label>Extra prompt guidance</label>
+              <textarea
+                rows={2}
+                disabled={tsLoading || !tsLoaded || tsSaving}
+                value={tsBrand.promptGuidance}
+                onChange={(e) => setTsBrand((b) => ({ ...b, promptGuidance: e.target.value }))}
+                placeholder="Rules the AI should always follow, for every theme."
+                data-tip="Any extra rules for the AI — things to always include, or never include, in its pictures."
+              />
+            </div>
+            <div className="divider"></div>
+            <div className="section-head"><h3>Theme prompts</h3></div>
+            <p className="small-muted" style={{ marginBottom: 10 }}>
+              Pick a theme, then write the instructions the AI follows whenever it paints for that theme. Leave a theme blank to use your brand guidance only.
+            </p>
+            <div className="field"><label>Theme</label>
+              <select
+                disabled={tsLoading || !tsLoaded || tsSaving}
+                value={tsThemeName}
+                onChange={(e) => setTsThemeName(e.target.value)}
+                data-tip="Choose the theme you want to write a prompt for."
+              >
+                {THEMES.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.emoji} {t.name}{(tsPrompts[t.name] ?? "") !== "" ? " — has a prompt" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field"><label>Prompt for this theme</label>
+              <textarea
+                rows={4}
+                disabled={tsLoading || !tsLoaded || tsSaving}
+                value={tsPrompts[tsThemeName] ?? ""}
+                onChange={(e) => setTsPrompts((p) => ({ ...p, [tsThemeName]: e.target.value }))}
+                placeholder="Describe the look you want for this theme — subjects, style, mood, colors."
+                data-tip="The instructions the AI follows for this theme — describe the pictures you want back."
+              />
+            </div>
+            {tsSaveError && <p className="small-muted" style={{ color: "#b3372f", marginBottom: 10 }}>{tsSaveError}</p>}
+            {tsSavedNote && <p className="small-muted" style={{ marginBottom: 10 }}>{tsSavedNote}</p>}
+            <div className="modal-actions">
+              <button className="btn btn-ghost" onClick={() => setShowThemeSettings(false)} data-tip="Close this box. Anything you have not saved stays unsaved.">Close</button>
+              <button className="btn btn-primary" disabled={tsSaving || tsLoading || !tsLoaded} onClick={() => void saveThemeSettings()} data-tip="Save your brand and theme prompts — the AI uses them from the next picture on.">{tsSaving ? "Saving…" : "Save settings"}</button>
             </div>
           </div>
         </div>
