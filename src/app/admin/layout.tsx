@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import AdminTopbar from "@/components/admin/AdminTopbar";
+import FabricShell from "@/components/admin/FabricShell";
 import { getAdminContext, allowedModulesForShell } from "@/lib/admin/gate";
 import "./admin.css";
+import "./fabric-shell.css";
 
 export const metadata: Metadata = {
   title: "Admin — UnSaid Memories",
@@ -11,12 +11,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * Admin OS shell — the AAPAWZ portal design system (.pawz-theme):
- * white w-60 sidebar + white topbar, DM Sans canvas, Questrial display.
- * The sidebar renders the STATIC tree from lib/admin/nav-tree.ts,
- * filtered by the signed-in user's real module grants (fail-open on
- * error per the AAPAWZ portal-nav doctrine). Authentication itself is
- * enforced by middleware (session) and the API gate (staff identity).
+ * Admin shell — Sunny's fabric workspace design: NO sidebar (the
+ * canvas needs the space). 68px fabric topbar + 48px horizontal
+ * global nav + a slim per-module page strip, from the STATIC tree in
+ * lib/admin/nav-tree.ts, filtered by the signed-in user's real module
+ * grants (fail-open on error). Authentication itself is enforced by
+ * middleware (session) and the API gate (staff identity).
+ * AdminSidebar/AdminTopbar remain in the tree, unrendered.
  */
 export default async function AdminLayout({
   children,
@@ -29,15 +30,14 @@ export default async function AdminLayout({
   ]);
 
   return (
-    <div className="pawz-theme adm-shell">
-      <AdminSidebar allowedModules={allowed === null ? null : [...allowed]} />
-      <div className="adm-main">
-        <AdminTopbar
-          email={ctx?.email ?? null}
-          role={ctx?.isPlatformAdmin ? "Platform Admin" : ctx?.role ?? null}
-        />
-        <main className="adm-content">{children}</main>
-      </div>
+    <div className="pawz-theme">
+      <FabricShell
+        allowedModules={allowed === null ? null : [...allowed]}
+        email={ctx?.email ?? null}
+        role={ctx?.isPlatformAdmin ? "Platform Admin" : ctx?.role ?? null}
+      >
+        {children}
+      </FabricShell>
     </div>
   );
 }

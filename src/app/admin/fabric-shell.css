@@ -1,0 +1,101 @@
+/*
+ * Fabric admin shell — Sunny's fabric workspace design system
+ * (fabric_business_workspace.html), scoped under .fabric-admin so it
+ * styles the shell chrome without touching module page internals.
+ * Values are his: ink #202126, purple #7258e8 / soft #eeeaff,
+ * DM Sans body, Space Grotesk display, 68px topbar + 48px global nav.
+ */
+.fabric-admin {
+  --f-ink: #202126;
+  --f-muted: #7c7e89;
+  --f-line: #e8e8ed;
+  --f-purple: #7258e8;
+  --f-purple2: #eeeaff;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #f8f8fb;
+  color: var(--f-ink);
+  font: 14px "DM Sans", sans-serif;
+}
+.fabric-admin button { font: inherit; }
+.fabric-admin :focus-visible { outline: 2px solid #9585ff; outline-offset: 2px; }
+.fabric-admin h1, .fabric-admin h2 { font-family: "Space Grotesk", "DM Sans", sans-serif; }
+
+/* ── Topbar (68px) ─────────────────────────────────────────── */
+.f-topbar {
+  height: 68px; flex: 0 0 auto; background: #fff;
+  border-bottom: 1px solid var(--f-line);
+  display: flex; align-items: center; padding: 0 24px; gap: 24px; z-index: 20;
+}
+.f-brand {
+  font: 700 23px "Space Grotesk", sans-serif; letter-spacing: -1.2px;
+  display: flex; align-items: center; gap: 9px; white-space: nowrap;
+}
+.f-brandmark {
+  width: 29px; height: 29px; background: var(--f-purple); border-radius: 9px;
+  display: grid; place-items: center; color: #fff; font-size: 17px;
+}
+.f-crumb {
+  color: var(--f-muted); padding-left: 23px;
+  border-left: 1px solid var(--f-line); font-size: 13px; white-space: nowrap;
+}
+.f-crumb b { color: var(--f-ink); font-weight: 600; }
+.f-topspacer { flex: 1; }
+.f-status { color: var(--f-muted); font-size: 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.f-dot { width: 7px; height: 7px; background: #2ab47b; border-radius: 50%; }
+.f-email { color: var(--f-muted); font-size: 12px; white-space: nowrap; }
+.f-rolepill {
+  border-radius: 20px; padding: 4px 8px; background: var(--f-purple2);
+  color: #6851cf; font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.f-btn {
+  border-radius: 10px; padding: 10px 14px; font-weight: 600; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: .15s; text-decoration: none; white-space: nowrap;
+}
+.f-btn:hover { transform: translateY(-1px); }
+.f-btn-ghost { background: #fff; border: 1px solid var(--f-line); color: #444550; }
+.f-btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
+
+/* ── Global nav (48px) ─────────────────────────────────────── */
+.f-gnav {
+  height: 48px; flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
+  padding: 0 20px; background: #fff; border-bottom: 1px solid var(--f-line);
+  overflow-x: auto; white-space: nowrap; z-index: 19;
+}
+.f-gnav a {
+  color: #6e707c; padding: 9px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 700; flex: 0 0 auto; text-decoration: none;
+}
+.f-gnav a:hover { background: #f5f3ff; color: var(--f-purple); }
+.f-gnav a.active { background: var(--f-purple2); color: var(--f-purple); }
+.f-gnav-divider { height: 22px; width: 1px; background: var(--f-line); margin: 0 5px; flex: 0 0 auto; }
+
+/* ── Module page strip ─────────────────────────────────────── */
+.f-strip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 3px;
+  padding: 6px 20px; background: #fff; border-bottom: 1px solid var(--f-line);
+  overflow-x: auto; white-space: nowrap;
+}
+.f-strip a {
+  padding: 6px 10px; border-radius: 8px; color: #666875;
+  font-size: 12px; text-decoration: none; flex: 0 0 auto;
+}
+.f-strip a:hover, .f-strip a.active { background: #f2efff; color: var(--f-purple); font-weight: 700; }
+
+/* ── Content view ──────────────────────────────────────────── */
+.f-view { flex: 1; min-height: 0; overflow: auto; padding: 26px clamp(18px, 3vw, 38px); background: #f7f7fa; }
+.f-wrap { max-width: 1400px; margin: 0 auto; }
+/* Studio route: the page owns the whole viewport (its own fabric chrome). */
+.f-studio-bare { height: 100dvh; overflow: hidden; background: #f8f8fb; }
+
+@media (max-width: 1000px) {
+  .f-topbar { gap: 12px; padding: 0 14px; }
+  .f-crumb { display: none; }
+  .f-gnav { padding: 0 10px; }
+}
+@media (max-width: 620px) {
+  .f-status, .f-email { display: none; }
+  .f-view { padding: 18px 12px; }
+}
