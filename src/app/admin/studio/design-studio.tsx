@@ -1348,7 +1348,7 @@ export default function DesignStudio() {
               </span>
               <button className="iconbtn" title="Download PNG (this surface)" data-tip="Download a PNG picture of this side of the design, exactly as it looks now." onClick={downloadPNG}>⇩</button>
               <button className="btn btn-ghost btn-sm" title="Download this surface as a vector SVG on the print grid" data-tip="Download this side of the design as a real vector file, sized to the print area — for the post-processor or any vector tool." onClick={downloadSVG}>⬇ SVG</button>
-              <button className="iconbtn" title="Fit to view" data-tip="Fit the whole product back into view at its normal size." onClick={() => setCanvasZoom(1)}>⤢</button>
+              <button className="iconbtn" title="Fit to view" data-tip="Fit the whole product back into view at its normal size. This also undoes any pan or mouse-wheel zooming." onClick={() => { setCanvasZoom(1); editorRef.current?.resetView(); }}>⤢</button>
             </div>
           </div>
           <div className="canvas-area" id="canvasArea">
@@ -1399,7 +1399,7 @@ export default function DesignStudio() {
               <button onClick={() => setCanvasZoom(zoom - 0.1)} aria-label="Zoom out" data-tip="Zoom out — see more of the workspace at once.">−</button>
               <span>{Math.round(zoom * 100)}%</span>
               <button onClick={() => setCanvasZoom(zoom + 0.1)} aria-label="Zoom in" data-tip="Zoom in — a closer look at the details.">＋</button>
-              <button style={{ fontSize: 11 }} onClick={() => setCanvasZoom(1)} data-tip="Back to the normal view size (100%).">Reset</button>
+              <button style={{ fontSize: 11 }} onClick={() => { setCanvasZoom(1); editorRef.current?.resetView(); }} data-tip="Back to the normal view size (100%). This also undoes any pan or mouse-wheel zooming. Tip: you can also zoom with the mouse wheel and pan by holding Space and dragging.">Reset</button>
             </div>
           </div>
         </section>

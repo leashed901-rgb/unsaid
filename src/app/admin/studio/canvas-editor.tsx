@@ -86,6 +86,8 @@ import {
 import type { ResolvedTemplate } from "@/lib/fabric/templates";
 
 export interface CanvasEditorHandle {
+  /** Reset the view-only pan/zoom transform (wheel/space-drag) to 1:1. */
+  resetView: () => void;
   /** Hide bg + guide layers, capture the design layer at 3x, restore. */
   exportPNG: (pixelRatio?: number) => string | null;
   /** Capture silhouette + design (guides hidden) as a product mockup. */
@@ -986,6 +988,8 @@ interface TextEditorOverlayProps {
   stageRef: React.RefObject<Konva.Stage | null>;
   node: TextNode | null;
   zoom: number;
+  /** Changes whenever the view-only pan/zoom transform changes. */
+  viewKey?: string;
   onCommit: (text: string) => void;
   onCancel: () => void;
 }
@@ -994,6 +998,7 @@ function TextEditorOverlay({
   stageRef,
   node,
   zoom,
+  viewKey,
   onCommit,
   onCancel,
 }: TextEditorOverlayProps) {
@@ -1014,22 +1019,29 @@ function TextEditorOverlay({
   // This is a legitimate "sync React state with measured DOM" effect — the
   // lint rule fires because of the setState calls, but they are required to
   // reflect the latest stage-container bounding box (an external system).
-  const [position, setPosition] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [position, setPosition] = useState<{ left: number; top: number; width: number; height: number; scale: number } | null>(null);
   useEffect(() => {
     if (!node || !stageRef.current) {
       setPosition(null);
       return;
     }
     const containerRect = stageRef.current.container().getBoundingClientRect();
-    // Node screen position = stage container offset + node.x * zoom
-    // (ignores rotation — text nodes are rarely rotated before editing)
+    // Node screen position via the stage's absolute transform, so the
+    // overlay tracks the node under the view pan/zoom as well as the
+    // plain zoom prop (ignores rotation — text nodes are rarely
+    // rotated before editing).
+    const abs = stageRef.current
+      .getAbsoluteTransform()
+      .point({ x: node.x, y: node.y });
+    const effZoom = stageRef.current.getAbsoluteScale().x || zoom;
     setPosition({
-      left: containerRect.left + node.x * zoom,
-      top: containerRect.top + node.y * zoom,
-      width: Math.max(40, node.width * zoom),
-      height: Math.max(28, node.fontSize * 1.4 * zoom),
+      left: containerRect.left + abs.x,
+      top: containerRect.top + abs.y,
+      width: Math.max(40, node.width * effZoom),
+      height: Math.max(28, node.fontSize * 1.4 * effZoom),
+      scale: effZoom,
     });
-  }, [node?.id, node?.x, node?.y, node?.width, node?.fontSize, zoom, stageRef, node]);
+  }, [node?.id, node?.x, node?.y, node?.width, node?.fontSize, zoom, stageRef, node, viewKey]);
 
   if (!node || !position) return null;
 
@@ -1063,7 +1075,7 @@ function TextEditorOverlay({
         margin: 0,
         background: "rgba(255,255,255,0.96)",
         color: node.fill,
-        fontSize: Math.max(8, node.fontSize * zoom),
+        fontSize: Math.max(8, node.fontSize * position.scale),
         fontFamily: node.fontFamily,
         fontWeight: node.fontStyle.includes("bold") ? 700 : 400,
         fontStyle: node.fontStyle.includes("italic") ? "italic" : "normal",
@@ -1253,6 +1265,122 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       [],
     );
 
+    // ── Pan / zoom (view-only transform) ──────────────────────────
+    // A multiplier + offset layered over the `zoom` prop: wheel zooms
+    // toward the cursor, Space-drag and middle-drag pan. The transform
+    // is view-only — node coordinates always stay in design space, and
+    // every export resets the stage to (zoom, 0, 0) before capturing.
+    const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+    const viewRef = useRef(view);
+    viewRef.current = view;
+    const [spaceHeld, setSpaceHeld] = useState(false);
+    // Synchronous mirror of spaceHeld: the key listener sets it in the
+    // event handler itself, so a press that lands in the same frame as
+    // the mouse-down is still recognised as a pan (React state alone
+    // can lag one render behind the native event).
+    const spaceHeldRef = useRef(false);
+    const [panning, setPanning] = useState(false);
+    const panStart = useRef<{
+      px: number;
+      py: number;
+      vx: number;
+      vy: number;
+    } | null>(null);
+
+    useEffect(() => {
+      const isTyping = () => {
+        const a = document.activeElement;
+        return (
+          a instanceof HTMLInputElement ||
+          a instanceof HTMLTextAreaElement ||
+          (a instanceof HTMLElement && a.isContentEditable)
+        );
+      };
+      const down = (e: KeyboardEvent) => {
+        if (e.code === "Space" && !isTyping()) {
+          e.preventDefault();
+          spaceHeldRef.current = true;
+          setSpaceHeld(true);
+        }
+      };
+      const up = (e: KeyboardEvent) => {
+        if (e.code === "Space") {
+          spaceHeldRef.current = false;
+          setSpaceHeld(false);
+        }
+      };
+      window.addEventListener("keydown", down);
+      window.addEventListener("keyup", up);
+      return () => {
+        window.removeEventListener("keydown", down);
+        window.removeEventListener("keyup", up);
+      };
+    }, []);
+
+    const handleWheel = useCallback(
+      (e: Konva.KonvaEventObject<WheelEvent>) => {
+        e.evt.preventDefault();
+        const stage = stageRef.current;
+        if (!stage) return;
+        const pointer = stage.getPointerPosition();
+        if (!pointer) return;
+        const cur = viewRef.current;
+        const total = zoom * cur.k;
+        const designPt = {
+          x: (pointer.x - cur.x) / total,
+          y: (pointer.y - cur.y) / total,
+        };
+        const factor = e.evt.deltaY < 0 ? 1.09 : 1 / 1.09;
+        const k = Math.min(3, Math.max(0.45, cur.k * factor));
+        const totalNext = zoom * k;
+        setView({
+          k,
+          x: pointer.x - designPt.x * totalNext,
+          y: pointer.y - designPt.y * totalNext,
+        });
+      },
+      [zoom],
+    );
+
+    const maybeStartPan = useCallback(
+      (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>): boolean => {
+        const evt = e.evt as MouseEvent;
+        const isMiddle = typeof evt.button === "number" && evt.button === 1;
+        if (!isMiddle && !spaceHeldRef.current) return false;
+        evt.preventDefault();
+        const stage = stageRef.current;
+        const p = stage?.getPointerPosition();
+        if (!p) return true;
+        panStart.current = {
+          px: p.x,
+          py: p.y,
+          vx: viewRef.current.x,
+          vy: viewRef.current.y,
+        };
+        setPanning(true);
+        return true;
+      },
+      [],
+    );
+    const handlePanMove = useCallback(() => {
+      const start = panStart.current;
+      const stage = stageRef.current;
+      if (!start || !stage) return;
+      const p = stage.getPointerPosition();
+      if (!p) return;
+      setView((v) => ({
+        ...v,
+        x: start.vx + (p.x - start.px),
+        y: start.vy + (p.y - start.py),
+      }));
+    }, []);
+    const endPan = useCallback(() => {
+      if (panStart.current) {
+        panStart.current = null;
+        setPanning(false);
+      }
+    }, []);
+
     // ── Freehand drawing ──────────────────────────────────────────
     // Pointer positions come from the design layer's relative
     // pointer (accounts for stage zoom), so committed points land in
@@ -1301,9 +1429,64 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       });
     }, [onDrawComplete, drawStroke]);
 
+    // Combined stage pointer handlers: pan (space / middle-drag) takes
+    // precedence, then the draw tool, then selection.
+    const handleMouseDownAny = useCallback(
+      (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+        if (maybeStartPan(e)) return;
+        if (tool === "draw") {
+          handleDrawStart();
+        } else {
+          handleStageMouseDown(e);
+        }
+      },
+      [maybeStartPan, tool, handleDrawStart, handleStageMouseDown],
+    );
+    const handleMouseMoveAny = useCallback(() => {
+      if (panStart.current) {
+        handlePanMove();
+        return;
+      }
+      handleDrawMove();
+    }, [handlePanMove, handleDrawMove]);
+    const handleMouseUpAny = useCallback(() => {
+      if (panStart.current) {
+        endPan();
+        return;
+      }
+      handleDrawEnd();
+    }, [endPan, handleDrawEnd]);
+
+    // Run `fn` with the stage transform reset to the plain prop zoom,
+    // so exports never see the view-only pan/zoom transform.
+    const withViewReset = useCallback(
+      <T,>(fn: () => T): T => {
+        const stage = stageRef.current;
+        if (!stage) return fn();
+        const prev = {
+          sx: stage.scaleX(),
+          sy: stage.scaleY(),
+          x: stage.x(),
+          y: stage.y(),
+        };
+        stage.scale({ x: zoom, y: zoom });
+        stage.position({ x: 0, y: 0 });
+        stage.draw();
+        try {
+          return fn();
+        } finally {
+          stage.scale({ x: prev.sx, y: prev.sy });
+          stage.position({ x: prev.x, y: prev.y });
+          stage.draw();
+        }
+      },
+      [zoom],
+    );
+
     useImperativeHandle(
       ref,
       () => ({
+        resetView: () => setView({ k: 1, x: 0, y: 0 }),
         exportPNG: (pixelRatio = 3) => {
           const stage = stageRef.current;
           const bg = bgLayerRef.current;
@@ -1318,7 +1501,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           guide?.visible(false);
           snap?.visible(false);
           tr?.nodes([]);
-          const url = stage.toDataURL({ pixelRatio });
+          const url = withViewReset(() => stage.toDataURL({ pixelRatio }));
           bg?.visible(prevBgVisible);
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);
@@ -1341,7 +1524,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           guide?.visible(false);
           snap?.visible(false);
           tr?.nodes([]);
-          const url = stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 });
+          const url = withViewReset(() =>
+            stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 }),
+          );
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);
           if (selectedId) {
@@ -1361,14 +1546,16 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           // on-screen zoom: layer coords are pre-zoom, the layer's
           // absolute scale includes zoom, so divide it back out.
           const ratio = templateMeta.spec.widthPx / (trim.width * zoom);
-          const url = layer.toDataURL({
-            mimeType: "image/png",
-            pixelRatio: ratio,
-            x: trim.x,
-            y: trim.y,
-            width: trim.width,
-            height: trim.height,
-          });
+          const url = withViewReset(() =>
+            layer.toDataURL({
+              mimeType: "image/png",
+              pixelRatio: ratio,
+              x: trim.x,
+              y: trim.y,
+              width: trim.width,
+              height: trim.height,
+            }),
+          );
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
             if (node) tr?.nodes([node]);
@@ -1376,9 +1563,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           tr?.getLayer()?.batchDraw();
           return url;
         },
-        getZoom: () => zoom,
+        getZoom: () => zoom * viewRef.current.k,
       }),
-      [zoom, selectedId, templateMeta],
+      [zoom, selectedId, templateMeta, withViewReset],
     );
 
     // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).
@@ -1398,16 +1585,22 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           ref={stageRef}
           width={stageWidth}
           height={stageHeight}
-          scaleX={zoom}
-          scaleY={zoom}
-          onMouseDown={tool === "draw" ? handleDrawStart : handleStageMouseDown}
+          scaleX={zoom * view.k}
+          scaleY={zoom * view.k}
+          x={view.x}
+          y={view.y}
+          onWheel={handleWheel}
+          onMouseDown={handleMouseDownAny}
           onTouchStart={tool === "draw" ? handleDrawStart : handleStageMouseDown}
-          onMouseMove={handleDrawMove}
+          onMouseMove={handleMouseMoveAny}
           onTouchMove={handleDrawMove}
-          onMouseUp={handleDrawEnd}
+          onMouseUp={handleMouseUpAny}
           onTouchEnd={handleDrawEnd}
           onDragMove={handleDragSnap}
           onDragEnd={clearSnapGuides}
+          style={{
+            cursor: panning ? "grabbing" : spaceHeld ? "grab" : undefined,
+          }}
         >
           {/* 1. Background layer — supplier photo mockup when a real
                  catalog product is loaded, else the vector silhouette. */}
@@ -1436,7 +1629,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 onCommit,
                 onStartEdit: onTextEditMode,
                 registerRef,
-                drawing: tool === "draw",
+                drawing: tool === "draw" || panning || spaceHeld,
               };
               switch (node.kind) {
                 case "text":
@@ -1518,6 +1711,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           stageRef={stageRef}
           node={editingTarget}
           zoom={zoom}
+          viewKey={`${view.k},${view.x},${view.y}`}
           onCommit={(text) => {
             if (editingTarget) {
               onChange(editingTarget.id, { text });
