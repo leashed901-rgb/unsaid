@@ -5,12 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Sparkles, Truck, X, Instagram, Youtube, Mail,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
 import { taxonomy } from "@/lib/taxonomy";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
+import { AssistantPanel } from "@/components/assistant-panel";
+import { AccountFlyout } from "@/components/account-flyout";
+import { CookieNotice } from "@/components/cookie-notice";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -34,20 +37,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const added = useStore((s) => s.added);
   const searchOpen = useStore((s) => s.searchOpen);
   const mobileMenu = useStore((s) => s.mobileMenu);
+  const assistantOpen = useStore((s) => s.assistantOpen);
+  const accountOpen = useStore((s) => s.accountOpen);
 
   const closeQuickAdd = useStore((s) => s.closeQuickAdd);
   const setSize = useStore((s) => s.setSize);
   const addToBag = useStore((s) => s.addToBag);
   const setSearchOpen = useStore((s) => s.setSearchOpen);
   const setMobileMenu = useStore((s) => s.setMobileMenu);
+  const setAssistantOpen = useStore((s) => s.setAssistantOpen);
+  const setAccountOpen = useStore((s) => s.setAccountOpen);
 
   // Lock body scroll when any overlay is open. This is the only effect the
   // shell needs — it syncs an external system (document.body) with React
   // state, which is exactly what effects are for.
   useEffect(() => {
-    document.body.style.overflow = quickProduct || mobileMenu || searchOpen ? "hidden" : "";
+    document.body.style.overflow =
+      quickProduct || mobileMenu || searchOpen || assistantOpen || accountOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [quickProduct, mobileMenu, searchOpen]);
+  }, [quickProduct, mobileMenu, searchOpen, assistantOpen, accountOpen]);
 
   // ── Live search (Algolia-backed via /api/search) ───────────
   const [searchQuery, setSearchQuery] = useState("");
@@ -150,10 +158,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link className="nav-link simple-link" href="/signature">UnSaid signature</Link>
         </nav>
         <div className="header-actions">
+          <button
+            className="icon-btn"
+            aria-label="Ask the shopping assistant"
+            title="Shopping assistant"
+            onClick={() => setAssistantOpen(true)}
+          >
+            <Sparkles size={19} />
+          </button>
           <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={20} />
           </button>
-          <Link className="account-link" href="/help/login">Account</Link>
+          <button
+            className="account-link"
+            style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }}
+            aria-haspopup="dialog"
+            onClick={() => setAccountOpen(true)}
+          >
+            Account
+          </button>
           <button
             className="bag-btn"
             aria-label={`Shopping bag, ${cartCount} items`}
@@ -264,9 +287,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-bottom">
           <span>© 2025 UnSaid. Made with meaning.</span>
           <div>
-            <Link href="/help/faq">Privacy</Link>
+            <Link href="/help/privacy">Privacy</Link>
             <Link href="/help/faq">Terms</Link>
             <Link href="/help/faq">Accessibility</Link>
+            <Link href="/sitemap">Sitemap</Link>
           </div>
           <span className="footer-location">Designed for connection <span>✳</span></span>
         </div>
@@ -456,6 +480,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </aside>
         </div>
       )}
+
+      {/* Shopping assistant + account flyout + cookie notice. */}
+      <AssistantPanel />
+      <AccountFlyout />
+      <CookieNotice />
     </>
   );
 }

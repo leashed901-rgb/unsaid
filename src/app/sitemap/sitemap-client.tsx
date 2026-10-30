@@ -4,6 +4,23 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
+import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
+
+// The non-shop pages of the store, from the app's own route data.
+const PAGE_LINKS: { label: string; href: string }[] = [
+  { label: "Home", href: "/" },
+  { label: "Shop all products", href: "/shop" },
+  { label: "Departments", href: "/departments" },
+  { label: "UnSaid signature", href: "/signature" },
+  { label: "Your bag", href: "/cart" },
+  { label: "Your account", href: "/account" },
+  { label: "Help & care", href: "/help" },
+  ...helpArticles.map((a) => ({ label: `Help — ${a.title}`, href: `/help/${a.slug}` })),
+  { label: "Relationships", href: "/relationships" },
+  ...relationships.map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
+  { label: "Our world", href: "/our-world" },
+  ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
+];
 
 // Sitemap explorer — 3-column card grid (Pawz-style), UnSaid palette.
 // Each card = a department with its sub-tree of links. A search filter
@@ -52,7 +69,11 @@ function SubTree({ node, pathPrefix, depth }: { node: TaxonomyNode; pathPrefix: 
   );
 }
 
-export function SitemapExplorer() {
+export function SitemapExplorer({
+  collections = [],
+}: {
+  collections?: { name: string; slug: string }[];
+}) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
 
@@ -82,6 +103,39 @@ export function SitemapExplorer() {
         />
         <span className="count">{filtered.length} / {taxonomy.length} DEPTS</span>
       </div>
+
+      {!q && (
+        <div className="sitemap-grid" style={{ marginBottom: 22 }}>
+          <div className="sitemap-card">
+            <div className="sitemap-card-head">
+              <h2>Pages</h2>
+              <span className="badge">{PAGE_LINKS.length} PAGES</span>
+            </div>
+            <div className="sitemap-card-body">
+              {PAGE_LINKS.map((l) => (
+                <div key={l.href + l.label}>
+                  <Link href={l.href}>{l.label}</Link>
+                </div>
+              ))}
+            </div>
+          </div>
+          {collections.length > 0 && (
+            <div className="sitemap-card">
+              <div className="sitemap-card-head">
+                <h2>Collections</h2>
+                <span className="badge">{collections.length} COLLECTIONS</span>
+              </div>
+              <div className="sitemap-card-body">
+                {collections.map((c) => (
+                  <div key={c.slug}>
+                    <Link href={`/collections/${c.slug}`}>{c.name}</Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="sitemap-empty">
