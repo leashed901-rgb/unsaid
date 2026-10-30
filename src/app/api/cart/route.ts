@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +26,60 @@ export async function GET(req: NextRequest) {
   if (!cart) return NextResponse.json({ cart: null, items: [] });
 
   const { data: items } = await sb.from("cart_items").select("*").eq("cart_id", cart.id).order("created_at");
-  return NextResponse.json({ cart, items: items ?? [] });
+  const rows = items ?? [];
+
+  // Enrich: display label + supplier per line (one routing path for the
+  // cart page, checkout, and the mixed-supplier notice).
+  const detailLines: any[] = [];
+  for (const item of rows) {
+    let label: string | null = null;
+    if (item.supplier_catalog_variant_id) {
+      const { data: v } = await sb.from("supplier_catalog_variants").select("name").eq("id", item.supplier_catalog_variant_id).maybeSingle();
+      label = v?.name ?? null;
+    } else if (item.product_variant_id) {
+      const { data: v } = await sb.from("product_variants").select("sku, size, color, products(name)").eq("id", item.product_variant_id).maybeSingle();
+      const pname = (v as any)?.products?.name ?? null;
+      label = [pname, v?.size, v?.color].filter(Boolean).join(" · ") || v?.sku || null;
+    }
+    detailLines.push({ ...item, label: label ?? "Item" });
+  }
+  const routing = await resolveCartRouting(sb, detailLines);
+  const resolvedByKey = new Map(
+    routing.lines.map((l) => [
+      `${l.product_variant_id ?? ""}|${l.supplier_catalog_variant_id ?? ""}|${l.design_publication_id ?? ""}`,
+      l,
+    ])
+  );
+  const detailed = detailLines.map((item) => {
+    const r = resolvedByKey.get(
+      `${item.product_variant_id ?? ""}|${item.supplier_catalog_variant_id ?? ""}|${item.design_publication_id ?? ""}`
+    );
+    return {
+      ...item,
+      supplier_id: r?.supplier_id ?? null,
+      supplier_name: r?.supplier_name ?? null,
+      lead_time_days: r?.lead_time_days ?? null,
+    };
+  });
+  const subtotal = Math.round(
+    detailed.reduce((sum, i) => sum + Number(i.unit_price ?? 0) * i.quantity, 0) * 100
+  ) / 100;
+
+  return NextResponse.json({
+    cart,
+    items: rows,
+    detail: {
+      lines: detailed,
+      subtotal,
+      supplier_groups: routing.groups.map((g) => ({
+        supplier_id: g.supplier_id,
+        supplier_name: g.supplier_name,
+        line_count: g.lines.length,
+      })),
+      unrouted_count: routing.unrouted.length,
+      mixed_supplier: mixedSupplierCopy(routing),
+    },
+  });
 }
 
 // DELETE /api/cart?session_id=xxx — clear cart (abandon).
