@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   allowedDevOrigins: ["external", "localhost", "127.0.0.1"],
+  // pg is a CJS package with an optional native addon (pg-native) that the
+  // bundler chokes on at runtime on Vercel — externalize it so the route
+  // requires it from node_modules instead (used by /api/admin/ensure-indexes
+  // and /api/product-questions for pooled DDL).
+  serverExternalPackages: ["pg"],
   images: {
     remotePatterns: [
       {

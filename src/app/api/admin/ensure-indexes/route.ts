@@ -157,8 +157,12 @@ export async function POST(req: NextRequest) {
       }
     }
   } catch (err) {
-    console.error("[ensure-indexes] pg import failed:", err);
-    return NextResponse.json({ error: "pg driver unavailable.", attempts }, { status: 500 });
+    const detail = err instanceof Error ? err.message : String(err);
+    console.error("[ensure-indexes] pg import failed:", detail);
+    return NextResponse.json(
+      { error: "pg driver unavailable.", pgError: detail, attempts },
+      { status: 500 },
+    );
   }
 
   if (!pool) {
