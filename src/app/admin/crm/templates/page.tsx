@@ -34,7 +34,7 @@ export default async function TemplatesPage({
       <div className="crm-head">
         <div>
           <h1>Message templates</h1>
-          <p>Reusable email and SMS copy for the profile composer, automations, and campaigns. Filter by channel below.</p>
+          <p>Reusable email and SMS copy for the profile composer, automations, and campaigns. The tree (1.3) files templates inside each customer profile&apos;s Communication section — they live there too; this page remains as the all-templates manager. Filter by channel below.</p>
         </div>
         <TemplateForm />
       </div>

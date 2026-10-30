@@ -36,7 +36,7 @@ export default function MergeTool({ groupKey, customers }: { groupKey: string; c
                 <td>
                   <input type="radio" name={`survivor-${groupKey}`} checked={survivor === c.id} onChange={() => setSurvivor(c.id)} aria-label={`Keep ${c.name}`} />
                 </td>
-                <td><a href={`/admin/customers/${c.id}`}>{c.name}</a></td>
+                <td><a href={`/admin/crm/customers/${c.id}`}>{c.name}</a></td>
                 <td>{c.email || c.mobile_phone || c.phone || "—"}</td>
                 <td>{new Date(c.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</td>
                 <td>${Number(c.lifetime_value || 0).toFixed(2)}</td>

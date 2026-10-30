@@ -1687,7 +1687,7 @@ export default function DesignStudio() {
       {/* ============ GLOBAL NAV ============ */}
       <nav className="global-nav" aria-label="Main navigation">
         <a href="/admin"><button data-tip="Your shop's home page — headline numbers and the latest orders.">⌂ Dashboard</button></a>
-        <a href="/admin/customers"><button data-tip="Your customers — everyone who bought or enquired.">♙ CRM</button></a>
+        <a href="/admin/crm"><button data-tip="Your customers — everyone who bought or enquired.">♙ CRM</button></a>
         <a href="/admin/orders"><button data-tip="Every order, and what to do with each one.">▣ Orders</button></a>
         <a href="/admin/products"><button data-tip="Your product list — publish, hide, and edit.">▤ Products</button></a>
         <a href="/admin/collections"><button data-tip="Your collections — groups of products sold together.">▦ Collections</button></a>

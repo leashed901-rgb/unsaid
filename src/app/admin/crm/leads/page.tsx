@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 type Lead = {
   id: string; contact_name: string | null; email: string | null; phone: string | null;
   lead_source: string | null; lead_type: string | null; status: string;
+  lead_owner_id: string | null;
   booking_outcome: string | null; lost_reason: string | null;
   first_contact_at: string | null; last_activity_at: string | null; next_follow_up_at: string | null;
   conversion_date: string | null; customer_id: string | null; notes: string | null; created_at: string;
@@ -31,6 +32,19 @@ export default async function LeadsPage({
     .order("created_at", { ascending: false })
     .limit(500);
   const all = (data || []) as unknown as Lead[];
+  // Tree 1.7 Lead Fields include Lead Owner — crm_leads.lead_owner_id,
+  // resolved to the staff member's name from portal_users.
+  const ownerName = new Map<string, string>();
+  const ownerIds = [...new Set(all.map((l) => l.lead_owner_id).filter((x): x is string => Boolean(x)))];
+  if (ownerIds.length) {
+    const { data: owners } = await db
+      .from("portal_users")
+      .select("user_id, display_name, email")
+      .in("user_id", ownerIds);
+    for (const ow of (owners || []) as { user_id: string; display_name: string | null; email: string | null }[]) {
+      ownerName.set(ow.user_id, ow.display_name || ow.email || "Staff member");
+    }
+  }
   const leads = all.filter((l) =>
     (!sp.status || l.status === sp.status) &&
     (!sp.source || l.lead_source === sp.source) &&
@@ -100,7 +114,7 @@ export default async function LeadsPage({
       <div className="crm-tablewrap">
         <table className="crm-table">
           <thead>
-            <tr><th>Lead</th><th>Source</th><th>First contact</th><th>Last activity</th><th>Next follow-up</th><th>Status</th><th>Outcome</th><th>Converted</th><th>Actions</th></tr>
+            <tr><th>Lead</th><th>Owner</th><th>Source</th><th>First contact</th><th>Last activity</th><th>Next follow-up</th><th>Status</th><th>Outcome</th><th>Converted</th><th>Actions</th></tr>
           </thead>
           <tbody>
             {leads.map((l) => (
@@ -111,6 +125,7 @@ export default async function LeadsPage({
                   {l.notes && <div className="crm-small">{l.notes.slice(0, 90)}</div>}
                   {l.lost_reason && <div className="crm-small" style={{ color: "#c62f3b" }}>Lost: {l.lost_reason.replace(/_/g, " ")}</div>}
                 </td>
+                <td>{l.lead_owner_id ? ownerName.get(l.lead_owner_id) || "Staff member" : <span className="crm-muted">Unassigned</span>}</td>
                 <td>{(l.lead_source || "—").replace(/_/g, " ")}</td>
                 <td>{fmtDateTime(l.first_contact_at || l.created_at)}</td>
                 <td>{fmtDateTime(l.last_activity_at)}</td>
@@ -121,7 +136,7 @@ export default async function LeadsPage({
                 <td><LeadRowControls lead={l} /></td>
               </tr>
             ))}
-            {leads.length === 0 && <tr><td colSpan={9} className="crm-empty">No leads match. Create one or clear the filters.</td></tr>}
+            {leads.length === 0 && <tr><td colSpan={10} className="crm-empty">No leads match. Create one or clear the filters.</td></tr>}
           </tbody>
         </table>
       </div>

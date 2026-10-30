@@ -69,7 +69,7 @@ export default async function SegmentDetailPage({ params }: { params: Promise<{ 
             <tbody>
               {members.map((m) => (
                 <tr key={m.id}>
-                  <td><Link href={`/admin/customers/${m.id}`}>{customerName(m)}</Link><div className="crm-muted crm-small">{m.email || ""}</div></td>
+                  <td><Link href={`/admin/crm/customers/${m.id}`}>{customerName(m)}</Link><div className="crm-muted crm-small">{m.email || ""}</div></td>
                   <td><span className="crm-pill">{(m.lifecycle_stage || "—").replace(/_/g, " ")}</span></td>
                   <td>{fmtDate(m.last_purchase)}</td>
                   <td>{fmtMoney(m.lifetime_value)}</td>

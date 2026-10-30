@@ -55,7 +55,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.customers.map((c) => (
               <tr key={c.id}>
-                <td><Link href={`/admin/customers/${c.id}`}>{name(c)}</Link></td>
+                <td><Link href={`/admin/crm/customers/${c.id}`}>{name(c)}</Link></td>
                 <td>{c.email || "—"}</td>
                 <td>{c.phone || "—"}</td>
                 <td><span className="crm-pill">{(c.lifecycle_stage || "—").replace(/_/g, " ")}</span></td>
@@ -70,7 +70,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.orders.map((o) => (
               <tr key={o.id}>
-                <td>{o.crm_customer_id ? <Link href={`/admin/customers/${o.crm_customer_id}`}>{o.order_number}</Link> : o.order_number}</td>
+                <td>{o.crm_customer_id ? <Link href={`/admin/crm/customers/${o.crm_customer_id}`}>{o.order_number}</Link> : o.order_number}</td>
                 <td>{o.customer_email || "—"}</td>
                 <td>${Number(o.total).toFixed(2)}</td>
                 <td><span className="crm-pill">{o.status}</span></td>
@@ -85,7 +85,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.payments.map((p) => (
               <tr key={p.id}>
-                <td>{p.customer_id ? <Link href={`/admin/customers/${p.customer_id}`}>{p.receipt_number}</Link> : p.receipt_number}</td>
+                <td>{p.customer_id ? <Link href={`/admin/crm/customers/${p.customer_id}`}>{p.receipt_number}</Link> : p.receipt_number}</td>
                 <td>${Number(p.amount).toFixed(2)}</td>
                 <td><span className="crm-pill">{p.status}</span></td>
               </tr>
@@ -99,7 +99,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.invoices.map((i) => (
               <tr key={i.id}>
-                <td>{i.source_customer_id ? <Link href={`/admin/customers/${i.source_customer_id}`}>{i.invoice_number}</Link> : i.invoice_number}</td>
+                <td>{i.source_customer_id ? <Link href={`/admin/crm/customers/${i.source_customer_id}`}>{i.invoice_number}</Link> : i.invoice_number}</td>
                 <td>${Number(i.total).toFixed(2)}</td>
                 <td><span className="crm-pill">{i.status}</span></td>
               </tr>
@@ -113,7 +113,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.documents.map((d) => (
               <tr key={d.id}>
-                <td><Link href={`/admin/customers/${d.customer_id}?tab=documents`}>{d.name}</Link></td>
+                <td><Link href={`/admin/crm/customers/${d.customer_id}?tab=documents`}>{d.name}</Link></td>
                 <td><span className="crm-pill">{d.status.replace(/_/g, " ")}</span></td>
               </tr>
             ))}
@@ -126,7 +126,7 @@ export default function GlobalSearch() {
           <div className="crm-tablewrap"><table className="crm-table"><tbody>
             {results.messages.map((m) => (
               <tr key={m.id}>
-                <td><Link href={`/admin/customers/${m.customer_id}?tab=communication`}>{m.subject || (m.body || "").slice(0, 60) || "(no subject)"}</Link></td>
+                <td><Link href={`/admin/crm/customers/${m.customer_id}?tab=communication`}>{m.subject || (m.body || "").slice(0, 60) || "(no subject)"}</Link></td>
                 <td>{m.channel}</td>
                 <td>{m.direction}</td>
                 <td>{new Date(m.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</td>

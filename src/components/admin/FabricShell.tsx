@@ -84,7 +84,7 @@ const HREF_TIPS: Record<string, string> = {
   "/admin/purchasing": "Buying stock and supplies from vendors — purchase orders live here.",
   "/admin/studio": "Open the Design Studio — artwork placed on products.",
   "/admin/collections": "Collections — groups of products shown together in the shop.",
-  "/admin/customers": "Your full customer list.",
+  "/admin/crm": "Your full customer list, with the totals on top.",
   "/admin/crm/segments": "Groups of customers, like “VIPs” or “hasn't ordered in a while”.",
   "/admin/crm/leads": "People who showed interest but haven't bought yet.",
   "/admin/crm/automations": "Messages and tasks that run by themselves — like a thank-you email after an order.",

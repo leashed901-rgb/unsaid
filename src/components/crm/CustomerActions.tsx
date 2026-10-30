@@ -171,7 +171,7 @@ export function CustomerFormModal({
                 return "Saved.";
               }
               const created = await api("/api/admin/crm/customers", "POST", form);
-              router.push(`/admin/customers/${(created as { id: string }).id}`);
+              router.push(`/admin/crm/customers/${(created as { id: string }).id}`);
               return "Created.";
             })
           }
@@ -196,7 +196,7 @@ export default function CustomerActions({ customer }: { customer: CustomerLite }
   const choose = (k: ActionKind | "edit" | "view" | "archive") => {
     setOpen(false);
     if (k === "edit") setEditOpen(true);
-    else if (k === "view") router.push(`/admin/customers/${customer.id}`);
+    else if (k === "view") router.push(`/admin/crm/customers/${customer.id}`);
     else if (k === "archive") {
       if (confirm(`Archive ${name}? They will be marked inactive.`)) {
         api(`/api/admin/crm/customers/${customer.id}`, "DELETE").then(() => router.refresh());

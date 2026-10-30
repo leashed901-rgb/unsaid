@@ -73,7 +73,7 @@ export default async function DedupePage() {
           <h2>Missing email ({missingEmail.length})</h2>
           {missingEmail.slice(0, 25).map((r) => (
             <div key={r.id} className="crm-small" style={{ padding: "4px 0" }}>
-              <a href={`/admin/customers/${r.id}`} style={{ fontWeight: 600, color: "inherit" }}>{customerName(r as never)}</a>
+              <a href={`/admin/crm/customers/${r.id}`} style={{ fontWeight: 600, color: "inherit" }}>{customerName(r as never)}</a>
               <span className="crm-muted"> · {r.mobile_phone || r.phone || "no phone either"}</span>
             </div>
           ))}
@@ -83,7 +83,7 @@ export default async function DedupePage() {
           <h2>Missing phone ({missingPhone.length})</h2>
           {missingPhone.slice(0, 25).map((r) => (
             <div key={r.id} className="crm-small" style={{ padding: "4px 0" }}>
-              <a href={`/admin/customers/${r.id}`} style={{ fontWeight: 600, color: "inherit" }}>{customerName(r as never)}</a>
+              <a href={`/admin/crm/customers/${r.id}`} style={{ fontWeight: 600, color: "inherit" }}>{customerName(r as never)}</a>
               <span className="crm-muted"> · {r.email || "no email either"}</span>
             </div>
           ))}

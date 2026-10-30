@@ -42,19 +42,23 @@
   background: var(--crm-ink); color: #fff; border-radius: 0.5rem; padding: 8px 14px;
   font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; min-height: 36px;
 }
-.crm-btn:hover { opacity: 0.88; }
+/* Owner button rule: colored/dark background ⇒ white text; white
+   background ⇒ black text; no hover state may break that contrast. */
+.crm-btn:hover { opacity: 0.88; color: #fff; }
 .crm-btn.crm-ghost { background: #fff; color: var(--crm-ink); border-color: var(--crm-line); }
-.crm-btn.crm-ghost:hover { border-color: var(--crm-ink); opacity: 1; }
-.crm-btn.crm-danger { background: #fff; color: var(--crm-red); border-color: #f0c6ca; }
+.crm-btn.crm-ghost:hover { border-color: var(--crm-ink); opacity: 1; color: var(--crm-ink); }
+.crm-btn.crm-danger { background: #fff; color: var(--crm-ink); border-color: #f0c6ca; }
+.crm-btn.crm-danger:hover { color: var(--crm-ink); }
 .crm-btn.crm-sm { padding: 5px 10px; min-height: 30px; font-size: 13px; }
 .crm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .crm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .crm-chip {
-  border: 1px solid var(--crm-line); background: #fff; color: var(--crm-muted);
+  border: 1px solid var(--crm-line); background: #fff; color: var(--crm-ink);
   padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none;
 }
 .crm-chip:hover { color: var(--crm-ink); border-color: var(--crm-ink); }
 .crm-chip.crm-on { background: var(--crm-ink); color: #fff; border-color: var(--crm-ink); }
+.crm-chip.crm-on:hover { color: #fff; }
 .crm-tablewrap { background: #fff; border: 1px solid var(--crm-line); border-radius: 0.75rem; overflow: auto; }
 .crm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .crm-table th { text-align: left; color: var(--crm-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 14px; border-bottom: 1px solid var(--crm-line); white-space: nowrap; }

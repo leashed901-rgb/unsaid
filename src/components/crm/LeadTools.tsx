@@ -128,14 +128,14 @@ export function LeadRowControls({ lead }: { lead: { id: string; status: string; 
             setBusy(true); setError(null);
             try {
               const r = await api(`/api/admin/crm/leads/${lead.id}/convert`, "POST");
-              router.push(`/admin/customers/${(r as { customer_id: string }).customer_id}`);
+              router.push(`/admin/crm/customers/${(r as { customer_id: string }).customer_id}`);
             } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
           }}
         >
           Convert to customer
         </button>
       ) : (
-        <a className="crm-btn crm-ghost crm-sm" href={`/admin/customers/${lead.customer_id}`}>View customer</a>
+        <a className="crm-btn crm-ghost crm-sm" href={`/admin/crm/customers/${lead.customer_id}`}>View customer</a>
       )}
       {error && <span className="crm-small" style={{ color: "#c62f3b" }}>{error}</span>}
     </div>

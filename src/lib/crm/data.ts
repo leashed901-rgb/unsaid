@@ -135,9 +135,21 @@ export async function listCustomers(db: Db, tenantId: string, f: CustomerFilters
     case "inactive":
       query = query.or(`last_activity_at.lt.${new Date(now - 90 * 24 * 3600 * 1000).toISOString()},last_activity_at.is.null`);
       break;
-    case "needs_followup":
-      query = query.lte("next_follow_up_at", new Date().toISOString()).not("next_follow_up_at", "is", null);
+    case "needs_followup": {
+      // Needs Follow-up (tree 1.2): the customer's follow-up date has arrived
+      // (next_follow_up_at <= now) OR staff still hold an open task for them
+      // in crm_tasks (a call, a follow-up, anything not yet done).
+      const { data: openTasks } = await db
+        .from("crm_tasks")
+        .select("customer_id")
+        .eq("tenant_id", tenantId)
+        .eq("status", "open")
+        .not("customer_id", "is", null);
+      const taskIds = [...new Set(((openTasks || []) as { customer_id: string }[]).map((t) => t.customer_id))];
+      const dueClause = `next_follow_up_at.lte.${new Date().toISOString()}`;
+      query = taskIds.length ? query.or(`${dueClause},id.in.(${taskIds.join(",")})`) : query.or(dueClause);
       break;
+    }
     default:
       break;
   }
@@ -230,7 +242,7 @@ export async function getCustomerDetail(db: Db, tenantId: string, id: string) {
   const customer = await getCustomer(db, tenantId, id);
   if (!customer) return null;
 
-  const [orders, invoices, receipts, documents, notes, conversations, messages, tagAssigns, tags, prefs, memberships, tasks, leads] =
+  const [orders, invoices, receipts, documents, notes, conversations, messages, tagAssigns, tags, prefs, memberships, tasks, leads, giftCards, campaignMembers, campaignRows, templateRows] =
     await Promise.all([
       db.from("erp_orders").select("*").eq("crm_customer_id", id).order("order_date", { ascending: false }).limit(100),
       db.from("acct_ar_invoices").select("*").eq("source_customer_id", id).order("invoice_date", { ascending: false }).limit(100),
@@ -245,7 +257,25 @@ export async function getCustomerDetail(db: Db, tenantId: string, id: string) {
       db.from("crm_segment_memberships").select("segment_id, entered_at").eq("customer_id", id).is("exited_at", null),
       db.from("crm_tasks").select("*").eq("customer_id", id).order("due_at", { ascending: true }).limit(50),
       db.from("crm_leads").select("*").eq("customer_id", id).order("created_at", { ascending: false }).limit(20),
+      // Financial Activity (tree 1.3): the customer's own gift cards / store
+      // credit on file in the acct_* books.
+      db.from("acct_gift_cards").select("*").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
+      // Communication (tree 1.3): campaign membership + the campaign and
+      // template lists the profile sections render from.
+      db.from("crm_campaign_members").select("*").eq("customer_id", id).order("enrolled_at", { ascending: false }).limit(50),
+      db.from("crm_campaigns").select("id, name, campaign_type, status, channel").eq("tenant_id", tenantId).order("name"),
+      db.from("crm_campaigns").select("*").eq("tenant_id", tenantId).eq("campaign_type", "message_template").order("name"),
     ]);
+
+  const allCampaigns = (campaignRows.data || []) as { id: string; name: string; campaign_type: string; status: string; channel: string }[];
+  const campaignById = new Map(allCampaigns.map((cp) => [cp.id, cp]));
+  const campaignMemberships = ((campaignMembers.data || []) as { campaign_id: string; status: string; enrolled_at: string; sent_at: string | null; converted_at: string | null }[]).map((m) => ({
+    ...m,
+    campaign_name: campaignById.get(m.campaign_id)?.name || "Campaign removed",
+    campaign_type: campaignById.get(m.campaign_id)?.campaign_type || "",
+    campaign_status: campaignById.get(m.campaign_id)?.status || "",
+    campaign_channel: campaignById.get(m.campaign_id)?.channel || "",
+  }));
 
   const tagNameById = new Map(((tags.data || []) as { id: string; name: string }[]).map((t) => [t.id, t.name]));
   const customerTags = ((tagAssigns.data || []) as { tag_id: string }[])
@@ -274,6 +304,10 @@ export async function getCustomerDetail(db: Db, tenantId: string, id: string) {
     segments,
     tasks: tasks.data || [],
     leads: leads.data || [],
+    giftCards: giftCards.data || [],
+    campaignMemberships,
+    campaigns: allCampaigns.filter((cp) => cp.campaign_type !== "message_template"),
+    templates: templateRows.data || [],
   };
 }
 
@@ -398,6 +432,10 @@ export async function evaluateSegment(db: Db, tenantId: string, definition: Segm
 export type ActivityItem = {
   at: string;
   kind: "note" | "message" | "order" | "invoice" | "receipt" | "system";
+  /** Tree 1.3 Notes and Activity split: notes file under their note_type
+   *  (internal / customer / system / audit); every record event — messages,
+   *  orders, invoices, payments — files under system activity. */
+  cat: "internal" | "customer" | "system" | "audit";
   title: string;
   body?: string | null;
 };
@@ -405,19 +443,21 @@ export type ActivityItem = {
 export function buildActivity(detail: NonNullable<Awaited<ReturnType<typeof getCustomerDetail>>>): ActivityItem[] {
   const items: ActivityItem[] = [];
   for (const n of detail.notes as { note_type: string; body: string; created_at: string }[]) {
-    items.push({ at: n.created_at, kind: n.note_type === "system" ? "system" : "note", title: `Note (${n.note_type})`, body: n.body });
+    const cat: ActivityItem["cat"] =
+      n.note_type === "system" ? "system" : n.note_type === "audit" ? "audit" : n.note_type === "customer" ? "customer" : "internal";
+    items.push({ at: n.created_at, kind: n.note_type === "system" ? "system" : "note", cat, title: `Note (${n.note_type})`, body: n.body });
   }
   for (const m of detail.messages as { channel: string; direction: string; subject: string | null; body: string | null; created_at: string }[]) {
-    items.push({ at: m.created_at, kind: "message", title: `${m.direction === "outbound" ? "Sent" : "Received"} · ${m.channel}${m.subject ? ` · ${m.subject}` : ""}`, body: m.body });
+    items.push({ at: m.created_at, kind: "message", cat: "system", title: `${m.direction === "outbound" ? "Sent" : "Received"} · ${m.channel}${m.subject ? ` · ${m.subject}` : ""}`, body: m.body });
   }
   for (const o of detail.orders as { order_number: string; total: number; status: string; order_date: string | null; created_at: string }[]) {
-    items.push({ at: o.order_date || o.created_at, kind: "order", title: `Order ${o.order_number} — $${Number(o.total).toFixed(2)} (${o.status})` });
+    items.push({ at: o.order_date || o.created_at, kind: "order", cat: "system", title: `Order ${o.order_number} — $${Number(o.total).toFixed(2)} (${o.status})` });
   }
   for (const inv of detail.invoices as { invoice_number: string; total: number; status: string; invoice_date: string }[]) {
-    items.push({ at: inv.invoice_date, kind: "invoice", title: `Invoice ${inv.invoice_number} — $${Number(inv.total).toFixed(2)} (${inv.status})` });
+    items.push({ at: inv.invoice_date, kind: "invoice", cat: "system", title: `Invoice ${inv.invoice_number} — $${Number(inv.total).toFixed(2)} (${inv.status})` });
   }
   for (const r of detail.receipts as { receipt_number: string; amount: number; status: string; receipt_date: string }[]) {
-    items.push({ at: r.receipt_date, kind: "receipt", title: `Payment ${r.receipt_number} — $${Number(r.amount).toFixed(2)} (${r.status})` });
+    items.push({ at: r.receipt_date, kind: "receipt", cat: "system", title: `Payment ${r.receipt_number} — $${Number(r.amount).toFixed(2)} (${r.status})` });
   }
   return items.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }

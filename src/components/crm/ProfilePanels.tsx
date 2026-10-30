@@ -139,6 +139,50 @@ export function ComposerPanel({ customerId, email, phone }: { customerId: string
   );
 }
 
+/** Tree 1.3 Communication action: Add to Campaign — enrolls this customer
+ *  in an existing campaign/automation (a real crm_campaign_members row). */
+export function AddToCampaignControl({
+  customerId,
+  campaigns,
+}: {
+  customerId: string;
+  campaigns: { id: string; name: string }[];
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (campaigns.length === 0) return null;
+  return (
+    <div style={{ marginTop: 14 }}>
+      {error && <div className="crm-error">{error}</div>}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <select className="crm-select" id={`campaign-pick-${customerId}`} defaultValue="">
+          <option value="">Add to campaign…</option>
+          {campaigns.map((cp) => (
+            <option key={cp.id} value={cp.id}>{cp.name}</option>
+          ))}
+        </select>
+        <button
+          className="crm-btn crm-ghost crm-sm"
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            const sel = document.getElementById(`campaign-pick-${customerId}`) as HTMLSelectElement | null;
+            if (!sel?.value) return;
+            setBusy(true); setError(null);
+            try {
+              await api(`/api/admin/crm/customers/${customerId}/campaigns`, "POST", { campaign_id: sel.value });
+              router.refresh();
+            } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+          }}
+        >
+          {busy ? "Adding…" : "Add to campaign"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function DocumentsPanel({ customerId }: { customerId: string }) {
   const router = useRouter();
   const [name, setName] = useState("");
