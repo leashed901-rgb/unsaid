@@ -281,7 +281,7 @@ export async function requireAdminActor(): Promise<
     actor: {
       userId: ctx.userId,
       email: ctx.email,
-      role: ctx.role,
+      role: ctx.role ?? (ctx.isPlatformAdmin ? "platform_admin" : "staff"),
       isPlatformAdmin: ctx.isPlatformAdmin,
     },
   };
