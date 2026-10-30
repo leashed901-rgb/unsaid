@@ -51,7 +51,7 @@ const VALID_SOURCES = new Set([
   "vendor_credit", "vendor_payment", "bank", "expense", "payroll",
   "inventory", "fixed_asset", "lease", "revenue_recognition", "tax",
   "allocation", "intercompany", "consolidation", "opening_balance",
-  "recurring", "import", "integration", "system",
+  "recurring", "import", "integration", "system", "order",
 ]);
 const SOURCE_ALIASES: Record<string, string> = { invoice_paid: "customer_receipt", refund: "credit_memo" };
 export const coerceSource = (s: string) => (VALID_SOURCES.has(s) ? s : SOURCE_ALIASES[s] ?? "integration");

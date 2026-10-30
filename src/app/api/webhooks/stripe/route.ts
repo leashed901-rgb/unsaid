@@ -6,6 +6,7 @@ import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 import { ensureErpTwin } from "@/lib/orders/twin";
+import { captureOrderCustomer, postOrderSaleJournal } from "@/lib/commerce/order-ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +28,21 @@ const PLATFORM_TENANT_ID = getTenantId();
 //      supplier catalog variant itself), and the winning route_id is
 //      recorded on the fulfillment row. Supplier adapters (Orders module)
 //      submit from these rows; nothing is ever submitted before payment.
+// Link the order's ERP twin to its CRM customer so the purchase
+// shows in the customer's CRM history (erp_orders.crm_customer_id
+// is what the CRM module reads). Also the marker captureOrderCustomer
+// uses to count an order's spend exactly once.
+async function linkTwinToCustomer(sb: any, orderId: string, crmCustomerId: string | null) {
+  if (!crmCustomerId) return;
+  await sb
+    .from("erp_orders")
+    .update({ crm_customer_id: crmCustomerId })
+    .eq("source_order_id", orderId)
+    .eq("tenant_id", PLATFORM_TENANT_ID)
+    .is("crm_customer_id", null)
+    .then(undefined, () => undefined);
+}
+
 export async function POST(req: NextRequest) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
@@ -82,13 +98,20 @@ export async function POST(req: NextRequest) {
 
   const { data: order } = await sb
     .from("orders")
-    .select("id, status, total, shipping_cost, shipping_address")
+    .select("id, status, total, shipping_cost, shipping_address, customer_id")
     .eq("id", orderId)
     .eq("tenant_id", PLATFORM_TENANT_ID)
     .maybeSingle();
   if (!order) return NextResponse.json({ error: "order not found" }, { status: 404 });
   if (order.status === "paid" || order.status === "fulfilled") {
-    return NextResponse.json({ received: true, already_handled: true });
+    // Already paid — but the people + books records are idempotent,
+    // so a redelivery still heals them if an earlier pass missed
+    // them (e.g. the order was paid before they were wired in).
+    const twin = await ensureErpTwin(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
+    const crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
+    await linkTwinToCustomer(sb, orderId, crmCustomer);
+    const journalEntry = await postOrderSaleJournal(sb, order as any, twin?.orderNumber ?? null).catch(() => null);
+    return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null, crm_customer: crmCustomer, journal_entry: journalEntry });
   }
 
   // Double-delivery guard: fulfillment drafts already exist → just ensure paid.
@@ -100,7 +123,11 @@ export async function POST(req: NextRequest) {
   if (existing?.length) {
     await sb.from("orders").update({ status: "paid" }).eq("id", orderId);
     const twin = await ensureErpTwin(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
-    return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null });
+    // Self-heal the people + books records too (idempotent helpers).
+    const crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
+    await linkTwinToCustomer(sb, orderId, crmCustomer);
+    const journalEntry = await postOrderSaleJournal(sb, order as any, twin?.orderNumber ?? null).catch(() => null);
+    return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null, crm_customer: crmCustomer, journal_entry: journalEntry });
   }
 
   // Mark paid.
@@ -191,6 +218,24 @@ export async function POST(req: NextRequest) {
     console.error("[stripe webhook] ERP twin creation failed:", e);
   }
 
+  // People + books: the buyer becomes a CRM customer and the sale
+  // lands in Accounting. Same discipline as the twin — a failure
+  // here never fails the webhook (the payment is real); both
+  // helpers are idempotent and self-heal on redelivery.
+  let crmCustomer: string | null = null;
+  try {
+    crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any);
+    await linkTwinToCustomer(sb, orderId, crmCustomer);
+  } catch (e) {
+    console.error("[stripe webhook] CRM capture failed:", e);
+  }
+  let journalEntry: string | null = null;
+  try {
+    journalEntry = await postOrderSaleJournal(sb, order as any, twin?.orderNumber ?? null);
+  } catch (e) {
+    console.error("[stripe webhook] sale journal posting failed:", e);
+  }
+
   return NextResponse.json({
     received: true,
     order_id: orderId,
@@ -199,5 +244,7 @@ export async function POST(req: NextRequest) {
     design_snapshots_filled: designSnapshotsFilled,
     unrouted_items: unrouted,
     erp_twin: twin?.orderNumber ?? null,
+    crm_customer: crmCustomer,
+    journal_entry: journalEntry,
   });
 }

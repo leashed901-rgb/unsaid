@@ -70,7 +70,16 @@ export default async function AdminCustomersPage({
           <h1>Customers</h1>
           <p>{result.total.toLocaleString()} customers · view: {VIEWS.find((v) => v.key === view)?.label}</p>
         </div>
-        <NewCustomerButton />
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <a
+            className="crm-btn"
+            href={`/api/admin/crm/customers/export?${currentQuery}`}
+            data-tip="Download this customer list as a CSV file — a simple spreadsheet you can open in Excel or Google Sheets. It uses the same filters you have on screen."
+          >
+            Export CSV
+          </a>
+          <NewCustomerButton />
+        </div>
       </div>
       <CrmNav current="/admin/customers" />
 
