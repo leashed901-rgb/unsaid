@@ -22,7 +22,7 @@ export const maxDuration = 60;
  *
  * Body (JSON):
  * {
- *   kind: "print" | "mockup" | "artwork" | "svg-source" | "postprocessed",
+ *   kind: "print" | "mockup" | "artwork" | "svg-source" | "postprocessed" | "print-pdf",
  *   surface?: "Front" | "Back",
  *   dataUrl?: string,   // base64 data URL (PNG exports, artwork uploads)
  *   svgText?: string,   // raw SVG markup (kind "svg-source")
@@ -86,6 +86,7 @@ export async function POST(
         print: ["image/png"],
         postprocessed: ["image/png"],
         mockup: ["image/jpeg", "image/png"],
+        "print-pdf": ["application/pdf"],
       };
       const expected = EXPECTED_MIME[kind];
       if (expected && !expected.includes(contentType)) {
@@ -102,13 +103,21 @@ export async function POST(
           { status: 413 },
         );
       }
-      ext = contentType.includes("jpeg") ? "jpg" : contentType.includes("svg") ? "svg" : "png";
+      ext = contentType.includes("jpeg")
+        ? "jpg"
+        : contentType.includes("svg")
+          ? "svg"
+          : contentType.includes("pdf")
+            ? "pdf"
+            : "png";
       if (kind === "print" || kind === "postprocessed") bucket = BUCKETS.print;
       if (kind === "mockup") bucket = BUCKETS.mockups;
       const name =
         kind === "print"
           ? `print-${(surface ?? "front").toLowerCase()}`
-          : kind === "mockup"
+          : kind === "print-pdf"
+            ? `print-${(surface ?? "front").toLowerCase()}-pdf`
+            : kind === "mockup"
             ? `mockup-${(surface ?? "front").toLowerCase()}`
             : kind === "postprocessed"
               ? `print-postprocessed-${(surface ?? "front").toLowerCase()}`

@@ -53,7 +53,9 @@ import useImage from "use-image";
 import {
   type CircleNode,
   type DesignNode,
+  type GroupNode,
   type ImageNode,
+  type LineNode,
   type RectNode,
   type TextNode,
 } from "@/lib/admin/design-node";
@@ -121,6 +123,16 @@ export interface CanvasEditorProps {
   onCommit: () => void;
   /** Notify parent that a text node entered inline-edit mode. */
   onTextEditMode: (id: string | null) => void;
+  /**
+   * Active canvas tool. "draw" turns stage presses into freehand
+   * strokes (Konva.Line) committed through onDrawComplete; nodes are
+   * not draggable while it is active.
+   */
+  tool?: "select" | "draw";
+  /** Stroke style for the draw tool. */
+  drawStroke?: { stroke: string; strokeWidth: number };
+  /** A finished freehand stroke, in design-layer coordinates. */
+  onDrawComplete?: (node: LineNode) => void;
   /** Parent → child signal that text editing should exit (e.g. user pressed Escape elsewhere). */
   textEditId: string | null;
 }
@@ -496,9 +508,13 @@ interface NodeRendererProps {
   onCommit: () => void;
   onStartEdit: (id: string) => void;
   registerRef: (id: string, node: Konva.Node | null) => void;
+  /** Draw tool active — nothing drags. */
+  drawing?: boolean;
+  /** Inside a group — rendered but not individually interactive. */
+  nested?: boolean;
 }
 
-function useCommonNodeProps(node: DesignNode) {
+function useCommonNodeProps(node: DesignNode, opts?: { drawing?: boolean; nested?: boolean }) {
   return {
     x: node.x,
     y: node.y,
@@ -506,7 +522,9 @@ function useCommonNodeProps(node: DesignNode) {
     opacity: node.opacity,
     scaleX: node.scaleX,
     scaleY: node.scaleY,
-    draggable: true,
+    // Locked layers render + export but never drag or transform.
+    draggable: !node.locked && !opts?.drawing && !opts?.nested,
+    listening: !opts?.nested,
     name: node.name,
     id: node.id,
   };
@@ -525,6 +543,8 @@ function TextNodeView({
   onCommit,
   onStartEdit,
   registerRef,
+  drawing,
+  nested,
 }: NodeRendererProps & { node: TextNode }) {
   const ref = useRef<Konva.Text>(null);
   const groupRef = useRef<Konva.Group>(null);
@@ -543,7 +563,7 @@ function TextNodeView({
     return (
       <Group
         ref={groupRef}
-        {...useCommonNodeProps(node)}
+        {...useCommonNodeProps(node, { drawing, nested })}
         onClick={(e: MouseEvt) => { e.cancelBubble = true; onSelect(node.id); }}
         onTap={(e: TouchEvt) => { e.cancelBubble = true; onSelect(node.id); }}
         onDblClick={() => onStartEdit(node.id)}
@@ -588,7 +608,7 @@ function TextNodeView({
   return (
     <Text
       ref={ref}
-      {...useCommonNodeProps(node)}
+      {...useCommonNodeProps(node, { drawing, nested })}
       text={isEditing ? "" : node.text}
       fontSize={node.fontSize}
       fontFamily={node.fontFamily}
@@ -634,6 +654,8 @@ function RectNodeView({
   onChange,
   onCommit,
   registerRef,
+  drawing,
+  nested,
 }: NodeRendererProps & { node: RectNode }) {
   const ref = useRef<Konva.Rect>(null);
   useEffect(() => {
@@ -644,7 +666,7 @@ function RectNodeView({
   return (
     <Rect
       ref={ref}
-      {...useCommonNodeProps(node)}
+      {...useCommonNodeProps(node, { drawing, nested })}
       width={node.width}
       height={node.height}
       fill={node.fill}
@@ -684,6 +706,8 @@ function CircleNodeView({
   onChange,
   onCommit,
   registerRef,
+  drawing,
+  nested,
 }: NodeRendererProps & { node: CircleNode }) {
   const ref = useRef<Konva.Circle>(null);
   useEffect(() => {
@@ -694,7 +718,7 @@ function CircleNodeView({
   return (
     <Circle
       ref={ref}
-      {...useCommonNodeProps(node)}
+      {...useCommonNodeProps(node, { drawing, nested })}
       radius={node.radius}
       fill={node.fill}
       stroke={node.stroke}
@@ -726,12 +750,145 @@ function CircleNodeView({
   );
 }
 
+function LineNodeView({
+  node,
+  onSelect,
+  onChange,
+  onCommit,
+  registerRef,
+  drawing,
+  nested,
+}: NodeRendererProps & { node: LineNode }) {
+  const ref = useRef<Konva.Line>(null);
+  useEffect(() => {
+    if (nested) return;
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef, nested]);
+  return (
+    <Line
+      ref={ref}
+      {...useCommonNodeProps(node, { drawing, nested })}
+      points={node.points}
+      stroke={node.stroke}
+      strokeWidth={node.strokeWidth}
+      tension={node.tension ?? 0}
+      lineCap="round"
+      lineJoin="round"
+      hitStrokeWidth={Math.max(12, node.strokeWidth + 8)}
+      onClick={(e: MouseEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+      onTap={(e: TouchEvt) => { e.cancelBubble = true; onSelect(node.id); }}
+      onDragEnd={(e: DragEndEvt) => {
+        onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target;
+        onChange(node.id, {
+          x: t.x(), y: t.y(),
+          scaleX: t.scaleX(), scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        onCommit();
+      }}
+    />
+  );
+}
+
+function GroupNodeView(props: NodeRendererProps & { node: GroupNode }) {
+  const { node, registerRef, nested } = props;
+  const ref = useRef<Konva.Group>(null);
+  useEffect(() => {
+    if (nested) return;
+    registerRef(node.id, ref.current);
+    return () => registerRef(node.id, null);
+  }, [node.id, registerRef, nested]);
+  const childProps: NodeRendererProps = {
+    ...props,
+    isSelected: false,
+    isEditing: false,
+    nested: true,
+  };
+  return (
+    <Group
+      ref={ref}
+      {...useCommonNodeProps(node, { drawing: props.drawing, nested })}
+      onClick={(e: MouseEvt) => { e.cancelBubble = true; props.onSelect(node.id); }}
+      onTap={(e: TouchEvt) => { e.cancelBubble = true; props.onSelect(node.id); }}
+      onDragEnd={(e: DragEndEvt) => {
+        props.onChange(node.id, { x: e.target.x(), y: e.target.y() });
+        props.onCommit();
+      }}
+      onTransformEnd={(e: TransformEndEvt) => {
+        const t = e.target;
+        props.onChange(node.id, {
+          x: t.x(), y: t.y(),
+          scaleX: t.scaleX(), scaleY: t.scaleY(),
+          rotation: t.rotation(),
+        });
+        props.onCommit();
+      }}
+    >
+      {node.children.map((child) => {
+        switch (child.kind) {
+          case "text":
+            return <TextNodeView key={child.id} {...childProps} node={child} />;
+          case "rect":
+            return <RectNodeView key={child.id} {...childProps} node={child} />;
+          case "circle":
+            return <CircleNodeView key={child.id} {...childProps} node={child} />;
+          case "image":
+            return <ImageNodeView key={child.id} {...childProps} node={child} />;
+          case "line":
+            return <LineNodeView key={child.id} {...childProps} node={child} />;
+          case "group":
+            return <GroupNodeView key={child.id} {...childProps} node={child} />;
+          default:
+            return null;
+        }
+      })}
+    </Group>
+  );
+}
+
+/**
+ * Chroma key — a custom Konva filter in the same pipeline as the
+ * built-in Brighten/Contrast/HSL: pixels within `tolerance` (0..1 of
+ * the max RGB distance) of the key color go transparent, with a
+ * feathered band above the threshold so edges don't alias.
+ */
+function makeChromaKeyFilter(color: string, tolerance: number) {
+  const hex = color.replace("#", "");
+  const kr = parseInt(hex.slice(0, 2), 16) || 0;
+  const kg = parseInt(hex.slice(2, 4), 16) || 0;
+  const kb = parseInt(hex.slice(4, 6), 16) || 0;
+  const maxDist = Math.sqrt(3 * 255 * 255);
+  const threshold = tolerance * maxDist;
+  const feather = Math.max(1, maxDist * 0.1);
+  return (imageData: ImageData) => {
+    const d = imageData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const dr = d[i] - kr;
+      const dg = d[i + 1] - kg;
+      const db = d[i + 2] - kb;
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      if (dist < threshold) {
+        d[i + 3] = 0;
+      } else if (dist < threshold + feather) {
+        d[i + 3] = Math.min(d[i + 3], ((dist - threshold) / feather) * 255);
+      }
+    }
+  };
+}
+
 function ImageNodeView({
   node,
   onSelect,
   onChange,
   onCommit,
   registerRef,
+  drawing,
+  nested,
 }: NodeRendererProps & { node: ImageNode }) {
   const ref = useRef<Konva.Image>(null);
   const [img] = useImage(node.src, "anonymous");
@@ -750,29 +907,48 @@ function ImageNodeView({
   }, [img, node.id, node.naturalWidth, onChange]);
 
   // Konva filter engine: Brighten / Contrast / HSL with node caching.
+  // The chroma-key filter rides the SAME pipeline — any active piece
+  // caches the node and runs the chain in order.
   useEffect(() => {
     const kimg = ref.current;
     if (!kimg || !img) return;
+    const chain: unknown[] = [];
     if (node.filters) {
-      kimg.filters([Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.HSL]);
-      kimg.brightness(node.filters.brightness);
-      kimg.contrast(node.filters.contrast);
-      kimg.saturation(node.filters.saturation);
+      chain.push(Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.HSL);
+    }
+    if (node.chromaKey) {
+      chain.push(makeChromaKeyFilter(node.chromaKey.color, node.chromaKey.tolerance));
+    }
+    if (chain.length) {
+      kimg.filters(chain as never);
+      if (node.filters) {
+        kimg.brightness(node.filters.brightness);
+        kimg.contrast(node.filters.contrast);
+        kimg.saturation(node.filters.saturation);
+      }
       kimg.cache();
     } else {
       kimg.filters([]);
       kimg.clearCache();
     }
     kimg.getLayer()?.batchDraw();
-  }, [img, node.filters]);
+  }, [img, node.filters, node.chromaKey]);
 
   return (
     <KonvaImage
       ref={ref}
-      {...useCommonNodeProps(node)}
+      {...useCommonNodeProps(node, { drawing, nested })}
       image={img}
       width={node.width}
       height={node.height}
+      {...(node.crop
+        ? {
+            cropX: node.crop.x,
+            cropY: node.crop.y,
+            cropWidth: node.crop.width,
+            cropHeight: node.crop.height,
+          }
+        : {})}
       globalCompositeOperation={node.blend === "multiply" ? "multiply" : "source-over"}
       onClick={(e: MouseEvt) => {
         e.cancelBubble = true;
@@ -922,6 +1098,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       onCommit,
       onTextEditMode,
       textEditId,
+      tool = "select",
+      drawStroke = { stroke: "#202126", strokeWidth: 4 },
+      onDrawComplete,
     } = props;
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -956,7 +1135,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       const tr = transformerRef.current;
       if (!tr) return;
       if (selectedId && !textEditId) {
-        const node = nodeRefs.current.get(selectedId);
+        const model = nodes.find((n) => n.id === selectedId);
+        const node = model?.locked ? null : nodeRefs.current.get(selectedId);
         if (node) {
           tr.nodes([node]);
           tr.getLayer()?.batchDraw();
@@ -977,6 +1157,54 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       },
       [onSelect],
     );
+
+    // ── Freehand drawing ──────────────────────────────────────────
+    // Pointer positions come from the design layer's relative
+    // pointer (accounts for stage zoom), so committed points land in
+    // the same coordinate space as every other node.
+    const [draftPoints, setDraftPoints] = useState<number[] | null>(null);
+    const drawingStroke = useRef(false);
+    const layerPos = useCallback(() => {
+      return designLayerRef.current?.getRelativePointerPosition() ?? null;
+    }, []);
+    const handleDrawStart = useCallback(() => {
+      if (tool !== "draw") return;
+      const p = layerPos();
+      if (!p) return;
+      drawingStroke.current = true;
+      setDraftPoints([p.x, p.y]);
+      onSelect(null);
+    }, [tool, layerPos, onSelect]);
+    const handleDrawMove = useCallback(() => {
+      if (!drawingStroke.current) return;
+      const p = layerPos();
+      if (!p) return;
+      setDraftPoints((prev) => (prev ? [...prev, p.x, p.y] : prev));
+    }, [layerPos]);
+    const handleDrawEnd = useCallback(() => {
+      if (!drawingStroke.current) return;
+      drawingStroke.current = false;
+      setDraftPoints((prev) => {
+        if (prev && prev.length >= 4 && onDrawComplete) {
+          onDrawComplete({
+            id: `line-${Math.random().toString(36).slice(2, 10)}`,
+            kind: "line",
+            name: "Drawing",
+            x: 0,
+            y: 0,
+            rotation: 0,
+            opacity: 1,
+            scaleX: 1,
+            scaleY: 1,
+            points: prev,
+            stroke: drawStroke.stroke,
+            strokeWidth: drawStroke.strokeWidth,
+            tension: 0.4,
+          });
+        }
+        return null;
+      });
+    }, [onDrawComplete, drawStroke]);
 
     useImperativeHandle(
       ref,
@@ -1069,8 +1297,12 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           height={stageHeight}
           scaleX={zoom}
           scaleY={zoom}
-          onMouseDown={handleStageMouseDown}
-          onTouchStart={handleStageMouseDown}
+          onMouseDown={tool === "draw" ? handleDrawStart : handleStageMouseDown}
+          onTouchStart={tool === "draw" ? handleDrawStart : handleStageMouseDown}
+          onMouseMove={handleDrawMove}
+          onTouchMove={handleDrawMove}
+          onMouseUp={handleDrawEnd}
+          onTouchEnd={handleDrawEnd}
         >
           {/* 1. Background layer — supplier photo mockup when a real
                  catalog product is loaded, else the vector silhouette. */}
@@ -1099,6 +1331,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 onCommit,
                 onStartEdit: onTextEditMode,
                 registerRef,
+                drawing: tool === "draw",
               };
               switch (node.kind) {
                 case "text":
@@ -1109,10 +1342,25 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   return <CircleNodeView key={node.id} {...rendererProps} node={node} />;
                 case "image":
                   return <ImageNodeView key={node.id} {...rendererProps} node={node} />;
+                case "line":
+                  return <LineNodeView key={node.id} {...rendererProps} node={node} />;
+                case "group":
+                  return <GroupNodeView key={node.id} {...rendererProps} node={node} />;
                 default:
                   return null;
               }
             })}
+            {draftPoints && (
+              <Line
+                points={draftPoints}
+                stroke={drawStroke.stroke}
+                strokeWidth={drawStroke.strokeWidth}
+                tension={0.4}
+                lineCap="round"
+                lineJoin="round"
+                listening={false}
+              />
+            )}
             <Transformer
               ref={transformerRef}
               rotateEnabled

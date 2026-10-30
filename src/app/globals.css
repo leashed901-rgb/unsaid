@@ -1643,6 +1643,123 @@ body, button, input, select, textarea {
 }
 .pdptoast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── PDP CUSTOMIZER — the shopper customization card (owner reference:
+   mockup + dashed print area, stats row, mockup/artwork/size controls,
+   size-tuning slider, color swatches). Unsaid PDP theme: Inter, ink
+   #17191c, lavender #7860a8, line #e5e8ea, pale lavender surfaces. ── */
+.pdp-route-wrap .customizer{
+  border:1px solid #e5e8ea;
+  border-radius:16px;
+  background:#fbfafc;
+  padding:18px;
+  margin:22px 0 6px;
+}
+.pdp-route-wrap .cz-loading{
+  border:1px dashed #d9d2ea;border-radius:16px;padding:22px;margin:22px 0 6px;
+  color:#667078;font-size:13px;text-align:center;
+}
+.pdp-route-wrap .cz-head h2{font-size:19px;font-weight:700;letter-spacing:-0.01em;margin:0 0 3px}
+.pdp-route-wrap .cz-head p{font-size:12.5px;color:#667078;margin:0 0 14px}
+.pdp-route-wrap .cz-stage{
+  position:relative;
+  aspect-ratio:420/500;
+  margin:0 auto;
+  border-radius:12px;
+  overflow:hidden;
+  background:#fff;
+  border:1px solid #eef0f1;
+}
+.pdp-route-wrap .cz-photo{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+}
+.pdp-route-wrap .cz-photo-empty{background:linear-gradient(180deg,#f6f2fa,#fff)}
+.pdp-route-wrap .cz-konva{position:absolute;inset:0}
+.pdp-route-wrap .cz-konva canvas{
+  mix-blend-mode:multiply;
+}
+.pdp-route-wrap .cz-zone{
+  position:absolute;
+  border:1.5px dashed #e0655f;
+  border-radius:4px;
+  pointer-events:none;
+}
+.pdp-route-wrap .cz-zone span{
+  position:absolute;top:4px;left:0;right:0;text-align:center;
+  font-size:10px;letter-spacing:.04em;color:#e0655f;font-weight:600;
+}
+.pdp-route-wrap .cz-product-chip{
+  position:absolute;left:10px;bottom:10px;
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff;border:1px solid #e5e8ea;border-radius:999px;
+  padding:4px 10px;font-size:11px;font-weight:600;color:#17191c;
+  max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pdp-route-wrap .cz-product-chip i{
+  width:7px;height:7px;border-radius:50%;background:#22a06b;flex:none;
+}
+.pdp-route-wrap .cz-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  border-top:1px solid #e5e8ea;border-bottom:1px solid #e5e8ea;
+  margin:14px -18px 0;padding:10px 18px 12px;text-align:center;
+}
+.pdp-route-wrap .cz-stats span{display:block;font-size:11px;color:#667078;margin-bottom:2px}
+.pdp-route-wrap .cz-stats strong{font-size:14.5px;font-weight:700}
+.pdp-route-wrap .cz-stats .cz-cost{color:#22754a}
+.pdp-route-wrap .cz-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pdp-route-wrap .cz-field{margin-top:14px}
+.pdp-route-wrap .cz-row2 .cz-field{margin-top:0}
+.pdp-route-wrap .cz-field label{
+  display:block;font-size:12.5px;font-weight:600;color:#17191c;margin-bottom:7px;
+}
+.pdp-route-wrap .cz-field select{
+  width:100%;appearance:none;border:1px solid #e5e8ea;border-radius:9px;
+  background:#eef0f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23667078' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  padding:9px 30px 9px 12px;font-size:13.5px;font-family:inherit;color:#17191c;cursor:pointer;
+}
+.pdp-route-wrap .cz-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pdp-route-wrap .cz-chip{
+  flex:none;border:1px solid #e5e8ea;background:#eef0f6;color:#17191c;
+  border-radius:999px;padding:8px 14px;font-size:13px;font-family:inherit;cursor:pointer;
+  max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pdp-route-wrap .cz-chip.active{background:#315dba;border-color:#315dba;color:#fff;font-weight:600}
+.pdp-route-wrap .cz-slider-row{display:flex;align-items:center;gap:12px}
+.pdp-route-wrap .cz-slider-row input[type="range"]{flex:1;accent-color:#315dba;height:4px;cursor:pointer}
+.pdp-route-wrap .cz-mult{
+  flex:none;background:#eef0f6;border-radius:7px;padding:5px 9px;
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.pdp-route-wrap .cz-nudge{display:flex;gap:6px;align-items:center}
+.pdp-route-wrap .cz-nudge button{
+  width:34px;height:30px;border:1px solid #e5e8ea;border-radius:8px;background:#fff;
+  font-size:14px;cursor:pointer;color:#17191c;font-family:inherit;
+}
+.pdp-route-wrap .cz-nudge button:hover{border-color:#7860a8}
+.pdp-route-wrap .cz-nudge .cz-reset{width:auto;padding:0 12px;font-size:12px;font-weight:600}
+.pdp-route-wrap .cz-colors{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;
+}
+.pdp-route-wrap .cz-colors>span{font-size:12.5px;color:#17191c}
+.pdp-route-wrap .cz-swatches{display:flex;gap:8px}
+.pdp-route-wrap .cz-swatch{
+  width:24px;height:24px;border-radius:50%;cursor:pointer;
+  border:1px solid #d8dade;padding:0;
+}
+.pdp-route-wrap .cz-swatch.active{box-shadow:0 0 0 2px #fff,0 0 0 4px #315dba}
+.pdp-route-wrap .cz-colorname{font-size:12px;color:#667078;margin:7px 0 0;text-align:right}
+.pdp-route-wrap .cz-add{
+  width:100%;margin-top:14px;border:0;border-radius:10px;cursor:pointer;
+  background:#7860a8;color:#fff;font-family:inherit;font-size:14.5px;font-weight:700;
+  padding:13px 16px;transition:background .15s;
+}
+.pdp-route-wrap .cz-add:hover{background:#5d4a8f}
+.pdp-route-wrap .cz-add:disabled{opacity:.55;cursor:wait}
+.pdp-route-wrap .cz-status{font-size:12.5px;color:#22754a;min-height:16px;margin:9px 0 0}
+.pdp-route-wrap .cz-note{font-size:11.5px;color:#667078;margin:4px 0 0;line-height:1.45}
+@media (max-width: 850px) {
+  .pdp-route-wrap .cz-stage{max-height:none}
+}
+
 /* Responsive — the reference page's breakpoints. */
 @media (max-width: 850px) {
   .pdp-route-wrap .pdp{grid-template-columns:1fr;gap:25px}
