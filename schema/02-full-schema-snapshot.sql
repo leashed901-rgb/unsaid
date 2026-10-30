@@ -1,5 +1,5 @@
 -- Unsaid Memories — full schema snapshot
--- Generated 2026-10-30T11:43:14.769Z from the live database (schema only, no data).
+-- Generated 2026-10-30T17:22:01.804Z from the live database (schema only, no data).
 -- Apply to a fresh Supabase project in one pass, then run the app migrations in supabase/migrations/ if any are newer than this snapshot.
 
 CREATE EXTENSION IF NOT EXISTS "pg_cron";
@@ -1667,6 +1667,36 @@ CREATE TABLE IF NOT EXISTS public."product_collections" (
   "tenant_id" uuid NOT NULL,
   "collection_id" uuid NOT NULL
 );
+CREATE TABLE IF NOT EXISTS public."product_questions" (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "product_id" uuid NOT NULL,
+  "product_name" text,
+  "author_name" text NOT NULL DEFAULT 'Guest'::text,
+  "body" text NOT NULL,
+  "answer" text,
+  "answered_at" timestamp with time zone,
+  "visible" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp with time zone NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public."product_reviews" (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "product_id" uuid NOT NULL,
+  "author_name" text NOT NULL,
+  "rating" integer NOT NULL,
+  "title" text,
+  "body" text NOT NULL,
+  "visible" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp with time zone NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS public."product_taxonomy_links" (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "tenant_id" uuid NOT NULL,
+  "path" text NOT NULL,
+  "product_id" uuid NOT NULL,
+  "is_primary" boolean NOT NULL DEFAULT false,
+  "rule" text,
+  "created_at" timestamp with time zone NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS public."product_variants" (
   "id" uuid NOT NULL,
   "tenant_id" uuid NOT NULL,
@@ -1860,7 +1890,8 @@ CREATE TABLE IF NOT EXISTS public."supplier_catalog_products" (
   "variant_count" integer,
   "image_url" text,
   "images" jsonb,
-  "slug" text
+  "slug" text,
+  "is_hidden" boolean NOT NULL DEFAULT false
 );
 CREATE TABLE IF NOT EXISTS public."supplier_catalog_variants" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -2479,6 +2510,11 @@ ALTER TABLE public."portal_permission_audit_log" ADD CONSTRAINT "portal_permissi
 ALTER TABLE public."portal_users" ADD CONSTRAINT "portal_users_pkey" PRIMARY KEY (id);
 ALTER TABLE public."product_canvas_templates" ADD CONSTRAINT "product_canvas_templates_pkey" PRIMARY KEY (id);
 ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_pkey" PRIMARY KEY (product_id, collection_id);
+ALTER TABLE public."product_questions" ADD CONSTRAINT "product_questions_pkey" PRIMARY KEY (id);
+ALTER TABLE public."product_reviews" ADD CONSTRAINT "product_reviews_pkey" PRIMARY KEY (id);
+ALTER TABLE public."product_reviews" ADD CONSTRAINT "product_reviews_rating_check" CHECK (((rating >= 1) AND (rating <= 5)));
+ALTER TABLE public."product_taxonomy_links" ADD CONSTRAINT "product_taxonomy_links_path_product_id_key" UNIQUE (path, product_id);
+ALTER TABLE public."product_taxonomy_links" ADD CONSTRAINT "product_taxonomy_links_pkey" PRIMARY KEY (id);
 ALTER TABLE public."product_variants" ADD CONSTRAINT "product_variants_id_key" UNIQUE (id);
 ALTER TABLE public."product_variants" ADD CONSTRAINT "product_variants_tenant_id_sku_key" UNIQUE (tenant_id, sku);
 ALTER TABLE public."product_variants" ADD CONSTRAINT "product_variants_pkey" PRIMARY KEY (id, tenant_id);
@@ -2760,6 +2796,7 @@ ALTER TABLE public."portal_users" ADD CONSTRAINT "fk_portal_users_user_id" FOREI
 ALTER TABLE public."product_canvas_templates" ADD CONSTRAINT "product_canvas_templates_product_mapping_id_fkey" FOREIGN KEY (product_mapping_id) REFERENCES supplier_product_mappings(id) ON DELETE CASCADE;
 ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_collection_id_fkey" FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE;
 ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_product_id_tenant_id_fkey" FOREIGN KEY (product_id, tenant_id) REFERENCES products(id, tenant_id) ON DELETE CASCADE;
+ALTER TABLE public."product_taxonomy_links" ADD CONSTRAINT "product_taxonomy_links_product_id_fkey" FOREIGN KEY (product_id) REFERENCES supplier_catalog_products(id) ON DELETE CASCADE;
 ALTER TABLE public."product_variants" ADD CONSTRAINT "product_variants_product_id_tenant_id_fkey" FOREIGN KEY (product_id, tenant_id) REFERENCES products(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."products" ADD CONSTRAINT "products_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id);
 ALTER TABLE public."products" ADD CONSTRAINT "products_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id);
@@ -2873,6 +2910,10 @@ CREATE INDEX idx_user_session_tabs_groups ON public.user_session_tabs USING btre
 CREATE INDEX idx_user_session_tabs_lookup ON public.user_session_tabs USING btree (session_id, tab_order);
 CREATE INDEX order_fulfillment_logs_order_idx ON public.order_fulfillment_logs USING btree (order_id, created_at DESC);
 CREATE INDEX partner_pushes_tenant_product_idx ON public.partner_pushes USING btree (tenant_id, product_id, created_at DESC);
+CREATE INDEX product_questions_product_idx ON public.product_questions USING btree (product_id, visible, created_at DESC);
+CREATE INDEX product_reviews_product_idx ON public.product_reviews USING btree (product_id, visible, created_at DESC);
+CREATE INDEX product_taxonomy_links_path_idx ON public.product_taxonomy_links USING btree (path);
+CREATE INDEX product_taxonomy_links_product_idx ON public.product_taxonomy_links USING btree (product_id);
 CREATE INDEX projects_collection_idx ON public.projects USING btree (collection_id);
 CREATE INDEX projects_owner_idx ON public.projects USING btree (owner_id);
 CREATE INDEX projects_updated_idx ON public.projects USING btree (updated_at DESC);
@@ -2899,7 +2940,46 @@ AS $function$
   select active_tenant_id from public.profiles where id = auth.uid()
 $function$
 ;
+CREATE OR REPLACE FUNCTION public.taxonomy_link_count(p_path text)
+ RETURNS bigint
+ LANGUAGE sql
+ STABLE
+AS $function$
+  select count(*)
+  from public.product_taxonomy_links
+  where path = p_path
+$function$
+;
+CREATE OR REPLACE FUNCTION public.taxonomy_link_products(p_path text, p_limit integer, p_offset integer)
+ RETURNS SETOF supplier_catalog_products
+ LANGUAGE sql
+ STABLE
+AS $function$
+  select p.*
+  from public.product_taxonomy_links l
+  join public.supplier_catalog_products p on p.id = l.product_id
+  where l.path = p_path
+    and p.is_hidden = false
+  order by p.created_at desc
+  limit p_limit
+  offset p_offset
+$function$
+;
 
+ALTER TABLE public."design_assets" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."user_tenants" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."profiles" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."tenants" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."suppliers" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."supplier_catalog_products" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."supplier_catalog_variants" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."supplier_import_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."design_files" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."product_collections" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."variant_fulfillment_routes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."fulfillment_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."fulfillment_orders" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."order_items" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."brands" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."products" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."product_variants" ENABLE ROW LEVEL SECURITY;
@@ -3007,6 +3087,9 @@ ALTER TABLE public."shipping_profiles" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."supplier_fulfillment_locations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."order_shipping_estimates" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."tenant_settings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."cart_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."designs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."provider_jobs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."trust_policies" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."acct_refunds" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."acct_disputes" ENABLE ROW LEVEL SECURITY;
@@ -3017,6 +3100,24 @@ ALTER TABLE public."acct_estimates" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."acct_recurring_invoices" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."acct_tax_rates" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."acct_tax_filings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."erp_purchase_orders" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."erp_purchase_order_lines" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."user_session_tabs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."user_workspace_sessions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."partner_pushes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."product_reviews" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."product_canvas_templates" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."projects" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."product_questions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."carts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."integration_keys" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."order_fulfillment_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."partner_portals" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."social_accounts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."social_post_networks" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."supplier_imports" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."supplier_product_mappings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."product_taxonomy_links" ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "acct_ap_bill_lines_tenant_isolation" ON public."acct_ap_bill_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
 CREATE POLICY "acct_ap_bills_tenant_isolation" ON public."acct_ap_bills" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
 CREATE POLICY "acct_ap_payments_tenant_isolation" ON public."acct_ap_payments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
