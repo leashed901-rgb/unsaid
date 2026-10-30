@@ -702,6 +702,35 @@ export function computeStageLayout(
   };
 }
 
+/** A rendered box in stage design units (the snap handler's shape). */
+export interface StageBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Sub-design-unit tolerance so artwork sitting exactly flush with
+ * the print-area edge doesn't flicker the spill warning (CP2.1). */
+const SPILL_EPS = 0.5;
+
+/**
+ * True when any part of `box` lies outside the captured print-area
+ * rect — both in stage design units, so this tests exactly the rect
+ * the artwork clip cuts against.
+ */
+export function boxSpillsArea(
+  box: StageBox,
+  area: { x: number; y: number; width: number; height: number },
+): boolean {
+  return (
+    box.x < area.x - SPILL_EPS ||
+    box.y < area.y - SPILL_EPS ||
+    box.x + box.w > area.x + area.width + SPILL_EPS ||
+    box.y + box.h > area.y + area.height + SPILL_EPS
+  );
+}
+
 /**
  * The artwork wrap for the composite: frame group (virtual scale) →
  * clip group (the captured print-area rect, via clipFunc, in template
@@ -756,21 +785,46 @@ function StageFrameImage({
   url,
   width,
   height,
+  blend,
 }: {
   url: string;
   width: number;
   height: number;
+  /**
+   * Composite op for this frame image. ONLY the ghost shading sheet
+   * passes "multiply" (CP2.1): the supplier's template image is a
+   * grayscale shading layer, and multiply is what burns its wrinkles
+   * and shadows into the artwork beneath it instead of washing over
+   * it source-over. The base background photo never passes this and
+   * stays source-over.
+   */
+  blend?: "multiply";
 }) {
   const [img] = useImage(url, "anonymous");
   if (!img) return null;
   return (
-    <KonvaImage image={img} x={0} y={0} width={width} height={height} />
+    <KonvaImage
+      image={img}
+      x={0}
+      y={0}
+      width={width}
+      height={height}
+      globalCompositeOperation={blend ?? "source-over"}
+    />
   );
 }
 
 /* Guide-layer print-area outline for the captured stage: the area as
- * it sits on the garment frame, labelled with the captured spec. */
-function StageAreaGuide({ layout }: { layout: StageLayout }) {
+ * it sits on the garment frame, labelled with the captured spec.
+ * While any artwork spills outside the area (CP2.1) the outline
+ * turns warning red — the clip is cutting whatever crosses it. */
+function StageAreaGuide({
+  layout,
+  warning,
+}: {
+  layout: StageLayout;
+  warning?: boolean;
+}) {
   const area = layout.areaStageRect;
   const { spec, template } = layout;
   return (
@@ -780,9 +834,9 @@ function StageAreaGuide({ layout }: { layout: StageLayout }) {
         y={area.y}
         width={area.width}
         height={area.height}
-        fill="rgba(114,88,232,0.035)"
-        stroke="#bfb5ff"
-        strokeWidth={1}
+        fill={warning ? "rgba(239,68,68,0.06)" : "rgba(114,88,232,0.035)"}
+        stroke={warning ? "#ef4444" : "#bfb5ff"}
+        strokeWidth={warning ? 2 : 1}
         dash={[5, 5]}
         cornerRadius={3}
       />
@@ -1788,6 +1842,78 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       [onSelect, tool],
     );
 
+    // ── Print-area spill warning (CP2.1) ──────────────────────────
+    // While artwork is dragged or transformed, its rendered box is
+    // tested against the ACTIVE captured print-area rect — the same
+    // rect the clip cuts against. Any part outside turns the area
+    // guide's stroke warning red and raises a plain-language chip:
+    // the admin sees the moment a print would be cut. With no
+    // captured stage there is no test and no warning — the legacy
+    // template zones already draw their own bleed/trim/safe guides.
+    const [spill, setSpill] = useState(false);
+    // A node's rendered box in stage design units — the exact
+    // conversion the snap handler performs (client rect minus the
+    // stage's own pan/zoom), so the spill test reads the same
+    // geometry the composite renders and the clip cuts.
+    const stageBoxOfNode = useCallback(
+      (target: Konva.Node): StageBox | null => {
+        const stage = stageRef.current;
+        if (!stage) return null;
+        const s = stage.scaleX() || 1;
+        const rect = target.getClientRect();
+        return {
+          x: (rect.x - stage.x()) / s,
+          y: (rect.y - stage.y()) / s,
+          w: rect.width / s,
+          h: rect.height / s,
+        };
+      },
+      [],
+    );
+    // Live test while the Transformer resizes/rotates the selection
+    // (anchor drags are transform events, not node drags, so the
+    // stage drag handler below never sees them).
+    const handleTransformSpill = useCallback(() => {
+      const layout = stageLayoutRef.current;
+      if (!layout) return;
+      const node = transformerRef.current?.nodes()[0];
+      if (!node) return;
+      const box = stageBoxOfNode(node);
+      if (box) setSpill(boxSpillsArea(box, layout.areaStageRect));
+    }, [stageBoxOfNode]);
+    // Settled state: after any committed change (drop, transform
+    // commit, rail nudge, undo, side/product switch), re-test every
+    // top-level node's rendered box so artwork left hanging outside
+    // the area keeps its warning until it is back inside.
+    useEffect(() => {
+      if (!stageLayout) {
+        setSpill(false);
+        return;
+      }
+      let any = false;
+      nodeRefs.current.forEach((kn) => {
+        if (any || !kn || !kn.visible()) return;
+        const box = stageBoxOfNode(kn);
+        if (box && boxSpillsArea(box, stageLayout.areaStageRect)) any = true;
+      });
+      setSpill(any);
+    }, [nodes, stageLayout, stageBoxOfNode]);
+
+    // ── CP2.1 ghost blend ─────────────────────────────────────────
+    // Konva layers are separate canvas elements stacked in the DOM:
+    // the ghost image's multiply composite op (set on the node)
+    // blends it against its own layer canvas, and the layer canvas
+    // itself needs mix-blend-mode to burn into the design layer
+    // beneath it on the live stage. Scoped to the ghost layer only;
+    // fully transparent ghost pixels leave the backdrop untouched,
+    // so nothing outside the garment frame is affected. Idempotent
+    // style write, re-applied every render so it survives any
+    // canvas re-creation.
+    useEffect(() => {
+      const el = ghostLayerRef.current?.getCanvas()._canvas;
+      if (el) el.style.mixBlendMode = stageLayout ? "multiply" : "";
+    });
+
     // ── Snapping (smart guides) ───────────────────────────────────
     // While a node is dragged, snap its bounding box to the stage
     // centre/edges, the print-area (trim) edges/centre and the other
@@ -1833,6 +1959,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 height: blankPage.height,
               }
             : getProductTemplate(productType).printArea);
+        // CP2.1 spill test on this same box, against the captured
+        // print-area rect — the rect the artwork clip cuts against.
+        if (layout) setSpill(boxSpillsArea(box, layout.areaStageRect));
         const vTargets: number[] = [
           0,
           STAGE_WIDTH / 2,
@@ -2433,6 +2562,34 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         <span className="fabric-product-label">
           {productType.toUpperCase()} · {side.toUpperCase()}
         </span>
+        {/* CP2.1 spill warning: sits at the canvas's bottom edge,
+            directly above the production auditor bar. HTML, so no
+            export ever sees it. */}
+        {stageLayout && spill ? (
+          <span
+            role="alert"
+            style={{
+              position: "absolute",
+              bottom: 14,
+              left: "50%",
+              transform: "translateX(-50%)",
+              fontSize: 12,
+              fontWeight: 600,
+              fontFamily: "DM Sans, sans-serif",
+              color: "#ffffff",
+              background: "#b91c1c",
+              padding: "7px 14px",
+              borderRadius: 30,
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+              boxShadow: "0 6px 20px rgba(185,28,28,0.35)",
+              zIndex: 6,
+            }}
+          >
+            Part of your design is outside the print area — that part
+            won&rsquo;t print.
+          </span>
+        ) : null}
         <Stage
           ref={stageRef}
           width={stageWidth}
@@ -2538,7 +2695,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 />
               </>
             ) : stageLayout ? (
-              <StageAreaGuide layout={stageLayout} />
+              <StageAreaGuide layout={stageLayout} warning={spill} />
             ) : (
               <PrintAreaGuide productType={productType} templateMeta={templateMeta} />
             )}
@@ -2608,6 +2765,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
             <Transformer
               ref={transformerRef}
               rotateEnabled
+              onTransform={handleTransformSpill}
+              onTransformEnd={handleTransformSpill}
               enabledAnchors={[
                 "top-left",
                 "top-right",
@@ -2627,7 +2786,10 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           {/* 3b. Ghost layer (CP2) — the supplier's template shading
                  over the artwork, so the print sits inside the fabric.
                  Non-interactive. Mockup captures include it; the
-                 design-only capture hides it. */}
+                 design-only capture hides it. CP2.1: the shading
+                 MULTIPLIES into the artwork (blend on the image +
+                 mix-blend-mode on this layer's canvas — see the
+                 blend effect above), never source-over. */}
           <Layer ref={ghostLayerRef} listening={false}>
             {stageLayout && ghostUrl ? (
               <Group
@@ -2640,6 +2802,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                   url={ghostUrl}
                   width={stageLayout.template.templateWidth}
                   height={stageLayout.template.templateHeight}
+                  blend="multiply"
                 />
               </Group>
             ) : null}
