@@ -196,6 +196,20 @@ export interface CanvasEditorProps {
   } | null;
   /** Parent → child signal that text editing should exit (e.g. user pressed Escape elsewhere). */
   textEditId: string | null;
+  /**
+   * Pan mode (the bottom rail's Pan Canvas toggle): while on, a press
+   * anywhere on the stage pans the view instead of touching layers —
+   * nodes render non-draggable and the Transformer stays detached, so
+   * the admin can inspect fine detail without moving the artwork.
+   * Select tool only; the draw/erase tools keep the pointer.
+   */
+  panMode?: boolean;
+  /**
+   * Reports the LIVE total zoom (the getZoom() number: zoom prop ×
+   * view multiplier) whenever it changes, so the bottom rail's %
+   * readout stays honest through mouse-wheel zooms too.
+   */
+  onZoomChange?: (totalZoom: number) => void;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1724,6 +1738,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       eraseRadius = 14,
       onEraseComplete,
       blankPage = null,
+      panMode = false,
+      onZoomChange,
     } = props;
 
     const stageRef = useRef<Konva.Stage | null>(null);
@@ -1794,10 +1810,12 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     );
 
     // Attach/detach the transformer whenever selection changes or nodes change.
+    // Pan mode keeps it detached: resizing through a transformer anchor
+    // would modify the artwork the admin is only inspecting.
     useEffect(() => {
       const tr = transformerRef.current;
       if (!tr) return;
-      if (selectedId && !textEditId) {
+      if (selectedId && !textEditId && !panMode) {
         const model = nodes.find((n) => n.id === selectedId);
         const node = model?.locked ? null : nodeRefs.current.get(selectedId);
         if (node) {
@@ -1808,7 +1826,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       }
       tr.nodes([]);
       tr.getLayer()?.batchDraw();
-    }, [selectedId, textEditId, nodes]);
+    }, [selectedId, textEditId, nodes, panMode]);
 
     // A press on empty stage (mouse, select tool) arms a possible
     // view pan: if the press turns into a drag, the move handler
@@ -2097,6 +2115,18 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     }, []);
     /** Effective baseline scale: the zoom prop re-based onto fit. */
     const effZoom = zoom * fit;
+    // Synchronous mirror of the panMode prop (same pattern as
+    // spaceHeldRef below): the pointer handlers read it inside the
+    // event itself, so a press that lands in the same frame as the
+    // rail toggle is still recognised as a pan.
+    const panModeRef = useRef(false);
+    panModeRef.current = panMode;
+    // Keep the parent's % readout (bottom rail) on the live total —
+    // the same number getZoom() returns: zoom prop × view multiplier,
+    // so wheel zooms move the readout too.
+    useEffect(() => {
+      onZoomChange?.(zoom * view.k);
+    }, [view, zoom, onZoomChange]);
     const [spaceHeld, setSpaceHeld] = useState(false);
     // Synchronous mirror of spaceHeld: the key listener sets it in the
     // event handler itself, so a press that lands in the same frame as
@@ -2166,12 +2196,11 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       [effZoom],
     );
 
-    const maybeStartPan = useCallback(
+    // The one pan-start path: Space-drag, middle-drag and the bottom
+    // rail's Pan Canvas mode all begin a view pan here, so every entry
+    // point drives the identical panStart/handlePanMove machinery.
+    const beginViewPan = useCallback(
       (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>): boolean => {
-        const evt = e.evt as MouseEvent;
-        const isMiddle = typeof evt.button === "number" && evt.button === 1;
-        if (!isMiddle && !spaceHeldRef.current) return false;
-        evt.preventDefault();
         const stage = stageRef.current;
         const p = stage?.getPointerPosition();
         if (!p) return true;
@@ -2185,6 +2214,16 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         return true;
       },
       [],
+    );
+    const maybeStartPan = useCallback(
+      (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>): boolean => {
+        const evt = e.evt as MouseEvent;
+        const isMiddle = typeof evt.button === "number" && evt.button === 1;
+        if (!isMiddle && !spaceHeldRef.current) return false;
+        evt.preventDefault();
+        return beginViewPan(e);
+      },
+      [beginViewPan],
     );
     const handlePanMove = useCallback(() => {
       const start = panStart.current;
@@ -2330,6 +2369,16 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // precedence, then the draw tool, then selection.
     const handleMouseDownAny = useCallback(
       (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
+        // Pan mode (bottom rail) takes precedence in the select tool:
+        // any press pans the view and layers are never grabbed — nodes
+        // render non-draggable while panMode is on (see the design
+        // layer's `drawing` flag below), so a press on artwork starts
+        // a pan here instead of a layer drag.
+        if (tool === "select" && panModeRef.current) {
+          e.evt.preventDefault();
+          beginViewPan(e);
+          return;
+        }
         if (maybeStartPan(e)) return;
         if (tool === "draw" || tool === "line" || tool === "arrow") {
           handleDrawStart();
@@ -2339,7 +2388,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           handleStageMouseDown(e);
         }
       },
-      [maybeStartPan, tool, handleDrawStart, handleEraseStart, handleStageMouseDown],
+      [maybeStartPan, beginViewPan, tool, handleDrawStart, handleEraseStart, handleStageMouseDown],
     );
     const handleMouseMoveAny = useCallback(() => {
       // Promote an armed empty-stage press into a real view pan once
@@ -2675,7 +2724,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           style={{
             cursor: panning
               ? "grabbing"
-              : spaceHeld
+              : spaceHeld || panMode
                 ? "grab"
                 : tool === "erase"
                   ? "crosshair"
@@ -2782,7 +2831,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 onCommit,
                 onStartEdit: onTextEditMode,
                 registerRef,
-                drawing: tool !== "select" || panning || spaceHeld,
+                drawing: tool !== "select" || panning || spaceHeld || panMode,
               };
               switch (node.kind) {
                 case "text":

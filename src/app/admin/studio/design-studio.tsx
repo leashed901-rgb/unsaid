@@ -29,6 +29,7 @@ import {
   type CanvasEditorHandle,
 } from "./canvas-editor";
 import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
+import { CanvasBottomRailControls } from "./canvas-bottom-rail";
 import {
   defaultImageNode,
   defaultRectNode,
@@ -347,6 +348,10 @@ export default function DesignStudio() {
   const [drawStroke, setDrawStroke] = useState({ stroke: "#202126", strokeWidth: 4 });
   const [multiIds, setMultiIds] = useState<string[]>([]);
   const [zoom, setZoom] = useState(1);
+  // Bottom rail (owner's reference image, 2026-10-30): Pan Canvas mode
+  // and the editor's live total zoom for the rail's % readout.
+  const [isPanActive, setIsPanActive] = useState(false);
+  const [liveZoom, setLiveZoom] = useState(1);
   const [textEditId, setTextEditId] = useState<string | null>(null);
   const nodes = sides[side];
 
@@ -816,6 +821,27 @@ export default function DesignStudio() {
   const setCanvasZoom = useCallback((z: number) => {
     setZoom(Math.max(0.65, Math.min(1.35, z)));
   }, []);
+
+  /* ---- Bottom rail controls (CanvasBottomRailControls) ---- */
+  const togglePanMode = useCallback(() => setIsPanActive((v) => !v), []);
+  // Fit to Screen: instantly restore the default fitted view — zoom
+  // back to 100% (= fit-to-column) and reset the editor's view-only
+  // pan/wheel-zoom transform. The same reset the old toolbar Fit
+  // button and footer Reset button ran; the rail is its home now.
+  const handleFitToScreen = useCallback(() => {
+    setCanvasZoom(1);
+    editorRef.current?.resetView();
+  }, [setCanvasZoom]);
+  const handleZoomChange = useCallback(
+    (z: number) => setCanvasZoom(z),
+    [setCanvasZoom],
+  );
+  // The editor reports its live total zoom (zoom × wheel multiplier)
+  // so the rail's % readout stays honest after a wheel zoom.
+  const handleEditorZoomChange = useCallback(
+    (total: number) => setLiveZoom(total),
+    [],
+  );
 
   /* ---- Reference data ---- */
   useEffect(() => {
@@ -2569,7 +2595,10 @@ export default function DesignStudio() {
               </span>
               <button className="iconbtn" title="Download PNG (this surface)" data-tip="Download a PNG picture of this side of the design, exactly as it looks now." onClick={downloadPNG}>⇩</button>
               <button className="btn btn-ghost btn-sm" title="Download this surface as a vector SVG on the print grid" data-tip="Download this side of the design as a real vector file, sized to the print area — for the post-processor or any vector tool." onClick={downloadSVG}>⬇ SVG</button>
-              <button className="iconbtn" title="Fit to view" data-tip="Fit the whole product back into view at its normal size. This also undoes any pan or mouse-wheel zooming." onClick={() => { setCanvasZoom(1); editorRef.current?.resetView(); }}>⤢</button>
+              {/* Fit to view lived here as a ⤢ icon button — removed
+                  2026-10-30: the bottom rail's Fit to Screen button is
+                  its home now (owner's rail order), so the studio
+                  carries one Fit control, not two. */}
             </div>
           </div>
           <div className="canvas-area" id="canvasArea">
@@ -2591,6 +2620,8 @@ export default function DesignStudio() {
                 nodes={editorNodes}
                 selectedId={selectedId}
                 zoom={zoom}
+                panMode={isPanActive}
+                onZoomChange={handleEditorZoomChange}
                 side={side}
                 templateMeta={mode === "product" ? templateMeta : null}
                 productStage={mode === "product" ? productStage : null}
@@ -2608,6 +2639,16 @@ export default function DesignStudio() {
               />
               )}
             </div>
+            {mode !== "gang" && (
+              <CanvasBottomRailControls
+                zoom={zoom}
+                totalZoom={liveZoom}
+                isPanActive={isPanActive}
+                togglePanMode={togglePanMode}
+                handleFitToScreen={handleFitToScreen}
+                handleZoomChange={handleZoomChange}
+              />
+            )}
             <div className="canvas-tip">{mode === "sketch" ? "✦ Sketch with the pencil, shapes and words — everything on the board is a layer you can move, erase and restyle · When it reads right, Deliver to AI paints it" : mode === "gang" ? "✦ Drag artworks to arrange them on the sheet · Drag a corner to resize, the top handle to rotate · The export is one transparent PNG at exactly 300 DPI" : "✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe"}</div>
           </div>
           {/* The black production bar that lived here is gone (owner
@@ -2618,12 +2659,10 @@ export default function DesignStudio() {
               logic above still feeds them and still blocks Publish. */}
           <div className="canvas-footer">
             <span>{catalogDetail ? catalogDetail.product.name : productType} · {side} view</span>
-            <div className="zoom-control">
-              <button onClick={() => setCanvasZoom(zoom - 0.1)} aria-label="Zoom out" data-tip="Zoom out — see more of the workspace at once.">−</button>
-              <span>{Math.round(zoom * 100)}%</span>
-              <button onClick={() => setCanvasZoom(zoom + 0.1)} aria-label="Zoom in" data-tip="Zoom in — a closer look at the details.">＋</button>
-              <button style={{ fontSize: 11 }} onClick={() => { setCanvasZoom(1); editorRef.current?.resetView(); }} data-tip="Back to the normal view size (100%). This also undoes any pan or mouse-wheel zooming. Tip: you can also zoom with the mouse wheel and pan by holding Space and dragging.">Reset</button>
-            </div>
+            {/* The footer's − / % / ＋ / Reset zoom control lived here —
+                removed 2026-10-30: zoom lives on the floating bottom
+                rail now (owner's rail order), one zoom control total.
+                The footer keeps the product · side label. */}
           </div>
         </section>
 
