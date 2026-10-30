@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 // ─────────────────────────────────────────────────────────────
 // Catalog Sync Route — fetches product images from supplier APIs
@@ -271,6 +272,8 @@ async function syncGooten(): Promise<{ synced: number; failed: number }> {
 }
 
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const supabase = getSupabase();
   const { count: withImages } = await supabase.from("supplier_catalog_products").select("*", { count: "exact", head: true }).not("image_url", "is", null);
   const { count: withoutImages } = await supabase.from("supplier_catalog_products").select("*", { count: "exact", head: true }).is("image_url", null);
@@ -282,6 +285,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const supplier = request.nextUrl.searchParams.get("supplier") || "all";
   const results: Record<string, any> = {};
   const allErrors: string[] = [];

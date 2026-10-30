@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import type { BuilderDesign } from "@/lib/collection-builder";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
  * suppliers. Powers the collection builder's design picker.
  */
 export async function GET(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const { searchParams } = new URL(req.url);

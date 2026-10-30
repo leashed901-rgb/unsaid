@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 // POST /api/admin/orders/[id]/cancel — guarded cancel.
 // Adapted from petstore POST /api/admin/orders/[id]/cancel:
@@ -12,6 +14,8 @@ const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
 // Cancelling NEVER touches payment: a paid order stays paid on the record.
 // Refunding is the separate /refund act. No money moves here.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
   const reason = String(body?.reason || "").trim() || null;

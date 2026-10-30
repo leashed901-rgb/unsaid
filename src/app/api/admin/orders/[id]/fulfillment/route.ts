@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 // GET /api/admin/orders/[id]/fulfillment — fulfillment status per supplier.
 // Adapted from petstore GET /api/admin/orders/fulfillment: per-supplier rows
 // with tracking, so admin can see which supplier has shipped what.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const { id } = await params;
   const sb = createServerClient();
 

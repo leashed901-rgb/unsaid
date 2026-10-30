@@ -14,11 +14,13 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const TENANT_ID = getTenantId();
 
 function slugify(name: string): string {
   return (
@@ -32,6 +34,8 @@ function slugify(name: string): string {
 }
 
 export async function GET(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const sp = req.nextUrl.searchParams;
@@ -65,6 +69,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const body = await req.json().catch(() => ({}));

@@ -1,37 +1,43 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import AdminSidebar from "@/components/admin/AdminSidebar";
+import AdminTopbar from "@/components/admin/AdminTopbar";
+import { getAdminContext, allowedModulesForShell } from "@/lib/admin/gate";
 import "./admin.css";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", icon: "▦" },
-  { href: "/admin/products", label: "Products", icon: "◫" },
-  { href: "/admin/orders", label: "Orders", icon: "▤" },
-  { href: "/admin/customers", label: "Customers", icon: "◐" },
-  { href: "/admin/collections", label: "Collections", icon: "▦" },
-  { href: "/admin/categories", label: "Categories", icon: "☰" },
-  { href: "/admin/studio", label: "Design Studio", icon: "✎" },
-];
+export const metadata: Metadata = {
+  title: "Admin — UnSaid Memories",
+};
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+/**
+ * Admin OS shell — the AAPAWZ portal design system (.pawz-theme):
+ * white w-60 sidebar + white topbar, DM Sans canvas, Questrial display.
+ * The sidebar renders the STATIC tree from lib/admin/nav-tree.ts,
+ * filtered by the signed-in user's real module grants (fail-open on
+ * error per the AAPAWZ portal-nav doctrine). Authentication itself is
+ * enforced by middleware (session) and the API gate (staff identity).
+ */
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [ctx, allowed] = await Promise.all([
+    getAdminContext().catch(() => null),
+    allowedModulesForShell(),
+  ]);
+
   return (
-    <div className="fabric-admin">
-      <header className="fabric-topnav">
-        <div className="fabric-brand">
-          <div className="fabric-brandmark">U</div>
-          <span>UnSaid Admin</span>
-        </div>
-        <nav className="fabric-nav">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="fabric-nav-item">
-              <span className="fabric-nav-icon">{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="fabric-nav-foot">
-          <Link href="/" className="fabric-nav-item">← Storefront</Link>
-        </div>
-      </header>
-      <main className="fabric-main">{children}</main>
+    <div className="pawz-theme adm-shell">
+      <AdminSidebar allowedModules={allowed === null ? null : [...allowed]} />
+      <div className="adm-main">
+        <AdminTopbar
+          email={ctx?.email ?? null}
+          role={ctx?.isPlatformAdmin ? "Platform Admin" : ctx?.role ?? null}
+        />
+        <main className="adm-content">{children}</main>
+      </div>
     </div>
   );
 }

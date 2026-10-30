@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import type { SameSupplierRecommendation } from "@/lib/collection-builder";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export const dynamic = "force-dynamic";
  * (so we don't recommend what's already selected).
  */
 export async function GET(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const supabase = createServerClient();
     const { searchParams } = new URL(req.url);
