@@ -1615,6 +1615,44 @@ export default function DesignStudio() {
                             </>
                           );
                         })()}
+                        {(() => {
+                          const mk = (selectedNode as any).mask as { shape: string; text?: string; fontFamily?: string; cornerRadius?: number } | null | undefined;
+                          const setMask = (m: unknown) => handleChange(selectedNode.id, { mask: m } as unknown as Partial<DesignNode>);
+                          const MASK_SHAPES: { id: string; label: string; tip: string }[] = [
+                            { id: "circle", label: "Circle", tip: "Show the picture inside a circle — everything outside the circle disappears." },
+                            { id: "rect", label: "Rounded", tip: "Show the picture inside a rounded-corner frame." },
+                            { id: "heart", label: "Heart", tip: "Show the picture inside a heart shape." },
+                            { id: "star", label: "Star", tip: "Show the picture inside a star shape." },
+                            { id: "text", label: "Word", tip: "Show the picture inside the letters of a word you type — the letters become windows onto the picture." },
+                          ];
+                          return (
+                            <>
+                              <div className="small-muted" style={{ marginTop: 10 }}>Mask — show the picture inside a shape</div>
+                              <div className="slider-row">
+                                <span>Shape</span>
+                                <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                                  <button type="button" className={`ratio-btn ${!mk ? "active" : ""}`} data-tip="No mask — the whole picture shows, edge to edge." onClick={() => setMask(null)}>None</button>
+                                  {MASK_SHAPES.map((s) => (
+                                    <button key={s.id} type="button" className={`ratio-btn ${mk?.shape === s.id ? "active" : ""}`} data-tip={s.tip} onClick={() => setMask({ shape: s.id, text: mk?.text ?? "KIN", fontFamily: mk?.fontFamily ?? "Space Grotesk", cornerRadius: mk?.cornerRadius ?? 24 })}>{s.label}</button>
+                                  ))}
+                                </div>
+                              </div>
+                              {mk?.shape === "text" && (
+                                <div className="slider-row">
+                                  <span>Word</span>
+                                  <input type="text" value={mk.text ?? ""} maxLength={14} onChange={(e) => setMask({ ...mk, text: e.target.value })} data-tip="The word whose letters the picture shows through. Short words read best." style={{ flex: 1, minWidth: 90 }} />
+                                </div>
+                              )}
+                              {mk?.shape === "rect" && (
+                                <div className="slider-row">
+                                  <span>Corner roundness</span>
+                                  <input type="range" min={0} max={60} step={1} value={mk.cornerRadius ?? 24} onChange={(e) => setMask({ ...mk, cornerRadius: Number(e.target.value) })} data-tip="How round the frame's corners are." />
+                                  <b>{mk.cornerRadius ?? 24}</b>
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     );
                   })()}

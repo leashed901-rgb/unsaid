@@ -91,6 +91,23 @@ export interface ImageNode extends BaseNode {
   filters?: ImageFilters;
   /** Mockup realism: multiply weaves the fabric texture into the art. */
   blend?: "multiply" | "normal";
+  /**
+   * Mask: the image is only visible inside this shape (a circle, a
+   * rounded rectangle, a heart, a star, or the outline of a word).
+   * Rendered by compositing inside the node's own group, so it rides
+   * the normal raster export path (PNG / print file / PDF) unchanged.
+   * Unset/null = no mask (the whole image shows).
+   */
+  mask?: ImageMask | null;
+}
+
+export interface ImageMask {
+  shape: "circle" | "rect" | "heart" | "star" | "text";
+  /** The word whose letterforms form the mask (shape === "text"). */
+  text?: string;
+  fontFamily?: string;
+  /** Corner radius for the "rect" mask, in design units. */
+  cornerRadius?: number;
 }
 
 /**

@@ -48,12 +48,14 @@ import {
   Image as KonvaImage,
   Transformer,
   Group,
+  Path,
 } from "react-konva";
 import useImage from "use-image";
 import {
   type CircleNode,
   type DesignNode,
   type GroupNode,
+  type ImageMask,
   type ImageNode,
   type LineNode,
   type RectNode,
@@ -892,6 +894,98 @@ function makeChromaKeyFilter(color: string, tolerance: number) {
   };
 }
 
+/* Mask shapes drawn on a 100x100 grid, scaled into the image box. */
+const MASK_HEART_PATH =
+  "M50 88 C20 62 4 44 4 28 C4 13 16 4 28 4 C38 4 47 10 50 19 C53 10 62 4 72 4 C84 4 96 13 96 28 C96 44 80 62 50 88 Z";
+const MASK_STAR_PATH =
+  "M50 2 L61.8 37.1 L98.5 38.2 L69.1 60.9 L79.4 96.8 L50 75.6 L20.6 96.8 L30.9 60.9 L1.5 38.2 L38.2 37.1 Z";
+
+/**
+ * The shape a mask keeps: drawn AFTER the image inside the node's
+ * cached group with destination-in compositing, so only the pixels
+ * inside the shape survive. The group cache is what scopes the
+ * compositing to this node alone.
+ */
+function MaskShape({
+  mask,
+  width,
+  height,
+}: {
+  mask: ImageMask;
+  width: number;
+  height: number;
+}) {
+  const op = "destination-in" as const;
+  switch (mask.shape) {
+    case "circle":
+      return (
+        <Circle
+          x={width / 2}
+          y={height / 2}
+          radius={Math.min(width, height) / 2}
+          fill="#000"
+          globalCompositeOperation={op}
+          listening={false}
+        />
+      );
+    case "rect":
+      return (
+        <Rect
+          width={width}
+          height={height}
+          cornerRadius={mask.cornerRadius ?? 18}
+          fill="#000"
+          globalCompositeOperation={op}
+          listening={false}
+        />
+      );
+    case "heart":
+      return (
+        <Path
+          data={MASK_HEART_PATH}
+          scaleX={width / 100}
+          scaleY={height / 100}
+          fill="#000"
+          globalCompositeOperation={op}
+          listening={false}
+        />
+      );
+    case "star":
+      return (
+        <Path
+          data={MASK_STAR_PATH}
+          scaleX={width / 100}
+          scaleY={height / 100}
+          fill="#000"
+          globalCompositeOperation={op}
+          listening={false}
+        />
+      );
+    case "text": {
+      const text = (mask.text ?? "LOVE").toUpperCase() || "LOVE";
+      const fontSize = Math.min(
+        height * 0.92,
+        (width / Math.max(1, text.length)) * 1.7,
+      );
+      return (
+        <Text
+          text={text}
+          width={width}
+          height={height}
+          align="center"
+          verticalAlign="middle"
+          fontSize={fontSize}
+          fontFamily={mask.fontFamily ?? "Space Grotesk"}
+          fontStyle="bold"
+          fill="#000"
+          globalCompositeOperation={op}
+          listening={false}
+        />
+      );
+    }
+  }
+}
+
 function ImageNodeView({
   node,
   onSelect,
@@ -902,11 +996,15 @@ function ImageNodeView({
   nested,
 }: NodeRendererProps & { node: ImageNode }) {
   const ref = useRef<Konva.Image>(null);
+  const groupRef = useRef<Konva.Group>(null);
   const [img] = useImage(node.src, "anonymous");
+  const masked = !!node.mask;
   useEffect(() => {
-    registerRef(node.id, ref.current);
+    // With a mask, the wrapping GROUP is the interactive/transformable
+    // node; without one, the image itself is (unchanged behaviour).
+    registerRef(node.id, masked ? groupRef.current : ref.current);
     return () => registerRef(node.id, null);
-  }, [node.id, registerRef]);
+  }, [node.id, registerRef, masked]);
 
   // Report the asset's intrinsic size once — the DPI auditor needs it.
   const naturalReported = useRef(false);
@@ -945,46 +1043,85 @@ function ImageNodeView({
     kimg.getLayer()?.batchDraw();
   }, [img, node.filters, node.chromaKey]);
 
+  // Mask compositing lives in the wrapping group's cache: caching is
+  // what scopes the destination-in shape to this node. Re-cache
+  // whenever anything that changes the pixels changes. Export paths
+  // re-cache at their capture ratio so print files stay sharp.
+  useEffect(() => {
+    const g = groupRef.current;
+    if (!g || !img || !node.mask) return;
+    const raf = requestAnimationFrame(() => {
+      g.clearCache();
+      g.cache();
+      g.getLayer()?.batchDraw();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [img, node.mask, node.crop, node.filters, node.chromaKey, node.width, node.height]);
+
+  const common = useCommonNodeProps(node, { drawing, nested });
+  const handlers = {
+    onClick: (e: MouseEvt) => {
+      e.cancelBubble = true;
+      onSelect(node.id);
+    },
+    onTap: (e: TouchEvt) => {
+      e.cancelBubble = true;
+      onSelect(node.id);
+    },
+    onDragEnd: (e: DragEndEvt) => {
+      onChange(node.id, { x: e.target.x(), y: e.target.y() });
+      onCommit();
+    },
+    onTransformEnd: (e: TransformEndEvt) => {
+      const t = e.target;
+      onChange(node.id, {
+        x: t.x(),
+        y: t.y(),
+        scaleX: t.scaleX(),
+        scaleY: t.scaleY(),
+        rotation: t.rotation(),
+      });
+      onCommit();
+    },
+  };
+  const cropProps = node.crop
+    ? {
+        cropX: node.crop.x,
+        cropY: node.crop.y,
+        cropWidth: node.crop.width,
+        cropHeight: node.crop.height,
+      }
+    : {};
+  const blendOp = node.blend === "multiply" ? "multiply" : "source-over";
+
+  if (!node.mask) {
+    return (
+      <KonvaImage
+        ref={ref}
+        {...common}
+        image={img}
+        width={node.width}
+        height={node.height}
+        {...cropProps}
+        globalCompositeOperation={blendOp}
+        {...handlers}
+      />
+    );
+  }
+
   return (
-    <KonvaImage
-      ref={ref}
-      {...useCommonNodeProps(node, { drawing, nested })}
-      image={img}
-      width={node.width}
-      height={node.height}
-      {...(node.crop
-        ? {
-            cropX: node.crop.x,
-            cropY: node.crop.y,
-            cropWidth: node.crop.width,
-            cropHeight: node.crop.height,
-          }
-        : {})}
-      globalCompositeOperation={node.blend === "multiply" ? "multiply" : "source-over"}
-      onClick={(e: MouseEvt) => {
-        e.cancelBubble = true;
-        onSelect(node.id);
-      }}
-      onTap={(e: TouchEvt) => {
-        e.cancelBubble = true;
-        onSelect(node.id);
-      }}
-      onDragEnd={(e: DragEndEvt) => {
-        onChange(node.id, { x: e.target.x(), y: e.target.y() });
-        onCommit();
-      }}
-      onTransformEnd={(e: TransformEndEvt) => {
-        const t = e.target as Konva.Image;
-        onChange(node.id, {
-          x: t.x(),
-          y: t.y(),
-          scaleX: t.scaleX(),
-          scaleY: t.scaleY(),
-          rotation: t.rotation(),
-        });
-        onCommit();
-      }}
-    />
+    <Group ref={groupRef} name="mask-group" {...common} {...handlers}>
+      <KonvaImage
+        ref={ref}
+        image={img}
+        width={node.width}
+        height={node.height}
+        {...cropProps}
+        globalCompositeOperation={blendOp}
+        listening={false}
+      />
+      <MaskShape mask={node.mask} width={node.width} height={node.height} />
+    </Group>
   );
 }
 
@@ -1541,6 +1678,19 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       [zoom],
     );
 
+    // Masked images render through a cached group; re-cache those
+    // groups at the capture ratio so exports stay sharp, then put the
+    // screen-resolution cache back.
+    const withMaskRatio = useCallback(<T,>(ratio: number, fn: () => T): T => {
+      const groups = designLayerRef.current?.find(".mask-group") ?? [];
+      groups.forEach((g) => (g as Konva.Group).cache({ pixelRatio: ratio }));
+      try {
+        return fn();
+      } finally {
+        groups.forEach((g) => (g as Konva.Group).cache());
+      }
+    }, []);
+
     useImperativeHandle(
       ref,
       () => ({
@@ -1559,7 +1709,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           guide?.visible(false);
           snap?.visible(false);
           tr?.nodes([]);
-          const url = withViewReset(() => stage.toDataURL({ pixelRatio }));
+          const url = withViewReset(() =>
+            withMaskRatio(pixelRatio, () => stage.toDataURL({ pixelRatio })),
+          );
           bg?.visible(prevBgVisible);
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);
@@ -1583,7 +1735,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           snap?.visible(false);
           tr?.nodes([]);
           const url = withViewReset(() =>
-            stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 }),
+            withMaskRatio(pixelRatio, () =>
+              stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 }),
+            ),
           );
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);
@@ -1605,14 +1759,16 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           // absolute scale includes zoom, so divide it back out.
           const ratio = templateMeta.spec.widthPx / (trim.width * zoom);
           const url = withViewReset(() =>
-            layer.toDataURL({
-              mimeType: "image/png",
-              pixelRatio: ratio,
-              x: trim.x,
-              y: trim.y,
-              width: trim.width,
-              height: trim.height,
-            }),
+            withMaskRatio(ratio, () =>
+              layer.toDataURL({
+                mimeType: "image/png",
+                pixelRatio: ratio,
+                x: trim.x,
+                y: trim.y,
+                width: trim.width,
+                height: trim.height,
+              }),
+            ),
           );
           if (selectedId) {
             const node = nodeRefs.current.get(selectedId);
@@ -1623,7 +1779,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         },
         getZoom: () => zoom * viewRef.current.k,
       }),
-      [zoom, selectedId, templateMeta, withViewReset],
+      [zoom, selectedId, templateMeta, withViewReset, withMaskRatio],
     );
 
     // Stage dimensions scale with zoom (matches setCanvasZoom in the HTML prototype).
