@@ -126,3 +126,24 @@
 .f-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
 .f-embed { min-height: 100dvh; background: #f7f7fa; padding: 22px clamp(16px, 3vw, 34px); }
 .f-embed .f-wrap, .f-embed > div { max-width: 1400px; margin: 0 auto; }
+
+/* ── Tooltips (data-tip host bubble, components/admin/Tooltip.tsx) ──
+ * Rendered at the document root of every admin frame, so it is NOT
+ * scoped under .fabric-admin — it must also work in embed frames and
+ * the studio's bare frame. Fabric language: ink bubble, DM Sans,
+ * purple accent edge, Space Grotesk for nothing here — one calm voice. */
+.tip-bubble {
+  position: fixed; z-index: 9999; pointer-events: none;
+  transform: translate(-50%, -100%);
+  max-width: 290px; width: max-content;
+  background: #202126; color: #f4f4f7;
+  font: 400 12.5px/1.5 "DM Sans", sans-serif; letter-spacing: 0.1px;
+  padding: 9px 12px 9px 14px; border-radius: 10px;
+  border-left: 3px solid #7258e8;
+  box-shadow: 0 10px 30px rgba(23, 20, 51, 0.28), 0 2px 6px rgba(23, 20, 51, 0.18);
+}
+.tip-bubble.tip-below { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .tip-bubble { animation: tip-in 0.14s ease-out; }
+  @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+}

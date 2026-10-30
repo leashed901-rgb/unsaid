@@ -34,7 +34,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHead title="Invoices" sub="Accounts receivable — issue, send, remind, collect.">
-        <Link className="fabric-btn fabric-btn-primary" href="/admin/accounting/invoices/new">New Invoice</Link>
+        <Link className="fabric-btn fabric-btn-primary" href="/admin/accounting/invoices/new" data-tip="Start a new invoice — a bill for a customer. It begins as a draft; nothing is sent until you press Send.">New Invoice</Link>
         <CsvButton filename="invoices.csv" rows={rows.map(r => ({ number: r.invoice_number, customer: custName(r.crm_customers), date: r.invoice_date, due: r.due_date, total: r.total, paid: r.amount_paid, status: r.status }))}>Export CSV</CsvButton>
       </PageHead>
       <Kpis items={[
@@ -45,7 +45,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       ]} />
       <div className="acct-filterbar">
         {FILTERS.map((f) => (
-          <a key={f || "all"} href={f ? `/admin/accounting/invoices?status=${f}` : "/admin/accounting/invoices"} className={(status || "") === f ? "active" : ""}>
+          <a key={f || "all"} href={f ? `/admin/accounting/invoices?status=${f}` : "/admin/accounting/invoices"} className={(status || "") === f ? "active" : ""}
+            data-tip={f === "" ? "Show every invoice, whatever its status." : f === "draft" ? "Drafts — written but not sent yet. Only you can see these." : f === "sent" ? "Sent to the customer, waiting to be paid." : f === "partially_paid" ? "Partly paid — some money in, some still owed." : f === "paid" ? "Paid in full. Nothing left to collect." : "Voided — cancelled invoices, kept for the record."}>
             {f ? f.replace("_", " ") : "All Invoices"}
           </a>
         ))}

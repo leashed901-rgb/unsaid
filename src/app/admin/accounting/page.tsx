@@ -65,12 +65,12 @@ export default async function AccountingDashboard() {
       </div>
       <Card title="Quick Actions">
         <div className="acct-row-actions">
-          <Link className="fabric-btn" href="/admin/accounting/invoices/new">New Invoice</Link>
-          <Link className="fabric-btn" href="/admin/accounting/books/journal">Post Journal Entry</Link>
-          <Link className="fabric-btn" href="/admin/accounting/payments">Record Payment</Link>
-          <Link className="fabric-btn" href="/admin/accounting/purchases">Enter Bill</Link>
-          <Link className="fabric-btn" href="/admin/accounting/reports/profit-loss">Profit & Loss</Link>
-          <Link className="fabric-btn" href="/admin/accounting/reports/balance-sheet">Balance Sheet</Link>
+          <Link className="fabric-btn" href="/admin/accounting/invoices/new" data-tip="Create a bill to send a customer. It starts as a draft — nothing is sent until you press Send.">New Invoice</Link>
+          <Link className="fabric-btn" href="/admin/accounting/books/journal" data-tip="Record a money movement by hand in the books. Accountants call this a journal entry — the form keeps both sides equal.">Post Journal Entry</Link>
+          <Link className="fabric-btn" href="/admin/accounting/payments" data-tip="Record money that came in or went out, and match it to its invoice or bill.">Record Payment</Link>
+          <Link className="fabric-btn" href="/admin/accounting/purchases" data-tip="Enter a bill a supplier sent you, so you can track paying it on time.">Enter Bill</Link>
+          <Link className="fabric-btn" href="/admin/accounting/reports/profit-loss" data-tip="See what the business earned and what it spent over a period — and what's left.">Profit & Loss</Link>
+          <Link className="fabric-btn" href="/admin/accounting/reports/balance-sheet" data-tip="See what the business owns and what it owes, as of today.">Balance Sheet</Link>
         </div>
       </Card>
     </div>

@@ -26,6 +26,7 @@ export function DecideButtons({ url, options, current }: { url: string; options:
     <span className="ts-row" style={{ gap: 6 }}>
       {options.filter((o) => o.value !== current).map((o) => (
         <button key={o.value} type="button" className={`ts-btn sm ${o.danger ? "red" : "gray"}`} disabled={busy}
+          data-tip={`Record this decision: “${o.label}”. The change is saved and written into the history.`}
           onClick={() => run(async () => { await send(url, { status: o.value }, "PATCH"); router.refresh(); })}>
           {o.label}
         </button>
@@ -45,7 +46,7 @@ export function SaveViewForm({ filter }: { filter: Record<string, unknown> }) {
       <label className="ts-label">Save current view</label>
       <div className="ts-row">
         <input className="ts-input" style={{ flex: 1 }} placeholder="View name" value={name} onChange={(e) => setName(e.target.value)} />
-        <button type="button" className="ts-btn sm" disabled={busy || !name.trim()}
+        <button type="button" className="ts-btn sm" disabled={busy || !name.trim()} data-tip="Save the filters you've set as a named view, listed in the sidebar for one-click return."
           onClick={() => run(async () => { await send("/api/admin/support/queues", { name, filter }); setName(""); router.refresh(); })}>Save</button>
       </div>
       {err && <div className="ts-err" style={{ marginTop: 6 }}>{err}</div>}
@@ -57,7 +58,7 @@ export function DeleteViewButton({ id }: { id: string }) {
   const router = useRouter();
   const [busy, run] = useBusy();
   return (
-    <button type="button" className="ts-btn sm gray" disabled={busy}
+    <button type="button" className="ts-btn sm gray" disabled={busy} data-tip="Delete this saved view from the sidebar. The tickets themselves are not affected."
       onClick={() => run(async () => { await send(`/api/admin/support/queues/${id}`, undefined, "DELETE"); router.refresh(); })}>Delete</button>
   );
 }
@@ -68,7 +69,7 @@ export function NewTicketForm({ staff, teams }: { staff: any[]; teams: any[] }) 
   const [busy, run, err] = useBusy();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ subject: "", body: "", requester_name: "", requester_email: "", requester_type: "customer", category: "general", priority: "normal", assigned_staff_id: "", assigned_team_id: "" });
-  if (!open) return <button type="button" className="ts-btn" onClick={() => setOpen(true)}>+ New ticket</button>;
+  if (!open) return <button type="button" className="ts-btn" onClick={() => setOpen(true)} data-tip="Start a support ticket by hand — for a phone call, a walk-in question, or anything that didn't arrive by email.">+ New ticket</button>;
   const set = (k: string, v: string) => setF({ ...f, [k]: v });
   return (
     <div className="ts-card">
@@ -98,7 +99,7 @@ export function NewTicketForm({ staff, teams }: { staff: any[]; teams: any[] }) 
       <textarea className="ts-textarea" style={{ marginTop: 8 }} rows={3} placeholder="First message…" value={f.body} onChange={(e) => set("body", e.target.value)} />
       {err && <div className="ts-err" style={{ marginTop: 8 }}>{err}</div>}
       <div className="ts-row" style={{ marginTop: 8 }}>
-        <button type="button" className="ts-btn" disabled={busy || !f.subject.trim()}
+        <button type="button" className="ts-btn" disabled={busy || !f.subject.trim()} data-tip="Create the ticket. It appears in the queue right away, and you'll be taken straight to it."
           onClick={() => run(async () => {
             const j = await send("/api/admin/support/tickets", { ...f, assigned_staff_id: f.assigned_staff_id || null, assigned_team_id: f.assigned_team_id || null });
             router.push(`/admin/support/${j.ticket.id}`);

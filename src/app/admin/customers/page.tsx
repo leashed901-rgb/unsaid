@@ -76,7 +76,8 @@ export default async function AdminCustomersPage({
 
       <div className="crm-toolbar" role="tablist" aria-label="Customer views">
         {VIEWS.map((v) => (
-          <Link key={v.key} className={`crm-chip${view === v.key ? " crm-on" : ""}`} href={qs({ view: v.key, page: 1 })}>
+          <Link key={v.key} className={`crm-chip${view === v.key ? " crm-on" : ""}`} href={qs({ view: v.key, page: 1 })}
+            data-tip={v.key === "all" ? "Every customer you have, all together." : v.key === "active" ? "Customers who buy from you regularly." : v.key === "new" ? "Brand-new customers — a good list for a welcome message." : v.key === "returning" ? "Customers who have bought more than once." : v.key === "inactive" ? "Customers who have gone quiet. A friendly note can bring them back." : "Customers who may need a follow-up — a balance due, or a long silence."}>
             {v.label}
           </Link>
         ))}
@@ -84,21 +85,21 @@ export default async function AdminCustomersPage({
 
       <form method="GET" className="crm-toolbar">
         <input type="hidden" name="view" value={view} />
-        <input name="q" defaultValue={params.q || ""} placeholder="Search name, email, phone, company…" className="crm-input" style={{ flex: "1 1 240px" }} />
-        <select name="type" defaultValue={params.type || ""} className="crm-select" aria-label="Customer type">
+        <input name="q" defaultValue={params.q || ""} placeholder="Search name, email, phone, company…" className="crm-input" style={{ flex: "1 1 240px" }} data-tip="Type any part of a name, email, phone number, or company to find a customer fast." />
+        <select name="type" defaultValue={params.type || ""} className="crm-select" aria-label="Customer type" data-tip="Narrow the list by kind of customer — a person, a business, wholesale, or someone buying gifts.">
           <option value="">Customer type: all</option>
           <option value="individual">Individual</option>
           <option value="business">Business</option>
           <option value="wholesale">Wholesale</option>
           <option value="gift_buyer">Gift buyer</option>
         </select>
-        <select name="stage" defaultValue={params.stage || ""} className="crm-select" aria-label="More filters — lifecycle stage">
+        <select name="stage" defaultValue={params.stage || ""} className="crm-select" aria-label="More filters — lifecycle stage" data-tip="“Stage” is where a customer is in their journey with you — new, active, VIP, or at risk of drifting away.">
           <option value="">More filters: any stage</option>
           {Object.entries(STAGE_LABEL).map(([k, label]) => (
             <option key={k} value={k}>{label}</option>
           ))}
         </select>
-        <select name="sort" defaultValue={params.sort || "newest"} className="crm-select" aria-label="Sort">
+        <select name="sort" defaultValue={params.sort || "newest"} className="crm-select" aria-label="Sort" data-tip="Choose how the list is ordered — newest first, biggest spenders first, and so on.">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="ltv">Highest lifetime value</option>
@@ -106,7 +107,7 @@ export default async function AdminCustomersPage({
           <option value="activity">Recent activity</option>
           <option value="name">Name A–Z</option>
         </select>
-        <button type="submit" className="crm-btn">Filter</button>
+        <button type="submit" className="crm-btn" data-tip="Apply the search and filters above.">Filter</button>
         <SavedViews currentQuery={currentQuery} />
       </form>
 
@@ -127,14 +128,14 @@ export default async function AdminCustomersPage({
             {result.customers.map((c) => (
               <tr key={c.id}>
                 <td>
-                  <Link href={`/admin/customers/${c.id}`}>{customerName(c)}</Link>
+                  <Link href={`/admin/customers/${c.id}`} data-tip="Open this customer's full record — orders, balance, notes, and contact history.">{customerName(c)}</Link>
                   <div className="crm-muted crm-small">{c.email || "no email"}{c.company_name ? ` · ${c.company_name}` : ""}</div>
                   <div className="crm-muted crm-small">{c.order_count} order{c.order_count === 1 ? "" : "s"}</div>
                 </td>
                 <td>{fmtDate(c.last_purchase)}</td>
-                <td>{fmtMoney(c.lifetime_value)}</td>
-                <td>{Number(c.outstanding_balance || 0) > 0 ? <span className="crm-pill crm-amber">{fmtMoney(c.outstanding_balance)}</span> : fmtMoney(0)}</td>
-                <td>{stagePill(c.lifecycle_stage, c.lifecycle_status)}</td>
+                <td><span data-tip="Lifetime value — everything this customer has ever spent with you, added up.">{fmtMoney(c.lifetime_value)}</span></td>
+                <td><span data-tip="Balance — money this customer still owes you. Zero means they're all paid up.">{Number(c.outstanding_balance || 0) > 0 ? <span className="crm-pill crm-amber">{fmtMoney(c.outstanding_balance)}</span> : fmtMoney(0)}</span></td>
+                <td><span data-tip="Stage — where this customer is in their journey with you: new, active, VIP, or at risk of drifting away.">{stagePill(c.lifecycle_stage, c.lifecycle_status)}</span></td>
                 <td>
                   <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
                     {c.tags.map((t) => <span key={t} className="crm-pill">{t}</span>)}
@@ -153,8 +154,8 @@ export default async function AdminCustomersPage({
       <div className="crm-toolbar" style={{ marginTop: 14, justifyContent: "space-between" }}>
         <span className="crm-muted">Page {result.page} of {result.totalPages}</span>
         <span style={{ display: "inline-flex", gap: 8 }}>
-          {page > 1 && <Link className="crm-btn crm-ghost crm-sm" href={qs({ page: page - 1 })}>← Previous</Link>}
-          {page < result.totalPages && <Link className="crm-btn crm-ghost crm-sm" href={qs({ page: page + 1 })}>Next →</Link>}
+          {page > 1 && <Link className="crm-btn crm-ghost crm-sm" href={qs({ page: page - 1 })} data-tip="The previous page of customers.">← Previous</Link>}
+          {page < result.totalPages && <Link className="crm-btn crm-ghost crm-sm" href={qs({ page: page + 1 })} data-tip="The next page of customers.">Next →</Link>}
         </span>
       </div>
     </div>

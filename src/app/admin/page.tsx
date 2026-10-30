@@ -44,24 +44,24 @@ export default async function AdminDashboard() {
       </div>
 
       <div className="fabric-kpi-grid">
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="Every order your shop has ever received, from the very first one to today.">
           <div className="fabric-kpi-label">Orders</div>
           <div className="fabric-kpi-value">{kpis.orderCount.toLocaleString()}</div>
           <div className="fabric-kpi-foot">Total orders</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="The total value of all orders, before refunds and costs come off. It's the size of the pie, not the profit.">
           <div className="fabric-kpi-label">Revenue</div>
           <div className="fabric-kpi-value">
             ${kpis.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
           </div>
           <div className="fabric-kpi-foot">Gross order volume</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="How many products exist in your shop's catalog, published and draft together.">
           <div className="fabric-kpi-label">Products</div>
           <div className="fabric-kpi-value">{kpis.productCount.toLocaleString()}</div>
           <div className="fabric-kpi-foot">In catalog</div>
         </div>
-        <div className="fabric-kpi">
+        <div className="fabric-kpi" data-tip="How many customer records you keep — everyone who has bought from you or asked about a product.">
           <div className="fabric-kpi-label">Customers</div>
           <div className="fabric-kpi-value">{kpis.customerCount.toLocaleString()}</div>
           <div className="fabric-kpi-foot">CRM records</div>
@@ -88,7 +88,7 @@ export default async function AdminDashboard() {
                   <td className="font-mono text-xs">#{String(o.id).slice(0, 8)}</td>
                   <td>${Number(o.total || 0).toFixed(2)}</td>
                   <td>
-                    <span className="fabric-pill purple">{o.status || "pending"}</span>
+                    <span className="fabric-pill purple" data-tip="Where this order is in its journey — waiting, being made, shipped, or delivered. Open Orders for the full story.">{o.status || "pending"}</span>
                   </td>
                   <td>{new Date(o.created_at).toLocaleDateString()}</td>
                 </tr>
@@ -97,7 +97,7 @@ export default async function AdminDashboard() {
           </table>
         )}
         <div style={{ marginTop: 16 }}>
-          <Link href="/admin/orders" className="fabric-btn fabric-btn-sm">
+          <Link href="/admin/orders" className="fabric-btn fabric-btn-sm" data-tip="Open the full Orders list — every order, with search and filters.">
             View all orders →
           </Link>
         </div>
@@ -106,13 +106,13 @@ export default async function AdminDashboard() {
       <div className="fabric-card">
         <h2>Quick Actions</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/admin/studio" className="fabric-btn fabric-btn-primary">
+          <Link href="/admin/studio" className="fabric-btn fabric-btn-primary" data-tip="Open the Design Studio — place artwork on products and publish them to the shop.">
             Open Design Studio
           </Link>
-          <Link href="/admin/products" className="fabric-btn">
+          <Link href="/admin/products" className="fabric-btn" data-tip="Your product list — publish, hide, and edit products.">
             Manage Products
           </Link>
-          <Link href="/admin/studio/collection-builder" className="fabric-btn">
+          <Link href="/admin/studio/collection-builder" className="fabric-btn" data-tip="Group designs into a collection — a set of products shown and sold together.">
             Build Collection
           </Link>
         </div>

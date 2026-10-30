@@ -1,0 +1,662 @@
+/**
+ * Help Center articles — one source of truth for /admin/help and /admin/help/[slug].
+ *
+ * Written for the owner: a smart, non-technical person. Short sentences.
+ * No jargon without a plain-English gloss in the same breath. No condescension.
+ * See docs/ux-baseline.md — this file follows those rules.
+ */
+
+export interface HelpTask {
+  title: string;
+  steps: string[];
+}
+
+export interface HelpArticle {
+  slug: string;
+  title: string;
+  /** One-line summary shown on the index cards and in search results. */
+  summary: string;
+  /** "What this is" — the opening paragraphs. */
+  what: string[];
+  /** "The things you'll actually do here" — 3 to 5 bullets. */
+  doHere: string[];
+  /** Step-by-step guides for the top tasks. */
+  tasks: HelpTask[];
+  /** "If something looks wrong" — calm troubleshooting notes. */
+  ifWrong: string[];
+  /** Extra words the search should match (synonyms, things she might call it). */
+  keywords: string;
+}
+
+export const HELP_ARTICLES: HelpArticle[] = [
+  {
+    slug: "getting-started",
+    title: "Getting started",
+    summary: "What this admin is, how to move around it, and the one habit that keeps your work safe.",
+    what: [
+      "This is the control room for your shop. From here you design products, take orders, keep an eye on money, answer customers, and connect the services that keep everything running.",
+      "You don't need to understand any of it all at once. Every button and link explains itself: rest your mouse on it (or tap it with the keyboard) and a small note pops up saying what it does. That is what this Help Center does for whole topics.",
+    ],
+    doHere: [
+      "Look at how the shop is doing on the Dashboard.",
+      "Design products in the Design Studio and publish them to the shop.",
+      "Watch orders come in and send them to the printer.",
+      "Answer customers in the Support Desk.",
+      "Check the money in Accounting.",
+    ],
+    tasks: [
+      {
+        title: "Move around the admin",
+        steps: [
+          "The row of words across the top (Dashboard, CRM, Orders, Products, Accounting…) takes you to each part of the business.",
+          "Underneath it, a second row shows the pages inside the part you're in. Click any of them to jump straight there.",
+          "The name of where you are is always shown at the top left, next to the green dot.",
+        ],
+      },
+      {
+        title: "Sign out",
+        steps: [
+          "Click “Sign out” at the top right.",
+          "Your work is saved as you go, so signing out never loses anything.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A page looks empty? Most lists start empty until you've added something — the page will tell you what to do first.",
+      "Something won't save? Look for a red message near the button — it says, in plain words, what went wrong and what to try.",
+      "Lost? Click Dashboard at the top. Everything starts from there.",
+    ],
+    keywords: "home start first time login sign in sign out menu navigation basics orientation",
+  },
+  {
+    slug: "dashboard",
+    title: "Your dashboard",
+    summary: "The shop's headline numbers and the latest orders, all on one page.",
+    what: [
+      "The dashboard is your shop at a glance. The four big numbers at the top tell you how many orders you've had, how much money has come in, how many products you have, and how many customers are on file.",
+      "Below them is a short list of your most recent orders, and three quick buttons to the places you'll visit most.",
+    ],
+    doHere: [
+      "Check the headline numbers — orders, revenue, products, customers.",
+      "Glance at the newest orders to see what's just come in.",
+      "Jump straight to the Design Studio, your Products, or building a Collection.",
+    ],
+    tasks: [
+      {
+        title: "Read the headline numbers",
+        steps: [
+          "Orders — every order the shop has ever received.",
+          "Revenue — the total value of all orders, before refunds and costs come off. It's the size of the pie, not the profit. Profit lives in Accounting, under Profit & Loss.",
+          "Products — how many products exist in your catalog, published and draft together.",
+          "Customers — how many customer records you keep.",
+        ],
+      },
+      {
+        title: "Follow up a recent order",
+        steps: [
+          "Find the order in the Recent Orders list.",
+          "Click “View all orders →” to open the full Orders list.",
+          "Click the order number to open it and see exactly what to do next.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Numbers look low? They count everything since the shop began — if the shop is new, small numbers are normal.",
+      "Revenue and your bank balance don't match? They never will exactly — revenue is counted when an order is placed, before refunds, fees, and costs.",
+    ],
+    keywords: "home numbers sales overview kpi revenue orders total",
+  },
+  {
+    slug: "tabs",
+    title: "Working with tabs",
+    summary: "Open several pages side by side, like tabs in a web browser — and never lose what you were typing.",
+    what: [
+      "Along the top of the admin you'll find tabs, just like in a web browser. Each tab is a page you have open. You can have several open at once — an order in one tab, a customer in another — and hop between them.",
+      "The important part: switching tabs never loses your work. A form you were halfway through typing is still there, exactly as you left it, when you come back to its tab.",
+    ],
+    doHere: [
+      "Open a new tab by clicking any page in the menus — it opens as a tab instead of replacing your page.",
+      "Switch between tabs by clicking their names.",
+      "Close a tab with its × button. Closing a tab only closes the view — anything you saved stays saved.",
+      "Your set of open tabs follows your account: sign in on another computer and your tabs are there.",
+    ],
+    tasks: [
+      {
+        title: "Work on two things at once",
+        steps: [
+          "Open an order from the Orders list. It appears as a tab.",
+          "Now open a customer from Customers. That appears as a second tab.",
+          "Click between the two tabs to compare them — nothing reloads, nothing is lost.",
+        ],
+      },
+      {
+        title: "Tidy up your tabs",
+        steps: [
+          "Hover over a tab and click its × to close just that one.",
+          "You can have up to 15 tabs open. If you reach the limit, close a few you no longer need.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A tab shows an older version of a page? Tabs refresh themselves when something changes elsewhere — for example, publishing a product updates any open Products tab.",
+      "Half-typed words didn't follow you to a different computer? Tabs follow you, but typing starts fresh on the new machine. On the same computer, your typing is never lost.",
+    ],
+    keywords: "tabs workspace windows multiple pages switch keep work browser",
+  },
+  {
+    slug: "customers",
+    title: "Customers (CRM)",
+    summary: "Everyone who bought from you or asked about a product — and everything you can do for them.",
+    what: [
+      "CRM is just a tidy name for your customer book. “CRM” stands for customer relationship management — in plain words, it's where you keep track of people: what they bought, what they owe, and what you've said to them.",
+      "Every person who orders or enquires lands here automatically. You can also add someone by hand.",
+    ],
+    doHere: [
+      "Find any customer by name, email, or phone number.",
+      "Open a customer's record to see their orders, balance, and notes.",
+      "Send a message, take a payment, create an invoice, or issue a refund — all from the Actions menu on their record.",
+      "Save a filtered list (like “VIPs who owe money”) as a view you can return to in one click.",
+      "Group customers into Segments — like “hasn't ordered in 6 months” — so you can write to just them.",
+    ],
+    tasks: [
+      {
+        title: "Find a customer",
+        steps: [
+          "Go to Customers (under CRM at the top).",
+          "Type any part of their name, email, or phone number in the search box.",
+          "Click Filter. Click their name to open their full record.",
+        ],
+      },
+      {
+        title: "Add a customer by hand",
+        steps: [
+          "Go to Customers and click “New customer”.",
+          "Fill in their name and contact details.",
+          "Click Save customer. They now have a record, ready for orders and invoices.",
+        ],
+      },
+      {
+        title: "Send a customer a message",
+        steps: [
+          "Open the customer's record (or find them in the list).",
+          "Click “Actions ▾” and choose “Send message”.",
+          "Pick email or text, write your message, and send. The message is kept on their record.",
+        ],
+      },
+      {
+        title: "Save a list you'll use again",
+        steps: [
+          "Set the filters to show exactly the list you want — for example, customers with a balance due.",
+          "Type a name for it in the “Name this view” box, like “Owes money”.",
+          "Click “Save view”. It appears as a chip above the list, ready any time.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A customer appears twice? Use Data Management (under CRM) to find duplicates and merge them into one record. Nothing is lost — orders and notes come together.",
+      "A customer has no email? Some records start life with only a phone number. You can add the email from “Actions ▾ → Edit customer”.",
+    ],
+    keywords: "crm people buyers contacts address book segments leads notes message email text",
+  },
+  {
+    slug: "orders",
+    title: "Orders & shipping",
+    summary: "From the moment someone buys, to the moment the parcel leaves — and what to do at each step.",
+    what: [
+      "Every purchase lands in Orders. Each order shows what was bought, who bought it, where it's going, and where it is in its journey: waiting, confirmed, being made, packed, shipped, delivered.",
+      "Most of your products are printed to order by a supplier (like Printful or Gelato). When an order is ready, you send it to the supplier with one button — they print it and post it. The order's page always tells you the next step.",
+    ],
+    doHere: [
+      "See new orders and confirm them.",
+      "Send an order to its printer (the supplier) and watch for tracking.",
+      "Create an order by hand for a phone sale or a fair.",
+      "Print a packing slip — the paper that goes inside the parcel.",
+      "Handle returns and problems from the Returns page.",
+    ],
+    tasks: [
+      {
+        title: "Handle a new order, start to finish",
+        steps: [
+          "Open Orders. New orders sit in the “Unfulfilled” view.",
+          "Click the order number to open it.",
+          "Check the items and the delivery address look right.",
+          "Use the Actions box to confirm the order, then “Push to supplier” to send it to the printer. It starts as a draft at the printer — nothing is printed or charged until you press “Confirm at supplier”.",
+          "When the printer sends tracking, it appears on the order. The customer is kept up to date automatically.",
+        ],
+      },
+      {
+        title: "Create an order by hand",
+        steps: [
+          "In Orders, click “+ Create Order”.",
+          "Add the customer's details and the items they're buying.",
+          "Save. The order now behaves like any other — you can send it to the printer the same way.",
+        ],
+      },
+      {
+        title: "Print a packing slip",
+        steps: [
+          "Open the order.",
+          "Click “Packing slip” (or “Print packing slip”).",
+          "Print it and put it in the parcel before you seal it.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "An order won't push to the supplier? The message on the order says why — most often a product isn't linked to that supplier yet. Publish the design from the Studio first, then push again.",
+      "A customer says their parcel is late? Open the order and check the tracking section. If there's no tracking after a few days, the supplier may still be printing — printed-to-order items take a little longer than off-the-shelf ones.",
+      "Wrong address on an order? Fix it before you push the order to the supplier. After that, contact the supplier — the parcel is in their hands.",
+    ],
+    keywords: "orders shipping delivery tracking packing slip printer supplier push fulfil fulfill returns refund parcel",
+  },
+  {
+    slug: "inventory-products",
+    title: "Inventory & products",
+    summary: "Your product list, what's in stock, and how products get published or hidden.",
+    what: [
+      "Products is your shop's catalog: every item you sell, whether it's live in the shop or still a draft. Inventory tracks how many of the things you hold yourself are in stock.",
+      "Most products here are printed to order by suppliers, so they never “run out” in the usual way — the supplier prints one when it's bought. Inventory matters most for anything you keep on your own shelves.",
+    ],
+    doHere: [
+      "Publish a product so customers can buy it, or hide it so they can't.",
+      "Check stock levels and record deliveries, counts, and damaged items.",
+      "Move stock between places with a transfer.",
+      "Raise a purchase order when you need more stock from a vendor.",
+    ],
+    tasks: [
+      {
+        title: "Publish or hide a product",
+        steps: [
+          "Go to Products.",
+          "Find the product and use its Publish / Hide switch.",
+          "Published means customers can see and buy it. Hidden means it's saved but not on sale.",
+        ],
+      },
+      {
+        title: "Record stock you've received",
+        steps: [
+          "Go to Inventory and open the item.",
+          "Use “Receive stock” (or the + action on its row) and type how many arrived.",
+          "Save — the stock count updates straight away.",
+        ],
+      },
+      {
+        title: "Do a stock count",
+        steps: [
+          "On the item's row in Inventory, choose “Stock count” mode.",
+          "Type the number you actually counted on the shelf.",
+          "Apply. The records now match reality — that's the whole point of a count.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A product is missing from the shop but exists here? Check it's Published, not hidden — and that it belongs to a collection that's published too.",
+      "Stock numbers look wrong? Do a stock count (above). Counts fix the record to match the shelf; adjustments add or remove a few at a time.",
+    ],
+    keywords: "inventory stock products catalog publish hide count warehouse purchase order vendor",
+  },
+  {
+    slug: "design-studio",
+    title: "Design Studio",
+    summary: "Where your artwork becomes products — and the two simple rules that decide when Publish unlocks.",
+    what: [
+      "The Design Studio is where you place your artwork onto products — a mug, a shirt, a print — and see exactly how it will look. When you're happy, you publish, and the product appears in your shop ready to buy.",
+      "Two things protect you here. First, the sharpness check (explained below). Second, the one-supplier rule: all the products in one collection must come from the same printer, so a collection never mixes suppliers.",
+    ],
+    doHere: [
+      "Pick a product and place your artwork on it — drag, resize, and line it up.",
+      "Generate picture ideas with the AI inspiration panel, then use them as artwork.",
+      "Save your design and come back to it any time.",
+      "Review, approve, and publish designs to the shop.",
+      "Group designs into collections that are sold together.",
+    ],
+    tasks: [
+      {
+        title: "Publish a design, step by step",
+        steps: [
+          "Finish your design and click “Save design” (top bar).",
+          "Click “Review & publish”.",
+          "Click “Run preflight” — the final safety check. It tells you plainly if anything would block publishing.",
+          "Click “Submit for review”, then “Approve — ready to publish”.",
+          "Click “Publish to storefront”. The product is now live in your shop, and its print files are created at the same time.",
+        ],
+      },
+      {
+        title: "Understand DPI — the sharpness number",
+        steps: [
+          "DPI means “dots per inch” — in plain words, how sharp a picture is. More dots, sharper print.",
+          "Printers need 300 DPI. If a small picture is stretched over a big space, its DPI drops and it would print blurry.",
+          "The studio watches this for you. The bar at the bottom of the screen shows the DPI of your artwork as you work.",
+          "If Publish is locked with a sharpness warning, the fix is simple: use a bigger, sharper picture, or make the artwork smaller on the product.",
+        ],
+      },
+      {
+        title: "Fix a “collection locked” warning",
+        steps: [
+          "A collection can only use one printer (supplier). If you add a product from a different printer, publishing locks and the warning names both suppliers.",
+          "Either remove that product from the collection, or start a separate collection for it.",
+          "The studio suggests products from the same supplier to help you complete the set.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Publish is greyed out? Read the production gate box in the Review panel — the reason is written there in red, in plain words. It's usually sharpness (DPI) or the one-supplier rule.",
+      "Your design looks different in the shop? The shop page is refreshed when you publish. If you republished and the old picture still shows, wait a minute and reload the page.",
+      "You closed the studio by accident? Your design is saved as you go — reopen it from “Open project”.",
+    ],
+    keywords: "design studio canvas artwork publish dpi sharp print collection supplier konva mockup print file",
+  },
+];
+
+HELP_ARTICLES.push(
+  {
+    slug: "accounting",
+    title: "Accounting: invoices, refunds & bills",
+    summary: "The money books — what you're owed, what you owe, and the reports that show whether the shop is winning.",
+    what: [
+      "Accounting is your shop's money book. It keeps the invoices you've sent, the bills you need to pay, and a running record of every movement of money — like the books an accountant keeps, but written in everyday language wherever it can be.",
+      "Two reports matter most. Profit & Loss shows what came in and what went out over a period, and what's left. The Balance Sheet shows what the business owns and owes today.",
+    ],
+    doHere: [
+      "Create and send invoices, and chase late ones with a reminder.",
+      "Record payments when money arrives or leaves.",
+      "Enter bills from suppliers so they're paid on time.",
+      "Issue refunds, which are recorded properly in the books automatically.",
+      "Read the Profit & Loss and Balance Sheet reports.",
+    ],
+    tasks: [
+      {
+        title: "Send an invoice",
+        steps: [
+          "Go to Accounting → Invoices → “New Invoice”.",
+          "Pick the customer, add what you're charging for, and save. It starts as a draft — only you can see it.",
+          "Open the invoice and press “Send”. The customer gets it by email.",
+          "When they pay, press “Record payment” on the invoice (or mark it paid) so your books stay true.",
+        ],
+      },
+      {
+        title: "Chase a late invoice",
+        steps: [
+          "Go to Accounting → Invoices and click the “Sent” filter to see unpaid ones.",
+          "Open the late invoice and press “Remind”.",
+          "A polite reminder goes to the customer, and the invoice shows it was sent.",
+        ],
+      },
+      {
+        title: "Refund a customer",
+        steps: [
+          "Find the customer (Customers, at the top) and open their record.",
+          "Click “Actions ▾ → Issue refund”, type the amount and the reason, and confirm.",
+          "The refund appears in Accounting → Refunds, with the matching book entry written for you. Refunds can't be undone — the money really goes back.",
+        ],
+      },
+      {
+        title: "See if the shop made money",
+        steps: [
+          "Go to Accounting → Reports → Profit & Loss.",
+          "Pick the period — this month, last month, this year.",
+          "The bottom line is what's left after costs. That's the number that matters.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "An invoice total looks wrong? Open it and check each line — quantities and prices multiply down the page. Drafts can be edited freely; sent invoices can't be quietly changed (that's deliberate — it keeps the books honest). If a sent invoice is wrong, void it and issue a corrected one.",
+      "Voided an invoice by mistake? Voiding writes a reversing entry and can't be undone. Create a fresh invoice with the same details and carry on.",
+      "A payment arrived but the invoice still says unpaid? Record the payment against the invoice — the bank and the books only meet when you tell them to.",
+    ],
+    keywords: "accounting money invoices bills payments refunds profit loss balance sheet bookkeeping journal tax",
+  },
+  {
+    slug: "support",
+    title: "Support Desk",
+    summary: "Every customer question in one queue — read, reply, and keep your promises on reply times.",
+    what: [
+      "The Support Desk is where customer questions arrive and get answered. Each question is a “ticket” — a conversation with a reference number, a status, and a person responsible for it.",
+      "Tickets are sorted into views on the left: everything open, tickets nobody has claimed, your own tickets, and tickets waiting on the customer to reply.",
+    ],
+    doHere: [
+      "Read and reply to customer tickets.",
+      "Assign a ticket to yourself or a teammate.",
+      "Mark tickets resolved when the problem is solved.",
+      "Start a ticket by hand for a phone call or a walk-in question.",
+      "Save your own filtered views of the queue.",
+    ],
+    tasks: [
+      {
+        title: "Answer a ticket",
+        steps: [
+          "Go to Support Desk and click a ticket in the list (or start with Unassigned — tickets nobody has claimed).",
+          "Read the conversation from the top.",
+          "Write your reply in the box at the bottom and send it. The customer receives it by email.",
+          "If the problem is solved, mark the ticket Resolved.",
+        ],
+      },
+      {
+        title: "Understand the SLA labels",
+        steps: [
+          "“SLA” is your promised reply time — for example, “we reply within one business day”.",
+          "“Due soon” means the promise deadline is close. Answer those first.",
+          "“Breached” means the promise was missed. It's not a punishment — it's a flag that this person has waited longest.",
+        ],
+      },
+      {
+        title: "Create a ticket by hand",
+        steps: [
+          "Click “+ New ticket” at the top of the Support Desk.",
+          "Fill in who's asking, what it's about, and their first message.",
+          "Click “Create ticket”. It joins the queue like any other.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A ticket seems to have vanished? Check the view you're in — “All open” hides resolved tickets. Switch to “All statuses” to see everything ever.",
+      "The customer replied but you can't see it? Refresh the page — new replies arrive into the same ticket, under the original conversation.",
+    ],
+    keywords: "support help desk tickets questions reply customers sla email queue",
+  },
+  {
+    slug: "marketing-social",
+    title: "Marketing & social posting",
+    summary: "Connect your social accounts once, then write posts and schedule them from one calendar.",
+    what: [
+      "Under Integrations you'll find your social accounts — Facebook, Instagram, TikTok, and the rest. Connect an account once, and you can write posts, share products, and schedule everything from one calendar inside this admin.",
+      "Scheduled posts go out by themselves at the time you picked. You can see what's coming up, and what's already gone out, on the Calendar & queue page.",
+    ],
+    doHere: [
+      "Connect a social account (you sign in on that network's own website — your password never touches this admin).",
+      "Share a product as a post in a few clicks.",
+      "Schedule posts ahead of time on the calendar.",
+      "Check connection health on the Integrations overview.",
+    ],
+    tasks: [
+      {
+        title: "Connect a social account",
+        steps: [
+          "Go to Integrations → Social accounts.",
+          "Find the network and click “Connect”.",
+          "You'll be taken to that network's own sign-in page. Sign in and approve the connection.",
+          "You'll land back here with the account shown as connected.",
+        ],
+      },
+      {
+        title: "Share a product to social",
+        steps: [
+          "Go to Integrations → Share a product.",
+          "Pick the product and write your words — keep it short and warm.",
+          "Choose “Post now” or pick a date and time to schedule it.",
+          "Check the Calendar & queue page to see it lined up.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A network says “not configured”? That network needs its app keys added first, in Connections & Keys. Those keys come from the network's developer site — it's a one-time setup.",
+      "A scheduled post didn't go out? Open Calendar & queue and check its status. The usual cause is the account was disconnected (a password change can do that) — reconnect it from Social accounts and the queue will carry on.",
+    ],
+    keywords: "marketing social facebook instagram tiktok posts schedule calendar share promote metricool",
+  },
+  {
+    slug: "connections-keys",
+    title: "Connections & Keys",
+    summary: "The locked drawer where your secret keys live — what keys are, where to find them, and how to save them.",
+    what: [
+      "Some services need a secret key before your shop can talk to them — like a password the shop uses, instead of a person. Stripe (card payments), your printers, and the tools that count your visitors all work this way.",
+      "Connections & Keys is where those keys live. Each service has a card written in plain language: what the service does, where to find its key, and a box to paste it into. Saved keys are stored locked away (encrypted — scrambled so nobody can read them), and are never shown again. The page only ever shows the last four characters, so you can tell which key is which.",
+    ],
+    doHere: [
+      "Connect Stripe so you can take card payments.",
+      "Connect your printers (Printful, Gelato, and the others) with the keys they gave you.",
+      "Connect the visitor counters — Google Analytics (GA4) and PostHog — so you can see how many people visit your shop and what they look at.",
+      "Connect Metricool if you use it for social reporting.",
+      "Replace a key any time by pasting the new one and pressing Save.",
+    ],
+    tasks: [
+      {
+        title: "Save a key, step by step",
+        steps: [
+          "Go to Integrations → Connections & Keys.",
+          "Find the service's card. It tells you, in plain words, where the key lives on that service's website — and there's a button that opens that website for you.",
+          "Copy the key from their website.",
+          "Come back here, paste it into the box, and press Save.",
+          "The card turns to “✓ Connected”. That's it — the shop starts using the key straight away.",
+        ],
+      },
+      {
+        title: "Replace a key",
+        steps: [
+          "Open the service's card. Where a key exists, you'll see “Saved here (ends in …)” with its last four characters.",
+          "Paste the new key into the box — the label says “Paste a new value to replace it”.",
+          "Press Save. The new key takes over immediately.",
+        ],
+      },
+      {
+        title: "Remove a key you saved here",
+        steps: [
+          "On the service's card, click “Remove” next to the saved field.",
+          "That deletes the copy saved on this page. If the same key also lives on the server (set up behind the scenes), the server's copy will be used instead — the card tells you which is which.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "You pasted a key and nothing connected? Check for stray spaces at the start or end — copy it again carefully. Also check you pasted it into the right box: some services have two values (a public ID and a secret key), and the card labels each one.",
+      "You need to see a key you saved? You can't — that's deliberate, and it protects you. If a key is lost, make a new one on the service's website and paste it here to replace the old one.",
+      "A service says “On the server”? Its key was set up behind the scenes by whoever built the shop. You can leave it alone, or paste your own key here — yours will be used first.",
+    ],
+    keywords: "keys secrets api stripe posthog ga4 google analytics metricool printful gelato prodigi gooten teemill spreadconnect pollinations algolia resend connect password encrypted",
+  },
+  {
+    slug: "store-api",
+    title: "Your Store API (for your other app)",
+    summary: "A safe, read-only way for another app or website of yours to show this shop's products.",
+    what: [
+      "You may have another app or website that should show this shop's products. The Store API is the bridge: you create one special key, paste it into the other app, and that app can read your published product list.",
+      "“API” is just the name for how two pieces of software talk to each other. This one is read-only on purpose: the other app can look, but it cannot change anything, and it cannot see orders or customers.",
+    ],
+    doHere: [
+      "Create your Store API key and copy it (it's shown only once).",
+      "Paste the key into your other app.",
+      "Turn the API off, or replace the key, whenever you like.",
+    ],
+    tasks: [
+      {
+        title: "Create your key",
+        steps: [
+          "Go to Integrations → Connections & Keys and scroll to “Your Store API”.",
+          "Click “Create my key”.",
+          "Copy the key that appears right away — for your safety it is never shown again.",
+          "Paste it into your other app. The address it should read is shown on the same card.",
+        ],
+      },
+      {
+        title: "Replace or switch off the key",
+        steps: [
+          "To replace it: click “Create a new key”. The old key stops working the moment the new one is created.",
+          "To switch it off completely: click “Turn off”. Your other app won't be able to read products until you create a new key.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "You lost the key before copying it? No harm done — just create a new one. The lost one stops working.",
+      "The other app says “unauthorised” (or shows a 401 error)? Its key doesn't match. Create a fresh key here and paste it into the other app again.",
+      "Products are missing from the feed? Only published products are shared. Drafts and hidden products stay private.",
+    ],
+    keywords: "api store feed other app website key developer integration read only products",
+  },
+  {
+    slug: "users-roles",
+    title: "User management & roles",
+    summary: "Who can sign in to this admin, and what each person is allowed to see and do.",
+    what: [
+      "Under Admin Users you control who can sign in to this admin besides you — a helper, a bookkeeper, a family member. Each person gets their own sign-in and a role, which is simply the set of doors their key opens.",
+      "Roles keep people in their lane: someone who helps with support doesn't need to see the books, and the books stay tidy because only the right people can touch them.",
+    ],
+    doHere: [
+      "Invite a new admin user and choose their role.",
+      "Change someone's role when their job changes.",
+      "Remove access for someone who no longer helps.",
+    ],
+    tasks: [
+      {
+        title: "Add a new admin user",
+        steps: [
+          "Go to Admin Users (under Settings at the top).",
+          "Click the button to add or invite a user, and type their email address.",
+          "Choose their role — pick the smallest role that lets them do their job.",
+          "Save. They'll be able to sign in with their own account.",
+        ],
+      },
+      {
+        title: "Take access away",
+        steps: [
+          "Go to Admin Users and find the person.",
+          "Remove or deactivate their account.",
+          "They can no longer sign in. Everything they did stays in the records — only their access ends.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Someone can't see a page they need? Their role doesn't include that part of the admin. Edit their role under Admin Users.",
+      "You invited someone and they never appeared? Ask them to check their email (including the spam folder) for the invitation, and make sure the address was typed exactly right.",
+    ],
+    keywords: "users roles staff team permissions admin accounts invite access sign in people",
+  },
+  {
+    slug: "settings",
+    title: "Settings",
+    summary: "The shop-wide choices: your storefront's look, your website pages, and the admin's own housekeeping.",
+    what: [
+      "Settings is where the shop-wide choices live — the things that aren't about one order or one customer. From here you reach your website's pages and content, your shop's details, and the admin tools that keep everything running.",
+      "Most settings are set once and left alone. Change them one at a time, and check the shop afterwards — the storefront link at the top of the admin opens your live shop so you can see exactly what customers see.",
+    ],
+    doHere: [
+      "Edit your website's pages and words in the Website CMS.",
+      "Adjust shop-wide details like names, emails, and addresses.",
+      "Open your live storefront to check how changes look to customers.",
+    ],
+    tasks: [
+      {
+        title: "Change words on your website",
+        steps: [
+          "Go to Website (under Settings) and open the CMS — the content editor.",
+          "Find the page and the words you want to change.",
+          "Edit, save, then open your storefront from the top of the admin to see it as customers do.",
+        ],
+      },
+      {
+        title: "Check the shop like a customer",
+        steps: [
+          "Click “Storefront” at the top of the admin.",
+          "Your live shop opens. Browse it, open a product, and check everything reads the way you want.",
+          "Anything wrong? Note the page name, then fix the words in the CMS or the product in Products.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A change didn't appear on the live shop? Give it a minute and reload — the shop refreshes itself shortly after changes. If it's still stale after a few minutes, re-save the page or product.",
+      "Not sure what a setting does? Rest your mouse on it — the note explains it. If there's no note and you're unsure, leave it as it is and check here in the Help Center first.",
+    ],
+    keywords: "settings website cms storefront shop details configuration preferences",
+  },
+);
+
+export function getArticle(slug: string): HelpArticle | undefined {
+  return HELP_ARTICLES.find((a) => a.slug === slug);
+}
