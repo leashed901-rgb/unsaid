@@ -124,6 +124,19 @@
 .f-tab-note { font-size: 11px; color: #8a6d1d; padding: 0 8px 8px; white-space: nowrap; }
 .f-view-tabs { display: flex; flex-direction: column; padding: 0 !important; overflow: hidden !important; }
 .f-view-tabs .f-pane { flex: 1; min-height: 0; overflow: auto; padding: 26px clamp(18px, 3vw, 38px); }
+/* Studio flush-top (owner order 2026-10-30 16:05 CDT: the studio's
+   action bar "should be up, touching the bar above it, to give it a
+   clean look"): when the pane wraps the studio page, the pane's 26px
+   top padding band and the 1400px wrap cap come off so the action bar
+   sits directly against the workspace tab bar and spans the full
+   width. Scoped by the .studio-root the studio page itself renders —
+   the same scoping idea as the studio strip guard in FabricShell.tsx —
+   and every other route's pane keeps its padding. (The studio's own
+   route render is .f-studio-bare above, which carries no padding;
+   this rule covers the pane arrangement so the flush-top law holds
+   however the page is framed.) */
+.f-view-tabs .f-pane:has(> .f-wrap > .studio-root) { padding: 0; }
+.f-view-tabs .f-pane:has(> .f-wrap > .studio-root) > .f-wrap { max-width: none; margin: 0; }
 .f-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
 .f-embed { min-height: 100dvh; background: #f7f7fa; padding: 22px clamp(16px, 3vw, 34px); }
 .f-embed .f-wrap, .f-embed > div { max-width: 1400px; margin: 0 auto; }

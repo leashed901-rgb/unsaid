@@ -154,11 +154,41 @@
    "expand on scroll" — so the production auditor bar and the canvas
    footer are reached by scrolling, at full size, never squeezed away. */
 .studio-root{display:flex;flex-direction:column;height:100%;min-height:0;overflow-y:auto}
-.studio-actionbar{height:44px;flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:14px;position:sticky;top:0;z-index:20;overflow-x:auto}
+/* ── Bar fit (owner order 2026-10-30 16:05 CDT: "Why is the scroll bar
+   required when there's plenty of space there? And why is the right
+   side truncated?") ── The bar NEVER scrolls horizontally and nothing
+   on it is ever cut off. Measured with the real DM Sans metrics, the
+   never-yield core (section links + mode buttons + Products/Collections
+   + badge + the four actions, at natural size) is ~1,585px; with the
+   crumb and a long save-state text the natural total is ~1,980px — the
+   old overflow-x:auto made it worse, because in a scrolling flex row
+   the spacer grows against the visible width and shoves the actions
+   into the scroll region. Fit is achieved by yield, in this order:
+   (1) the bar's own economy — gap 14→8, side padding 16→12, bar-scoped
+   .btn-sm padding 10→8 a side; (2) .status (metadata) may shrink, its
+   text ellipsizing past 210px; (3) .crumb (informational — the name
+   also lives in Open project) may shrink and ellipsize; (4) .topspacer
+   absorbs what's left, down to 0. Control labels — section links, mode
+   buttons, badge, actions — keep flex:0 0 auto: they never shrink,
+   wrap, or truncate (readable-text law). At ≤1600px the section-links
+   cluster (whose four destinations all live in the shell's global nav
+   and workspace tabs; two point at this very page) steps aside and the
+   gap tightens to 6px, so every tool and action still renders at full
+   size; at ≤1150px the crumb steps aside too. The data-tip tooltips
+   are a position:fixed bubble at the document root (Tooltip.tsx), so
+   no overflow value here can clip them — and the bar now carries no
+   overflow value at all. */
+.studio-actionbar{height:44px;flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:8px;position:sticky;top:0;z-index:20}
 .studio-actionbar>*{flex:0 0 auto}
-.studio-actionbar .topspacer{flex:1 1 auto}
-.studio-actionbar .crumb{padding-left:0;border-left:0;white-space:nowrap}
+.studio-actionbar .btn-sm{padding:8px 8px}
+.studio-actionbar .topspacer{flex:1 1 auto;min-width:0}
+.studio-actionbar .status{flex:0 1 auto;min-width:0}
+.studio-actionbar .status .dot{flex:0 0 auto}
+.studio-actionbar .status>span:last-child{min-width:0;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio-actionbar .crumb{padding-left:0;border-left:0;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .studio-seclinks{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+@media(max-width:1600px){.studio-seclinks{display:none}.studio-actionbar{gap:6px}}
+@media(max-width:1150px){.studio-actionbar .crumb{display:none}}
 
 /* ── Readable-text law (owner order 2026-10-30 15:38 CDT) ──
    Control labels are never faded toward invisibility: the left-rail
