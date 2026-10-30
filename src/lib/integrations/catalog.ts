@@ -64,7 +64,7 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     id: "metricool",
     name: "Metricool",
     category: "Marketing",
-    blurb: "Schedules and tracks social-media posts across your networks from one calendar.",
+    blurb: "Schedules and tracks social-media posts across your networks from one calendar. Your token is kept here for safekeeping — the store itself does not post through Metricool yet.",
     dashboardUrl: "https://app.metricool.com",
     dashboardLabel: "Open Metricool",
     fields: [
@@ -115,6 +115,7 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     dashboardLabel: "Open Gooten",
     fields: [
       { keyName: "GOOTEN_PARTNER_BILLING_KEY", label: "Partner billing key", secret: true, placeholder: "Your Gooten key", help: "Provided by Gooten when your partner account was set up." },
+      { keyName: "GOOTEN_RECIPE_ID", label: "Recipe ID (for catalog sync)", secret: false, placeholder: "Your Gooten recipe ID", help: "Gooten gives each store setup a recipe ID — the catalog sync uses it to pull your Gooten products in." },
     ],
   },
   {
