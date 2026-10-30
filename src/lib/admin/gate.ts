@@ -214,38 +214,91 @@ export async function allowedModulesForShell(): Promise<Set<ModuleCode> | null> 
 }
 
 /**
- * Compatibility export for module agents (fabric/trust/integrations built
- * against this shape before the canonical gate landed):
- *   const gate = await requireAdmin();
- *   if (gate.error) return gate.error;
- *   const { user } = gate;
- * Enforces the same staff check as requireAdminApi (session + platform_admins
- * or active portal_users row) — strictly stronger than the session-only
- * bodies it replaces.
+ * Compatibility exports for module agents (fabric/trust/integrations built
+ * against these shapes before the canonical gate landed). One function
+ * serves both call patterns in the tree:
+ *   fabric:      const gate = await requireAdmin();
+ *                if (gate.error) return gate.error;  const { user } = gate;
+ *   trust:       const gate = await requireAdmin(req);
+ *                if (isError(gate)) return gate;      gate.portalUserId …
+ * On denial the returned NextResponse also carries itself as `.error`, so
+ * both patterns return the same 401/403. On success the object carries the
+ * auth `user`, the `supabase` auth client, the canonical `context`, and the
+ * flat AdminIdentity fields. Enforces the same staff check as
+ * requireAdminApi — strictly stronger than the session-only bodies it
+ * replaces.
  */
-export async function requireAdmin() {
+export interface AdminIdentity {
+  userId: string;
+  email: string | null;
+  portalUserId: string | null;
+  displayName: string | null;
+  roleType: string | null;
+  isOwner: boolean;
+}
+
+export async function getAdminIdentity(): Promise<AdminIdentity | null> {
   const ctx = await getAdminContext();
-  if (!ctx) {
-    return {
-      error: NextResponse.json(
-        { error: "Admin sign-in required." },
-        { status: 401 },
-      ),
-    } as const;
+  if (!ctx) return null;
+  let displayName: string | null = null;
+  if (ctx.portalUserId) {
+    try {
+      const db = createServerClient();
+      const { data } = await db
+        .from("portal_users")
+        .select("display_name")
+        .eq("id", ctx.portalUserId)
+        .maybeSingle();
+      displayName = (data?.display_name as string | null) ?? null;
+    } catch {
+      displayName = null;
+    }
   }
+  return {
+    userId: ctx.userId,
+    email: ctx.email,
+    portalUserId: ctx.portalUserId,
+    displayName,
+    roleType: ctx.role,
+    isOwner: ctx.isOwner,
+  };
+}
+
+export function isError(
+  x: AdminIdentity | NextResponse | unknown,
+): x is NextResponse {
+  return x instanceof NextResponse;
+}
+
+function denialResponse(): NextResponse {
+  const res = NextResponse.json(
+    { error: "Admin sign-in required." },
+    { status: 401 },
+  );
+  (res as unknown as { error: NextResponse }).error = res;
+  return res;
+}
+
+export async function requireAdmin(_req?: unknown) {
+  const ctx = await getAdminContext();
+  if (!ctx) return denialResponse();
   const supabase = await createAuthClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    return {
-      error: NextResponse.json(
-        { error: "Admin sign-in required." },
-        { status: 401 },
-      ),
-    } as const;
-  }
-  return { supabase, user, context: ctx } as const;
+  if (!user) return denialResponse();
+  const identity = await getAdminIdentity();
+  return {
+    supabase,
+    user,
+    context: ctx,
+    userId: ctx.userId,
+    email: ctx.email,
+    portalUserId: ctx.portalUserId,
+    displayName: identity?.displayName ?? null,
+    roleType: ctx.role,
+    isOwner: ctx.isOwner,
+  };
 }
 
 /**
