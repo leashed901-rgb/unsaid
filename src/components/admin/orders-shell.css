@@ -1,0 +1,37 @@
+/* Orders module — fixed-sidebar frame on the Accounting pattern
+ * (src/app/admin/accounting/accounting.css), scoped .ord-*.
+ * Extends the shared fabric admin tokens, no one-off styling.
+ * Owner readable-text law: sidebar items are full ink in every
+ * state; the active item is shown by background + weight, never
+ * by fading the others. */
+.ord-shell { display: flex; gap: 24px; align-items: flex-start; }
+.ord-side {
+  width: 220px; flex: 0 0 220px; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px 10px; position: sticky; top: 88px;
+}
+.ord-side-title { font-family: "Space Grotesk", "DM Sans", sans-serif; font-weight: 700; font-size: 15px; padding: 0 10px 10px; color: var(--ink); }
+.ord-side-item { display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink); font-size: 13px; text-decoration: none; }
+.ord-side-item:hover { background: #f2efff; }
+.ord-side-item.active { background: #f2efff; font-weight: 700; }
+.ord-body { flex: 1; min-width: 0; }
+/* The sticky header is each page's OWN title bar (.fabric-page-head):
+ * the frame makes it sticky at the top of the scrolling column —
+ * no page is edited and no title is duplicated. top:-26px tucks the
+ * bar flush against the shell pane's top edge (the pane pads 26px);
+ * the offsetting negative margin / top padding keep the bar's
+ * in-flow position pixel-identical until it sticks, and the bottom
+ * padding (12px + the kept 12px margin = the original 24px) gives
+ * it a covered cushion while content scrolls beneath. */
+.ord-body .fabric-page-head {
+  position: sticky; top: -26px; z-index: 6;
+  background: var(--soft);
+  margin-top: -38px; padding-top: 38px;
+  padding-bottom: 12px; margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .ord-shell { flex-direction: column; }
+  .ord-side { width: 100%; flex: none; position: static; }
+  .ord-body { width: 100%; }
+}
+/* The packing slip prints from inside this frame — never the sidebar. */
+@media print { .ord-side { display: none; } }

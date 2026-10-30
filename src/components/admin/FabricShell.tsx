@@ -505,9 +505,14 @@ export default function FabricShell({
           its own consolidated bar (owner order 2026-10-30: one bar, not
           three), so the strip is suppressed for that page only. Every other
           studio-section page (Collection Builder, Collections) does not
-          render the studio bar and keeps the strip. No other module's strip
-          is affected; the workspace tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && (
+          render the studio bar and keeps the strip. The Orders module
+          likewise carries its section links in its fixed module sidebar
+          (components/admin/OrdersShell, on the Accounting pattern), so the
+          strip is suppressed whenever the Orders section is the active
+          one — every path that activates it renders inside that sidebar's
+          layouts, with the same items, labels and tips. No other module's
+          strip is affected; the workspace tabs above are untouched. */}
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
