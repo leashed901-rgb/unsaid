@@ -39,8 +39,8 @@ export const categories: { slug: string; name: string; description: string }[] =
 // Departments — used by /departments and the department cards.
 export const departments: { slug: string; number: string; title: string; em?: string; description: string; photo: string }[] = [
   { slug: "apparel", number: "01 / APPAREL", title: "Clothing, ", em: "considered.", description: "Elevated everyday layers for every version of you.", photo: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=900&q=85" },
-  { slug: "home-living", number: "02 / HOME & LIVING", title: "Keep it ", em: "close.", description: "Objects that make the everyday feel a little more personal.", photo: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" },
-  { slug: "gifts-objects", number: "03 / GIFTS & OBJECTS", title: "Just because.", description: "No occasion required. The feeling is reason enough.", photo: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85" },
+  { slug: "home-and-living", number: "02 / HOME & LIVING", title: "Keep it ", em: "close.", description: "Objects that make the everyday feel a little more personal.", photo: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85" },
+  { slug: "keepsakes", number: "03 / GIFTS & OBJECTS", title: "Just because.", description: "No occasion required. The feeling is reason enough.", photo: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85" },
 ];
 
 // Collections — used by /collections and /collections/[slug].
@@ -148,8 +148,8 @@ export const menus: Record<string, { eyebrow: string; groups: { title: string; l
         { label: "Day Ones", href: "/collections/day-ones" },
       ] },
       { title: "Seasonal edits", links: [
-        { label: "UnSaid Holidays", href: "/shop/unsaid-holidays" },
-        { label: "Celebration moments", href: "/shop/celebrations" },
+        { label: "UnSaid Holidays", href: "/shop/collections-and-occasions/unsaid-holidays" },
+        { label: "Celebration moments", href: "/shop/cards-and-stationery/celebrations" },
         { label: "New season, new meaning", href: "/collections" },
         { label: "Gift-ready bundles", href: "/shop/keepsakes/bundles" },
       ] },
