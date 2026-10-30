@@ -571,11 +571,24 @@ export default function FabricShell({
           System correctly too. The section's one outward child,
           "Users & Access" (/admin/users), is claimed by the Admin
           Users section, which precedes System in tree order; those
-          paths keep the Admin Users strip exactly as before this
-          change, and the System sidebar's item simply links across
-          to them. No other module's strip is affected; the workspace
-          tabs above are untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
+          paths belong to the Admin Users module (whose own frame is
+          described next), and the System sidebar's item simply
+          links across to them. The Admin Users module carries its
+          section links the same way (components/admin/
+          AdminUsersShell, rendered by src/app/admin/users/
+          layout.tsx), so the strip is likewise suppressed whenever
+          the Admin Users section is the active one. No path guard
+          is needed here either: Admin Users precedes System in tree
+          order and the shell resolves the first matching section,
+          so on every /admin/users path the active section is Admin
+          Users itself — System's outward child never wins the
+          section. The breadcrumb names Admin Users correctly too:
+          the longest matching leaf on /admin/users is the section's
+          own "Users" (System's same-href "Users & Access" leaf ties
+          on length and loses on tree order). No other module's
+          strip is affected; the workspace tabs above are
+          untouched. */}
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && activeSection.id !== "admin-users" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
