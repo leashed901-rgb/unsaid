@@ -145,7 +145,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   {
     id: "integrations",
     label: "Integrations",
-    icon: "Plug",
+    icon: "Globe",
     module: "integrations",
     children: [
       { label: "Overview", href: "/admin/integrations" },
