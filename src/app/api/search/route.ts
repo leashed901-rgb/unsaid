@@ -71,6 +71,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await supabase
       .from("supplier_catalog_products")
       .select("id, name, brand_name, image_url, external_id")
+      .eq("is_hidden", false)
       .or(
         `name.ilike.%${q}%,brand_name.ilike.%${q}%,external_id.ilike.%${q}%`,
       )

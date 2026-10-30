@@ -82,7 +82,8 @@ export async function fetchSupplierProducts(opts: {
 
   let query = supabase
     .from("supplier_catalog_products")
-    .select("*", { count: "exact" });
+    .select("*", { count: "exact" })
+    .eq("is_hidden", false);
 
   if (opts.categoryIds && opts.categoryIds.length) {
     query = query.in("category_id", opts.categoryIds);
@@ -372,6 +373,7 @@ export async function fetchProductsByCategoryRecursive(
   let q = supabase
     .from("supplier_catalog_products")
     .select("*", { count: "exact" })
+    .eq("is_hidden", false)
     .in("category_id", idsArray);
   if (opts.search) q = q.ilike("name", `%${opts.search}%`);
   if (opts.supplier) q = q.eq("supplier_id", opts.supplier);
@@ -391,6 +393,7 @@ export async function fetchBrandsByCategory(categoryId: string): Promise<{ brand
   const { data, error } = await supabase
     .from("supplier_catalog_products")
     .select("brand_name")
+    .eq("is_hidden", false)
     .eq("category_id", categoryId)
     .not("brand_name", "is", null);
   if (error || !data) return [];

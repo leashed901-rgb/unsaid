@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminActor } from "@/lib/admin/gate";
+import { createServerClient } from "@/lib/supabase";
+import { revalidatePath } from "next/cache";
 import { categoryTree, listCatalogProducts, listSupplierCatalog, setProductStatus } from "@/lib/orders/erp";
 
 export const runtime = "nodejs";
@@ -34,8 +36,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "productId and a valid status are required" }, { status: 400 });
   }
   try {
+    // Supplier-catalog products have no status column — their
+    // publish/hide is the is_hidden flag the storefront reads.
+    const sb = createServerClient();
+    const { data: catalogRow } = await sb
+      .from("supplier_catalog_products")
+      .select("id")
+      .eq("id", body.productId)
+      .maybeSingle();
+    if (catalogRow) {
+      const hidden = body.status !== "published";
+      const { error } = await sb
+        .from("supplier_catalog_products")
+        .update({ is_hidden: hidden })
+        .eq("id", body.productId);
+      if (error) throw new Error(error.message);
+      try { revalidatePath(`/product/${body.productId}`); } catch { /* non-request context */ }
+      return NextResponse.json({ ok: true, kind: "catalog", is_hidden: hidden });
+    }
     await setProductStatus(body.productId, body.status);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, kind: "storefront" });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 400 });
   }

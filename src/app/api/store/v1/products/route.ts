@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
   const { data: products, error } = await db
     .from("supplier_catalog_products")
     .select("id, name, slug, brand_name, image_url, images, variant_count, created_at")
+    .eq("is_hidden", false)
     .eq("external_id_type", "studio")
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);

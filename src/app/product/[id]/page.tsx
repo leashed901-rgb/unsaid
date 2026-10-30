@@ -358,6 +358,9 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     "product row",
   );
   if (error || !product) return { status: "missing" };
+  // Staff-hidden catalog products are not shoppable (admin catalog
+  // publish/hide writes supplier_catalog_products.is_hidden).
+  if ((product as any).is_hidden) return { status: "missing" };
   const typedProduct = product as SupplierProduct;
 
   // EVERY leg below depends only on the product row — run them all

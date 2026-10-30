@@ -50,6 +50,7 @@ export async function GET(
     const { data: sp } = await supabase
       .from("supplier_catalog_products")
       .select("id, supplier_id, external_id, name, brand_name, category_id, image_url, images")
+      .eq("is_hidden", false)
       .eq("id", id)
       .maybeSingle();
     if (!sp) return NextResponse.json({ error: "Product not found" }, { status: 404 });
