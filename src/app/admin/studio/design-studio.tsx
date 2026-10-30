@@ -2144,6 +2144,7 @@ export default function DesignStudio() {
         <div className="topspacer"></div>
         <span className="badge" data-tip="Where this design stands: Draft (private), In review (waiting for a check), Approved (ready to publish), or Published (live in the shop).">{STATUS_LABEL[designStatus] ?? designStatus}</span>
         <div className="status" data-tip="The save state of this design. If it says “Unsaved changes”, press Save design before you leave."><span className="dot"></span><span>{saveStatus}</span></div>
+        <a className="btn btn-ghost btn-sm" href="/admin/studio/new-design" data-tip="Start a new design the guided way — pick a category, then a subcategory, then the product, one step at a time.">✦ New design</a>
         <button className="btn btn-ghost btn-sm" onClick={newDesign} data-tip="Start a fresh, empty design. The one you're looking at stays saved.">＋ New</button>
         <button className="btn btn-ghost btn-sm" onClick={openDesignList} data-tip="Open one of your saved designs and carry on where you left off.">↥ <span>Open project</span></button>
         <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()} data-tip="Save this design exactly as it looks now, so you can leave and come back to it at any time.">↧ <span>Save design</span></button>
