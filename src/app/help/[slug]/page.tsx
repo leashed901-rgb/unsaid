@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
+import { ContactForm } from "@/components/contact-form";
 import { helpArticles, findHelpArticle } from "@/lib/catalog";
 
 export function generateStaticParams() {
@@ -56,7 +57,11 @@ export default async function HelpArticlePage({ params }: Props) {
               {para}
             </p>
           ))}
-          <Link className="button button-dark" href="/shop">Continue shopping <ArrowRight size={16} /></Link>
+          {slug === "contact-us" ? (
+            <ContactForm />
+          ) : (
+            <Link className="button button-dark" href="/shop">Continue shopping <ArrowRight size={16} /></Link>
+          )}
         </div>
       </section>
     </main>
