@@ -5,9 +5,12 @@
  *
  * One-to-one mapping of the AAPAWZ Admin Center tree, adapted for a
  * print-on-demand business: appointments, pets, grooming, learn, seller
- * portal, affiliate and advertising branches are removed; "Marketplace"
+ * portal and affiliate branches are removed; "Marketplace"
  * is the management tooling for Unsaid's own storefront (listings,
  * orders, fulfillment, payments, returns, analytics, settings).
+ * Advertising returned under the AAPawZ replication program
+ * (2026-10-30): the Ad Center transplants in its own checkpoint; the
+ * "ads" section below is its door card, pointing at /advertise.
  *
  * `module` ties a section to the permissions matrix (modules.ts): the
  * shell hides sections the signed-in user has no grant for. Sections
@@ -109,6 +112,13 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Marketplace Settings", href: "/admin/ecommerce" },
     ],
   },
+  // Ad Center door (replication program, 2026-10-30). The card leads
+  // to /advertise — the advertiser sign-in door into the Ad Center
+  // portal (/ads), whose interior lands with the Ad Center transplant
+  // checkpoint. No `module`: there is no ads grant code in the
+  // permissions matrix yet, so like Dashboard and Help Center this
+  // section is visible to any admin.
+  { id: "ads", label: "Ad Center", icon: "Megaphone", href: "/advertise" },
   {
     id: "trust-safety",
     label: "Trust & Safety",

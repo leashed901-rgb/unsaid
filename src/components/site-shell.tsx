@@ -144,6 +144,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "Guides & stories", href: "/guides-stories" },
     { label: "KinnectAI", href: "/kinnectai" },
     { label: "Our story", href: "/our-story" },
+    { label: "Advertise with us", href: "/advertise" },
   ];
   const helpLinks: FooterLink[] = [
     { label: "Contact us", href: "/contact" },
@@ -169,12 +170,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   // Admin routes and the marketplace are standalone workspaces — no storefront
   // chrome. The marketplace has its own sidebar + topbar (see marketplace.css)
-  // copied verbatim from the user's HTML mockup.
+  // copied verbatim from the user's HTML mockup. The auth pages (login,
+  // signup, and the /advertise advertiser door) likewise render bare, in
+  // the AuthShell pattern.
   const pathname = usePathname();
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
+    pathname.startsWith("/advertise") ||
     pathname.startsWith("/auth/")
   ) {
     return <>{children}</>;
