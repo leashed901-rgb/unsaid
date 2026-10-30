@@ -95,10 +95,20 @@ interface CatalogListItem {
   supplier_slug: string | null;
   image_url: string | null;
   variant_count: number | null;
+  category_path: string[];
   kind: string;
   productType: ProductType;
   minPrice: number | null;
   colors: string[];
+}
+
+/** One category card in the picker's three-level card browser. */
+interface BrowseCard {
+  id: string;
+  name: string;
+  slug: string;
+  count: number;
+  hasChildren: boolean;
 }
 
 interface CatalogDetail {
@@ -175,6 +185,9 @@ const STATUS_LABEL: Record<string, string> = {
 /* Blank-page geometry for the non-product workspace modes (module
  * scope: pure helpers shared by callbacks and render). */
 const SKETCH_RECT = { x: 10, y: 10, width: 400, height: 480 };
+
+/** Product picker page size (the catalog API returns total + offset pages). */
+const CATALOG_PAGE_SIZE = 18;
 /** Book trim presets (inches) — the code-level book archetype: a page
  *  size plus the shared node model; the print spec is trim x 300 DPI. */
 const BOOK_TRIMS: Array<{ label: string; w: number; h: number }> = [
@@ -338,7 +351,20 @@ export default function DesignStudio() {
   /* ---- Product + template ---- */
   const [catalogQuery, setCatalogQuery] = useState("");
   const [catalogResults, setCatalogResults] = useState<CatalogListItem[]>([]);
+  const [catalogTotal, setCatalogTotal] = useState(0);
+  const [catalogPage, setCatalogPage] = useState(1);
   const [catalogBusy, setCatalogBusy] = useState(false);
+  /* Three-level card browser (mirrors the marketplace): category cards →
+   * subcategory cards → product cards. browsePath is the drilled-in
+   * category chain; browseProductsFor pins the product list to one
+   * category (a leaf card, or "all products in" a parent). Typing in the
+   * search box overlays flat product results on top of the browser. */
+  const [browsePath, setBrowsePath] = useState<{ id: string; name: string }[]>([]);
+  const [browseCards, setBrowseCards] = useState<BrowseCard[]>([]);
+  const [browseParentCount, setBrowseParentCount] = useState(0);
+  const [browseBusy, setBrowseBusy] = useState(true);
+  const [browseProductsFor, setBrowseProductsFor] = useState<{ id: string; name: string } | null>(null);
+  const searching = catalogQuery.trim().length > 0;
   const [catalogDetail, setCatalogDetail] = useState<CatalogDetail | null>(null);
   // CP2: the bound product's captured supplier stage (specs + mockup
   // templates) from GET /api/admin/studio/product-stage. null = no
@@ -805,25 +831,90 @@ export default function DesignStudio() {
     })();
   }, []);
 
-  /* ---- Catalog search (debounced) ---- */
+  /* ---- Catalog products (debounced, paged) ----
+   * Search mode: flat results for the query. Browse mode: the products
+   * of the pinned category. In plain card-browsing mode nothing is
+   * fetched here — the category-cards effect below drives the panel. */
   useEffect(() => {
+    if (!searching && !browseProductsFor) return;
+    let cancelled = false;
     const t = setTimeout(async () => {
       setCatalogBusy(true);
       try {
-        const q = catalogQuery.trim();
-        const res = await fetch(
-          `/api/admin/studio/catalog?limit=18${q ? `&search=${encodeURIComponent(q)}` : ""}`,
-        );
+        const offset = (catalogPage - 1) * CATALOG_PAGE_SIZE;
+        const params = new URLSearchParams({
+          limit: String(CATALOG_PAGE_SIZE),
+          offset: String(offset),
+        });
+        if (searching) params.set("search", catalogQuery.trim());
+        else if (browseProductsFor) params.set("category", browseProductsFor.id);
+        const res = await fetch(`/api/admin/studio/catalog?${params.toString()}`);
         const data = await res.json();
-        if (res.ok) setCatalogResults(data.products ?? []);
+        if (cancelled) return;
+        if (res.ok) {
+          setCatalogResults(data.products ?? []);
+          setCatalogTotal(data.total ?? 0);
+        }
       } catch {
-        setCatalogResults([]);
+        if (!cancelled) {
+          setCatalogResults([]);
+          setCatalogTotal(0);
+        }
       } finally {
-        setCatalogBusy(false);
+        if (!cancelled) setCatalogBusy(false);
       }
     }, 300);
-    return () => clearTimeout(t);
-  }, [catalogQuery]);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [catalogQuery, catalogPage, browseProductsFor, searching]);
+
+  /* ---- Card browser: category cards for the current level ---- */
+  useEffect(() => {
+    if (searching || browseProductsFor) return;
+    let cancelled = false;
+    (async () => {
+      setBrowseBusy(true);
+      try {
+        const parent = browsePath[browsePath.length - 1];
+        const res = await fetch(
+          `/api/admin/studio/catalog?level=children${parent ? `&parent=${encodeURIComponent(parent.id)}` : ""}`,
+        );
+        const data = await res.json();
+        if (cancelled) return;
+        if (res.ok) {
+          setBrowseCards(data.cards ?? []);
+          setBrowseParentCount(data.parentCount ?? 0);
+        }
+      } catch {
+        if (!cancelled) setBrowseCards([]);
+      } finally {
+        if (!cancelled) setBrowseBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [browsePath, searching, browseProductsFor]);
+
+  /* ---- Card browser navigation ---- */
+  const openBrowseCard = (card: BrowseCard) => {
+    if (card.hasChildren) {
+      setBrowsePath((p) => [...p, { id: card.id, name: card.name }]);
+    } else {
+      setBrowseProductsFor({ id: card.id, name: card.name });
+      setCatalogPage(1);
+    }
+  };
+  const viewAllInCategory = (node: { id: string; name: string }) => {
+    setBrowseProductsFor(node);
+    setCatalogPage(1);
+  };
+  const browseCrumbTo = (index: number) => {
+    setBrowsePath((p) => p.slice(0, index + 1));
+    setBrowseProductsFor(null);
+  };
 
   const chooseCatalogProduct = useCallback(
     async (item: CatalogListItem) => {
@@ -1908,6 +1999,63 @@ export default function DesignStudio() {
             }
           : null;
 
+  /* Product-card grid + pager, shared by search results and the card
+   * browser's product level (Level 3). */
+  const catalogProductGrid = (
+    <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
+      {catalogBusy && <p className="small-muted">{searching ? "Searching…" : "Loading…"}</p>}
+      {!catalogBusy && catalogResults.length === 0 && (
+        <p className="small-muted">
+          {searching ? "No matches — try “mug”, “hoodie”, “tumbler”…" : "No products here yet."}
+        </p>
+      )}
+      {catalogResults.map((p) => (
+        <div
+          key={p.id}
+          className="design-card"
+          data-tip="Design on this product — the canvas, print size, and prices all come from it."
+          onClick={() => chooseCatalogProduct(p)}
+          style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
+        >
+          {p.image_url
+            ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
+            : <div className="design-art">▧</div>}
+          <p style={{ fontWeight: 600 }}>{p.name}</p>
+          <p className="small-muted">
+            {p.supplier_name ?? ""} · {p.productType}
+            {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
+            {p.variant_count != null ? ` · ${p.variant_count} variants` : ""}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+  const catalogPager = catalogTotal > 0 && (
+    <div className="catalog-pager">
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        data-tip="Show the previous page of products."
+        disabled={catalogBusy || catalogPage <= 1}
+        onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
+      >
+        ← Prev
+      </button>
+      <span className="small-muted">
+        Showing {catalogResults.length} of {catalogTotal} — page {catalogPage}
+      </span>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        data-tip="Show the next page of products."
+        disabled={catalogBusy || catalogPage * CATALOG_PAGE_SIZE >= catalogTotal}
+        onClick={() => setCatalogPage((p) => p + 1)}
+      >
+        Next →
+      </button>
+    </div>
+  );
+
   return (
     <div className="studio-root">
       {/* ============ ACTION BAR — slim, no logo/brand (owner order 2026-10-30: the fabric logo is removed from the studio altogether; the project actions compress into this one bar) ============ */}
@@ -2825,32 +2973,72 @@ export default function DesignStudio() {
                   placeholder="Search 20,000+ products…"
                   data-tip="Search the suppliers’ catalogs — try “mug”, “hoodie”, or “tumbler”."
                   value={catalogQuery}
-                  onChange={(e) => setCatalogQuery(e.target.value)}
+                  onChange={(e) => {
+                    setCatalogQuery(e.target.value);
+                    setCatalogPage(1);
+                  }}
                 /></div>
-                <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
-                  {catalogBusy && <p className="small-muted">Searching…</p>}
-                  {!catalogBusy && catalogResults.length === 0 && (
-                    <p className="small-muted">No matches — try “mug”, “hoodie”, “tumbler”…</p>
-                  )}
-                  {catalogResults.map((p) => (
-                    <div
-                      key={p.id}
-                      className="design-card"
-                      data-tip="Design on this product — the canvas, print size, and prices all come from it."
-                      onClick={() => chooseCatalogProduct(p)}
-                      style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
-                    >
-                      {p.image_url
-                        ? <img src={p.image_url} alt="" style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
-                        : <div className="design-art">▧</div>}
-                      <p style={{ fontWeight: 600 }}>{p.name}</p>
-                      <p className="small-muted">
-                        {p.supplier_name ?? ""} · {p.productType}
-                        {p.minPrice != null ? ` · from $${p.minPrice.toFixed(2)}` : ""}
-                      </p>
+                {searching ? (
+                  <>
+                    {catalogProductGrid}
+                    {catalogPager}
+                  </>
+                ) : browseProductsFor ? (
+                  <>
+                    <div className="browse-crumbs">
+                      <button type="button" onClick={() => setBrowseProductsFor(null)}>← Back</button>
+                      <span className="small-muted">
+                        {browseProductsFor.name}
+                        {catalogBusy ? "" : ` · ${catalogTotal} products`}
+                      </span>
                     </div>
-                  ))}
-                </div>
+                    {catalogProductGrid}
+                    {catalogPager}
+                  </>
+                ) : (
+                  <>
+                    <div className="browse-crumbs">
+                      <button type="button" disabled={browsePath.length === 0} onClick={() => browseCrumbTo(-1)}>
+                        All categories
+                      </button>
+                      {browsePath.map((n, i) => (
+                        <span key={n.id} className="crumb-step">
+                          <span className="sep">›</span>
+                          <button type="button" onClick={() => browseCrumbTo(i)}>{n.name}</button>
+                        </span>
+                      ))}
+                    </div>
+                    {browseBusy && <p className="small-muted">Loading…</p>}
+                    {!browseBusy && (
+                      <div className="design-cards" style={{ maxHeight: 330, overflowY: "auto" }}>
+                        {browsePath.length > 0 && (
+                          <div
+                            className="browse-card"
+                            data-tip="See every product in this category, including its subcategories."
+                            onClick={() => viewAllInCategory(browsePath[browsePath.length - 1])}
+                          >
+                            <p style={{ fontWeight: 600 }}>All products in {browsePath[browsePath.length - 1].name}</p>
+                            <p className="small-muted">{browseParentCount} products</p>
+                          </div>
+                        )}
+                        {browseCards.map((card) => (
+                          <div
+                            key={card.id}
+                            className="browse-card"
+                            data-tip={card.hasChildren ? `Open ${card.name} — see its subcategories.` : `See the products in ${card.name}.`}
+                            onClick={() => openBrowseCard(card)}
+                          >
+                            <p style={{ fontWeight: 600 }}>{card.name}{card.hasChildren ? " ›" : ""}</p>
+                            <p className="small-muted">{card.count} products</p>
+                          </div>
+                        ))}
+                        {browseCards.length === 0 && (
+                          <p className="small-muted">Nothing in this category yet.</p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
               {catalogDetail && (
                 <div className="field"><label>Template · {catalogDetail.template.kind}</label>
