@@ -391,20 +391,49 @@ export async function publishDesign(
             images: imageUrl ? [imageUrl] : [],
             slug: productRow?.slug ?? null,
             variant_count: mirrorVariants.length,
+            is_hidden: false,
           },
           { onConflict: "id" },
         );
       if (mirrorErr) throw mirrorErr;
-      // Refresh this product's mirror variants, then upsert on the
-      // (supplier_id, external_id) key — the same tenant-SKU adoption
-      // semantics as product_variants above.
-      await db
+      // Refresh this product's mirror variants with STABLE ids, then
+      // upsert on the (supplier_id, external_id) key — the same
+      // tenant-SKU adoption semantics as product_variants above.
+      // Orders and Rule C mappings reference mirror variants by id:
+      // minting fresh ids (or blanket-deleting the set) violates
+      // their foreign keys the moment a design has sold or been
+      // mapped — that is what blocked republishing the seed designs
+      // on 2026-10-30. Existing rows are adopted by SKU; only
+      // genuinely new SKUs mint an id.
+      const { data: existingMirror } = await db
         .from("supplier_catalog_variants")
-        .delete()
+        .select("id, external_id")
         .eq("supplier_catalog_product_id", productId!);
+      const existingBySku = new Map<string, string>(
+        (existingMirror ?? []).map((v: any) => [v.external_id, v.id] as [string, string]),
+      );
+      const newSkus = new Set(mirrorVariants.map((mv) => mv.sku));
+      // Retire SKUs that left the source set — only when nothing
+      // references them. A referenced row is order history; it stays.
+      const leftovers = (existingMirror ?? []).filter((v: any) => !newSkus.has(v.external_id));
+      if (leftovers.length) {
+        const leftoverIds = leftovers.map((v: any) => v.id);
+        const [{ data: mappedRefs }, { data: orderedRefs }] = await Promise.all([
+          db.from("supplier_product_mappings").select("supplier_catalog_variant_id").in("supplier_catalog_variant_id", leftoverIds),
+          db.from("order_items").select("supplier_catalog_variant_id").in("supplier_catalog_variant_id", leftoverIds),
+        ]);
+        const referenced = new Set([
+          ...(mappedRefs ?? []).map((r: any) => r.supplier_catalog_variant_id),
+          ...(orderedRefs ?? []).map((r: any) => r.supplier_catalog_variant_id),
+        ]);
+        const deletable = leftoverIds.filter((id: string) => !referenced.has(id));
+        if (deletable.length) {
+          await db.from("supplier_catalog_variants").delete().in("id", deletable);
+        }
+      }
       if (mirrorVariants.length) {
         const mirrorRows = mirrorVariants.map((mv) => ({
-          id: randomUUID(),
+          id: existingBySku.get(mv.sku) ?? randomUUID(),
           supplier_id: catalog.supplier_id,
           supplier_catalog_product_id: productId,
           external_id: mv.sku,
@@ -489,6 +518,16 @@ export async function publishDesign(
     // with a duplicate-SKU error. Only the attempt's own product is
     // removed — an adopted/pre-existing product is never touched.
     if (created && productId) {
+      const { data: ownVariants } = await db
+        .from("supplier_catalog_variants")
+        .select("id")
+        .eq("supplier_catalog_product_id", productId);
+      if (ownVariants?.length) {
+        await db
+          .from("supplier_product_mappings")
+          .delete()
+          .in("supplier_catalog_variant_id", ownVariants.map((v: any) => v.id));
+      }
       await db.from("supplier_catalog_variants").delete().eq("supplier_catalog_product_id", productId);
       await db.from("supplier_catalog_products").delete().eq("id", productId);
       await db.from("design_publications").delete().eq("design_id", designId);
@@ -524,15 +563,15 @@ export async function unpublishDesign(db: Db, designId: string): Promise<void> {
       .from("products")
       .update({ status: "draft" })
       .eq("id", design.published_product_id);
-    // The catalog mirror is a pure projection of the published
-    // product — unpublishing removes the product page with the card.
-    await db
-      .from("supplier_catalog_variants")
-      .delete()
-      .eq("supplier_catalog_product_id", design.published_product_id);
+    // The catalog mirror is never deleted once it exists: orders
+    // and Rule C mappings reference its variants by id, and deleting
+    // them violates those keys (the deletes used to fail silently
+    // here, leaving "unpublished" products buyable). Unpublishing
+    // HIDES the mirror instead — PDP, PLP, search and the store API
+    // all honor is_hidden; republishing un-hides it.
     await db
       .from("supplier_catalog_products")
-      .delete()
+      .update({ is_hidden: true })
       .eq("id", design.published_product_id);
   }
   await db
