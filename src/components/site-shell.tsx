@@ -47,6 +47,34 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Website Settings for the chrome: the footer's Privacy/Terms
+  // destinations and the cookie notice copy, from Website → Settings.
+  // Nulls (or a failed fetch) leave the built-in defaults below in
+  // place — the same fallback contract as the banner above.
+  const [siteSettings, setSiteSettings] = useState<{
+    cookieConsentText: string | null;
+    privacyPolicyUrl: string | null;
+    termsUrl: string | null;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/public/site-settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (live && d) {
+          setSiteSettings({
+            cookieConsentText: d.cookieConsentText ?? null,
+            privacyPolicyUrl: d.privacyPolicyUrl ?? null,
+            termsUrl: d.termsUrl ?? null,
+          });
+        }
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
+
   const cartCount = useStore((s) => s.cartCount);
   const quickProduct = useStore((s) => s.quickProduct);
   const size = useStore((s) => s.size);
@@ -317,8 +345,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-bottom">
           <span>© Unsaid Memories. Part of the KinnectAI family of products.</span>
           <div>
-            <Link href="/help/privacy">Privacy</Link>
-            <Link href="/help/terms">Terms</Link>
+            <Link href={siteSettings?.privacyPolicyUrl ?? "/help/privacy"}>Privacy</Link>
+            <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
             <Link href="/help/accessibility">Accessibility</Link>
             <Link href="/sitemap">Sitemap</Link>
           </div>
@@ -514,7 +542,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       {/* Shopping assistant + account flyout + cookie notice. */}
       <AssistantPanel />
       <AccountFlyout />
-      <CookieNotice />
+      <CookieNotice
+        text={siteSettings?.cookieConsentText ?? null}
+        privacyUrl={siteSettings?.privacyPolicyUrl ?? null}
+      />
     </>
   );
 }
