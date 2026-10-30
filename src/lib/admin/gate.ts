@@ -247,3 +247,51 @@ export async function requireAdmin() {
   }
   return { supabase, user, context: ctx } as const;
 }
+
+/**
+ * Compatibility exports for the Orders module, which was built against an
+ * actor-shaped gate before the canonical gate landed:
+ *   const gate = await requireAdminActor();
+ *   if ("error" in gate) return gate.error;
+ *   gate.actor.userId …
+ * Same staff check as requireAdminApi, identity surfaced as an actor.
+ */
+export interface AdminActor {
+  userId: string;
+  email: string | null;
+  role: string;
+  isPlatformAdmin: boolean;
+}
+
+export async function requireAdminActor(): Promise<
+  { actor: AdminActor } | { error: NextResponse }
+> {
+  const denial = await requireAdminApi();
+  if (denial) return { error: denial };
+  const ctx = await getAdminContext();
+  if (!ctx) {
+    return {
+      error: NextResponse.json(
+        { error: "Admin sign-in required." },
+        { status: 401 },
+      ),
+    };
+  }
+  return {
+    actor: {
+      userId: ctx.userId,
+      email: ctx.email,
+      role: ctx.role,
+      isPlatformAdmin: ctx.isPlatformAdmin,
+    },
+  };
+}
+
+/**
+ * Tenant id as a value for modules built before the env resolver landed.
+ * Resolution path is the same env the resolver reads (SUPABASE_TENANT_ID,
+ * falling back to UNSAID_TENANT_ID); request handlers that can should call
+ * getTenantId() from "@/lib/tenant" instead.
+ */
+export const PLATFORM_TENANT_ID: string =
+  process.env.SUPABASE_TENANT_ID ?? process.env.UNSAID_TENANT_ID ?? "";

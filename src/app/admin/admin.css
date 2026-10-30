@@ -407,3 +407,22 @@
   min-width: 220px;
   background: #fff;
 }
+
+/* ERP module forms (Orders build) — same tokens as the fabric system. */
+.fabric-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.fabric-input, .fabric-select, .fabric-textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 13px;
+}
+.fabric-textarea { min-height: 72px; resize: vertical; }
+.fabric-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.fabric-form-error { color: #b3261e; font-size: 13px; margin-top: 8px; }
+.fabric-form-ok { color: var(--green); font-size: 13px; margin-top: 8px; }
+.fabric-section-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+.fabric-sidebar-tree { font-size: 13px; line-height: 1.9; }
+.fabric-sidebar-tree a { color: var(--ink); text-decoration: none; }
+.fabric-sidebar-tree a.active { color: var(--purple); font-weight: 700; }
+.fabric-sidebar-tree ul { list-style: none; margin: 0; padding-left: 14px; }
+.fabric-pill.red { background: #fdecea; color: #b3261e; }
+.fabric-pill.blue { background: #e8f0fe; color: #1a56db; }
+@media print { .fabric-topnav, .fabric-no-print { display: none !important; } }
