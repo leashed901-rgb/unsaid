@@ -24,10 +24,12 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import "./studio-fabric.css";
 import { CanvasEditor, type CanvasEditorHandle } from "./canvas-editor";
+import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
 import {
   defaultTextNode,
   FONT_FAMILY_OPTIONS,
   loadGoogleFont,
+  nextId,
   type DesignNode,
   type GroupNode,
   type ImageNode,
@@ -47,6 +49,7 @@ import type {
   AnnotationState,
   BookState,
   CanvasStateV2,
+  GangItem,
   GangSheet,
   SketchBoard,
 } from "@/lib/fabric/preflight";
@@ -204,6 +207,11 @@ export default function DesignStudio() {
   const [book, setBook] = useState<BookState | null>(null);
   const [activePageIdx, setActivePageIdx] = useState(0);
   const [annotation, setAnnotation] = useState<AnnotationState | null>(null);
+  const gangRef = useRef<GangSheetHandle | null>(null);
+  const [gangSel, setGangSel] = useState<string | null>(null);
+  const [gangBusy, setGangBusy] = useState(false);
+  const [gangInfo, setGangInfo] = useState<string | null>(null);
+  const [productRender, setProductRender] = useState<string | null>(null);
   /* Sketch → AI delivery state. */
   const [sketchPrompt, setSketchPrompt] = useState("");
   const [sketchBusy, setSketchBusy] = useState(false);
@@ -374,6 +382,7 @@ export default function DesignStudio() {
    * In product mode both are exactly the surface list, so every
    * existing behaviour is preserved bit-for-bit. */
   const activeBoard = boards.find((b) => b.id === activeBoardId) ?? null;
+  const activeSheet = gangSheets.find((sh) => sh.id === activeSheetId) ?? gangSheets[0] ?? null;
   const activePage = book?.pages[Math.min(activePageIdx, (book?.pages.length ?? 1) - 1)] ?? null;
   const editorNodes: DesignNode[] =
     mode === "sketch"
@@ -459,11 +468,26 @@ export default function DesignStudio() {
       if (m === "sketch") {
         if (boards.length === 0) addBoard("Sketch 1");
         setTool("draw");
+      } else if (m === "gang") {
+        setGangSheets((prev) => {
+          if (prev.length) return prev;
+          const sh: GangSheet = { id: nextId("gang"), name: "Gang sheet 1", widthIn: 22, heightIn: 60, items: [] };
+          setActiveSheetId(sh.id);
+          return [sh];
+        });
+        // Stash a render of the product design so it can be placed on the sheet.
+        if (mode === "product" && editorRef.current) {
+          try {
+            const url = editorRef.current.exportPNG(2);
+            if (url) setProductRender(url);
+          } catch { /* the sheet still works with vault art and uploads */ }
+        }
+        setTool("select");
       } else {
         setTool("select");
       }
     },
-    [boards.length, addBoard],
+    [boards.length, addBoard, gangSheets.length, mode],
   );
 
   /** Put the AI's painting on the product canvas as a normal layer. */
@@ -492,6 +516,38 @@ export default function DesignStudio() {
     markDirty();
     toast("AI painting added to the product canvas");
   }, [sketchResult, templateMeta, side, markDirty, toast]);
+
+  /* ---- Gang sheets ---- */
+  const patchSheet = useCallback((next: GangSheet) => {
+    setGangSheets((prev) => prev.map((sh) => (sh.id === next.id ? next : sh)));
+    markDirty();
+  }, [markDirty]);
+
+  const addGangItem = useCallback((src: string, name: string) => {
+    if (!activeSheet) return;
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const aspect = img.naturalWidth > 0 ? img.naturalHeight / img.naturalWidth : 1;
+      const wIn = Math.min(8, activeSheet.widthIn - 1);
+      const idx = activeSheet.items.length;
+      const item: GangItem = {
+        id: nextId("gangitem"),
+        src,
+        name,
+        xIn: 0.5 + (idx % 3) * 0.6,
+        yIn: 0.5 + (idx % 5) * 0.6,
+        wIn,
+        aspect,
+        rotation: 0,
+      };
+      patchSheet({ ...activeSheet, items: [...activeSheet.items, item] });
+      setGangSel(item.id);
+    };
+    img.onerror = () => toast("That picture could not be loaded onto the sheet.");
+    img.src = src;
+  }, [activeSheet, patchSheet, toast]);
+
 
   /** Group the shift-clicked layers into one group layer. Children
    *  keep their anchors relative to the group's origin (the topmost
@@ -704,6 +760,66 @@ export default function DesignStudio() {
       return null;
     }
   }, [buildState, catalogDetail, projectId, projectName, productTitle, description, retailPrice, categoryId, collectionId, garmentColor, productType, designId, toast]);
+
+  /** Export the sheet at 300 DPI; save it as its own design when it fits the vault. */
+  const exportGangSheet = useCallback(async () => {
+    if (!activeSheet || !gangRef.current) return;
+    setGangBusy(true);
+    setGangInfo(null);
+    try {
+      const out = await gangRef.current.exportSheetPng();
+      const mb = out.blob.size / 1048576;
+      let note = `${out.widthPx.toLocaleString()} × ${out.heightPx.toLocaleString()} px @ ${out.dpi} DPI · ${mb.toFixed(2)} MB`;
+      if (out.blob.size <= 20 * 1024 * 1024) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result));
+          r.onerror = () => reject(new Error("Could not read the sheet file."));
+          r.readAsDataURL(out.blob);
+        });
+        const state: CanvasStateV2 = {
+          ...buildState(),
+          productName: "DTF Gang Sheet",
+          gangSheets: [activeSheet],
+        };
+        const res = await fetch("/api/admin/designs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: `${projectName || "Untitled project"} — ${activeSheet.name}`,
+            canvas_state: state,
+            product_type: "gang-sheet",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Saving the sheet design failed");
+        const newId: string = data.design_id;
+        const fres = await fetch(`/api/admin/designs/${newId}/files`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "print", dataUrl, name: `gang-${activeSheet.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }),
+        });
+        if (!fres.ok) throw new Error("The sheet design saved, but its print file did not upload.");
+        note += " · saved as its own design with the print file attached";
+        toast("Gang sheet exported and saved");
+      } else {
+        const url = URL.createObjectURL(out.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${activeSheet.name.replace(/[^a-z0-9]+/gi, "-")}-300dpi.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        note += " · too large for the vault (25 MB limit) — downloaded to this computer instead";
+        toast("Gang sheet downloaded (too large for the vault)");
+      }
+      setGangInfo(note);
+    } catch (e) {
+      toast("Gang sheet export failed: " + (e as Error).message);
+    } finally {
+      setGangBusy(false);
+    }
+  }, [activeSheet, buildState, projectName, toast]);
+
 
   const ensureDesign = useCallback(async (): Promise<string | null> => {
     if (designId) return designId;
@@ -1423,6 +1539,96 @@ export default function DesignStudio() {
             </section>
           )}
 
+          {mode === "gang" && (
+            <section id="gangPanel">
+              <div className="left-section">
+                <div className="section-head"><h3>Gang sheets</h3><span className="badge">{gangSheets.length}</span></div>
+                <p className="small-muted">One big DTF transfer sheet filled with many artworks, printed in a single pass. Sheets save with the design; the export is one transparent PNG at exactly 300 DPI.</p>
+                <div className="category-list">
+                  {gangSheets.map((sh) => (
+                    <div key={sh.id} className={`category ${activeSheet?.id === sh.id ? "active" : ""}`} onClick={() => { setActiveSheetId(sh.id); setGangSel(null); }} data-tip="Open this gang sheet on the canvas.">
+                      <span className="cat-icon">🧩</span>
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{sh.name}</span>
+                      <span className="small-muted">{sh.items.length}</span>
+                      <button type="button" title="Delete this sheet" data-tip="Delete this gang sheet. The product design itself is not touched." disabled={gangSheets.length <= 1} onClick={(e) => { e.stopPropagation(); setGangSheets((prev) => prev.filter((x) => x.id !== sh.id)); if (activeSheetId === sh.id) setActiveSheetId(gangSheets.find((x) => x.id !== sh.id)?.id ?? null); markDirty(); }}>✕</button>
+                    </div>
+                  ))}
+                </div>
+                <button className="btn btn-ghost btn-sm" style={{ marginTop: 8 }} onClick={() => { const sh: GangSheet = { id: nextId("gang"), name: `Gang sheet ${gangSheets.length + 1}`, widthIn: 22, heightIn: 60, items: [] }; setGangSheets((prev) => [...prev, sh]); setActiveSheetId(sh.id); markDirty(); }} data-tip="Start another empty gang sheet inside this design.">+ New sheet</button>
+                {activeSheet && (
+                  <>
+                    <div className="field" style={{ marginTop: 10 }}><label>Sheet name</label>
+                      <input value={activeSheet.name} onChange={(e) => patchSheet({ ...activeSheet, name: e.target.value })} data-tip="Name this sheet so you remember what it is for." />
+                    </div>
+                    <div className="field"><label>Sheet size</label>
+                      <select value={`${activeSheet.widthIn}x${activeSheet.heightIn}`} onChange={(e) => { const [w, h] = e.target.value.split("x").map(Number); patchSheet({ ...activeSheet, widthIn: w, heightIn: h }); }} data-tip="The physical size of the transfer sheet. 22 by 60 inches is the standard full DTF roll sheet; smaller sheets are cheaper for tests.">
+                        {GANG_SIZES.map((sz) => (<option key={sz.label} value={`${sz.widthIn}x${sz.heightIn}`}>{sz.label}</option>))}
+                      </select>
+                    </div>
+                    <p className="small-muted">
+                      Sheet use: <b>{activeSheet.items.length ? Math.min(100, Math.round((activeSheet.items.reduce((a, it) => a + it.wIn * (it.wIn * it.aspect), 0) / (activeSheet.widthIn * activeSheet.heightIn)) * 100)) : 0}%</b>
+                      {" "}({activeSheet.items.reduce((a, it) => a + it.wIn * (it.wIn * it.aspect), 0).toFixed(1)} of {(activeSheet.widthIn * activeSheet.heightIn).toFixed(0)} sq in placed)
+                    </p>
+                  </>
+                )}
+              </div>
+              {activeSheet && (
+                <div className="left-section">
+                  <div className="section-head"><h3>Add artwork</h3></div>
+                  <div style={{ display: "grid", gap: 6 }}>
+                    {productRender && (
+                      <button className="btn btn-ghost btn-sm" onClick={() => addGangItem(productRender, `${projectName || "Design"} (front)`)} data-tip="Place a picture of the product design you were just editing onto this sheet.">🛍 This design (front)</button>
+                    )}
+                    <label className="btn btn-ghost btn-sm" style={{ cursor: "pointer" }} data-tip="Upload a picture from this computer and place it on the sheet.">
+                      ⬆ Upload artwork…
+                      <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = () => addGangItem(String(r.result), f.name); r.readAsDataURL(f); } e.target.value = ""; }} />
+                    </label>
+                  </div>
+                  {assets.filter((a) => ["artwork", "inspiration", "sketch", "mockup"].includes(a.kind) && /\.(png|jpe?g|webp)$/i.test(a.storage_path)).length > 0 && (
+                    <>
+                      <p className="small-muted" style={{ marginTop: 10 }}>From this design’s vault:</p>
+                      <div className="design-cards">
+                        {assets.filter((a) => ["artwork", "inspiration", "sketch", "mockup"].includes(a.kind) && /\.(png|jpe?g|webp)$/i.test(a.storage_path)).map((a) => {
+                          const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/design-files/${a.storage_path}`;
+                          return (
+                            <div key={a.id} className="design-card" style={{ cursor: "pointer" }} onClick={() => addGangItem(url, a.prompt ? a.prompt.slice(0, 40) : a.kind)} data-tip="Place this saved picture on the gang sheet.">
+                              <div className="design-art" style={{ fontSize: 12, padding: 0, overflow: "hidden" }}>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={url} alt={a.kind} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                              </div>
+                              <p className="small-muted">{a.kind}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {gangSel && activeSheet.items.find((it) => it.id === gangSel) && (() => {
+                    const it = activeSheet.items.find((x) => x.id === gangSel)!;
+                    return (
+                      <div style={{ marginTop: 12 }}>
+                        <p className="small-muted">Selected: <b>{it.name}</b> — {it.wIn.toFixed(1)}″ × {(it.wIn * it.aspect).toFixed(1)}″ · rotated {Math.round(it.rotation || 0)}°</p>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <button className="btn btn-ghost btn-sm" onClick={() => patchSheet({ ...activeSheet, items: activeSheet.items.map((x) => (x.id === it.id ? { ...x, rotation: (x.rotation || 0) - 15 } : x)) })} data-tip="Turn the selected artwork 15 degrees counter-clockwise.">↺ 15°</button>
+                          <button className="btn btn-ghost btn-sm" onClick={() => patchSheet({ ...activeSheet, items: activeSheet.items.map((x) => (x.id === it.id ? { ...x, rotation: (x.rotation || 0) + 15 } : x)) })} data-tip="Turn the selected artwork 15 degrees clockwise.">↻ 15°</button>
+                          <button className="btn btn-ghost btn-sm" onClick={() => { patchSheet({ ...activeSheet, items: activeSheet.items.filter((x) => x.id !== it.id) }); setGangSel(null); }} data-tip="Take the selected artwork off the sheet.">Remove</button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+              {activeSheet && (
+                <div className="left-section">
+                  <div className="section-head"><h3>Export sheet</h3></div>
+                  <p className="small-muted">Renders every placed artwork onto one transparent PNG at the sheet’s true size and 300 DPI. Sheets up to 20 MB are also saved as their own design with the print file attached; bigger sheets download to this computer.</p>
+                  <button className="btn btn-primary" disabled={gangBusy || activeSheet.items.length === 0} onClick={exportGangSheet} data-tip="Build the print file for this gang sheet now — one PNG, exact sheet size, 300 DPI.">{gangBusy ? "Rendering sheet…" : "⬇ Export sheet PNG · 300 DPI"}</button>
+                  {gangInfo && <p className="small-muted" style={{ marginTop: 8 }}>{gangInfo}</p>}
+                </div>
+              )}
+            </section>
+          )}
+
           {mode === "product" && leftTab === "product" && (
             <section id="productPanel">
               <div className="left-section">
@@ -1653,6 +1859,7 @@ export default function DesignStudio() {
           <div className="mode-switch" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
             <button className={`btn btn-sm ${mode === "product" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("product")} data-tip="Design on the product itself — the blank garment, mug or other product, with its print area, supplier and print rules.">🛍 Product</button>
             <button className={`btn btn-sm ${mode === "sketch" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("sketch")} data-tip="Sketch boards: rough out an idea freehand first — pencil, shapes, words — then hand the board to the AI to paint it into finished artwork.">✏️ Sketch board</button>
+            <button className={`btn btn-sm ${mode === "gang" ? "btn-primary" : "btn-ghost"}`} onClick={() => switchMode("gang")} data-tip="Gang sheet: fill one big DTF transfer sheet (for example 22 by 60 inches) with many artworks at once, then export the whole sheet as a single print file at 300 DPI.">🧩 Gang sheet</button>
           </div>
           <div className="canvas-toolbar">
             <div className="tool-group">
@@ -1703,6 +1910,15 @@ export default function DesignStudio() {
           <div className="canvas-area" id="canvasArea">
             <div className="canvas-frame" id="canvasFrame">
               <div className="product-label">{mode === "product" ? `${productType.toUpperCase()} · ${side.toUpperCase()}` : mode === "sketch" ? "SKETCH BOARD" : mode === "book" ? "BOOK PAGE" : mode === "annotate" ? "PDF ANNOTATION" : "GANG SHEET"}</div>
+              {mode === "gang" && activeSheet ? (
+                <GangSheetEditor
+                  ref={gangRef}
+                  sheet={activeSheet}
+                  selectedItemId={gangSel}
+                  onSelectItem={setGangSel}
+                  onChange={patchSheet}
+                />
+              ) : (
               <CanvasEditor
                 ref={editorRef}
                 productType={productType}
@@ -1724,8 +1940,9 @@ export default function DesignStudio() {
                 eraseRadius={eraseRadius}
                 onEraseComplete={handleEraseComplete}
               />
+              )}
             </div>
-            <div className="canvas-tip">{mode === "sketch" ? "✦ Sketch with the pencil, shapes and words — everything on the board is a layer you can move, erase and restyle · When it reads right, Deliver to AI paints it" : "✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe"}</div>
+            <div className="canvas-tip">{mode === "sketch" ? "✦ Sketch with the pencil, shapes and words — everything on the board is a layer you can move, erase and restyle · When it reads right, Deliver to AI paints it" : mode === "gang" ? "✦ Drag artworks to arrange them on the sheet · Drag a corner to resize, the top handle to rotate · The export is one transparent PNG at exactly 300 DPI" : "✦ Select an element to edit · Drag to reposition · Double-click text to edit · ✎ draws freehand · 🔒 locks a layer in place · Guides: red = bleed, violet = trim, green = safe"}</div>
           </div>
           <div className="studio-production-auditor">
             <div className="auditor-left">
