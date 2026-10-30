@@ -1,6 +1,6 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
-import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+import { fetchProductsForStaticPath } from "@/lib/static-catalog";
 import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
 import type { CatalogProduct } from "@/components/catalog-card";
 import { notFound } from "next/navigation";
@@ -10,7 +10,12 @@ const PER_PAGE = 32;
 export const metadata = { title: "Collections — UnSaid" };
 
 async function renderCollection(slugs: string[]) {
-  const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
+  // Taxonomy-chain collections resolve through the static-path resolver
+  // (the same cached fetch /shop and /api/products use for this path):
+  // collection membership lives in product_taxonomy_links, which only
+  // that resolver merges — the legacy category fetch cannot see it, so
+  // these pages rendered empty despite the membership existing.
+  const { products, total } = await fetchProductsForStaticPath(slugs.join("/"), PER_PAGE, 0);
   return (
     <ShopApp
       slugs={slugs}

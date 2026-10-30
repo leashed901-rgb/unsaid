@@ -1,6 +1,6 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
-import { getCachedCategoryProducts } from "@/lib/catalog-cache";
+import { fetchProductsForStaticPath } from "@/lib/static-catalog";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
@@ -29,7 +29,10 @@ export default async function RelationshipDetailPage({ params }: { params: Promi
   if (!child) notFound();
 
   const slugs = [...chain.map((n) => n.slug), child.slug];
-  const { products, total } = await getCachedCategoryProducts(slugs.join("/"), PER_PAGE, 0);
+  // Static-path resolver (as /shop + /api/products): relationship
+  // membership lives in product_taxonomy_links, which only that
+  // resolver merges; the legacy category fetch rendered these empty.
+  const { products, total } = await fetchProductsForStaticPath(slugs.join("/"), PER_PAGE, 0);
   return (
     <ShopApp
       slugs={slugs}
