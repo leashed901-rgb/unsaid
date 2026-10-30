@@ -9,6 +9,7 @@ const NAV = [
   { href: "/admin/collections", label: "Collections", icon: "▦" },
   { href: "/admin/categories", label: "Categories", icon: "☰" },
   { href: "/admin/studio", label: "Design Studio", icon: "✎" },
+  { href: "/admin/integrations", label: "Integrations", icon: "⚭" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
