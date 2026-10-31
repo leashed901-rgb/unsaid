@@ -60,7 +60,7 @@
  *     standard-stage size is only ever labelled as such.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { stageSpecForSide } from "../canvas-editor";
 import { auditDesign, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
