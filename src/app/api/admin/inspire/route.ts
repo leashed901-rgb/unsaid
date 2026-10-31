@@ -46,8 +46,8 @@ const STYLE_SUFFIXES: Record<string, string> = {
     "vintage t-shirt illustration, distressed ink texture, strong silhouette, limited colors, no shirt shown",
   "Sticker style":
     "die-cut sticker illustration, bold outline, crisp edges, centered composition, no mockup",
-  "Pet portrait":
-    "stylized pet illustration, expressive face, clean outline, centered composition, no text unless requested",
+  "Portrait":
+    "stylized portrait illustration, expressive face, clean outline, centered composition, no text unless requested",
   "Mug graphic":
     "wide horizontal composition, readable at small size, strong contrast, isolated artwork, no mug shown",
   "Embroidery concept":
@@ -57,7 +57,7 @@ const STYLE_SUFFIXES: Record<string, string> = {
 const SURPRISE_SEEDS: { prompt: string; style: string }[] = [
   { prompt: "a grandmother's recipe card reimagined as a retro badge with rolling pin and wheat", style: "Vintage tee" },
   { prompt: "two friends as constellations connected by a single golden thread", style: "Minimal line art" },
-  { prompt: "a loyal dog waiting by a screen door at golden hour, storybook style", style: "Pet portrait" },
+  { prompt: "a beloved grandmother on a porch swing at golden hour, storybook style", style: "Portrait" },
   { prompt: "the words 'kin keeper' in warm hand-lettered script with small flowers", style: "Screen-print graphic" },
   { prompt: "a porch swing under string lights with two coffee cups", style: "Mug graphic" },
   { prompt: "a family tree whose branches are holding hands", style: "Minimal line art" },

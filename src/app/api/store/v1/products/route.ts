@@ -1,24 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { verifyStoreApiKey } from "@/lib/integrations/keys";
+import {
+  authenticateLicensee,
+  hasScope,
+} from "@/lib/licensee/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Store API — read-only product feed for her other app.
+ * Store API — read-only product feed for her other app (Kinnect).
  * Auth: header `x-store-api-key: usk_…` (created on the Connections
- * page; only its hash is stored). Returns the FULL mirrored catalog
- * (every visible supplier_catalog_products row — the same catalog the
- * store's product pages serve), so the licensee app (ConnectAI) can
- * design across all ~20k products. `source` distinguishes
- * studio-published products from raw mirrored rows.
+ * page; only its hash is stored) OR a Developer-portal licensee key
+ * (`Authorization: Bearer lk_…` / `x-licensee-api-key`, scope
+ * store:read; only its hash is stored). Returns the FULL finished
+ * catalog (every visible supplier_catalog_products row — the same
+ * catalog the store's product pages serve). FINISHED PRODUCTS ONLY:
+ * no design happens on the licensee side; design lives in this
+ * studio, and the licensee app only reads finished products.
+ * `source` distinguishes studio-published products from raw
+ * mirrored rows.
  *
  * GET /api/store/v1/products?limit=50&offset=0
  */
 export async function GET(req: NextRequest) {
   const key = req.headers.get("x-store-api-key") ?? "";
-  if (!(await verifyStoreApiKey(key))) {
+  let authorized = await verifyStoreApiKey(key);
+  if (!authorized) {
+    // Developer-portal licensee key (Kinnect licensee engine, W5),
+    // accepted via Authorization, x-licensee-api-key, or x-store-api-key.
+    const licReq =
+      key.startsWith("lk_") && !req.headers.get("x-licensee-api-key")
+        ? new Request(req.url, { headers: { "x-licensee-api-key": key } })
+        : req;
+    const lic = await authenticateLicensee(licReq);
+    authorized = Boolean(lic && hasScope(lic, "store:read"));
+  }
+  if (!authorized) {
     return NextResponse.json({ error: "Invalid or missing Store API key." }, { status: 401 });
   }
   const limit = Math.min(200, Math.max(1, Number(req.nextUrl.searchParams.get("limit") ?? 50) || 50));

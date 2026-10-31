@@ -34,7 +34,7 @@ export default function DashboardPage() {
           // §1.1.8 / §1.1.9 — these two counts used to be computed only by
           // the orphaned /api/admin/dashboard route (no live consumer);
           // they now ride the kpis payload the dashboard actually fetches.
-          { id: 'vax', label: 'Vaccinations Expiring (30d)', value: String(k.vaccinationsExpiring || 0), change: '', period: 'expiring within 30 days', isPositive: false, iconName: 'paw-print', colorTheme: 'amber' },
+          { id: 'vax', label: 'Records Expiring (30d)', value: String(k.vaccinationsExpiring || 0), change: '', period: 'expiring within 30 days', isPositive: false, iconName: 'calendar', colorTheme: 'amber' },
           { id: 'docs', label: 'Unsigned Documents', value: String(k.unsignedDocuments || 0), change: '', period: 'awaiting signature', isPositive: false, iconName: 'arrows-clockwise', colorTheme: 'rose' },
         ]);
 

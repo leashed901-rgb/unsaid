@@ -6,8 +6,23 @@ import { withPg } from "@/lib/crm/enterprise"
 // ============================================================================
 // GET /api/admin/orders — admin-gated list of REAL shop orders.
 //
-// Reads from commerce_orders (the snake_case table the Stripe webhook +
-// shop checkout write into), joined with commerce_order_items.
+// Reads BOTH ledgers with the storefront `orders` row as the purchase
+// record: paid storefront orders gain an ERP twin from the Stripe
+// webhook (the fulfillment working copy, never the ledger of truth),
+// PLUS the commerce_orders manual retail rows, PLUS storefront `orders`
+// rows with no ERP twin yet (orphans, flagged, never double-counted
+// with their twin). PHANTOM FIX (2026-10-31): erp_orders rows provably
+// not real orders — CRM seed rows and TEST-numbered rows — are excluded
+// from this view (they stay in the database). Previously this route
+// read ONLY commerce_orders, so the tab rendered empty while real
+// orders existed. See the merge block in GET below for the mapping
+// and the dedupe rule.
+// W3e/W6: ERP + storefront items also select design_snapshot — the
+// frozen studio canvas JSON (checkout freezes it on order_items, the
+// twin copies it to erp_order_lines). It renders READ-ONLY on the tab
+// for observability / reprint recovery; suppliers consume the print
+// FILES, never this JSON, so it is not part of fulfillment correctness.
+// Commerce items carry no design column (designSnapshot: null).
 //
 // Query params:
 //   ?status=pending|processing|shipped|delivered|cancelled  (fulfillment_status)
@@ -25,7 +40,7 @@ import { withPg } from "@/lib/crm/enterprise"
 //                       subtotal, totalAmount, deliveryMethod, shippingAddress,
 //                       trackingNumber, carrier, trackingStatus, notes,
 //                       displayStatus, slaDueAt, slaState,
-//                       createdAt, items: [{... warehouses}], pets: [{name, breed}] }],
+//                       createdAt, items: [{... warehouses}] }],
 //            facets: { all, sla_breach, late, stuck },   (tenant-wide counts)
 //            counts: { all, unfulfilled, ready, pickup, shipped, delivered } }
 // ============================================================================
@@ -196,27 +211,15 @@ export async function GET(req: NextRequest) {
           quantity: Number(it.quantity) || 1,
           unitPrice: it.unit_price,
           warehouses: it.warehouses || null,
+          // Commerce items carry no design column (the frozen canvas
+          // lives on storefront order_items / erp_order_lines) — null
+          // keeps the item shape uniform across the merged ledgers.
+          designSnapshot: null,
         })
         itemsByOrder.set(it.order_id, arr)
       }
     }
 
-    // Pets per order via the ordering customer (dogs.customerId = commerce_orders.customer_id)
-    const petsByCustomer = new Map<string, any[]>()
-    const customerIds = [...new Set(listRes.rows.map((r: any) => r.customer_id).filter(Boolean))]
-    if (customerIds.length > 0) {
-      const petsRes = await client.query(
-        `SELECT id::text AS id, "customerId"::text AS customer_id, name, breed
-           FROM public.dogs
-          WHERE "customerId"::text = ANY($1::text[])`,
-        [customerIds],
-      )
-      for (const p of petsRes.rows) {
-        const arr = petsByCustomer.get(p.customer_id) || []
-        arr.push({ id: p.id, name: p.name, breed: p.breed })
-        petsByCustomer.set(p.customer_id, arr)
-      }
-    }
 
     return listRes.rows.map((r: any) => ({
       id: r.id,
@@ -246,9 +249,238 @@ export async function GET(req: NextRequest) {
       slaState: r.sla_state,
       itemCount: r.item_count || 0,
       items: itemsByOrder.get(r.id) || [],
-      pets: petsByCustomer.get(r.customer_id) || [],
     }))
   })
+
+  // ── W6: ERP working copy (additive merge — nothing above removed) ──
+  // The tab previously read ONLY commerce_orders (manual retail rows), so
+  // it rendered "No orders in this view." while real orders existed.
+  // CORRECTION (2026-10-31): the storefront `orders` row is the purchase
+  // record; erp_orders is its fulfillment working copy (paid storefront
+  // orders gain an ERP twin from the Stripe webhook, lib/orders/twin.ts
+  // ensureErpTwin). ERP-only rows with no storefront purchase are NOT
+  // ledger rows: seed/test rows are excluded by the WHERE clause below,
+  // and the full authority flip (orders spine as the ledger) is still
+  // owed as a refactor. This block APPENDS:
+  //   (a) every tenant erp_orders row, mapped onto the same shape the tab
+  //       already renders, with source='erp' and the ERP detail href
+  //       (/admin/orders/[id] — transition/note/push live there, never on
+  //       the commerce sub-routes, which must never receive an ERP id);
+  //   (b) storefront `orders` rows with NO ERP twin yet (orphans), so a
+  //       checkout whose webhook twin has not landed is visible instead
+  //       of silently missing — flagged source='storefront'.
+  // Twin dedupe: an erp row with source_order_id IS its storefront
+  // order's twin, so orphans are defined as storefront rows with NO
+  // matching twin — a paid order is never counted twice. The checkout
+  // split is therefore reconciled by the sync that already exists
+  // (webhook → twin) plus this read-of-both with erp_orders
+  // authoritative; no checkout write path is changed here.
+  // Other readers of this API (fulfillment queue, seller feed,
+  // OrdersView) keep working: the merge only ADDS rows and fields, and
+  // ERP rows carry the same 48h slaDueAt/slaState convention so their
+  // SLA tiles render too.
+  const moneyFmt = (n: unknown) => `$${(Number(n) || 0).toFixed(2)}`
+  const ERP_TERMINAL = `upper(e.status) IN ('DELIVERED','CANCELLED','REFUNDED')`
+  const ERP_FACETS: Record<string, string> = {
+    sla_breach: `NOT ${ERP_TERMINAL} AND upper(e.status) IN ('PENDING','UNFULFILLED','PROCESSING','CONFIRMED','IN_PRODUCTION') AND e.order_date < now() - interval '48 hours'`,
+    late: `upper(e.status) = 'SHIPPED' AND e.updated_at < now() - interval '48 hours'`,
+    stuck: `NOT ${ERP_TERMINAL} AND e.updated_at < now() - interval '48 hours'`,
+  }
+  const erpRows = await withPg(async (client) => {
+    const params: any[] = [tenant]
+    // PHANTOM FIX (2026-10-31): erp_orders is NOT the ledger of truth.
+    // The storefront `orders` row is the purchase; erp_orders is the
+    // fulfillment working copy (twin). Rows provably not real orders —
+    // CRM seed rows (metadata.source = 'crm-seed') and test rows
+    // (order_number LIKE 'TEST%') — are excluded from the ledger view.
+    // They stay in the database (no-delete rule); they just stop
+    // rendering as orders. Unsourced ERP-only rows stay visible pending
+    // the authority flip (orders spine as the ledger), which is a
+    // refactor, not a WHERE clause.
+    let where = `WHERE e.tenant_id = $1 AND COALESCE(e.metadata->>'source', '') <> 'crm-seed' AND e.order_number NOT LIKE 'TEST%'`
+    if (status) { params.push(String(status).toUpperCase()); where += ` AND upper(e.status) = $${params.length}` }
+    if (q) {
+      params.push(`%${q.replace(/[%_]/g, "")}%`)
+      const n = params.length
+      where += ` AND (e.order_number ILIKE $${n} OR e.customer_email ILIKE $${n})`
+    }
+    if (facet && ERP_FACETS[facet]) where += ` AND (${ERP_FACETS[facet]})`
+    const listRes = await client.query(
+      `SELECT e.id::text AS id, e.order_number, e.status, e.fulfillment_method,
+              e.total, e.amount_paid, e.customer_email,
+              e.crm_customer_id::text AS customer_id, e.notes,
+              e.order_date::text AS created_at, e.updated_at::text AS updated_at,
+              e.sla_due_at::text AS sla_due_at,
+              c.first_name AS customer_first_name, c.last_name AS customer_last_name,
+              (SELECT count(*)::int FROM public.erp_order_lines l WHERE l.order_id = e.id) AS item_count
+         FROM public.erp_orders e
+         LEFT JOIN public.crm_customers c ON e.crm_customer_id = c.id
+         ${where}
+         ORDER BY e.order_date DESC NULLS LAST
+         LIMIT 200;`,
+      params,
+    )
+    const ids = listRes.rows.map((r: any) => r.id)
+    const linesByOrder = new Map<string, any[]>()
+    const shipByOrder = new Map<string, any>()
+    if (ids.length > 0) {
+      const linesRes = await client.query(
+        `SELECT l.order_id::text AS order_id, l.description, l.quantity, l.unit_price, l.design_snapshot
+           FROM public.erp_order_lines l WHERE l.order_id = ANY($1::uuid[]) ORDER BY l.created_at`,
+        [ids],
+      ).catch(() => ({ rows: [] as any[] }))
+      for (const l of linesRes.rows) {
+        const arr = linesByOrder.get(l.order_id) || []
+        arr.push({ id: null, productId: null, name: l.description || "Item", quantity: Number(l.quantity) || 1, unitPrice: moneyFmt(l.unit_price), warehouses: null, designSnapshot: l.design_snapshot ?? null })
+        linesByOrder.set(l.order_id, arr)
+      }
+      const shipRes = await client.query(
+        `SELECT f.order_id::text AS order_id, s.tracking_number, s.carrier
+           FROM public.erp_shipments s JOIN public.erp_fulfillment_orders f ON f.id = s.fulfillment_id
+          WHERE f.order_id = ANY($1::uuid[]) ORDER BY s.created_at DESC`,
+        [ids],
+      ).catch(() => ({ rows: [] as any[] }))
+      for (const s of shipRes.rows) {
+        if (!shipByOrder.has(s.order_id)) shipByOrder.set(s.order_id, s)
+      }
+    }
+    return listRes.rows.map((r: any) => {
+      const st = String(r.status || "").toUpperCase()
+      const paid = Number(r.amount_paid || 0) >= Number(r.total || 0) && Number(r.total || 0) > 0
+      const createdMs = r.created_at ? new Date(r.created_at).getTime() : NaN
+      const updatedMs = r.updated_at ? new Date(r.updated_at).getTime() : NaN
+      const terminal = ["DELIVERED", "CANCELLED", "REFUNDED"].includes(st)
+      let slaDueAt: string | null = r.sla_due_at || null
+      let slaState: string | null = null
+      if (!terminal && Number.isFinite(createdMs)) {
+        const base = st === "SHIPPED" ? (Number.isFinite(updatedMs) ? updatedMs : createdMs) : createdMs
+        const due = base + 48 * 3600 * 1000
+        if (!slaDueAt) slaDueAt = new Date(due).toISOString()
+        if (Date.now() > due) slaState = st === "SHIPPED" ? "late" : "breach"
+        else if (due - Date.now() < 12 * 3600 * 1000) slaState = "due_soon"
+        else slaState = "on_track"
+      }
+      const ship = shipByOrder.get(r.id)
+      const displayStatus = st === "DELIVERED" ? "DELIVERED"
+        : st.includes("SHIP") ? "SHIPPED"
+        : st === "READY_TO_SHIP" ? "READY"
+        : (String(r.fulfillment_method || "").toLowerCase().includes("pickup") ? "LOCAL_PICKUP" : "UNFULFILLED")
+      return {
+        id: r.id,
+        source: "erp",
+        orderNumber: r.order_number,
+        detailHref: `/admin/orders/${r.id}`,
+        email: r.customer_email,
+        customerId: r.customer_id,
+        customerName: [r.customer_first_name, r.customer_last_name].filter(Boolean).join(" ") || null,
+        status: r.status,
+        paymentStatus: paid ? "paid" : "unpaid",
+        fulfillmentStatus: r.status,
+        fulfillmentMethod: r.fulfillment_method,
+        subtotal: moneyFmt(r.total),
+        totalAmount: moneyFmt(r.total),
+        shippingAddress: null,
+        notes: r.notes,
+        trackingNumber: ship?.tracking_number || null,
+        carrier: ship?.carrier || null,
+        trackingStatus: null,
+        packedAt: null,
+        sellerId: null,
+        couponId: null,
+        stripeCheckoutSessionId: null,
+        stripePaymentIntentId: null,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+        displayStatus,
+        slaDueAt,
+        slaState,
+        itemCount: r.item_count || 0,
+        items: linesByOrder.get(r.id) || [],
+      }
+    })
+  }).catch(() => [] as any[]) ?? []
+
+  // Storefront orphans: `orders` rows with no ERP twin. Skipped under a
+  // facet filter (orphans carry no ERP facet state) and under a commerce
+  // status filter (their status vocabulary — paid/pending_payment/
+  // refunded — is not the commerce fulfillment vocabulary).
+  const orphanRows = await withPg(async (client) => {
+    if (facet || status) return [] as any[]
+    const params: any[] = [tenant]
+    let where = `WHERE o.tenant_id = $1 AND NOT EXISTS (SELECT 1 FROM public.erp_orders e WHERE e.source_order_id = o.id::text)`
+    if (q) {
+      params.push(`%${q.replace(/[%_]/g, "")}%`)
+      const n = params.length
+      where += ` AND (o.shipping_address::text ILIKE $${n} OR EXISTS (SELECT 1 FROM public.order_items oi WHERE oi.order_id = o.id AND oi.name ILIKE $${n}))`
+    }
+    const listRes = await client.query(
+      `SELECT o.id::text AS id, o.status, o.total, o.shipping_method, o.shipping_address,
+              o.created_at::text AS created_at,
+              (SELECT count(*)::int FROM public.order_items oi WHERE oi.order_id = o.id) AS item_count
+         FROM public.orders o ${where} ORDER BY o.created_at DESC NULLS LAST LIMIT 200;`,
+      params,
+    ).catch(() => ({ rows: [] as any[] }))
+    const ids = listRes.rows.map((r: any) => r.id)
+    const itemsByOrder = new Map<string, any[]>()
+    if (ids.length > 0) {
+      const itemsRes = await client.query(
+        `SELECT oi.order_id::text AS order_id, oi.name, oi.quantity, oi.unit_price, oi.design_snapshot
+           FROM public.order_items oi WHERE oi.order_id = ANY($1::uuid[]) ORDER BY oi.created_at`,
+        [ids],
+      ).catch(() => ({ rows: [] as any[] }))
+      for (const it of itemsRes.rows) {
+        const arr = itemsByOrder.get(it.order_id) || []
+        arr.push({ id: null, productId: null, name: it.name || "Item", quantity: Number(it.quantity) || 1, unitPrice: moneyFmt(it.unit_price), warehouses: null, designSnapshot: it.design_snapshot ?? null })
+        itemsByOrder.set(it.order_id, arr)
+      }
+    }
+    return listRes.rows.map((r: any) => {
+      let email: string | null = null
+      const raw = r.shipping_address
+      try {
+        const obj = typeof raw === "string" ? JSON.parse(raw) : raw
+        if (obj && typeof obj.email === "string") email = obj.email
+      } catch { /* shipping_address is not JSON — no email to show */ }
+      const st = String(r.status || "")
+      return {
+        id: r.id,
+        source: "storefront",
+        orderNumber: null,
+        detailHref: "/admin/ecommerce/orders",
+        email,
+        customerId: null,
+        customerName: null,
+        status: st,
+        paymentStatus: st,
+        fulfillmentStatus: st === "paid" || st === "pending_payment" ? "pending" : st,
+        fulfillmentMethod: r.shipping_method,
+        subtotal: moneyFmt(r.total),
+        totalAmount: moneyFmt(r.total),
+        shippingAddress: typeof raw === "string" ? raw : null,
+        notes: null,
+        trackingNumber: null,
+        carrier: null,
+        trackingStatus: null,
+        packedAt: null,
+        sellerId: null,
+        couponId: null,
+        stripeCheckoutSessionId: null,
+        stripePaymentIntentId: null,
+        createdAt: r.created_at,
+        updatedAt: r.created_at,
+        displayStatus: "UNFULFILLED",
+        slaDueAt: null,
+        slaState: null,
+        itemCount: r.item_count || 0,
+        items: itemsByOrder.get(r.id) || [],
+      }
+    })
+  }).catch(() => [] as any[]) ?? []
+
+  const commerceRows = (rows || []).map((r: any) => ({ ...r, source: "commerce", orderNumber: null, detailHref: `/admin/order-details?id=${r.id}` }))
+  const allRows = [...erpRows, ...commerceRows, ...orphanRows]
+    .sort((a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+  const sources = { erp: erpRows.length, commerce: commerceRows.length, storefront: orphanRows.length }
 
   // C1 facet counts over the tenant's WHOLE order population (independent
   // of the filters above) so the queue tabs carry real numbers.
@@ -269,38 +501,49 @@ export async function GET(req: NextRequest) {
       late: row.late ?? 0,
       stuck: row.stuck ?? 0,
     }
-  })
-
-  // §2.1.1 — queue bucket counts over the tenant's whole population, in
-  // the SAME display-status derivation the rows carry, for the Orders
-  // tabs + KPI tiles (which previously rendered hardcoded numbers).
-  // 'ready' counts READY + LOCAL_PICKUP because the Ready tab shows
-  // both; 'pickup' counts by method, as the Pickup tab filters by method.
-  const counts = await withPg(async (client) => {
+  }) ?? { all: 0, sla_breach: 0, late: 0, stuck: 0 }
+  // W6: facet counts are merged across BOTH ledgers so the oversight
+  // pills match the merged rows above (commerce facets + ERP facets;
+  // storefront orphans carry no facet state and are excluded here, as
+  // they are from the facet-filtered row query).
+  const erpFacets = await withPg(async (client) => {
     const r = await client.query(
       `SELECT count(*)::int AS all_count,
-              count(*) FILTER (WHERE ds = 'UNFULFILLED')::int AS unfulfilled,
-              count(*) FILTER (WHERE ds IN ('READY','LOCAL_PICKUP'))::int AS ready,
-              count(*) FILTER (WHERE COALESCE(o.fulfillment_method, '') ILIKE '%pickup%')::int AS pickup,
-              count(*) FILTER (WHERE ds = 'SHIPPED')::int AS shipped,
-              count(*) FILTER (WHERE ds = 'DELIVERED')::int AS delivered
-         FROM (SELECT o.*, (${DISPLAY_STATUS}) AS ds
-                 FROM public.commerce_orders o
-                WHERE o.tenant_id = $1) o`,
+              count(*) FILTER (WHERE ${ERP_FACETS.sla_breach})::int AS sla_breach,
+              count(*) FILTER (WHERE ${ERP_FACETS.late})::int AS late,
+              count(*) FILTER (WHERE ${ERP_FACETS.stuck})::int AS stuck
+         FROM public.erp_orders e
+        WHERE e.tenant_id = $1 AND COALESCE(e.metadata->>'source', '') <> 'crm-seed' AND e.order_number NOT LIKE 'TEST%'`,
       [tenant],
     ).catch(() => ({ rows: [] as any[] }))
     const row = r.rows[0] || {}
     return {
       all: row.all_count ?? 0,
-      unfulfilled: row.unfulfilled ?? 0,
-      ready: row.ready ?? 0,
-      pickup: row.pickup ?? 0,
-      shipped: row.shipped ?? 0,
-      delivered: row.delivered ?? 0,
+      sla_breach: row.sla_breach ?? 0,
+      late: row.late ?? 0,
+      stuck: row.stuck ?? 0,
     }
-  })
+  }).catch(() => ({ all: 0, sla_breach: 0, late: 0, stuck: 0 })) ?? { all: 0, sla_breach: 0, late: 0, stuck: 0 }
+  const mergedFacets = {
+    all: facets.all + erpFacets.all,
+    sla_breach: facets.sla_breach + erpFacets.sla_breach,
+    late: facets.late + erpFacets.late,
+    stuck: facets.stuck + erpFacets.stuck,
+  }
 
-  return NextResponse.json({ orders: rows || [], facets, counts })
+  // W6: queue bucket counts over the MERGED population the tab renders
+  // (ERP display statuses + commerce display statuses + orphans as
+  // unfulfilled), so the KPI tiles can never disagree with the rows.
+  const counts = {
+    all: allRows.length,
+    unfulfilled: allRows.filter((o: any) => o.displayStatus === "UNFULFILLED").length,
+    ready: allRows.filter((o: any) => o.displayStatus === "READY" || o.displayStatus === "LOCAL_PICKUP").length,
+    pickup: allRows.filter((o: any) => String(o.fulfillmentMethod || "").toLowerCase().includes("pickup")).length,
+    shipped: allRows.filter((o: any) => o.displayStatus === "SHIPPED").length,
+    delivered: allRows.filter((o: any) => o.displayStatus === "DELIVERED").length,
+  }
+
+  return NextResponse.json({ orders: allRows, facets: mergedFacets, counts, sources })
 }
 
 // ============================================================================
@@ -339,13 +582,25 @@ export async function POST(req: NextRequest) {
     if (cust.length) {
       customerId = cust[0].id;
     } else {
+      // W7-proven: customer_type, country, lifecycle_stage are all NOT
+      // NULL with no defaults, so a bare (tenant_id, email, first_name)
+      // insert dies 23502. 'Retail' / 'US' / 'new_customer' match the
+      // conventions already on live rows. W6 correction to W7's count:
+      // a FOURTH column, lifecycle_status, is also NOT NULL with no
+      // default — the triple alone still 23502s on it (proven live
+      // 2026-10-31). 'active' is the dominant live value (17 rows).
       const { rows: nc } = await client.query(
-        `INSERT INTO public.crm_customers (tenant_id, email, first_name, created_at)
-         VALUES ($1, $2, $3, now()) RETURNING id::text AS id`,
+        `INSERT INTO public.crm_customers (tenant_id, email, first_name, customer_type, country, lifecycle_stage, lifecycle_status, created_at)
+         VALUES ($1, $2, $3, 'Retail', 'US', 'new_customer', 'active', now()) RETURNING id::text AS id`,
         [tenant, email, email.split("@")[0]]
       );
       customerId = nc[0]?.id || null;
     }
+    // W7-proven silent failure: withPg returns null (not a throw) on ANY
+    // query failure, and the old code returned { ok: true, orderId: null }
+    // for it — no customer, no order, reported as success. Fail loudly
+    // inside the callback instead so the caller gets a 500 (below).
+    if (!customerId) throw new Error("customer lookup/creation returned no id");
 
     // Create order. commerce_orders.id is TEXT, NOT NULL, with NO default —
     // the old insert omitted it and died 23502 on every call. Money is
@@ -379,6 +634,11 @@ export async function POST(req: NextRequest) {
 
     return oid;
   });
+
+  // W7: withPg returns null on failure — never report that as success.
+  if (!orderId) {
+    return NextResponse.json({ error: "Order could not be created — the database write failed. No customer or order was created." }, { status: 500 });
+  }
 
   // Seller attribution (tree §5) — same writer and contract as shop
   // checkout: when the order's product lines resolve to exactly one

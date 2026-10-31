@@ -3,24 +3,29 @@
 /**
  * ShopApp — the PLP (category page) client.
  *
- * Sidebar: the FULL static taxonomy tree (src/lib/taxonomy.ts — the
- * re-parented spec: 13 departments, 251 nodes, four levels), rendered
- * client-side with the active path expanded. The DB is never the
- * sidebar's render source. Every tree node links to its real /shop
- * page — no dead links.
+ * Sidebar: SCOPED to the page (owner rule 2026-10-30). On a category
+ * page it shows ONLY that category and its subtree (src/lib/taxonomy.ts
+ * — 13 departments, 265 nodes, four levels); on /shop it shows the 13
+ * departments, collapsed. Product counts are never rendered in the
+ * sidebar. The DB is never the sidebar's render source. Every tree
+ * node links to its real /shop page — no dead links.
  *
- * Toolbar: WORKING controls — search (instant, over loaded products),
+ * Toolbar: WORKING controls: search (instant, over the current page),
  * Filters (brand / size / color facets with counts + max-price, the
- * search-PLP instant-apply pattern), and Sort (featured / price /
- * name). Facets apply to the loaded product set; "Load More" appends
- * the next server page (same static→DB mapping via /api/products) and
- * the facets re-apply over the enlarged set.
+ * search-PLP instant-apply pattern), Sort (featured / price /
+ * name), and, on shop pages only, a per-page control (25 / 50 /
+ * 100). Facets apply to the current page's products.
  *
  * Products seed from server props (no fetch, no loading state on first
- * paint); fetch() is used ONLY for Load More.
+ * paint). On shop pages (paged), numbered pagination replaces Load
+ * More: page changes fetch that page via /api/products (same
+ * static to DB mapping as the server first page) and the page and
+ * per-page live in the URL, so back, forward, and shared links land
+ * on the right page. Other pages that reuse this grid keep the Load
+ * More behavior exactly (paged defaults to false).
  */
 
-import { useState, useMemo, useCallback, Fragment } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import {
   Shirt, Coffee, Home, Image, Printer, Heart, Gift, Briefcase,
@@ -43,7 +48,14 @@ import {
 } from "@/lib/taxonomy";
 import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
 import { PromoBand } from "@/components/promo-band";
-import { ShopFeatureBands } from "@/components/shop-feature-bands";
+import {
+  PER_PAGE_OPTIONS,
+  parsePage,
+  parsePerPage,
+  totalPages as calcTotalPages,
+  clampPage,
+  pageWindow,
+} from "@/lib/shop-pagination";
 
 // Unique icon for every department and common subcategory
 function catIcon(name: string, parentName: string = ""): React.ReactNode {
@@ -195,7 +207,6 @@ function TreeNode({
         <Link href={`/shop/${key}`} className="shop-tree-link">
           {catIcon(node.name)}
           <span>{node.name}</span>
-          {node.count > 0 && <span className="shop-tree-count">{node.count}</span>}
         </Link>
       </div>
       {hasChildren && isOpen && (
@@ -227,13 +238,28 @@ interface ShopAppProps {
   initialProducts: CatalogProduct[];
   initialTotal: number;
   perPage: number;
+  /** Shop pages only: numbered pagination + per-page control, with
+      page state in the URL. Other grid pages leave this unset and
+      keep the Load More behavior exactly. */
+  paged?: boolean;
+  /** Server-clamped first page (from the URL, or 1). */
+  initialPage?: number;
 }
 
-export default function ShopApp({ slugs, initialProducts, initialTotal, perPage }: ShopAppProps) {
-  const [page, setPage] = useState(1);
+export default function ShopApp({ slugs, initialProducts, initialTotal, perPage, paged = false, initialPage = 1 }: ShopAppProps) {
+  const [page, setPage] = useState(initialPage);
+  const [pageSize, setPageSize] = useState(perPage);
   const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
   const [total, setTotal] = useState<number>(initialTotal);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingPage, setLoadingPage] = useState(false);
+  // Refs so the popstate handler always sees current values.
+  const pageRef = useRef(page);
+  const sizeRef = useRef(pageSize);
+  const totalRef = useRef(total);
+  useEffect(() => { pageRef.current = page; }, [page]);
+  useEffect(() => { sizeRef.current = pageSize; }, [pageSize]);
+  useEffect(() => { totalRef.current = total; }, [total]);
 
   // Working toolbar state.
   const [query, setQuery] = useState("");
@@ -245,11 +271,11 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   // Sidebar expansion: the active path's ancestors start expanded.
+  // /shop starts with every department collapsed.
   const activePath = slugs.join("/");
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const s = new Set<string>();
     for (let i = 1; i <= slugs.length; i++) s.add(slugs.slice(0, i).join("/"));
-    if (slugs.length === 0) for (const d of taxonomy) s.add(d.slug);
     return s;
   });
   const toggleNode = useCallback((key: string) => {
@@ -292,8 +318,82 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   }, [slugs, page, perPage, loadingMore]);
 
   const hasMore = products.length < total;
+  const pages = calcTotalPages(total, pageSize);
 
-  // Facets from the loaded set (counts update as more pages load).
+  // Paged navigation (shop pages only). A page change replaces the
+  // grid with that page's products via /api/products and writes the
+  // page + per-page into the URL with history.pushState, so no server
+  // re-render runs; back / forward are handled by the popstate
+  // listener below. Sort, filters, and search state are left alone
+  // across page changes and apply to the new page.
+  const buildPageUrl = (n: number, size: number) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", String(n));
+    params.set("perPage", String(size));
+    return `${window.location.pathname}?${params.toString()}`;
+  };
+
+  const fetchPage = useCallback((targetPage: number, size: number) => {
+    setLoadingPage(true);
+    return fetch(`/api/products?path=${encodeURIComponent(slugs.join("/"))}&page=${targetPage}&perPage=${size}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setProducts(data.products || []);
+        if (typeof data.total === "number") setTotal(data.total);
+        setPage(targetPage);
+        setPageSize(size);
+        setLoadingPage(false);
+      })
+      .catch(() => setLoadingPage(false));
+  }, [slugs]);
+
+  const goToPage = (n: number, scroll = true) => {
+    if (loadingPage) return;
+    const target = clampPage(n, calcTotalPages(totalRef.current, sizeRef.current));
+    if (target === pageRef.current) return;
+    window.history.pushState(null, "", buildPageUrl(target, sizeRef.current));
+    if (scroll) document.getElementById("shop-top")?.scrollIntoView();
+    void fetchPage(target, sizeRef.current);
+  };
+
+  const changePerPage = (size: number) => {
+    if (loadingPage || size === sizeRef.current) return;
+    window.history.pushState(null, "", buildPageUrl(1, size));
+    document.getElementById("shop-top")?.scrollIntoView();
+    void fetchPage(1, size);
+  };
+
+  // On mount, if the server clamped the requested page (out-of-range
+  // URL), correct the URL without adding a history entry.
+  useEffect(() => {
+    if (!paged) return;
+    const params = new URLSearchParams(window.location.search);
+    const urlPage = parsePage(params.get("page"));
+    const urlSize = parsePerPage(params.get("perPage"));
+    if (urlPage !== initialPage || urlSize !== perPage) {
+      params.set("page", String(initialPage));
+      params.set("perPage", String(perPage));
+      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    }
+    // Run once on mount: the server already seeded these values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Back / forward: restore the page from the URL, no scroll jump.
+  useEffect(() => {
+    if (!paged) return;
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const size = parsePerPage(params.get("perPage"));
+      const target = clampPage(parsePage(params.get("page")), calcTotalPages(totalRef.current, size));
+      if (target === pageRef.current && size === sizeRef.current) return;
+      void fetchPage(target, size);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [paged, fetchPage]);
+
+  // Facets from the current page's products.
   const facets = useMemo(() => {
     const brands = new Map<string, number>();
     const sizes = new Map<string, number>();
@@ -333,6 +433,14 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
     return out;
   }, [products, query, sort, brandSel, sizeSel, colorSel, maxPrice]);
 
+  const countLine = paged
+    ? query.trim() || activeFilterCount > 0
+      ? `${visible.length} of ${total} products on this page`
+      : total === 0
+        ? "0 products"
+        : `Showing ${(page - 1) * pageSize + 1} to ${Math.min(page * pageSize, total)} of ${total} products`
+    : `${visible.length} of ${total} products${products.length < total ? ` · ${products.length} loaded` : ""}`;
+
   const toggleIn = (setFn: React.Dispatch<React.SetStateAction<Set<string>>>, value: string) =>
     setFn((prev) => {
       const next = new Set(prev);
@@ -352,7 +460,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   return (
     <div className="shop-shell">
       <div className="shop-layout">
-        {/* SIDEBAR — the full static taxonomy tree, all four levels.
+        {/* SIDEBAR — SCOPED to the page (owner rule 2026-10-30). A
+            category page shows ONLY that category and its subtree;
+            /shop shows the 13 departments, collapsed. No counts.
             Static client-side render; the DB is never the source. */}
         <aside className="shop-sidebar">
           {parentHref ? (
@@ -369,20 +479,39 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
             </nav>
           )}
 
-          <div className="shop-nav-label">ALL DEPARTMENTS</div>
-          <ul className="shop-tree">
-            {taxonomy.map((dept) => (
-              <TreeNode
-                key={dept.slug}
-                node={dept}
-                path={[dept.slug]}
-                depth={0}
-                activePath={activePath}
-                expanded={expanded}
-                onToggle={toggleNode}
-              />
-            ))}
-          </ul>
+          {current ? (
+            <>
+              <div className="shop-nav-label">{current.node.name.toUpperCase()}</div>
+              <ul className="shop-tree">
+                <TreeNode
+                  key={slugs.join("/")}
+                  node={current.node}
+                  path={slugs}
+                  depth={0}
+                  activePath={activePath}
+                  expanded={expanded}
+                  onToggle={toggleNode}
+                />
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="shop-nav-label">ALL DEPARTMENTS</div>
+              <ul className="shop-tree">
+                {taxonomy.map((dept) => (
+                  <TreeNode
+                    key={dept.slug}
+                    node={dept}
+                    path={[dept.slug]}
+                    depth={0}
+                    activePath={activePath}
+                    expanded={expanded}
+                    onToggle={toggleNode}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
 
           <div className="shop-nav-label">COLLECTIONS</div>
           <nav className="shop-nav">
@@ -401,16 +530,13 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
         </aside>
 
         {/* MAIN */}
-        <div className="shop-content">
+        <div className="shop-content" id="shop-top">
           <div className="shop-crumb">{breadcrumbText}</div>
 
           <div className="shop-toolbar">
             <div>
               <h2 className="shop-title">{currentCategory}</h2>
-              <p className="shop-count">
-                {visible.length} of {total} products
-                {products.length < total ? ` · ${products.length} loaded` : ""}
-              </p>
+              <p className="shop-count">{countLine}</p>
             </div>
             <div className="shop-toolbar-right">
               <input
@@ -439,6 +565,22 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
                 <option value="price-desc">Price: High to low</option>
                 <option value="name">Name: A to Z</option>
               </select>
+              {paged && (
+                <label className="shop-perpage">
+                  <span>Show</span>
+                  <select
+                    className="shop-sort"
+                    value={pageSize}
+                    onChange={(e) => changePerPage(Number(e.target.value))}
+                    disabled={loadingPage}
+                    aria-label="Products per page"
+                  >
+                    {PER_PAGE_OPTIONS.map((n) => (
+                      <option key={n} value={n}>{n} per page</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
           </div>
 
@@ -525,8 +667,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
             </div>
           )}
 
-          {/* Product grid — server-seeded on first paint (no loading state).
-              "Load More" fetches subsequent pages via /api/products. */}
+          {/* Product grid — server-seeded on first paint, no loading state.
+              Paged shop pages fetch a page via /api/products on page
+              change; other grid pages use "Load More" the same way. */}
           <div className="shop-grid">
             {visible.length === 0 ? (
               <div className="shop-empty" style={{ gridColumn: "1/-1" }}>
@@ -534,7 +677,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
                 <p>
                   {products.length === 0
                     ? "This category’s catalog is still being populated."
-                    : "Try widening the filters, or load more products below."}
+                    : paged
+                      ? "Try widening the filters, or try another page."
+                      : "Try widening the filters, or load more products below."}
                 </p>
                 {products.length > 0 && activeFilterCount > 0 && (
                   <button type="button" className="button" onClick={clearFilters}>
@@ -557,25 +702,69 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
             )}
           </div>
 
-          {/* Load More — the only client-side fetch on this page. */}
-          {hasMore && (
-            <div className="shop-load-more" style={{ textAlign: "center", marginTop: 24 }}>
+          {/* Paged shop pages: numbered pagination (page state in the
+              URL). Other grid pages keep Load More, unchanged. */}
+          {paged ? (
+            <nav className="shop-pagination" aria-label="Product pages">
               <button
                 type="button"
-                className="button"
-                onClick={loadMore}
-                disabled={loadingMore}
+                className="shop-page-btn"
+                disabled={page <= 1 || loadingPage}
+                onClick={() => goToPage(page - 1)}
+                aria-label="Previous page"
               >
-                {loadingMore ? "Loading…" : `Load more (${total - products.length} remaining)`}
+                Previous
               </button>
-            </div>
+              {pageWindow(page, pages).map((item, i) =>
+                item === "…" ? (
+                  <span key={`gap-${i}`} className="shop-page-ellipsis" aria-hidden="true">…</span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`shop-page-btn${item === page ? " active" : ""}`}
+                    aria-current={item === page ? "page" : undefined}
+                    aria-label={`Go to page ${item}`}
+                    disabled={loadingPage}
+                    onClick={() => goToPage(item)}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                className="shop-page-btn"
+                disabled={page >= pages || loadingPage}
+                onClick={() => goToPage(page + 1)}
+                aria-label="Next page"
+              >
+                Next
+              </button>
+              <span className="shop-page-status">
+                {loadingPage ? "Loading…" : `Page ${page} of ${pages}`}
+              </span>
+            </nav>
+          ) : (
+            hasMore && (
+              <div className="shop-load-more" style={{ textAlign: "center", marginTop: 24 }}>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? "Loading…" : `Load more (${total - products.length} remaining)`}
+                </button>
+              </div>
+            )
           )}
         </div>
       </div>
 
-      {/* The owner's feature bands — Featured collections + Your
-          people — on every shop page, above the site footer. */}
-      <ShopFeatureBands />
+      {/* PromoBand is the ONE promo banner on a shop page (owner rule
+          2026-10-30): it renders at most once, at the first insertion
+          point only. No other band renders on shop pages. */}
     </div>
   );
 }

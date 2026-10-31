@@ -55,6 +55,9 @@ export interface DispatchLine {
   catalogVariantId: string | null;
   externalVariantId: string | null;
   designFileUrl: string | null;
+  /** Frozen design data from the order line — carried onto
+   *  fulfillment_items with the file URL. */
+  designSnapshot?: unknown;
 }
 
 export interface DispatchOutcome {
@@ -231,6 +234,7 @@ export async function dispatchMappedGroup(args: {
         order_item_id: l.itemId,
         supplier_catalog_variant_external_id: l.externalVariantId,
         placement_file_urls: l.designFileUrl ? [l.designFileUrl] : [],
+        design_snapshot: l.designSnapshot ?? null,
       })),
     );
     await log("DISPATCHED_TO_PRODUCTION", payload, data);

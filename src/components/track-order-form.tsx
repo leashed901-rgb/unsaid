@@ -12,11 +12,20 @@ import { useState } from "react";
 interface TrackResult {
   found: boolean;
   order?: { reference: string; status: string; placedAt: string; total: number };
+  erpStatus?: string | null;
   shipments?: {
     supplier: string;
     status: string;
     trackingNumber: string | null;
     trackingUrl: string | null;
+  }[];
+  warehouseShipments?: {
+    shipmentNumber: string | null;
+    status: string;
+    trackingNumber: string | null;
+    trackingUrl: string | null;
+    shippedAt: string | null;
+    deliveredAt: string | null;
   }[];
 }
 
@@ -143,26 +152,58 @@ export function TrackOrderForm() {
             })}
             {" · "}${result.order.total.toFixed(2)}
           </p>
-          {result.shipments && result.shipments.length > 0 ? (
-            result.shipments.map((s, i) => (
-              <div className="track-shipment" key={i}>
-                <b>
-                  {s.supplier}: {SHIPMENT_STATUS[s.status] ?? s.status}
-                </b>
-                {s.trackingNumber && (
-                  <p>
-                    Tracking number:{" "}
-                    {s.trackingUrl ? (
-                      <a href={s.trackingUrl} target="_blank" rel="noreferrer">
-                        {s.trackingNumber}
-                      </a>
-                    ) : (
-                      s.trackingNumber
-                    )}
-                  </p>
-                )}
-              </div>
-            ))
+          {(result.shipments?.length ?? 0) > 0 || (result.warehouseShipments?.length ?? 0) > 0 ? (
+            <>
+              {(result.shipments ?? []).map((s, i) => (
+                <div className="track-shipment" key={i}>
+                  <b>
+                    {s.supplier}: {SHIPMENT_STATUS[s.status] ?? s.status}
+                  </b>
+                  {s.trackingNumber && (
+                    <p>
+                      Tracking number:{" "}
+                      {s.trackingUrl ? (
+                        <a href={s.trackingUrl} target="_blank" rel="noreferrer">
+                          {s.trackingNumber}
+                        </a>
+                      ) : (
+                        s.trackingNumber
+                      )}
+                    </p>
+                  )}
+                </div>
+              ))}
+              {(result.warehouseShipments ?? []).map((s, i) => (
+                <div className="track-shipment" key={`warehouse-${i}`}>
+                  <b>
+                    Warehouse shipment{s.shipmentNumber ? ` ${s.shipmentNumber}` : ""}:{" "}
+                    {SHIPMENT_STATUS[s.status] ?? s.status}
+                  </b>
+                  {s.trackingNumber && (
+                    <p>
+                      Tracking number:{" "}
+                      {s.trackingUrl ? (
+                        <a href={s.trackingUrl} target="_blank" rel="noreferrer">
+                          {s.trackingNumber}
+                        </a>
+                      ) : (
+                        s.trackingNumber
+                      )}
+                    </p>
+                  )}
+                  {s.shippedAt && (
+                    <p>
+                      Shipped{" "}
+                      {new Date(s.shippedAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </>
           ) : (
             <p>
               Your pieces are made to order first — once they ship, the tracking will appear here

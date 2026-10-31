@@ -94,7 +94,7 @@ export default function AiEvalsPage() {
       {showForm && (
         <div className="bg-card border border-border rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input className={inputCls} placeholder="Eval name (e.g. Grooming QA suite)" value={form.eval_name} onChange={e => setForm({ ...form, eval_name: e.target.value })} />
+            <input className={inputCls} placeholder="Eval name (e.g. Quality check suite)" value={form.eval_name} onChange={e => setForm({ ...form, eval_name: e.target.value })} />
             <input className={inputCls} placeholder="Dataset ref (optional)" value={form.dataset_ref} onChange={e => setForm({ ...form, dataset_ref: e.target.value })} />
             <select className={inputCls} value={form.model_id} onChange={e => setForm({ ...form, model_id: e.target.value })}>
               <option value="">No model</option>

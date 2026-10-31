@@ -707,6 +707,81 @@ HELP_ARTICLES.push(
     ],
     keywords: "settings website cms storefront shop details configuration preferences",
   },
+  {
+    slug: "analytics",
+    title: "Analytics & Reports",
+    summary: "How the shop is doing — order value, orders, money collected, refunds, and returns — plus a way to ask your own questions of the records.",
+    what: [
+      "Analytics & Reports is the shop's scoreboard. Its figures come straight from the shop's own records: orders placed, payments that succeeded, refunds issued, and returns on file. Nothing here is guessed — if a figure can't be read, the page says so instead of showing a made-up number.",
+      "The figures are grouped so you can tell two things apart that look alike: order value (what customers ordered, even before payment) and cash collected (payments that actually succeeded). Revenue is not profit — profit lives in the Accounting reports, after expenses.",
+    ],
+    doHere: [
+      "See the shop's headline figures: order value, orders, cash collected, refunds, and returns.",
+      "Break orders down by status to see what's still moving through the shop.",
+      "Open Reports Explorer to ask your own question of the records and download the answer.",
+    ],
+    tasks: [
+      {
+        title: "See how the shop is doing",
+        steps: [
+          "Open Analytics & Reports from the menu.",
+          "Read the headline figures at the top: order value, orders, cash collected, refunds issued, and returns on record.",
+          "Check the orders-by-status list underneath to see where orders sit right now.",
+          "For the money story in full — profit, the balance sheet, the trial balance — follow the Reports doors to the Accounting reports.",
+        ],
+      },
+      {
+        title: "Ask your own question in Reports Explorer",
+        steps: [
+          "From Analytics & Reports, open Reports Explorer.",
+          "Pick what you want to count and over how many days, then run it to see it day by day.",
+          "Download the result as a spreadsheet if you want to keep it or share it.",
+          "Saved questions can run on a schedule, so a regular report lands without you asking twice.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A figure shows nothing at all? That usually means there are no records of that kind yet — an empty shop shows honest zeros, not errors. If the whole page says its figures aren't reaching it, try again in a minute; the report doors below still read the same records.",
+      "Order value and cash collected don't match? They shouldn't: order value counts orders when they're placed, cash collected counts payments that succeeded. Unpaid orders explain the gap.",
+    ],
+    keywords: "analytics reports figures revenue orders refunds returns explorer statistics scoreboard",
+  },
+  {
+    slug: "trust-safety",
+    title: "Trust & Safety",
+    summary: "The desk that keeps the shop fair and safe: identity checks, risk, disputes, fraud review, policies, moderation, appeals, and the audit trail.",
+    what: [
+      "Trust & Safety is where the shop's safety work lives. Identity and business checks, risky orders and listings, disputes and chargebacks, fraud investigations, the shop's policies, items held for moderation, appeals against decisions — and the audit log that records every decision, so nothing happens in secret.",
+      "Work here is review work: look at the evidence on each case, decide, and the decision is written to the audit log. Nothing here changes an order or a payment by itself — money actions go through their own approvals.",
+    ],
+    doHere: [
+      "Review identity and business checks waiting for a decision.",
+      "Work through open violations, disputes, and fraud investigations, one case at a time.",
+      "Check the moderation queue and the audit log.",
+    ],
+    tasks: [
+      {
+        title: "Review a case waiting for a decision",
+        steps: [
+          "Open Trust & Safety from the menu and pick the section on the left — verification, risk, disputes, fraud, moderation, or appeals.",
+          "Open the case and read what's on file: what happened, when, and what evidence is attached.",
+          "Decide, and record the decision. It lands in the audit log automatically.",
+        ],
+      },
+      {
+        title: "Check the audit trail",
+        steps: [
+          "Open Trust & Safety and pick the Audit Log section.",
+          "Find the decision you want to check — every trust decision is on the record, with who made it and when.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "A case looks empty? Some cases arrive with only a report and no evidence yet — check back after the next update, or look for the same person or listing in the other sections.",
+      "You decided something and can't find it? Look in the Audit Log — if it's not there, the decision didn't save, and the case is still waiting.",
+    ],
+    keywords: "trust safety verification risk disputes fraud moderation appeals audit compliance policies identity",
+  },
 );
 
 HELP_ARTICLES.push(

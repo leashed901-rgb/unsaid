@@ -3,7 +3,7 @@ import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
 import { getStripeFromVault } from "@/lib/stripe-customer";
 import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
-import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
+import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
 import { quoteShipping, persistOrderEstimates } from "@/lib/commerce/shipping";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
@@ -143,13 +143,27 @@ export async function POST(req: NextRequest) {
     shipping_method: methodLabel,
   }).eq("id", order.id);
 
-  // 6. Order items — design carriage included (publication id + print-file
-  // snapshot resolved now, so fulfillment never chases the studio).
+  // 6. Order items — design carriage included (publication id +
+  // print-file snapshot resolved now, so fulfillment never chases
+  // the studio) AND the design data itself, frozen at order time:
+  // design_snapshot carries the studio's saved canvas node tree, so
+  // the order line — and everything downstream of it — reads what
+  // was actually bought even if the design is later edited or
+  // deleted. A missing snapshot never fails checkout; the file-URL
+  // snapshot and the publication link still carry the line.
   const itemRows: any[] = [];
   for (const pi of pricedItems) {
     let snapshot: string | null = (pi as any).design_file_snapshot_url ?? null;
     if (!snapshot && pi.design_publication_id) {
       snapshot = await resolveDesignSnapshot(sb, pi.design_publication_id);
+    }
+    let designSnapshot: unknown = null;
+    if (pi.design_publication_id) {
+      try {
+        designSnapshot = await resolveDesignDataSnapshot(sb, pi.design_publication_id);
+      } catch {
+        designSnapshot = null;
+      }
     }
     itemRows.push({
       order_id: order.id,
@@ -158,6 +172,7 @@ export async function POST(req: NextRequest) {
       supplier_catalog_variant_id: pi.supplier_catalog_variant_id,
       design_publication_id: pi.design_publication_id,
       design_file_snapshot_url: snapshot,
+      design_snapshot: designSnapshot,
       quantity: pi.quantity,
       unit_price: pi.unit_price,
     });

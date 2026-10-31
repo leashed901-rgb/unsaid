@@ -9,11 +9,12 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
-import { taxonomy } from "@/lib/taxonomy";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
 import { AssistantPanel } from "@/components/assistant-panel";
 import { AccountFlyout } from "@/components/account-flyout";
-import { CookieNotice } from "@/components/cookie-notice";
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { OPEN_PREFERENCES_EVENT } from "@/lib/consent";
+import { PagePopup } from "@/components/page-popup";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -46,6 +47,33 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       live = false;
     };
   }, []);
+
+  // Per-page banner (Website → Banners): the ONE published banner for
+  // this exact page, if any. When one exists it REPLACES the global
+  // strip above — never both, never boxed, never stacked. The bar
+  // stays the same full-width strip; only its words, colors and
+  // optional full-bleed image change.
+  // (pathname is declared here, above this effect, because the
+  // component's original declaration sat below it and TS rightly
+  // refused the use-before-declaration.)
+  const pathname = usePathname();
+  const [pageBanner, setPageBanner] = useState<{
+    title: string; body: string; cta_label: string; cta_href: string;
+    bg_color: string; text_color: string; image_url: string; dismissible: boolean;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setPageBanner(null);
+    fetch(`/api/public/website/banners?placement=${encodeURIComponent(pathname)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (live) setPageBanner(d?.banner ?? null);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, [pathname]);
 
   // Website Settings for the chrome: the footer's Privacy/Terms
   // destinations and the cookie notice copy, from Website → Settings.
@@ -173,7 +201,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   // copied verbatim from the user's HTML mockup. The auth pages (login,
   // signup, and the /advertise advertiser door) likewise render bare, in
   // the AuthShell pattern.
-  const pathname = usePathname();
+  // (pathname is declared above, with the other hooks.)
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/ads") ||
@@ -187,6 +215,27 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {pageBanner ? (
+        <div
+          className="announcement"
+          style={{
+            background: pageBanner.bg_color,
+            color: pageBanner.text_color,
+            ...(pageBanner.image_url
+              ? { backgroundImage: `url(${pageBanner.image_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+              : {}),
+          }}
+        >
+          <span className="announce-dot" />{" "}
+          {pageBanner.cta_href ? (
+            <Link href={pageBanner.cta_href} style={{ color: "inherit", textDecoration: "none" }}>
+              {pageBanner.title || pageBanner.body} <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>{pageBanner.title || pageBanner.body} <ArrowRight size={13} /></>
+          )}
+        </div>
+      ) : (
       <div className="announcement">
         <span className="announce-dot" />{" "}
         {banner ? (
@@ -201,6 +250,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <>A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} /></>
         )}
       </div>
+      )}
 
       <header className="site-header">
         <button className="icon-btn mobile-menu-trigger" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
@@ -271,59 +321,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <div className="art-orb" />
               </div>
             </div>
-            {activeMenu === "Shop" ? (
-              /* Shop mega menu — generated from the STATIC taxonomy
-                 (13 departments, 251 nodes). Every link is a real
-                 /shop page in the static tree: no 404s, no hardcoded
-                 category links. */
-              <div className="mega-groups">
-                {taxonomy.map((dept) => (
-                  <div className="mega-group" key={dept.slug}>
-                    <h3>
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        {dept.name}
-                      </Link>
-                    </h3>
-                    {dept.children.slice(0, 7).map((child) => (
-                      <Link
-                        href={`/shop/${dept.slug}/${child.slug}`}
-                        key={child.slug}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        {child.name} <ArrowUpRight size={12} />
-                      </Link>
-                    ))}
-                    {dept.children.length > 7 && (
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        View all {dept.name} <ArrowUpRight size={12} />
-                      </Link>
-                    )}
-                    {dept.children.length === 0 && (
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        Shop {dept.name} <ArrowUpRight size={12} />
-                      </Link>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mega-groups">
-                {menus[activeMenu].groups.map((group) => (
-                  <div className="mega-group" key={group.title}>
-                    <h3>{group.title}</h3>
-                    {group.links.map((link) => (
-                      <Link
-                        href={link.href}
-                        key={link.label}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        {link.label} <ArrowUpRight size={12} />
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
+            {/* Every mega menu renders its groups from the menu config
+                (src/lib/catalog.ts). Shop = the 13 departments in 4
+                groups, no subcategories. */}
+            <div className="mega-groups">
+              {menus[activeMenu].groups.map((group) => (
+                <div className="mega-group" key={group.title}>
+                  <h3>{group.title}</h3>
+                  {group.links.map((link) => (
+                    <Link
+                      href={link.href}
+                      key={link.label}
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      {link.label} <ArrowUpRight size={12} />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </section>
         </div>
       )}
@@ -354,6 +370,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
             <Link href="/help/accessibility">Accessibility</Link>
             <Link href="/sitemap">Sitemap</Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREFERENCES_EVENT))}
+              style={{ background: "none", border: 0, cursor: "pointer", padding: 0, font: "inherit", color: "inherit" }}
+            >
+              Cookie preferences
+            </button>
           </div>
           <span className="footer-location">Designed for connection <span>✳</span></span>
         </div>
@@ -499,20 +522,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <X size={22} />
               </button>
             </div>
-            {/* Shop departments — from the static taxonomy tree. */}
-            {taxonomy.map((dept) => (
-              <details key={dept.slug} className="mobile-menu-group">
-                <summary>{dept.name}<Plus size={16} /></summary>
-                <Link href={`/shop/${dept.slug}`} onClick={() => setMobileMenu(false)}>
-                  All {dept.name}
-                </Link>
-                {dept.children.map((child) => (
+            {/* Shop departments — the same 13 departments in 4 groups
+                as the desktop mega menu (menus.Shop.groups); no
+                subcategories, consistent by construction. */}
+            {menus.Shop.groups.map((group) => (
+              <details key={group.title} className="mobile-menu-group">
+                <summary>{group.title}<Plus size={16} /></summary>
+                {group.links.map((link) => (
                   <Link
-                    key={child.slug}
-                    href={`/shop/${dept.slug}/${child.slug}`}
+                    key={link.href}
+                    href={link.href}
                     onClick={() => setMobileMenu(false)}
                   >
-                    {child.name}
+                    {link.label}
                   </Link>
                 ))}
               </details>
@@ -544,13 +566,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Shopping assistant + account flyout + cookie notice. */}
+      {/* Shopping assistant + account flyout + cookie consent. */}
       <AssistantPanel />
       <AccountFlyout />
-      <CookieNotice
-        text={siteSettings?.cookieConsentText ?? null}
-        privacyUrl={siteSettings?.privacyPolicyUrl ?? null}
-      />
+      <PagePopup />
+      <CookieConsent />
     </>
   );
 }

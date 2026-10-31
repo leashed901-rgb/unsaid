@@ -261,6 +261,11 @@ names where it happens, so any helper can trace a stuck order.
    - **Gooten, Teemill, and SpreadConnect cannot receive orders
      yet** — their lines are held with a plain explanation (doc
      02). Nothing is ever silently dropped.
+   - **Plainly: every order still needs its manual push in the Orders
+     module.** Nothing in this flow submits an order to a factory on
+     its own — not checkout, not payment, not the ERP twin. Until a
+     staff member presses Push on that order in the Orders module,
+     the order has gone nowhere, no matter how paid it is.
 5. **Tracking flows back.** Every ten minutes the tracking clock
    asks Printful about submitted orders; when a shipment exists,
    its tracking number and link are written onto the fulfillment,

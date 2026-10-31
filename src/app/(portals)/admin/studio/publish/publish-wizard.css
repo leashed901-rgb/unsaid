@@ -282,108 +282,73 @@
   margin: 0;
 }
 
-/* ---- Forms + choices (Steps 3–5, CP2b) ----
-   All control labels dark ink #202126 in every state — selection is
-   shown by border/background/weight, never by fading text. */
+/* ---- Fields + choice lists (Steps 3–5; same kit as Steps 1–2) ---- */
 .pw-field {
-  margin-bottom: 14px;
+  margin-bottom: 15px;
 }
 .pw-field label {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  margin-bottom: 7px;
   color: #202126;
-  margin-bottom: 5px;
 }
-.pw-input,
-.pw-select,
-.pw-textarea {
+.pw-field input,
+.pw-field select,
+.pw-field textarea {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid #c9c9d2;
   border-radius: 9px;
-  padding: 9px 11px;
-  font-size: 13px;
-  color: #202126;
+  padding: 10px;
   background: #fff;
+  color: #202126;
+  font-size: 13px;
   font-family: inherit;
 }
-.pw-textarea {
-  line-height: 1.55;
+.pw-field textarea {
   resize: vertical;
 }
-.pw-choices {
+.pw-radio-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 3px;
+  margin-bottom: 14px;
 }
-.pw-choice {
+.pw-radio-row {
   display: flex;
-  gap: 10px;
   align-items: flex-start;
-  border: 1px solid #d8d8e0;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e4e4ea;
   border-radius: 10px;
-  padding: 11px 13px;
   font-size: 13px;
-  line-height: 1.55;
   color: #202126;
   cursor: pointer;
-  background: #fff;
 }
-.pw-choice input {
+.pw-radio-row input {
   margin-top: 2px;
   flex: none;
 }
-.pw-choice .pw-choice-title {
-  display: block;
-  font-weight: 700;
-  color: #202126;
+.pw-radio-row:hover {
+  border-color: #b7aaff;
+  background: #faf9ff;
 }
-.pw-choice-selected {
-  border-color: #7258e8;
-  background: #f4f2ff;
+.pw-radio-meta {
+  color: #3f4048;
+  font-weight: 400;
 }
-.pw-choice-disabled {
-  cursor: not-allowed;
-  background: #f7f7fa;
-  color: #202126;
+.pw-inline-create {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 10px 34px;
 }
-.pw-lock {
-  background: #fdecea;
-  border: 1px solid #e5a49f;
-  color: #202126;
-  border-radius: 10px;
-  padding: 12px 14px;
+.pw-inline-create input {
+  flex: 1;
+  border: 1px solid #c9c9d2;
+  border-radius: 9px;
+  padding: 10px;
   font-size: 13px;
-  line-height: 1.6;
-  margin-top: 14px;
-}
-.pw-priceblock {
-  border: 1px solid #d8d8e0;
-  border-radius: 10px;
-  padding: 14px;
-  margin-top: 6px;
-}
-.pw-pricelist {
-  margin: 0 0 12px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 14px;
-  font-size: 13px;
-  line-height: 1.55;
-}
-.pw-pricelist dt {
-  font-weight: 700;
+  font-family: inherit;
   color: #202126;
-}
-.pw-pricelist dd {
-  margin: 0;
-  color: #202126;
-}
-.pw-proof-url {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.5;
-  word-break: break-all;
-  margin: 0 0 6px;
 }

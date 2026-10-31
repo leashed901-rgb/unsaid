@@ -14,26 +14,30 @@
  *
  * Products are server-fetched (unstable_cache, 5-min revalidate) and
  * passed as props; the client grid seeds useState from them — no
- * fetch, no "Loading…" state on first paint. fetch() is only used for
- * "Load More", which hits the same static mapping via /api/products.
+ * fetch, no "Loading…" state on first paint. The page and per-page
+ * come from the URL (?page=, ?perPage= 25/50/100, clamped to the
+ * last page); page changes fetch that page via /api/products, which
+ * hits the same static mapping as the server first page.
  *
- * The sidebar renders the FULL static tree (ShopApp) — never a
- * DB-rendered sidebar.
+ * The sidebar is SCOPED to the current category (ShopApp) — the
+ * current node plus its children only, never all departments.
+ * It is still static-tree rendered, never DB-rendered.
  */
 
 import ShopApp from "../shop-app";
 import { findCategoryByPath, flattenTaxonomy } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
+import { parsePage, parsePerPage, totalPages, clampPage } from "@/lib/shop-pagination";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-const PER_PAGE = 32;
-
 export default async function ShopCategoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug: rawSlug } = await params;
   // Route params arrive percent-encoded in this Next build (proven by
@@ -53,9 +57,30 @@ export default async function ShopCategoryPage({
   const found = slug.length ? findCategoryByPath(slug) : null;
   if (slug.length && !found) notFound();
 
-  const { products, total } = slug.length
-    ? await fetchProductsForStaticPath(path, PER_PAGE, 0)
+  const sp = (await searchParams) ?? {};
+  const perPage = parsePerPage(sp.perPage);
+  const requestedPage = parsePage(sp.page);
+  const first = slug.length
+    ? await fetchProductsForStaticPath(path, perPage, (requestedPage - 1) * perPage)
     : { products: [], total: 0 };
+  let total = first.total;
+  let products = first.products;
+  let page = clampPage(requestedPage, totalPages(total, perPage));
+  if (slug.length && requestedPage > 1 && total === 0) {
+    // Out-of-range page: the fetch layer reports total 0 when the
+    // offset is past the data, so the true total is unknown from
+    // that fetch. Probe page 1 for the true total, then clamp.
+    // (A genuinely empty category probes to 0 and stays on page 1.)
+    const probe = await fetchProductsForStaticPath(path, perPage, 0);
+    total = probe.total;
+    page = clampPage(requestedPage, totalPages(total, perPage));
+    products =
+      page === 1
+        ? probe.products
+        : (await fetchProductsForStaticPath(path, perPage, (page - 1) * perPage)).products;
+  } else if (page !== requestedPage && slug.length) {
+    products = (await fetchProductsForStaticPath(path, perPage, (page - 1) * perPage)).products;
+  }
 
   return (
     <ShopApp
@@ -63,7 +88,9 @@ export default async function ShopCategoryPage({
       slugs={slug}
       initialProducts={products}
       initialTotal={total}
-      perPage={PER_PAGE}
+      perPage={perPage}
+      initialPage={page}
+      paged
     />
   );
 }

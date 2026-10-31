@@ -15,14 +15,17 @@ import ShippingLabelModal from '@/components/pawz/ShippingLabelModal';
 // SLA: unfulfilled orders are due 48h after creation (tree §2.1 Order Details → SLA)
 const SLA_HOURS = 48;
 
-type OrderItem = { id: string; name: string; quantity: number; unitPrice: string; warehouses: string | null };
-type Pet = { id: string; name: string; breed: string | null };
+type OrderItem = { id: string; name: string; quantity: number; unitPrice: string; warehouses: string | null; designSnapshot?: unknown };
 type Order = {
   id: string; email: string; customerId: string | null; customerName: string | null;
   status: string; paymentStatus: string; fulfillmentStatus: string; fulfillmentMethod: string | null;
   subtotal: string; totalAmount: string; shippingAddress: string | null; notes: string | null;
   trackingNumber: string | null; carrier: string | null; trackingStatus: string | null;
-  createdAt: string; itemCount: number; items: OrderItem[]; pets: Pet[];
+  createdAt: string; itemCount: number; items: OrderItem[];
+  // W6 merged ledger: 'erp' = ERP ledger of truth (detail: /admin/orders/[id]),
+  // 'commerce' = manual retail rows (existing commerce sub-routes),
+  // 'storefront' = checkout order with no ERP twin yet.
+  source?: string; orderNumber?: string | null; detailHref?: string;
 };
 
 const FILTERS = [
@@ -38,8 +41,10 @@ function matchesFilter(o: Order, f: string): boolean {
   const fs = String(o.fulfillmentStatus || '').toUpperCase();
   const isPickup = (o.fulfillmentMethod || '').toLowerCase().includes('pickup');
   switch (f) {
-    case 'unfulfilled': return fs === 'PENDING' || fs === 'UNFULFILLED' || fs === 'PROCESSING';
-    case 'ready': return fs === 'PROCESSING' || (fs === 'PENDING' && !isPickup);
+    // W6: ERP statuses join the same buckets — confirmed/in_production
+    // are unfulfilled work, ready_to_ship is ready work.
+    case 'unfulfilled': return ['PENDING', 'UNFULFILLED', 'PROCESSING', 'CONFIRMED', 'IN_PRODUCTION'].includes(fs);
+    case 'ready': return fs === 'READY_TO_SHIP' || fs === 'PROCESSING' || (fs === 'PENDING' && !isPickup);
     case 'pickup': return isPickup && fs !== 'DELIVERED' && fs !== 'DISPATCHED';
     case 'shipped': return fs === 'SHIPPED';
     case 'delivered': return fs === 'DELIVERED' || fs === 'DISPATCHED';
@@ -78,6 +83,8 @@ export default function OrdersPage() {
   const [sellerQuery, setSellerQuery] = useState('');
   const [facet, setFacet] = useState<string>('');
   const [facetCounts, setFacetCounts] = useState<{ all: number; sla_breach: number; late: number; stuck: number } | null>(null);
+  // W6 merged ledger: per-source row counts from the API, rendered in the header.
+  const [sourceCounts, setSourceCounts] = useState<{ erp: number; commerce: number; storefront: number } | null>(null);
 
   // Quick action hooks — tree §4 order actions
   const createOrder = useCreateOrder();
@@ -104,6 +111,7 @@ export default function OrdersPage() {
       const data = res.ok ? await res.json() : { orders: [] };
       setOrders(data.orders || []);
       if (data.facets) setFacetCounts(data.facets);
+      if (data.sources) setSourceCounts(data.sources);
     } catch { /* keep empty, honest */ }
     setLoading(false);
   }
@@ -376,7 +384,7 @@ export default function OrdersPage() {
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-        <p className="text-sm text-muted-foreground mt-1">{orders.length} orders from commerce_orders</p>
+        <p className="text-sm text-muted-foreground mt-1">{orders.length} orders — ERP ledger (authoritative){sourceCounts ? ` · ${sourceCounts.erp} ERP + ${sourceCounts.commerce} manual retail + ${sourceCounts.storefront} storefront awaiting an ERP twin` : ''}. Every paid order still needs its manual push in the Orders module — nothing here submits to a supplier on its own.</p>
       </div>
 
       {/* Quick actions — tree §4 order actions */}
@@ -510,7 +518,7 @@ export default function OrdersPage() {
           <thead className="bg-muted">
             <tr>
               <th className="p-3 text-left">Order ID</th>
-              <th className="p-3 text-left">Customer &amp; Pet</th>
+              <th className="p-3 text-left">Customer</th>
               <th className="p-3 text-left">Items</th>
               <th className="p-3 text-left">Total</th>
               <th className="p-3 text-left">Method</th>
@@ -525,15 +533,11 @@ export default function OrdersPage() {
           <tbody>
             {visibleOrders.map(o => {
               const sla = slaInfo(o);
-              const petLabel = o.pets.length === 0 ? null
-                : o.pets.length === 1 ? `${o.pets[0].name}${o.pets[0].breed ? ` (${o.pets[0].breed})` : ''}`
-                : `${o.pets.length} pets`;
               return (
                 <tr key={o.id} className="border-t border-border hover:bg-muted/50">
-                  <td className="p-3 font-mono text-xs"><a href={`/admin/order-details?id=${o.id}`} className="underline decoration-dotted underline-offset-4 hover:text-foreground" title="View order details">{o.id.slice(0, 8)}</a></td>
+                  <td className="p-3 font-mono text-xs"><a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="underline decoration-dotted underline-offset-4 hover:text-foreground" title="View order details">{o.orderNumber || o.id.slice(0, 8)}</a><div className="text-[10px] text-muted-foreground">{o.source === 'erp' ? 'ERP ledger' : o.source === 'storefront' ? 'Storefront · no ERP twin yet' : o.source === 'commerce' ? 'Manual retail' : ''}</div></td>
                   <td className="p-3">
                     <div className="font-medium">{o.customerName || o.email || '—'}</div>
-                    {petLabel && <div className="text-xs text-muted-foreground">{petLabel}</div>}
                   </td>
                   <td className="p-3 text-xs">
                     {o.items.length === 0 ? '—' : (
@@ -542,6 +546,15 @@ export default function OrdersPage() {
                         <div className="text-muted-foreground truncate max-w-[180px]">{o.items.map(i => i.name).join(', ')}</div>
                         {o.items.some(i => i.warehouses) && (
                           <div className="text-muted-foreground">{[...new Set(o.items.map(i => i.warehouses).filter(Boolean))].join(', ')}</div>
+                        )}
+                        {/* W3e/W6 read-only: frozen studio canvas JSON, for
+                            observability / reprint recovery only. Suppliers
+                            print from the design FILES, never this JSON. */}
+                        {o.items.some(i => i.designSnapshot != null) && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-brand-teal">Design snapshot{o.items.filter(i => i.designSnapshot != null).length > 1 ? `s (${o.items.filter(i => i.designSnapshot != null).length})` : ''} on file (read-only)</summary>
+                            <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 text-[10px] text-muted-foreground">{(() => { try { const s = JSON.stringify(o.items.find(i => i.designSnapshot != null)?.designSnapshot, null, 2) || ''; return s.length > 2000 ? s.slice(0, 2000) + '… (truncated)' : s; } catch { return 'Unrenderable snapshot.'; } })()}</pre>
+                          </details>
                         )}
                       </div>
                     )}
@@ -590,7 +603,21 @@ export default function OrdersPage() {
                         <button onClick={() => updateOrder(o.id)} className="text-green-600 hover:underline text-xs">Save</button>
                         <button onClick={() => setEditingId(null)} className="text-muted-foreground text-xs">Cancel</button>
                       </div>
-                    ) : (
+                    ) : (<>
+                      {/* W6: commerce sub-routes (edit/cancel/reroute/label/slip/
+                          refund/handoff/escalate/alert) read commerce_orders
+                          only — they must never receive an ERP or storefront
+                          id. Non-commerce rows get their real detail surface
+                          instead: ERP rows are worked (transition, note,
+                          supplier push) on /admin/orders/[id]; storefront
+                          orphans are worked from Ecommerce orders until
+                          their webhook twin lands. */}
+                      {o.source === 'erp' || o.source === 'storefront' ? (
+                        <div className="flex flex-wrap gap-2">
+                          <a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="text-xs underline" title="View order details">View</a>
+                          <span className="text-xs text-muted-foreground">{o.source === 'erp' ? 'Work it on its detail page — transition, notes, supplier push.' : 'No ERP twin yet — paid orders gain one via the Stripe webhook.'}</span>
+                        </div>
+                      ) : (
                       <div className="flex flex-wrap gap-2">
                         <button onClick={() => { setEditingId(o.id); setEditForm({ fulfillment_status: o.fulfillmentStatus || 'pending', tracking_number: o.trackingNumber || '', carrier: o.carrier || '' }); }} className="text-brand-teal hover:underline text-xs">Edit</button>
                         <a href={`/admin/order-details?id=${o.id}`} className="text-xs underline" title="View order details">View</a>
@@ -611,6 +638,8 @@ export default function OrdersPage() {
                           <button onClick={() => doRefund(o)} className="text-xs underline" title="Force refund via the finance refund spine (C2)">Refund</button>
                         )}
                       </div>
+                      )}
+                      </>
                     )}
                   </td>
                 </tr>

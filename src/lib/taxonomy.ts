@@ -1,4 +1,4 @@
-// Static taxonomy — 13 L1 departments, 278 nodes, 4 levels deep.
+// Static taxonomy — 13 L1 departments, 265 nodes, 4 levels deep.
 // Hardcoded, no database calls. Client-side rendered.
 
 export interface TaxonomyNode {
@@ -37,7 +37,6 @@ export const taxonomy: TaxonomyNode[] = [
         children: [
           { name: "Flip flops", slug: "flip-flops", count: 2, children: [] },
           { name: "Shoes", slug: "shoes", count: 10, children: [] },
-          { name: "Socks", slug: "socks", count: 7, children: [] },
           { name: "Socks", slug: "socks", count: 7, children: [] },
         ],
       },
@@ -79,8 +78,6 @@ export const taxonomy: TaxonomyNode[] = [
         count: 45,
         children: [
           { name: "Bottoms", slug: "bottoms", count: 45, children: [] },
-          { name: "Bottoms", slug: "bottoms", count: 45, children: [] },
-          { name: "Bottoms", slug: "bottoms", count: 45, children: [] },
         ],
       },
       {
@@ -96,9 +93,6 @@ export const taxonomy: TaxonomyNode[] = [
         slug: "hoodies-and-sweatshirts",
         count: 121,
         children: [
-          { name: "Hoodies", slug: "hoodies", count: 3659, children: [] },
-          { name: "Hoodies", slug: "hoodies", count: 3659, children: [] },
-          { name: "Hoodies", slug: "hoodies", count: 3659, children: [] },
           { name: "Hoodies", slug: "hoodies", count: 3659, children: [] },
           { name: "Pullover hoodies", slug: "pullover-hoodies", count: 0, children: [] },
           { name: "Sweatshirts", slug: "sweatshirts", count: 28, children: [] },
@@ -134,7 +128,6 @@ export const taxonomy: TaxonomyNode[] = [
         count: 22,
         children: [
           { name: "Outerwear", slug: "outerwear", count: 22, children: [] },
-          { name: "Outerwear", slug: "outerwear", count: 22, children: [] },
           { name: "Zip Jackets & Outwear", slug: "zip-jackets-and-outwear", count: 0, children: [] },
         ],
       },
@@ -144,8 +137,6 @@ export const taxonomy: TaxonomyNode[] = [
         count: 15,
         children: [
           { name: "Swimwear", slug: "swimwear", count: 15, children: [] },
-          { name: "Swimwear", slug: "swimwear", count: 15, children: [] },
-          { name: "Swimwear", slug: "swimwear", count: 15, children: [] },
         ],
       },
       {
@@ -154,8 +145,6 @@ export const taxonomy: TaxonomyNode[] = [
         count: 146,
         children: [
           { name: "T-Shirts", slug: "t-shirts", count: 5201, children: [] },
-          { name: "T-Shirts", slug: "t-shirts", count: 5201, children: [] },
-          { name: "T-Shirts", slug: "t-shirts", count: 5201, children: [] },
           {
             name: "Tops",
             slug: "tops",
@@ -163,7 +152,6 @@ export const taxonomy: TaxonomyNode[] = [
             children: [
               { name: "Graphic tees", slug: "graphic-tees", count: 0, children: [] },
               { name: "Premium Tees", slug: "premium-tees", count: 0, children: [] },
-              { name: "Tops", slug: "tops", count: 5, children: [] },
               { name: "Tops", slug: "tops", count: 5, children: [] },
             ],
           },
@@ -651,7 +639,6 @@ export const taxonomy: TaxonomyNode[] = [
         count: 5,
         children: [
           { name: "Candles", slug: "candles", count: 3, children: [] },
-          { name: "Candles", slug: "candles", count: 3, children: [] },
           { name: "Jar candles", slug: "jar-candles", count: 0, children: [] },
           { name: "Room sprays", slug: "room-sprays", count: 0, children: [] },
           { name: "Spa Sets", slug: "spa-sets", count: 0, children: [] },
@@ -671,7 +658,7 @@ export interface FlatTaxonomyNode {
   depth: number;
 }
 
-/** Flatten the whole static tree (278 nodes) in display order. */
+/** Flatten the whole static tree (265 nodes) in display order. */
 export function flattenTaxonomy(): FlatTaxonomyNode[] {
   const out: FlatTaxonomyNode[] = [];
   const walk = (nodes: TaxonomyNode[], path: string[], names: string[], depth: number) => {

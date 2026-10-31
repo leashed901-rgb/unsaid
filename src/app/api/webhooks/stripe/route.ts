@@ -4,7 +4,7 @@ import { getStripeFromVault } from "@/lib/stripe-customer";
 import { getIntegrationKey } from "@/lib/integrations/keys";
 import { sendOrderConfirmationEmail } from "@/lib/commerce/order-email";
 import { resolveLineSupplier } from "@/lib/commerce/supplier-routing";
-import { resolveDesignSnapshot } from "@/lib/commerce/design-snapshot";
+import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 import { ensureErpTwin } from "@/lib/orders/twin";
@@ -142,12 +142,15 @@ export async function POST(req: NextRequest) {
   const { data: items } = await sb
     .from("order_items")
     .select(
-      "id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, quantity"
+      "id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, design_snapshot, quantity"
     )
     .eq("order_id", orderId);
 
   // Carry the design file snapshot through: a published design's print file
   // must be reachable from the order item fulfillment works from.
+  // Orders placed before the design-data snapshot existed get their
+  // design_snapshot backfilled here too, so the payment-time record
+  // carries the design data itself — not just the file URL.
   let designSnapshotsFilled = 0;
   for (const item of items ?? []) {
     if (item.design_publication_id && !item.design_file_snapshot_url) {
@@ -159,6 +162,20 @@ export async function POST(req: NextRequest) {
           .eq("id", item.id);
         item.design_file_snapshot_url = snapshot;
         designSnapshotsFilled++;
+      }
+    }
+    if (item.design_publication_id && !item.design_snapshot) {
+      try {
+        const dataSnapshot = await resolveDesignDataSnapshot(sb, item.design_publication_id);
+        if (dataSnapshot) {
+          await sb
+            .from("order_items")
+            .update({ design_snapshot: dataSnapshot })
+            .eq("id", item.id);
+          item.design_snapshot = dataSnapshot;
+        }
+      } catch {
+        /* backfill is best-effort; the payment flow never fails for it */
       }
     }
   }
