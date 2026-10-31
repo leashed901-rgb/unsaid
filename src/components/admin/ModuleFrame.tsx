@@ -33,12 +33,17 @@ interface Match {
   activeHref: string;
 }
 
-function resolve(pathname: string, allowedModules: ModuleCode[] | null): Match | null {
+function resolve(pathname: string, _allowedModules: ModuleCode[] | null): Match | null {
+  // The on-page sidebar renders for the section that OWNS the current
+  // URL — longset matching child href wins. The allowedModules filter
+  // is NOT applied here: if you're on a page, the gate already cleared
+  // your access, so its module's sidebar must show. (Hiding the rail
+  // when a grants fetch returns a non-null array that excludes the
+  // current module left a blank screen — the flyout is where the
+  // grants filter belongs.)
   let best: { section: AdminNavSection; activeHref: string; len: number } | null = null;
   for (const section of ADMIN_NAV_TREE) {
     if (SKIP_SECTION_IDS.has(section.id)) continue;
-    if (section.module && allowedModules !== null && !new Set(allowedModules).has(section.module))
-      continue;
     if (!section.children) continue;
     for (const child of section.children) {
       const hit = pathname === child.href || pathname.startsWith(child.href + "/");

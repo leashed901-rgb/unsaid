@@ -124,8 +124,8 @@ export default function AdminSearchPalette({ open, onClose }: { open: boolean; o
       try {
         const res = await fetch(`/api/admin/search?q=${encodeURIComponent(q.trim())}&type=all&limit=5`, { signal: ctrl.signal });
         const j = await res.json();
-        // type=all returns an array of {type, data, total}
-        const groups = Array.isArray(j) ? j : (j.data && Array.isArray(j.data[0]) ? j.data : []);
+        // type=all returns { results: [{type, data, total}, ...], type, total }
+        const groups: any[] = Array.isArray(j) ? j : (j.results ?? []);
         const flat: ResultItem[] = [];
         for (const g of groups) {
           if (g && g.data) flat.push(...toItems(g.type, g.data));
