@@ -37,6 +37,7 @@ export function PagePopup() {
 
   useEffect(() => {
     let live = true;
+    let cleanup: (() => void) | undefined;
     setVisible(false);
     setPopup(null);
     fetch(`/api/public/website/popups?placement=${encodeURIComponent(pathname)}`)
@@ -54,13 +55,14 @@ export function PagePopup() {
           if (p.frequency === "once_per_day") localStorage.setItem(key, new Date().toDateString());
         };
         const show = () => {
+          if (!live) return;
           mark();
           setVisible(true);
         };
         if (p.trigger_type === "immediate") show();
         else if (p.trigger_type === "delay") {
           const t = setTimeout(show, Math.max(0, p.trigger_value) * 1000);
-          return () => clearTimeout(t);
+          cleanup = () => clearTimeout(t);
         } else if (p.trigger_type === "scroll") {
           const onScroll = () => {
             const pct = (window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)) * 100;
@@ -70,7 +72,7 @@ export function PagePopup() {
             }
           };
           window.addEventListener("scroll", onScroll, { passive: true });
-          return () => window.removeEventListener("scroll", onScroll);
+          cleanup = () => window.removeEventListener("scroll", onScroll);
         } else if (p.trigger_type === "exit_intent") {
           const onOut = (e: MouseEvent) => {
             if (!e.relatedTarget && e.clientY <= 0) {
@@ -79,12 +81,13 @@ export function PagePopup() {
             }
           };
           document.addEventListener("mouseout", onOut);
-          return () => document.removeEventListener("mouseout", onOut);
+          cleanup = () => document.removeEventListener("mouseout", onOut);
         }
       })
       .catch(() => null);
     return () => {
       live = false;
+      cleanup?.();
     };
   }, [pathname]);
 
