@@ -8,8 +8,11 @@ export const dynamic = "force-dynamic";
 /**
  * Store API — read-only product feed for her other app.
  * Auth: header `x-store-api-key: usk_…` (created on the Connections
- * page; only its hash is stored). Returns the published products
- * (the same catalog the store's product pages serve).
+ * page; only its hash is stored). Returns the FULL mirrored catalog
+ * (every visible supplier_catalog_products row — the same catalog the
+ * store's product pages serve), so the licensee app (ConnectAI) can
+ * design across all ~20k products. `source` distinguishes
+ * studio-published products from raw mirrored rows.
  *
  * GET /api/store/v1/products?limit=50&offset=0
  */
@@ -21,11 +24,14 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(200, Math.max(1, Number(req.nextUrl.searchParams.get("limit") ?? 50) || 50));
   const offset = Math.max(0, Number(req.nextUrl.searchParams.get("offset") ?? 0) || 0);
   const db = createServerClient();
+  const { count: total } = await db
+    .from("supplier_catalog_products")
+    .select("id", { count: "exact", head: true })
+    .eq("is_hidden", false);
   const { data: products, error } = await db
     .from("supplier_catalog_products")
-    .select("id, name, slug, brand_name, image_url, images, variant_count, created_at")
+    .select("id, name, slug, brand_name, image_url, images, variant_count, created_at, category_id, supplier_id, external_id_type")
     .eq("is_hidden", false)
-    .eq("external_id_type", "studio")
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -54,10 +60,14 @@ export async function GET(req: NextRequest) {
       image: p.image_url,
       images: p.images ?? [],
       variantCount: p.variant_count,
+      categoryId: p.category_id ?? null,
+      supplierId: p.supplier_id ?? null,
+      source: p.external_id_type ?? null,
       priceFrom: priceByProduct.get(p.id) ?? null,
       url: `/product/${p.id}`,
       updatedAt: p.created_at,
     })),
+    total: total ?? null,
     limit,
     offset,
   });
