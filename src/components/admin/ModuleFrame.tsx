@@ -63,7 +63,7 @@ export function ModuleFrame({
     // No owning section (dashboard root, ad center, help) — bare content.
     return (
       <main className="adm-main">
-        <div className="adm-content adm-content-flush">{children}</div>
+        <div className="mframe-content">{children}</div>
       </main>
     );
   }
@@ -95,7 +95,7 @@ export function ModuleFrame({
         </nav>
       </aside>
       <main className="adm-main mframe-main">
-        <div className="adm-content adm-content-flush">{children}</div>
+        <div className="mframe-content">{children}</div>
       </main>
     </div>
   );

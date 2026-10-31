@@ -46,14 +46,19 @@
   padding: 4px 10px 16px;
 }
 
-/* Content column: offset by the fixed sidebar's width; full bleed
-   (the .adm-content max-width is lifted by .adm-content-flush). */
+/* Content column: offset by the fixed sidebar's width; full bleed.
+   Uses a DEDICATED .mframe-content class (not .adm-content) so the
+   1440px max-width + auto-margin in admin.css can't win a specificity
+   war and push content to mid-screen. Content sits directly beside
+   the sidebar (left edge = sidebar right edge + this padding). */
 .mframe-main {
   margin-left: 240px;
 }
 
-.adm-content-flush {
+.mframe-content {
+  width: 100%;
   max-width: none;
+  margin: 0;
   padding: 22px 26px 48px;
 }
 
