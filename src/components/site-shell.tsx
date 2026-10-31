@@ -54,6 +54,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   // strip above — never both, never boxed, never stacked. The bar
   // stays the same full-width strip; only its words, colors and
   // optional full-bleed image change.
+  // (pathname is declared here, above this effect, because the
+  // component's original declaration sat below it and TS rightly
+  // refused the use-before-declaration.)
+  const pathname = usePathname();
   const [pageBanner, setPageBanner] = useState<{
     title: string; body: string; cta_label: string; cta_href: string;
     bg_color: string; text_color: string; image_url: string; dismissible: boolean;
@@ -198,7 +202,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   // copied verbatim from the user's HTML mockup. The auth pages (login,
   // signup, and the /advertise advertiser door) likewise render bare, in
   // the AuthShell pattern.
-  const pathname = usePathname();
+  // (pathname is declared above, with the other hooks.)
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/ads") ||
