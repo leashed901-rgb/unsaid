@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { createServerClient } from "@/lib/supabase";
 import { TENANT_ID } from "@/lib/admin/gate";
@@ -64,6 +65,14 @@ export default async function ShareProductPage({
     listPosts(db, { productId }),
   ]);
 
+  // Product links must point at the site the admin is actually on —
+  // derive the origin from the request, and only fall back to
+  // appBaseUrl() (which defaults to localhost) when no host came in.
+  const reqHeaders = await headers();
+  const host = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
+  const proto = reqHeaders.get("x-forwarded-proto") ?? "https";
+  const base = host ? `${proto}://${host}` : appBaseUrl();
+
   return (
     <div>
       <div className="fabric-page-head">
@@ -79,7 +88,7 @@ export default async function ShareProductPage({
         product={{
           id: product.id,
           name: product.name,
-          url: `${appBaseUrl()}/product/${product.slug}`,
+          url: `${base}/product/${product.slug}`,
           imageUrl,
         }}
         networks={SOCIAL_PROVIDERS.map((p) => ({ id: p.id, label: p.label, captionLimit: p.captionLimit }))}
