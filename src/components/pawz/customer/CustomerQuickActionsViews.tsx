@@ -9,7 +9,6 @@ interface CustomerQuickActionsProps {
   onCancel: () => void;
   onSuccess: (message: string, data?: any) => void;
   onOpenManageVaccines?: (pet: CustomerPetDetail) => void;
-  onOpenAddPetModal?: () => void;
 }
 
 // CRM-keyed writes (crm_pets / crm_notes / commerce_payments.customer_id)
@@ -540,7 +539,6 @@ export const QuickActionNewAppointmentView: React.FC<CustomerQuickActionsProps> 
   customer,
   onCancel,
   onSuccess,
-  onOpenAddPetModal,
 }) => {
   // The customer is known and locked. Appointments live in the CRM, so
   // resolve the customer's crm_customers.id (prop when the directory merged
@@ -861,14 +859,6 @@ export const QuickActionNewAppointmentView: React.FC<CustomerQuickActionsProps> 
                     </div>
                   ))}
 
-                  {/* Add New Pet Card */}
-                  <div
-                    onClick={onOpenAddPetModal}
-                    className="border-2 border-dashed border-border hover:border-primary/30 hover:bg-primary/5/20 rounded-xl p-3.5 flex flex-col items-center justify-center cursor-pointer text-primary transition-all min-h-[96px]"
-                  >
-                    <Plus className="w-5 h-5 mb-1 stroke-2" />
-                    <span className="text-[13px] font-medium">Add New Pet</span>
-                  </div>
                 </div>
               )}
               {petsLoaded && pets.length === 0 && (

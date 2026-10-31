@@ -955,7 +955,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           customerProfile={selectedProfile}
           onBackToDirectory={() => setViewMode('directory')}
           onOpenNewAppointment={() => setActiveQuickActionSubView('new-appointment')}
-          onOpenAddPet={() => setActiveQuickActionSubView('add-pet')}
           onOpenTakePayment={() => setActiveQuickActionSubView('take-payment')}
           onOpenIntake={onOpenIntake}
         />
