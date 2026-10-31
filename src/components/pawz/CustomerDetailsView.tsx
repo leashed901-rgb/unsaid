@@ -75,7 +75,7 @@ function ServiceProfileTab({ customerId }: { customerId: string }) {
 // Customer Settings — everything the customer can set in their own
 // portal, read back from the SAME stores the customer writes (GET
 // /api/admin/crm/customers/[id]/settings): communication opt-ins,
-// booking + pet-service preferences (groomer, days, time window,
+// booking preferences (groomer, days, time window,
 // shampoo, cut, special handling), preferred payment method, saved
 // cards, and the address book. Sunny's ruling (2026-10-14): a setting
 // the customer writes that staff cannot see is a broken contract.
@@ -130,7 +130,7 @@ function CustomerSettingsPanel({ customerId }: { customerId: string }) {
       ],
     },
     {
-      title: 'Booking & Pet Service Preferences',
+      title: 'Booking Preferences',
       rows: [
         ['Preferred Groomer', data.booking.preferredGroomerName || '—'],
         ['Preferred Days', data.booking.preferredDays?.length ? data.booking.preferredDays.map(dayLabel).join(', ') : '—'],
@@ -610,7 +610,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   };
 
   // Appointment Modals & Data State — the customer's real appointments from
-  // the CRM API (enriched with pet / service / groomer / location names).
+  // the CRM API (enriched with service / groomer / location names).
   const [appointmentsList, setAppointmentsList] = useState<CustomerApptRow[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
 
@@ -686,7 +686,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     // The grooming-records route keys rows by the CRM customer id
     // (crm_grooming_records.customer_id → crm_customers.id) and reads
     // the `customerId` param; it returns { records } with presented
-    // field names (petName / serviceName / cutDetails / duration /
+    // field names (serviceName / cutDetails / duration /
     // photos), mapped here to the field names this tab renders.
     const crmCustomerId = (initialProfile as any)?.crmCustomerId;
     if (!crmCustomerId) return;
@@ -694,7 +694,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       .then(r => r.ok ? r.json() : { records: [] })
       .then(d => setGroomingRecords((d.records || []).map((rec: any) => ({
         ...rec,
-        pet: rec.petName ?? '',
         service: rec.servicesSummary || rec.serviceName || '',
         notes: rec.cutDetails ?? '',
       }))))
@@ -720,7 +719,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     // The documents route keys rows by the CRM customer id
     // (crm_documents.customer_id → crm_customers.id) and reads the
     // `customerId` param; it returns { documents } with presented field
-    // names (petName / typeName / uploadedAt / expiresAt / storagePath),
+    // names (typeName / uploadedAt / expiresAt / storagePath),
     // mapped here to the field names this tab renders. Type shows the
     // document type's name when the row carries one, else its MIME type;
     // status is the stored crm_documents status, shown as-is.
@@ -731,7 +730,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       .then(d => setDocumentsList((d.documents || []).map((doc: any) => ({
         ...doc,
         type: doc.typeName || doc.mimeType || '—',
-        pet: doc.petName || '—',
         uploaded: doc.uploadedAt ? String(doc.uploadedAt).slice(0, 10) : '—',
         expires: doc.expiresAt || '',
       }))))
@@ -1433,11 +1431,11 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   // the whole admin page with window.print().
   const handlePrintGroomingHistory = async () => {
     const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const rows = groomingRecords.map((r: any) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.date)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.pet)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.service)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.groomer)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.duration || '—')}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.notes)}</td></tr>`).join('');
+    const rows = groomingRecords.map((r: any) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.date)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.service)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.groomer)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.duration || '—')}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.notes)}</td></tr>`).join('');
     const ok = await openPrintDocument({
       docType: 'document',
       title: `Grooming History — ${profile.name}`,
-      bodyHtml: `<h2 style="margin:0 0 8px;">All About Pawz — Grooming History</h2><p><strong>${esc(profile.name)}</strong>${profile.email ? ` · ${esc(profile.email)}` : ''}</p><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:4px 8px">Date</th><th style="text-align:left;padding:4px 8px">Pet</th><th style="text-align:left;padding:4px 8px">Service</th><th style="text-align:left;padding:4px 8px">Groomer</th><th style="text-align:left;padding:4px 8px">Duration</th><th style="text-align:left;padding:4px 8px">Notes</th></tr></thead><tbody>${rows || '<tr><td colspan="6" style="padding:8px">No grooming records on file.</td></tr>'}</tbody></table><p style="color:#666;font-size:12px;margin-top:16px">699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p>`,
+      bodyHtml: `<h2 style="margin:0 0 8px;">All About Pawz — Grooming History</h2><p><strong>${esc(profile.name)}</strong>${profile.email ? ` · ${esc(profile.email)}` : ''}</p><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:4px 8px">Date</th><th style="text-align:left;padding:4px 8px">Service</th><th style="text-align:left;padding:4px 8px">Groomer</th><th style="text-align:left;padding:4px 8px">Duration</th><th style="text-align:left;padding:4px 8px">Notes</th></tr></thead><tbody>${rows || '<tr><td colspan="5" style="padding:8px">No grooming records on file.</td></tr>'}</tbody></table><p style="color:#666;font-size:12px;margin-top:16px">699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p>`,
     });
     if (!ok) {
       showToast('History compiled — allow pop-ups to print it.');
@@ -1456,7 +1454,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pet_id: record?.petId || undefined,
           recommended_date: recommendedDate,
           reason: `Grooming history recommendation (${intervalLabel})`,
         }),
@@ -1466,7 +1463,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         showToast(j?.error || 'Recommendation could not be saved.');
         return;
       }
-      showToast(`Next visit for ${record?.pet || 'pet'} recommended on ${recommendedDate}.`);
+      showToast(`Next visit recommended on ${recommendedDate}.`);
     } catch {
       showToast('Recommendation could not be saved — network error.');
     }
@@ -2993,7 +2990,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                 <thead>
                   <tr className="bg-muted/40 border-b border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     <th className="py-3.5 px-4 font-semibold">Date</th>
-                    <th className="py-3.5 px-4 font-semibold">Pet</th>
                     <th className="py-3.5 px-4 font-semibold">Service</th>
                     <th className="py-3.5 px-4 font-semibold">Groomer</th>
                     <th className="py-3.5 px-4 font-semibold">Duration</th>
@@ -3007,12 +3003,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                       <tr key={item.id} className="hover:bg-muted/40/70 transition-colors group">
                         <td className="py-4 px-4 font-medium text-foreground whitespace-nowrap">
                           {item.date}
-                        </td>
-                        <td className="py-4 px-4 font-medium text-foreground whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-primary/60" />
-                            {item.pet}
-                          </span>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap font-medium text-foreground">
                           {item.service}
@@ -3140,7 +3130,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                     <th className="py-3 px-6">Date</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-6">Description</th>
-                    <th className="py-3 px-4">Pet</th>
                     <th className="py-3 px-4">Invoice #</th>
                     <th className="py-3 px-4">Amount</th>
                     <th className="py-3 px-4">Status</th>
@@ -3153,9 +3142,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                         <td className="py-3.5 px-6 text-foreground font-medium whitespace-nowrap">{item.date}</td>
                         <td className="py-3.5 px-4 text-muted-foreground whitespace-nowrap">{item.type}</td>
                         <td className="py-3.5 px-6 text-foreground font-medium whitespace-nowrap">{item.description}</td>
-                        <td className="py-3.5 px-4 text-muted-foreground whitespace-nowrap">
-                          {item.petName || '—'}
-                        </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {item.invoiceNumber ? (
                             <button
@@ -3269,7 +3255,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <tr className="border-b border-border bg-muted/40/75 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     <th className="py-3.5 pl-6 pr-4">Document Name</th>
                     <th className="py-3.5 px-4">Type</th>
-                    <th className="py-3.5 px-4">Pet</th>
                     <th className="py-3.5 px-4">Uploaded</th>
                     <th className="py-3.5 px-4">Expires</th>
                     <th className="py-3.5 px-4">Status</th>
@@ -3290,7 +3275,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                         </div>
                       </td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.type}</td>
-                      <td className="py-4 px-4 font-medium text-foreground">{doc.pet}</td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.uploaded}</td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.expires || '—'}</td>
                       <td className="py-4 px-4">
@@ -4199,7 +4183,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             <div className="p-6 space-y-4 text-[13px]">
               <p className="text-muted-foreground">
                 Merge <strong className="text-foreground">{profile.name}</strong> into another customer record.
-                Pets, appointments, and documents will be reassigned.
+                Appointments and documents will be reassigned.
               </p>
               <div>
                 <label className="block text-foreground font-semibold mb-1">Target Customer ID</label>
@@ -4263,7 +4247,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             </div>
             <div className="p-6 space-y-4 text-[13px]">
               <p className="text-muted-foreground">
-                Link <strong className="text-foreground">{profile.name}</strong> and another customer into one shared household. Both customers and their pets are linked to the household.
+                Link <strong className="text-foreground">{profile.name}</strong> and another customer into one shared household. Both customers are linked to the household.
               </p>
               <div>
                 <label className="block text-foreground font-semibold mb-1">Other Customer ID</label>
