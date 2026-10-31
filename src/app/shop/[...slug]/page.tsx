@@ -17,8 +17,9 @@
  * fetch, no "Loading…" state on first paint. fetch() is only used for
  * "Load More", which hits the same static mapping via /api/products.
  *
- * The sidebar renders the FULL static tree (ShopApp) — never a
- * DB-rendered sidebar.
+ * The sidebar is SCOPED to the current category (ShopApp) — the
+ * current node plus its children only, never all departments.
+ * It is still static-tree rendered, never DB-rendered.
  */
 
 import ShopApp from "../shop-app";

@@ -3,11 +3,12 @@
 /**
  * ShopApp — the PLP (category page) client.
  *
- * Sidebar: the FULL static taxonomy tree (src/lib/taxonomy.ts — the
- * re-parented spec: 13 departments, 251 nodes, four levels), rendered
- * client-side with the active path expanded. The DB is never the
- * sidebar's render source. Every tree node links to its real /shop
- * page — no dead links.
+ * Sidebar: SCOPED to the page (owner rule 2026-10-30). On a category
+ * page it shows ONLY that category and its subtree (src/lib/taxonomy.ts
+ * — 13 departments, 265 nodes, four levels); on /shop it shows the 13
+ * departments, collapsed. Product counts are never rendered in the
+ * sidebar. The DB is never the sidebar's render source. Every tree
+ * node links to its real /shop page — no dead links.
  *
  * Toolbar: WORKING controls — search (instant, over loaded products),
  * Filters (brand / size / color facets with counts + max-price, the
@@ -43,7 +44,6 @@ import {
 } from "@/lib/taxonomy";
 import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
 import { PromoBand } from "@/components/promo-band";
-import { ShopFeatureBands } from "@/components/shop-feature-bands";
 
 // Unique icon for every department and common subcategory
 function catIcon(name: string, parentName: string = ""): React.ReactNode {
@@ -195,7 +195,6 @@ function TreeNode({
         <Link href={`/shop/${key}`} className="shop-tree-link">
           {catIcon(node.name)}
           <span>{node.name}</span>
-          {node.count > 0 && <span className="shop-tree-count">{node.count}</span>}
         </Link>
       </div>
       {hasChildren && isOpen && (
@@ -245,11 +244,11 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   // Sidebar expansion: the active path's ancestors start expanded.
+  // /shop starts with every department collapsed.
   const activePath = slugs.join("/");
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const s = new Set<string>();
     for (let i = 1; i <= slugs.length; i++) s.add(slugs.slice(0, i).join("/"));
-    if (slugs.length === 0) for (const d of taxonomy) s.add(d.slug);
     return s;
   });
   const toggleNode = useCallback((key: string) => {
@@ -352,7 +351,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
   return (
     <div className="shop-shell">
       <div className="shop-layout">
-        {/* SIDEBAR — the full static taxonomy tree, all four levels.
+        {/* SIDEBAR — SCOPED to the page (owner rule 2026-10-30). A
+            category page shows ONLY that category and its subtree;
+            /shop shows the 13 departments, collapsed. No counts.
             Static client-side render; the DB is never the source. */}
         <aside className="shop-sidebar">
           {parentHref ? (
@@ -369,20 +370,39 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
             </nav>
           )}
 
-          <div className="shop-nav-label">ALL DEPARTMENTS</div>
-          <ul className="shop-tree">
-            {taxonomy.map((dept) => (
-              <TreeNode
-                key={dept.slug}
-                node={dept}
-                path={[dept.slug]}
-                depth={0}
-                activePath={activePath}
-                expanded={expanded}
-                onToggle={toggleNode}
-              />
-            ))}
-          </ul>
+          {current ? (
+            <>
+              <div className="shop-nav-label">{current.node.name.toUpperCase()}</div>
+              <ul className="shop-tree">
+                <TreeNode
+                  key={slugs.join("/")}
+                  node={current.node}
+                  path={slugs}
+                  depth={0}
+                  activePath={activePath}
+                  expanded={expanded}
+                  onToggle={toggleNode}
+                />
+              </ul>
+            </>
+          ) : (
+            <>
+              <div className="shop-nav-label">ALL DEPARTMENTS</div>
+              <ul className="shop-tree">
+                {taxonomy.map((dept) => (
+                  <TreeNode
+                    key={dept.slug}
+                    node={dept}
+                    path={[dept.slug]}
+                    depth={0}
+                    activePath={activePath}
+                    expanded={expanded}
+                    onToggle={toggleNode}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
 
           <div className="shop-nav-label">COLLECTIONS</div>
           <nav className="shop-nav">
@@ -573,9 +593,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
         </div>
       </div>
 
-      {/* The owner's feature bands — Featured collections + Your
-          people — on every shop page, above the site footer. */}
-      <ShopFeatureBands />
+      {/* PromoBand is the ONE promo banner on a shop page (owner rule
+          2026-10-30): it renders at most once, at the first insertion
+          point only. No other band renders on shop pages. */}
     </div>
   );
 }

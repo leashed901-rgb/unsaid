@@ -13,7 +13,8 @@ import { taxonomy } from "@/lib/taxonomy";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
 import { AssistantPanel } from "@/components/assistant-panel";
 import { AccountFlyout } from "@/components/account-flyout";
-import { CookieNotice } from "@/components/cookie-notice";
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { OPEN_PREFERENCES_EVENT } from "@/lib/consent";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -271,59 +272,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <div className="art-orb" />
               </div>
             </div>
-            {activeMenu === "Shop" ? (
-              /* Shop mega menu — generated from the STATIC taxonomy
-                 (13 departments, 251 nodes). Every link is a real
-                 /shop page in the static tree: no 404s, no hardcoded
-                 category links. */
-              <div className="mega-groups">
-                {taxonomy.map((dept) => (
-                  <div className="mega-group" key={dept.slug}>
-                    <h3>
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        {dept.name}
-                      </Link>
-                    </h3>
-                    {dept.children.slice(0, 7).map((child) => (
-                      <Link
-                        href={`/shop/${dept.slug}/${child.slug}`}
-                        key={child.slug}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        {child.name} <ArrowUpRight size={12} />
-                      </Link>
-                    ))}
-                    {dept.children.length > 7 && (
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        View all {dept.name} <ArrowUpRight size={12} />
-                      </Link>
-                    )}
-                    {dept.children.length === 0 && (
-                      <Link href={`/shop/${dept.slug}`} onClick={() => setActiveMenu(null)}>
-                        Shop {dept.name} <ArrowUpRight size={12} />
-                      </Link>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mega-groups">
-                {menus[activeMenu].groups.map((group) => (
-                  <div className="mega-group" key={group.title}>
-                    <h3>{group.title}</h3>
-                    {group.links.map((link) => (
-                      <Link
-                        href={link.href}
-                        key={link.label}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        {link.label} <ArrowUpRight size={12} />
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
+            {/* Every mega menu renders its groups from the menu config
+                (src/lib/catalog.ts). Shop = the 13 departments in 4
+                groups, no subcategories. */}
+            <div className="mega-groups">
+              {menus[activeMenu].groups.map((group) => (
+                <div className="mega-group" key={group.title}>
+                  <h3>{group.title}</h3>
+                  {group.links.map((link) => (
+                    <Link
+                      href={link.href}
+                      key={link.label}
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      {link.label} <ArrowUpRight size={12} />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </section>
         </div>
       )}
@@ -354,6 +321,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
             <Link href="/help/accessibility">Accessibility</Link>
             <Link href="/sitemap">Sitemap</Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREFERENCES_EVENT))}
+              style={{ background: "none", border: 0, cursor: "pointer", padding: 0, font: "inherit", color: "inherit" }}
+            >
+              Cookie preferences
+            </button>
           </div>
           <span className="footer-location">Designed for connection <span>✳</span></span>
         </div>
@@ -544,13 +518,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Shopping assistant + account flyout + cookie notice. */}
+      {/* Shopping assistant + account flyout + cookie consent. */}
       <AssistantPanel />
       <AccountFlyout />
-      <CookieNotice
-        text={siteSettings?.cookieConsentText ?? null}
-        privacyUrl={siteSettings?.privacyPolicyUrl ?? null}
-      />
+      <CookieConsent />
     </>
   );
 }
