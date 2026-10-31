@@ -9,28 +9,8 @@
    #FFFFFF, ink #202126 (neutral-900), primary purple #7258e8.
    ============================================================================ */
 
-@theme inline {
-  /* Portal-only color utilities (bg-topbar, bg-quick, bg-brand, …) */
-  --color-topbar: var(--topbar);
-  --color-topbar-foreground: var(--topbar-foreground);
-  --color-topbar-border: var(--topbar-border);
-  --color-quick: var(--quick);
-  --color-quick-foreground: var(--quick-foreground);
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-
-  /* Portal font utilities — resolve against the .pawz-theme scoped vars */
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-bar: var(--font-bar), var(--font-sans), ui-sans-serif, system-ui,
-    sans-serif;
-}
+/* Portal @theme utilities moved to src/app/globals.css at the import merge
+   (Tailwind only generates utilities from @theme in the processed root sheet). */
 
 .pawz-theme {
   /* Surfaces */

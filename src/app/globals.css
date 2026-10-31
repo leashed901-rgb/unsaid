@@ -2034,3 +2034,28 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
 .band-feeling-explore{align-self:flex-end;display:inline-flex;align-items:center;gap:7px;background:#23212b;color:#fff;border-radius:999px;padding:8px 15px;font-size:11px;font-weight:600}
 @media (max-width:1150px){.bands-panel{grid-template-columns:1fr}.bands-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:640px){.bands-panel{padding:24px 18px}.bands-grid{grid-template-columns:repeat(2,1fr)}.band-feeling{grid-column:span 2}}
+
+/* Portal chrome utilities (imported AAPawZ admin, 2026-10-30) — values
+   resolve against the .pawz-theme scoped vars in (portals)/portals.css. */
+@theme inline {
+  /* Portal-only color utilities (bg-topbar, bg-quick, bg-brand, …) */
+  --color-topbar: var(--topbar);
+  --color-topbar-foreground: var(--topbar-foreground);
+  --color-topbar-border: var(--topbar-border);
+  --color-quick: var(--quick);
+  --color-quick-foreground: var(--quick-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /* Portal font utilities — resolve against the .pawz-theme scoped vars */
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-bar: var(--font-bar), var(--font-sans), ui-sans-serif, system-ui,
+    sans-serif;
+}
