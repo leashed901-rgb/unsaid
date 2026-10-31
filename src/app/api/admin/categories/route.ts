@@ -3,23 +3,34 @@ import { resolveTenantId } from "@/lib/admin-api"
 import { requireModuleApi } from "@/lib/admin/gate";
 import { revalidateShop } from "@/lib/admin/revalidate-shop"
 import { withPg } from "@/lib/crm/enterprise"
+import { createServerClient } from "@/lib/supabase"
 
 // ============================================================================
 // /api/admin/categories — admin-gated CRUD for the ONE category store:
-// taxonomy_nodes (BL-13 twin-store consolidation).
+// public.categories, the tree the schema itself enforces —
+// products.category_id and supplier_catalog_products.category_id are
+// foreign keys INTO it, every categorized design's category_id resolves
+// in it, and the studio catalog contract (fetchCategoryLite in
+// lib/supabase, behind /api/admin/studio/catalog) reads it.
 //
-// This route used to CRUD pet_product_categories — the parallel category
-// universe the census names: an operator could edit it and change nothing
-// on the storefront. It now reads and writes taxonomy_nodes, the canonical
-// tree the storefront, seller catalog, and shop resolvers all read
-// (436+ nodes; /api/admin/catalog/categories is its read/gate face).
-// pet_product_categories has no writer or admin reader left here; its
-// remaining shop-nav readers are keyed to its numeric id space and are
-// retired with that nav layer, not here.
+// CORRECTED 2026-10-31 (publish-wizard Step 4 defect): this route's GET
+// previously read public.taxonomy_nodes, which holds ZERO rows in this
+// database — the "436+ nodes" census in the old header was transplanted
+// doctrine, never true here. GET returned 200 with an empty list, so
+// every reader (publish wizard Step 4, the design studio's category
+// picker, AdminProductsPage) rendered its no-categories state while the
+// New Design wizard, reading public.categories, worked. GET now reads
+// public.categories through the same Supabase REST face as
+// fetchCategoryLite: active rows only, NO tenant filter (the tree's
+// rows do not sit on the env tenant; fetchCategoryLite reads them
+// unfiltered for the same reason).
 //
-//   GET   every node for the tenant (parent-first, sort_order, name).
+//   GET   every active category (parent-first, sort_order, name),
+//         mapped to this route's established row shape.
 //   POST  create a node; path + depth derive from the parent, in the
 //         tree's own convention (child path = parent path + '/' + slug).
+//         NOTE: POST still writes taxonomy_nodes — a separate latent
+//         inconsistency, left untouched by the Step 4 fix.
 // ============================================================================
 
 export const runtime = "nodejs"
@@ -44,19 +55,42 @@ const NODE_COLS = `id::text AS id, parent_id::text AS parent_id,
 export async function GET(_req: NextRequest) {
   const gate = await requireModuleApi("products_services", "read")
   if (gate) return gate
-  const tenant = resolveTenantId(_req)
 
-  const out = await withPg(async (c) => {
-    const { rows } = await c.query(
-      `SELECT ${NODE_COLS} FROM public.taxonomy_nodes
-        WHERE tenant_id = $1
-        ORDER BY (parent_id IS NULL) DESC, sort_order ASC NULLS LAST, name ASC`,
-      [tenant],
-    )
-    return rows
-  })
-  if (!out) return NextResponse.json({ error: "Database unavailable" }, { status: 503 })
-  return NextResponse.json({ categories: out })
+  // The real tree: public.categories (see header). Read through the
+  // same Supabase REST face every other publish-wizard load uses, and
+  // mapped into this route's established row shape: depth is the
+  // wizard's 0-based indent (categories.level is 1-based, roots = 1),
+  // display_name has no source column (readers fall back to name).
+  const db = createServerClient()
+  const { data, error } = await db
+    .from("categories")
+    .select("id, parent_id, name, slug, level, sort_order, is_active")
+    .eq("is_active", true)
+    .order("level", { ascending: true })
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true })
+  if (error) {
+    return NextResponse.json({ error: "Database unavailable" }, { status: 503 })
+  }
+  const categories = (data ?? []).map((r: any) => ({
+    id: r.id as string,
+    parent_id: (r.parent_id as string | null) ?? null,
+    name: r.name as string,
+    display_name: null,
+    slug: r.slug as string,
+    node_type: "category",
+    status: "published",
+    sort_order: r.sort_order ?? 0,
+    is_featured: false,
+    is_gated: false,
+    hero_image_url: null,
+    product_count: null,
+    depth: Math.max(Number(r.level ?? 1) - 1, 0),
+    path: null,
+    animal_id: null,
+    is_active: true,
+  }))
+  return NextResponse.json({ categories })
 }
 
 export async function POST(req: NextRequest) {
