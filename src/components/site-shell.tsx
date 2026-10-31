@@ -290,13 +290,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           >
             Account
           </button>
-          <button
+          <Link
             className="bag-btn"
+            href="/cart"
             aria-label={`Shopping bag, ${cartCount} items`}
-            onClick={() => alert(cartCount ? `Your bag has ${cartCount} item(s). Checkout integration is a next step.` : "Your bag is ready for something meaningful.")}
           >
             <ShoppingBag size={19} /><span>Bag</span><b>{cartCount}</b>
-          </button>
+          </Link>
         </div>
       </header>
 
