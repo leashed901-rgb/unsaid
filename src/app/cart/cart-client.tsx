@@ -142,7 +142,7 @@ export function CartClient() {
             </p>
           </div>
           <Button asChild>
-            <Link href="/shop">
+            <Link href="/shop" style={{ color: "#ffffff" }}>
               Browse the shop <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
