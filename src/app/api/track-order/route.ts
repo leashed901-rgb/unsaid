@@ -18,7 +18,10 @@ export const dynamic = "force-dynamic";
  * orders. On a match it returns status + per-supplier shipments
  * (status, carrier tracking number / URL) plus the twin's warehouse
  * shipments (erp_shipments) and ERP status, and nothing else: no names,
- * no addresses, no line-item or payment detail.
+ * no addresses, no line-item or payment detail. An ERP-only UNS-…
+ * order (twin with no storefront source) is trackable on its own by
+ * exact match against the twin's customer email, returning warehouse
+ * shipments and no supplier shipments.
  */
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -38,24 +41,73 @@ export async function POST(req: NextRequest) {
 
   // Resolve the reference: UNS-… is the ERP twin's order number; the
   // twin points back at the storefront order via source_order_id.
+  // A twin with NO storefront source is an ERP-only (manual/admin)
+  // order: it is trackable on its own, by exact email match against
+  // the twin's customer email, without any storefront row.
   let orderId: string | null = null;
   let orderNumber: string | null = null;
   let twinEmail: string | null = null;
+  let erpOnlyTwin: any | null = null;
 
   if (/^UNS-/i.test(reference)) {
     const { data: twin } = await sb
       .from("erp_orders")
-      .select("order_number, source_order_id, customer_email")
+      .select("id, order_number, source_order_id, customer_email, status, order_date, total")
       .eq("tenant_id", tenantId)
       .ilike("order_number", reference)
       .limit(1)
       .maybeSingle();
-    if (!twin?.source_order_id) return NOT_FOUND;
-    orderId = String(twin.source_order_id);
-    orderNumber = String(twin.order_number);
-    twinEmail = twin.customer_email ? String(twin.customer_email).toLowerCase() : null;
+    if (!twin) return NOT_FOUND;
+    if (!twin.source_order_id) {
+      // ERP-only order: the email gate is the twin's customer email.
+      twinEmail = twin.customer_email ? String(twin.customer_email).toLowerCase() : null;
+      if (email !== twinEmail) return NOT_FOUND;
+      erpOnlyTwin = twin;
+    } else {
+      orderId = String(twin.source_order_id);
+      orderNumber = String(twin.order_number);
+      twinEmail = twin.customer_email ? String(twin.customer_email).toLowerCase() : null;
+    }
   } else {
     orderId = reference;
+  }
+
+  // ERP-only path: warehouse fulfillment + shipments for the twin itself.
+  // Same customer-safe shape as below (status + tracking only).
+  if (erpOnlyTwin) {
+    const { data: erpFuls } = await sb
+      .from("erp_fulfillment_orders")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("order_id", erpOnlyTwin.id);
+    const fulIds = (erpFuls ?? []).map((f: any) => String(f.id));
+    let warehouseShipments: any[] = [];
+    if (fulIds.length) {
+      const { data: erpShips } = await sb
+        .from("erp_shipments")
+        .select("shipment_number, status, tracking_number, tracking_url, shipped_at, delivered_at")
+        .in("fulfillment_id", fulIds);
+      warehouseShipments = (erpShips ?? []).map((s: any) => ({
+        shipmentNumber: s.shipment_number ?? null,
+        status: String(s.status),
+        trackingNumber: s.tracking_number ?? null,
+        trackingUrl: s.tracking_url ?? null,
+        shippedAt: s.shipped_at ?? null,
+        deliveredAt: s.delivered_at ?? null,
+      }));
+    }
+    return NextResponse.json({
+      found: true,
+      order: {
+        reference: String(erpOnlyTwin.order_number),
+        status: String(erpOnlyTwin.status),
+        placedAt: erpOnlyTwin.order_date ?? null,
+        total: Number(erpOnlyTwin.total) || 0,
+      },
+      erpStatus: String(erpOnlyTwin.status),
+      shipments: [],
+      warehouseShipments,
+    });
   }
 
   const { data: order } = await sb

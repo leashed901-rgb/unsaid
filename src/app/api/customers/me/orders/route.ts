@@ -13,8 +13,9 @@ export const dynamic = "force-dynamic";
 // enriched with its ERP twin (erp_orders, linked by source_order_id): the
 // UNS-… order number, the admin ledger status, warehouse fulfillment and
 // carrier shipments, and the status timeline. ERP rows matched by the
-// signed-in user's email with no storefront source (manual/admin orders
-// for that email) are listed as ERP-only rows with their erp_order_lines.
+// signed-in user's email with no storefront order of theirs (manual/admin
+// orders, or rows whose storefront source is gone) are listed as ERP-only
+// rows with their erp_order_lines.
 // commerce_orders is never read here: it is the empty transplant, 0 rows
 // live, written by no Unsaid flow.
 //
@@ -126,9 +127,12 @@ export async function GET(req: NextRequest) {
     }
 
     // ERP twins for the storefront orders, plus ERP-only orders for this
-    // email (source_order_id null — manual/admin orders). The email match
-    // is filtered in code against the session user's own email so a
-    // wildcard in an address can never widen the match.
+    // email (manual/admin orders, and ERP rows whose storefront source is
+    // gone or belongs to no order of this customer). The email match is
+    // filtered DB-side with an escaped ilike (so a % or _ in an address
+    // can never widen the match) AND re-checked exactly in code against
+    // the session user's own email. Rows already shown via their twin
+    // are skipped so no order appears twice.
     const twinBySource = new Map<string, any>();
     const erpOnly: any[] = [];
     if (orderIds.length) {
@@ -139,13 +143,18 @@ export async function GET(req: NextRequest) {
       for (const t of twins ?? []) twinBySource.set(String(t.source_order_id), t);
     }
     if (userEmail) {
+      const escapedEmail = userEmail.replace(/[\\%_]/g, (c) => `\\${c}`);
       const { data: emailRows } = await supabase
         .from("erp_orders")
         .select("id, order_number, status, fulfillment_method, total, shipping_total, order_date, source_order_id, customer_email")
-        .is("source_order_id", null)
+        .ilike("customer_email", escapedEmail)
+        .order("order_date", { ascending: false })
         .limit(50);
+      const ownOrderIds = new Set(orderIds.map((id: any) => String(id)));
       for (const t of emailRows ?? []) {
-        if (String(t.customer_email || "").toLowerCase() === userEmail) erpOnly.push(t);
+        if (String(t.customer_email || "").toLowerCase() !== userEmail) continue;
+        if (t.source_order_id && ownOrderIds.has(String(t.source_order_id))) continue;
+        erpOnly.push(t);
       }
     }
     const erpIds = [
