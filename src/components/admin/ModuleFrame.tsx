@@ -1,50 +1,99 @@
 "use client";
 
+/**
+ * ModuleFrame — the SINGLE per-module framer (unified rebuild,
+ * 2026-10-31). The ten per-module shell components this used to route
+ * between are retired: ONE data-driven frame now reads the static nav
+ * tree (lib/admin/nav-tree.ts) directly.
+ *
+ * What it does — the owner's on-page sidebar navigation spec: landing
+ * on a module page shows that module's name and ONLY that module's
+ * children as its on-page navigation (the owner's two reference
+ * screenshots: the ORDERS page shows only the orders children, the
+ * ACCOUNTING page shows only the accounting children). Routes outside
+ * any module (the dashboard, the studio) render bare — the 14-panel
+ * flyout is their navigation.
+ *
+ * Exceptions, on purpose:
+ *   • /admin/accounting/* self-frames via its own directory layout
+ *     (accounting/layout.tsx renders .acct-shell with the accounting
+ *     nav) — no frame here, or accounting would show two sidebars.
+ *   • /admin/studio/* is excluded — the studio owns the whole viewport
+ *     with its own chrome (and AdminShell already renders it bare).
+ */
+
+import Link from "next/link";
+import { createElement } from "react";
 import { usePathname } from "next/navigation";
-import CrmShell from "@/components/admin/CrmShell";
-import OrdersShell from "@/components/admin/OrdersShell";
-import SupportShell from "@/components/admin/SupportShell";
-import IntegrationsShell from "@/components/admin/IntegrationsShell";
-import EcommerceShell from "@/components/admin/EcommerceShell";
-import WebsiteShell from "@/components/admin/WebsiteShell";
-import AnalyticsShell from "@/components/admin/AnalyticsShell";
-import SystemShell from "@/components/admin/SystemShell";
-import AdminUsersShell from "@/components/admin/AdminUsersShell";
-import TrustShell from "@/components/admin/TrustShell";
+import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
+import { navChildIcon, sectionIcon } from "./nav-icons";
+import type { ModuleCode } from "@/lib/admin/modules";
+import "./module-frame.css";
 
-// Per-module frame router — the SINGLE source of truth for which
-// module sidebar wraps which path (native shell rebuild, 2026-11-01).
-// Each shell shows that module's name and ONLY that module's
-// children (nav-tree verbatim). Routes that don't match any prefix
-// render bare — the FabricShell mega menu is their only navigation.
-//
-// Routing notes:
-//   • /admin/listings belongs to the Marketplace & Trust module per
-//     the nav tree (TrustShell), NOT Ecommerce.
-//   • /admin/collections is a Design Studio child per the nav tree —
-//     the Studio module has no sidebar shell, so it renders bare.
-//   • /admin/accounting/* self-frames via its own directory layout
-//     (accounting/layout.tsx) — no rule here, or it would double.
-const FRAME_RULES: { prefixes: string[]; Shell: React.ComponentType<{ children: React.ReactNode }> }[] = [
-  { prefixes: ["/admin/crm", "/admin/customers", "/admin/leads", "/admin/automation"], Shell: CrmShell },
-  { prefixes: ["/admin/orders", "/admin/fulfillment", "/admin/returns", "/admin/purchasing", "/admin/shipping"], Shell: OrdersShell },
-  { prefixes: ["/admin/products", "/admin/catalog", "/admin/categories", "/admin/brands", "/admin/inventory", "/admin/ecommerce"], Shell: EcommerceShell },
-  { prefixes: ["/admin/messages", "/admin/support"], Shell: SupportShell },
-  { prefixes: ["/admin/integrations"], Shell: IntegrationsShell },
-  { prefixes: ["/admin/website"], Shell: WebsiteShell },
-  { prefixes: ["/admin/analytics", "/admin/reports"], Shell: AnalyticsShell },
-  { prefixes: ["/admin/trust", "/admin/trust-safety", "/admin/sellers", "/admin/listings"], Shell: TrustShell },
-  { prefixes: ["/admin/users", "/admin/staff", "/admin/identity-grants", "/admin/impersonation", "/admin/onboarding", "/admin/profile"], Shell: AdminUsersShell },
-  { prefixes: ["/admin/system", "/admin/settings", "/admin/feature-flags", "/admin/audit", "/admin/financial-settings", "/admin/policies"], Shell: SystemShell },
-];
+const SKIP_SECTION_IDS = new Set(["studio", "accounting"]);
 
-export function ModuleFrame({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() ?? "";
-  for (const rule of FRAME_RULES) {
-    if (rule.prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-      const Shell = rule.Shell;
-      return <Shell>{children}</Shell>;
+interface Match {
+  section: AdminNavSection;
+  activeHref: string;
+}
+
+function resolve(pathname: string, allowedModules: ModuleCode[] | null): Match | null {
+  let best: { section: AdminNavSection; activeHref: string; len: number } | null = null;
+  for (const section of ADMIN_NAV_TREE) {
+    if (SKIP_SECTION_IDS.has(section.id)) continue;
+    if (section.module && allowedModules !== null && !new Set(allowedModules).has(section.module))
+      continue;
+    if (!section.children) continue;
+    for (const child of section.children) {
+      const hit = pathname === child.href || pathname.startsWith(child.href + "/");
+      if (hit && (!best || child.href.length > best.len)) {
+        best = { section, activeHref: child.href, len: child.href.length };
+      }
     }
   }
-  return <>{children}</>;
+  return best ? { section: best.section, activeHref: best.activeHref } : null;
+}
+
+export function ModuleFrame({
+  children,
+  allowedModules = null,
+}: {
+  children: React.ReactNode;
+  allowedModules?: ModuleCode[] | null;
+}) {
+  const pathname = usePathname() ?? "";
+  const match = resolve(pathname, allowedModules);
+
+  if (!match) return <>{children}</>;
+
+  const { section, activeHref } = match;
+
+  return (
+    <div className="mframe">
+      <aside className="mframe-side" aria-label={`${section.label} pages`}>
+        <div className="mframe-title">
+          {createElement(sectionIcon(section.icon), { size: 14, strokeWidth: 1.9, "aria-hidden": true })}
+          {section.label}
+        </div>
+        <nav className="mframe-nav">
+          {section.children?.map((child) => {
+            const active =
+              pathname === child.href || pathname.startsWith(child.href + "/");
+            return (
+              <Link
+                key={child.href + child.label}
+                href={child.href}
+                className={`mframe-item${active ? " active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                {createElement(navChildIcon(child.label), { size: 15, strokeWidth: 1.8, "aria-hidden": true })}
+                {child.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+      <div className="mframe-body">{children}</div>
+    </div>
+  );
 }

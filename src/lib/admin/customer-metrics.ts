@@ -86,8 +86,10 @@ export interface ServiceProfile {
 async function q<T = any>(sql: string, params: unknown[]): Promise<T[]> {
   // No fail-soft: a failed read throws (withPgStrict) so callers surface an
   // error instead of computing flags/metrics over a fabricated empty set.
-  const rows = await withPgStrict((client) => client.query(sql, params).then((r) => r.rows as T[]));
-  return rows ?? [];
+  const rows = await withPgStrict<T[]>((client) =>
+    client.query(sql, params).then((r: any) => (r?.rows ?? []) as T[]),
+  );
+  return rows;
 }
 
 const num = (v: unknown) => (v == null ? 0 : Number(v) || 0);

@@ -1,0 +1,80 @@
+/*
+ * module-frame.css — the unified on-page module navigation (2026-10-31).
+ * A module page shows its module name and ONLY its own children in a
+ * sticky left column; the page content sits beside it. Styling follows
+ * the owner's reference screenshots: small caps module header, plain
+ * icon rows, soft-purple active state.
+ */
+
+.mframe {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+.mframe-side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 6px 18px 24px 0;
+}
+
+.mframe-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 12.5px "Space Grotesk", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #3f414d;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.mframe-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mframe-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #26272e;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.mframe-item svg { color: #7a7c88; flex: 0 0 auto; }
+.mframe-item:hover { background: #f5f3ff; }
+.mframe-item.active {
+  background: #f2efff;
+  color: #5b48c9;
+  font-weight: 600;
+}
+.mframe-item.active svg { color: #5b48c9; }
+
+.mframe-body { min-width: 0; }
+
+/* Mobile: the module nav stacks on top of the content as a wrapped row. */
+@media (max-width: 900px) {
+  .mframe { grid-template-columns: 1fr; }
+  .mframe-side {
+    position: static;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--f-line, #e8e8ed);
+    margin-bottom: 16px;
+  }
+  .mframe-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .mframe-item {
+    border: 1px solid var(--f-line, #e8e8ed);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+}

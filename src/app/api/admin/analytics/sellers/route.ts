@@ -178,8 +178,10 @@ export async function GET(req: NextRequest) {
     definitionNote: "Definitions are CONFIGURATION seeded from Sunny's text (the original tree's seller performance pages + catalog quality leaf). Targets/thresholds stay NULL — no delivered text names a number for any KPI. Facts and snapshots are computed by the writer run or absent — never seeded.",
     sellers: result.sellers.map((s) => {
       const sid = String(s.id);
-      const q = qualityBySeller.get(sid);
-      const tier = tierBySeller.get(sid);
+      const q = qualityBySeller.get(sid) as
+        | { listings?: unknown; with_recorded_score?: unknown; mean_recorded_score?: unknown }
+        | undefined;
+      const tier = tierBySeller.get(sid) as { pro_tier?: unknown } | undefined;
       return {
         id: sid,
         name: s.display_name ?? s.legal_name ?? null,

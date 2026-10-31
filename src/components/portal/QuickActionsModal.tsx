@@ -60,7 +60,8 @@ export type UnifiedQuickActionType =
   | 'issue-refund'
   | 'payment-history'
   | 'send-magic-link'
-  | 'add-custom-action';
+  | 'add-custom-action'
+  | 'add-pet';
 
 interface QuickActionsModalProps {
   isOpen: boolean;

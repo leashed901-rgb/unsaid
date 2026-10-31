@@ -44,11 +44,15 @@ export type ModuleCode =
   | "reports"
   | "sellers"
   | "social"
-  | "subscriptions";
+  | "subscriptions"
+  | "staff_groomer_management"
+  | "appointments";
 
 /** Runtime list of every grantable module code — must stay in lockstep
  *  with the ModuleCode union above; the admin UI offers exactly these. */
 export const MODULE_CODES: ModuleCode[] = [
+  "staff_groomer_management",
+  "appointments",
   "crm",
   "orders",
   "accounting",
@@ -81,6 +85,8 @@ export const MODULE_CODES: ModuleCode[] = [
 ];
 
 export const MODULE_LABELS: Record<ModuleCode, string> = {
+  staff_groomer_management: "Staff Management",
+  appointments: "Appointments",
   crm: "CRM",
   orders: "Orders",
   accounting: "Accounting",

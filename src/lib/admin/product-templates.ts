@@ -13,6 +13,8 @@ export type ProductType =
   | "Premium Hoodie"
   | "Crewneck Sweatshirt"
   | "Ceramic Mug"
+  | "Insulated Tumbler"
+  | "Enamel Cup"
   | "Tote Bag"
   | "Poster";
 
@@ -20,6 +22,8 @@ export type SilhouetteKind =
   | "shirt"
   | "hoodie"
   | "mug"
+  | "tumbler"
+  | "cup"
   | "tote"
   | "poster";
 
@@ -188,6 +192,15 @@ export const SHIRT_HEM_POINTS = [117, 393, 303, 393];
 /* Mug geometry */
 export const MUG_BODY = { x: 90, y: 145, width: 235, height: 205, cornerRadius: 17 };
 export const MUG_HANDLE = { x: 322, y: 247, innerRadius: 34, outerRadius: 45, angle: 180, rotation: -90 };
+
+/* Insulated tumbler geometry — tall tapered body with a lid. */
+export const TUMBLER_BODY_POINTS = [160, 132, 260, 132, 250, 372, 170, 372];
+export const TUMBLER_LID = { x: 146, y: 110, width: 128, height: 24, cornerRadius: 10 };
+
+/* Enamel cup geometry — wide body, rolled rim, side handle. */
+export const CUP_BODY = { x: 118, y: 182, width: 190, height: 168, cornerRadius: 12 };
+export const CUP_RIM = { x: 110, y: 160, width: 206, height: 26, cornerRadius: 13 };
+export const CUP_HANDLE = { x: 305, y: 252, innerRadius: 24, outerRadius: 36, angle: 180, rotation: -90 };
 
 /* Tote geometry */
 export const TOTE_HANDLE = { x: 210, y: 160, innerRadius: 44, outerRadius: 51, angle: 180, rotation: 180 };

@@ -16,8 +16,10 @@
 import type { DawgNavSection } from '@/lib/types';
 import { MASTER_ONLY_MODULES } from '@/lib/franchise-access';
 
-/** Admin OS pillars (the header pills + ModuleNav groups). */
-export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'LEARN';
+/** Admin OS pillars (the header pills + ModuleNav groups). POS is the
+ *  register pill — it grants no modules of its own (empty entry in
+ *  PILLAR_MODULES below), so it renders only for owners / fail-open. */
+export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'LEARN' | 'POS';
 
 /** Canonical map: nav section id → portal_module_permissions module_key.
  *  Audited against the real route tree in src/app/(portals)/admin/. */
@@ -104,6 +106,10 @@ export const PILLAR_MODULES: Record<AdminPillar, string[]> = {
   // LEARN leaves the admin OS for /learn (separate surface, own auth) —
   // always rendered, like before.
   LEARN: [],
+  // POS has no module of its own; the register surfaces are gated by
+  // their own sections. Empty list = same visibility the `|| []`
+  // fallback produced before POS joined the union.
+  POS: [],
 };
 
 export function sectionAllowed(

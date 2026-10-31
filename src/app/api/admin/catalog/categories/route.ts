@@ -153,10 +153,10 @@ export async function GET(req: NextRequest) {
         [tenant]
       );
       const items = new Map(itemCounts.map((r: any) => [String(r.node_id), r.n]));
-      const links = new Map(
-        linkCounts.map((r: any) => [
+      const links = new Map<string, { n: number; primary: number }>(
+        linkCounts.map((r: any): [string, { n: number; primary: number }] => [
           String(r.node_id),
-          { n: r.n, primary: r.primary_n },
+          { n: Number(r.n) || 0, primary: Number(r.primary_n) || 0 },
         ])
       );
       const listings = new Map(

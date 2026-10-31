@@ -571,6 +571,7 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
 ];
 
 export const DOMAIN_LABELS: Record<QuickActionDomain, string> = {
+  appointment: 'Appointments',
   crm: 'CRM', customer: 'Customer', orders: 'Orders',
   fulfillment: 'Fulfillment', purchasing: 'Purchasing', accounting: 'Accounting',
   settings: 'Settings', cms: 'CMS', staff: 'Staff', employee_portal: 'Employee Portal',

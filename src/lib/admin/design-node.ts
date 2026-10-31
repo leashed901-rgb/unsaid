@@ -7,7 +7,7 @@
  * onto the undo/redo history stack.
  */
 
-export type DesignNodeKind = "text" | "rect" | "circle" | "image";
+export type DesignNodeKind = "text" | "rect" | "circle" | "image" | "line" | "arrow" | "group";
 
 export interface BaseNode {
   id: string;
@@ -19,6 +19,8 @@ export interface BaseNode {
   opacity: number;
   scaleX: number;
   scaleY: number;
+  /** Locked nodes ignore hit/drag/transform in the canvas editor. */
+  locked?: boolean;
 }
 
 export interface TextNode extends BaseNode {
@@ -30,6 +32,10 @@ export interface TextNode extends BaseNode {
   fill: string;
   align: "left" | "center" | "right";
   width: number;
+  /** Curved text: arc radius + per-letter spacing (undefined = straight). */
+  curve?: { radius: number; spacingDeg: number };
+  lineHeight?: number;
+  letterSpacing?: number;
 }
 
 export interface RectNode extends BaseNode {
@@ -55,9 +61,56 @@ export interface ImageNode extends BaseNode {
   width: number;
   height: number;
   src: string;
+  /** Clip the image into a shape (composited via a cached group). */
+  mask?: ImageMask;
+  /** Source-pixel window drawn into the node box (Konva crop). */
+  crop?: { x: number; y: number; width: number; height: number };
+  /** Konva filter chain values (Brighten / Contrast / HSL). */
+  filters?: { brightness: number; contrast: number; saturation: number };
+  /** Chroma-key removal: pixels within tolerance of color go transparent. */
+  chromaKey?: { color: string; tolerance: number };
+  /** Intrinsic bitmap size, reported once by the canvas (DPI auditor). */
+  naturalWidth?: number;
+  naturalHeight?: number;
+  /** Blend op on the canvas (only "multiply" is special-cased today). */
+  blend?: string;
 }
 
-export type DesignNode = TextNode | RectNode | CircleNode | ImageNode;
+export type MaskShape = "circle" | "rect" | "heart" | "star" | "text";
+
+export interface ImageMask {
+  shape: MaskShape;
+  cornerRadius?: number;
+  /** For shape: "text" — the clip is the text itself. */
+  text?: string;
+  fontFamily?: string;
+}
+
+export interface LineNode extends BaseNode {
+  kind: "line";
+  /** Flat [x1,y1,x2,y2,…] polyline, local to the node anchor. */
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  /** Konva tension for smoothed freehand strokes (0 = straight). */
+  tension?: number;
+}
+
+export interface ArrowNode extends BaseNode {
+  kind: "arrow";
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  pointerLength?: number;
+  pointerWidth?: number;
+}
+
+export interface GroupNode extends BaseNode {
+  kind: "group";
+  children: DesignNode[];
+}
+
+export type DesignNode = TextNode | RectNode | CircleNode | ImageNode | LineNode | ArrowNode | GroupNode;
 
 /** Canvas-side dimensions of the design stage (matches STAGE_WIDTH). */
 export const DESIGN_STAGE_W = 420;
@@ -180,4 +233,23 @@ export interface StudioProject {
   currentSide: "Front" | "Back";
   sides: { Front: DesignNode[]; Back: DesignNode[] };
   updatedAt: string;
+}
+
+/* Loaded Google Font families — the canvas rasterizer needs the real
+   font before text nodes measure and draw correctly. */
+const loadedFonts = new Set<string>();
+
+/**
+ * Load a Google Font family into the document (no-op once loaded, and
+ * outside the browser). Failures are swallowed — the text falls back
+ * to its family stack.
+ */
+export async function loadGoogleFont(family: string): Promise<void> {
+  if (typeof document === "undefined" || loadedFonts.has(family)) return;
+  loadedFonts.add(family);
+  try {
+    await document.fonts.load(`16px "${family}"`);
+  } catch {
+    // Font stays on its fallback stack.
+  }
 }

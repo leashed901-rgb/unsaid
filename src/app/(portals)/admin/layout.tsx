@@ -9,27 +9,27 @@ import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
 import { QuickActionProvider } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
-import FabricShell from '@/components/admin/FabricShell';
-import { ModuleFrame } from '@/components/admin/ModuleFrame';
+import AdminShell from '@/components/admin/AdminShell';
 import { ADMIN_NAV_TREE } from '@/lib/admin/nav-tree';
 import type { ModuleCode } from '@/lib/admin/modules';
 import './admin.css';
 import './fabric-shell.css';
 
-// ── Admin shell (native rebuild, 2026-11-01) ──────────────────────
-// ONE chrome for the whole admin OS, built to the owner's spec:
+// ── Admin shell (built NEW to the owner's spec, 2026-10-31) ─────
+// ONE chrome for the whole admin OS — no sidebar, no brand logo:
 //
-//   • FabricShell topbar — Menu button → the mega-menu FLYOUT (one
-//     card per module; a click routes directly into that module's
-//     page), the WORKSPACE TABS, and the breadcrumb. No brand logo,
-//     no Learn / POS / Marketplace pills — the retired portal Header
-//     carried those; it no longer renders here.
+//   • AdminShell topbar — the HAMBURGER is the first element, sitting
+//     EXACTLY where the UnSaid image and icon sat (both deleted). It
+//     opens the 14-PANEL FLYOUT (NavFlyout): the routes the deleted
+//     sidebar carried are the flyout's buttons now. Workspace tabs
+//     and the breadcrumb live in the same topbar. No Learn / POS /
+//     Marketplace pills anywhere.
 //
-//   • ModuleFrame — the SINGLE per-module frame router. Landing on a
+//   • ModuleFrame — the SINGLE per-module framer. Landing on a
 //     module page shows that module's name and ONLY that module's
-//     children as its on-page navigation (the module sidebar).
-//     Routes outside any module render bare — the flyout is their
-//     only navigation.
+//     children as its on-page navigation ("only orders", "only
+//     account"). Routes outside any module render bare — the
+//     flyout is their navigation.
 //
 // The double sidebar is fixed by construction: the imported AAPAWZ
 // portal Sidebar + Header are retired from this layout (they stay on
@@ -187,10 +187,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // satisfies the modal's callback contract.
   const handleAddCustomer = (_newCust: Partial<Customer>) => {};
 
-  // FabricShell menu filter: owner and fail-open states pass null
-  // (show everything); otherwise the section-level codes the user's
-  // grants carry. If none of the grants map to a section code, fail
-  // open rather than render an empty menu.
+  // AdminShell (flyout + module frames) filter: owner and fail-open
+  // states pass null (show everything); otherwise the section-level
+  // codes the user's grants carry. If none of the grants map to a
+  // section code, fail open rather than render an empty menu.
   const shellAllowedModules: ModuleCode[] | null = (() => {
     if (isOwner || allowedModules === null) return null;
     const mapped = allowedModules.filter((k): k is ModuleCode =>
@@ -202,13 +202,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <QuickActionProvider>
     <TenantSubscriptionGate />
-    <FabricShell
+    <AdminShell
       allowedModules={shellAllowedModules}
       email={currentUser.email ?? null}
       role={isOwner ? 'Platform Admin' : currentUser.role ?? null}
     >
-      <ModuleFrame>{children}</ModuleFrame>
-    </FabricShell>
+      {children}
+    </AdminShell>
 
       <QuickActionModals
         activeModal={activeModal}
@@ -218,12 +218,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onNavigateSection={navigate}
       />
 
-      {/* The imported AAPAWZ portal Sidebar + Header + PortalChildrenNav
-          do not render here (native shell rebuild, 2026-11-01): the
-          FabricShell topbar (flyout + tabs) is the one chrome and
-          ModuleFrame is the one framer — mounting the portal rail
-          alongside them was the double-sidebar defect. The components
-          stay on disk; other portals still mount them. */}
+      {/* No sidebar renders here — the left rail and the UnSaid
+          brand block are DELETED from this chrome (owner order,
+          2026-10-31). AdminShell is the one chrome (hamburger +
+          14-panel flyout + tabs) and ModuleFrame is the one framer
+          (each module page shows only its own children). */}
     </QuickActionProvider>
   );
 }

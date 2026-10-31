@@ -11,6 +11,12 @@ type State = {
   added: boolean;
   searchOpen: boolean;
   mobileMenu: boolean;
+  /** Shopping assistant flyout (assistant-panel.tsx) — opened from the header. */
+  assistantOpen: boolean;
+  setAssistantOpen: (v: boolean) => void;
+  /** Account flyout (account-flyout.tsx) — opened from the header's Account control. */
+  accountOpen: boolean;
+  setAccountOpen: (v: boolean) => void;
   openQuickAdd: (p: Product) => void;
   closeQuickAdd: () => void;
   setSize: (s: string) => void;
@@ -28,6 +34,10 @@ export const useStore = create<State>((set, get) => ({
   added: false,
   searchOpen: false,
   mobileMenu: false,
+  assistantOpen: false,
+  setAssistantOpen: (v) => set({ assistantOpen: v }),
+  accountOpen: false,
+  setAccountOpen: (v) => set({ accountOpen: v }),
   openQuickAdd: (p) => set({ quickProduct: p, size: "", added: false }),
   closeQuickAdd: () => set({ quickProduct: null }),
   setSize: (s) => set({ size: s }),

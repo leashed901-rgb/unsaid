@@ -6,6 +6,10 @@
 export type DawgNavSection =
   | "dashboard"
   | "customers"
+  | "pets"
+  | "appointments"
+  | "grooming-records"
+  | "pos"
   | "calendar"
   | "services"
   | "staff"
@@ -161,7 +165,16 @@ export interface KPIMetric {
   change: string;
   period: string;
   isPositive: boolean;
-  iconName: 'calendar' | 'currency-dollar' | 'user-plus' | 'paw-print' | 'arrows-clockwise';
+  iconName:
+    | 'calendar'
+    | 'currency-dollar'
+    | 'user-plus'
+    | 'paw-print'
+    | 'arrows-clockwise'
+    | 'shopping-cart'
+    | 'trending-up'
+    | 'package'
+    | 'ticket';
   colorTheme: 'purple' | 'emerald' | 'blue' | 'amber' | 'rose';
 }
 

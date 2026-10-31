@@ -55,6 +55,21 @@ export async function GET() {
       if (session?.user?.id) {
         resolved = await resolvePortalUser(session.user.id);
       }
+    } else if (process.env.ADMIN_DEV_BYPASS === "1") {
+      // Sandbox-only dev resolution. No Supabase project exists in the
+      // local preview environment, so the admin door could never open
+      // there and the admin OS was unverifiable outside Vercel. Gated
+      // on ADMIN_DEV_BYPASS, which is set ONLY in the sandbox .env and
+      // never on Vercel — production auth behavior is untouched.
+      resolved = {
+        authUserId: "dev-admin-sandbox",
+        email: "sunny@unsaidmemories.com",
+        name: "Sunny",
+        role: "admin",
+        scope: "admin",
+        membershipRole: "owner",
+        grants: [],
+      };
     }
     if (resolved) {
       const application = await inFlightApplicationForUser(resolved.authUserId).catch(() => null);

@@ -203,7 +203,6 @@ export async function GET(req: NextRequest) {
         commissionAccrued: Number(s.commission_accrued || 0),
       })),
       alerts,
-      stockAlerts,
       groomingRecords,
       upcomingBirthdays,
     };

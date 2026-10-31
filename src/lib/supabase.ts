@@ -62,6 +62,12 @@ export type SupplierProduct = {
   image_url: string | null;
   images: string[] | null;
   created_at: string;
+  /* Columns written by publishing/overrides, read by the joined catalog. */
+  original_name?: string | null;
+  description?: string | null;
+  edited?: boolean;
+  is_hidden?: boolean;
+  listing_price?: number | null;
 };
 
 export type SupplierVariant = {
@@ -94,6 +100,12 @@ export async function fetchSupplierProducts(opts: {
   search?: string;
   /** Filter by supplier_id. */
   supplier?: string;
+  /** Server-side sort (default: images first, then name). */
+  sort?: CatalogSort;
+  /** Restrict to these product ids (takes precedence over category filters). */
+  restrictIds?: string[];
+  /** Exclude these product ids (the designed set, for not-designed pages). */
+  excludeIds?: string[];
 } = {}): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const limit = opts.limit ?? 24;
@@ -103,10 +115,16 @@ export async function fetchSupplierProducts(opts: {
     .from("supplier_catalog_products")
     .select("*", { count: "exact" });
 
-  if (opts.categoryIds && opts.categoryIds.length) {
+  if (opts.restrictIds && opts.restrictIds.length) {
+    query = query.in("id", opts.restrictIds);
+  } else if (opts.categoryIds && opts.categoryIds.length) {
     query = query.in("category_id", opts.categoryIds);
   } else if (opts.categoryId) {
     query = query.eq("category_id", opts.categoryId);
+  }
+
+  if (opts.excludeIds && opts.excludeIds.length) {
+    query = query.not("id", "in", `(${opts.excludeIds.join(",")})`);
   }
 
   if (opts.hasImagesOnly) {
@@ -121,9 +139,11 @@ export async function fetchSupplierProducts(opts: {
     query = query.eq("supplier_id", opts.supplier);
   }
 
+  for (const [col, asc] of sortColumns(opts.sort)) {
+    query = query.order(col, asc);
+  }
+
   const { data, count, error } = await query
-    .order("image_url", { ascending: false, nullsFirst: false })
-    .order("name", { ascending: true })
     .range(offset, offset + limit - 1);
 
   if (error || !data) return { products: [], total: 0 };
@@ -378,7 +398,13 @@ export async function fetchProductsByCategoryRecursive(
   categoryId: string,
   limit = 24,
   offset = 0,
-  opts: { search?: string; supplier?: string } = {}
+  opts: {
+    search?: string;
+    supplier?: string;
+    sort?: CatalogSort;
+    restrictIds?: string[];
+    excludeIds?: string[];
+  } = {}
 ): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const allIds = new Set<string>([categoryId]);
@@ -392,11 +418,15 @@ export async function fetchProductsByCategoryRecursive(
     .from("supplier_catalog_products")
     .select("*", { count: "exact" })
     .in("category_id", idsArray);
+  if (opts.restrictIds && opts.restrictIds.length) q = q.in("id", opts.restrictIds);
+  if (opts.excludeIds && opts.excludeIds.length) q = q.not("id", "in", `(${opts.excludeIds.join(",")})`);
   if (opts.search) q = q.ilike("name", `%${opts.search}%`);
   if (opts.supplier) q = q.eq("supplier_id", opts.supplier);
+  for (const [col, asc] of sortColumns(opts.sort)) {
+    q = q.order(col, asc);
+  }
+
   const { data, count, error } = await q
-    .order("image_url", { ascending: false, nullsFirst: false })
-    .order("name", { ascending: true })
     .range(offset, offset + limit - 1);
   if (error || !data) return { products: [], total: 0 };
   return { products: data as SupplierProduct[], total: count ?? 0 };
@@ -619,4 +649,89 @@ export async function fetchAllCategoryPaths(): Promise<string[][]> {
   }
 
   return paths;
+}
+
+/** Sort keys the admin catalog/products grids accept (query ?sort=&dir=). */
+export type CatalogSort = "name" | "name-desc" | "variants" | "variants-asc" | "newest";
+
+// ── Category-lite tree helpers ───────────────────────────────
+
+export interface CategoryLiteNode {
+  id: string;
+  name: string;
+  slug: string | null;
+  parent_id: string | null;
+  children: CategoryLiteNode[];
+}
+
+/** Order columns for a CatalogSort key (default: images first, then name). */
+function sortColumns(sort?: CatalogSort): Array<[string, { ascending: boolean; nullsFirst?: boolean }]> {
+  switch (sort) {
+    case "name":
+      return [["name", { ascending: true }]];
+    case "name-desc":
+      return [["name", { ascending: false }]];
+    case "variants":
+      return [["variant_count", { ascending: false, nullsFirst: false }]];
+    case "variants-asc":
+      return [["variant_count", { ascending: true, nullsFirst: false }]];
+    case "newest":
+      return [["created_at", { ascending: false }]];
+    default:
+      return [
+        ["image_url", { ascending: false, nullsFirst: false }],
+        ["name", { ascending: true }],
+      ];
+  }
+}
+
+/** The active categories as a client-side tree (id/name/slug/children). */
+export async function fetchCategoryLite(): Promise<CategoryLiteNode[]> {
+  const supabase = createServerClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name, slug, parent_id")
+    .eq("is_active", true)
+    .order("name");
+  if (error || !data) return [];
+  const nodes = new Map<string, CategoryLiteNode>();
+  for (const r of data as Array<{ id: string; name: string; slug: string | null; parent_id: string | null }>) {
+    nodes.set(r.id, { id: r.id, name: r.name, slug: r.slug ?? null, parent_id: r.parent_id ?? null, children: [] });
+  }
+  const roots: CategoryLiteNode[] = [];
+  for (const r of data as Array<{ id: string; parent_id: string | null }>) {
+    const node = nodes.get(r.id)!;
+    const parent = r.parent_id ? nodes.get(r.parent_id) : undefined;
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  }
+  return roots;
+}
+
+/** Chain of tree nodes from the root level down to `id` (empty when absent). */
+export function categoryChain(tree: CategoryLiteNode[], id: string): CategoryLiteNode[] {
+  const walk = (nodes: CategoryLiteNode[], chain: CategoryLiteNode[]): CategoryLiteNode[] | null => {
+    for (const n of nodes) {
+      if (n.id === id) return [...chain, n];
+      const found = walk(n.children, [...chain, n]);
+      if (found) return found;
+    }
+    return null;
+  };
+  return walk(tree, []) ?? [];
+}
+
+/** `id` plus every descendant category id in the tree (includes `id` itself). */
+export function descendantCategoryIds(tree: CategoryLiteNode[], id: string | null | undefined): string[] {
+  if (!id) return [];
+  const out: string[] = [];
+  const walk = (nodes: CategoryLiteNode[], collecting: boolean) => {
+    for (const n of nodes) {
+      const hit = collecting || n.id === id;
+      if (hit) out.push(n.id);
+      walk(n.children, hit);
+    }
+  };
+  walk(tree, false);
+  return out;
 }

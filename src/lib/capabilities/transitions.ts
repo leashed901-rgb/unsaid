@@ -109,7 +109,7 @@ export function normalizeTransitionState(raw: unknown): string {
   // value: it is a relation, and the policy window treats it as
   // pre-service (see the policy branch below).
   if (s === "confirmed") return "scheduled";
-  const mapped = raw; // booking normalization removed — passthrough
+  const mapped = String(raw ?? ""); // booking normalization removed — passthrough
   return mapped === "rescheduled" ? "scheduled" : mapped;
 }
 

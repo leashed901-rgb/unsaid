@@ -17,19 +17,6 @@ export interface SystemSettings {
   org_accent_dim: string;
 
   // 2. Booking Operations & Rules (BookingOperationsRulesScreen, BookingRulesPoliciesScreen)
-  booking_allow_automatic_confirm: boolean;
-  booking_max_horizon_days: number;
-  booking_turnaround_buffer_minutes: number;
-  booking_default_duration_minutes: number;
-  booking_overbooking_threshold_percent: number;
-  booking_cancellation_cutoff_hours: number;
-  booking_cancellation_fee: number;
-  booking_no_show_fee: number;
-  booking_no_show_grace_period: number;
-  booking_required_vaccines: string; // comma-separated or json string
-  booking_require_deposit: boolean;
-  booking_deposit_percent: number;
-  booking_deposit_flat_amount: number;
 
   // 3. Financial, Payments & Stripe (StripeIntegrationScreen, PaymentsTaxLegalScreen, EscrowDepositsForfeituresScreen)
   stripe_account_id: string;

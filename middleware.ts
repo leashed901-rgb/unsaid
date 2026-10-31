@@ -1,12 +1,23 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 /**
  * - Refreshes the Supabase auth session on every request.
  * - Protects /admin/*: unauthenticated visitors are redirected to /login
  *   with a `next` param so they land back where they were headed.
+ *
+ * When Supabase is not configured (local sandbox previews), creating the
+ * client THROWS on every request, 500-ing the whole site. In that case
+ * there is no session to refresh and no session to gate on, so the
+ * request passes through untouched — the (portals) admin layout still
+ * guards /admin with its own session check and bounces signed-out
+ * visitors to the admin door.
  */
 export async function middleware(request: NextRequest) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+    return NextResponse.next();
+  }
+
   const { supabaseResponse, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
 

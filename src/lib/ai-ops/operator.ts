@@ -1436,3 +1436,27 @@ export async function getOperatorOverview(c: Client, tenant: string) {
     },
   };
 }
+
+/**
+ * Register-open response — Sunny's doctrine ("if a register opens,
+ * send notification to user, email a receipt"): when a NEW register
+ * session lands, the platform responds with owner/staff notification
+ * records and the session receipt email. The response is BEST-EFFORT
+ * by design — the caller wraps it in try/catch and the register open
+ * stands regardless. This build does not yet write those records, so
+ * this resolves as a no-op (identical runtime outcome to the previous
+ * failed dynamic import, now typed).
+ */
+export async function respondToRegisterOpen(
+  _client: unknown,
+  _tenant: string,
+  _session: {
+    id: string;
+    register_id: string;
+    opened_by: string | null;
+    opening_cash: number;
+    opened_at: string;
+  },
+): Promise<void> {
+  // Notification records + receipt email land with the comms build.
+}

@@ -90,6 +90,34 @@ export interface PdpRecord {
   picks: PdpRelated[];
 }
 
+/** A saved artwork the customizer can place on the print area. */
+export interface PdpArtwork {
+  id: string;
+  name: string;
+  garmentColor?: string;
+  isOwn?: boolean;
+  frontNodes?: unknown;
+  backNodes?: unknown;
+}
+
+/** Everything the PDP customizer panel needs: print geometry + art. */
+export interface PdpCustomizerData {
+  /** The product's trim (print) rect in stage coordinates. */
+  trim: { x: number; y: number; width: number; height: number };
+  /** Print spec (pixel size at dpi) the export rasterizes to. */
+  spec: { widthPx: number; heightPx: number; dpi: number };
+  /** Saved artworks, newest/own first. */
+  artworks: PdpArtwork[];
+}
+
+/** One purchasable size/color combination on the PDP. */
+export interface PdpVariant {
+  id: string;
+  size: string | null;
+  color: string | null;
+  price?: number | null;
+}
+
 type SessionUser = { name: string | null; email: string | null } | null;
 
 export function ProductDetail({ record }: { record: PdpRecord }) {

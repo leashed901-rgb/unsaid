@@ -1169,7 +1169,7 @@ async function postJournalEntry(
   const { rows: glAccounts } = await client.query(`
     SELECT id, code FROM public.acct_chart_of_accounts WHERE tenant_id = $1
   `, [tenant])
-  const glByCode = new Map(glAccounts.map((r: any) => [r.code, r.id]))
+  const glByCode = new Map<string, string>(glAccounts.map((r: any): [string, string] => [String(r.code), String(r.id)]))
 
   // Get the entity + book (required FKs for journal_entries)
   const { rows: entities } = await client.query(`SELECT id FROM public.acct_entities WHERE tenant_id = $1 LIMIT 1`, [tenant])
