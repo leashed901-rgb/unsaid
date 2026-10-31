@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { InventoryTabs } from '@/components/pawz/InventoryTabs';
 import { PartnerQuickActions } from '@/components/pawz/PartnerQuickActions';
-import ProductsPage from '@/app/(portals)/admin/products/page';
+import ProductsPage from '@/components/pawz/AdminProductsPage';
 import CategoriesPage from '@/app/(portals)/admin/categories/page';
 import BrandsPage from '@/app/(portals)/admin/brands/page';
 import FiltersPage from '@/app/(portals)/admin/filters/page';
