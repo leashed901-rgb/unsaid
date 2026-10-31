@@ -729,12 +729,11 @@ export const ViewGroomingRecordModal: React.FC<{
  * 7. VIEW PHOTOS MODAL
  * ----------------------------------------------------------- */
 export const ViewPhotosModal: React.FC<{
-  petName: string;
   photos?: { id?: string; url?: string | null; photoType?: string | null }[];
   recordDate?: string;
   isOpen: boolean;
   onClose: () => void;
-}> = ({ petName, photos = [], recordDate, isOpen, onClose }) => {
+}> = ({ photos = [], recordDate, isOpen, onClose }) => {
   if (!isOpen) return null;
 
   // Only the record's real photos (signed grooming-photos URLs from the
@@ -747,7 +746,7 @@ export const ViewPhotosModal: React.FC<{
         <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between bg-muted/40">
           <div className="flex items-center gap-2">
             <Camera className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-foreground text-sm">Grooming Photos – {petName}</h3>
+            <h3 className="font-semibold text-foreground text-sm">Grooming Photos</h3>
           </div>
           <button onClick={onClose} className="text-muted-foreground/70 hover:text-muted-foreground p-1 cursor-pointer">
             <X className="w-5 h-5" />
@@ -795,11 +794,10 @@ export const ViewPhotosModal: React.FC<{
  * 8. RECOMMEND NEXT VISIT MODAL
  * ----------------------------------------------------------- */
 export const RecommendNextVisitModal: React.FC<{
-  petName: string;
   isOpen: boolean;
   onClose: () => void;
   onSave: (intervalLabel: string, dateIso: string) => void;
-}> = ({ petName, isOpen, onClose, onSave }) => {
+}> = ({ isOpen, onClose, onSave }) => {
   // Intervals are real week counts; the recommended date is computed
   // from today — never a hardcoded calendar date.
   const INTERVALS = [
@@ -820,7 +818,7 @@ export const RecommendNextVisitModal: React.FC<{
         <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between bg-muted/40">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-foreground text-sm">Recommend Next Visit – {petName}</h3>
+            <h3 className="font-semibold text-foreground text-sm">Recommend Next Visit</h3>
           </div>
           <button onClick={onClose} className="text-muted-foreground/70 hover:text-muted-foreground p-1 cursor-pointer">
             <X className="w-5 h-5" />
@@ -847,7 +845,7 @@ export const RecommendNextVisitModal: React.FC<{
           </div>
 
           <div className="p-3 bg-primary/5 rounded-xl border border-primary/20 text-primary text-[11px]">
-            Saving records a rebooking recommendation for {petName} on {targetLabel}. The customer is contacted through the
+            Saving records a rebooking recommendation on {targetLabel}. The customer is contacted through the
             rebooking flow — no reminder is sent automatically by this action.
           </div>
 

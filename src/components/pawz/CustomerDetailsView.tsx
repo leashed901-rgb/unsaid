@@ -4057,7 +4057,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
       {photosRecord && (
         <ViewPhotosModal
-          petName={photosRecord.pet || 'Pet'}
           photos={photosRecord.photos || []}
           recordDate={photosRecord.date || ''}
           isOpen={true}
@@ -4067,7 +4066,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
       {recommendRecord && (
         <RecommendNextVisitModal
-          petName={recommendRecord.pet || 'Pet'}
           isOpen={true}
           onClose={() => setRecommendRecord(null)}
           onSave={(intervalLabel, dateIso) => {
