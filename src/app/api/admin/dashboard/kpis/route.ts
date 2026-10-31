@@ -11,7 +11,11 @@ export const dynamic = "force-dynamic";
 // new customers (30d), low inventory, no-show rate (30d), rebook rate (30d).
 //
 // Every figure is a real aggregate over the live tables:
-//   revenue        → commerce_payments (status succeeded/captured)
+//   revenue        → erp_orders.total by order_date — the store's real
+//                    order ledger (same aggregates the analytics route
+//                    publishes: 49 orders / $5,294.70 all-time at the
+//                    2026-10-31 re-point). commerce_payments is NOT the
+//                    ledger; it read near-zero forever.
 //   appointments   → crm_appointments.starts_at
 //   new customers  → crm_customers.created_at (active only)
 //   low inventory  → catalog items whose SKU carries stock (≥1 movement in
@@ -68,6 +72,11 @@ export async function GET(req: NextRequest) {
     let rebookCounts = { totalCustomers: 0, rebookCustomers: 0 };
     let vaccinationsExpiring = 0;
     let unsignedDocuments = 0;
+    let ordersTotal = 0;
+    let ordersToday = 0;
+    let revenueTotal = 0;
+    let publishedProducts = 0;
+    let openTickets = 0;
 
     try {
       todayAppointments = safeCount(
@@ -81,7 +90,7 @@ export async function GET(req: NextRequest) {
     try {
       todayRevenue = safeNum(
         await client.query(
-          `SELECT COALESCE(SUM(amount), 0)::text AS rev FROM public.commerce_payments WHERE tenant_id = $1 AND status IN ('succeeded','captured') AND created_at::date = CURRENT_DATE`,
+          `SELECT COALESCE(SUM(total), 0)::text AS rev FROM public.erp_orders WHERE tenant_id = $1 AND order_date::date = CURRENT_DATE`,
           [tenant],
         ).then(r => r.rows),
         "rev",
@@ -91,7 +100,7 @@ export async function GET(req: NextRequest) {
     try {
       mtdRevenue = safeNum(
         await client.query(
-          `SELECT COALESCE(SUM(amount), 0)::text AS rev FROM public.commerce_payments WHERE tenant_id = $1 AND status IN ('succeeded','captured') AND created_at >= date_trunc('month', CURRENT_DATE)`,
+          `SELECT COALESCE(SUM(total), 0)::text AS rev FROM public.erp_orders WHERE tenant_id = $1 AND order_date >= date_trunc('month', CURRENT_DATE)`,
           [tenant],
         ).then(r => r.rows),
         "rev",
@@ -203,6 +212,52 @@ export async function GET(req: NextRequest) {
       );
     } catch (e) { console.error("[kpis] unsignedDocuments failed:", e); }
 
+    try {
+      ordersTotal = safeCount(
+        await client.query(
+          `SELECT COUNT(*)::text AS count FROM public.erp_orders WHERE tenant_id = $1`,
+          [tenant],
+        ).then(r => r.rows),
+      );
+    } catch (e) { console.error("[kpis] ordersTotal failed:", e); }
+
+    try {
+      ordersToday = safeCount(
+        await client.query(
+          `SELECT COUNT(*)::text AS count FROM public.erp_orders WHERE tenant_id = $1 AND order_date::date = CURRENT_DATE`,
+          [tenant],
+        ).then(r => r.rows),
+      );
+    } catch (e) { console.error("[kpis] ordersToday failed:", e); }
+
+    try {
+      revenueTotal = safeNum(
+        await client.query(
+          `SELECT COALESCE(SUM(total), 0)::text AS rev FROM public.erp_orders WHERE tenant_id = $1`,
+          [tenant],
+        ).then(r => r.rows),
+        "rev",
+      );
+    } catch (e) { console.error("[kpis] revenueTotal failed:", e); }
+
+    try {
+      publishedProducts = safeCount(
+        await client.query(
+          `SELECT COUNT(*)::text AS count FROM public.products WHERE tenant_id = $1 AND status = 'published'`,
+          [tenant],
+        ).then(r => r.rows),
+      );
+    } catch (e) { console.error("[kpis] publishedProducts failed:", e); }
+
+    try {
+      openTickets = safeCount(
+        await client.query(
+          `SELECT COUNT(*)::text AS count FROM public.support_tickets WHERE tenant_id = $1 AND lower(status) NOT IN ('resolved','closed')`,
+          [tenant],
+        ).then(r => r.rows),
+      );
+    } catch (e) { console.error("[kpis] openTickets failed:", e); }
+
     return NextResponse.json({
       data: {
         todayAppointments,
@@ -216,6 +271,11 @@ export async function GET(req: NextRequest) {
         rebookCounts,
         vaccinationsExpiring,
         unsignedDocuments,
+        ordersTotal,
+        ordersToday,
+        revenueTotal,
+        publishedProducts,
+        openTickets,
       },
     });
   });
