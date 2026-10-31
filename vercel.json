@@ -7,11 +7,5 @@
   "outputDirectory": ".next",
   "git": {
     "deploymentEnabled": true
-  },
-  "crons": [
-    {
-      "path": "/api/cron/social-publish",
-      "schedule": "0 14 * * *"
-    }
-  ]
+  }
 }
