@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  LayoutGrid, Users, PawPrint, Calendar, FileText, CalendarRange,
+  LayoutGrid, Users, Calendar, FileText, CalendarRange,
   Tag, CalendarClock, Receipt, FileSearch, Package, Truck,
   ArrowDownLeft, Inbox, BookOpen, CreditCard, Repeat, Coins, RotateCcw,
   Gift, Scale, BarChart3, Terminal, LineChart,
@@ -15,7 +15,6 @@ const moduleGroups: Record<string, { id: DawgNavSection; label: string; icon: Re
   CRM: [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
     { id: 'customers', label: 'Customers', icon: Users },
-    { id: 'pets', label: 'Pets', icon: PawPrint },
     { id: 'appointments', label: 'Appointments', icon: Calendar },
     { id: 'grooming-records', label: 'Grooming', icon: FileText },
     { id: 'calendar', label: 'Calendar', icon: CalendarRange },
