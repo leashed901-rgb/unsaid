@@ -611,24 +611,12 @@ export default function FabricShell({
           render this shell. No other module's
           strip is affected; the workspace tabs above are
           untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && activeSection.id !== "admin-users" && activeSection.id !== "trust-safety" && activeSection.id !== "integrations" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
-        <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
-          {activeSection.children.map((c) => (
-            <Link
-              key={c.href + c.label}
-              href={c.href}
-              className={isActiveHref(c.href) ? "active" : undefined}
-              data-tip={HREF_TIPS[c.href] ?? `Open the ${c.label} page. It opens in a tab, so this page stays right where you left it.`}
-              onClick={(e) => {
-                e.preventDefault();
-                openTab(c.href, c.label);
-              }}
-            >
-              {c.label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {/* Section strip REMOVED (owner order 2026-10-31): the strip
+          competed with the per-module sidebar (OrdersShell, CrmShell,
+          etc.) on every route that has a module frame. The mega menu
+          flyout is the cross-module navigation; the module sidebar is
+          the in-module navigation; the workspace tabs are the workspace
+          state. No third nav layer. */}
 
       <main className="f-view f-view-tabs">
         {/* The live tab: the real route tree, always mounted. */}
