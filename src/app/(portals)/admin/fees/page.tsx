@@ -243,8 +243,8 @@ export default function FeesPage() {
         </div>
       ) : (
         <div className="border border-border rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-muted">
+          <table className="adm-table">
+            <thead>
               <tr>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Fee type</th>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Scope</th>

@@ -132,7 +132,7 @@ export default function ABTestsPage() {
         ) : tests.length === 0 ? (
           <p className="px-5 py-6 text-[13px] text-muted-foreground">No A/B tests yet. Create one above; it starts as a draft and records assignments only while running.</p>
         ) : (
-          <table className="w-full text-left text-[13px]">
+          <table className="adm-table">
             <thead className="border-b border-border bg-muted/40"><tr>
               <th className="px-5 py-3 font-medium text-muted-foreground">Test</th>
               <th className="px-5 py-3 font-medium text-muted-foreground">Status</th>

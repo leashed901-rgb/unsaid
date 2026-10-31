@@ -103,7 +103,7 @@ export default function AiAgentsPage() {
         {loading ? <p className="px-5 py-6 text-[13px] text-muted-foreground">Loading…</p>
           : agents.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No agents registered yet.</p>
           : (
-            <table className="w-full text-left text-[13px]">
+            <table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Agent</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Key</th>
@@ -148,7 +148,7 @@ export default function AiAgentsPage() {
         {loading ? <p className="px-5 py-6 text-[13px] text-muted-foreground">Loading…</p>
           : mcp.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No MCP connections registered yet. Register one below — it will read &lsquo;registered&rsquo; until a probe reaches it.</p>
           : (
-            <table className="w-full text-left text-[13px]">
+            <table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Name</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Endpoint</th>

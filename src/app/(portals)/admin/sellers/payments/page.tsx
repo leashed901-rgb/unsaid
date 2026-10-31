@@ -183,7 +183,7 @@ export default function SellerPaymentsPage() {
         ) : rows.length === 0 ? (
           <p className="px-5 py-6 text-[13px] text-muted-foreground">No sellers in this tenant yet.</p>
         ) : (
-          <table className="w-full text-left text-[13px]">
+          <table className="adm-table">
             <thead className="border-b border-border bg-muted/40">
               <tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Seller</th>

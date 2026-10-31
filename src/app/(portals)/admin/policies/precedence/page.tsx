@@ -124,7 +124,7 @@ export default function PolicyPrecedencePage() {
         ) : rows.length === 0 ? (
           <p className="text-sm text-neutral-500">No precedence rows recorded yet. Set the first one below.</p>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="adm-table">
             <thead>
               <tr className="border-b border-neutral-100 text-xs uppercase tracking-wide text-neutral-400">
                 <th className="py-2 pr-3">Order</th>

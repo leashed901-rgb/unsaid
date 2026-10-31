@@ -65,7 +65,7 @@ export default function AccountingCustomersPage() {
       <div className="p-6">
         {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mb-4">{error}</div>}
         <div className="border border-border rounded-xl overflow-x-auto bg-card">
-          <table className="w-full text-left text-[13px] border-collapse">
+          <table className="adm-table">
             <thead>
               <tr className="bg-muted/40 border-b border-border font-semibold uppercase text-[11px] tracking-wider text-muted-foreground">
                 <th className="p-3 border-r border-border">Customer #</th>

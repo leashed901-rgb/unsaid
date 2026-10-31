@@ -223,7 +223,7 @@ export default function RemediationPlansPage() {
       </div>
 
       <div className="border mt-3 overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="adm-table">
           <thead>
             <tr className="text-left text-[10px] uppercase text-muted-foreground border-b">
               <th className="p-2.5 font-medium">Seller</th>

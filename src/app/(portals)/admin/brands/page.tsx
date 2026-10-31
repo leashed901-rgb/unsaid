@@ -249,8 +249,8 @@ export default function BrandsPage() {
       )}
 
       <div className="border border-border rounded-lg overflow-hidden overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-muted">
+        <table className="adm-table">
+          <thead>
             <tr>
               <th className="p-3 text-left">Logo</th>
               <th className="p-3 text-left">Name</th>

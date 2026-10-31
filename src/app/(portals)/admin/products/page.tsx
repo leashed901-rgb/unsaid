@@ -189,8 +189,8 @@ export default async function AdminProductsPage({
           </Link>
         </form>
 
-        <table className="w-full text-sm">
-          <thead className="bg-muted">
+        <table className="adm-table">
+          <thead>
             <tr>
               <th className="p-3 text-left"></th>
               <th className="p-3 text-left">{sortHeader("Product", "name", "Put the list in name order.")}</th>

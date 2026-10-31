@@ -82,7 +82,7 @@ export default function FranchiseListPage() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border">
-          <table className="w-full text-[13px]">
+          <table className="adm-table">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
                 <th className="px-4 py-2 font-medium">Franchise</th>

@@ -514,8 +514,8 @@ export default function OrdersPage() {
       </div>
 
       <div className="border border-border rounded-lg overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-muted">
+        <table className="adm-table">
+          <thead>
             <tr>
               <th className="p-3 text-left">Order ID</th>
               <th className="p-3 text-left">Customer</th>

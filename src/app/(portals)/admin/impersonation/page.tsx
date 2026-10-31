@@ -205,7 +205,7 @@ export default function ImpersonationPage() {
       ) : active.length === 0 ? (
         <p className="text-sm text-muted-foreground border rounded p-4 mb-6">No impersonation sessions are active.</p>
       ) : (
-        <table className="w-full text-sm border rounded mb-6">
+        <table className="adm-table">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               <th className="p-2.5">Target</th>
@@ -250,7 +250,7 @@ export default function ImpersonationPage() {
           <Info className="w-4 h-4 mt-0.5" /> No impersonation has ever been recorded for this tenant.
         </p>
       ) : (
-        <table className="w-full text-sm border rounded">
+        <table className="adm-table">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               <th className="p-2.5">Target</th>

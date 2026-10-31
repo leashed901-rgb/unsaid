@@ -78,7 +78,7 @@ export default function AdminAcceptancesPage() {
             {data.seller.policies.length === 0 ? (
               <p className="px-5 py-6 text-[13px] text-muted-foreground">No marketplace policies exist yet — acceptances will appear per policy once policies are published and sellers accept them.</p>
             ) : (
-              <table className="w-full text-left text-[13px]">
+              <table className="adm-table">
                 <thead className="border-b border-border bg-muted/40"><tr>
                   <th className="px-5 py-3 font-medium text-muted-foreground">Policy</th>
                   <th className="px-5 py-3 font-medium text-muted-foreground">Status</th>
@@ -117,7 +117,7 @@ export default function AdminAcceptancesPage() {
             {data.cms.records.length === 0 ? (
               <p className="px-5 py-6 text-[13px] text-muted-foreground">No CMS-registry acceptances recorded yet. When a buyer, employee, vet, or groomer accepts a published policy, the record lands here.</p>
             ) : (
-              <table className="w-full text-left text-[13px]">
+              <table className="adm-table">
                 <thead className="border-b border-border bg-muted/40"><tr>
                   <th className="px-5 py-3 font-medium text-muted-foreground">Accepted by</th>
                   <th className="px-5 py-3 font-medium text-muted-foreground">Audience</th>

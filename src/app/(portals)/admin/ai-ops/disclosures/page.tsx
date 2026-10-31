@@ -143,8 +143,8 @@ export default function AiDisclosuresPage() {
             </div>
           ) : (
             <div className="border border-border rounded-lg overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted">
+              <table className="adm-table">
+                <thead>
                   <tr>
                     <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tag</th>
                     <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Audience</th>
@@ -195,8 +195,8 @@ export default function AiDisclosuresPage() {
               <p className="text-[13px] text-muted-foreground">No seller acknowledgments recorded yet. Sellers acknowledge AI features from the seller portal; each acknowledgment lands in <span className="font-mono text-[12px]">seller_ai_disclosures</span> and reads back here.</p>
             ) : (
               <div className="border border-border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted">
+                <table className="adm-table">
+                  <thead>
                     <tr>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Seller</th>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Feature</th>
@@ -221,8 +221,8 @@ export default function AiDisclosuresPage() {
               <p className="text-[13px] text-muted-foreground">No customer acknowledgments recorded yet. Customers acknowledge AI disclosures from their own surfaces (recorded via <span className="font-mono text-[12px]">/api/customer/ai-disclosures</span>) into <span className="font-mono text-[12px]">customer_ai_disclosure_acks</span>.</p>
             ) : (
               <div className="border border-border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted">
+                <table className="adm-table">
+                  <thead>
                     <tr>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Customer</th>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Feature</th>
@@ -247,8 +247,8 @@ export default function AiDisclosuresPage() {
               <p className="text-[13px] text-muted-foreground">No telemedicine acknowledgments recorded yet. Vets and pharmacies acknowledge AI disclosures from the telemedicine surfaces (recorded via <span className="font-mono text-[12px]">/api/telemed/ai-disclosures</span>) into <span className="font-mono text-[12px]">telemed_ai_disclosure_acks</span>.</p>
             ) : (
               <div className="border border-border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted">
+                <table className="adm-table">
+                  <thead>
                     <tr>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Actor</th>
                       <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Type</th>

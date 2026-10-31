@@ -88,7 +88,7 @@ export default function SupplierOrdersPage() {
               </a>
             )}
           </div>
-          <table className="w-full text-sm">
+          <table className="adm-table">
             <thead><tr className="text-left text-xs text-muted-foreground"><th>SKU</th><th>Product</th><th>Qty</th><th>Cost</th></tr></thead>
             <tbody>
               {o.items.map((i, n) => (

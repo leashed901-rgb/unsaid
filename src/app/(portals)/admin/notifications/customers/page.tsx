@@ -165,7 +165,7 @@ export default function CustomerBroadcastPage() {
       ) : broadcasts.length === 0 ? (
         <p className="text-sm text-muted-foreground border rounded p-4">No customer broadcasts have been sent for this tenant.</p>
       ) : (
-        <table className="w-full text-sm border rounded">
+        <table className="adm-table">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               <th className="p-2.5">When</th>

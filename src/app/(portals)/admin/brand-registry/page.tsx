@@ -535,7 +535,7 @@ export default function BrandRegistryPage() {
       {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
       <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-        <table className="w-full text-sm">
+        <table className="adm-table">
           <thead>
             <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-400 dark:border-neutral-800">
               <th className="px-4 py-3">Brand</th>
@@ -626,7 +626,7 @@ export default function BrandRegistryPage() {
             </p>
           ) : (
             <div className="mb-4 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
-              <table className="w-full text-sm">
+              <table className="adm-table">
                 <thead>
                   <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-400 dark:border-neutral-800">
                     <th className="px-3 py-2">Seller</th>

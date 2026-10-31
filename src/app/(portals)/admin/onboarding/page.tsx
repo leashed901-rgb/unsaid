@@ -105,7 +105,7 @@ export default function AdminOnboardingQueuePage() {
         </div>
       ) : (
         <div className="mt-6 overflow-hidden rounded-lg border">
-          <table className="w-full text-left text-sm">
+          <table className="adm-table">
             <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Applicant</th>

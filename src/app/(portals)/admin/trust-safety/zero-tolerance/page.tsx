@@ -105,8 +105,8 @@ export default function ZeroTolerancePage() {
         </div>
       ) : (
         <div className="border border-border rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-muted">
+          <table className="adm-table">
+            <thead>
               <tr>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Violation ID</th>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Seller</th>

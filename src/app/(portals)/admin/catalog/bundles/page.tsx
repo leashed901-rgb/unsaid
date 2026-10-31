@@ -147,7 +147,7 @@ export default function CatalogBundlesPage() {
         {loading ? <p className="px-5 py-6 text-[13px] text-muted-foreground">Loading…</p>
           : bundles.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No bundles defined yet. Create the first one below.</p>
           : (
-            <table className="w-full text-left text-[13px]">
+            <table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Bundle</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Status</th>
@@ -203,7 +203,7 @@ export default function CatalogBundlesPage() {
           </div>
           {components.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No components yet — add catalog items below.</p>
           : (
-            <table className="w-full text-left text-[13px]">
+            <table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Item</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">SKU</th>

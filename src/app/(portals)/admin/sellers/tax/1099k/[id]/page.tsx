@@ -98,7 +98,7 @@ export default function Generated1099KPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
 
-          <table className="w-full text-left text-[13px]">
+          <table className="adm-table">
             <tbody className="divide-y divide-border">
               <tr>
                 <td className="py-3 pr-4 text-muted-foreground">1a · Gross amount of payment card / third party network transactions</td>

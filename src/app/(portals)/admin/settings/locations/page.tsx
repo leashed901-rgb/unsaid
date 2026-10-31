@@ -209,7 +209,7 @@ export default function LocationsPage() {
         </div>
       ) : (
         <div className="border border-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="adm-table">
             <thead>
               <tr className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="px-4 py-3">Location</th>

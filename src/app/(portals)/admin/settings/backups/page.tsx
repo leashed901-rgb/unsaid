@@ -155,7 +155,7 @@ export default function BackupsSettingsPage() {
               <p className="text-sm text-muted-foreground">No backups recorded yet.</p>
             ) : (
               <div className="border border-border rounded overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="adm-table">
                   <thead>
                     <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
                       <th className="px-3 py-2 font-semibold">Started</th>

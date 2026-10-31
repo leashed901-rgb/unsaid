@@ -118,8 +118,8 @@ export default function ReconciliationPage() {
             </div>
           ) : (
             <div className="border border-border rounded-lg overflow-hidden bg-card overflow-x-auto">
-              <table className="w-full text-sm min-w-[760px]">
-                <thead className="bg-muted">
+              <table className="adm-table">
+                <thead>
                   <tr>
                     <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Classification</th>
                     <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Local payment</th>

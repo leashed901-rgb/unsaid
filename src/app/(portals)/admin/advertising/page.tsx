@@ -541,7 +541,7 @@ export default function AdvertisingConsolePage() {
                 </button>
               </div>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="adm-table">
                   <thead>
                     <tr className="text-xs text-muted-foreground">
                       <th className="py-1 pr-3">Tier</th>
