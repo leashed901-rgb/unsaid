@@ -262,8 +262,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         tenantIsMaster={isMasterTenant}
       />
 
+      {/* Scroll law (owner, 2026-10-30): <main> IS the scroll region and the
+          header sticks to its top — content scrolls UNDER the header instead
+          of the header consuming a fixed slice of workspace height (which
+          truncated viewport-sized workspaces like the studio canvas). */}
       <main className={cn(
-        'flex-1 flex flex-col h-full overflow-hidden bg-background text-foreground',
+        'flex-1 h-full overflow-y-auto overflow-x-hidden custom-scrollbar bg-background text-foreground',
         isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60',
         'transition-[margin] duration-200 ease-in-out'
       )}>
@@ -290,7 +294,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           tenantName={activeTenantName}
         />
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar bg-background">
+        <div className="bg-background">
           {/* Module icon navigation */}
           <ModuleNav activeSection={activeSection} onNavigate={navigate} allowedSections={allowedSections} />
           <PortalChildrenNav />
