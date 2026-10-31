@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { CustomerFullProfile, CustomerAppointmentItem } from '@/lib/types';
-import { ChevronRight, MoreHorizontal, Pencil, Plus, ChevronDown, Phone, Mail, MapPin, Wallet, BadgeDollarSign, DollarSign, Star, Calendar, CheckCircle, ShieldCheck, AlertCircle, CalendarPlus, PawPrint, CreditCard, MessageSquare, FileEdit, FileCheck, ArrowRight, Scissors, X, Send, Upload, Check, Search, FileText, Dog, Camera, Pin, History, Tag, UserCheck, Clock, BellRing, RotateCcw, RefreshCw, Eye, Printer, CheckCheck } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, Pencil, Plus, ChevronDown, Phone, Mail, MapPin, Wallet, BadgeDollarSign, DollarSign, Star, Calendar, CheckCircle, ShieldCheck, AlertCircle, CalendarPlus, CreditCard, MessageSquare, FileEdit, FileCheck, ArrowRight, Scissors, X, Send, Upload, Check, Search, FileText, Camera, Pin, History, Tag, UserCheck, Clock, BellRing, RotateCcw, RefreshCw, Eye, Printer, CheckCheck } from 'lucide-react';
 import Image from 'next/image';
 import { RescheduleModal, AddonServiceModal, AppointmentDetailsModal, ViewGroomingRecordModal, ViewPhotosModal, RecommendNextVisitModal, InvoiceModal, RefundModal, AuditLogModal, CampaignModal, OptInOutModal } from './customer/CustomerModals';
 import { QuickActionTakePaymentView, QuickActionNewAppointmentView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
@@ -443,7 +443,6 @@ interface CustomerApptRow {
   date: string;
   time: string;
   duration: string;
-  pet: string;
   service: string;
   groomer: string;
   status: string;
@@ -513,7 +512,6 @@ function mapCrmAppointmentRow(a: any): CustomerApptRow {
     date: start ? start.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' }) : '',
     time: start ? start.toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }) : '',
     duration: formatApptDuration(a.starts_at, a.ends_at),
-    pet: a.pet_names || a.pet_name || '',
     service: a.service_names || a.service_name || 'Grooming',
     groomer: a.groomer_name || '',
     status: APPT_STATUS_LABELS[statusKey] || (a.status || ''),
@@ -589,7 +587,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const [checkoutAmount, setCheckoutAmount] = useState('');
   const [checkoutMethod, setCheckoutMethod] = useState('cash');
   const [checkoutApptId, setCheckoutApptId] = useState('');
-  const [checkoutAppts, setCheckoutAppts] = useState<Array<{id: string; date: string; service: string; pet: string; status: string}>>([]);
+  const [checkoutAppts, setCheckoutAppts] = useState<Array<{id: string; date: string; service: string; status: string}>>([]);
   const checkout = useCheckout();
   const { bookNextVisit } = useBookNextVisit();
 
@@ -606,7 +604,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       const list = Array.isArray(j.appointments) ? j.appointments : Array.isArray(j.data) ? j.data : [];
       setCheckoutAppts(list.filter((a: any) => ['scheduled', 'confirmed', 'in_service', 'checked_in'].includes(String(a.status || '').toLowerCase())).map((a: any) => ({
         id: String(a.id), date: String(a.date || a.starts_at || ''), service: String(a.service || a.service_name || 'Service'),
-        pet: String(a.pet || a.pet_name || ''), status: String(a.status || ''),
+        status: String(a.status || ''),
       })));
     } catch { setCheckoutAppts([]); }
   };
@@ -1322,7 +1320,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     }
     try {
       await postApptAction(action, { appointment_id: apptId });
-      showToast(`Marked ${appt.pet}'s appointment as advanced.`);
+      showToast(`Marked the appointment as advanced.`);
       loadAppointments();
     } catch (err) {
       showToast(`Status could not be updated: ${(err as Error).message}`);
@@ -1333,7 +1331,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     const target = appointmentsList.find(a => a.id === apptId);
     try {
       await postApptAction('apt_cancel', { appointment_id: apptId });
-      showToast(`Appointment for ${target?.pet || 'pet'} has been cancelled.`);
+      showToast(`Appointment has been cancelled.`);
       loadAppointments();
     } catch (err) {
       showToast(`Appointment could not be cancelled: ${(err as Error).message}`);
@@ -1345,7 +1343,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const handleSendApptReminder = async (appt: any) => {
     try {
       const j = await postApptAction('apt_send_reminder', { appointment_id: appt.id });
-      showToast(j?.reminderSent ? `Reminder email sent for ${appt.pet}'s session on ${appt.date}.` : 'Reminder logged — no email address on file for this customer.');
+      showToast(j?.reminderSent ? `Reminder email sent for the session on ${appt.date}.` : 'Reminder logged — no email address on file for this customer.');
     } catch (err) {
       showToast(`Reminder could not be sent: ${(err as Error).message}`);
     }
@@ -1369,7 +1367,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const handleRescheduleAppointment = async (appt: any, startsAtIso: string) => {
     try {
       await postApptAction('apt_reschedule', { appointment_id: appt.id, new_starts_at: startsAtIso });
-      showToast(`Rescheduled ${appt.pet}'s appointment.`);
+      showToast(`Rescheduled the appointment.`);
       loadAppointments();
     } catch (err) {
       showToast(`Reschedule failed: ${(err as Error).message}`);
@@ -1390,7 +1388,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         const j = await res.json().catch(() => ({}));
         if (!res.ok || j?.error) throw new Error(j?.error || 'Service could not be added');
       }
-      showToast(`Added ${serviceIds.length} service${serviceIds.length === 1 ? '' : 's'} to ${appt.pet}'s appointment.`);
+      showToast(`Added ${serviceIds.length} service${serviceIds.length === 1 ? '' : 's'} to the appointment.`);
       loadAppointments();
     } catch (err) {
       showToast(`Services could not be updated: ${(err as Error).message}`);
@@ -2660,7 +2658,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   {appointmentsList.slice(0, 3).map((appt) => (
                     <div key={appt.id} className="flex items-center justify-between text-[13px]">
                       <div>
-                        <div className="font-semibold text-foreground">{appt.pet} • {appt.service}</div>
+                        <div className="font-semibold text-foreground">{appt.service}</div>
                         <div className="text-muted-foreground/70 text-[11px]">{appt.date} at {appt.time} ({appt.groomer})</div>
                       </div>
                       <span className="px-2 py-0.5 rounded text-[10px] bg-primary/5 text-primary font-medium border border-primary/20">
@@ -2821,7 +2819,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
               <thead className="bg-muted/40/75 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="py-3 px-6">Date &amp; Time</th>
-                  <th className="py-3 px-6">Pet</th>
                   <th className="py-3 px-6">Service</th>
                   <th className="py-3 px-6">Groomer</th>
                   <th className="py-3 px-6">Status (Click to Advance)</th>
@@ -2835,14 +2832,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                       <td className="py-3.5 px-6 font-medium text-foreground whitespace-nowrap">
                         <div className="font-semibold text-foreground">{appt.date}</div>
                         <div className="text-[11px] text-muted-foreground/70">{appt.time} ({appt.duration})</div>
-                      </td>
-                      <td className="py-3.5 px-6 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-warning/10 border border-warning/20 flex items-center justify-center text-warning font-semibold overflow-hidden shrink-0">
-                            <Dog className="w-4 h-4" />
-                          </div>
-                          <span className="font-medium text-foreground">{appt.pet}</span>
-                        </div>
                       </td>
                       <td className="py-3.5 px-6 whitespace-nowrap font-medium text-foreground">
                         {appt.service}
@@ -2894,7 +2883,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                             className="p-1.5 text-muted-foreground hover:text-warning hover:bg-muted/40 rounded-lg cursor-pointer"
                             title="Add-on / Service Update"
                           >
-                            <PawPrint className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleSendApptReminder(appt)}
@@ -4345,7 +4334,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <option value="">No appointment — walk-in / manual charge</option>
                   {checkoutAppts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.date} — {a.service}{a.pet ? ` (${a.pet})` : ''} [{a.status}]
+                      {a.date} — {a.service} [{a.status}]
                     </option>
                   ))}
                 </select>
@@ -4436,7 +4425,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <option value="">No appointment — walk-in / manual charge</option>
                   {checkoutAppts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.date} — {a.service}{a.pet ? ` (${a.pet})` : ''} [{a.status}]
+                      {a.date} — {a.service} [{a.status}]
                     </option>
                   ))}
                 </select>
