@@ -229,6 +229,47 @@ const STEP_LABELS = [
   "Publish",
 ] as const;
 
+/** Session snapshot of every step's choices (Defect A fix). Step
+ *  state used to live ONLY in this component's useState, and Step
+ *  5's choices were never saved anywhere at all — Steps 3 and 4 PUT
+ *  their fields to the design, Step 5's Continue was a bare
+ *  setStep(6). Any remount of this ssr:false component (browser
+ *  back/forward, a workspace-tab frame reload) therefore destroyed
+ *  the session's choices, and the load effect below unconditionally
+ *  re-derived its defaults from the saved row, so the user's actual
+ *  choices could never come back. The snapshot is written on every
+ *  change and read BEFORE any default is applied, so Back/forward
+ *  navigation — in-session or across a remount — preserves the
+ *  user's choices for the whole wizard session. It is cleared when
+ *  a publish completes. */
+interface WizardSessionSnapshot {
+  step?: number;
+  collectionChoice?: string;
+  publishAsCollection?: boolean;
+  title?: string;
+  description?: string;
+  categoryId?: string;
+  marginPct?: string;
+  finalPrice?: string;
+  destination?: "storefront" | "both" | "social";
+  caption?: string;
+  socialTargets?: Record<string, string>;
+}
+
+const wizardSessionKey = (id: string | null | undefined) =>
+  `publish-wizard-session:${id ?? "unbound"}`;
+
+function readWizardSession(
+  id: string | null | undefined,
+): WizardSessionSnapshot | null {
+  try {
+    const raw = sessionStorage.getItem(wizardSessionKey(id));
+    return raw ? (JSON.parse(raw) as WizardSessionSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
 function fmtMoney(n: number): string {
@@ -269,6 +310,10 @@ export default function PublishWizard() {
   const [catalogDetail, setCatalogDetail] = useState<CatalogDetail | null>(null);
   const [stage, setStage] = useState<ProductStage | null>(null);
   const startedRef = useRef(false);
+  /* Set once the first load has applied the session snapshot / row
+   * defaults — the persist effect below stays silent until then, so
+   * it can never overwrite a stored snapshot with initial defaults. */
+  const sessionReadyRef = useRef(false);
 
   /* ---- CP2b reference data + step state (Steps 3–6) ---- */
   const [collections, setCollections] = useState<CollectionRow[]>([]);
@@ -315,6 +360,11 @@ export default function PublishWizard() {
       const params = new URLSearchParams(window.location.search);
       const designId = params.get("designId");
       const catalogParam = params.get("catalogProduct");
+      /* The session snapshot is read FIRST, before any default is
+       * applied: where a snapshot exists its values — the user's
+       * own choices from earlier in this wizard session — win over
+       * the saved row's defaults for every field it covers. */
+      const snapshot = readWizardSession(designId);
       try {
         let row: DesignRow | null = null;
         if (designId) {
@@ -327,15 +377,26 @@ export default function PublishWizard() {
           /* CP2b form defaults — the design's own saved values (wizard
            * rule 3: defaults come from real data; she confirms more
            * than she types). */
-          setTitle(row.product_title ?? row.name ?? "");
-          setDescription(row.description ?? "");
+          setTitle(snapshot?.title ?? row.product_title ?? row.name ?? "");
+          setDescription(snapshot?.description ?? row.description ?? "");
           setFinalPrice(
-            row.retail_price != null ? String(Number(row.retail_price)) : "",
+            snapshot?.finalPrice ??
+              (row.retail_price != null ? String(Number(row.retail_price)) : ""),
           );
-          setCollectionChoice(row.collection_id ?? "");
-          if (row.category_id) setCategoryId(row.category_id);
+          setCollectionChoice(snapshot?.collectionChoice ?? row.collection_id ?? "");
+          if (snapshot?.categoryId) setCategoryId(snapshot.categoryId);
+          else if (row.category_id) setCategoryId(row.category_id);
+          if (snapshot) {
+            if (snapshot.publishAsCollection != null) {
+              setPublishAsCollection(snapshot.publishAsCollection);
+            }
+            if (snapshot.marginPct) setMarginPct(snapshot.marginPct);
+            if (snapshot.destination) setDestination(snapshot.destination);
+            if (snapshot.socialTargets) setSocialTargets(snapshot.socialTargets);
+          }
           setCaption(
-            `New in the shop: ${(row.product_title ?? row.name ?? "a new design").trim()} — made to order, made to mean something.`,
+            snapshot?.caption ??
+              `New in the shop: ${(row.product_title ?? row.name ?? "a new design").trim()} — made to order, made to mean something.`,
           );
         } else {
           // Launched without a saved design (e.g. typed URL): Step 1
@@ -356,7 +417,7 @@ export default function PublishWizard() {
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "That product could not be loaded.");
           setCatalogDetail(data as CatalogDetail);
-          if (!row?.category_id && data.product?.category_id) {
+          if (!snapshot?.categoryId && !row?.category_id && data.product?.category_id) {
             setCategoryId(data.product.category_id);
           }
           // The stage read mirrors loadProductStage(): a 404 is the
@@ -413,6 +474,12 @@ export default function PublishWizard() {
             setSupplierOptionsFailed(true);
           }
         }
+        /* Restore the session's step LAST, after every read the
+         * step's checks depend on, then open the persist gate. */
+        if (snapshot?.step && snapshot.step >= 1 && snapshot.step <= 6) {
+          setStep(snapshot.step as Step);
+        }
+        sessionReadyRef.current = true;
       } catch (e) {
         setLoadError(
           e instanceof Error
@@ -424,6 +491,46 @@ export default function PublishWizard() {
       }
     })();
   }, []);
+
+  /* Persist every step's choices on every change (Defect A fix) —
+   * the snapshot the load effect reads back before applying any
+   * default, so a remount mid-session returns the user to the step
+   * they were on with their choices intact. */
+  useEffect(() => {
+    if (!sessionReadyRef.current) return;
+    try {
+      const snapshot: WizardSessionSnapshot = {
+        step,
+        collectionChoice,
+        publishAsCollection,
+        title,
+        description,
+        categoryId,
+        marginPct,
+        finalPrice,
+        destination,
+        caption,
+        socialTargets,
+      };
+      sessionStorage.setItem(wizardSessionKey(design?.id), JSON.stringify(snapshot));
+    } catch {
+      /* Session storage unavailable — the in-memory state above
+       * still holds every choice for this mount. */
+    }
+  }, [
+    step,
+    collectionChoice,
+    publishAsCollection,
+    title,
+    description,
+    categoryId,
+    marginPct,
+    finalPrice,
+    destination,
+    caption,
+    socialTargets,
+    design,
+  ]);
 
   const canvasState: CanvasStateV2 | null = useMemo(
     () => (design ? asCanvasStateV2(design.canvas_state) : null),
@@ -1204,6 +1311,14 @@ export default function PublishWizard() {
         collection: collectionResult,
         social,
       });
+      /* Published — the session's choices have done their job; a
+       * future wizard visit for this design starts from its saved
+       * values, not from this run's snapshot. */
+      try {
+        sessionStorage.removeItem(wizardSessionKey(design.id));
+      } catch {
+        /* best-effort */
+      }
       try {
         const { broadcastWorkspaceEvent } = await import("@/lib/workspace-bus");
         broadcastWorkspaceEvent("products:changed", {
