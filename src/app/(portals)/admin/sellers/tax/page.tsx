@@ -46,19 +46,19 @@ function fmtMoney(v: number | null | undefined): string {
 function fmtDay(v: string | null): string { return v ? String(v).slice(0, 10) : '—'; }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
+  pending: 'adm-badge adm-badge-amber',
   received: 'bg-brand-teal/10 text-brand-teal',
-  verified: 'bg-emerald-100 text-emerald-800',
-  issued: 'bg-emerald-100 text-emerald-800',
-  rejected: 'bg-red-100 text-red-700',
+  verified: 'adm-badge adm-badge-green',
+  issued: 'adm-badge adm-badge-green',
+  rejected: 'adm-badge adm-badge-red',
   draft: 'bg-neutral-100 text-neutral-600',
   filed: 'bg-brand-teal/10 text-brand-teal',
-  accepted: 'bg-emerald-100 text-emerald-800',
-  amended: 'bg-amber-100 text-amber-800',
-  pending_review: 'bg-amber-100 text-amber-800',
-  active: 'bg-emerald-100 text-emerald-800',
+  accepted: 'adm-badge adm-badge-green',
+  amended: 'adm-badge adm-badge-amber',
+  pending_review: 'adm-badge adm-badge-amber',
+  active: 'adm-badge adm-badge-green',
   expired: 'bg-neutral-100 text-neutral-600',
-  revoked: 'bg-red-100 text-red-700',
+  revoked: 'adm-badge adm-badge-red',
 };
 
 function fmtDate(v: string | null): string {

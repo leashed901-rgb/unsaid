@@ -20,8 +20,8 @@ type Violation = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  open: 'bg-red-100 text-red-700',
-  'under-review': 'bg-amber-100 text-amber-700',
+  open: 'adm-badge adm-badge-red',
+  'under-review': 'adm-badge adm-badge-amber',
   resolved: 'bg-green-100 text-green-700',
   dismissed: 'bg-muted text-muted-foreground',
 };

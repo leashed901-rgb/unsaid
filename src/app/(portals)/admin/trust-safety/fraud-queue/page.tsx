@@ -26,14 +26,14 @@ type Detection = {
 };
 
 const SEVERITY_STYLES: Record<string, string> = {
-  critical: 'bg-red-100 text-red-700',
+  critical: 'adm-badge adm-badge-red',
   high: 'bg-orange-100 text-orange-700',
-  medium: 'bg-amber-100 text-amber-700',
+  medium: 'adm-badge adm-badge-amber',
   low: 'bg-green-100 text-green-700',
 };
 
 const STATE_STYLES: Record<string, string> = {
-  proposed: 'bg-amber-100 text-amber-700',
+  proposed: 'adm-badge adm-badge-amber',
   applied: 'bg-green-100 text-green-700',
   dismissed: 'bg-muted text-muted-foreground',
   recorded: 'bg-muted text-muted-foreground',

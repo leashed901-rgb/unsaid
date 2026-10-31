@@ -24,10 +24,10 @@ type Counts = Record<string, { n: number; total: number }>;
 const FILTERS = ['', 'pending', 'approved', 'on_hold', 'failed', 'paid', 'cancelled'] as const;
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  approved: 'bg-emerald-100 text-emerald-800',
+  pending: 'adm-badge adm-badge-amber',
+  approved: 'adm-badge adm-badge-green',
   on_hold: 'bg-orange-100 text-orange-800',
-  failed: 'bg-red-100 text-red-700',
+  failed: 'adm-badge adm-badge-red',
   paid: 'bg-neutral-200 text-neutral-700',
   cancelled: 'bg-neutral-200 text-neutral-500',
 };

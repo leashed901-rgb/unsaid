@@ -178,7 +178,7 @@ export default function LocationsPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm dark:bg-red-950 dark:text-red-200">{error}</div>
+        <div className="mb-4 p-3 rounded-lg adm-badge adm-badge-red text-sm dark:bg-red-950 dark:text-red-200">{error}</div>
       )}
 
       <div className="flex gap-3 mb-4">
@@ -227,7 +227,7 @@ export default function LocationsPage() {
                     <div className="font-medium flex items-center gap-2">
                       {l.name}
                       {l.is_primary && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 font-semibold">PRIMARY</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded adm-badge adm-badge-amber dark:bg-amber-900 dark:text-amber-200 font-semibold">PRIMARY</span>
                       )}
                     </div>
                     {l.address?.phone && <div className="text-xs text-muted-foreground">{l.address.phone}</div>}

@@ -338,10 +338,10 @@ export default function SellerDetailPage() {
                       <div className="flex items-center justify-between">
                         <span className="font-semibold capitalize">{v.violation_type.replace(/_/g, ' ')}</span>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize ${
-                          v.severity === 'critical' ? 'bg-red-100 text-red-800' :
+                          v.severity === 'critical' ? 'adm-badge adm-badge-red' :
                           v.severity === 'high' ? 'bg-orange-100 text-orange-800' :
                           v.severity === 'low' ? 'bg-neutral-100 text-neutral-700' :
-                          'bg-amber-100 text-amber-800'
+                          'adm-badge adm-badge-amber'
                         }`}>{v.severity}</span>
                       </div>
                       {v.description && <p className="text-muted-foreground mt-1">{v.description}</p>}

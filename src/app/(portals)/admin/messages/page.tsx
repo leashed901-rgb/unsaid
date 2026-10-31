@@ -149,10 +149,10 @@ const RELATION_TYPE_OPTIONS: { value: string; label: string }[] = [
 ];
 
 const ACTION_BADGE: Record<string, { label: string; cls: string }> = {
-  requested: { label: 'Awaiting approval', cls: 'bg-amber-100 text-amber-800' },
+  requested: { label: 'Awaiting approval', cls: 'adm-badge adm-badge-amber' },
   approved: { label: 'Approved', cls: 'bg-brand-teal/10 text-brand-teal' },
-  executed: { label: 'Executed', cls: 'bg-emerald-100 text-emerald-800' },
-  failed: { label: 'Failed', cls: 'bg-red-100 text-red-800' },
+  executed: { label: 'Executed', cls: 'adm-badge adm-badge-green' },
+  failed: { label: 'Failed', cls: 'adm-badge adm-badge-red' },
   rejected: { label: 'Rejected', cls: 'bg-neutral-200 text-neutral-700' },
 };
 
@@ -168,10 +168,10 @@ const ACTION_TYPES: { value: string; label: string; executor: boolean; needsAmou
 ];
 
 const SCAN_BADGE: Record<string, { label: string; cls: string }> = {
-  pending: { label: 'Awaiting scan', cls: 'bg-amber-100 text-amber-800' },
-  clean: { label: 'Scan clean', cls: 'bg-emerald-100 text-emerald-800' },
-  infected: { label: 'Scan failed — infected', cls: 'bg-red-100 text-red-700' },
-  failed: { label: 'Scan failed', cls: 'bg-red-100 text-red-700' },
+  pending: { label: 'Awaiting scan', cls: 'adm-badge adm-badge-amber' },
+  clean: { label: 'Scan clean', cls: 'adm-badge adm-badge-green' },
+  infected: { label: 'Scan failed — infected', cls: 'adm-badge adm-badge-red' },
+  failed: { label: 'Scan failed', cls: 'adm-badge adm-badge-red' },
 };
 
 type SavedView = {
@@ -277,12 +277,12 @@ const fmtDuration = (sec: number | null) => {
 
 const STATUS_STYLE: Record<string, string> = {
   open: 'bg-brand-teal/10 text-brand-teal',
-  pending: 'bg-amber-100 text-amber-800',
-  resolved: 'bg-emerald-100 text-emerald-800',
+  pending: 'adm-badge adm-badge-amber',
+  resolved: 'adm-badge adm-badge-green',
   closed: 'bg-neutral-200 text-neutral-600',
 };
 const PRIORITY_STYLE: Record<string, string> = {
-  urgent: 'bg-red-100 text-red-700',
+  urgent: 'adm-badge adm-badge-red',
   high: 'bg-orange-100 text-orange-700',
   normal: 'bg-neutral-100 text-neutral-600',
   low: 'bg-neutral-50 text-neutral-400',
@@ -307,21 +307,21 @@ const fmtFull = (iso: string | null) =>
 // first-response clock until the first reply lands, then resolution.
 function slaBadge(t: Ticket): { text: string; cls: string } | null {
   if (t.firstResponseBreachedAt && !t.firstPublicReplyAt)
-    return { text: 'First response breached', cls: 'bg-red-100 text-red-700' };
+    return { text: 'First response breached', cls: 'adm-badge adm-badge-red' };
   if (t.resolutionBreachedAt && t.status !== 'resolved' && t.status !== 'closed')
-    return { text: 'Resolution breached', cls: 'bg-red-100 text-red-700' };
+    return { text: 'Resolution breached', cls: 'adm-badge adm-badge-red' };
   if (t.resolutionBreachedAt)
-    return { text: 'Resolved after breach', cls: 'bg-red-50 text-red-600' };
+    return { text: 'Resolved after breach', cls: 'adm-badge adm-badge-red' };
   const now = Date.now();
   if (!t.firstPublicReplyAt && t.firstResponseDueAt) {
     const due = new Date(t.firstResponseDueAt).getTime();
-    if (due < now) return { text: 'First response overdue', cls: 'bg-red-50 text-red-600' };
-    return { text: `First response due ${fmt(t.firstResponseDueAt)}`, cls: due - now < 3600000 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-500' };
+    if (due < now) return { text: 'First response overdue', cls: 'adm-badge adm-badge-red' };
+    return { text: `First response due ${fmt(t.firstResponseDueAt)}`, cls: due - now < 3600000 ? 'adm-badge adm-badge-amber' : 'adm-badge' };
   }
   if ((t.status === 'open' || t.status === 'pending') && t.resolutionDueAt) {
     const due = new Date(t.resolutionDueAt).getTime();
-    if (due < now) return { text: 'Resolution overdue', cls: 'bg-red-50 text-red-600' };
-    return { text: `Resolution due ${fmt(t.resolutionDueAt)}`, cls: due - now < 3600000 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-500' };
+    if (due < now) return { text: 'Resolution overdue', cls: 'adm-badge adm-badge-red' };
+    return { text: `Resolution due ${fmt(t.resolutionDueAt)}`, cls: due - now < 3600000 ? 'adm-badge adm-badge-amber' : 'adm-badge' };
   }
   return null;
 }
@@ -335,12 +335,12 @@ function visibilityBadge(level?: string) {
 }
 
 const SLA_STATE_STYLE: Record<string, string> = {
-  met: 'bg-emerald-100 text-emerald-800',
-  breached: 'bg-red-100 text-red-700',
-  warning: 'bg-amber-100 text-amber-800',
+  met: 'adm-badge adm-badge-green',
+  breached: 'adm-badge adm-badge-red',
+  warning: 'adm-badge adm-badge-amber',
   ok: 'bg-brand-teal/10 text-brand-teal',
   paused: 'bg-violet-100 text-violet-800',
-  none: 'bg-neutral-100 text-neutral-500',
+  none: 'adm-badge',
 };
 
 export default function SupportDeskPage() {
@@ -2011,7 +2011,7 @@ export default function SupportDeskPage() {
                               <Paperclip className="h-3.5 w-3.5 text-neutral-400" />
                               <span className="font-medium text-neutral-700">{a.filename || 'Untitled file'}</span>
                               <span className="text-neutral-400">{fmtBytes(a.sizeBytes)}</span>
-                              <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${a.visibility === 'public' ? 'bg-brand-teal/10 text-brand-teal' : 'bg-amber-100 text-amber-800'}`}>
+                              <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${a.visibility === 'public' ? 'bg-brand-teal/10 text-brand-teal' : 'adm-badge adm-badge-amber'}`}>
                                 {a.visibility === 'public' ? 'Visible to requester' : 'Internal'}
                               </span>
                               <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${badge.cls}`}>{badge.label}</span>

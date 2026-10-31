@@ -205,7 +205,7 @@ export default function ShippingSettingsPage() {
           <span className={`px-2 py-1 rounded ${config.shippo.configured ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-muted text-muted-foreground'}`}>
             Shippo {config.shippo.configured ? (config.shippo.testMode ? '· test mode' : '· live') : '· not configured'}
           </span>
-          <span className={`px-2 py-1 rounded ${config.usps.canBuyReal ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : config.usps.configured ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200' : 'bg-muted text-muted-foreground'}`}>
+          <span className={`px-2 py-1 rounded ${config.usps.canBuyReal ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : config.usps.configured ? 'adm-badge adm-badge-amber dark:bg-amber-900 dark:text-amber-200' : 'bg-muted text-muted-foreground'}`}>
             USPS direct {config.usps.canBuyReal ? '· real labels' : config.usps.configured ? '· labels unavailable (no EPS account)' : '· not configured'}
           </span>
         </div>

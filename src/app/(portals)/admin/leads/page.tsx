@@ -62,13 +62,13 @@ const SOURCE_LABELS: Record<string, string> = {
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     new: 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal',
-    contacted: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+    contacted: 'adm-badge adm-badge-amber',
     qualified: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
-    converted: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-    booked: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-    booking_pending: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-    lost: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-    no_response: 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
+    converted: 'adm-badge adm-badge-green',
+    booked: 'adm-badge adm-badge-green',
+    booking_pending: 'adm-badge adm-badge-amber',
+    lost: 'adm-badge adm-badge-red',
+    no_response: 'adm-badge',
   };
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${styles[status] || styles.no_response}`}>

@@ -131,9 +131,9 @@ export default function SellerAdvertisingQueuePage() {
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
                     row.status === 'approved'
-                      ? 'bg-emerald-50 text-emerald-700'
+                      ? 'adm-badge adm-badge-green'
                       : row.status === 'declined'
-                        ? 'bg-red-50 text-red-700'
+                        ? 'adm-badge adm-badge-red'
                         : 'bg-amber-50 text-amber-700'
                   }`}
                 >

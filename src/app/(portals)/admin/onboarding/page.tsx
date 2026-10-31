@@ -16,15 +16,15 @@ import { AlertTriangle, ClipboardList, Inbox } from "lucide-react"
 type Any = Record<string, any>
 
 const STATE_BADGE: Record<string, string> = {
-  READY_FOR_REVIEW: "bg-amber-100 text-amber-900",
-  UNDER_REVIEW: "bg-amber-100 text-amber-900",
+  READY_FOR_REVIEW: "adm-badge adm-badge-amber",
+  UNDER_REVIEW: "adm-badge adm-badge-amber",
   NEEDS_INFO: "bg-orange-100 text-orange-900",
-  BLOCKED_PENDING: "bg-red-100 text-red-900",
-  REJECTED: "bg-red-100 text-red-900",
-  APPROVED: "bg-emerald-100 text-emerald-900",
-  ACTIVE: "bg-emerald-100 text-emerald-900",
+  BLOCKED_PENDING: "adm-badge adm-badge-red",
+  REJECTED: "adm-badge adm-badge-red",
+  APPROVED: "adm-badge adm-badge-green",
+  ACTIVE: "adm-badge adm-badge-green",
   RESTRICTED: "bg-orange-100 text-orange-900",
-  SUSPENDED: "bg-red-100 text-red-900",
+  SUSPENDED: "adm-badge adm-badge-red",
   OFFBOARDED: "bg-neutral-200 text-neutral-700",
 }
 

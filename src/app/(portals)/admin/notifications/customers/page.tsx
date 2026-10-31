@@ -106,7 +106,7 @@ export default function CustomerBroadcastPage() {
         </span>
       </div>
 
-      {error && <div className="border border-red-300 bg-red-50 text-red-800 rounded p-3 mb-4 text-sm">{error}</div>}
+      {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
       <div className="border rounded p-4 mb-6">

@@ -205,7 +205,7 @@ export default function MediaLibraryPage() {
                     </p>
                     {m.moderation_status && (
                       <p className="text-[11px] mt-0.5">
-                        <span className={`inline-flex rounded-full px-1.5 py-0.5 font-medium ${m.moderation_status === 'approved' ? 'bg-emerald-100 text-emerald-800' : m.moderation_status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>
+                        <span className={`inline-flex rounded-full px-1.5 py-0.5 font-medium ${m.moderation_status === 'approved' ? 'adm-badge adm-badge-green' : m.moderation_status === 'rejected' ? 'adm-badge adm-badge-red' : 'adm-badge adm-badge-amber'}`}>
                           moderation: {m.moderation_status}
                         </span>
                       </p>

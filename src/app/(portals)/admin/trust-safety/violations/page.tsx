@@ -29,15 +29,15 @@ const TYPE_LABELS: Record<ViolationType, string> = {
 };
 
 const SEVERITY_STYLES: Record<ViolationSeverity, string> = {
-  critical: 'bg-red-100 text-red-700',
+  critical: 'adm-badge adm-badge-red',
   high: 'bg-orange-100 text-orange-700',
-  medium: 'bg-amber-100 text-amber-700',
+  medium: 'adm-badge adm-badge-amber',
   low: 'bg-green-100 text-green-700',
 };
 
 const STATUS_STYLES: Record<ViolationStatus, string> = {
-  open: 'bg-red-100 text-red-700',
-  'under-review': 'bg-amber-100 text-amber-700',
+  open: 'adm-badge adm-badge-red',
+  'under-review': 'adm-badge adm-badge-amber',
   resolved: 'bg-green-100 text-green-700',
   dismissed: 'bg-muted text-muted-foreground',
 };

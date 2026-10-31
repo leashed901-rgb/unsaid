@@ -95,17 +95,17 @@ type Any = Record<string, any>;
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
   draft: { label: 'Draft', cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' },
-  published: { label: 'Published', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  suspended: { label: 'Suspended', cls: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' },
-  pending: { label: 'Pending', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-  approved: { label: 'Approved', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  rejected: { label: 'Rejected', cls: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' },
+  published: { label: 'Published', cls: 'adm-badge adm-badge-green' },
+  suspended: { label: 'Suspended', cls: 'adm-badge adm-badge-red' },
+  pending: { label: 'Pending', cls: 'adm-badge adm-badge-amber' },
+  approved: { label: 'Approved', cls: 'adm-badge adm-badge-green' },
+  rejected: { label: 'Rejected', cls: 'adm-badge adm-badge-red' },
   expired: { label: 'Expired', cls: 'bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400' },
-  filed: { label: 'Filed', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-  pending_review: { label: 'Pending review', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
+  filed: { label: 'Filed', cls: 'adm-badge adm-badge-amber' },
+  pending_review: { label: 'Pending review', cls: 'adm-badge adm-badge-amber' },
   not_submitted: { label: 'Not submitted', cls: 'bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400' },
   verified: { label: 'Verified', cls: 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal' },
-  applied: { label: 'Applied', cls: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' },
+  applied: { label: 'Applied', cls: 'adm-badge adm-badge-red' },
   withdrawn: { label: 'Withdrawn', cls: 'bg-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400' },
 };
 

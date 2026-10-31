@@ -47,8 +47,8 @@ function StatusBadge({ status }: { status: string }) {
     status === 'completed'
       ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
       : status === 'failed'
-        ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-        : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200';
+        ? 'adm-badge adm-badge-red dark:bg-red-900 dark:text-red-200'
+        : 'adm-badge adm-badge-amber dark:bg-amber-900 dark:text-amber-200';
   return <span className={`px-2 py-0.5 rounded text-xs font-medium ${cls}`}>{status}</span>;
 }
 

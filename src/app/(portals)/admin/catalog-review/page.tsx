@@ -28,9 +28,9 @@ const CATEGORIES = [
 ];
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
-  pending_review: { label: 'Pending review', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-  approved: { label: 'Approved', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  rejected: { label: 'Rejected', cls: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' },
+  pending_review: { label: 'Pending review', cls: 'adm-badge adm-badge-amber' },
+  approved: { label: 'Approved', cls: 'adm-badge adm-badge-green' },
+  rejected: { label: 'Rejected', cls: 'adm-badge adm-badge-red' },
   suppressed: { label: 'Suppressed', cls: 'bg-red-200 text-red-900 dark:bg-red-950/50 dark:text-red-200' },
 };
 

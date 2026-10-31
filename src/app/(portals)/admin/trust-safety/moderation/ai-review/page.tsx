@@ -30,12 +30,12 @@ type Proposal = {
 
 const REC_STYLES: Record<string, string> = {
   approve: 'bg-green-100 text-green-700',
-  reject: 'bg-red-100 text-red-700',
-  hide: 'bg-amber-100 text-amber-700',
+  reject: 'adm-badge adm-badge-red',
+  hide: 'adm-badge adm-badge-amber',
 };
 
 const STATE_STYLES: Record<string, string> = {
-  proposed: 'bg-amber-100 text-amber-700',
+  proposed: 'adm-badge adm-badge-amber',
   applied: 'bg-green-100 text-green-700',
   dismissed: 'bg-muted text-muted-foreground',
 };

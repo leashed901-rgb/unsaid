@@ -562,7 +562,7 @@ export default function OrdersPage() {
                   <td className="p-3 font-semibold">{o.totalAmount}</td>
                   <td className="p-3 text-xs">{o.fulfillmentMethod || '—'}</td>
                   <td className="p-3">
-                    <span className={`px-2 py-1 rounded text-xs font-semibold ${o.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <span className={`px-2 py-1 rounded text-xs font-semibold ${o.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'adm-badge adm-badge-amber'}`}>
                       {o.paymentStatus || o.status}
                     </span>
                   </td>

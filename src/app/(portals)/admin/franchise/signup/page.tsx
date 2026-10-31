@@ -118,7 +118,7 @@ export default function FranchiseSignupPage() {
       </p>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm dark:bg-red-950 dark:text-red-200">{error}</div>
+        <div className="mb-4 p-3 rounded-lg adm-badge adm-badge-red text-sm dark:bg-red-950 dark:text-red-200">{error}</div>
       )}
 
       <div className="space-y-4">

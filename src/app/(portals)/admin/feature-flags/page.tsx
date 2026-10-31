@@ -97,7 +97,7 @@ export default function FeatureFlagsPage() {
         </span>
       </div>
 
-      {error && <div className="border border-red-300 bg-red-50 text-red-800 rounded p-3 mb-4 text-sm">{error}</div>}
+      {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
       <div className="flex gap-1.5 mb-4 flex-wrap">
@@ -150,7 +150,7 @@ export default function FeatureFlagsPage() {
                       )
                     }
                     className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                      f.enabled ? 'bg-emerald-100 text-emerald-900' : 'bg-neutral-200 text-neutral-700'
+                      f.enabled ? 'adm-badge adm-badge-green' : 'bg-neutral-200 text-neutral-700'
                     }`}
                   >
                     {f.enabled ? 'ON' : 'OFF'}

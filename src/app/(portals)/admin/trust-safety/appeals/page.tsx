@@ -22,9 +22,9 @@ type Appeal = {
 };
 
 const STATUS_STYLES: Record<AppealStatus, string> = {
-  pending: 'bg-amber-100 text-amber-700',
+  pending: 'adm-badge adm-badge-amber',
   approved: 'bg-green-100 text-green-700',
-  denied: 'bg-red-100 text-red-700',
+  denied: 'adm-badge adm-badge-red',
 };
 
 const STATUS_LABELS: Record<AppealStatus, string> = {

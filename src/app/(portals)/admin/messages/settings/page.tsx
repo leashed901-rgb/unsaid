@@ -530,7 +530,7 @@ function ResourceSection({ resKey, data, reload }: { resKey: string; data: Confi
                 <p className="truncate text-[13px] font-medium text-neutral-700">{res.summary(r)}</p>
                 <p className="mt-0.5 flex flex-wrap gap-1.5 text-[11px] text-neutral-400">
                   {res.kind === 'config' && (
-                    <span className={`rounded px-1.5 py-0.5 ${r.scope === 'master' ? 'bg-violet-100 text-violet-700' : 'bg-neutral-100 text-neutral-500'}`}>
+                    <span className={`rounded px-1.5 py-0.5 ${r.scope === 'master' ? 'bg-violet-100 text-violet-700' : 'adm-badge'}`}>
                       {r.scope === 'master' ? 'Master default' : 'Tenant'}
                     </span>
                   )}

@@ -96,7 +96,7 @@ export default function RepeatOffendersPage() {
                   </td>
                   <td className="p-3">
                     {o.is_repeat ? (
-                      <span className="px-2 py-1 rounded text-xs font-semibold bg-red-100 text-red-700">
+                      <span className="px-2 py-1 rounded text-xs font-semibold adm-badge adm-badge-red">
                         Repeat offender
                       </span>
                     ) : (

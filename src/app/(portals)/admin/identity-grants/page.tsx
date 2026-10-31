@@ -199,7 +199,7 @@ export default function IdentityGrantsPage() {
       </div>
 
       {error && (
-        <div className="border border-red-300 bg-red-50 text-red-800 rounded p-3 mb-4 text-sm">{error}</div>
+        <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>
       )}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
@@ -314,8 +314,8 @@ export default function IdentityGrantsPage() {
               <span
                 className={`ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                   g.status === 'active'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-red-100 text-red-800'
+                    ? 'adm-badge adm-badge-green'
+                    : 'adm-badge adm-badge-red'
                 }`}
               >
                 {g.status}

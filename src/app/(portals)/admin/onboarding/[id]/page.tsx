@@ -30,9 +30,9 @@ const GATE_TITLES: Record<string, string> = {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  passed: "bg-emerald-100 text-emerald-900",
-  failed: "bg-red-100 text-red-900",
-  blocked: "bg-red-100 text-red-900",
+  passed: "adm-badge adm-badge-green",
+  failed: "adm-badge adm-badge-red",
+  blocked: "adm-badge adm-badge-red",
   needs_info: "bg-orange-100 text-orange-900",
   verified: "bg-brand-teal/10 text-brand-teal",
 }
@@ -221,7 +221,7 @@ export default function AdminOnboardingCasePage() {
       <section className="mt-6 rounded-lg border p-4">
         <h2 className="text-base font-semibold">Gates</h2>
         {insurance?.checked && (
-          <p className={`mt-2 rounded-lg px-3 py-2 text-sm ${insurance.belowFloor ? "bg-red-50 text-red-900" : "bg-emerald-50 text-emerald-900"}`}>
+          <p className={`mt-2 rounded-lg px-3 py-2 text-sm ${insurance.belowFloor ? "adm-badge adm-badge-red" : "adm-badge adm-badge-green"}`}>
             Insurance (G7): per-occurrence {insurance.perOccurrence != null ? `$${Number(insurance.perOccurrence).toLocaleString()}` : "—"},
             aggregate {insurance.aggregate != null ? `$${Number(insurance.aggregate).toLocaleString()}` : "—"}
             {insurance.floorAggregate ? ` · POLICY floors: $${Number(insurance.floorPerOccurrence ?? 0).toLocaleString()} / $${Number(insurance.floorAggregate).toLocaleString()}` : ""}

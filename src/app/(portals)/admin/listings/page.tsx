@@ -32,10 +32,10 @@ const CATEGORIES = [
 ];
 
 const STATUS_STYLES: Record<string, string> = {
-  pending_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+  pending_review: 'adm-badge adm-badge-amber',
   draft: 'bg-muted text-muted-foreground',
-  approved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  approved: 'adm-badge adm-badge-green',
+  rejected: 'adm-badge adm-badge-red',
 };
 
 const money = (n: number | null) =>

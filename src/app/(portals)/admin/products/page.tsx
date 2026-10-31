@@ -223,7 +223,7 @@ export default async function AdminProductsPage({
                   {p.design_status === "published" ? (
                     <span className={`${chip} bg-green-100 text-green-700`}>Published</span>
                   ) : p.design_status === "designed" ? (
-                    <span className={`${chip} bg-amber-100 text-amber-700`}>Designed</span>
+                    <span className={`${chip} adm-badge adm-badge-amber`}>Designed</span>
                   ) : (
                     <span className={`${chip} bg-muted`}>Not designed</span>
                   )}

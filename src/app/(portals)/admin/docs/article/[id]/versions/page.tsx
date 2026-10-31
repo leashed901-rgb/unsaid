@@ -151,7 +151,7 @@ export default function AdminDocsVersions({ params }: { params: Promise<{ id: st
                     <div className="max-h-96 overflow-y-auto font-mono text-[12px] leading-relaxed">
                       {diff.map((d, i) => (
                         <div key={i} className={`px-3 py-0.5 whitespace-pre-wrap break-words ${
-                          d.kind === 'add' ? 'bg-green-50 text-green-900' : d.kind === 'del' ? 'bg-red-50 text-red-900' : 'text-muted-foreground'
+                          d.kind === 'add' ? 'bg-green-50 text-green-900' : d.kind === 'del' ? 'adm-badge adm-badge-red' : 'text-muted-foreground'
                         }`}>
                           <span className="mr-2 select-none opacity-60">{d.kind === 'add' ? '+' : d.kind === 'del' ? '−' : ' '}</span>
                           {d.text || ' '}

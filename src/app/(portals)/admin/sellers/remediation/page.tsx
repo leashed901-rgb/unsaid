@@ -27,9 +27,9 @@ type Plan = {
 type SellerOption = { id: string; name: string };
 
 const STATUS_STYLES: Record<string, string> = {
-  active: 'bg-amber-100 text-amber-800',
+  active: 'adm-badge adm-badge-amber',
   completed: 'bg-green-100 text-green-700',
-  expired: 'bg-red-100 text-red-700',
+  expired: 'adm-badge adm-badge-red',
   cancelled: 'bg-muted text-muted-foreground',
 };
 const TERMINAL = ['completed', 'expired', 'cancelled'];

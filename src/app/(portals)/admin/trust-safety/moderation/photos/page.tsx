@@ -26,9 +26,9 @@ const TABS = [
 ] as const;
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-700',
+  pending: 'adm-badge adm-badge-amber',
   approved: 'bg-green-100 text-green-700',
-  rejected: 'bg-red-100 text-red-700',
+  rejected: 'adm-badge adm-badge-red',
 };
 
 export default function PhotoModerationPage() {

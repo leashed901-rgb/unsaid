@@ -21,9 +21,9 @@ type QueueAction = {
 type Authority = { staffId: string | null; role: string | null; supportLevel: string; canApprove: boolean };
 
 const BADGE: Record<string, { label: string; cls: string }> = {
-  requested: { label: 'Awaiting approval', cls: 'bg-amber-100 text-amber-800' },
-  executed: { label: 'Executed', cls: 'bg-emerald-100 text-emerald-800' },
-  failed: { label: 'Failed', cls: 'bg-red-100 text-red-800' },
+  requested: { label: 'Awaiting approval', cls: 'adm-badge adm-badge-amber' },
+  executed: { label: 'Executed', cls: 'adm-badge adm-badge-green' },
+  failed: { label: 'Failed', cls: 'adm-badge adm-badge-red' },
   rejected: { label: 'Rejected', cls: 'bg-neutral-200 text-neutral-700' },
 };
 

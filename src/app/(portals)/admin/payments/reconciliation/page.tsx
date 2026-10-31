@@ -24,10 +24,10 @@ const CLS_LABEL: Record<string, string> = {
   stripe_only: 'Stripe only',
 };
 const CLS_CLS: Record<string, string> = {
-  matched: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-  amount_mismatch: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-  local_only: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-  no_reference: 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
+  matched: 'adm-badge adm-badge-green',
+  amount_mismatch: 'adm-badge adm-badge-red',
+  local_only: 'adm-badge adm-badge-amber',
+  no_reference: 'adm-badge',
   stripe_only: 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal',
 };
 

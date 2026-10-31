@@ -149,8 +149,8 @@ export default function ReviewModerationPage() {
                         derivedState(r) === 'Visible'
                           ? 'bg-green-100 text-green-700'
                           : derivedState(r) === 'Rejected'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-amber-100 text-amber-700'
+                            ? 'adm-badge adm-badge-red'
+                            : 'adm-badge adm-badge-amber'
                       }`}
                     >
                       {derivedState(r)}

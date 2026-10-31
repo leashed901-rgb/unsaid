@@ -27,8 +27,8 @@ type Investigation = {
 type SellerOption = { id: string; display_name: string };
 
 const STATUS_STYLES: Record<string, string> = {
-  open: 'bg-red-100 text-red-700',
-  in_progress: 'bg-amber-100 text-amber-700',
+  open: 'adm-badge adm-badge-red',
+  in_progress: 'adm-badge adm-badge-amber',
   closed: 'bg-green-100 text-green-700',
 };
 
@@ -39,9 +39,9 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const PRIORITY_STYLES: Record<string, string> = {
-  critical: 'bg-red-100 text-red-700',
+  critical: 'adm-badge adm-badge-red',
   high: 'bg-orange-100 text-orange-700',
-  medium: 'bg-amber-100 text-amber-700',
+  medium: 'adm-badge adm-badge-amber',
   low: 'bg-green-100 text-green-700',
 };
 
