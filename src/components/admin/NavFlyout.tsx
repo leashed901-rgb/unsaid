@@ -1,31 +1,63 @@
 "use client";
 
 /**
- * NavFlyout — the 14-panel flyout (owner spec, 2026-10-31).
+ * NavFlyout — the slide-out module menu, RESTORED to the owner's card
+ * grid (image spec, 2026-10-31): ONE CARD PER MODULE and nothing else.
+ * No child-link columns — the owner ruled those "a bit much" to scroll
+ * (owner order 2026-10-30); each module's pages live in that module's
+ * own on-page sidebar (ModuleFrame), not here. This is the exact panel
+ * from the owner's reference image: white slide-out from the left,
+ * grid of titled cards with one plain-language line each, the current
+ * module marked by the soft-purple wash.
  *
- * Opens from the hamburger that sits EXACTLY where the old UnSaid
- * logo/image sat (top-left, first element of the topbar — the sidebar
- * itself is deleted). The flyout has the 14 modules of the static nav
- * tree (lib/admin/nav-tree.ts) as its left rail, and the active
- * module's panel on the right showing ONLY that module's children —
- * the owner's two reference screenshots (ORDERS panel, ACCOUNTING
- * panel). Every child row is a real route: the routes the deleted
- * sidebar carried are the flyout's buttons now.
- *
- * The routes attach to the flyout, not to any permanent rail — no
- * sidebar exists in this chrome. Direct-link sections (Dashboard, Ad
- * Center, Help Center) navigate immediately; module sections reveal
- * their children panel. On narrow screens the two panes collapse into
- * one: the module rail, then a children view with a back control.
+ * Reuses the fabric .f-mega-* classes (fabric-shell.css) — the same
+ * card grid the chrome used before, driven by the same static nav tree
+ * and the same grants filter. Closes on ✕, backdrop, Esc, or picking a
+ * module.
  */
 
-import { createElement, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, ChevronRight, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { X } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
-import { navChildIcon, sectionIcon } from "./nav-icons";
 import type { ModuleCode } from "@/lib/admin/modules";
+
+/** Card blurbs — the owner's plain-language lines, verbatim. */
+const SECTION_TIPS: Record<string, string> = {
+  dashboard: "Your shop at a glance — orders, money, and what needs your attention.",
+  crm: "Your customers — their details, orders, notes, and follow-ups.",
+  orders: "Orders, and everything after a sale: packing, inventory, products, purchasing, and shipping.",
+  inventory: "Every product in your catalog with the stock tracked for it — and one click from any blank into the Design Studio.",
+  ecommerce: "How your online shop itself is set up — collections, publishing, shipping, taxes, returns.",
+  accounting: "The money books — invoices, bills, payments, refunds, taxes, and reports.",
+  marketplace: "Your storefront's listings, orders, payments, and settings, gathered in one place.",
+  ads: "The Ad Center — where advertisers sign in to run ads on your store.",
+  support: "Help requests from customers and partners — read, answer, and resolve them here.",
+  analytics: "Charts and reports — what's selling, and where your visitors come from.",
+  studio: "Design Studio — place your artwork on products, then publish them to the shop.",
+  "trust-safety": "Safety and fairness — identity checks, fraud review, disputes, and policies.",
+  integrations: "Connections to outside services — your printing suppliers, social accounts, and secret keys.",
+  website: "Your shop's website — its pages, words, and pictures (the CMS).",
+  "admin-users": "Who can sign in to this admin, and what each person is allowed to do.",
+  system: "Settings for the whole business — organization, brand, security, and system health.",
+  help: "Help Center — plain-language guides for every part of this admin.",
+};
+
+/** Card titles — the short names from the owner's grid. */
+function displayLabel(item: AdminNavSection): string {
+  if (item.id === "support") return "Support Desk";
+  if (item.id === "analytics") return "Analytics";
+  if (item.id === "studio") return "Design Studio";
+  if (item.id === "trust-safety") return "Trust & Safety";
+  if (item.id === "ecommerce") return "Ecommerce";
+  if (item.id === "admin-users") return "Admin Users";
+  return item.label;
+}
+
+function sectionHref(s: AdminNavSection): string {
+  return s.href ?? s.children?.[0]?.href ?? "/admin";
+}
 
 interface NavFlyoutProps {
   open: boolean;
@@ -35,10 +67,6 @@ interface NavFlyoutProps {
 
 export default function NavFlyout({ open, onClose, allowedModules }: NavFlyoutProps) {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const burgerRef = useRef<HTMLButtonElement | null>(null);
 
   // Same visibility rule the deleted sidebar used: null grants show
   // everything (owner / fail-open), otherwise the section's module
@@ -53,9 +81,7 @@ export default function NavFlyout({ open, onClose, allowedModules }: NavFlyoutPr
     [allowedModules],
   );
 
-  // Which section owns the current URL? Longest matching child (or the
-  // section's own leaf href) wins, so /admin/orders/reports lights up
-  // Operations Reporting rather than Orders.
+  // Which section owns the current URL? Longest matching href wins.
   const activeSection = useMemo(() => {
     let best: { section: AdminNavSection; len: number } | null = null;
     for (const s of sections) {
@@ -66,136 +92,61 @@ export default function NavFlyout({ open, onClose, allowedModules }: NavFlyoutPr
       }
     }
     return best?.section ?? null;
-  }, [sections, pathname]);
+  }, [pathname, sections]);
 
-  // Open the flyout → focus the close button so keyboard users are
-  // inside the dialog; close → return focus to the burger.
-  useEffect(() => {
-    if (open) {
-      burgerRef.current = document.querySelector<HTMLButtonElement>("[data-admin-burger]");
-      const t = setTimeout(() => closeRef.current?.focus(), 60);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [open]);
-
+  // Esc closes; focus returns to the opener (the topbar hamburger).
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        document.querySelector<HTMLButtonElement>("[data-admin-burger]")?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
-
-  const go = (href: string) => {
-    onClose();
-    router.push(href);
-  };
-
-  const isChildActive = (href: string) =>
-    pathname === href || pathname.startsWith(href + "/");
-
   return (
-    <div className="uns-fly-wrap open" role="dialog" aria-modal="true" aria-label="Admin navigation">
-      <div className="uns-fly-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="uns-fly" ref={panelRef}>
-        <div className="uns-fly-head">
+    <div className={`f-mega-wrap${open ? " open" : ""}`} aria-hidden={!open}>
+      <div className="f-mega-backdrop" onClick={onClose} />
+      <aside className="f-mega" role="dialog" aria-modal="true" aria-label="Full admin menu">
+        <div className="f-mega-head">
           <div>
-            <div className="uns-fly-title">All modules</div>
-            <div className="uns-fly-sub">{sections.length} panels — the whole admin lives here</div>
+            <div className="f-mega-title">UnSaid</div>
+            <p className="f-mega-sub">Every part of your shop&apos;s control room.</p>
           </div>
-          <button ref={closeRef} type="button" className="uns-fly-x" onClick={onClose} aria-label="Close navigation">
+          <button
+            type="button"
+            className="f-mega-x"
+            onClick={onClose}
+            aria-label="Close the menu"
+            data-tip="Close the menu and go back to the page you were on."
+          >
             <X size={16} />
           </button>
         </div>
-
-        <div className={`uns-fly-body${activeSection ? " pane" : ""}`}>
-          {/* Left rail — the 14 panels */}
-          <nav className="uns-fly-mods" aria-label="Modules">
-            {sections.map((s) => {
-              const active = activeSection?.id === s.id;
-              const count = s.children?.length ?? 0;
-              if (!s.children) {
-                return (
-                  <Link key={s.id} href={s.href!} className={`uns-fly-mod${active ? " active" : ""}`} onClick={onClose}>
-                    {createElement(sectionIcon(s.icon), { size: 16, strokeWidth: 1.8 })}
-                    <span className="uns-fly-mod-label">{s.label}</span>
-                  </Link>
-                );
-              }
-              return (
-                <Link
-                  key={s.id}
-                  href={s.children[0].href}
-                  className={`uns-fly-mod${active ? " active" : ""}`}
-                  onClick={onClose}
-                  title={`${s.label} — ${count} pages`}
-                >
-                  {createElement(sectionIcon(s.icon), { size: 16, strokeWidth: 1.8 })}
-                  <span className="uns-fly-mod-label">{s.label}</span>
-                  <span className="uns-fly-count">{count}</span>
-                  <ChevronRight size={14} className="uns-fly-chev" aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right pane — the active module's children, ONLY its own */}
-          <div className="uns-fly-panel" aria-label={activeSection ? `${activeSection.label} pages` : "Module pages"}>
-            {!activeSection ? (
-              <div className="uns-fly-empty">
-                <p>Pick a module on the left.</p>
-                <p>Its pages open here — the same pages the old sidebar carried, one panel at a time.</p>
-              </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="uns-fly-back"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    // Back to the rail (mobile): clear the pane by
-                    // focusing the rail — CSS swaps the view.
-                    document.querySelector<HTMLElement>(".uns-fly-mods")?.focus();
-                  }}
-                >
-                  <ArrowLeft size={14} /> All modules
-                </button>
-                <h2 className="uns-fly-panel-title">{activeSection.label}</h2>
-                {activeSection.children ? (
-                  <div className="uns-fly-items">
-                    {activeSection.children.map((c) => (
-                      <Link
-                        key={c.href + c.label}
-                        href={c.href}
-                        className={`uns-fly-item${isChildActive(c.href) ? " active" : ""}`}
-                        onClick={onClose}
-                      >
-                        {createElement(navChildIcon(c.label), { size: 15, strokeWidth: 1.8 })}
-                        {c.label}
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <Link href={activeSection.href ?? "/admin"} className="uns-fly-item" onClick={onClose}>
-                    {createElement(navChildIcon(activeSection.label), { size: 15, strokeWidth: 1.8 })}
-                    Open {activeSection.label}
-                  </Link>
-                )}
-              </>
-            )}
-          </div>
+        <div className="f-mega-grid">
+          {sections.map((s) => {
+            const href = sectionHref(s);
+            const active = activeSection?.id === s.id;
+            return (
+              <Link
+                key={s.id}
+                href={href}
+                className={`f-mega-card${active ? " active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                onClick={onClose}
+              >
+                <span className="f-mega-card-title">{displayLabel(s)}</span>
+                <span className="f-mega-card-desc">
+                  {SECTION_TIPS[s.id] ?? `Open ${displayLabel(s)}.`}
+                </span>
+              </Link>
+            );
+          })}
         </div>
-
-        <div className="uns-fly-foot">
-          <Link href="/" className="uns-fly-store" onClick={onClose}>
-            <ArrowLeft size={13} /> View storefront
-          </Link>
-        </div>
-      </div>
+      </aside>
     </div>
   );
 }

@@ -147,7 +147,10 @@
 
 /* ── Content view ──────────────────────────────────────────── */
 .f-view { flex: 1; min-height: 0; overflow: auto; padding: 26px clamp(18px, 3vw, 38px); background: #f7f7fa; }
-.f-wrap { max-width: 1400px; margin: 0 auto; }
+/* Full bleed (owner order 2026-10-31): no max-width, no auto-centering
+   — module pages span the whole workspace so tables keep their full
+   dimensions. Embed frames keep their own cap below. */
+.f-wrap { min-width: 0; }
 /* Studio route: the page owns the whole viewport (its own fabric chrome). */
 .f-studio-bare { height: 100dvh; overflow: hidden; background: #f8f8fb; }
 

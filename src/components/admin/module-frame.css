@@ -1,23 +1,32 @@
 /*
- * module-frame.css — the unified on-page module navigation (2026-10-31).
- * A module page shows its module name and ONLY its own children in a
- * sticky left column; the page content sits beside it. Styling follows
- * the owner's reference screenshots: small caps module header, plain
- * icon rows, soft-purple active state.
+ * module-frame.css — the on-page module sidebar (2026-10-31, owner
+ * correction): the sidebar is FIXED TO THE LEFT RAIL of the viewport —
+ * flush against the screen edge, full height under the chrome, its own
+ * scroll — NOT a floating column inside the tab's padded container.
+ * The page content sits beside it and runs FULL BLEED to the right
+ * edge (no 1400px cap, no auto-centering), so module tables keep their
+ * full dimensions. A module page shows its module name and ONLY its
+ * own children here.
  */
 
 .mframe {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  gap: 0;
-  align-items: start;
+  display: block;
 }
 
+/* The module sidebar — fixed to the viewport's left rail. Chrome
+   height above it: topbar 60px + rule + workspace tabstrip 38px + rule
+   = 100px. */
 .mframe-side {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  padding: 6px 18px 24px 0;
+  position: fixed;
+  top: 100px;
+  left: 0;
+  bottom: 0;
+  width: 232px;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid var(--f-line, #e8e8ed);
+  padding: 16px 12px 24px;
+  z-index: 10;
 }
 
 .mframe-title {
@@ -59,17 +68,27 @@
 }
 .mframe-item.active svg { color: #5b48c9; }
 
-.mframe-body { min-width: 0; }
+/* Full-bleed content beside the fixed rail: the table gets every
+   pixel to the right of the sidebar (the .f-view padding is the only
+   breathing room — no max-width, no centering). */
+.mframe-body {
+  min-width: 0;
+  margin-left: 232px;
+}
 
-/* Mobile: the module nav stacks on top of the content as a wrapped row. */
+/* Mobile: the sidebar docks on top of the content as a wrapped chip
+   row — a fixed 232px column has no room under 900px. */
 @media (max-width: 900px) {
-  .mframe { grid-template-columns: 1fr; }
   .mframe-side {
     position: static;
+    width: auto;
+    overflow: visible;
     padding: 0 0 14px;
+    border-right: 0;
     border-bottom: 1px solid var(--f-line, #e8e8ed);
     margin-bottom: 16px;
   }
+  .mframe-body { margin-left: 0; }
   .mframe-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
   .mframe-item {
     border: 1px solid var(--f-line, #e8e8ed);
