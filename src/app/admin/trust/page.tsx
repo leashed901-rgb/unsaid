@@ -26,7 +26,7 @@ export default async function TrustOverviewPage() {
       </div>
       <div className="ts-kpis">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} style={{ textDecoration: "none", color: "inherit" }}>
+          <Link key={c.label} href={c.href} style={{ textDecoration: "none", color: "inherit" }} data-tip={`Open ${c.label} — ${c.foot}.`}>
             <div className="ts-kpi"><div className="l">{c.label}</div><div className="v">{c.value}</div><div className="f">{c.foot}</div></div>
           </Link>
         ))}

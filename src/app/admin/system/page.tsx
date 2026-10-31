@@ -54,10 +54,10 @@ export default async function SystemOverviewPage() {
         </div>
       )}
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
-        <Kpi label="Business" value={tenant?.name ?? "—"} foot={tenant?.domain ?? "No domain set"} />
-        <Kpi label="Staff Accounts" value={staffCount ?? 0} foot="Admin center users" />
-        <Kpi label="Locations" value={warehouseCount ?? 0} foot="Warehouses & branches" />
-        <Kpi label="Services Operational" value={`${checks.length - bad.length}/${checks.length}`} foot="Live health probes" />
+        <Kpi label="Business" value={tenant?.name ?? "—"} foot={tenant?.domain ?? "No domain set"} tip="Your business's name and storefront address, as set under Organization." />
+        <Kpi label="Staff Accounts" value={staffCount ?? 0} foot="Admin center users" tip="People who can sign in to this admin. Manage them under Admin Users." />
+        <Kpi label="Locations" value={warehouseCount ?? 0} foot="Warehouses & branches" tip="Warehouses and branches on record. Manage them under Locations & Branches." />
+        <Kpi label="Services Operational" value={`${checks.length - bad.length}/${checks.length}`} foot="Live health probes" tip="Live health probes for the API, database, payments, email, jobs, and backups. Anything failing is listed at the top of this page and in System Health." />
       </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">

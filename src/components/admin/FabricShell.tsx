@@ -587,10 +587,22 @@ export default function FabricShell({
           section. The breadcrumb names Admin Users correctly too:
           the longest matching leaf on /admin/users is the section's
           own "Users" (System's same-href "Users & Access" leaf ties
-          on length and loses on tree order). No other module's
+          on length and loses on tree order). The Trust & Safety
+          module carries its section links the same way
+          (components/admin/TrustShell, rendered by
+          src/app/admin/trust/layout.tsx), so the strip is likewise
+          suppressed whenever the Trust & Safety section is the
+          active one — without it the strip would sit above the
+          sidebar, the double nav the other modules removed. The
+          Integrations module frame (components/admin/
+          IntegrationsShell) is added and follows the same pattern;
+          its strip suppression here activates when its routes live
+          under the admin tree — until the user authorizes that
+          move, its pages stay under the portals tree and never
+          render this shell. No other module's
           strip is affected; the workspace tabs above are
           untouched. */}
-      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && activeSection.id !== "admin-users" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
+      {activeSection?.children && activeSection.children.length > 1 && activePath !== "/admin/studio" && activeSection.id !== "orders" && activeSection.id !== "crm" && activeSection.id !== "accounting" && activeSection.id !== "support" && activeSection.id !== "ecommerce" && activeSection.id !== "website" && activeSection.id !== "analytics" && activeSection.id !== "system" && activeSection.id !== "admin-users" && activeSection.id !== "trust-safety" && activeSection.id !== "integrations" && !isActiveHref("/admin/ecommerce") && !isActiveHref("/admin/analytics") && (
         <nav className="f-strip" aria-label={`${activeSection.label} pages`}>
           {activeSection.children.map((c) => (
             <Link
