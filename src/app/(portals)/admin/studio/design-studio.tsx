@@ -24,7 +24,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import "./studio-fabric.css";
 import {
+  boxSpillsArea,
   CanvasEditor,
+  computeStageLayout,
+  designNodeStageBox,
   firstCapturedStageColorName,
   stageSpecForSide,
   type CanvasEditorHandle,
@@ -64,6 +67,7 @@ import {
   type Surface,
 } from "@/lib/fabric/templates";
 import { KIND_TO_PRODUCT_TYPE_FALLBACK } from "@/lib/fabric/catalog-shared";
+import { nodeBounds } from "@/lib/fabric/preflight";
 import type {
   AnnotationState,
   BookState,
@@ -1129,8 +1133,8 @@ export default function DesignStudio() {
   const saveDesignRef = useRef(saveDesign);
   saveDesignRef.current = saveDesign;
 
-  /* ---- Deep-link handoff: ?catalogProduct= (additive) ----
-   * Two senders emit /admin/studio?catalogProduct=<supplier_catalog_
+  /* ---- Deep-link handoff: ?catalogProduct= / ?designId= (additive) ----
+   * Senders emit /admin/studio?catalogProduct=<supplier_catalog_
    * products id>: the New Design wizard's final step (which also adds
    * projectName= and collectionId= from its Organize step) and the
    * /admin/catalog rows' "Quick add → Design Studio" links (which add
@@ -1148,6 +1152,9 @@ export default function DesignStudio() {
    * studio behaves exactly as before. */
   const chooseCatalogProductRef = useRef(chooseCatalogProduct);
   chooseCatalogProductRef.current = chooseCatalogProduct;
+  /* loadDesign is defined below; the handoff effect reaches it
+   * through this ref (assigned during render, after its definition). */
+  const loadDesignRef = useRef<((id: string) => Promise<void>) | null>(null);
   const handoffDoneRef = useRef(false);
   useEffect(() => {
     if (handoffDoneRef.current) return;
@@ -1158,6 +1165,19 @@ export default function DesignStudio() {
     const collectionIdParam = params.get("collectionId");
     if (projectNameParam) setProjectName(projectNameParam);
     if (collectionIdParam) setCollectionId(collectionIdParam);
+    const designIdParam = params.get("designId");
+    if (designIdParam) {
+      /* The Publish wizard's "Fix it in the studio" link carries the
+       * design back (?designId= + ?catalogProduct=, the same params
+       * the wizard itself was launched with). Reopen THAT design
+       * through the studio's own loadDesign — it restores the saved
+       * surfaces and binds the design's catalog product + captured
+       * stage itself — instead of landing on an empty canvas bound
+       * only to the product. Until now the studio read only
+       * catalogProduct and ignored designId entirely. */
+      if (loadDesignRef.current) void loadDesignRef.current(designIdParam);
+      return;
+    }
     if (!catalogProductId) return;
     (async () => {
       try {
@@ -1390,6 +1410,8 @@ export default function DesignStudio() {
     },
     [toast, loadProductStage],
   );
+  // Always-current loadDesign for the deep-link handoff above.
+  loadDesignRef.current = loadDesign;
 
   const newDesign = useCallback(() => {
     setDesignId(null);
@@ -1888,6 +1910,49 @@ export default function DesignStudio() {
   if (collectionLock) {
     gateReasons.push(
       `Collection locked to ${collectionLock.lockedSupplier}. This product belongs to ${collectionLock.ownSupplier}.`,
+    );
+  }
+  /* Print-area fit — this gate previously checked ONLY sharpness
+   * (DPI) and Rule A, so it read "All production gates pass" for a
+   * design the Publish wizard's Step 2 failed on fit: two verdicts,
+   * one design. It now runs the wizard's EXACT computation (the
+   * CP2a path, same exported functions — never a parallel one):
+   * with a captured stage layout, each node's stage box
+   * (designNodeStageBox over nodeBounds) is tested with
+   * boxSpillsArea against the layout's print-area rect; without a
+   * layout for a side, preflight's own trim test over the same
+   * nodeBounds stands in, exactly as the wizard falls back. Text
+   * nodes measure by their rendered glyphs inside nodeBounds, so
+   * this gate and the wizard cannot disagree on the same design. */
+  const fitSpills: string[] = [];
+  if (templateMeta) {
+    for (const s of Object.keys(sides) as Surface[]) {
+      const layout = productStage
+        ? computeStageLayout(productStage, s, templateMeta.stage.trim)
+        : null;
+      for (const n of sides[s]) {
+        const spills = layout
+          ? boxSpillsArea(
+              designNodeStageBox(n, layout),
+              layout.areaStageRect,
+            )
+          : (() => {
+              const b = nodeBounds(n);
+              const trim = templateMeta.stage.trim;
+              return (
+                b.x < trim.x - 1 ||
+                b.y < trim.y - 1 ||
+                b.x + b.w > trim.x + trim.width + 1 ||
+                b.y + b.h > trim.y + trim.height + 1
+              );
+            })();
+        if (spills) fitSpills.push(`“${n.name}” on the ${s}`);
+      }
+    }
+  }
+  if (fitSpills.length) {
+    gateReasons.push(
+      `Artwork outside the print area: ${fitSpills.join(", ")} — it would be clipped in production. Move it inside the print area.`,
     );
   }
   const publishBlocked = gateReasons.length > 0;

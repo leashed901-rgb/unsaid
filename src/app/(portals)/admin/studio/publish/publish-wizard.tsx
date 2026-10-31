@@ -452,6 +452,26 @@ export default function PublishWizard() {
     return null;
   }, [garmentHex, catalogDetail]);
 
+  /* The studio link that carries THIS design back with it ("Fix it
+   * in the studio", Step 2): the wizard was itself launched with
+   * ?designId=&catalogProduct=, and those exact params go back on
+   * the studio URL — the design's id from the loaded design row,
+   * the product's from the loaded catalog detail (falling back to
+   * the design row's own binding). The studio's deep-link handoff
+   * reads catalogProduct to bind the product and designId to reopen
+   * the saved design through loadDesign — without them the link
+   * landed on an empty canvas and the design could only be
+   * recovered through Open project. */
+  const studioHref = (() => {
+    const q = new URLSearchParams();
+    if (design?.id) q.set("designId", design.id);
+    const catalogId =
+      catalogDetail?.product.id ?? design?.supplier_catalog_product_id ?? null;
+    if (catalogId) q.set("catalogProduct", catalogId);
+    const qs = q.toString();
+    return qs ? `/admin/studio?${qs}` : "/admin/studio";
+  })();
+
   /* Captured specs for the designed sides (stageSpecForSide — the
    * canvas's own lookup), plus the freshness line: the OLDEST
    * captured_at among the specs in use is the honest floor. */
@@ -1447,8 +1467,8 @@ export default function PublishWizard() {
                 </button>
                 <a
                   className="pw-btn"
-                  href="/admin/studio"
-                  data-tip="Open the Design Studio to fix the artwork, then return here from the Review tab."
+                  href={studioHref}
+                  data-tip="Open the Design Studio with this design loaded, to fix the artwork, then return here from the Review tab."
                 >
                   Fix it in the studio
                 </a>
