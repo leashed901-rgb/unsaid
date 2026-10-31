@@ -1,9 +1,8 @@
 // ---------------------------------------------------------------------------
-// All About Pawz — modern email design system.
+// UnSaid Memories — modern email design system.
 //
-// Clean, friendly, pet-focused — the same visual language as the Pawzsly
-// chat UI and the partner pages: white surfaces, stone text, orange CTAs,
-// rounded cards, clear hierarchy. No serif display type, no gold flourishes.
+// Clean, friendly, e-commerce-focused — white surfaces, stone text,
+// lavender CTAs, rounded cards, clear hierarchy.
 //
 // Pure string builders — no React, no server-only deps — safe to call from
 // API routes, cron automations, and preview tooling alike.
@@ -14,29 +13,27 @@ import { SITE_URL } from "../site-url"
 // ---- Brand -----------------------------------------------------------------
 
 export const BRAND = {
-  name: "All About Pawz",
-  legalName: "All About Pawz LLC",
-  tagline: "From Pawz to PAWfection",
-  city: "Memphis, TN",
-  // Owner-confirmed 2026-01: the salon's current line. Keep every surface
-  // (site, emails, ICS, fallbacks) on this one number.
-  phone: "901-722-1114",
-  email: "help@aapawz.com",
-  bookingEmail: "booking@aapawz.com",
+  name: "UnSaid Memories",
+  legalName: "UnSaid Memories",
+  tagline: "Thoughtful things for the people who matter",
+  city: "",
+  phone: "",
+  email: "hello@unsaidmemories.com",
+  bookingEmail: "hello@unsaidmemories.com",
   url: SITE_URL,
-  pawImg: `${SITE_URL}/brand/email-paw.png`,
-  logoImg: `${SITE_URL}/brand/email-logo.png`,
-  bookUrl: `${SITE_URL}/book/appointment`,
-  servicesUrl: `${SITE_URL}/services`,
+  pawImg: `${SITE_URL}/kinnect-logo.png`,
+  logoImg: `${SITE_URL}/kinnect-logo.png`,
+  bookUrl: `${SITE_URL}/shop`,
+  servicesUrl: `${SITE_URL}/shop`,
   shopUrl: `${SITE_URL}/shop`,
   loginUrl: `${SITE_URL}/login`,
-  learnUrl: `${SITE_URL}/learn`,
-  portalUrl: `${SITE_URL}/access-customer`,
+  learnUrl: `${SITE_URL}/our-world`,
+  portalUrl: `${SITE_URL}/account`,
   helpUrl: `${SITE_URL}/contact`,
   hours: {
-    tueSat: "9am – 6pm",
-    sun: "10am – 4pm",
-    mon: "Closed",
+    tueSat: "",
+    sun: "",
+    mon: "",
   },
 } as const
 
@@ -274,7 +271,7 @@ export function frame(opts: FrameOpts): string {
       ? ""
       : `<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="${C.surface}">
     <tr><td align="center" class="em-nav" style="padding:12px 8px;border-bottom:1px solid ${C.border};font-family:${SANS};font-size:10px;font-weight:700;letter-spacing:0.14em;">
-      <a href="${BRAND.bookUrl}" style="color:${C.body};text-decoration:none;">BOOK</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.servicesUrl}" style="color:${C.body};text-decoration:none;">SERVICES</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.shopUrl}" style="color:${C.body};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.learnUrl}" style="color:${C.body};text-decoration:none;">LEARN</a>
+      <a href="${BRAND.shopUrl}" style="color:${C.body};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.learnUrl}" style="color:${C.body};text-decoration:none;">OUR WORLD</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.helpUrl}" style="color:${C.body};text-decoration:none;">CONTACT</a>
     </td></tr>
   </table>`
   const subMark = opts.academy
@@ -282,7 +279,7 @@ export function frame(opts: FrameOpts): string {
     : ``
   const reason =
     opts.reason ||
-    `You're receiving this email because you have an All About Pawz account or booked with us.`
+    `You're receiving this email because you have an UnSaid Memories account or placed an order with us.`
   const unsub = opts.marketing
     ? `<div style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.7;color:${C.muted};"><a href="mailto:${BRAND.email}?subject=Unsubscribe%20from%20marketing%20emails" style="color:${C.primary};text-decoration:underline;">Unsubscribe from marketing emails</a> — transactional emails (bookings, receipts, account security) are always sent.</div>`
     : ""
@@ -294,7 +291,7 @@ export function frame(opts: FrameOpts): string {
 <meta name="x-apple-disable-message-reformatting"/>
 <meta name="color-scheme" content="light only"/>
 <meta name="supported-color-schemes" content="light only"/>
-<title>All About Pawz</title>
+<title>UnSaid Memories</title>
 <style>
   body{margin:0;padding:0;width:100%!important;min-width:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
   table{border-collapse:collapse;}
@@ -319,8 +316,8 @@ ${preheader}
         <!-- Header -->
         <tr>
           <td bgcolor="${C.surface}" align="center" style="padding:24px 20px 18px;border-bottom:1px solid ${C.border};">
-            <img src="${BRAND.logoImg}" width="150" height="84" alt="All About Pawz" style="display:block;margin:0 auto 10px;"/>
-            <div style="font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">ALL ABOUT PAWZ</div>
+            <img src="${BRAND.logoImg}" width="56" height="56" alt="UnSaid Memories" style="display:block;margin:0 auto 10px;border-radius:8px;"/>
+            <div style="font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">UNSAID MEMORIES</div>
             ${subMark}
           </td>
         </tr>
@@ -334,18 +331,18 @@ ${preheader}
         <!-- Footer -->
         <tr>
           <td bgcolor="${C.soft}" align="center" style="padding:28px 24px 24px;border-top:1px solid ${C.border};">
-            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="140" height="78" alt="All About Pawz" style="display:block;margin:0 auto 8px;border:0;"/></a>
-            <div style="font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">ALL ABOUT PAWZ</div>
+            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="48" height="48" alt="UnSaid Memories" style="display:block;margin:0 auto 8px;border:0;border-radius:8px;"/></a>
+            <div style="font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">UNSAID MEMORIES</div>
             <div style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.8;color:${C.muted};">
-              ${esc(BRAND.legalName)} · ${esc(BRAND.city)}<br/>
-              <a href="tel:${BRAND.phone.replace(/-/g, "")}" style="color:${C.muted};text-decoration:none;">${BRAND.phone}</a> · <a href="mailto:${BRAND.email}" style="color:${C.muted};text-decoration:none;">${BRAND.email}</a><br/>
-              Tue–Sat ${BRAND.hours.tueSat} · Sun ${BRAND.hours.sun} · Mon ${BRAND.hours.mon}
+              ${esc(BRAND.legalName)}<br/>
+              <a href="mailto:${BRAND.email}" style="color:${C.muted};text-decoration:none;">${BRAND.email}</a><br/>
+              <a href="${BRAND.url}" style="color:${C.muted};text-decoration:none;">unsaidmemories.com</a>
             </div>
             <div style="margin:12px 0 0;font-family:${SANS};font-size:11px;letter-spacing:0.06em;">
               <a href="${BRAND.shopUrl}" style="color:${C.primary};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.loginUrl}" style="color:${C.primary};text-decoration:none;">LOGIN</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.bookUrl}" style="color:${C.primary};text-decoration:none;">BOOK</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.helpUrl}" style="color:${C.primary};text-decoration:none;">CONTACT</a>
             </div>
             <div style="margin:14px 0 0;border-top:1px solid ${C.border};padding-top:14px;font-family:${SANS};font-size:10px;line-height:1.7;color:${C.faint};">
-              ${esc(reason)}<br/>${esc(BRAND.legalName)} · ${esc(BRAND.city)} · <a href="${BRAND.url}" style="color:${C.faint};text-decoration:none;">aapawz.com</a>
+              ${esc(reason)}<br/>${esc(BRAND.legalName)} · <a href="${BRAND.url}" style="color:${C.faint};text-decoration:none;">unsaidmemories.com</a>
             </div>
             ${unsub}
           </td>

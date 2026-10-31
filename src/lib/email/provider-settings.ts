@@ -25,7 +25,7 @@ export type EmailProviderSettings = {
   tableExists: boolean;
 };
 
-const MASTER_FROM = "All About Pawz <notifications@confirmation.aapawz.com>";
+const MASTER_FROM = "UnSaid Memories <hello@unsaidmemories.com>";
 const SETTINGS_TTL_MS = 5 * 60 * 1000;
 
 function str(v: unknown): string | null {
@@ -56,7 +56,7 @@ export async function getEmailProviderSettings(
 
     const key = str(row?.resend_api_key) || envKey;
     const fromEmail = str(row?.from_email);
-    const fromName = str(row?.from_name) || "All About Pawz";
+    const fromName = str(row?.from_name) || "UnSaid Memories";
     const from = fromEmail ? `${fromName} <${fromEmail}>` : MASTER_FROM;
 
     return { resendApiKey: key, from, hasOwnRow: !!row, tableExists };

@@ -28,7 +28,7 @@
 // ---------------------------------------------------------------------------
 
 import { SITE_URL } from "@/lib/site-url"
-import { BUSINESS, CITY_LANDINGS, SHELBY_HUB } from "@/lib/business"
+import { BUSINESS } from "@/lib/business"
 import { getProducts, getMerchCollections } from "@/lib/shop/catalog"
 import { libraryPolicies } from "@/lib/library/reading"
 import { pgQuery } from "@/lib/pg"
@@ -196,24 +196,10 @@ const COLLECTION_ROUTES: RouteDef[] = [
   { path: "/shop/collections/winter/winter-weather-essentials", label: "Winter Weather Essentials",     pageType: "collection", changeFrequency: "monthly", priority: 0.3 },
 ]
 
-// Location pages — the 5 city landings + Shelby County hub. These are money
-// pages for "dog grooming in [city]" — always included, never excluded.
-const LOCATION_ROUTES: RouteDef[] = [
-  ...CITY_LANDINGS.map((c) => ({
-    path: `/grooming/${c.slug}`,
-    label: c.titleShort,
-    pageType: "location" as const,
-    changeFrequency: "monthly" as const,
-    priority: 0.9,
-  })),
-  {
-    path: `/grooming/${SHELBY_HUB.slug}`,
-    label: SHELBY_HUB.titleShort,
-    pageType: "location",
-    changeFrequency: "monthly",
-    priority: 0.9,
-  },
-]
+// Location pages — removed (this is an online store, not a local service
+// with city landing pages). Kept as an empty array so downstream code
+// that spreads LOCATION_ROUTES still works.
+const LOCATION_ROUTES: RouteDef[] = []
 
 // ---------------------------------------------------------------------------
 // Taxonomy routes — generated from SHOP_NAV_TAXONOMY in shop-nav.ts.
