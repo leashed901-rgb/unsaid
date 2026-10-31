@@ -819,6 +819,50 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "create-a-social-post-wizard",
+    title: "Create a social post, step by step — the guided way",
+    summary: "Five short steps that write one post and shape it for every network: what you're sharing, your words with live previews, where it goes, when, and send.",
+    what: [
+      "“Create a social post — step by step” is the guided way to write a post for your social accounts. You will find it at the top of Integrations → Share a product. Instead of one crowded composer, you make one decision at a time, and you see the post exactly as each network will receive it before anything is sent.",
+      "Being honest about where it stands: the first three steps work today — picking what to share, writing with the live previews, and choosing your connected accounts. The last two steps (when it goes out, and sending it) are marked “Next checkpoint” inside the wizard and are being finished; until they open, Share a product and Calendar & queue remain the working way to send and schedule posts, exactly as today.",
+    ],
+    doHere: [
+      "Share a product that is already live in your shop — its photo, title, and shop link attach themselves.",
+      "Or start a fresh announcement by uploading a photo.",
+      "Write your words once and watch a live preview per network, with a friendly character count under each.",
+      "Choose where the post goes, from your real connected accounts with their real names. A network that is not connected says “Connect first” and takes you to the Connect a Service wizard — never a dead end.",
+    ],
+    tasks: [
+      {
+        title: "Create a social post, step by step",
+        steps: [
+          "Step 1 — What are you sharing? Pick a published product (only products already live in the shop are listed, with their real photo and shop link), or choose a fresh announcement and upload a photo. Photos upload to the same media store as every photo in this admin, up to 10 MB.",
+          "Step 2 — Write it: one box for your words. When you picked a product, a starter caption with its name is filled in for you to edit. Beside the box, each network shows its own preview — your words, the photo, and the shop link where that network attaches it — with a character meter under it. A meter that goes over a network's limit says so in plain words, right there: shorten the words, or leave that network unticked in Step 3.",
+          "Step 3 — Where: tick the networks. Each one shows the account that will post, by its real name; if you have two accounts on one network, pick which one. A network with no connected account cannot be ticked — it says “Connect first” and links to the Connect a Service wizard.",
+          "Steps 4 and 5 — When, and Review & send: these arrive in the next checkpoint. The wizard shows them in the stepper so you can see the whole journey, and Step 5 already shows your finished post back to you for checking — but there is no Send button yet, and nothing on the page can post.",
+        ],
+      },
+      {
+        title: "Send a post today, while Steps 4–5 are finished",
+        steps: [
+          "Go to Integrations → Share a product and press Share on the product — the same composer as always, with Post now, Schedule, and Save draft.",
+          "Scheduled posts appear under Integrations → Calendar & queue, and the background publisher sends each one when its time comes.",
+          "Anything you picked or wrote in the wizard is not saved anywhere — the wizard holds it only while the page is open. If you leave, start the post in Share a product instead.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Step 3 lists every network as “Connect first”? That means no social accounts are connected yet — it is the honest state, not an error. Connect one through the Connect a Service wizard (Integrations → Connections & Keys), then finish the sign-in under Integrations → Social accounts, on the network's own website. Your password never touches this admin.",
+      "A preview says a network needs a photo, or a video? That is the network's real rule, read from the posting engine: Instagram and Pinterest refuse a post with no photo, and YouTube only takes video files (mp4 or mov), so a photo post can never go to YouTube. Give the post a photo in Step 1, or leave those networks unticked in Step 3.",
+      "A product you expected is missing from Step 1? Only published products are listed — a draft product has no live shop page for the post to link to. Publish it first (Design Studio → Publish wizard), then come back.",
+      "The photo upload failed? Photos must be images up to 10 MB — the same limit as everywhere in this admin. Try a smaller file, or the product's own photo by picking the product instead.",
+    ],
+    keywords: "create a social post wizard guided steps share product announcement caption preview character count facebook instagram x tiktok pinterest linkedin youtube threads connect first schedule send",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }

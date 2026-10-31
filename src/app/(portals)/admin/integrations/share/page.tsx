@@ -22,6 +22,15 @@ export default async function ShareIndexPage() {
         <p>Pick a published product to share to your connected social accounts — now, or on the calendar.</p>
       </div>
       <Subnav />
+      <div style={{ margin: "0 0 16px" }}>
+        <Link
+          href="/admin/integrations/social-post"
+          className="fabric-btn fabric-btn-primary"
+          data-tip="The guided way to write one social post — pick what you're sharing, write it once with a preview per network, then choose where it goes."
+        >
+          Create a social post — step by step
+        </Link>
+      </div>
       <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
         <table className="fabric-table">
           <thead>
