@@ -15,6 +15,7 @@ import { AssistantPanel } from "@/components/assistant-panel";
 import { AccountFlyout } from "@/components/account-flyout";
 import { CookieConsent } from "@/components/consent/cookie-consent";
 import { OPEN_PREFERENCES_EVENT } from "@/lib/consent";
+import { PagePopup } from "@/components/page-popup";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -47,6 +48,29 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       live = false;
     };
   }, []);
+
+  // Per-page banner (Website → Banners): the ONE published banner for
+  // this exact page, if any. When one exists it REPLACES the global
+  // strip above — never both, never boxed, never stacked. The bar
+  // stays the same full-width strip; only its words, colors and
+  // optional full-bleed image change.
+  const [pageBanner, setPageBanner] = useState<{
+    title: string; body: string; cta_label: string; cta_href: string;
+    bg_color: string; text_color: string; image_url: string; dismissible: boolean;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setPageBanner(null);
+    fetch(`/api/public/website/banners?placement=${encodeURIComponent(pathname)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (live) setPageBanner(d?.banner ?? null);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, [pathname]);
 
   // Website Settings for the chrome: the footer's Privacy/Terms
   // destinations and the cookie notice copy, from Website → Settings.
@@ -188,6 +212,27 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {pageBanner ? (
+        <div
+          className="announcement"
+          style={{
+            background: pageBanner.bg_color,
+            color: pageBanner.text_color,
+            ...(pageBanner.image_url
+              ? { backgroundImage: `url(${pageBanner.image_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+              : {}),
+          }}
+        >
+          <span className="announce-dot" />{" "}
+          {pageBanner.cta_href ? (
+            <Link href={pageBanner.cta_href} style={{ color: "inherit", textDecoration: "none" }}>
+              {pageBanner.title || pageBanner.body} <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>{pageBanner.title || pageBanner.body} <ArrowRight size={13} /></>
+          )}
+        </div>
+      ) : (
       <div className="announcement">
         <span className="announce-dot" />{" "}
         {banner ? (
@@ -202,6 +247,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <>A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} /></>
         )}
       </div>
+      )}
 
       <header className="site-header">
         <button className="icon-btn mobile-menu-trigger" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
@@ -521,6 +567,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       {/* Shopping assistant + account flyout + cookie consent. */}
       <AssistantPanel />
       <AccountFlyout />
+      <PagePopup />
       <CookieConsent />
     </>
   );

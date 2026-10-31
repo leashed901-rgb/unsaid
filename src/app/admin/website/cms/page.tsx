@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getAdminContext } from "@/lib/admin/gate";
 import { getTenantRow } from "@/lib/admin/data";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
@@ -19,6 +20,21 @@ export default async function WebsiteCmsPage() {
   return (
     <div>
       <PageHead title="CMS & Content" sub="Manage the storefront's navigation, banners, blocks and discount messaging — changes save to the tenant's central content record." />
+      <div className="adm-grid adm-grid-2" style={{ alignItems: "start", marginBottom: 16 }}>
+        <div className="adm-card">
+          <h2>Banners &amp; pop-ups</h2>
+          <p className="adm-help">Banners and pop-ups live on exactly one page each — pick the page, write the words, publish. A banner replaces the top strip on its page, never stacks on it.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link className="adm-btn" href="/admin/website/banners">Banners</Link>
+            <Link className="adm-btn" href="/admin/website/popups">Pop-ups</Link>
+            <Link className="adm-btn adm-btn-ghost" href="/admin/website/content">Pages, menus, redirects, forms &amp; media</Link>
+          </div>
+        </div>
+        <div className="adm-card">
+          <h2>Where things live</h2>
+          <p className="adm-help">Pages, menus, redirects, forms and media are Payload content (the unsaid-cms project) and are shown live under Content. Banners and pop-ups have no Payload collection, so they live in this shop&apos;s own banner and pop-up records — edited on the Banners and Pop-ups pages above.</p>
+        </div>
+      </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div style={{ display: "grid", gap: 16 }}>
           <div className="adm-card">
