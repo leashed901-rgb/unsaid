@@ -43,7 +43,6 @@ export const TEMPLATE_BLOCK_TYPES = [
   "services",
   "difference",
   "testimonial",
-  "pawzsly",
   "gallery",
   "booking",
   "contact",
@@ -106,7 +105,7 @@ export const TEMPLATE_BOOK_SLUG = "book"
 export const RESERVED_TEMPLATE_PAGE_SLUGS = new Set([
   "about", "brand-opt-out", "dmca", "docs", "faq", "feedback",
   "free-shipping", "gallery", "gift-cards", "grooming", "offers",
-  "onboarding", "partners", "pawzsly-u", "policies", "pricing",
+  "onboarding", "partners", "policies", "pricing",
   "process", "products", "seller", "services", "shop", "shop-filtered",
   "sitemap", "subscriptions", "veterinary-partners",
   "pet-insurance",

@@ -33,7 +33,7 @@ import { getProducts, getMerchCollections } from "@/lib/shop/catalog"
 import { libraryPolicies } from "@/lib/library/reading"
 import { pgQuery } from "@/lib/pg"
 import { SHOP_NAV_TAXONOMY, departmentPath, subcategoryPath } from "@/lib/shop-nav"
-import { getAllSlugs, getGuideDataBySlug, getProductCategoryPaths } from "@/lib/pawzsly-u/taxonomy-data"
+// pawzsly-u/taxonomy-data removed (pet education SEO content — not e-commerce)
 import { SHOP_SEO_COPY } from "@/lib/shop/seo-copy"
 import { flattenTaxonomyDb, resolveTaxPath } from "@/lib/shop/taxonomy-db"
 import { resolveTenantId } from "@/lib/tenant-id";
@@ -583,26 +583,8 @@ export async function buildSitemap(
   // Breed Library detail pages — the full catalogue, slugs assigned by
   // the same core the routes resolve with.
   const breedEntries = await breedLibraryEntries(now)
-  // Pawzsly U — the imported education library is the canonical guide surface:
-  // every guide slug plus every product-category path.
-  const guideEntries: SitemapEntry[] = [
-    ...getAllSlugs().map((slug) => ({ slug, segments: [slug] })),
-    ...getProductCategoryPaths().map((p) => {
-      const segments = p.split("/").filter(Boolean)
-      return { slug: segments[segments.length - 1], segments }
-    }),
-  ].map(({ slug, segments }) => {
-    const path = `/pet-education/${segments.join("/")}`
-    return {
-      loc: `${BASE}${path}`,
-      path,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-      pageType: "guide",
-      label: getGuideDataBySlug(slug, segments).heroTitle,
-    }
-  })
+  // Pet education guide entries removed (pawzsly-u library deleted — not e-commerce)
+  const guideEntries: SitemapEntry[] = []
 
   // Merge + dedupe by path + exclude known redirects.
   const all = [...staticEntries, ...locationEntries, ...taxonomyEntries, ...categoryEntries, ...learnEntries, ...breedEntries, ...collectionEntries, ...guideEntries, ...vSitemap, ...catalogEntries, ...policyEntriesResolved]
