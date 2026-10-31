@@ -17,6 +17,15 @@ export default function ConnectionsPage() {
         to it — the store starts using it right away. Keys are stored locked (encrypted) and
         are never shown again after saving.
       </p>
+      <p style={{ marginBottom: 22 }}>
+        <a
+          className="btn btn-primary"
+          href="/admin/integrations/connect"
+          data-tip="Connect one service the guided way: pick it, see what it does and what to have ready, then paste its key. It saves to this same page — nothing is different underneath, just explained step by step."
+        >
+          Connect a service — step by step →
+        </a>
+      </p>
       <ConnectionsClient />
     </div>
   );
