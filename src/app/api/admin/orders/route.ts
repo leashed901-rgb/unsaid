@@ -6,14 +6,17 @@ import { withPg } from "@/lib/crm/enterprise"
 // ============================================================================
 // GET /api/admin/orders — admin-gated list of REAL shop orders.
 //
-// W6: reads BOTH ledgers with erp_orders authoritative — the ERP ledger
-// (the working queue: paid storefront orders gain an ERP twin from the
-// Stripe webhook, ERP-native orders live there directly) PLUS the
-// commerce_orders manual retail rows PLUS storefront `orders` rows with
-// no ERP twin yet (orphans, flagged, never double-counted with their
-// twin). Previously this route read ONLY commerce_orders, so the tab
-// rendered empty while real orders existed. See the W6 merge block in
-// GET below for the mapping and the dedupe rule.
+// Reads BOTH ledgers with the storefront `orders` row as the purchase
+// record: paid storefront orders gain an ERP twin from the Stripe
+// webhook (the fulfillment working copy, never the ledger of truth),
+// PLUS the commerce_orders manual retail rows, PLUS storefront `orders`
+// rows with no ERP twin yet (orphans, flagged, never double-counted
+// with their twin). PHANTOM FIX (2026-10-31): erp_orders rows provably
+// not real orders — CRM seed rows and TEST-numbered rows — are excluded
+// from this view (they stay in the database). Previously this route
+// read ONLY commerce_orders, so the tab rendered empty while real
+// orders existed. See the merge block in GET below for the mapping
+// and the dedupe rule.
 // W3e/W6: ERP + storefront items also select design_snapshot — the
 // frozen studio canvas JSON (checkout freezes it on order_items, the
 // twin copies it to erp_order_lines). It renders READ-ONLY on the tab
@@ -266,12 +269,16 @@ export async function GET(req: NextRequest) {
     }))
   })
 
-  // ── W6: ERP ledger of truth (additive merge — nothing above removed) ──
+  // ── W6: ERP working copy (additive merge — nothing above removed) ──
   // The tab previously read ONLY commerce_orders (manual retail rows), so
-  // it rendered "No orders in this view." while real orders existed. The
-  // ledger of truth is erp_orders: paid storefront orders gain an ERP
-  // twin from the Stripe webhook (lib/orders/twin.ts ensureErpTwin), and
-  // ERP-native orders live there directly. This block APPENDS:
+  // it rendered "No orders in this view." while real orders existed.
+  // CORRECTION (2026-10-31): the storefront `orders` row is the purchase
+  // record; erp_orders is its fulfillment working copy (paid storefront
+  // orders gain an ERP twin from the Stripe webhook, lib/orders/twin.ts
+  // ensureErpTwin). ERP-only rows with no storefront purchase are NOT
+  // ledger rows: seed/test rows are excluded by the WHERE clause below,
+  // and the full authority flip (orders spine as the ledger) is still
+  // owed as a refactor. This block APPENDS:
   //   (a) every tenant erp_orders row, mapped onto the same shape the tab
   //       already renders, with source='erp' and the ERP detail href
   //       (/admin/orders/[id] — transition/note/push live there, never on
@@ -298,7 +305,16 @@ export async function GET(req: NextRequest) {
   }
   const erpRows = await withPg(async (client) => {
     const params: any[] = [tenant]
-    let where = `WHERE e.tenant_id = $1`
+    // PHANTOM FIX (2026-10-31): erp_orders is NOT the ledger of truth.
+    // The storefront `orders` row is the purchase; erp_orders is the
+    // fulfillment working copy (twin). Rows provably not real orders —
+    // CRM seed rows (metadata.source = 'crm-seed') and test rows
+    // (order_number LIKE 'TEST%') — are excluded from the ledger view.
+    // They stay in the database (no-delete rule); they just stop
+    // rendering as orders. Unsourced ERP-only rows stay visible pending
+    // the authority flip (orders spine as the ledger), which is a
+    // refactor, not a WHERE clause.
+    let where = `WHERE e.tenant_id = $1 AND COALESCE(e.metadata->>'source', '') <> 'crm-seed' AND e.order_number NOT LIKE 'TEST%'`
     if (status) { params.push(String(status).toUpperCase()); where += ` AND upper(e.status) = $${params.length}` }
     if (q) {
       params.push(`%${q.replace(/[%_]/g, "")}%`)
@@ -516,7 +532,7 @@ export async function GET(req: NextRequest) {
               count(*) FILTER (WHERE ${ERP_FACETS.late})::int AS late,
               count(*) FILTER (WHERE ${ERP_FACETS.stuck})::int AS stuck
          FROM public.erp_orders e
-        WHERE e.tenant_id = $1`,
+        WHERE e.tenant_id = $1 AND COALESCE(e.metadata->>'source', '') <> 'crm-seed' AND e.order_number NOT LIKE 'TEST%'`,
       [tenant],
     ).catch(() => ({ rows: [] as any[] }))
     const row = r.rows[0] || {}
