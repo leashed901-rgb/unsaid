@@ -9,7 +9,7 @@ import {
   resolveRevenueAccountId,
   type SqlFn,
 } from "@/lib/accounting/invoice-store";
-import { toTransactionPooler } from "@/lib/pg";
+import { pgConnectionString, toTransactionPooler } from "@/lib/pg";
 import pg from "pg";
 
 // ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ import pg from "pg";
 // Next INV-#### number per tenant; platform_audit_log entry per create.
 // ---------------------------------------------------------------------------
 
-const POOLER = () => toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || "");
+const POOLER = () => toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || pgConnectionString);
 
 function money(n: number): string {
   return (Math.round(n * 100) / 100).toFixed(2);
