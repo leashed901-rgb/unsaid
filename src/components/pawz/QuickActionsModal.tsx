@@ -5,7 +5,6 @@ import {
   Zap,
   X,
   CalendarPlus,
-  PawPrint,
   DollarSign,
   MessageSquare,
   FileText,
@@ -34,9 +33,8 @@ import {
 import { CustomerFullProfile, AppointmentItem, AppointmentStatus } from '@/lib/types';
 
 export type UnifiedQuickActionType =
-  // Customer 6 Actions
+  // Customer 5 Actions
   | 'new-appointment'
-  | 'add-pet'
   | 'take-payment'
   | 'send-message'
   | 'add-note'
@@ -143,14 +141,14 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
 
         {/* Modal Body Content */}
         <div className="px-6 py-5 space-y-6 overflow-y-auto bg-muted/40/40 max-h-[calc(88vh-130px)]">
-          {/* Section 1: Customer Actions (Preserved 6 Actions) */}
+          {/* Section 1: Customer Actions (Preserved 5 Actions) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-3.5 bg-primary rounded-full inline-block"></span>
                 <h3 className="text-[13px] font-semibold text-foreground uppercase tracking-wider">Customer</h3>
               </div>
-              <span className="text-[11px] text-muted-foreground/70 font-medium">Client & Pet Management</span>
+              <span className="text-[11px] text-muted-foreground/70 font-medium">Client Management</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -170,23 +168,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
 
-              {/* 2. Add Pet */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('add-pet')}
-                className="group p-3 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex items-start gap-3 cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] shrink-0 group-hover:scale-105 transition-transform">
-                  <PawPrint className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Add Pet</span>
-                  <span className="text-[10px] text-muted-foreground leading-tight mt-0.5 block truncate">Register a new pet to profile</span>
-                </div>
-                <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
-              </button>
-
-              {/* 3. Take Payment */}
+              {/* 2. Take Payment */}
               <button 
                 type="button"
                 onClick={() => handleActionClick('take-payment')}
@@ -202,7 +184,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
 
-              {/* 4. Send Message */}
+              {/* 3. Send Message */}
               <button 
                 type="button"
                 onClick={() => handleActionClick('send-message')}
@@ -218,7 +200,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
 
-              {/* 5. Add Note */}
+              {/* 4. Add Note */}
               <button 
                 type="button"
                 onClick={() => handleActionClick('add-note')}
@@ -234,7 +216,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
 
-              {/* 6. Update Documents */}
+              {/* 5. Update Documents */}
               <button 
                 type="button"
                 onClick={() => handleActionClick('update-documents')}
@@ -245,7 +227,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Update Documents</span>
-                  <span className="text-[10px] text-muted-foreground leading-tight mt-0.5 block truncate">Vaccines, waivers & forms</span>
+                  <span className="text-[10px] text-muted-foreground leading-tight mt-0.5 block truncate">Waivers & forms</span>
                 </div>
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
