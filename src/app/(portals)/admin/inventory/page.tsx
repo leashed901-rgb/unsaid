@@ -38,6 +38,16 @@ export default function InventoryPage() {
             Products & Inventory
           </h1>
           {/* §2.4.7 — partner-type quick actions (groomers, pharmacy, vets, sellers) */}
+          {/* W6: the native ERP stock surface (balances + full catalog +
+              Design actions) lives at /admin/inventory/stock — the native
+              page cannot sit at /admin/inventory itself while this tabbed
+              page occupies that path (Next refuses two parallel pages). */}
+          <a
+            href="/admin/inventory/stock"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-[13px] font-medium hover:bg-accent cursor-pointer"
+          >
+            Stock balances (ERP)
+          </a>
           <button
             onClick={() => setPartnerActionsOpen(true)}
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-[13px] font-medium hover:bg-accent cursor-pointer"
