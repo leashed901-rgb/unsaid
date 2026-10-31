@@ -213,7 +213,7 @@ export default function UsersPermissionsPage() {
       },
     },
     {
-      name: 'Groomer / Stylist',
+      name: 'Service Staff',
       levels: {
         appointments: 'write', customers: 'read', communications: 'write',
         payments: 'read', products_services: 'read', orders: 'read',

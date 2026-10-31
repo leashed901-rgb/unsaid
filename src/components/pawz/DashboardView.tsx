@@ -770,7 +770,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <CardHeader className="border-b border-border pb-4">
             <div className="flex items-center justify-between gap-3">
               <CardTitle className="text-[15px] font-semibold tracking-tight">
-                Recent Grooming Records
+                Recent Service Records
               </CardTitle>
               <Button
                 type="button"

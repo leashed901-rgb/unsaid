@@ -48,12 +48,12 @@ const LOST_REASONS = [
   { value: 'schedule', label: 'Schedule' },
   { value: 'location', label: 'Location' },
   { value: 'no_availability', label: 'No Availability' },
-  { value: 'found_another_groomer', label: 'Found Another Groomer' },
+  { value: 'found_another_groomer', label: 'Found Another Provider' },
   { value: 'other', label: 'Other' },
 ] as const;
 
 const SOURCE_LABELS: Record<string, string> = {
-  partner_grooming: 'Grooming Partner',
+  partner_grooming: 'Service Partner',
   partner_vet: 'Vet Partner',
   partner_pharmacy: 'Pharmacy Partner',
   partner_seller: 'Seller Partner',

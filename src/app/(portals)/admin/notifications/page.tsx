@@ -227,7 +227,7 @@ export default function AdminNotificationsPage() {
                     />
                     <span className="font-medium text-foreground">{s.name}</span>
                     <span className="text-muted-foreground">{s.email || 'no email on file'}</span>
-                    <span className="text-muted-foreground">· {s.role}{s.isGroomer ? ' · groomer' : ''}</span>
+                    <span className="text-muted-foreground">· {s.role}{s.isGroomer ? ' · staff' : ''}</span>
                   </label>
                 ))
               )}

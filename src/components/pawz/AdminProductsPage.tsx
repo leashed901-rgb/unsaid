@@ -1059,7 +1059,7 @@ function ProductForm({
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
               className="w-full border border-border rounded-lg p-2 mt-1"
-              placeholder="Grooming / Treats / …"
+              placeholder="Category / …"
             />
           </div>
           <div>
