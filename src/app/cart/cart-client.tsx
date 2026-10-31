@@ -248,14 +248,14 @@ export function CartClient() {
           ))}
           <div className="border-t pt-3">
             <Button asChild className="w-full" size="lg" style={primaryCtaStyle}>
-              <Link href={customerId ? "/checkout" : "/login?next=/checkout"}>
-                {customerId ? "Proceed to checkout" : "Sign in to check out"}
+              <Link href="/checkout">
+                Proceed to checkout
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
             {!customerId && (
               <p className="mt-2 text-center text-xs text-muted-foreground">
-                Checkout requires an account — your bag is saved and will be waiting.
+                Guest checkout available — your bag is saved and ready.
               </p>
             )}
           </div>

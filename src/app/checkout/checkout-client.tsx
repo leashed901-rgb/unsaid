@@ -102,7 +102,7 @@ function PaymentStep({
   );
 }
 
-export function CheckoutClient({ customerId, email }: { customerId: string; email: string }) {
+export function CheckoutClient({ customerId, email }: { customerId: string | null; email: string }) {
   const [loading, setLoading] = useState(true);
   const [cartId, setCartId] = useState<string | null>(null);
   const [lines, setLines] = useState<any[]>([]);
@@ -183,23 +183,29 @@ export function CheckoutClient({ customerId, email }: { customerId: string; emai
         setSubtotal(cart?.detail?.subtotal ?? 0);
         setMixed(cart?.detail?.mixed_supplier ?? null);
 
-        // Prefill from the customer's saved default address.
-        const addrRes = await fetch("/api/customers/me/addresses", { cache: "no-store" });
-        if (addrRes.ok) {
-          const { addresses } = await addrRes.json();
-          const first = (addresses ?? [])[0];
-          if (first) {
-            setAddress((a) => ({
-              ...a,
-              name: [first.first_name, first.last_name].filter(Boolean).join(" ") || a.name,
-              line1: first.line1 ?? a.line1,
-              line2: first.line2 ?? "",
-              city: first.city ?? a.city,
-              state: first.state ?? "",
-              postal_code: first.postal_code ?? a.postal_code,
-              country: (first.country_code ?? first.country ?? "US").toUpperCase(),
-              phone: first.phone ?? a.phone,
-            }));
+        // Prefill from the customer's saved default address (signed-in only).
+        if (customerId) {
+          try {
+            const addrRes = await fetch("/api/customers/me/addresses", { cache: "no-store" });
+            if (addrRes.ok) {
+              const { addresses } = await addrRes.json();
+              const first = (addresses ?? [])[0];
+              if (first) {
+                setAddress((a) => ({
+                  ...a,
+                  name: [first.first_name, first.last_name].filter(Boolean).join(" ") || a.name,
+                  line1: first.line1 ?? a.line1,
+                  line2: first.line2 ?? "",
+                  city: first.city ?? a.city,
+                  state: first.state ?? "",
+                  postal_code: first.postal_code ?? a.postal_code,
+                  country: (first.country_code ?? first.country ?? "US").toUpperCase(),
+                  phone: first.phone ?? a.phone,
+                }));
+              }
+            }
+          } catch {
+            // addresses fetch failed (non-fatal) — guest proceeds with empty fields
           }
         }
         await loadQuote(
@@ -229,8 +235,16 @@ export function CheckoutClient({ customerId, email }: { customerId: string; emai
 
   async function placeOrder() {
     if (!cartId) return;
-    if (!address.line1 || !address.city || !address.postal_code) {
-      setError("Enter a street address, city, and postal code so we can ship your order.");
+    if (!address.name || !address.line1 || !address.city || !address.postal_code) {
+      setError("Enter your name, street address, city, and postal code so we can ship your order.");
+      return;
+    }
+    if (!address.email) {
+      setError("Enter your email so we can send your receipt and order updates.");
+      return;
+    }
+    if (!address.phone) {
+      setError("Enter your phone number in case there's a delivery question.");
       return;
     }
     setPlacing(true);
@@ -294,11 +308,20 @@ export function CheckoutClient({ customerId, email }: { customerId: string; emai
         <Card>
           <CardHeader>
             <CardTitle>1 · Shipping address</CardTitle>
+            {!customerId && (
+              <p className="text-sm text-muted-foreground">
+                Checking out as a guest. {""}
+                <Link href="/login?next=/checkout" className="underline">
+                  Sign in
+                </Link>{" "}
+                to save your details for next time.
+              </p>
+            )}
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Label htmlFor="co-name">Full name</Label>
-              <Input id="co-name" value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} autoComplete="name" />
+              <Label htmlFor="co-name">Full name *</Label>
+              <Input id="co-name" value={address.name} onChange={(e) => setAddress({ ...address, name: e.target.value })} autoComplete="name" required />
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="co-line1">Street address</Label>
@@ -338,12 +361,12 @@ export function CheckoutClient({ customerId, email }: { customerId: string; emai
               />
             </div>
             <div>
-              <Label htmlFor="co-email">Email for receipt</Label>
-              <Input id="co-email" type="email" value={address.email} onChange={(e) => setAddress({ ...address, email: e.target.value })} autoComplete="email" />
+              <Label htmlFor="co-email">Email for receipt *</Label>
+              <Input id="co-email" type="email" value={address.email} onChange={(e) => setAddress({ ...address, email: e.target.value })} autoComplete="email" required />
             </div>
             <div>
-              <Label htmlFor="co-phone">Phone (optional)</Label>
-              <Input id="co-phone" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} autoComplete="tel" />
+              <Label htmlFor="co-phone">Phone *</Label>
+              <Input id="co-phone" type="tel" value={address.phone} onChange={(e) => setAddress({ ...address, phone: e.target.value })} autoComplete="tel" required />
             </div>
           </CardContent>
         </Card>

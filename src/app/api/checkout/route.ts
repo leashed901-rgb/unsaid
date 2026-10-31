@@ -20,7 +20,9 @@ const PLATFORM_TENANT_ID = getTenantId();
 //   shipping_selections?: { [supplier_id]: shipping_profile_id }
 // }
 // Flow (payment-first):
-//   1. Auth required — a person must be signed in to check out.
+//   1. Guest-friendly — a signed-in user's order is linked to their
+//      customer_id; a guest's order is linked by shipping_address.email
+//      (the webhook captures a crm_customers row keyed by email).
 //   2. Load cart + items, re-price every line from DB (never trust client).
 //   3. Resolve each line's supplier (variant_fulfillment_routes priority)
 //      and quote shipping per supplier group from shipping_profiles —
@@ -34,11 +36,10 @@ const PLATFORM_TENANT_ID = getTenantId();
 //   6. Create Stripe PaymentIntent (amount = subtotal + shipping) with
 //      metadata[order_id]. Fulfillment fires ONLY via the webhook.
 export async function POST(req: NextRequest) {
+  // Guest checkout: user may be null. Email from shipping_address is the
+  // identity hook — the webhook captures crm_customers by email.
   const authClient = await createAuthClient();
   const { data: { user } } = await authClient.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: "Authentication required. Please log in to checkout." }, { status: 401 });
-  }
 
   let body: any;
   try {
@@ -49,8 +50,8 @@ export async function POST(req: NextRequest) {
 
   const { cart_id, shipping_address, shipping_selections } = body;
   if (!cart_id) return NextResponse.json({ error: "cart_id required" }, { status: 400 });
-  if (!shipping_address?.line1 || !shipping_address?.city || !shipping_address?.postal_code) {
-    return NextResponse.json({ error: "shipping_address with line1, city, postal_code required" }, { status: 400 });
+  if (!shipping_address?.name || !shipping_address?.line1 || !shipping_address?.city || !shipping_address?.postal_code || !shipping_address?.email) {
+    return NextResponse.json({ error: "shipping_address with name, line1, city, postal_code, email required" }, { status: 400 });
   }
   const country = String(shipping_address.country || "US").toUpperCase();
 
@@ -110,7 +111,7 @@ export async function POST(req: NextRequest) {
   // persistOrderEstimates return the selected total.
   const { data: order, error: oe } = await sb.from("orders").insert({
     tenant_id: PLATFORM_TENANT_ID,
-    customer_id: cart.customer_id ?? user.id,
+    customer_id: cart.customer_id ?? user?.id ?? null,
     status: "pending_payment",
     total: subtotal,
     shipping_address,
@@ -171,7 +172,7 @@ export async function POST(req: NextRequest) {
       amount: Math.round(total * 100),
       currency: "usd",
       metadata: { order_id: order.id, tenant_id: PLATFORM_TENANT_ID },
-      receipt_email: shipping_address.email ?? user.email ?? undefined,
+      receipt_email: shipping_address.email ?? user?.email ?? undefined,
     });
   } catch (e: any) {
     return NextResponse.json({ error: `Stripe error: ${e.message}` }, { status: 502 });

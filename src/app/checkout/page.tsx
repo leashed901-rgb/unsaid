@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { CheckoutClient } from "./checkout-client";
 
@@ -9,17 +8,16 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-// Checkout requires a signed-in customer (Sunny's rule: a person must
-// authenticate in the checkout flow). Guests are sent to sign in and
-// returned here afterwards.
+// Guest checkout: a person may check out without an account. Email +
+// phone + address are collected at checkout; the Stripe webhook captures
+// a crm_customers row keyed by email so the order is never orphaned.
+// Signed-in customers get their saved address prefilled and their
+// customer_id linked on the order row.
 export default async function CheckoutPage() {
   const supabase = await createAuthClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    redirect("/login?next=/checkout");
-  }
 
   return (
     <main className="section" style={{ paddingTop: 48, paddingBottom: 80 }}>
@@ -32,12 +30,18 @@ export default async function CheckoutPage() {
         </div>
         <div className="heading-aside">
           <p>
-            Signed in as {user.email}. Shipping is quoted per supplier from
-            live rates; payment is handled securely by Stripe.
+            {user
+              ? `Signed in as ${user.email}.`
+              : "Checking out as a guest — your email links the order."}{" "}
+            Shipping is quoted per supplier from live rates; payment is handled
+            securely by Stripe.
           </p>
         </div>
       </div>
-      <CheckoutClient customerId={user.id} email={user.email ?? ""} />
+      <CheckoutClient
+        customerId={user?.id ?? null}
+        email={user?.email ?? ""}
+      />
     </main>
   );
 }

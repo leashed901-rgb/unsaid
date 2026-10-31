@@ -5,7 +5,7 @@
 # - preserves .next disk cache so post-restart recompiles are fast
 cd /home/z/my-project || exit 1
 LOG=/home/z/my-project/dev.log
-export NODE_OPTIONS="--max-old-space-size=1280"
+export NODE_OPTIONS="--max-old-space-size=1792"
 
 while true; do
   if ! ss -tlnp 2>/dev/null | grep -q ":3000 "; then
