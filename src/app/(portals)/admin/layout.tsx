@@ -1,17 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/pawz-store';
 import { Sidebar } from '@/components/pawz/Sidebar';
 import { Header } from '@/components/pawz/Header';
 import { QuickActionModals } from '@/components/pawz/Modals/QuickActionModals';
-import { ModuleNav } from '@/components/pawz/_shared/ModuleNav';
 import { PortalChildrenNav } from '@/components/pawz/_shared/PortalChildrenNav';
 import { PortalShellSkeleton } from '@/components/pawz/_shared/PortalShellSkeleton';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
-import { allowedSectionIds } from '@/lib/admin/portal-nav';
 import { QuickActionProvider, useQuickActionPalette } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
 import { GlobalCommandPalette } from '@/components/common/GlobalCommandPalette';
@@ -207,11 +205,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.user?.id, currentUser?.id]);
 
-  const allowedSections = useMemo(
-    () => allowedSectionIds(allowedModules, isOwner, isMasterTenant),
-    [allowedModules, isOwner, isMasterTenant],
-  );
-
   if (!hasHydrated || !currentUser || currentUser.role !== 'admin') {
     return <PortalShellSkeleton />;
   }
@@ -283,8 +276,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         />
 
         <div className="flex-1 overflow-y-auto custom-scrollbar bg-background">
-          {/* Module icon navigation */}
-          <ModuleNav activeSection={activeSection} onNavigate={navigate} allowedSections={allowedSections} />
           <PortalChildrenNav />
           {children}
         </div>
