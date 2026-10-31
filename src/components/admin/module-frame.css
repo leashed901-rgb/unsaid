@@ -42,6 +42,69 @@
   text-overflow: ellipsis;
 }
 
+/* Logo block — the Ad Center reference treatment: favicon + wordmark
+   at the top of the rail, bordered underneath. */
+.mframe-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--sidebar-border);
+  flex: 0 0 auto;
+}
+.mframe-logo-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: contain;
+  flex: 0 0 30px;
+}
+.mframe-logo-name {
+  font: 600 15px var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+/* Collapsible section (Ad Center pattern: chevron toggles children). */
+.mframe-section {
+  margin-top: 6px;
+}
+.mframe-section-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--foreground);
+  font: 600 12.5px var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: calc(var(--radius) - 4px);
+  text-align: left;
+}
+.mframe-section-btn:hover { background: var(--sidebar-accent); }
+.mframe-section-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mframe-chev {
+  color: var(--muted-foreground);
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
+  transform: rotate(-90deg);
+}
+.mframe-chev.open { transform: rotate(0deg); }
+
+.mframe-children {
+  margin: 1px 0 6px 8px;
+  border-left: 1px solid var(--border);
+  padding-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
 .mframe-nav {
   padding: 4px 10px 16px;
 }

@@ -1,25 +1,26 @@
 "use client";
 
 /**
- * ModuleFrame — the on-page module sidebar, rebuilt on the admin's OWN
- * teal design system (.adm-* in admin.css), 2026-10-31.
+ * ModuleFrame — the on-page module sidebar, built to the Ad Center
+ * reference pattern (owner order, 2026-10-31): a 240px white left rail
+ * with the Unsaid logo block at the top, the module's name as a
+ * collapsible section header (chevron), and ONLY that module's
+ * children as nav leaves beneath it. The active leaf is teal-tinted.
  *
- * The owner's standard (reference images): every admin page carries a
- * 240px WHITE interior sidebar fixed to the left rail, with the module's
- * name as an uppercase section header and ONLY that module's children
- * as nav leaves. The active leaf is the teal-tinted .adm-nav-leaf.active
- * (#007c7d system) — NOT the purple .mframe-* rail this used to be.
+ * This is the ONE sidebar pattern every admin module uses — same logo,
+ * same chevron, same active/hover states as the Ad Center (which the
+ * owner ruled the reference). Content sits directly beside the rail,
+ * full-bleed to the right edge.
  *
- * Content sits in .adm-main > .adm-content beside the rail and runs the
- * full width of that column (no 1400px cap) so module tables keep their
- * real dimensions. Routes outside any module (dashboard, studio,
- * accounting) render bare — the flyout is their navigation; accounting
- * self-frames via its own directory layout.
+ * Routes outside any module (dashboard, ad center door, help) render
+ * bare — the flyout is their navigation. The studio owns its own
+ * viewport.
  */
 
 import Link from "next/link";
-import { createElement } from "react";
+import { createElement, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import { navChildIcon } from "./nav-icons";
 import type { ModuleCode } from "@/lib/admin/modules";
@@ -58,9 +59,10 @@ export function ModuleFrame({
 }) {
   const pathname = usePathname() ?? "";
   const match = resolve(pathname, allowedModules);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   if (!match) {
-    // No owning section (dashboard root, ad center, help) — bare content.
+    // No owning section (dashboard root, ad center door, help) — bare content.
     return (
       <main className="adm-main">
         <div className="mframe-content">{children}</div>
@@ -69,28 +71,53 @@ export function ModuleFrame({
   }
 
   const { section } = match;
+  const isCollapsed = collapsed[section.id] === true;
 
   return (
     <div className="adm-shell mframe-shell">
       <aside className="adm-sidebar mframe-side" aria-label={`${section.label} pages`}>
-        <div className="mframe-section-head">{section.label}</div>
+        {/* Logo block — the Ad Center reference treatment (favicon + wordmark). */}
+        <div className="mframe-logo">
+          <img src="/favicon-512x512.png" alt="Unsaid" className="mframe-logo-mark" />
+          <span className="mframe-logo-name">Unsaid</span>
+        </div>
+
         <nav className="adm-nav mframe-nav">
-          <div className="adm-nav-section">
-            {section.children?.map((child) => {
-              const active =
-                pathname === child.href || pathname.startsWith(child.href + "/");
-              return (
-                <Link
-                  key={child.href + child.label}
-                  href={child.href}
-                  className={`adm-nav-leaf${active ? " active" : ""}`}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
-                  <span>{child.label}</span>
-                </Link>
-              );
-            })}
+          <div className="mframe-section">
+            <button
+              type="button"
+              className="mframe-section-btn"
+              aria-expanded={!isCollapsed}
+              aria-controls={`mframe-children-${section.id}`}
+              onClick={() => setCollapsed((p) => ({ ...p, [section.id]: !p[section.id] }))}
+            >
+              <span className="mframe-section-label">{section.label}</span>
+              <ChevronDown
+                size={15}
+                strokeWidth={2}
+                className={`mframe-chev${isCollapsed ? "" : " open"}`}
+                aria-hidden="true"
+              />
+            </button>
+            {!isCollapsed && (
+              <div className="mframe-children" id={`mframe-children-${section.id}`}>
+                {section.children?.map((child) => {
+                  const active =
+                    pathname === child.href || pathname.startsWith(child.href + "/");
+                  return (
+                    <Link
+                      key={child.href + child.label}
+                      href={child.href}
+                      className={`adm-nav-leaf${active ? " active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
+                      <span>{child.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </nav>
       </aside>
