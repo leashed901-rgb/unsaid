@@ -176,6 +176,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/ads") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
     pathname.startsWith("/advertise") ||
