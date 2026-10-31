@@ -190,7 +190,7 @@ export function SuccessClient() {
               </div>
             ))}
             <Button asChild variant="outline" className="w-full">
-              <Link href="/account">
+              <Link href="/account#orders">
                 View in your account <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

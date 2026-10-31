@@ -140,16 +140,19 @@ export function AccountFlyout() {
             <h2 className="account-flyout-name">{me.name || "Welcome back"}</h2>
             <p className="account-flyout-email">{me.email}</p>
             <nav className="account-flyout-links">
-              <Link href="/account" onClick={() => setOpen(false)}>
+              {/* Each link lands on its section of /account (anchor +
+              account-client scroll/focus after the async load), not
+              just the top of the page. */}
+              <Link href="/account#orders" onClick={() => setOpen(false)}>
                 <Package size={16} /> Orders &amp; tracking
               </Link>
-              <Link href="/account" onClick={() => setOpen(false)}>
+              <Link href="/account#addresses" onClick={() => setOpen(false)}>
                 <MapPin size={16} /> Saved addresses
               </Link>
-              <Link href="/account" onClick={() => setOpen(false)}>
+              <Link href="/account#payment-methods" onClick={() => setOpen(false)}>
                 <CreditCard size={16} /> Payment methods
               </Link>
-              <Link href="/account" onClick={() => setOpen(false)}>
+              <Link href="/account#overview" onClick={() => setOpen(false)}>
                 <User size={16} /> Account overview
               </Link>
             </nav>

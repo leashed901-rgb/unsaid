@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
  * Every failure — unknown reference, wrong email — returns the same
  * { found: false } shape, so the endpoint cannot be used to enumerate
  * orders. On a match it returns status + per-supplier shipments
- * (status, carrier tracking number / URL) and nothing else: no names,
+ * (status, carrier tracking number / URL) plus the twin's warehouse
+ * shipments (erp_shipments) and ERP status, and nothing else: no names,
  * no addresses, no line-item or payment detail.
  */
 export async function POST(req: NextRequest) {
@@ -100,6 +101,43 @@ export async function POST(req: NextRequest) {
     for (const s of suppliers ?? []) supplierNames.set(String(s.id), String(s.name));
   }
 
+  // Warehouse shipments for the ERP twin (erp_shipments via
+  // erp_fulfillment_orders), additive: the supplier `shipments` shape above
+  // is unchanged. A twin lookup by id misses nothing — the UNS-… branch
+  // already resolved the twin, and id lookups resolve it here.
+  let warehouseShipments: any[] = [];
+  let erpStatus: string | null = null;
+  const { data: twinForShip } = await sb
+    .from("erp_orders")
+    .select("id, status")
+    .eq("tenant_id", tenantId)
+    .eq("source_order_id", order.id)
+    .limit(1)
+    .maybeSingle();
+  if (twinForShip) {
+    erpStatus = String(twinForShip.status);
+    const { data: erpFuls } = await sb
+      .from("erp_fulfillment_orders")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("order_id", twinForShip.id);
+    const fulIds = (erpFuls ?? []).map((f: any) => String(f.id));
+    if (fulIds.length) {
+      const { data: erpShips } = await sb
+        .from("erp_shipments")
+        .select("shipment_number, status, tracking_number, tracking_url, shipped_at, delivered_at")
+        .in("fulfillment_id", fulIds);
+      warehouseShipments = (erpShips ?? []).map((s: any) => ({
+        shipmentNumber: s.shipment_number ?? null,
+        status: String(s.status),
+        trackingNumber: s.tracking_number ?? null,
+        trackingUrl: s.tracking_url ?? null,
+        shippedAt: s.shipped_at ?? null,
+        deliveredAt: s.delivered_at ?? null,
+      }));
+    }
+  }
+
   return NextResponse.json({
     found: true,
     order: {
@@ -108,11 +146,13 @@ export async function POST(req: NextRequest) {
       placedAt: order.created_at,
       total: Number(order.total),
     },
+    erpStatus,
     shipments: (fulfillments ?? []).map((f) => ({
       supplier: supplierNames.get(String(f.supplier_id)) ?? "Our maker",
       status: String(f.status),
       trackingNumber: f.tracking_number ?? null,
       trackingUrl: f.tracking_url ?? null,
     })),
+    warehouseShipments,
   });
 }
