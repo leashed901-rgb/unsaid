@@ -8428,3 +8428,20 @@ CREATE TABLE IF NOT EXISTS "public"."commerce_store_credit_transactions" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "commerce_store_credit_transactions_amount_check" CHECK (("amount" > (0)::numeric))
 );
+
+-- APPLY LEDGER (2026-10-30, Lane 3): 523 of the 551 CREATEs above are live.
+-- 28 could not be created additively — do not re-run blindly:
+--  * organizations dangling FK (15): ad_accounts, ad_audiences, ad_campaign_templates,
+--    ad_automations + dependents ad_account_roles, ad_account_settings,
+--    ad_account_verifications, ad_catalog_feeds, ad_marketplace_listings,
+--    ad_notifications, ad_payment_methods, ad_team_members, ad_rebates,
+--    ad_transactions, ad_v2_campaign_billing. public.organizations is never
+--    defined in AAPawZ's repo DDL — needs its DDL from AAPawZ's live DB.
+--  * Ads v1/v2 type mismatch (9): ad_groups, ad_leads, ad_programmatic_deals,
+--    ad_smart_links, ad_sponsor_campaigns, ad_frequency_caps, ad_analytics,
+--    ad_campaign_splits, ad_inventory_forecasts. They declare uuid FK columns
+--    against ad_campaigns.id (bigint) / ad_placements.id (smallint) — ERROR 42804.
+--  * Excluded-module FK (2): commitment_booking_fields, commitment_relations
+--    reference crm_appointments (Appointments — owner-excluded).
+--  * seller_listings dependents (2): seller_live_promotions, support_links.
+--    seller_listings itself has NO CREATE anywhere in AAPawZ's repo DDL.

@@ -311,3 +311,14 @@ ALTER TABLE "public"."social_posts" ADD COLUMN queued_slot_id uuid;
 ALTER TABLE "public"."social_posts" ADD COLUMN series_id uuid;
 
 ALTER TABLE "public"."social_posts" ADD COLUMN updated_at timestamptz not null default now();
+
+-- APPLY LEDGER (2026-10-30, Lane 3): all statements above applied, plus 69
+-- further ADD COLUMNs recovered from multi-action ALTERs in the migrations
+-- (applied live; regenerate this file from the plan before relying on it as
+-- the sole record). HELD as conflicts (NOT NULL, no default, populated table —
+-- need a backfill decision): acct_recurring_invoices.template_name,
+-- social_posts.seller_id, social_posts.idempotency_key. Throttled by the
+-- Management API (429) before applying — plain retries: identity_grants
+-- .location_ids, identity_grants.capabilities, platform_capabilities.conditions.
+-- Note: product_reviews gained AAPawZ's quoted camelCase columns
+-- ("productId"/"createdAt"/"updatedAt") alongside Unsaid's snake_case ones.

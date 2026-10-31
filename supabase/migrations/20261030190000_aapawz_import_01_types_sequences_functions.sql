@@ -3936,3 +3936,11 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- APPLY LEDGER (2026-10-30, Lane 3): all 43 types + 2 sequences live.
+-- Functions: 109 of 117 live. Not created: list_lms_role_assignments,
+-- get_my_lms_roles, retention_prune_counts (need the excluded lms schema);
+-- shipping_cost_for_lb, shipping_surcharge_now (need app_settings — no DDL
+-- in AAPawZ's repo); social_claim_due_posts (needs held column
+-- social_posts.seller_id); commerce_has_tenant_access,
+-- erp_current_tenant_member (Management API 429 — plain retries).
