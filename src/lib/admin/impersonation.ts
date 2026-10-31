@@ -39,7 +39,7 @@
 
 /** Cookie holding the admin's own session while an impersonation
  *  session is live (set by the enter route, consumed by the exit). */
-export const ADMIN_SESSION_STASH_COOKIE = "pawz_admin_session"
+export const ADMIN_SESSION_STASH_COOKIE = "portal_admin_session"
 
 export const IMPERSONATION_TARGET_TYPES = ["seller", "customer", "employee"] as const
 export type ImpersonationTargetType = (typeof IMPERSONATION_TARGET_TYPES)[number]

@@ -143,7 +143,7 @@ export default function FranchiseSignupPage() {
             </div>
             <div className="col-span-2">
               <label className={label}>Website domain (optional)</label>
-              <input value={form.domain} onChange={(e) => set('domain', e.target.value)} placeholder="pawzaustin.com" className={input} />
+              <input value={form.domain} onChange={(e) => set('domain', e.target.value)} placeholder="portalaustin.com" className={input} />
               <p className="mt-1 text-xs text-muted-foreground">The custom domain this shop's website answers on — the public site resolves it to this tenant (brand, settings, template).</p>
             </div>
           </div>

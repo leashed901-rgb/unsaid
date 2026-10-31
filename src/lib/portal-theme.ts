@@ -45,7 +45,7 @@ export function isPortalTheme(value: unknown): value is PortalTheme {
 
 /** Window event the settings UI dispatches after the server confirms a
  *  save, so the shell recolors in place (PortalThemeApplier listens). */
-export const PORTAL_THEME_EVENT = "pawz:portal-theme-changed";
+export const PORTAL_THEME_EVENT = "portal:portal-theme-changed";
 
 export function broadcastPortalTheme(theme: PortalTheme | null) {
   if (typeof window === "undefined") return;

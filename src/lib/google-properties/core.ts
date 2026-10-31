@@ -333,7 +333,7 @@ export function parseGa4AccountSummaries(json: unknown): Ga4PropertyChoice[] {
 }
 
 /** Which GA4 property is this platform's? One property → it.
- *  Several → the one whose display name names the brand ("pawz");
+ *  Several → the one whose display name names the brand ("portal");
  *  otherwise the first (deterministic, and the choice is recorded
  *  in app_settings at discovery so later runs never re-decide). */
 export function selectGa4Property(choices: Ga4PropertyChoice[]): Ga4PropertyChoice | null {
