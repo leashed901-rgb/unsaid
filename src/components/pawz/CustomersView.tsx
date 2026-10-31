@@ -5,9 +5,9 @@ import Image from 'next/image';
 import { Customer, CustomerFullProfile } from '@/lib/types';
 import { CustomerDetailsView } from './CustomerDetailsView';
 import { QuickActionsModal, UnifiedQuickActionType } from './QuickActionsModal';
-import { QuickActionTakePaymentView, QuickActionNewAppointmentView, QuickActionAddPetView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
+import { QuickActionTakePaymentView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
 import { DataManagementPanel } from './customer/DataManagementPanel';
-import { Users, Search, Plus, Phone, Mail, MapPin, Dog, Calendar, DollarSign, ChevronDown, X, CreditCard, MessageSquare, FileText, FileCheck, CalendarPlus, Scissors, ArrowRight, Filter, Check, MoreHorizontal, Pencil, AlertTriangle, Clock, PawPrint, ChevronRight, SlidersHorizontal, Bookmark, Zap, CheckCircle2, ShieldCheck, Activity, AlertCircle, RotateCw, User, MoreVertical } from 'lucide-react';
+import { Users, Search, Plus, Phone, Mail, MapPin, Dog, Calendar, DollarSign, ChevronDown, X, CreditCard, MessageSquare, FileText, FileCheck, Scissors, ArrowRight, Filter, Check, MoreHorizontal, Pencil, AlertTriangle, Clock, PawPrint, ChevronRight, SlidersHorizontal, Bookmark, Zap, CheckCircle2, ShieldCheck, Activity, AlertCircle, RotateCw, User, MoreVertical } from 'lucide-react';
 import { PageHeader, PageTabs, PageToolbar, FilterSelect } from './_shared/PageHeader';
 import { TablePagination, useTablePagination } from './_shared/TablePagination';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,6 @@ interface CustomersViewProps {
   customers: Customer[];
   onAddCustomer: () => void;
   onOpenNewAppointment?: () => void;
-  onOpenAddPet?: () => void;
   onOpenTakePayment?: () => void;
   onOpenIntake?: () => void;
 }
@@ -236,7 +235,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   customers,
   onAddCustomer,
   onOpenNewAppointment,
-  onOpenAddPet,
   onOpenTakePayment,
   onOpenIntake,
 }) => {
@@ -252,7 +250,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   // Unified Global Quick Actions Modal State
   const [isQuickActionsModalOpen, setIsQuickActionsModalOpen] = useState(false);
   const [activeQuickActionSubView, setActiveQuickActionSubView] = useState<
-    'new-appointment' | 'add-pet' | 'take-payment' | 'send-message' | 'add-note' | 'update-documents' | null
+    'take-payment' | 'send-message' | 'add-note' | 'update-documents' | null
   >(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -773,11 +771,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   // branch does something real or says honestly why it can't.
   const handleUnifiedQuickAction = (action: UnifiedQuickActionType) => {
     setIsQuickActionsModalOpen(false);
-    if (action === 'new-appointment') {
-      setActiveQuickActionSubView('new-appointment');
-    } else if (action === 'add-pet') {
-      setActiveQuickActionSubView('add-pet');
-    } else if (action === 'take-payment') {
+    if (action === 'take-payment') {
       setActiveQuickActionSubView('take-payment');
     } else if (action === 'send-message') {
       setActiveQuickActionSubView('send-message');
@@ -875,28 +869,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           />
         )}
 
-        {activeQuickActionSubView === 'new-appointment' && (
-          <QuickActionNewAppointmentView
-            customer={activeCustProfile}
-            onCancel={() => setActiveQuickActionSubView(null)}
-            onSuccess={(msg) => {
-              setActiveQuickActionSubView(null);
-              showToast(msg);
-            }}
-          />
-        )}
-
-        {activeQuickActionSubView === 'add-pet' && (
-          <QuickActionAddPetView
-            customer={activeCustProfile}
-            onCancel={() => setActiveQuickActionSubView(null)}
-            onSuccess={(msg) => {
-              setActiveQuickActionSubView(null);
-              showToast(msg);
-            }}
-          />
-        )}
-
         {activeQuickActionSubView === 'send-message' && (
           <QuickActionSendMessageView
             customer={activeCustProfile}
@@ -954,7 +926,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         <CustomerDetailsView
           customerProfile={selectedProfile}
           onBackToDirectory={() => setViewMode('directory')}
-          onOpenNewAppointment={() => setActiveQuickActionSubView('new-appointment')}
           onOpenTakePayment={() => setActiveQuickActionSubView('take-payment')}
           onOpenIntake={onOpenIntake}
         />
@@ -1017,20 +988,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
               >
                 <Zap className="size-3.5 text-quick" />
                 <span>Quick Actions</span>
-              </button>
-              <button
-                onClick={() => {
-                  if (onOpenNewAppointment) {
-                    onOpenNewAppointment();
-                  } else {
-                    setActiveQuickActionSubView('new-appointment');
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 text-[12px] font-medium text-foreground transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                type="button"
-              >
-                <CalendarPlus className="size-3.5" />
-                <span>Book Appointment</span>
               </button>
               <button
                 onClick={() => setIsNewCustomerModalOpen(true)}
@@ -1762,14 +1719,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                   🐾 Registered Pets ({activeCustomer.pets.length})
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveQuickActionSubView('add-pet')}
-                  className="text-[11px] font-semibold text-foreground uppercase hover:underline cursor-pointer flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" />
-                  Add Pet
-                </button>
               </div>
               <div className="space-y-1.5">
                 {activeCustomer.pets.map((pet, idx) => {
@@ -1847,26 +1796,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {/* 1. New Appointment */}
-              <button
-                type="button"
-                onClick={() => setActiveQuickActionSubView('new-appointment')}
-                className="flex items-center gap-2 p-2 border border-border text-[13px] font-medium uppercase tracking-wider text-muted-foreground hover:border-brand-teal/60 hover:bg-brand-teal/5 hover:text-brand-teal transition-colors text-left cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
-                <span>Book Appt</span>
-              </button>
-
-              {/* 2. Add Pet */}
-              <button
-                type="button"
-                onClick={() => setActiveQuickActionSubView('add-pet')}
-                className="flex items-center gap-2 p-2 border border-border text-[13px] font-medium uppercase tracking-wider text-muted-foreground hover:border-brand-teal/60 hover:bg-brand-teal/5 hover:text-brand-teal transition-colors text-left cursor-pointer"
-              >
-                <PawPrint className="w-3.5 h-3.5 shrink-0" />
-                <span>Add Pet</span>
-              </button>
-
               {/* 3. Take Payment */}
               <button
                 type="button"

@@ -4,7 +4,6 @@ import React from 'react';
 import {
   Zap,
   X,
-  CalendarPlus,
   DollarSign,
   MessageSquare,
   FileText,
@@ -33,26 +32,11 @@ import {
 import { CustomerFullProfile, AppointmentItem, AppointmentStatus } from '@/lib/types';
 
 export type UnifiedQuickActionType =
-  // Customer 5 Actions
-  | 'new-appointment'
+  // Customer Actions
   | 'take-payment'
   | 'send-message'
   | 'add-note'
   | 'update-documents'
-  // Appointment Lifecycle Actions
-  | 'waitlist'
-  | 'reschedule'
-  | 'duplicate'
-  | 'cancel'
-  | 'confirm-appointment'
-  | 'send-reminder'
-  | 'follow-up'
-  // Live Status Transitions
-  | 'status-check-in'
-  | 'status-in-service'
-  | 'status-complete'
-  | 'status-hold'
-  | 'status-no-show'
   // Shared Actions
   | 'call-customer'
   | 'view-customer'
@@ -82,15 +66,6 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
   if (!isOpen) return null;
 
   const handleActionClick = (action: UnifiedQuickActionType) => {
-    if (action.startsWith('status-') && onUpdateStatus) {
-      if (action === 'status-check-in') onUpdateStatus('Checked In');
-      if (action === 'status-in-service') onUpdateStatus('In Progress');
-      if (action === 'status-complete') onUpdateStatus('Completed');
-      if (action === 'status-hold') onUpdateStatus('Scheduled');
-      if (action === 'status-no-show') onUpdateStatus('No Show');
-      onClose();
-      return;
-    }
     onSelectAction(action);
   };
 
@@ -141,7 +116,7 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
 
         {/* Modal Body Content */}
         <div className="px-6 py-5 space-y-6 overflow-y-auto bg-muted/40/40 max-h-[calc(88vh-130px)]">
-          {/* Section 1: Customer Actions (Preserved 5 Actions) */}
+          {/* Section 1: Customer Actions */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-2">
@@ -152,22 +127,6 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {/* 1. New Appointment */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('new-appointment')}
-                className="group p-3 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex items-start gap-3 cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] shrink-0 group-hover:scale-105 transition-transform">
-                  <CalendarPlus className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">New Appointment</span>
-                  <span className="text-[10px] text-muted-foreground leading-tight mt-0.5 block truncate">Create a new appointment for customer</span>
-                </div>
-                <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
-              </button>
-
               {/* 2. Take Payment */}
               <button 
                 type="button"
@@ -231,220 +190,6 @@ export const QuickActionsModal: React.FC<QuickActionsModalProps> = ({
                 </div>
                 <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1 shrink-0" />
               </button>
-            </div>
-          </div>
-
-          {/* Section 2: Appointment Actions */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-3.5 bg-primary rounded-full inline-block"></span>
-                <h3 className="text-[13px] font-semibold text-foreground uppercase tracking-wider">Appointment</h3>
-              </div>
-              <span className="text-[11px] text-muted-foreground/70 font-medium">Scheduling & Status Controls</span>
-            </div>
-
-            {/* Sub-group A: Scheduling & Lifecycle Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {/* Add to Waitlist */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('waitlist')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <ClipboardList className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Add to Waitlist</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Queue customer for opening</span>
-                </div>
-              </button>
-
-              {/* Reschedule */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('reschedule')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Reschedule</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Change date or time</span>
-                </div>
-              </button>
-
-              {/* Duplicate */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('duplicate')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <Copy className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Duplicate</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Clone appointment details</span>
-                </div>
-              </button>
-
-              {/* Cancel */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('cancel')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-destructive/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-destructive/5 text-destructive flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <XCircle className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-destructive/70 group-hover:text-destructive group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Cancel</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Cancel scheduled appointment</span>
-                </div>
-              </button>
-
-              {/* Confirm Appointment */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('confirm-appointment')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <CheckCheck className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Confirm Appointment</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Mark appointment confirmed</span>
-                </div>
-              </button>
-
-              {/* Send Reminder */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('send-reminder')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <Bell className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Send Reminder</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Trigger SMS/email reminder</span>
-                </div>
-              </button>
-
-              {/* Follow Up */}
-              <button 
-                type="button"
-                onClick={() => handleActionClick('follow-up')}
-                className="group p-2.5 bg-card border border-border rounded-xl hover:border-primary/30 hover:shadow-xs transition-all duration-150 text-left flex flex-col justify-between h-[96px] cursor-pointer"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="w-7 h-7 rounded-lg bg-primary/5 text-primary flex items-center justify-center text-[13px] group-hover:scale-105 transition-transform">
-                    <RotateCw className="w-3.5 h-3.5" />
-                  </div>
-                  <ArrowRight className="w-3 h-3 text-primary/70 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </div>
-                <div>
-                  <span className="text-[13px] font-semibold text-foreground leading-tight block truncate">Follow Up</span>
-                  <span className="text-[9.5px] text-muted-foreground/70 leading-snug mt-0.5 block truncate">Log post-groom follow up</span>
-                </div>
-              </button>
-            </div>
-
-            {/* Sub-group B: Live Status Transitions */}
-            <div className="bg-card p-3 rounded-xl border border-border">
-              <div className="text-[11px] font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
-                <Sliders className="w-3 h-3 text-primary" />
-                <span>Live Status Transitions:</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                {/* Check In */}
-                <button 
-                  type="button"
-                  onClick={() => handleActionClick('status-check-in')}
-                  className="flex items-center gap-2 p-2 bg-success/10/50 border border-success/20/80 rounded-lg hover:border-success/20 hover:bg-success/10 hover:shadow-xs transition-all text-left group cursor-pointer"
-                >
-                  <span className="text-success shrink-0"><CheckCircle2 className="w-4 h-4" /></span>
-                  <div className="overflow-hidden">
-                    <span className="text-[13px] font-semibold text-success block truncate">Check In</span>
-                    <span className="text-[9px] text-success/80 block truncate">Arrived</span>
-                  </div>
-                </button>
-
-                {/* In Service */}
-                <button 
-                  type="button"
-                  onClick={() => handleActionClick('status-in-service')}
-                  className="flex items-center gap-2 p-2 bg-primary/5/50 border border-primary/20/80 rounded-lg hover:border-primary/30 hover:bg-primary/5 hover:shadow-xs transition-all text-left group cursor-pointer"
-                >
-                  <span className="text-primary shrink-0"><Activity className="w-4 h-4" /></span>
-                  <div className="overflow-hidden">
-                    <span className="text-[13px] font-semibold text-primary block truncate">In Service</span>
-                    <span className="text-[9px] text-primary/80 block truncate">Grooming</span>
-                  </div>
-                </button>
-
-                {/* Complete */}
-                <button 
-                  type="button"
-                  onClick={() => handleActionClick('status-complete')}
-                  className="flex items-center gap-2 p-2 bg-primary/5/50 border border-primary/20/80 rounded-lg hover:border-primary/30 hover:bg-primary/5 hover:shadow-xs transition-all text-left group cursor-pointer"
-                >
-                  <span className="text-primary shrink-0"><CheckCircle className="w-4 h-4" /></span>
-                  <div className="overflow-hidden">
-                    <span className="text-[13px] font-semibold text-primary block truncate">Complete</span>
-                    <span className="text-[9px] text-primary/80 block truncate">Ready</span>
-                  </div>
-                </button>
-
-                {/* Hold */}
-                <button 
-                  type="button"
-                  onClick={() => handleActionClick('status-hold')}
-                  className="flex items-center gap-2 p-2 bg-warning/10/50 border border-warning/20/80 rounded-lg hover:border-warning/20 hover:bg-warning/10 hover:shadow-xs transition-all text-left group cursor-pointer"
-                >
-                  <span className="text-warning shrink-0"><PauseCircle className="w-4 h-4" /></span>
-                  <div className="overflow-hidden">
-                    <span className="text-[13px] font-semibold text-warning block truncate">Hold</span>
-                    <span className="text-[9px] text-warning/80 block truncate">Paused</span>
-                  </div>
-                </button>
-
-                {/* No Show */}
-                <button 
-                  type="button"
-                  onClick={() => handleActionClick('status-no-show')}
-                  className="flex items-center gap-2 p-2 bg-destructive/5/50 border border-destructive/20/80 rounded-lg hover:border-destructive/30 hover:bg-destructive/5 hover:shadow-xs transition-all text-left group cursor-pointer"
-                >
-                  <span className="text-destructive shrink-0"><XCircle className="w-4 h-4" /></span>
-                  <div className="overflow-hidden">
-                    <span className="text-[13px] font-semibold text-destructive block truncate">No Show</span>
-                    <span className="text-[9px] text-destructive/80 block truncate">Missed</span>
-                  </div>
-                </button>
-              </div>
             </div>
           </div>
 

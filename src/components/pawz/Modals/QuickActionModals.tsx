@@ -180,7 +180,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
   // Payment Form State — manual tender recording (no card terminal exists)
   const [payCustomer, setPayCustomer] = useState<PickerCustomer | null>(null);
   const [payAmount, setPayAmount] = useState('');
-  const [payMethod, setPayMethod] = useState('Cash');
+  const [payMethod, setPayMethod] = useState('Check');
   const [payReference, setPayReference] = useState('');
   const [paySubmitting, setPaySubmitting] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
@@ -707,7 +707,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                   <div className="p-3 bg-warning/10 border border-warning/30 space-y-1">
                     <p className="font-semibold text-foreground uppercase text-[11px]">Manual record — no card is charged</p>
                     <p className="text-[11px] text-muted-foreground">
-                      Record a payment taken at the counter: cash, check, or a card payment completed another way.
+                      Record a payment taken at the counter: check, or a card payment completed another way.
                       It lands in the payments ledger as a manual tender. To charge a card for real, switch to
                       “Charge a card” above.
                     </p>
@@ -738,7 +738,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                         onChange={(e) => setPayMethod(e.target.value)}
                         className="w-full px-2 py-1.5 border border-border bg-card focus:outline-none text-foreground font-semibold cursor-pointer"
                       >
-                        <option>Cash</option>
                         <option>Check</option>
                         <option>Card (recorded manually)</option>
                         <option>Store Credit</option>

@@ -45,7 +45,7 @@ function useResolvedCrmId(customer: CustomerFullProfile): string | null {
 // Manual tenders this form can record — the same set the header terminal
 // modal offers. No processor is wired to saved cards, so a card on file is
 // only ever displayed here, never offered as a way to pay.
-const MANUAL_TENDERS = ['Cash', 'Check', 'Card (recorded manually)', 'Store Credit', 'Gift Card'] as const;
+const MANUAL_TENDERS = ['Check', 'Card (recorded manually)', 'Store Credit', 'Gift Card'] as const;
 type ManualTender = (typeof MANUAL_TENDERS)[number];
 
 export const QuickActionTakePaymentView: React.FC<CustomerQuickActionsProps> = ({
@@ -58,7 +58,7 @@ export const QuickActionTakePaymentView: React.FC<CustomerQuickActionsProps> = (
   const [selectedInvoiceId, setSelectedInvoiceId] = useState('');
   const [customAmount, setCustomAmount] = useState('');
   const [appointmentAmount, setAppointmentAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<ManualTender>('Cash');
+  const [paymentMethod, setPaymentMethod] = useState<ManualTender>('Check');
   const [amountPaid, setAmountPaid] = useState('');
   const [amountTouched, setAmountTouched] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
