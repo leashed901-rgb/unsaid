@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Sparkles, Truck, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
@@ -273,11 +273,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="header-actions">
           <button
             className="icon-btn"
-            aria-label="Ask the shopping assistant"
-            title="Shopping assistant"
+            aria-label="Ask Kinnect AI"
+            title="Kinnect AI shopping assistant"
             onClick={() => setAssistantOpen(true)}
           >
-            <Sparkles size={19} />
+            <img src="/kinnect-logo.png" alt="Kinnect AI" width={22} height={22} style={{ borderRadius: 4 }} />
           </button>
           <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={20} />
