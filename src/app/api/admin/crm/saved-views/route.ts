@@ -1,60 +1,51 @@
-import { NextResponse } from "next/server";
-import { requireCrmAdmin } from "@/lib/admin/gate";
-import { getDb, getTenantId } from "@/lib/crm/data";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveTenantId } from "@/lib/admin-api";
+import { withPg } from "@/lib/crm/enterprise";
+import { requireAdminApi } from "@/lib/admin/gate";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Tree 1.2 Filters > Saved Views — per signed-in admin, stored in
- * crm_saved_views (migration 20261030090000). Until that migration is
- * applied the queries fail and the SavedViews component falls back to its
- * previous per-browser localStorage copy, so nothing breaks in between.
- */
-export async function GET(req: Request) {
-  const gate = await requireCrmAdmin(req);
-  if ("response" in gate) return gate.response;
-  const db = getDb();
-  const { data, error } = await db
-    .from("crm_saved_views")
-    .select("name, query")
-    .eq("user_id", gate.admin.userId)
-    .order("created_at", { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ views: data || [] });
-}
-
-export async function POST(req: Request) {
-  const gate = await requireCrmAdmin(req);
-  if ("response" in gate) return gate.response;
-  const body = await req.json().catch(() => null);
-  const name = (body?.name as string | undefined)?.trim();
-  const query = body?.query as string | undefined;
-  if (!name || typeof query !== "string") {
-    return NextResponse.json({ error: "name and query are required." }, { status: 400 });
-  }
-  const db = getDb();
-  const tenantId = await getTenantId(db);
-  const { error } = await db
-    .from("crm_saved_views")
-    .upsert(
-      { tenant_id: tenantId, user_id: gate.admin.userId, name, query },
-      { onConflict: "user_id,name" }
+// crm_saved_views is the designed persistence for module saved views
+// (0 rows live today). GET lists views for an entity; POST inserts one
+// real row — the Customers "Save View" button writes here and only
+// reports success when the insert returns a row.
+export async function GET(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
+  const tenant = resolveTenantId(req);
+  const entity = req.nextUrl.searchParams.get("entity") || "customers";
+  const out = await withPg(async (client) => {
+    const { rows } = await client.query(
+      `SELECT id::text AS id, name, entity_type, filters, created_at
+         FROM public.crm_saved_views
+        WHERE tenant_id = $1 AND entity_type = $2
+        ORDER BY created_at DESC LIMIT 100`,
+      [tenant, entity],
     );
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+    return NextResponse.json({ data: rows });
+  });
+  return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 });
 }
 
-export async function DELETE(req: Request) {
-  const gate = await requireCrmAdmin(req);
-  if ("response" in gate) return gate.response;
-  const name = new URL(req.url).searchParams.get("name");
-  if (!name) return NextResponse.json({ error: "name is required." }, { status: 400 });
-  const db = getDb();
-  const { error } = await db
-    .from("crm_saved_views")
-    .delete()
-    .eq("user_id", gate.admin.userId)
-    .eq("name", name);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+export async function POST(req: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
+  const tenant = resolveTenantId(req);
+  const body = await req.json().catch(() => null);
+  const name = String(body?.name || "").trim();
+  const entity = String(body?.entity_type || "customers");
+  if (!name) return NextResponse.json({ error: "A view name is required" }, { status: 400 });
+  const out = await withPg(async (client) => {
+    const { rows } = await client.query(
+      `INSERT INTO public.crm_saved_views (tenant_id, owner_user_id, name, entity_type, filters, columns, sort_definition, is_shared)
+       VALUES ($1, NULL, $2, $3, $4::jsonb, '[]'::jsonb, '[]'::jsonb, false)
+       RETURNING id::text AS id, name, entity_type, filters, created_at`,
+      [tenant, name, entity, JSON.stringify(body?.filters ?? {})],
+    );
+    // Failed-insert honesty: an empty RETURNING result must never reach 201.
+    if (!rows[0]) return NextResponse.json({ error: "View could not be saved" }, { status: 500 });
+    return NextResponse.json({ data: rows[0] }, { status: 201 });
+  });
+  return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 });
 }

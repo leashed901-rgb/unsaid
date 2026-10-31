@@ -1,28 +1,50 @@
-import { NextResponse } from "next/server";
-import { requireAdmin, isError } from "@/lib/admin/gate";
-import { db, T, logEvent } from "@/lib/trust/support";
+import { NextRequest, NextResponse } from "next/server"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { withPg } from "@/lib/crm/enterprise"
+import { appendTicketMessage, getTicketById, logTicketEvent } from "@/lib/support/tickets"
+import { notifyTicketReminder } from "@/lib/support/notify"
+import { resolveActingStaff } from "@/lib/support/actor"
 
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { id } = await params;
-  const sb = db();
-  const { data: ticket } = await sb.from("support_tickets").select("id, conversation_id, requester_customer_id, requester_email, subject").eq("id", id).eq("tenant_id", T()).single();
-  if (!ticket) return NextResponse.json({ error: "ticket not found" }, { status: 404 });
-  await sb.from("crm_messages").insert({
-    tenant_id: T(), conversation_id: ticket.conversation_id, customer_id: ticket.requester_customer_id ?? null,
-    channel: "email", direction: "outbound", status: "sent",
-    from_address: gate.email, to_address: ticket.requester_email,
-    subject: `Reminder: ${ticket.subject}`,
-    body: "This is a friendly reminder that we're following up on your request. Reply to this thread any time and it will reopen your case with our team.",
-    body_text: "This is a friendly reminder that we're following up on your request. Reply to this thread any time and it will reopen your case with our team.",
-    cc_addresses: [], bcc_addresses: [], email_references: [],
-    authored_by_staff_id: gate.portalUserId, created_by: gate.userId,
-    metadata: { reminder: true }, quoted_content_stripped: false, is_auto_reply: false, is_system_generated: true,
-    sent_at: new Date().toISOString(),
-  });
-  await logEvent(id, "reminder_sent", { summary: "Reminder sent to requester" }, { staffId: gate.portalUserId, label: gate.displayName || gate.email }, "public");
-  return NextResponse.json({ ok: true });
+// POST /api/admin/support/tickets/[id]/remind — the ticket is waiting on
+// the requester; send the reminder email (support_reminder template).
+// The reminder is documented on the ticket like every other event: an
+// outbound thread row + a reminder_sent audit event, both dated.
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("support", "write")
+  if (gate) return gate
+  const { id } = await ctx.params
+  const staff = await resolveActingStaff()
+
+  const out = await withPg(async (c) => {
+    const tenant = resolveTenantId(req)
+    const ticket = await getTicketById(c, tenant, id)
+    if (!ticket) return NextResponse.json({ ok: false, error: "Ticket not found" }, { status: 404 })
+    if (ticket.status === "resolved" || ticket.status === "closed") {
+      return NextResponse.json({ ok: false, error: "Ticket is already resolved/closed" }, { status: 409 })
+    }
+
+    const msg = await appendTicketMessage(c, tenant, ticket, {
+      customerId: ticket.requesterCustomerId,
+      channel: "email",
+      direction: "outbound",
+      status: "sent",
+      fromAddress: staff?.email ?? null,
+      toAddress: ticket.requesterEmail,
+      body: `Reminder sent — we're waiting on your reply to keep ticket ${ticket.ticketRef} moving.`,
+      createdBy: staff?.staffId ?? null,
+      metadata: { source: "support_desk", reminder: true },
+    })
+    await logTicketEvent(c, tenant, ticket.id, {
+      type: "reminder_sent", actorStaffId: staff?.staffId ?? null, actorLabel: staff?.name ?? null,
+      detail: { messageId: msg.id },
+    }).catch(() => {})
+
+    const emailed = await notifyTicketReminder(ticket)
+    return NextResponse.json({ ok: true, emailed })
+  })
+  return out ?? NextResponse.json({ ok: false, error: "Database unavailable" }, { status: 500 })
 }

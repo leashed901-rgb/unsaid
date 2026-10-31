@@ -1,54 +1,102 @@
-import { NextResponse } from "next/server";
-import { requireAdmin, isError } from "@/lib/admin/gate";
-import { db, T, logEvent, actionNeedsApproval } from "@/lib/trust/support";
+// §9 Actions & Approvals — the ticket's action record (tree lines
+// 147–150). GET lists the ticket's support_actions rows with the
+// caller's approval authority and the tenant's threshold line; POST
+// requests an action. The lib decides the flow: approver authority or
+// under-threshold self-approves and executes in one call; otherwise
+// the row lands 'requested' pending an approver. Thin route; the
+// record, gate, and executors live in src/lib/support/approvals.ts.
 
-export const dynamic = "force-dynamic";
+import { NextRequest, NextResponse } from "next/server"
+import { withPg } from "@/lib/crm/enterprise"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { getTicketById } from "@/lib/support/tickets"
+import { resolveActingStaff } from "@/lib/support/actor"
+import {
+  listTicketActions, requestSupportAction, getSupportAuthority,
+  resolveApprovalLineCents, SupportActionError, type SupportActionActor,
+} from "@/lib/support/approvals"
+import { getActorIdFromRequest } from "@/lib/quick-actions/audit"
 
-async function executeSideEffects(ticketId: string, action: any, gate: any) {
-  const sb = db();
-  if (action.action_type === "listing_takedown" && action.target_ref) {
-    await sb.from("products").update({ status: "takedown" }).eq("id", action.target_ref).eq("tenant_id", T());
-    await sb.from("quarantine").insert({
-      tenant_id: T(), source_product_id: action.target_ref, title: action.target_ref,
-      reason: `Listing takedown executed from support action ${action.id}`, resolved: true,
-      resolved_by: gate.displayName || gate.email, resolved_category: "takedown_via_support",
-    });
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+
+async function actorFor(req: NextRequest, tenantId: string): Promise<SupportActionActor> {
+  const userId = await getActorIdFromRequest(req)
+  const staff = userId ? await resolveActingStaff() : null
+  return {
+    userId,
+    staffId: staff?.staffId ?? null,
+    name: staff?.name ?? staff?.email ?? (userId ? "Admin" : "System"),
+    ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    userAgent: req.headers.get("user-agent") ?? null,
   }
-  // Refunds / store credits: the executed support_actions row is the ledger
-  // instruction the Accounting module settles against (acct_*); the full
-  // trail stays on this ticket either way.
-  await logEvent(ticketId, "action_executed", {
-    summary: `${action.action_type.replace(/_/g, " ")} executed${action.amount != null ? ` — $${Number(action.amount).toFixed(2)}` : ""}${action.target_ref ? ` → ${action.target_ref}` : ""}`,
-    action_id: action.id,
-  }, { staffId: gate.portalUserId, label: gate.displayName || gate.email }, "public");
 }
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (!body.action_type) return NextResponse.json({ error: "action_type is required" }, { status: 400 });
-  const sb = db();
-  const { data: ticket } = await sb.from("support_tickets").select("id").eq("id", id).eq("tenant_id", T()).single();
-  if (!ticket) return NextResponse.json({ error: "ticket not found" }, { status: 404 });
-  const needsApproval = actionNeedsApproval(body.action_type, body.amount != null ? Number(body.amount) : null);
-  const { data: action, error } = await sb.from("support_actions").insert({
-    tenant_id: T(), ticket_id: id, action_type: body.action_type,
-    target_ref: body.target_ref ?? null,
-    amount: body.amount != null ? Number(body.amount) : null,
-    status: needsApproval ? "pending_approval" : "executed",
-    requested_by: gate.portalUserId,
-    executed_at: needsApproval ? null : new Date().toISOString(),
-    idempotency_key: body.idempotency_key ?? null,
-  }).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  await logEvent(id, "action_requested", {
-    summary: `${body.action_type.replace(/_/g, " ")} requested${body.amount != null ? ` — $${Number(body.amount).toFixed(2)}` : ""}${needsApproval ? " (≥ $100 — waiting for an approver)" : " (below $100 — executed on request)"}`,
-    action_id: action.id,
-  }, { staffId: gate.portalUserId, label: gate.displayName || gate.email }, "public");
-  if (!needsApproval) await executeSideEffects(id, action, gate);
-  return NextResponse.json({ action }, { status: 201 });
+function fail(error: unknown) {
+  if (error instanceof SupportActionError) {
+    return NextResponse.json({ error: error.message }, { status: error.status })
+  }
+  console.error("[api/admin/support/tickets/[id]/actions]", error)
+  return NextResponse.json(
+    { error: error instanceof Error ? error.message : "Internal server error" },
+    { status: 500 },
+  )
 }
 
-export { executeSideEffects };
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const denied = await requireModuleApi("support", "read")
+  if (denied) return denied
+  const tenantId = resolveTenantId(req)
+  const { id } = await params
+  try {
+    const __out = await withPg(async (c) => {
+      const ticket = await getTicketById(c as any, tenantId, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const actor = await actorFor(req, tenantId)
+      const [actions, authority, thresholdCents] = await Promise.all([
+        listTicketActions(c as any, tenantId, id),
+        getSupportAuthority(c as any, tenantId, actor.staffId),
+        resolveApprovalLineCents(c as any, tenantId),
+      ])
+      return NextResponse.json({ actions, authority, thresholdCents })
+    });
+    return __out ?? NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const denied = await requireModuleApi("support", "write")
+  if (denied) return denied
+  const tenantId = resolveTenantId(req)
+  const { id } = await params
+  let body: Record<string, unknown>
+  try { body = await req.json() } catch { return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 }) }
+  try {
+    const __out = await withPg(async (c) => {
+      const ticket = await getTicketById(c as any, tenantId, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const actor = await actorFor(req, tenantId)
+      const authority = await getSupportAuthority(c as any, tenantId, actor.staffId)
+      const result = await requestSupportAction(c as any, tenantId, ticket, {
+        actionType: String(body.actionType ?? ""),
+        targetRef: body.targetRef != null ? String(body.targetRef) : null,
+        amount: body.amount != null && body.amount !== "" ? Number(body.amount) : null,
+        idempotencyKey: body.idempotencyKey != null ? String(body.idempotencyKey) : null,
+        note: body.note != null ? String(body.note) : null,
+      }, actor, authority)
+      return NextResponse.json({ ok: true, ...result })
+    });
+    return __out ?? NextResponse.json({ error: "Database unavailable" }, { status: 503 });
+  } catch (error) {
+    return fail(error)
+  }
+}

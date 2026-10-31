@@ -1,72 +1,93 @@
-import { NextResponse } from "next/server";
-import { requireCrmAdmin } from "@/lib/admin/gate";
-import { getDb, getTenantId } from "@/lib/crm/data";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveTenantId } from "@/lib/admin-api";
+import { requireModuleApi } from "@/lib/admin/gate";
+import { withPg } from "@/lib/crm/enterprise";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireCrmAdmin(req);
-  if ("response" in gate) return gate.response;
-  const { id } = await params;
-  const body = await req.json().catch(() => null);
-  const db = getDb();
-  const tenantId = await getTenantId(db);
+// /api/admin/crm/customers/[id]/tags — customer tag assignments (1.12)
+//   GET    → { assigned: [...], available: [...] }
+//   POST   { tag_id } → assign tag
+//   DELETE ?tag_id=  → remove assignment
 
-  let tagId: string | null = body?.tag_id || null;
-  if (!tagId && body?.name?.trim()) {
-    const name = body.name.trim();
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    const { data: existing } = await db
-      .from("crm_tags")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .eq("entity_type", "customer")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (existing) tagId = (existing as { id: string }).id;
-    else {
-      const { data: created, error } = await db
-        .from("crm_tags")
-        .insert({ tenant_id: tenantId, entity_type: "customer", name, slug, color: body.color || "#7258e8" })
-        .select("id")
-        .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-      tagId = (created as { id: string }).id;
-    }
-  }
-  if (!tagId) return NextResponse.json({ error: "tag_id or name is required." }, { status: 400 });
-
-  const { error } = await db
-    .from("crm_customer_tag_assignments")
-    .upsert({ tenant_id: tenantId, customer_id: id, tag_id: tagId }, { onConflict: "customer_id,tag_id" });
-  if (error) {
-    // Assignment table may key uniqueness differently — fall back to a plain insert guarded by a read.
-    const { data: dup } = await db
-      .from("crm_customer_tag_assignments")
-      .select("id")
-      .eq("customer_id", id)
-      .eq("tag_id", tagId)
-      .maybeSingle();
-    if (!dup) {
-      const retry = await db.from("crm_customer_tag_assignments").insert({ tenant_id: tenantId, customer_id: id, tag_id: tagId });
-      if (retry.error) return NextResponse.json({ error: retry.error.message }, { status: 500 });
-    }
-  }
-  await db.from("crm_customer_tags").upsert(
-    { tenant_id: tenantId, customer_id: id, tag_id: tagId },
-    { onConflict: "tenant_id,customer_id,tag_id", ignoreDuplicates: true }
-  );
-  return NextResponse.json({ ok: true, tag_id: tagId }, { status: 201 });
+async function ctxId(ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  return id;
 }
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireCrmAdmin(req);
-  if ("response" in gate) return gate.response;
-  const { id } = await params;
+const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || "");
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("customers", "read");
+  if (gate) return gate;
+  const id = await ctxId(ctx);
+  if (!id) return NextResponse.json({ error: "customer id required" }, { status: 400 });
+  if (!isUuid(id)) return NextResponse.json({ assigned: [], available: [] });
+  return withPg(async (c) => {
+    const tenant = resolveTenantId(req);
+    const assigned = await c.query(
+      `SELECT t.id::text AS id, t.name, t.color
+       FROM public.crm_customer_tag_assignments a
+       JOIN public.crm_tags t ON t.id = a.tag_id
+       WHERE a.tenant_id = $1 AND a.customer_id = $2::uuid
+       ORDER BY t.name`,
+      [tenant, id]
+    );
+    const available = await c.query(
+      `SELECT t.id::text AS id, t.name, t.color
+       FROM public.crm_tags t
+       WHERE t.tenant_id = $1 AND t.description = 'customer'
+         AND NOT EXISTS (
+           SELECT 1 FROM public.crm_customer_tag_assignments a
+           WHERE a.tenant_id = $1 AND a.customer_id = $2::uuid AND a.tag_id = t.id
+         )
+       ORDER BY t.name`,
+      [tenant, id]
+    );
+    return NextResponse.json({ assigned: assigned.rows, available: available.rows });
+  })
+    .then((r) => r ?? NextResponse.json({ error: "DB unavailable" }, { status: 503 }))
+    .catch((e: any) => NextResponse.json({ error: e?.message }, { status: 500 }));
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("customers", "write");
+  if (gate) return gate;
+  const id = await ctxId(ctx);
+  const body = await req.json().catch(() => null);
+  const tagId = body?.tag_id;
+  if (!id || !tagId) return NextResponse.json({ error: "customer id and tag_id required" }, { status: 400 });
+  if (!isUuid(id) || !isUuid(tagId)) return NextResponse.json({ error: "invalid id format" }, { status: 400 });
+  return withPg(async (c) => {
+    const tenant = resolveTenantId(req);
+    await c.query(
+      `INSERT INTO public.crm_customer_tag_assignments (tenant_id, customer_id, tag_id)
+       VALUES ($1, $2::uuid, $3::uuid) ON CONFLICT DO NOTHING`,
+      [tenant, id, tagId]
+    );
+    return NextResponse.json({ success: true });
+  })
+    .then((r) => r ?? NextResponse.json({ error: "DB unavailable" }, { status: 503 }))
+    .catch((e: any) => NextResponse.json({ error: e?.message }, { status: 500 }));
+}
+
+export async function DELETE(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("customers", "write");
+  if (gate) return gate;
+  const id = await ctxId(ctx);
   const tagId = new URL(req.url).searchParams.get("tag_id");
-  if (!tagId) return NextResponse.json({ error: "tag_id is required." }, { status: 400 });
-  const db = getDb();
-  await db.from("crm_customer_tag_assignments").delete().eq("customer_id", id).eq("tag_id", tagId);
-  await db.from("crm_customer_tags").delete().eq("customer_id", id).eq("tag_id", tagId);
-  return NextResponse.json({ ok: true });
+  if (!id || !tagId) return NextResponse.json({ error: "customer id and tag_id required" }, { status: 400 });
+  if (!isUuid(id) || !isUuid(tagId)) return NextResponse.json({ error: "invalid id format" }, { status: 400 });
+  return withPg(async (c) => {
+    const tenant = resolveTenantId(req);
+    await c.query(
+      `DELETE FROM public.crm_customer_tag_assignments
+       WHERE tenant_id = $1 AND customer_id = $2::uuid AND tag_id = $3::uuid`,
+      [tenant, id, tagId]
+    );
+    return NextResponse.json({ success: true });
+  })
+    .then((r) => r ?? NextResponse.json({ error: "DB unavailable" }, { status: 503 }))
+    .catch((e: any) => NextResponse.json({ error: e?.message }, { status: 500 }));
 }
