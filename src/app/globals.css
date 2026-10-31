@@ -2079,3 +2079,13 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
 @media (max-width:640px){.bands-panel{padding:24px 18px}.bands-grid{grid-template-columns:repeat(2,1fr)}.band-feeling{grid-column:span 2}}
 
 
+
+/* ── Shop pagination + per-page control (shop listing pages) ── */
+.shop-perpage{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4c4754}
+.shop-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:24px}
+.shop-page-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px;cursor:pointer;color:#4c4754}
+.shop-page-btn:hover:not(:disabled){border-color:#302a3a}
+.shop-page-btn.active{background:#25222c;color:#fff;border-color:#25222c;font-weight:700}
+.shop-page-btn:disabled{opacity:.45;cursor:default}
+.shop-page-ellipsis{padding:7px 2px;color:#8a8490;font-size:12.5px}
+.shop-page-status{width:100%;text-align:center;font-size:11.5px;color:#8a8490}
