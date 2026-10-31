@@ -1,20 +1,17 @@
 'use client';
-import { AnalyticsView } from '@/components/pawz/AnalyticsView';
-import { PlatformAnalyticsView } from '@/components/pawz/PlatformAnalyticsView';
+import AnalyticsDashboard from '@/components/admin/AnalyticsDashboard';
 
-// /admin/analytics — Admin tree §I ANALYTICS ADMIN (I1 Platform Metrics ·
-// I2 Seller Analytics · I3 Customer Analytics · I4 explorer at
-// /admin/analytics/explorer) stacked above the Master Tree B.9 salon
-// report runner (AnalyticsView — the base that was already live, kept
-// untouched below). AnalyticsView renders its own padded container, so
-// this page no longer wraps it in one.
+// /admin/analytics — Analytics & Reports §4.3, Dashboard (the module's
+// first tree child). Rebuilt 2026-10-31 (design unification CP1): the page
+// previously stacked the commerce-spine PlatformAnalyticsView (I1–I3 —
+// wrong ledger, "DB unavailable" 503 path) above the AAPawZ salon report
+// runner AnalyticsView (bookings/groomers/no-shows). It now renders the
+// unified AnalyticsDashboard, whose numbers come from GET
+// /api/admin/analytics over the real Unsaid tables (erp_orders first).
+// Both old component files remain on disk untouched (component
+// preservation); they are no longer mounted here. Census:
+// ANALYTICS-CENSUS.md at the repo root. The module's second child, the
+// governed Reports Explorer, stays at /admin/analytics/explorer.
 export default function AnalyticsPage() {
-  return (
-    <>
-      <div className="flex flex-col w-full bg-background text-foreground p-4 pb-0">
-        <PlatformAnalyticsView />
-      </div>
-      <AnalyticsView />
-    </>
-  );
+  return <AnalyticsDashboard />;
 }
