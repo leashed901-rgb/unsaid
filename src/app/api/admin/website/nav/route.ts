@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +11,6 @@ export const dynamic = "force-dynamic";
  * current last item of the singleton header/footer row. There is no
  * delete route, by the owner's no-delete rule.
  */
-async function parentId(db: ReturnType<typeof createPayloadClient>, section: "header" | "footer"): Promise<number | null> {
-  const table = section === "header" ? "header" : "footer";
-  const { data } = await db.from(table).select("id").order("id").limit(1);
-  return data?.[0]?.id ?? null;
-}
-
 export async function POST(req: NextRequest) {
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
@@ -27,20 +21,23 @@ export async function POST(req: NextRequest) {
   if (!section || !label || !url || url.includes(" ")) {
     return NextResponse.json({ error: "section (header/footer), label and url are required" }, { status: 400 });
   }
-  const db = createPayloadClient();
-  const pid = await parentId(db, section);
-  if (pid === null) return NextResponse.json({ error: `No Payload ${section} row exists yet — create it in the Payload admin first` }, { status: 409 });
-  const table = section === "header" ? "header_nav_items" : "footer_nav_items";
-  const { data: existing } = await db.from(table).select("_order").eq("_parent_id", pid).order("_order", { ascending: false }).limit(1);
-  const order = (existing?.[0]?._order ?? 0) + 1;
-  const { data, error } = await db
-    .from(table)
-    .insert({ _parent_id: pid, _order: order, link_type: "custom", link_label: label, link_url: url, link_new_tab: body?.new_tab === true })
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ item: data }, { status: 201 });
+  try {
+    const pool = getPayloadPool();
+    const table = section === "header" ? "payload.header_nav_items" : "payload.footer_nav_items";
+    const parentTable = section === "header" ? "payload.header" : "payload.footer";
+    const { rows: parents } = await pool.query(`SELECT id FROM ${parentTable} ORDER BY id LIMIT 1`);
+    if (!parents[0]) {
+      return NextResponse.json({ error: `No Payload ${section} row exists yet — create it in the Payload admin first` }, { status: 409 });
+    }
+    const pid = parents[0].id;
+    const { rows: last } = await pool.query(`SELECT _order FROM ${table} WHERE _parent_id = $1 ORDER BY _order DESC LIMIT 1`, [pid]);
+    const order = (last[0]?._order ?? 0) + 1;
+    const { rows } = await pool.query(
+      `INSERT INTO ${table} (_parent_id, _order, link_type, link_label, link_url, link_new_tab) VALUES ($1, $2, 'custom', $3, $4, $5) RETURNING *`,
+      [pid, order, label, url, body?.new_tab === true],
+    );
+    return NextResponse.json({ item: rows[0] }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Save failed" }, { status: 500 });
+  }
 }
-
-// No DELETE route, by the owner's no-delete rule: nav items are added
-// here; removal is not offered from this surface.

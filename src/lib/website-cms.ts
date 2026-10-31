@@ -1,4 +1,3 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@/lib/supabase";
 import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
@@ -184,22 +183,135 @@ export function isLive(row: { status: string; starts_at: string | null; ends_at:
 
 /** Publish swap: unpublish every other published row for the placement. */
 export async function unpublishOthers(
-  db: SupabaseClient,
   table: "banners" | "popups",
   placement: string,
-  exceptId?: string,
+  exceptId?: number,
 ): Promise<void> {
-  let q = db.from(table).update({ status: "draft", updated_at: new Date().toISOString() }).eq("placement", placement).eq("status", "published");
-  if (exceptId) q = q.neq("id", exceptId);
-  await q;
+  const pool = getPayloadPool();
+  if (exceptId !== undefined) {
+    await pool.query(
+      `UPDATE payload.${table} SET status = 'draft', updated_at = now() WHERE placement = $1 AND status = 'published' AND id <> $2`,
+      [placement, exceptId],
+    );
+  } else {
+    await pool.query(
+      `UPDATE payload.${table} SET status = 'draft', updated_at = now() WHERE placement = $1 AND status = 'published'`,
+      [placement],
+    );
+  }
 }
 
-/** Service-role client scoped to the Payload schema (server-side only). */
-export function createPayloadClient(): SupabaseClient {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
-  return createClient(url, key, { auth: { persistSession: false }, db: { schema: "payload" } });
+/**
+ * Payload access runs on raw pg, NOT on PostgREST (supabase-js).
+ * PostgREST in this project exposes only the public schema — a
+ * payload-schema query through it fails with "Invalid schema:
+ * payload" (proven live 2026-10-31). Payload's own app uses direct
+ * Postgres, and this repo's lib/pg.ts exists for exactly this
+ * cross-schema case. The pool below mirrors lib/pg's shape (max 5,
+ * transaction pooler) and accepts the same connection envs the rest
+ * of the app uses, so it works wherever UNSAID_DATABASE_URL,
+ * DATABASE_URL, or the Supabase pooler/direct URIs are set.
+ */
+import { Pool } from "pg";
+import { toTransactionPooler, normalizePoolerHost } from "@/lib/pg";
+
+let payloadPool: Pool | null = null;
+
+export function getPayloadPool(): Pool {
+  if (!payloadPool) {
+    const raw =
+      process.env.UNSAID_DATABASE_URL ||
+      process.env.DATABASE_URL ||
+      process.env.SUPABASE_SESSION_POOLER ||
+      process.env.SUPABASE_DIRECT_CONNECTION ||
+      "";
+    const cs = toTransactionPooler(normalizePoolerHost(raw));
+    if (!cs) throw new Error("No database connection string configured (UNSAID_DATABASE_URL / DATABASE_URL / SUPABASE_SESSION_POOLER)");
+    payloadPool = new Pool({ connectionString: cs, max: 5, idleTimeoutMillis: 30000, ssl: { rejectUnauthorized: false } });
+  }
+  return payloadPool;
+}
+
+const BANNER_COLS = [
+  "placement", "placement_label", "title", "body", "cta_label", "cta_href",
+  "bg_color", "text_color", "image_url", "image_source", "image_prompt",
+  "status", "starts_at", "ends_at", "dismissible", "updated_at",
+];
+const POPUP_COLS = [
+  ...BANNER_COLS,
+  "trigger_type", "trigger_value", "frequency", "form_id", "show_on_mobile",
+];
+
+async function insertRow(table: string, cols: string[], data: Record<string, unknown>, createdBy: string | null): Promise<Record<string, unknown>> {
+  const all = [...cols, "created_by"];
+  const vals = [...cols.map((c) => data[c] ?? null), createdBy];
+  const ph = vals.map((_, i) => `$${i + 1}`).join(", ");
+  const { rows } = await getPayloadPool().query(
+    `INSERT INTO payload.${table} (${all.join(", ")}) VALUES (${ph}) RETURNING *`,
+    vals,
+  );
+  return rows[0];
+}
+
+async function updateRow(table: string, cols: string[], id: number, data: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  const sets = cols.map((c, i) => `${c} = $${i + 1}`).join(", ");
+  const vals = cols.map((c) => data[c] ?? null);
+  const { rows } = await getPayloadPool().query(
+    `UPDATE payload.${table} SET ${sets} WHERE id = $${cols.length + 1} RETURNING *`,
+    [...vals, id],
+  );
+  return rows[0] ?? null;
+}
+
+export const insertBanner = (d: Record<string, unknown>, by: string | null) => insertRow("banners", BANNER_COLS, d, by);
+export const insertPopup = (d: Record<string, unknown>, by: string | null) => insertRow("popups", POPUP_COLS, d, by);
+export const updateBanner = (id: number, d: Record<string, unknown>) => updateRow("banners", BANNER_COLS, id, d);
+export const updatePopup = (id: number, d: Record<string, unknown>) => updateRow("popups", POPUP_COLS, id, d);
+
+export async function listBanners(placement?: string | null, status?: string | null): Promise<Record<string, unknown>[]> {
+  const conds: string[] = [];
+  const vals: unknown[] = [];
+  if (placement) { vals.push(placement); conds.push(`placement = $${vals.length}`); }
+  if (status) { vals.push(status); conds.push(`status = $${vals.length}`); }
+  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.banners ${where} ORDER BY updated_at DESC LIMIT 500`, vals);
+  return rows;
+}
+
+export async function listPopups(placement?: string | null, status?: string | null): Promise<Record<string, unknown>[]> {
+  const conds: string[] = [];
+  const vals: unknown[] = [];
+  if (placement) { vals.push(placement); conds.push(`placement = $${vals.length}`); }
+  if (status) { vals.push(status); conds.push(`status = $${vals.length}`); }
+  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.popups ${where} ORDER BY updated_at DESC LIMIT 500`, vals);
+  return rows;
+}
+
+export async function getBanner(id: number): Promise<Record<string, unknown> | null> {
+  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.banners WHERE id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+export async function getPopup(id: number): Promise<Record<string, unknown> | null> {
+  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.popups WHERE id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+export async function getLiveBanner(placement: string): Promise<Record<string, unknown> | null> {
+  const { rows } = await getPayloadPool().query(
+    `SELECT * FROM payload.banners WHERE placement = $1 AND status = 'published' LIMIT 1`,
+    [placement],
+  );
+  return rows[0] ?? null;
+}
+
+export async function getLivePopup(placement: string): Promise<Record<string, unknown> | null> {
+  const { rows } = await getPayloadPool().query(
+    `SELECT * FROM payload.popups WHERE placement = $1 AND status = 'published' LIMIT 1`,
+    [placement],
+  );
+  return rows[0] ?? null;
 }
 
 function taxonomyPaths(): { path: string; label: string }[] {

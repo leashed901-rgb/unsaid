@@ -1,7 +1,7 @@
 import { getAdminContext } from "@/lib/admin/gate";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
 import { ContentAddForms } from "@/components/admin/website/ContentForms";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -13,15 +13,21 @@ export const dynamic = "force-dynamic";
 export default async function WebsiteContentPage() {
   const ctx = await getAdminContext();
   if (!ctx) return <StaffDenied />;
-  const db = createPayloadClient();
+  const pool = getPayloadPool();
   const [pages, headerNav, footerNav, redirects, forms, media] = await Promise.all([
-    db.from("pages").select("id, title, slug, _status, updated_at").order("updated_at", { ascending: false }).limit(200),
-    db.from("header_nav_items").select("id, link_label, link_url").order("_order").limit(200),
-    db.from("footer_nav_items").select("id, link_label, link_url").order("_order").limit(200),
-    db.from("redirects").select("id, from, to_url, updated_at").order("updated_at", { ascending: false }).limit(200),
-    db.from("forms").select("id, title, submit_button_label, updated_at").order("updated_at", { ascending: false }).limit(200),
-    db.from("media").select("id, filename, url, alt, created_at").order("created_at", { ascending: false }).limit(100),
+    pool.query(`SELECT id, title, slug, _status, updated_at FROM payload.pages ORDER BY updated_at DESC LIMIT 200`),
+    pool.query(`SELECT id, link_label, link_url FROM payload.header_nav_items ORDER BY _order LIMIT 200`),
+    pool.query(`SELECT id, link_label, link_url FROM payload.footer_nav_items ORDER BY _order LIMIT 200`),
+    pool.query(`SELECT id, "from", to_url, updated_at FROM payload.redirects ORDER BY updated_at DESC LIMIT 200`),
+    pool.query(`SELECT id, title, submit_button_label, updated_at FROM payload.forms ORDER BY updated_at DESC LIMIT 200`),
+    pool.query(`SELECT id, filename, url, alt, created_at FROM payload.media ORDER BY created_at DESC LIMIT 100`),
   ]);
+  const pagesData = pages.rows as Record<string, unknown>[];
+  const headerNavData = headerNav.rows as Record<string, unknown>[];
+  const footerNavData = footerNav.rows as Record<string, unknown>[];
+  const redirectsData = redirects.rows as Record<string, unknown>[];
+  const formsData = forms.rows as Record<string, unknown>[];
+  const mediaData = media.rows as Record<string, unknown>[];
   const table = (rows: Record<string, unknown>[], cols: [string, string][]) => (
     <table className="adm-table">
       <thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead>
@@ -49,14 +55,14 @@ export default async function WebsiteContentPage() {
       </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div style={{ display: "grid", gap: 16 }}>
-          {section("Pages (Payload)", (pages.data ?? []).length ? table((pages.data ?? []) as Record<string, unknown>[], [["Title", "title"], ["Slug", "slug"], ["Status", "_status"]]) : <></>, (pages.data ?? []).length ? "" : "empty")}
-          {section("Redirects", (redirects.data ?? []).length ? table((redirects.data ?? []) as Record<string, unknown>[], [["From", "from"], ["To", "to_url"]]) : <></>, (redirects.data ?? []).length ? "" : "empty")}
-          {section("Forms (Payload)", (forms.data ?? []).length ? table((forms.data ?? []) as Record<string, unknown>[], [["Title", "title"], ["Button", "submit_button_label"]]) : <></>, (forms.data ?? []).length ? "" : "empty")}
+          {section("Pages (Payload)", pagesData.length ? table(pagesData as Record<string, unknown>[], [["Title", "title"], ["Slug", "slug"], ["Status", "_status"]]) : <></>, pagesData.length ? "" : "empty")}
+          {section("Redirects", redirectsData.length ? table(redirectsData as Record<string, unknown>[], [["From", "from"], ["To", "to_url"]]) : <></>, redirectsData.length ? "" : "empty")}
+          {section("Forms (Payload)", formsData.length ? table(formsData as Record<string, unknown>[], [["Title", "title"], ["Button", "submit_button_label"]]) : <></>, formsData.length ? "" : "empty")}
         </div>
         <div style={{ display: "grid", gap: 16 }}>
-          {section("Header menu", (headerNav.data ?? []).length ? table((headerNav.data ?? []) as Record<string, unknown>[], [["Words", "link_label"], ["Goes to", "link_url"]]) : <></>, (headerNav.data ?? []).length ? "" : "empty")}
-          {section("Footer menu", (footerNav.data ?? []).length ? table((footerNav.data ?? []) as Record<string, unknown>[], [["Words", "link_label"], ["Goes to", "link_url"]]) : <></>, (footerNav.data ?? []).length ? "" : "empty")}
-          {section("Media (Payload)", (media.data ?? []).length ? table((media.data ?? []) as Record<string, unknown>[], [["File", "filename"], ["Alt", "alt"]]) : <></>, (media.data ?? []).length ? "" : "empty")}
+          {section("Header menu", headerNavData.length ? table(headerNavData as Record<string, unknown>[], [["Words", "link_label"], ["Goes to", "link_url"]]) : <></>, headerNavData.length ? "" : "empty")}
+          {section("Footer menu", footerNavData.length ? table(footerNavData as Record<string, unknown>[], [["Words", "link_label"], ["Goes to", "link_url"]]) : <></>, footerNavData.length ? "" : "empty")}
+          {section("Media (Payload)", mediaData.length ? table(mediaData as Record<string, unknown>[], [["File", "filename"], ["Alt", "alt"]]) : <></>, mediaData.length ? "" : "empty")}
         </div>
       </div>
       <p className="adm-help">Pages and forms are edited in the Payload admin (unsaid-cms), which owns their block and version tables — this page shows them live so you can see what shoppers get.</p>

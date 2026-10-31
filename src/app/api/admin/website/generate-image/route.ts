@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
 import { BUCKETS, uploadBytes } from "@/lib/fabric/storage";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -74,10 +74,11 @@ export async function POST(req: NextRequest) {
   const storedUrl = `${base}/storage/v1/object/public/${BUCKETS.assets}/${path}`;
   let mediaRecorded = false;
   try {
-    const { error } = await createPayloadClient()
-      .from("media")
-      .insert({ url: storedUrl, filename: path.split("/").pop() ?? path, alt: prompt.slice(0, 200) });
-    mediaRecorded = !error;
+    await getPayloadPool().query(
+      `INSERT INTO payload.media (url, filename, alt) VALUES ($1, $2, $3)`,
+      [storedUrl, path.split("/").pop() ?? path, prompt.slice(0, 200)],
+    );
+    mediaRecorded = true;
   } catch {
     mediaRecorded = false;
   }

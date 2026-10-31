@@ -1,7 +1,7 @@
 import { getAdminContext } from "@/lib/admin/gate";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
 import WebsiteItemManager from "@/components/admin/website/WebsiteItemManager";
-import { createPayloadClient, listPlacements, type BannerRow } from "@/lib/website-cms";
+import { getPayloadPool, listPlacements, type BannerRow } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +12,12 @@ export const dynamic = "force-dynamic";
 export default async function WebsiteBannersPage() {
   const ctx = await getAdminContext();
   if (!ctx) return <StaffDenied />;
-  const db = createPayloadClient();
-  const { data } = await db.from("banners").select("*").order("updated_at", { ascending: false }).limit(500);
+  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.banners ORDER BY updated_at DESC LIMIT 500`);
   const placements = await listPlacements();
   return (
     <div>
       <PageHead title="Banners" sub="A banner lives on exactly one page, in the page's own top strip — never boxed, never stacked on the global strip." />
-      <WebsiteItemManager kind="banner" items={(data ?? []) as BannerRow[]} placements={placements} />
+      <WebsiteItemManager kind="banner" items={rows as BannerRow[]} placements={placements} />
     </div>
   );
 }

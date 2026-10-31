@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
-import { parsePopup, unpublishOthers, createPayloadClient } from "@/lib/website-cms";
+import { parsePopup, unpublishOthers, insertPopup, listPopups } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -8,15 +8,15 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
-  const placement = req.nextUrl.searchParams.get("placement");
-  const status = req.nextUrl.searchParams.get("status");
-  const db = createPayloadClient();
-  let q = db.from("popups").select("*").order("updated_at", { ascending: false }).limit(500);
-  if (placement) q = q.eq("placement", placement);
-  if (status) q = q.eq("status", status);
-  const { data, error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ popups: data ?? [] });
+  try {
+    const popups = await listPopups(
+      req.nextUrl.searchParams.get("placement"),
+      req.nextUrl.searchParams.get("status"),
+    );
+    return NextResponse.json({ popups });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Read failed" }, { status: 500 });
+  }
 }
 
 /** POST /api/admin/website/popups — create a pop-up (admin only). */
@@ -26,15 +26,13 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const { errors, data } = parsePopup(body);
   if (!data) return NextResponse.json({ errors }, { status: 400 });
-  const db = createPayloadClient();
-  if (data.status === "published") {
-    await unpublishOthers(db, "popups", String(data.placement));
+  try {
+    if (data.status === "published") {
+      await unpublishOthers("popups", String(data.placement));
+    }
+    const popup = await insertPopup(data, gate.context?.email ?? null);
+    return NextResponse.json({ popup }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Save failed" }, { status: 500 });
   }
-  const { data: row, error } = await db
-    .from("popups")
-    .insert({ ...data, created_by: gate.context?.email ?? null })
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ popup: row }, { status: 201 });
 }

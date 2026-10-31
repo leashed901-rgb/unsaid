@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isLive, isValidPlacement, createPayloadClient } from "@/lib/website-cms";
+import { isLive, isValidPlacement, getLivePopup } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +15,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "placement must be a page path like /shop/accessories" }, { status: 400 });
   }
   try {
-    const { data } = await createPayloadClient()
-      .from("popups")
-      .select("*")
-      .eq("placement", placement)
-      .eq("status", "published")
-      .limit(1)
-      .maybeSingle();
-    const popup = data && isLive(data) ? data : null;
+    const row = await getLivePopup(placement);
+    const popup = row && isLive(row as { status: string; starts_at: string | null; ends_at: string | null }) ? row : null;
     return NextResponse.json({ popup }, { headers: { "Cache-Control": "public, max-age=60" } });
   } catch {
     return NextResponse.json({ popup: null }, { headers: { "Cache-Control": "public, max-age=60" } });

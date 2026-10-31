@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +21,13 @@ export async function POST(req: NextRequest) {
   if (!from.startsWith("/") || from.includes(" ") || !to_url || to_url.includes(" ")) {
     return NextResponse.json({ error: "from must be a path like /old-page and to_url a path or https URL" }, { status: 400 });
   }
-  const db = createPayloadClient();
-  const { data, error } = await db.from("redirects").insert({ from, to_type: "custom", to_url }).select().single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ redirect: data }, { status: 201 });
+  try {
+    const { rows } = await getPayloadPool().query(
+      `INSERT INTO payload.redirects ("from", to_type, to_url) VALUES ($1, 'custom', $2) RETURNING *`,
+      [from, to_url],
+    );
+    return NextResponse.json({ redirect: rows[0] }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Save failed" }, { status: 500 });
+  }
 }
-
-// No DELETE route, by the owner's no-delete rule: redirects are added
-// and superseded, never deleted from this surface.

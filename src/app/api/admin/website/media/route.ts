@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +18,14 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
-  const { data, error } = await createPayloadClient()
-    .from("media")
-    .select("id, filename, url, alt, mime_type, width, height, created_at")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ media: data ?? [] });
+  try {
+    const { rows } = await getPayloadPool().query(
+      `SELECT id, filename, url, alt, mime_type, width, height, created_at FROM payload.media ORDER BY created_at DESC LIMIT 200`,
+    );
+    return NextResponse.json({ media: rows });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Read failed" }, { status: 500 });
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -37,11 +38,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "url must be a Supabase storage URL from this project" }, { status: 400 });
   }
   const filename = typeof body?.filename === "string" && body.filename ? body.filename : url.split("/").pop() ?? "image";
-  const { data, error } = await createPayloadClient()
-    .from("media")
-    .insert({ url, filename, alt: typeof body?.alt === "string" ? body.alt : null })
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ media: data }, { status: 201 });
+  try {
+    const { rows } = await getPayloadPool().query(
+      `INSERT INTO payload.media (url, filename, alt) VALUES ($1, $2, $3) RETURNING *`,
+      [url, filename, typeof body?.alt === "string" ? body.alt : null],
+    );
+    return NextResponse.json({ media: rows[0] }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Save failed" }, { status: 500 });
+  }
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createPayloadClient } from "@/lib/website-cms";
+import { getPayloadPool } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -31,19 +31,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "field values must be text under 5000 characters" }, { status: 400 });
     }
   }
-  const db = createPayloadClient();
-  const { data: form, error: formError } = await db.from("forms").select("id").eq("id", formId).single();
-  if (formError || !form) return NextResponse.json({ error: "Form not found" }, { status: 404 });
-  const { data: sub, error } = await db.from("form_submissions").insert({ form_id: formId }).select("id").single();
-  if (error || !sub) return NextResponse.json({ error: error?.message ?? "Could not save submission" }, { status: 500 });
-  const rows = entries.map(([field, value], i) => ({
-    _parent_id: sub.id,
-    _order: i + 1,
-    id: `${sub.id}-${i + 1}`,
-    field,
-    value: value as string,
-  }));
-  const { error: dataError } = await db.from("form_submissions_submission_data").insert(rows);
-  if (dataError) return NextResponse.json({ error: dataError.message }, { status: 500 });
-  return NextResponse.json({ submitted: true, submission_id: sub.id }, { status: 201 });
+  try {
+    const pool = getPayloadPool();
+    const { rows: forms } = await pool.query(`SELECT id FROM payload.forms WHERE id = $1`, [formId]);
+    if (!forms[0]) return NextResponse.json({ error: "Form not found" }, { status: 404 });
+    const { rows: subs } = await pool.query(
+      `INSERT INTO payload.form_submissions (form_id) VALUES ($1) RETURNING id`,
+      [formId],
+    );
+    const subId = subs[0].id;
+    for (let i = 0; i < entries.length; i++) {
+      const [field, value] = entries[i];
+      await pool.query(
+        `INSERT INTO payload.form_submissions_submission_data (_parent_id, _order, id, field, value) VALUES ($1, $2, $3, $4, $5)`,
+        [subId, i + 1, `${subId}-${i + 1}`, field, value as string],
+      );
+    }
+    return NextResponse.json({ submitted: true, submission_id: subId }, { status: 201 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not save submission" }, { status: 500 });
+  }
 }

@@ -1,34 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
-import { parseBanner, unpublishOthers, createPayloadClient } from "@/lib/website-cms";
+import { parseBanner, unpublishOthers, updateBanner, getBanner } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
+
+function numId(raw: string): number | null {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
 
 /** GET /api/admin/website/banners/[id] — one banner (admin only). */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
-  const { id } = await params;
-  const { data, error } = await createPayloadClient().from("banners").select("*").eq("id", id).single();
-  if (error || !data) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
-  return NextResponse.json({ banner: data });
+  const id = numId((await params).id);
+  if (id === null) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
+  try {
+    const banner = await getBanner(id);
+    if (!banner) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
+    return NextResponse.json({ banner });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Read failed" }, { status: 500 });
+  }
 }
 
 /** PATCH /api/admin/website/banners/[id] — edit / publish / unpublish. */
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
-  const { id } = await params;
+  const id = numId((await params).id);
+  if (id === null) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
   const body = await req.json().catch(() => null);
   const { errors, data } = parseBanner(body);
   if (!data) return NextResponse.json({ errors }, { status: 400 });
-  const db = createPayloadClient();
-  if (data.status === "published") {
-    await unpublishOthers(db, "banners", String(data.placement), id);
+  try {
+    if (data.status === "published") {
+      await unpublishOthers("banners", String(data.placement), id);
+    }
+    const banner = await updateBanner(id, data);
+    if (!banner) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
+    return NextResponse.json({ banner });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Save failed" }, { status: 500 });
   }
-  const { data: row, error } = await db.from("banners").update(data).eq("id", id).select().single();
-  if (error || !row) return NextResponse.json({ error: error?.message ?? "Banner not found" }, { status: error ? 500 : 404 });
-  return NextResponse.json({ banner: row });
 }
 
 // No DELETE route, by the owner's no-delete rule: a banner is taken
