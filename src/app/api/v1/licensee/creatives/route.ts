@@ -105,6 +105,20 @@ export async function POST(req: Request) {
       body.image_url != null
         ? String(body.image_url)
         : (product?.image_url ?? null);
+    // ad_creatives.asset_url is NOT NULL and width/height are NOT NULL
+    // with CHECK (> 0): a creative without an image cannot be stored
+    // in this schema, so that is a caller error, not a 503.
+    if (!imageUrl) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        { error: "image_url required (or choose a product with an image)" },
+        { status: 400 },
+      );
+    }
+    const width =
+      body.width != null && Number(body.width) > 0 ? Math.round(Number(body.width)) : 1200;
+    const height =
+      body.height != null && Number(body.height) > 0 ? Math.round(Number(body.height)) : 628;
     const clickUrl =
       body.click_url != null
         ? String(body.click_url)
@@ -118,10 +132,10 @@ export async function POST(req: Request) {
     const cr = await client.query<{ id: string }>(
       `INSERT INTO public.ad_creatives
          (campaign_id, group_id, name, status, asset_url, image_url,
-          click_url, link_url, headline, body, cta)
-       VALUES ($1, $2, $3, 'active', $4, $4, $5, $5, $6, $7, $8)
+          click_url, link_url, headline, body, cta, width, height)
+       VALUES ($1, $2, $3, 'active', $4, $4, $5, $5, $6, $7, $8, $9, $10)
        RETURNING id::text AS id`,
-      [campaignId, groupId, name, imageUrl, clickUrl, headline, creativeBody, cta],
+      [campaignId, groupId, name, imageUrl, clickUrl, headline, creativeBody, cta, width, height],
     );
     const creativeId = cr.rows[0].id;
     const design = await client.query<{ id: string }>(
