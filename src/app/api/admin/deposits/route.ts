@@ -3,7 +3,7 @@ import { requireModuleApi } from "@/lib/admin/gate";
 import { repo } from "@/lib/repo";
 import { reconcilePastDueBookingDeposits } from "@/lib/booking/deposit-reconcile";
 import pg from "pg";
-import { toTransactionPooler } from "@/lib/pg";
+import { pgConnectionString, toTransactionPooler } from "@/lib/pg";
 // Caller-scoped tenant resolution (bound selection → session home
 // tenant → master), like every sibling admin route — NOT the env-only
 // platform resolver in lib/tenant-id: a franchise tenant admin must see
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   // ?audit=1 — recent deposit-related audit events from acct_audit_log (real, no fakes)
   if (req.nextUrl.searchParams.get("audit") === "1") {
     try {
-      const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || "");
+      const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || pgConnectionString);
       if (!cs) return NextResponse.json({ audit: [] });
       const TENANT_ID = resolveTenantId(req);
       const client = new pg.Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
     // section never double-counts a collected deposit).
     const registryBookingIds = new Set<string>();
 
-    const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || "");
+    const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || pgConnectionString);
     if (cs) {
       const TENANT_ID = resolveTenantId(req);
       const client = new pg.Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
 import { requireAdminApi } from "@/lib/admin/gate";
-import { toTransactionPooler } from "@/lib/pg";
+import { pgConnectionString, toTransactionPooler } from "@/lib/pg";
 import { resolveTenantId } from "@/lib/tenant-id";
 import { MASTER_TENANT_ID } from "@/lib/site-tenant-shared";
 
@@ -15,7 +15,7 @@ function getSupabaseAdmin() {
 }
 
 async function getPgClient() {
-  const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || "");
+  const cs = toTransactionPooler(process.env.SUPABASE_SESSION_POOLER || process.env.SUPABASE_DIRECT_CONNECTION || pgConnectionString);
   if (!cs) return null;
   const client = new pg.Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
   await client.connect();
