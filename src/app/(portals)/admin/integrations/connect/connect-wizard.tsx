@@ -1,17 +1,19 @@
 "use client";
 
 /**
- * Connect a Service wizard — CHECKPOINT 1 (steps 1–3 working).
+ * Connect a Service wizard — all four steps working.
  *
  * Wizard #3 in notes/wizard-catalog.md, built under its 7 standing
  * rules: ONE job (connect one service), ONE decision per step,
  * defaults/status from REAL data, Back always allowed. The full step
  * list is Pick the service → What it does + what you'll need → Paste
- * the key → We test it. CP1 makes Steps 1–3 real; Step 4 (the live
- * test, ending on the proof line "Connected — <service>, account
- * <name>, <N> products readable") is the NEXT checkpoint and renders
- * as an honest placeholder — no test is run and no proof is claimed
- * here. The matching Help article (wizard rule 7) is also CP2.
+ * the key → We test it. Step 4 runs the live test through POST
+ * /api/admin/integrations/test (the service's saved key, one cheap
+ * read against the provider's own API) and ends on the proof line
+ * "Connected — <service>, account <name>, <N> products readable"
+ * when the provider answers — or on a plain failure, or on an honest
+ * "saved, not testable" line for services with no verified account
+ * read. No test result is ever claimed before the provider answers.
  *
  * Data contracts — the SAME ones the Connections & Keys page uses, no
  * parallel reads and no parallel key store:
@@ -100,9 +102,63 @@ export default function ConnectWizard() {
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   /** What Step 3's save actually stored, read back from the save
-   *  route's returned statuses — shown on the Step 4 placeholder. */
+   *  route's returned statuses — shown on Step 4 beside the test. */
   const [savedLines, setSavedLines] = useState<string[]>([]);
+  /** Step 4's live test result (POST /api/admin/integrations/test).
+   *  `forService` records which service the result belongs to, so
+   *  picking a different service never shows a stale proof line. */
+  const [testResult, setTestResult] = useState<{
+    serviceName: string;
+    ok: boolean;
+    testable: boolean;
+    account: string | null;
+    count: number | null;
+    countLabel: string | null;
+    note: string | null;
+    error: string | null;
+  } | null>(null);
+  const [testForService, setTestForService] = useState<string | null>(null);
+  const [testBusy, setTestBusy] = useState(false);
+  const [testError, setTestError] = useState<string | null>(null);
   const startedRef = useRef(false);
+
+  /* ---- Step 4 test — one cheap provider read, via the test route ---- */
+  const runTest = useCallback(async (svc: IntegrationService) => {
+    setTestBusy(true);
+    setTestError(null);
+    try {
+      const res = await fetch("/api/admin/integrations/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId: svc.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "The test could not run.");
+      setTestResult({
+        serviceName: data.serviceName ?? svc.name,
+        ok: Boolean(data.ok),
+        testable: Boolean(data.testable),
+        account: data.account ?? null,
+        count: typeof data.count === "number" ? data.count : null,
+        countLabel: data.countLabel ?? null,
+        note: data.note ?? null,
+        error: data.error ?? null,
+      });
+      setTestForService(svc.id);
+    } catch (e) {
+      setTestError(e instanceof Error ? e.message : "The test could not run.");
+    } finally {
+      setTestBusy(false);
+    }
+  }, []);
+
+  /* Entering Step 4 runs the test once per service (a fresh save in
+   * Step 3 clears the result first, so re-saving re-tests). */
+  useEffect(() => {
+    if (step === 4 && service && testForService !== service.id && !testBusy) {
+      void runTest(service);
+    }
+  }, [step, service, testForService, testBusy, runTest]);
 
   /* ---- Status read (the Connections page's own read) ---- */
   const loadStatuses = useCallback(async () => {
@@ -169,6 +225,8 @@ export default function ConnectWizard() {
     setService(svc);
     setSaveError(null);
     setSavedLines([]);
+    setTestResult(null);
+    setTestForService(null);
     setStep(2);
   };
 
@@ -192,6 +250,8 @@ export default function ConnectWizard() {
     setDrafts({});
     setSaveError(null);
     setSavedLines([]);
+    setTestResult(null);
+    setTestForService(null);
     setStep(1);
   };
 
@@ -245,6 +305,10 @@ export default function ConnectWizard() {
     if (latest) setStatuses(latest);
     setDrafts({});
     setSavedLines(savedLabels);
+    // A fresh save re-tests: clear the old result so Step 4's effect
+    // runs the test again for this service.
+    setTestResult(null);
+    setTestForService(null);
     setStep(4);
   };
 
@@ -270,7 +334,6 @@ export default function ConnectWizard() {
                 {state === "done" ? "✓" : n}
               </span>
               <span className="csw-step-label">{label}</span>
-              {n === 4 && <span className="csw-step-next">Next checkpoint</span>}
             </>
           );
           return (
@@ -516,33 +579,62 @@ export default function ConnectWizard() {
         </section>
       )}
 
-      {/* ================= STEP 4 — next-checkpoint placeholder ================= */}
+      {/* ================= STEP 4 — We test it (live provider read) ================= */}
       {step === 4 && service && (
         <section className="csw-panel" aria-label="Step 4: we test it">
           <h2>Step 4 of 4 — We test it</h2>
           <p className="csw-lede">
-            This is where the wizard will connect to {service.name} for real,
-            read something back from your account, and show it to you as the
-            proof — in the form “Connected — {service.name}, account
-            &lt;name&gt;, &lt;N&gt; products readable.” That test arrives in
-            the next checkpoint of this wizard; it does not run yet, and no
-            test result is claimed here.
+            The wizard connects to {service.name} for real, reads something
+            back from your account, and shows it to you as the proof. No
+            result is claimed before the provider answers.
           </p>
 
-          {savedLines.length > 0 ? (
+          {savedLines.length > 0 && (
             <div className="csw-saved" role="status">
               Saved just now, in the same locked store as Connections &amp;
               Keys: {savedLines.join(", ")}. {service.name}&apos;s card on the
-              Connections &amp; Keys page now shows it as saved too. The live
-              test above is still to come — saving is not the same as the test
-              passing.
+              Connections &amp; Keys page now shows it as saved too. Saving is
+              not the same as the test passing — the test below is the proof.
             </div>
-          ) : (
+          )}
+          {savedLines.length === 0 && testForService !== service.id && !testBusy && (
             <p className="csw-empty">
               Nothing was saved in this visit — you reached this step by going
               back and forward. Use Back to return to Step 3 and paste the key
-              when you are ready.
+              when you are ready, or run the test against the key already saved.
             </p>
+          )}
+
+          {testBusy && <p className="csw-loading">Testing {service.name} — reading something back from your account…</p>}
+          {testError && (
+            <div className="csw-error" role="alert">
+              {testError}{" "}
+              <button type="button" className="csw-btn" onClick={() => void runTest(service)}>
+                Try the test again
+              </button>
+            </div>
+          )}
+          {testResult && testForService === service.id && testResult.ok && (
+            <div className="csw-saved" role="status">
+              Connected — {testResult.serviceName}
+              {testResult.account ? `, account ${testResult.account}` : ""}
+              {testResult.count != null && testResult.countLabel ? `, ${testResult.count.toLocaleString()} ${testResult.countLabel}` : ""}.
+              {testResult.note ? ` ${testResult.note}` : ""}
+            </div>
+          )}
+          {testResult && testForService === service.id && !testResult.ok && testResult.testable && (
+            <div className="csw-error" role="alert">
+              The test did not pass: {testResult.error} The key is still saved
+              from Step 3 — paste a fresh one there and the test runs again.
+            </div>
+          )}
+          {testResult && testForService === service.id && !testResult.ok && !testResult.testable && (
+            <div className="csw-note" role="status">
+              Saved, but not testable automatically: {testResult.note} The key
+              is stored in the same locked store as Connections &amp; Keys,
+              and that page shows it as saved — but this wizard cannot show
+              the “Connected — account …” proof for {service.name} yet.
+            </div>
           )}
 
           <div className="csw-actions">
@@ -553,6 +645,15 @@ export default function ConnectWizard() {
               data-tip="Go back to Step 3 — paste or replace the key."
             >
               ← Back
+            </button>
+            <button
+              type="button"
+              className="csw-btn"
+              disabled={testBusy}
+              onClick={() => void runTest(service)}
+              data-tip="Run the provider test again against the saved key."
+            >
+              {testBusy ? "Testing…" : "Test again"}
             </button>
             <button
               type="button"

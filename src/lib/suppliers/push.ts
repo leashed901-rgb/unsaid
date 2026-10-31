@@ -47,12 +47,16 @@ type ResolvedLine = {
   supplierId: string; supplierSlug: string;
   catalogVariantId: string | null; externalVariantId: string | null;
   designFileUrl: string | null;
+  /** The frozen design data from the order line (canvas node tree) —
+   *  carried onto fulfillment_items so fulfillment data is the design
+   *  itself, not just the rendered print-file URL. */
+  designSnapshot: unknown;
 };
 
 async function resolveLines(storefrontOrderId: string): Promise<{ lines: ResolvedLine[]; refusals: PushRefusal[] }> {
   const sb = db();
   const { data: items } = await sb.from("order_items")
-    .select("id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, quantity, unit_price")
+    .select("id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, design_snapshot, quantity, unit_price")
     .eq("order_id", storefrontOrderId).eq("tenant_id", TENANT_ID);
   const lines: ResolvedLine[] = [];
   const refusals: PushRefusal[] = [];
@@ -97,6 +101,7 @@ async function resolveLines(storefrontOrderId: string): Promise<{ lines: Resolve
       supplierId, supplierSlug: supplier?.slug || "unknown",
       catalogVariantId, externalVariantId: variant.external_id,
       designFileUrl: item.design_file_snapshot_url || null,
+      designSnapshot: (item as { design_snapshot?: unknown }).design_snapshot ?? null,
     });
   }
   return { lines, refusals };
@@ -159,6 +164,7 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
           catalogVariantId: l.catalogVariantId,
           externalVariantId: l.externalVariantId,
           designFileUrl: l.designFileUrl,
+          designSnapshot: l.designSnapshot,
         })),
         storefrontOrderId,
         orderNumber: erpOrder.order_number,
@@ -237,6 +243,7 @@ export async function pushOrderToSuppliers(erpOrderId: string): Promise<PushResu
         fulfillment_order_id: fo.id, tenant_id: TENANT_ID, order_item_id: l.itemId,
         supplier_catalog_variant_external_id: l.externalVariantId,
         placement_file_urls: l.designFileUrl ? [l.designFileUrl] : [],
+        design_snapshot: l.designSnapshot ?? null,
       })));
       results.push({ supplierSlug: slug, status: "ordered", providerOrderId, items: itemIds });
     } catch (e: any) {

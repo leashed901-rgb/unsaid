@@ -705,15 +705,20 @@ export default function DesignStudio() {
   /** Put the AI's painting on the product canvas as a normal layer. */
   const addAiResultToCanvas = useCallback(() => {
     if (!sketchResult) return;
-    const area = templateMeta?.stage.trim;
+    // Fit-first: the old 180×180 box spilled past a 160-wide
+    // garment trim. Clamp to the active print area, centered.
+    const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+    const fit = Math.min(1, area.width / 180, area.height / 180);
+    const w = Math.round(180 * fit);
+    const h = Math.round(180 * fit);
     const node: DesignNode = {
       id: `img_${Date.now().toString(36)}`,
       kind: "image",
       name: "AI painting from sketch",
-      x: area ? area.x + area.width / 2 - 90 : 120,
-      y: area ? area.y + 24 : 165,
-      width: 180,
-      height: 180,
+      x: Math.round(area.x + (area.width - w) / 2),
+      y: Math.round(area.y + Math.min(24, Math.max(0, area.height - h))),
+      width: w,
+      height: h,
       src: sketchResult.imageUrl,
       rotation: 0,
       opacity: 1,
@@ -727,7 +732,7 @@ export default function DesignStudio() {
     setSelectedId(node.id);
     markDirty();
     toast("AI painting added to the product canvas");
-  }, [sketchResult, templateMeta, side, markDirty, toast]);
+  }, [sketchResult, templateMeta, productType, side, markDirty, toast]);
 
   /* ---- Gang sheets ---- */
   const patchSheet = useCallback((next: GangSheet) => {
@@ -1460,15 +1465,20 @@ export default function DesignStudio() {
         const src = up?.url ?? dataUrl;
         const img = new Image();
         img.onload = () => {
-          const area = templateMeta?.stage.trim;
-          const w = Math.min(200, img.width);
-          const h = Math.round((img.height / img.width) * w) || w;
+          // Fit-first: a picture wider than the trim (the old code
+          // capped at 200px against a 160px garment trim) spilled
+          // and failed Publish Step 2. Clamp to the trim, keeping
+          // aspect, and center it inside the trim.
+          const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+          const fit = Math.min(1, 200 / img.width, area.width / img.width, area.height / img.height);
+          const w = Math.max(1, Math.round(img.width * fit));
+          const h = Math.max(1, Math.round(img.height * fit));
           const node: DesignNode = {
             id: `img_${Date.now().toString(36)}`,
             kind: "image",
             name: file.name.slice(0, 40),
-            x: area ? area.x + area.width / 2 - w / 2 : 110,
-            y: area ? area.y + 20 : 165,
+            x: Math.round(area.x + (area.width - w) / 2),
+            y: Math.round(area.y + Math.min(20, Math.max(0, area.height - h))),
             width: w,
             height: h,
             src,
@@ -1487,20 +1497,28 @@ export default function DesignStudio() {
         toast("Upload failed: " + e.message);
       }
     },
-    [uploadFile, side, templateMeta, markDirty, toast],
+    [uploadFile, side, templateMeta, productType, markDirty, toast],
   );
 
   const addImageNodeFromUrl = useCallback(
     (src: string, name: string) => {
-      const area = templateMeta?.stage.trim;
+      // Fit-first: the old 180×180 box spilled past a 160-wide
+      // garment trim. Clamp to the active print area, centered.
+      const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
+      const fit = Math.min(1, area.width / 180, area.height / 180);
+      const box = {
+        x: Math.round(area.x + (area.width - Math.round(180 * fit)) / 2),
+        width: Math.round(180 * fit),
+        height: Math.round(180 * fit),
+      };
       const node: DesignNode = {
         id: `img_${Date.now().toString(36)}`,
         kind: "image",
         name,
-        x: area ? area.x + area.width / 2 - 90 : 120,
-        y: area ? area.y + 24 : 165,
-        width: 180,
-        height: 180,
+        x: box.x,
+        y: Math.round(area.y + Math.min(24, Math.max(0, area.height - box.height))),
+        width: box.width,
+        height: box.height,
         src,
         rotation: 0,
         opacity: 1,
@@ -1511,7 +1529,7 @@ export default function DesignStudio() {
       setSelectedId(node.id);
       markDirty();
     },
-    [side, templateMeta, markDirty],
+    [side, templateMeta, productType, markDirty],
   );
 
   /* ---- Pollinations inspiration ---- */
@@ -2030,23 +2048,65 @@ export default function DesignStudio() {
   );
 
   /* ---- Add text / shapes ---- */
+  /* ---- Fit-first placement (Publish Step 2 root-cause fix) ----
+   * The old add paths dropped nodes at hard-coded stage coordinates
+   * (text at x=155 w=180, rect at x=190 w=110) that spill past the
+   * garment trim (x=130..290 on a tee): the first thing a user added
+   * failed the Publish wizard's print-area fit check, with no warning
+   * on the canvas itself (the spill chip only renders for a captured
+   * stage). Every add path below now centers its box inside the
+   * ACTIVE print area — the resolved template's trim, or the
+   * silhouette's print area when no template is bound — and shrinks
+   * the box when the trim is narrower than the default size, so a
+   * freshly added node genuinely fits instead of merely looking
+   * close. fitBox returns a box fully inside `area`, preserving
+   * aspect when both dimensions are constrained. */
+  const activePrintArea = useCallback(
+    () => templateMeta?.stage.trim ?? getProductTemplate(productType).printArea,
+    [templateMeta, productType],
+  );
+  const fitBox = useCallback(
+    (w: number, h: number) => {
+      const area = activePrintArea();
+      const scale = Math.min(1, area.width / w, area.height / h);
+      const fw = Math.round(w * scale);
+      const fh = Math.round(h * scale);
+      return {
+        x: Math.round(area.x + (area.width - fw) / 2),
+        y: Math.round(area.y + (area.height - fh) / 2),
+        width: fw,
+        height: fh,
+      };
+    },
+    [activePrintArea],
+  );
+
   const addText = useCallback(
     (text: string, fontFamily = "Space Grotesk", fontSize = 28) => {
-      const node = defaultTextNode({ text: text || "Your text", fontFamily, fontSize });
+      const area = activePrintArea();
+      const width = Math.min(180, area.width);
+      const node = defaultTextNode({
+        text: text || "Your text",
+        fontFamily,
+        fontSize,
+        width,
+        x: Math.round(area.x + (area.width - width) / 2),
+        y: Math.round(area.y + Math.min(70, Math.max(0, area.height - fontSize * 1.3))),
+      });
       replaceEditorNodes((prev) => [...prev, node]);
       setSelectedId(node.id);
       markDirty();
     },
-    [side, markDirty],
+    [side, markDirty, activePrintArea],
   );
 
   const addShape = useCallback(
     (kind: "rect" | "circle") => {
+      const area = activePrintArea();
+      const id = `${kind}_${Date.now().toString(36)}`;
       const base = {
-        id: `${kind}_${Date.now().toString(36)}`,
+        id,
         name: kind === "rect" ? "Rectangle" : "Circle",
-        x: 190,
-        y: 230,
         fill: "#7258e8",
         stroke: "#ffffff",
         strokeWidth: 0,
@@ -2055,14 +2115,34 @@ export default function DesignStudio() {
         scaleX: 1,
         scaleY: 1,
       };
-      const node = (kind === "rect"
-        ? { ...base, kind: "rect", width: 110, height: 76, cornerRadius: 12 }
-        : { ...base, kind: "circle", radius: 52, strokeWidth: 2 }) as DesignNode;
-      replaceEditorNodes((prev) => [...prev, node]);
-      setSelectedId(node.id);
+      if (kind === "circle") {
+        const radius = Math.min(52, Math.floor(area.width / 2), Math.floor(area.height / 2));
+        const node = {
+          ...base,
+          kind: "circle",
+          x: Math.round(area.x + area.width / 2),
+          y: Math.round(area.y + area.height / 2),
+          radius,
+          strokeWidth: 2,
+        } as DesignNode;
+        replaceEditorNodes((prev) => [...prev, node]);
+      } else {
+        const box = fitBox(110, 76);
+        const node = {
+          ...base,
+          kind: "rect",
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+          cornerRadius: 12,
+        } as DesignNode;
+        replaceEditorNodes((prev) => [...prev, node]);
+      }
+      setSelectedId(id);
       markDirty();
     },
-    [side, markDirty],
+    [side, markDirty, fitBox, activePrintArea],
   );
 
   const filteredThemes = THEMES.filter((t) =>
@@ -2079,14 +2159,21 @@ export default function DesignStudio() {
       setSelectedTheme(name);
       const preset = themePreset(name);
       const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
-      const baseX = Math.round(area.x + area.width / 2 - 90);
-      const baseY = Math.round(area.y + area.height / 2 - 70);
+      // Fit-first: the preset card is 180 wide, wider than a 160-wide
+      // garment trim — the old centered placement spilled 10px past
+      // the trim and failed Publish Step 2. Scale the whole card to
+      // the trim width instead of placing it at natural size.
+      const cardScale = Math.min(1, area.width / 180, area.height / 140);
+      const cardW = Math.round(180 * cardScale);
+      const cardH = Math.round(140 * cardScale);
+      const baseX = Math.round(area.x + (area.width - cardW) / 2);
+      const baseY = Math.round(area.y + (area.height - cardH) / 2);
       const rect = defaultRectNode({
         name: preset.title,
         x: baseX,
         y: baseY,
-        width: 180,
-        height: 140,
+        width: cardW,
+        height: cardH,
         fill: preset.bg,
         stroke: preset.fg,
         strokeWidth: 0,
@@ -2095,9 +2182,9 @@ export default function DesignStudio() {
       const text = defaultTextNode({
         name: preset.title,
         text: preset.text,
-        x: baseX + 8,
-        y: baseY + 79,
-        width: 164,
+        x: baseX + Math.round(8 * cardScale),
+        y: baseY + Math.round(79 * cardScale),
+        width: Math.max(20, cardW - Math.round(16 * cardScale)),
         fontSize: 20,
         fontFamily: "Space Grotesk",
         fontStyle: "bold",

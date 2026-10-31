@@ -22,7 +22,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ orde
   if (!order) return NextResponse.json({ error: "order not found" }, { status: 404 });
 
   const { data: items } = await sb.from("order_items")
-    .select("id, quantity, unit_price, product_variant_id, supplier_catalog_variant_id, design_publication_id")
+    .select("id, quantity, unit_price, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_snapshot")
     .eq("order_id", orderId);
   const labeledItems = await resolveItemLabels(sb, items ?? []);
 

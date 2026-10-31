@@ -113,29 +113,75 @@ interface DesignFacts {
  * On-canvas bounds of one node. Exported (additive) so the Publish
  * wizard's Step 2 can run this exact geometry for its live print-area
  * fit check — one bounds implementation, never a parallel copy.
+ *
+ * Geometry follows Konva's own transform order, which the old version
+ * did not: a node draws from its local origin (0,0) to (width,height),
+ * is scaled (a negative scale flips it about the origin), then rotated
+ * about that same origin, then translated to (x,y). Ignoring rotation
+ * let a rotated node near the print-area edge PASS the fit check while
+ * its rendered corners spilled past the area and were clipped in
+ * production — the fit check measured a box the canvas never drew.
+ * The fix is here, in the one bounds implementation, not in the
+ * wizard's copy of it (there is none): every corner of the local box
+ * goes through scale → rotate → translate, and the returned box is the
+ * axis-aligned hull of the transformed corners.
  */
+type Pt = { x: number; y: number };
+
+function hull(points: Pt[]): { x: number; y: number; w: number; h: number } {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of points) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x);
+    y1 = Math.max(y1, p.y);
+  }
+  if (!points.length) return { x: 0, y: 0, w: 0, h: 0 };
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/** Local box corners through one node's scale/rotation/translation. */
+function placedBox(
+  n: { x: number; y: number; scaleX: number; scaleY: number; rotation: number },
+  w: number,
+  h: number,
+): { x: number; y: number; w: number; h: number } {
+  const rad = ((n.rotation ?? 0) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const corners: Pt[] = [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: 0, y: h },
+    { x: w, y: h },
+  ].map((p) => {
+    const sx = p.x * n.scaleX;
+    const sy = p.y * n.scaleY;
+    return {
+      x: n.x + sx * cos - sy * sin,
+      y: n.y + sx * sin + sy * cos,
+    };
+  });
+  return hull(corners);
+}
+
 export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
-  // A flipped node (negative scale) renders in the negative direction
-  // from its anchor; span() maps (origin, size, scale) to the true
-  // on-canvas start + positive size either way.
-  const span = (origin: number, size: number, scale: number) => {
-    const a = origin;
-    const b = origin + size * scale;
-    return { start: Math.min(a, b), size: Math.abs(b - a) };
-  };
   switch (n.kind) {
     case "text": {
-      const sx = span(n.x, n.width, n.scaleX);
-      const sy = span(n.y, n.fontSize * 1.3, n.scaleY);
-      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
+      // Konva wraps text at node.width; only explicit newlines can be
+      // counted without measuring glyphs, so the height is one line
+      // per explicit line (the old single-line height under-measured
+      // multi-line text and let it pass while its lower lines
+      // clipped). Wrapped lines beyond the explicit count remain an
+      // approximation the canvas itself measures at render time.
+      const lines = Math.max(1, n.text.split("\n").length);
+      return placedBox(n, n.width, n.fontSize * 1.3 * lines);
     }
     case "rect":
-    case "image": {
-      const sx = span(n.x, n.width, n.scaleX);
-      const sy = span(n.y, n.height, n.scaleY);
-      return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
-    }
+    case "image":
+      return placedBox(n, n.width, n.height);
     case "circle":
+      // Rotation cannot change a circle's hull; scale alone matters.
       return {
         x: n.x - n.radius * Math.abs(n.scaleX),
         y: n.y - n.radius * Math.abs(n.scaleY),
@@ -145,46 +191,46 @@ export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h:
     case "line":
     case "arrow": {
       if (!n.points.length) return { x: n.x, y: n.y, w: 0, h: 0 };
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const rad = ((n.rotation ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const pts: Pt[] = [];
       for (let i = 0; i + 1 < n.points.length; i += 2) {
-        minX = Math.min(minX, n.points[i]);
-        maxX = Math.max(maxX, n.points[i]);
-        minY = Math.min(minY, n.points[i + 1]);
-        maxY = Math.max(maxY, n.points[i + 1]);
+        const sx = n.points[i] * n.scaleX;
+        const sy = n.points[i + 1] * n.scaleY;
+        pts.push({
+          x: n.x + sx * cos - sy * sin,
+          y: n.y + sx * sin + sy * cos,
+        });
       }
-      const xa = n.x + minX * n.scaleX;
-      const xb = n.x + maxX * n.scaleX;
-      const ya = n.y + minY * n.scaleY;
-      const yb = n.y + maxY * n.scaleY;
-      return {
-        x: Math.min(xa, xb),
-        y: Math.min(ya, yb),
-        w: Math.abs(xb - xa),
-        h: Math.abs(yb - ya),
-      };
+      return hull(pts);
     }
     case "group": {
-      // Union of child bounds in local space, mapped through the
-      // group's own anchor + scale.
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      // Children live in group-local space (their bounds are already
+      // in that space, rotation included); each child box's corners go
+      // through the group's own transform and the hull is the union.
+      if (!n.children.length) return { x: n.x, y: n.y, w: 0, h: 0 };
+      const rad = ((n.rotation ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const pts: Pt[] = [];
       for (const child of n.children) {
         const b = nodeBounds(child);
-        x0 = Math.min(x0, b.x);
-        y0 = Math.min(y0, b.y);
-        x1 = Math.max(x1, b.x + b.w);
-        y1 = Math.max(y1, b.y + b.h);
+        for (const c of [
+          { x: b.x, y: b.y },
+          { x: b.x + b.w, y: b.y },
+          { x: b.x, y: b.y + b.h },
+          { x: b.x + b.w, y: b.y + b.h },
+        ]) {
+          const sx = c.x * n.scaleX;
+          const sy = c.y * n.scaleY;
+          pts.push({
+            x: n.x + sx * cos - sy * sin,
+            y: n.y + sx * sin + sy * cos,
+          });
+        }
       }
-      if (!n.children.length) return { x: n.x, y: n.y, w: 0, h: 0 };
-      const gxa = n.x + x0 * n.scaleX;
-      const gxb = n.x + x1 * n.scaleX;
-      const gya = n.y + y0 * n.scaleY;
-      const gyb = n.y + y1 * n.scaleY;
-      return {
-        x: Math.min(gxa, gxb),
-        y: Math.min(gya, gyb),
-        w: Math.abs(gxb - gxa),
-        h: Math.abs(gyb - gya),
-      };
+      return hull(pts);
     }
   }
 }
