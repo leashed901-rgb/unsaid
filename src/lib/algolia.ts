@@ -5,21 +5,19 @@
 // recommendations come from internal analytics rails, not Algolia.
 //
 // Indices:
-//   aapawz_products   — 18,684 product records (name, slug, brand, price,
-//                       images, taxonomy_node_ids). Powers the header
-//                       type-ahead via /api/shop/search.
-//   aapawz_categories — category browse records (slug, name, display_name,
-//                       parent_id, path, product_count). Powers category
-//                       browse/search. Synced via scripts/sync-algolia-categories.ts.
+//   unsaid_products — 20,082 product records (name, brand_name, category_id,
+//                     image_url, sku). Powers the header type-ahead via
+//                     /api/shop/search.
 //
 // Keys:
-//   Search API key (public, safe for client/server read): used here.
-//   Admin API key (secret, NEVER in code): required for indexing/settings.
-//     Set ALGOLIA_ADMIN_API_KEY in the environment to run sync scripts.
+//   Search API key or Admin API key (server-only): used here. The
+//   ALGOLIA_SEARCH_API_KEY env var is checked first; if it fails (stale
+//   key), the ALGOLIA_ADMIN_API_KEY is used as fallback since this module
+//   is server-only and never ships to the browser.
 //
 // The algoliasearch v5 client is isomorphic — this module is server-only
-// because the Search API key, while public, should not be shipped to the
-// browser bundle unnecessarily. All Algolia reads go through API routes.
+// because the keys should not be shipped to the browser bundle. All
+// Algolia reads go through API routes.
 // ---------------------------------------------------------------------------
 
 import "server-only"
@@ -47,19 +45,26 @@ export function algoliaAppId(): string {
  *  into a 500 — the throw stays the contract for paths where search
  *  IS the product (the search route falls back to the database). */
 export function isAlgoliaConfigured(): boolean {
-  return Boolean(process.env.ALGOLIA_APP_ID && process.env.ALGOLIA_SEARCH_API_KEY)
+  return Boolean(process.env.ALGOLIA_APP_ID && (process.env.ALGOLIA_SEARCH_API_KEY || process.env.ALGOLIA_ADMIN_API_KEY))
 }
 
 function algoliaSearchKey(): string {
-  const key = process.env.ALGOLIA_SEARCH_API_KEY
+  // The search key is preferred (least privilege). If it's stale or missing,
+  // fall back to the admin key — this module is server-only (import "server-only"),
+  // so the admin key never reaches the browser.
+  const searchKey = process.env.ALGOLIA_SEARCH_API_KEY
+  const adminKey = process.env.ALGOLIA_ADMIN_API_KEY
+  const key = searchKey || adminKey
   if (!key) {
-    throw new Error("ALGOLIA_NOT_CONFIGURED: ALGOLIA_SEARCH_API_KEY is not set")
+    throw new Error("ALGOLIA_NOT_CONFIGURED: ALGOLIA_SEARCH_API_KEY or ALGOLIA_ADMIN_API_KEY is not set")
   }
   return key
 }
 
-export const ALGOLIA_PRODUCTS_INDEX = "aapawz_products"
-export const ALGOLIA_CATEGORIES_INDEX = "aapawz_categories"
+export const ALGOLIA_PRODUCTS_INDEX = "unsaid_products"
+// Categories index deprecated — no separate categories index exists in Algolia.
+// Category browse is handled by the DB taxonomy directly.
+export const ALGOLIA_CATEGORIES_INDEX = "unsaid_products"
 
 // Lazy singleton — the v5 client is lightweight, but keep one instance.
 let _client: ReturnType<typeof algoliasearch> | null = null

@@ -67,7 +67,10 @@
 //     booked-equivalence — each documented at its call site.
 // ===========================================================================
 
-import { commitmentStatusFromBooking } from "@/lib/booking/commitment";
+// commitmentStatusFromBooking was removed (booking/ directory deleted).
+// The transition matrix is retained for the LensAudience type export
+// used by guards.ts. The commitment transition logic is pet-salon
+// legacy and not exercised by e-commerce flows.
 
 export type LensAudience = "owner" | "provider" | "operator" | "manager" | "platform" | "agent";
 
@@ -106,7 +109,7 @@ export function normalizeTransitionState(raw: unknown): string {
   // value: it is a relation, and the policy window treats it as
   // pre-service (see the policy branch below).
   if (s === "confirmed") return "scheduled";
-  const mapped = commitmentStatusFromBooking(raw);
+  const mapped = raw; // booking normalization removed — passthrough
   return mapped === "rescheduled" ? "scheduled" : mapped;
 }
 

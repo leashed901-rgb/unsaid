@@ -1,6 +1,5 @@
 import { pgQuery, pgExec } from "@/lib/pg"
 import { TENANT_ID } from "@/lib/crm/enterprise"
-import { priceStringToCents, listBookableServiceItems } from "@/lib/booking/pricing"
 
 // ---------------------------------------------------------------------------
 // PROMOS — the server is the only authority on offer eligibility + math.
@@ -349,30 +348,14 @@ export async function validatePromo(
 }
 
 async function resolveDiscount(promo: PromoRow, subtotal: number, context: ValidateContext): Promise<number> {
-  if (promo.promo_type === "free_addon") {
-    // Honest preview: when the named add-on is IN the cart, the discount is
-    // its catalog price (the line rides priced, the discount zeroes it out).
-    // When it's NOT in the cart, the discount is $0 — checkout adds the
-    // add-on as a free line instead, so the total never moves.
-    const items = await listBookableServiceItems()
-    const addonName = String(promo.value || "").trim().toLowerCase()
-    const match = items.find(
-      (i) => String(i.name).trim().toLowerCase() === addonName,
-    )
-    if (!match) return 0
-    const inCart = (context.serviceIds || []).includes(String(match.id))
-    if (!inCart) return 0
-    return priceStringToCents(match.price) ?? 0
-  }
+  // free_addon promo type was pet-salon-specific (bookable service items).
+  // E-commerce promos use percent_off and dollars_off only.
   return computeDiscountCents(promo, subtotal)
 }
 
-async function cartServiceNames(serviceIds: string[]): Promise<string[]> {
-  if (serviceIds.length === 0) return []
-  const items = await listBookableServiceItems()
-  return items
-    .filter((i) => serviceIds.includes(String(i.id)))
-    .map((i) => String(i.name))
+async function cartServiceNames(_serviceIds: string[]): Promise<string[]> {
+  // Pet-salon service names removed — e-commerce carts use product names.
+  return []
 }
 
 async function dogBirthDateById(dogId?: string | null): Promise<string | null> {
