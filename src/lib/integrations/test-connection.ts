@@ -255,6 +255,97 @@ async function testAlgolia(svc: IntegrationService): Promise<{ proofLine: string
   };
 }
 
+
+async function testPrintify(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "PRINTIFY_API_KEY", "API token");
+  const shops = await readJson("https://api.printify.com/v1/shops.json", { Authorization: `Bearer ${key}` });
+  const list = Array.isArray(shops) ? shops : [];
+  const first = list[0]?.title ? String(list[0].title) : null;
+  return {
+    proofLine: `Connected — ${svc.name}, ${list.length} shop${list.length === 1 ? "" : "s"} readable${first ? ` (first: ${first})` : ""}.`,
+    detail: "The test read your Printify shop list back with the saved token.",
+  };
+}
+
+async function testVercel(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "VERCEL_ACCESS_TOKEN", "access token");
+  const me = await readJson("https://api.vercel.com/v9/user", { Authorization: `Bearer ${key}` });
+  const who = me?.user?.username ?? me?.user?.name ?? null;
+  return {
+    proofLine: `Connected — ${svc.name}${who ? `, signed in as ${who}` : ""}.`,
+    detail: "The test read your Vercel account identity back with the saved token.",
+  };
+}
+
+async function testSupabase(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const url = (await getIntegrationKey("SUPABASE_URL")) ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? null;
+  const key = await requireKey(svc, "SUPABASE_SERVICE_ROLE_KEY", "service role key");
+  if (!url) throw new TestFailure("No Supabase project URL is set on the server.");
+  const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: TIMEOUT });
+  if (!res.ok) throw new TestFailure(`${url}: HTTP ${res.status}`);
+  return {
+    proofLine: `Connected — ${svc.name}, the database API answered at ${new URL(url).host}.`,
+    detail: "The test asked the project's database API to answer with the server's service key, and it did.",
+  };
+}
+
+async function testOpenAI(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "OPENAI_API_KEY", "API key");
+  const models = await readJson("https://api.openai.com/v1/models", { Authorization: `Bearer ${key}` });
+  const n = Array.isArray(models?.data) ? models.data.length : 0;
+  return {
+    proofLine: `Connected — ${svc.name}, ${n} models readable.`,
+    detail: "The test read your OpenAI model list back with the saved key.",
+  };
+}
+
+async function testAnthropic(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "ANTHROPIC_API_KEY", "API key");
+  const models = await readJson("https://api.anthropic.com/v1/models", { "x-api-key": key, "anthropic-version": "2023-06-01" });
+  const n = Array.isArray(models?.data) ? models.data.length : 0;
+  return {
+    proofLine: `Connected — ${svc.name}, ${n} models readable.`,
+    detail: "The test read your Anthropic model list back with the saved key.",
+  };
+}
+
+async function testGoogleAi(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "GOOGLE_AI_API_KEY", "API key");
+  const models = await readJson(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {});
+  const n = Array.isArray(models?.models) ? models.models.length : 0;
+  return {
+    proofLine: `Connected — ${svc.name}, ${n} models readable.`,
+    detail: "The test read your Google AI model list back with the saved key.",
+  };
+}
+
+async function testCj(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const email = await requireKey(svc, "CJ_EMAIL", "account email");
+  const apiKey = await requireKey(svc, "CJ_API_KEY", "API key");
+  const res = await fetch("https://developers.cjdropshipping.com/api2.0/v1/authentication/getAccessToken", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, apiKey }), signal: TIMEOUT,
+  });
+  const json: any = await res.json().catch(() => null);
+  if (!res.ok || !json?.data?.accessToken) {
+    throw new TestFailure(`CJ token exchange: ${json?.message ?? `HTTP ${res.status}`}`);
+  }
+  return {
+    proofLine: `Connected — ${svc.name}, CJ issued an access token for ${email}.`,
+    detail: "The test exchanged the saved email and API key for a CJ access token, exactly as the ordering flow does.",
+  };
+}
+
+async function testPayload(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const url = await requireKey(svc, "PAYLOAD_URL", "server URL");
+  const base = url.replace(/\/$/, "");
+  const res = await fetch(`${base}/admin`, { signal: TIMEOUT }).catch(() => null);
+  if (!res || res.status >= 500) throw new TestFailure(`Payload did not answer at ${base} (${res?.status ?? "no response"}).`);
+  return {
+    proofLine: `Connected — ${svc.name} answered at ${new URL(base).host}.`,
+    detail: "The test opened the Payload admin address and the CMS answered.",
+  };
+}
+
 const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
   printful: testPrintful,
   stripe: testStripe,
@@ -262,6 +353,14 @@ const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: 
   prodigi: testProdigi,
   resend: testResend,
   algolia: testAlgolia,
+  printify: testPrintify,
+  vercel: testVercel,
+  supabase: testSupabase,
+  openai: testOpenAI,
+  anthropic: testAnthropic,
+  "google-ai": testGoogleAi,
+  "cj-dropshipping": testCj,
+  payload: testPayload,
 };
 
 /** Why a service has no live test — plain words, per service. Only
@@ -276,6 +375,13 @@ function untestableReason(svc: IntegrationService): string {
       return "Your Metricool token is kept here for safekeeping — the store does not call Metricool's service yet (its card says the same), so there is no read to test.";
     case "pollinations":
       return "The shop has no account-read call wired for Pollinations — the key is used when the Design Studio generates a picture, and that generation is the real proof it works.";
+    case "codex":
+      return "Codex signs in with OAuth rather than a key the shop can read back, so there is no account read to test — the credential is stored here for the developer workflow.";
+    case "apliiq":
+    case "dropcommerce":
+    case "spocket":
+    case "syncee":
+      return `${svc.name}'s key is stored here first — the supplier sync that would read from it is not switched on yet (its card says the same), so there is no read to test today.`;
     case "vercel-ai-gateway":
       return "The shop has no account-read call wired for the AI Gateway — the key is used when the shopping assistant answers a customer, and that answer is the real proof it works.";
     default:

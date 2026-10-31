@@ -65,11 +65,21 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
 const titleOf = (caption: string) => (caption.split("\n").find((l) => l.trim()) ?? "Untitled post").slice(0, 80);
 
-export default function PublishingStudio() {
+const VIEW_PATHS: Record<View, string> = {
+  overview: "/admin/social",
+  create: "/admin/social/create",
+  calendar: "/admin/social/calendar",
+  library: "/admin/social/library",
+  queue: "/admin/social/queue",
+  channels: "/admin/social/channels",
+  performance: "/admin/social/performance",
+};
+
+export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
   const router = useRouter();
   const params = useSearchParams();
   const viewParam = (params.get("view") ?? "overview") as View;
-  const [view, setViewState] = useState<View>(viewParam);
+  const [view, setViewState] = useState<View>(fixedView ?? viewParam);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -94,11 +104,13 @@ export default function PublishingStudio() {
     setLoaded(true);
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setViewState(viewParam); }, [viewParam]);
+  useEffect(() => { if (!fixedView) setViewState(viewParam); }, [viewParam, fixedView]);
 
+  // Real app routes: every studio view is its own URL (/admin/social/create,
+  // /admin/social/queue, ...). In-studio navigation pushes the route.
   const setView = useCallback((v: View) => {
     setViewState(v);
-    router.replace(v === "overview" ? "/admin/social" : `/admin/social?view=${v}`, { scroll: false });
+    router.push(VIEW_PATHS[v], { scroll: false });
   }, [router]);
 
   const connectedAccounts = useMemo(

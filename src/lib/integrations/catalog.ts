@@ -186,6 +186,152 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
       { keyName: "RESEND_API_KEY", label: "API key", secret: true, placeholder: "re_…", help: "In Resend: API Keys → Create API Key." },
     ],
   },
+  {
+    id: "vercel",
+    name: "Vercel",
+    category: "Infrastructure",
+    blurb: "Hosts the store itself — every update to the site is published through Vercel. A token here lets the admin check deployment health.",
+    dashboardUrl: "https://vercel.com/dashboard",
+    dashboardLabel: "Open Vercel",
+    fields: [
+      { keyName: "VERCEL_ACCESS_TOKEN", label: "Project access token", secret: true, placeholder: "Your Vercel access token", help: "In Vercel: Settings → Tokens → Create. The site runs on Vercel either way — this token only powers the health check on this page." },
+    ],
+  },
+  {
+    id: "supabase",
+    name: "Supabase",
+    category: "Infrastructure",
+    blurb: "The store's database, sign-ins, and file storage. These are set on the server itself — the shop is already running on them; this card shows their status.",
+    dashboardUrl: "https://supabase.com/dashboard",
+    dashboardLabel: "Open Supabase",
+    fields: [
+      { keyName: "SUPABASE_URL", label: "Project URL", secret: false, placeholder: "https://your-project.supabase.co", help: "Set on the server. Shown for status only — changing it is a developer task, not a paste-a-key step." },
+      { keyName: "SUPABASE_SERVICE_ROLE_KEY", label: "Service role key", secret: true, placeholder: "Your service role key", help: "Set on the server. Never share this key — it can read and change everything in the database." },
+    ],
+  },
+  {
+    id: "printify",
+    name: "Printify",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Print-on-demand network — connect it and its shops can supply products alongside the other printers.",
+    dashboardUrl: "https://printify.com/app/dashboard",
+    dashboardLabel: "Open Printify",
+    fields: [
+      { keyName: "PRINTIFY_API_KEY", label: "API token", secret: true, placeholder: "Your Printify personal access token", help: "In Printify: Profile → API tokens → Generate. The test button reads your shop list back to prove the token works." },
+    ],
+  },
+  {
+    id: "cj-dropshipping",
+    name: "CJ Dropshipping",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Product sourcing and fulfillment — the supplier catalog the store already browses. Connecting the account key lets orders flow to CJ.",
+    dashboardUrl: "https://cjdropshipping.com",
+    dashboardLabel: "Open CJ Dropshipping",
+    fields: [
+      { keyName: "CJ_EMAIL", label: "Account email", secret: false, placeholder: "The email on the CJ account", help: "The email address the CJ Dropshipping account signs in with." },
+      { keyName: "CJ_API_KEY", label: "API key", secret: true, placeholder: "Your CJ API key", help: "In CJ: My CJ → API → generate an API key. The test exchanges it for an access token to prove it works." },
+    ],
+  },
+  {
+    id: "apliiq",
+    name: "Apliiq",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Custom apparel and private-label fulfillment. Save the key here now; catalog and order wiring follow the same supplier pattern as the other printers.",
+    dashboardUrl: "https://www.apliiq.com",
+    dashboardLabel: "Open Apliiq",
+    fields: [
+      { keyName: "APLIIQ_API_KEY", label: "API key", secret: true, placeholder: "Your Apliiq API key", help: "From your Apliiq partner account. Stored locked here until the supplier sync is switched on." },
+    ],
+  },
+  {
+    id: "dropcommerce",
+    name: "DropCommerce",
+    category: "Suppliers (printing & shipping)",
+    blurb: "North American dropshipping suppliers. Save the key here now; catalog and order wiring follow the same supplier pattern.",
+    dashboardUrl: "https://dropcommerce.com",
+    dashboardLabel: "Open DropCommerce",
+    fields: [
+      { keyName: "DROPCOMMERCE_API_KEY", label: "API key", secret: true, placeholder: "Your DropCommerce API key", help: "From your DropCommerce account. Stored locked here until the supplier sync is switched on." },
+    ],
+  },
+  {
+    id: "spocket",
+    name: "Spocket",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Dropshipping marketplace and supplier catalog. Save the key here now; catalog and order wiring follow the same supplier pattern.",
+    dashboardUrl: "https://www.spocket.co",
+    dashboardLabel: "Open Spocket",
+    fields: [
+      { keyName: "SPOCKET_API_KEY", label: "API key", secret: true, placeholder: "Your Spocket API key", help: "From your Spocket account. Stored locked here until the supplier sync is switched on." },
+    ],
+  },
+  {
+    id: "syncee",
+    name: "Syncee",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Supplier marketplace and product data. Save the key here now; catalog and order wiring follow the same supplier pattern.",
+    dashboardUrl: "https://syncee.com",
+    dashboardLabel: "Open Syncee",
+    fields: [
+      { keyName: "SYNCEE_API_KEY", label: "API key", secret: true, placeholder: "Your Syncee API key", help: "From your Syncee account. Stored locked here until the supplier sync is switched on." },
+    ],
+  },
+  {
+    id: "payload",
+    name: "Payload CMS",
+    category: "Content",
+    blurb: "The content manager behind banners and pop-ups — it runs as its own app next door. This card checks it is reachable at its address.",
+    dashboardUrl: "https://unsaid-cms.vercel.app/admin",
+    dashboardLabel: "Open Payload",
+    fields: [
+      { keyName: "PAYLOAD_URL", label: "Server URL", secret: false, placeholder: "https://unsaid-cms.vercel.app", help: "The address of the Payload app. The test button checks the CMS answers there." },
+      { keyName: "PAYLOAD_API_SECRET", label: "API secret", secret: true, placeholder: "Your Payload API secret", help: "Kept for the server-to-server calls between the store and the CMS." },
+    ],
+  },
+  {
+    id: "openai",
+    name: "OpenAI",
+    category: "AI & model providers",
+    blurb: "GPT models — available for AI features that choose OpenAI. The test reads your model list back.",
+    dashboardUrl: "https://platform.openai.com",
+    dashboardLabel: "Open OpenAI",
+    fields: [
+      { keyName: "OPENAI_API_KEY", label: "API key", secret: true, placeholder: "sk-…", help: "In OpenAI: API keys → Create new secret key." },
+    ],
+  },
+  {
+    id: "anthropic",
+    name: "Claude (Anthropic)",
+    category: "AI & model providers",
+    blurb: "Claude models — available for AI features that choose Anthropic. The test reads your model list back.",
+    dashboardUrl: "https://console.anthropic.com",
+    dashboardLabel: "Open Anthropic",
+    fields: [
+      { keyName: "ANTHROPIC_API_KEY", label: "API key", secret: true, placeholder: "sk-ant-…", help: "In the Anthropic console: Settings → API Keys → Create Key." },
+    ],
+  },
+  {
+    id: "google-ai",
+    name: "Gemini (Google AI)",
+    category: "AI & model providers",
+    blurb: "Gemini models and Google AI services. The test reads your model list back.",
+    dashboardUrl: "https://aistudio.google.com",
+    dashboardLabel: "Open Google AI Studio",
+    fields: [
+      { keyName: "GOOGLE_AI_API_KEY", label: "API key", secret: true, placeholder: "Your Google AI API key", help: "In Google AI Studio: Get API key → Create API key." },
+    ],
+  },
+  {
+    id: "codex",
+    name: "Codex",
+    category: "AI & model providers",
+    blurb: "Coding-agent access for developer workflows. Codex signs in with OAuth rather than a pasted key, so this card is a placeholder for the connection record.",
+    dashboardUrl: "https://chatgpt.com/codex",
+    dashboardLabel: "Open Codex",
+    fields: [
+      { keyName: "CODEX_API_KEY", label: "API key / OAuth", secret: true, placeholder: "Your Codex credential", help: "Stored locked for the developer workflow. There is no account read to test a Codex credential against." },
+    ],
+  },
 ];
 
 export const ALL_KEY_NAMES: string[] = INTEGRATION_SERVICES.flatMap((s) => s.fields.map((f) => f.keyName));

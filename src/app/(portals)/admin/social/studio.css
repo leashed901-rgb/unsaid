@@ -157,6 +157,6 @@
 .pubstudio .step-line {max-width:18px}
 }
 /* Frame integration overrides */
-.pubstudio { min-height: 0; }
+.pubstudio { min-height: 0; background: #fff; }
 .pubstudio .main { max-width: none; margin: 0; padding: 26px 28px 48px; }
 .pubstudio button, .pubstudio input, .pubstudio textarea, .pubstudio select { font: inherit; }
