@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { createServerClient } from "@/lib/supabase";
 import { TENANT_ID } from "@/lib/admin/gate";
 import { listAccounts } from "@/lib/integrations/service";
@@ -94,7 +95,13 @@ export default async function SocialPostWizardPage() {
   }
 
   const accounts = await listAccounts(db);
-  const base = appBaseUrl();
+  // Product links must point at the site the admin is actually on —
+  // derive the origin from the request, and only fall back to
+  // appBaseUrl() (which defaults to localhost) when no host came in.
+  const reqHeaders = await headers();
+  const host = reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
+  const proto = reqHeaders.get("x-forwarded-proto") ?? "https";
+  const base = host ? `${proto}://${host}` : appBaseUrl();
 
   return (
     <div>
