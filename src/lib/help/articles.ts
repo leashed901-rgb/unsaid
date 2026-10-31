@@ -709,6 +709,71 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "publish-wizard",
+    title: "Publish a design — the Publish wizard",
+    summary: "Six short steps that take a finished design to a live product page: product, print checks, collection, price, destinations, publish — ending on the real page, not a message.",
+    what: [
+      "The Publish wizard is the guided way to put a design on sale. Instead of one crowded review panel, you walk through one decision at a time, and every check happens inside the steps — never as a surprise at the end.",
+      "You open it from the Design Studio: finish your design, press “Save design”, click “Review & publish”, then “Publish wizard — step by step”. The wizard opens with your design already loaded. Nothing goes on sale until the very last step, and you can go back at any step — every finished step at the top is a button that takes you back to it.",
+    ],
+    doHere: [
+      "Confirm the exact product, supplier, and colour the design is bound to.",
+      "See the sharpness (DPI) and print-area checks pass or fail, in plain words, against the supplier's real captured requirements.",
+      "File the design into a collection — or publish a whole collection together — with the one-supplier rule checked for you.",
+      "Set the price in order: the supplier's captured cost, the suggested price worked out from it, then your final price.",
+      "Choose where the publish goes: your shop, your social accounts, or both.",
+      "End on the live product page itself — the proof it worked.",
+    ],
+    tasks: [
+      {
+        title: "Publish a design, step by step",
+        steps: [
+          "Step 1 — The product: check the product, supplier, garment colour, and print areas are the ones you designed on. These are the studio's own saved values, shown back to you.",
+          "Step 2 — Artwork & print checks: the sharpness gate lives here (not in a bar over the canvas). Every check runs against the supplier's captured print spec, and the page says when those specs were captured. A failed check holds the step — fix it in the studio (a bigger original picture, artwork moved inside the print area), save, and open the wizard again.",
+          "Step 3 — Collection: pick the collection this design belongs to, create a new one, or choose “No collection”. If you tick “Publish the whole collection together”, every design filed in that collection goes live in one run at the last step.",
+          "Step 4 — Price & details: confirm the title, the category (the shelf it sits on, shown as a path), and the description. Then the price in order: (1) the supplier's captured cost with the date it was last checked, (2) the suggested price — the cost divided by (1 − your target margin) — and (3) your final price, which you can type yourself. Press “Use suggested price” if you want the suggestion as-is.",
+          "Step 5 — Destinations: shop only, shop + social, or social only. Social posting only offers accounts that are actually connected, with their names — pick the ones the post should go to and check the post's words.",
+          "Step 6 — Publish: read the summary once, then press Publish. The wizard publishes through the same path as the studio's own Publish button and ends on the live product page — open it and see exactly what your customers see.",
+        ],
+      },
+      {
+        title: "Understand “Price not captured yet”",
+        steps: [
+          "Supplier costs are captured ahead of time, on a schedule, from what each supplier actually charges — the wizard never guesses a price.",
+          "If no cost has been captured for this design's supplier, Step 4 says exactly that, and no suggested price appears. Type your final price yourself; it is saved exactly as typed.",
+          "As costs are captured, the cost line and the suggested price appear in Step 4 automatically.",
+        ],
+      },
+      {
+        title: "Fix a “collection locked” warning in Step 3",
+        steps: [
+          "A collection can only use one printer (supplier), so customers get one parcel. If the collection already holds designs from another supplier, Step 3 names both suppliers and stops.",
+          "Either pick a different collection, or create a new collection for this design's supplier right there in Step 3.",
+        ],
+      },
+      {
+        title: "Share to social media as you publish",
+        steps: [
+          "Connect your accounts first, under Integrations → Social accounts — you sign in on the network's own site, and your password never touches this admin.",
+          "In Step 5 choose “Storefront + social media”, tick the connected accounts, and edit the post's words.",
+          "Publish in Step 6. The product goes live first, then the post goes out with the product's picture and its live shop link. Step 6 tells you plainly whether the post went live.",
+          "“Social media only” works when the product page is already live (or the whole collection is being published in the same run) — a post has to link somewhere.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Step 2 will not let you continue? A print check failed. The failed check says what is wrong in plain words — the fix always happens in the studio, then save and reopen the wizard. Checks are never skippable, because the printer would get the same problem.",
+      "Publishing stopped with a review-check message in Step 6? That is the same safety check the studio runs, reading the design as saved. It names the exact problem (usually title, price, category, or artwork) — fix it in the step it belongs to and press Publish again.",
+      "You published a whole collection and it stopped partway? One design in the collection is missing its title or price. Designs already published in that run stay live; fix the one it named and publish the collection again — live designs are updated, not duplicated.",
+      "The social post did not go live but the product did? The product page is still your proof — Step 6 says why the post failed (usually an account was disconnected). Reconnect it under Integrations → Social accounts and share the product afterwards from Integrations → Share a product.",
+      "No print file yet? Step 6 shows whether one is on record. Print files are made from the canvas in the studio (“Export print files”) — publishing here does not create one, so export before orders come in.",
+    ],
+    keywords: "publish wizard steps collection price cost suggested margin destinations social storefront live product url dpi preflight publish a collection",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }
