@@ -1,95 +1,96 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/pawz-store';
+import { Sidebar } from '@/components/pawz/Sidebar';
+import { Header } from '@/components/pawz/Header';
 import { QuickActionModals } from '@/components/pawz/Modals/QuickActionModals';
+import { PortalChildrenNav } from '@/components/pawz/_shared/PortalChildrenNav';
 import { PortalShellSkeleton } from '@/components/pawz/_shared/PortalShellSkeleton';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
 import { QuickActionProvider } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
-import FabricShell from '@/components/admin/FabricShell';
-import CrmShell from '@/components/admin/CrmShell';
-import OrdersShell from '@/components/admin/OrdersShell';
-import ProductsShell from '@/components/admin/ProductsShell';
-import SupportShell from '@/components/admin/SupportShell';
-import IntegrationsShell from '@/components/admin/IntegrationsShell';
-import EcommerceShell from '@/components/admin/EcommerceShell';
-import WebsiteShell from '@/components/admin/WebsiteShell';
-import AnalyticsShell from '@/components/admin/AnalyticsShell';
-import SystemShell from '@/components/admin/SystemShell';
-import AdminUsersShell from '@/components/admin/AdminUsersShell';
-import TrustShell from '@/components/admin/TrustShell';
-import { ADMIN_NAV_TREE } from '@/lib/admin/nav-tree';
-import type { ModuleCode } from '@/lib/admin/modules';
-import './admin.css';
-import './fabric-shell.css';
+import { cn } from '@/lib/utils';
 
-// ── Shell unification (owner order 2026-10-31) ─────────────────────
-// The imported AAPawZ shell (pawz Sidebar + Header) is RETIRED here:
-// every page under (portals)/admin now renders inside the owner's
-// FabricShell — his topbar with the Menu button and mega-menu flyout,
-// the workspace tabs, and the section strip — exactly as the native
-// admin tree does. Inside it, each module's pages render inside that
-// module's OWN frame (the same shell components the native layouts
-// use), so the sidebar shows ONLY the active module's children —
-// never a dump of every module. The frame is chosen by path, the way
-// the native tree chooses it by directory layout. Modules whose route
-// collapse is still queued (the flat Accounting paths, Marketplace,
-// the studio) render under the topbar with no module frame for now.
-
-const FRAME_RULES: { prefixes: string[]; Shell: React.ComponentType<{ children: React.ReactNode }> }[] = [
-  { prefixes: ['/admin/crm', '/admin/customers', '/admin/leads', '/admin/automation'], Shell: CrmShell },
-  { prefixes: ['/admin/orders', '/admin/fulfillment', '/admin/returns', '/admin/inventory', '/admin/purchasing', '/admin/shipping'], Shell: OrdersShell },
-  { prefixes: ['/admin/products', '/admin/catalog', '/admin/categories', '/admin/listings', '/admin/brands'], Shell: ProductsShell },
-  { prefixes: ['/admin/messages', '/admin/support'], Shell: SupportShell },
-  { prefixes: ['/admin/integrations'], Shell: IntegrationsShell },
-  { prefixes: ['/admin/ecommerce'], Shell: EcommerceShell },
-  { prefixes: ['/admin/website'], Shell: WebsiteShell },
-  { prefixes: ['/admin/analytics', '/admin/reports'], Shell: AnalyticsShell },
-  { prefixes: ['/admin/trust', '/admin/trust-safety'], Shell: TrustShell },
-  { prefixes: ['/admin/users', '/admin/staff', '/admin/identity-grants', '/admin/impersonation', '/admin/onboarding', '/admin/profile'], Shell: AdminUsersShell },
-  { prefixes: ['/admin/system', '/admin/settings', '/admin/feature-flags', '/admin/audit', '/admin/financial-settings', '/admin/policies'], Shell: SystemShell },
-];
-
-function ModuleFrame({ pathname, children }: { pathname: string; children: React.ReactNode }) {
-  for (const rule of FRAME_RULES) {
-    if (rule.prefixes.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
-      const Shell = rule.Shell;
-      return <Shell>{children}</Shell>;
-    }
-  }
-  return <>{children}</>;
+// The Header's Search / ⌘K trigger routes to the Fabric search page
+// (owner ruling 2026-10-31: the imported pop-out palette is retired —
+// the Fabric search is the one search).
+function PaletteHeader(props: Omit<React.ComponentProps<typeof Header>, 'onOpenSearch'>) {
+  const router = useRouter();
+  return <Header {...props} onOpenSearch={() => router.push('/admin/crm/search')} />;
 }
-
-// The FabricShell filters its menu by the nav tree's section module
-// codes. The portal grants use the same registry at a finer grain;
-// keep only the codes the tree's sections actually carry, and fail
-// open (null = show everything) when no section code survives the
-// mapping, so a grants-vocabulary gap can never hide the admin from
-// a staff member. Owners bypass filtering entirely (handled below).
-const SECTION_MODULE_CODES = new Set(
-  ADMIN_NAV_TREE.map((s) => s.module).filter((m): m is ModuleCode => !!m),
-);
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname() ?? '';
 // eslint-disable-next-line react-hooks/set-state-in-effect
   const [hasHydrated, setHasHydrated] = useState(false);
   const {
     currentUser,
+    activeSection,
     setActiveSection,
+    mobileOpen,
+    setMobileOpen,
+    isSidebarCollapsed,
+    toggleSidebar,
+    selectedLocation,
+    setSelectedLocation,
+    locations,
     activeModal,
     setActiveModal,
   } = useAppStore();
 
   // Shell locations = the ACTIVE tenant's real tenant_locations.
-  // (Kept from the imported layout: portal pages read locations from
-  // the store even though the imported header that displayed them is
-  // retired.)
+  // Switching tenant reloads the page (see switchTenant below), which
+  // re-runs this and loads the newly active tenant's locations.
   useTenantLocations('admin');
+
+  // Tenant switcher — real tenants from the API, replacing the mock
+  // zustand locations (INITIAL_LOCATIONS, Frisco TX) in the header dropdown.
+  const [switchableTenants, setSwitchableTenants] = useState<{ id: string; name: string; tenant_type: string; is_master: boolean }[]>([]);
+  const [activeTenantId, setActiveTenantId] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/tenants/switchable', { cache: 'no-store' });
+        const json = await res.json().catch(() => ({}));
+        if (cancelled || !res.ok) return;
+        setSwitchableTenants(json.data || []);
+        setActiveTenantId(json.current_tenant_id || null);
+      } catch { /* header degrades to no switcher */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const switchTenant = async (name: string) => {
+    const t = switchableTenants.find((x) => x.name === name);
+    if (!t) return;
+    try {
+      const res = await fetch('/api/admin/tenants/active', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tenant_id: t.id }),
+      });
+      if (!res.ok) return;
+      window.location.reload();
+    } catch { /* ignore */ }
+  };
+
+  const activeTenantName =
+    switchableTenants.find((t) => t.id === activeTenantId)?.name ||
+    (switchableTenants.length === 1 ? switchableTenants[0].name : selectedLocation);
+
+  // Franchise gating: is the ACTIVE tenant the master? Derived from the
+  // same switchable-tenants payload (is_master per tenant). Unknown
+  // (payload not yet loaded / tenant not listed) fails open to master —
+  // the API-level guard in requireModuleApi is the enforcement; this
+  // only shapes navigation. Child tenants lose the master-only nav
+  // (Marketplace, Trust & Safety, AI Ops, policies, template assignment)
+  // at every role, owner included.
+  const isMasterTenant =
+    switchableTenants.find((t) => t.id === activeTenantId)?.is_master ?? true;
 
   // Navigate to a section — updates state AND routes to the URL
   const navigate = (section: DawgNavSection) => {
@@ -160,7 +161,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // modulePermissions map plus is_owner.
   //
   // FAIL OPEN: allowedModules stays null when the fetch can't complete
-  // (network, table missing, no portal row) — the shell then shows
+  // (network, table missing, no portal row) — the header then shows
   // everything instead of locking an admin out. A successful fetch with an
   // empty grant set is real data and IS applied (deny). Owner bypasses.
   const [allowedModules, setAllowedModules] = useState<string[] | null>(null);
@@ -197,7 +198,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             .filter(([, level]) => level && level !== 'none')
             .map(([key]) => key),
         );
-      } catch { /* fail open — shell shows everything */ }
+      } catch { /* fail open — header shows everything */ }
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,28 +228,61 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // callback contract.
   const handleAddCustomer = (_newCust: Partial<Customer>) => {};
 
-  // FabricShell menu filter: owner and fail-open states pass null
-  // (show everything); otherwise the section-level codes the user's
-  // grants carry. If none of the grants map to a section code, fail
-  // open rather than render an empty menu.
-  const shellAllowedModules: ModuleCode[] | null = (() => {
-    if (isOwner || allowedModules === null) return null;
-    const mapped = allowedModules.filter((k): k is ModuleCode =>
-      SECTION_MODULE_CODES.has(k as ModuleCode),
-    );
-    return mapped.length > 0 ? mapped : null;
-  })();
-
   return (
     <QuickActionProvider>
     <TenantSubscriptionGate />
-    <FabricShell
-      allowedModules={shellAllowedModules}
-      email={currentUser.email ?? null}
-      role={isOwner ? 'Platform Admin' : currentUser.role ?? null}
-    >
-      <ModuleFrame pathname={pathname}>{children}</ModuleFrame>
-    </FabricShell>
+    <div className="h-screen w-screen flex overflow-hidden bg-background text-foreground antialiased font-sans">
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={navigate}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        selectedLocation={selectedLocation}
+        onSelectLocation={setSelectedLocation}
+        locationsList={locations}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={toggleSidebar}
+        variant="admin"
+        tenantIsMaster={isMasterTenant}
+      />
+
+      {/* Scroll law (owner, 2026-10-30): <main> IS the scroll region and the
+          header sticks to its top — content scrolls UNDER the header instead
+          of the header consuming a fixed slice of workspace height (which
+          truncated viewport-sized workspaces like the studio canvas). */}
+      <main className={cn(
+        'flex-1 h-full overflow-y-auto overflow-x-hidden custom-scrollbar bg-background text-foreground',
+        isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-60',
+        'transition-[margin] duration-200 ease-in-out'
+      )}>
+        <PaletteHeader
+          onOpenMobileMenu={() => setMobileOpen(true)}
+          currentDate={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+          onNavigateSection={navigate}
+          activeSection={activeSection}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebarCollapse={toggleSidebar}
+          onOpenQuickAction={(action) => setActiveModal(action)}
+          onSignOut={() => {
+            fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+            useAppStore.getState().setUser(null);
+            router.replace('/admin-login');
+          }}
+          currentUser={currentUser}
+          selectedLocation={activeTenantName}
+          onSelectLocation={switchTenant}
+          locationsList={switchableTenants.map((t) => t.name)}
+          allowedModules={allowedModules}
+          isOwner={isOwner}
+          isMasterTenant={isMasterTenant}
+          tenantName={activeTenantName}
+        />
+
+        <div className="flex-1 overflow-y-auto custom-scrollbar bg-background">
+          <PortalChildrenNav />
+          {children}
+        </div>
+      </main>
 
       <QuickActionModals
         activeModal={activeModal}
@@ -258,11 +292,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onNavigateSection={navigate}
       />
 
-      {/* The imported pawz Sidebar + Header + PortalChildrenNav were
-          retired by the shell unification above (owner order
-          2026-10-31): the pages now render under the owner's
-          FabricShell with per-module frames. The components stay on
-          disk (preservation) — other portals still mount them. */}
+      {/* The imported GlobalCommandPalette pop-out was mounted here until
+          2026-10-31 — retired by owner ruling; the Header Search trigger
+          and ⌘K now route to the Fabric search page (/admin/crm/search).
+          The palette component stays on disk, unmounted (preservation). */}
+    </div>
     </QuickActionProvider>
   );
 }
