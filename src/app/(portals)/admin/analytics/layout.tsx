@@ -1,13 +1,12 @@
-
+import AnalyticsShell from "@/components/admin/AnalyticsShell";
 
 /**
- * Analytics module pages: dashboard and Reports Explorer.
- *
- * Module framing: the (portals)/admin layout's ModuleFrame router
- * renders this module's shell around every route in this tree — one
- * frame per route, no second shell here (double-sidebar fix,
- * 2026-11-01). This layout stays for its CSS scope.
+ * Analytics & Reports module frame: the fixed Analytics sidebar
+ * (Accounting pattern, via AnalyticsShell — the same treatment the
+ * Orders, CRM, Support Desk, Ecommerce and Website modules shipped
+ * with) wraps every page under /admin/analytics: Dashboard and
+ * Reports Explorer.
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {
+  return <AnalyticsShell>{children}</AnalyticsShell>;
 }

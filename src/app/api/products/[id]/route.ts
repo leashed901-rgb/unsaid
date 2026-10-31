@@ -7,11 +7,12 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const TENANT_ID = getTenantId();
 
 export async function GET(
   _req: NextRequest,
@@ -49,6 +50,7 @@ export async function GET(
     const { data: sp } = await supabase
       .from("supplier_catalog_products")
       .select("id, supplier_id, external_id, name, brand_name, category_id, image_url, images")
+      .eq("is_hidden", false)
       .eq("id", id)
       .maybeSingle();
     if (!sp) return NextResponse.json({ error: "Product not found" }, { status: 404 });

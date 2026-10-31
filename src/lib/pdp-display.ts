@@ -1,5 +1,5 @@
 /**
- * PDP display helpers — ported from allaboutpawz `market-ui.tsx` so the
+ * PDP display helpers — ported from unsaidmemories `market-ui.tsx` so the
  * product page renders supplier names exactly the way the reference app
  * does: leading separator junk stripped, flattened-variant " - Default"
  * tails removed, doubled import names collapsed ("Aquarium Stand 60x…

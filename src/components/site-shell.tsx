@@ -5,11 +5,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Truck, User, X, Instagram, Youtube, Mail,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
+import { AssistantPanel } from "@/components/assistant-panel";
+import { AccountFlyout } from "@/components/account-flyout";
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { OPEN_PREFERENCES_EVENT } from "@/lib/consent";
+import { PagePopup } from "@/components/page-popup";
 
 // SiteShell wraps every page with the storefront chrome:
 // - announcement bar
@@ -26,6 +31,77 @@ import { FooterColumn, type FooterLink } from "@/components/footer-column";
 // needed.
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  // Announcement banner from Website → CMS & Content. Falls back
+  // to the built-in line when no banner is saved (or while loading),
+  // so the bar always says something true.
+  const [banner, setBanner] = useState<{ text: string; link: string | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/public/site-banner")
+      .then((r) => r.json())
+      .then((d) => {
+        if (live && d?.text) setBanner({ text: d.text, link: d.link ?? null });
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // Per-page banner (Website → Banners): the ONE published banner for
+  // this exact page, if any. When one exists it REPLACES the global
+  // strip above — never both, never boxed, never stacked. The bar
+  // stays the same full-width strip; only its words, colors and
+  // optional full-bleed image change.
+  // (pathname is declared here, above this effect, because the
+  // component's original declaration sat below it and TS rightly
+  // refused the use-before-declaration.)
+  const pathname = usePathname();
+  const [pageBanner, setPageBanner] = useState<{
+    title: string; body: string; cta_label: string; cta_href: string;
+    bg_color: string; text_color: string; image_url: string; dismissible: boolean;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setPageBanner(null);
+    fetch(`/api/public/website/banners?placement=${encodeURIComponent(pathname)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (live) setPageBanner(d?.banner ?? null);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, [pathname]);
+
+  // Website Settings for the chrome: the footer's Privacy/Terms
+  // destinations and the cookie notice copy, from Website → Settings.
+  // Nulls (or a failed fetch) leave the built-in defaults below in
+  // place — the same fallback contract as the banner above.
+  const [siteSettings, setSiteSettings] = useState<{
+    cookieConsentText: string | null;
+    privacyPolicyUrl: string | null;
+    termsUrl: string | null;
+  } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/public/site-settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (live && d) {
+          setSiteSettings({
+            cookieConsentText: d.cookieConsentText ?? null,
+            privacyPolicyUrl: d.privacyPolicyUrl ?? null,
+            termsUrl: d.termsUrl ?? null,
+          });
+        }
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const cartCount = useStore((s) => s.cartCount);
   const quickProduct = useStore((s) => s.quickProduct);
@@ -33,20 +109,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const added = useStore((s) => s.added);
   const searchOpen = useStore((s) => s.searchOpen);
   const mobileMenu = useStore((s) => s.mobileMenu);
+  const assistantOpen = useStore((s) => s.assistantOpen);
+  const accountOpen = useStore((s) => s.accountOpen);
 
   const closeQuickAdd = useStore((s) => s.closeQuickAdd);
   const setSize = useStore((s) => s.setSize);
   const addToBag = useStore((s) => s.addToBag);
   const setSearchOpen = useStore((s) => s.setSearchOpen);
   const setMobileMenu = useStore((s) => s.setMobileMenu);
+  const setAssistantOpen = useStore((s) => s.setAssistantOpen);
+  const setAccountOpen = useStore((s) => s.setAccountOpen);
 
   // Lock body scroll when any overlay is open. This is the only effect the
   // shell needs — it syncs an external system (document.body) with React
   // state, which is exactly what effects are for.
   useEffect(() => {
-    document.body.style.overflow = quickProduct || mobileMenu || searchOpen ? "hidden" : "";
+    document.body.style.overflow =
+      quickProduct || mobileMenu || searchOpen || assistantOpen || accountOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [quickProduct, mobileMenu, searchOpen]);
+  }, [quickProduct, mobileMenu, searchOpen, assistantOpen, accountOpen]);
 
   // ── Live search (Algolia-backed via /api/search) ───────────
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,35 +155,40 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // Footer link maps — real App Router routes.
+  // Footer link maps — the owner's structure, from his HTML (the
+  // five-column footer his stylesheet was built for: .footer-top is
+  // 1.35fr + repeat(5, 1fr)): Explore / Our world / Help & care /
+  // Inspirations / Collections, every link a real route (crawl-verified).
   const exploreLinks: FooterLink[] = [
     { label: "Shop all products", href: "/shop" },
     { label: "Best sellers", href: "/shop" },
     { label: "New arrivals", href: "/shop" },
     { label: "Bundles & gifts", href: "/shop" },
-    { label: "UnSaid signature line", href: "/signature" },
+    { label: "UnSaid signature line", href: "/collections/kin-score" },
   ];
   const ourWorldLinks: FooterLink[] = [
-    { label: "How it works", href: "/our-world/how-it-works" },
-    { label: "Gift finder", href: "/our-world/gift-finder" },
-    { label: "Guides & stories", href: "/our-world/guides-stories" },
-    { label: "KinnectAI", href: "/our-world/kinnectai" },
-    { label: "Our story", href: "/our-world/our-story" },
+    { label: "How it works", href: "/how-it-works" },
+    { label: "Gift finder", href: "/gift-finder" },
+    { label: "Guides & stories", href: "/guides-stories" },
+    { label: "KinnectAI", href: "/kinnectai" },
+    { label: "Our story", href: "/our-story" },
+    { label: "Advertise with us", href: "/advertise" },
   ];
   const helpLinks: FooterLink[] = [
-    { label: "Contact us", href: "/help/contact-us" },
+    { label: "Help Center", href: "/help" },
+    { label: "Contact us", href: "/contact" },
     { label: "FAQ", href: "/help/faq" },
-    { label: "Shipping & returns", href: "/help/shipping-returns" },
-    { label: "Track your order", href: "/help/track-your-order" },
-    { label: "Size guide", href: "/help/size-guide" },
-    { label: "Login", href: "/help/login" },
+    { label: "Shipping & returns", href: "/shipping-returns" },
+    { label: "Track your order", href: "/track-order" },
+    { label: "Size guide", href: "/size-guide" },
+    { label: "Login", href: "/login" },
   ];
   const inspirationsLinks: FooterLink[] = [
-    { label: "Funeral homes", href: "/our-world" },
-    { label: "Senior living", href: "/our-world" },
-    { label: "Schools & hospitals", href: "/our-world" },
-    { label: "Wedding planners", href: "/our-world" },
-    { label: "Corporate gifting", href: "/our-world" },
+    { label: "Funeral homes", href: "/funeral-homes" },
+    { label: "Senior living", href: "/senior-living" },
+    { label: "Schools & hospitals", href: "/schools-hospitals" },
+    { label: "Wedding planners", href: "/wedding-planners" },
+    { label: "Corporate gifting", href: "/corporate-gifting" },
   ];
   const collectionsLinks: FooterLink[] = [
     { label: "Kin Keeper Month", href: "/collections/kin-keeper-month" },
@@ -113,12 +199,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   // Admin routes and the marketplace are standalone workspaces — no storefront
   // chrome. The marketplace has its own sidebar + topbar (see marketplace.css)
-  // copied verbatim from the user's HTML mockup.
-  const pathname = usePathname();
+  // copied verbatim from the user's HTML mockup. The auth pages (login,
+  // signup, and the /advertise advertiser door) likewise render bare, in
+  // the AuthShell pattern.
+  // (pathname is declared above, with the other hooks.)
   if (
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/ads") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
+    pathname.startsWith("/advertise") ||
     pathname.startsWith("/auth/")
   ) {
     return <>{children}</>;
@@ -126,9 +216,42 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {pageBanner ? (
+        <div
+          className="announcement"
+          style={{
+            background: pageBanner.bg_color,
+            color: pageBanner.text_color,
+            ...(pageBanner.image_url
+              ? { backgroundImage: `url(${pageBanner.image_url})`, backgroundSize: "cover", backgroundPosition: "center" }
+              : {}),
+          }}
+        >
+          <span className="announce-dot" />{" "}
+          {pageBanner.cta_href ? (
+            <Link href={pageBanner.cta_href} style={{ color: "inherit", textDecoration: "none" }}>
+              {pageBanner.title || pageBanner.body} <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>{pageBanner.title || pageBanner.body} <ArrowRight size={13} /></>
+          )}
+        </div>
+      ) : (
       <div className="announcement">
-        <span className="announce-dot" /> A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} />
+        <span className="announce-dot" />{" "}
+        {banner ? (
+          banner.link ? (
+            <Link href={banner.link} style={{ color: "inherit", textDecoration: "none" }}>
+              {banner.text} <ArrowRight size={13} />
+            </Link>
+          ) : (
+            <>{banner.text} <ArrowRight size={13} /></>
+          )
+        ) : (
+          <>A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} /></>
+        )}
       </div>
+      )}
 
       <header className="site-header">
         <button className="icon-btn mobile-menu-trigger" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
@@ -149,17 +272,32 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link className="nav-link simple-link" href="/signature">UnSaid signature</Link>
         </nav>
         <div className="header-actions">
+          <button
+            className="icon-btn"
+            aria-label="Ask Kinnect AI"
+            title="Kinnect AI shopping assistant"
+            onClick={() => setAssistantOpen(true)}
+          >
+            <img src="/kinnect-logo.png" alt="Kinnect AI" width={22} height={22} style={{ borderRadius: 4 }} />
+          </button>
           <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={20} />
           </button>
-          <Link className="account-link" href="/help/login">Account</Link>
           <button
+            className="icon-btn"
+            aria-label="Account"
+            aria-haspopup="dialog"
+            onClick={() => setAccountOpen(true)}
+          >
+            <User size={20} />
+          </button>
+          <Link
             className="bag-btn"
+            href="/cart"
             aria-label={`Shopping bag, ${cartCount} items`}
-            onClick={() => alert(cartCount ? `Your bag has ${cartCount} item(s). Checkout integration is a next step.` : "Your bag is ready for something meaningful.")}
           >
             <ShoppingBag size={19} /><span>Bag</span><b>{cartCount}</b>
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -184,6 +322,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <div className="art-orb" />
               </div>
             </div>
+            {/* Every mega menu renders its groups from the menu config
+                (src/lib/catalog.ts). Shop = the 13 departments in 4
+                groups, no subcategories. */}
             <div className="mega-groups">
               {menus[activeMenu].groups.map((group) => (
                 <div className="mega-group" key={group.title}>
@@ -210,7 +351,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-top">
           <div className="footer-brand">
             <Link className="wordmark footer-wordmark" href="/" aria-label="UnSaid home">un<span>said</span><i>®</i></Link>
-            <p>For all the things you<br />never quite say.</p>
+            <p>For all the things<br />you never quite say.</p>
             <div className="social-links">
               <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
               <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
@@ -224,11 +365,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <FooterColumn title="Collections" links={collectionsLinks} />
         </div>
         <div className="footer-bottom">
-          <span>© 2025 UnSaid. Made with meaning.</span>
+          <span>© Unsaid Memories. Part of the KinnectAI family of products.</span>
           <div>
-            <Link href="/help/faq">Privacy</Link>
-            <Link href="/help/faq">Terms</Link>
-            <Link href="/help/faq">Accessibility</Link>
+            <Link href={siteSettings?.privacyPolicyUrl ?? "/help/privacy"}>Privacy</Link>
+            <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
+            <Link href="/help/accessibility">Accessibility</Link>
+            <Link href="/sitemap">Sitemap</Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREFERENCES_EVENT))}
+              style={{ background: "none", border: 0, cursor: "pointer", padding: 0, font: "inherit", color: "inherit" }}
+            >
+              Cookie preferences
+            </button>
           </div>
           <span className="footer-location">Designed for connection <span>✳</span></span>
         </div>
@@ -268,7 +417,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="option-label size-label">
                 <span>Choose size</span>
-                <Link href="/help/size-guide">Size guide</Link>
+                <Link href="/size-guide">Size guide</Link>
               </div>
               <div className="size-options">
                 {quickProduct.sizes.map((s) => (
@@ -374,12 +523,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <X size={22} />
               </button>
             </div>
-            {Object.entries(menus).map(([key, menu]) => (
-              <details key={key} className="mobile-menu-group">
-                <summary>{key}<Plus size={16} /></summary>
-                {menu.groups.flatMap((g) => g.links).map((link) => (
+            {/* Shop departments — the same 13 departments in 4 groups
+                as the desktop mega menu (menus.Shop.groups); no
+                subcategories, consistent by construction. */}
+            {menus.Shop.groups.map((group) => (
+              <details key={group.title} className="mobile-menu-group">
+                <summary>{group.title}<Plus size={16} /></summary>
+                {group.links.map((link) => (
                   <Link
-                    key={link.label}
+                    key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenu(false)}
                   >
@@ -388,6 +540,22 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 ))}
               </details>
             ))}
+            {Object.entries(menus)
+              .filter(([key]) => key !== "Shop")
+              .map(([key, menu]) => (
+                <details key={key} className="mobile-menu-group">
+                  <summary>{key}<Plus size={16} /></summary>
+                  {menu.groups.flatMap((g) => g.links).map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMobileMenu(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </details>
+              ))}
             <Link
               href="/shop"
               className="button button-dark drawer-cta"
@@ -398,6 +566,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </aside>
         </div>
       )}
+
+      {/* Shopping assistant + account flyout + cookie consent. */}
+      <AssistantPanel />
+      <AccountFlyout />
+      <PagePopup />
+      <CookieConsent />
     </>
   );
 }

@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdmin } from "@/lib/admin/gate";
 import { slugifyCollectionName } from "@/lib/collection-builder";
+import { resolveBuilderDesigns } from "@/lib/fabric/builder-designs";
 
 export const dynamic = "force-dynamic";
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const PLATFORM_TENANT_ID = getTenantId();
 
 /**
  * POST /api/admin/collections/builder/publish
@@ -26,6 +29,8 @@ const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
  * shirt shipping separately without an explicit override.
  */
 export async function POST(req: NextRequest) {
+  const gate = await requireAdmin();
+  if (gate.error) return gate.error;
   try {
     const supabase = createServerClient();
     const body = await req.json();
@@ -46,25 +51,20 @@ export async function POST(req: NextRequest) {
     }
 
     // ── 1. Resolve designs + suppliers for the conflict gate ──
-    const { data: designs, error: designsError } = await supabase
+    // Separate lookups, not PostgREST embeds — the embed path does
+    // not exist in the real schema (see builder-designs.ts).
+    const { data: designRows, error: designsError } = await supabase
       .from("designs")
-      .select(
-        `
-        id, name, supplier_catalog_product_id,
-        supplier_catalog_products ( id, name, supplier_id, category_id, image_url,
-          suppliers ( id, name, slug ) )
-      `,
-      )
+      .select("id, name, status, supplier_catalog_product_id, updated_at")
       .in("id", designIds);
     if (designsError) throw designsError;
-    if (!designs?.length) {
+    if (!designRows?.length) {
       return NextResponse.json({ error: "No designs found" }, { status: 404 });
     }
+    const designs = await resolveBuilderDesigns(supabase, designRows);
 
     const supplierIds = new Set(
-      (designs as any[])
-        .map((d) => d.supplier_catalog_products?.suppliers?.id ?? d.supplier_catalog_products?.supplier_id)
-        .filter(Boolean),
+      designs.map((d) => d.supplier_id).filter(Boolean),
     );
     if (supplierIds.size > 1 && !forceMultiSupplier) {
       return NextResponse.json(
@@ -110,18 +110,28 @@ export async function POST(req: NextRequest) {
       // Already published via an earlier design_publication?
       const { data: pub } = await supabase
         .from("design_publications")
-        .select("id, product_variant_id, product_variants ( id, product_id )")
+        .select("id, product_variant_id")
         .eq("design_id", d.id)
         .eq("status", "published")
         .limit(1)
         .maybeSingle();
 
-      let productId: string | null =
-        (pub as any)?.product_variants?.product_id ?? null;
+      let productId: string | null = null;
+      if (pub?.product_variant_id) {
+        const { data: variantRow } = await supabase
+          .from("product_variants")
+          .select("product_id")
+          .eq("id", pub.product_variant_id)
+          .single();
+        productId = variantRow?.product_id ?? null;
+      }
       let created = false;
 
       if (!productId) {
-        const cp = d.supplier_catalog_products;
+        const cp = {
+          category_id: d.catalog_category_id,
+          name: d.catalog_product_name,
+        };
         const productSlugBase = slugifyCollectionName(d.name) || `design-${d.id.slice(0, 8)}`;
         let productSlug = productSlugBase;
         const { data: slugTaken } = await supabase

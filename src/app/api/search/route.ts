@@ -8,11 +8,11 @@ import { productSlug } from "@/lib/product-slug";
 // ILIKE search so search works immediately even before the Algolia sync.
 // Returns hits with a ready-to-use product slug for /product/[slug] links.
 
-const ALGOLIA_APP_ID = process.env.ALGOLIA_APP_ID;
-// Prefer the write key for server-side search — the search key in .env is
-// invalid (403). This is safe: the route is server-side only, the key never
-// reaches the browser. Falls back to the search key if that's all that's set.
-const ALGOLIA_SEARCH_KEY = process.env.ALGOLIA_WRITE_API_KEY || process.env.ALGOLIA_SEARCH_API_KEY;
+// Algolia keys resolve through the Connections vault (saved key wins,
+// env fallback) so the Connections & Keys page tells the truth for
+// shopper search too. Prefer the write key server-side — the route is
+// server-side only, the key never reaches the browser.
+import { getIntegrationKey } from "@/lib/integrations/keys";
 const INDEX = process.env.ALGOLIA_PRODUCTS_INDEX || "unsaid_products";
 
 type SearchHit = {
@@ -31,6 +31,10 @@ export async function GET(req: NextRequest) {
   }
 
   // ── Algolia fast path ──────────────────────────────────────
+  const ALGOLIA_APP_ID = await getIntegrationKey("ALGOLIA_APP_ID");
+  const ALGOLIA_SEARCH_KEY =
+    (await getIntegrationKey("ALGOLIA_WRITE_API_KEY")) ||
+    (await getIntegrationKey("ALGOLIA_SEARCH_API_KEY"));
   if (ALGOLIA_APP_ID && ALGOLIA_SEARCH_KEY) {
     try {
       const res = await fetch(
@@ -71,6 +75,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await supabase
       .from("supplier_catalog_products")
       .select("id, name, brand_name, image_url, external_id")
+      .eq("is_hidden", false)
       .or(
         `name.ilike.%${q}%,brand_name.ilike.%${q}%,external_id.ilike.%${q}%`,
       )

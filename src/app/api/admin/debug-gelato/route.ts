@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 // Debug endpoint — calls Gelato API directly and returns raw response
 // so we can see what fields are available and fix the sync adapter.
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const gelatoKey = process.env.GELATO_API_KEY;
   if (!gelatoKey) {
     return NextResponse.json({ error: "No GELATO_API_KEY set" }, { status: 500 });

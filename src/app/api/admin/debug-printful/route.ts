@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 // Debug endpoint — calls Printful V1 API from Vercel
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const printfulKey = process.env.PRINTFUL_API_KEY;
   if (!printfulKey) return NextResponse.json({ error: "No PRINTFUL_API_KEY" }, { status: 500 });
 

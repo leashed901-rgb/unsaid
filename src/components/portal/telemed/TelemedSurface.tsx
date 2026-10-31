@@ -1,29 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-// lib/telemed/surfaces (the registry this file was shaped by) is not in
-// the tree — the telemed door reads live rows from /api/telemed/workbench,
-// so only the minimal contract is declared here: the surface row shape
-// and a section lookup that fails closed.
-export interface TelemedSurfaceDef {
-  table: string;
-  title: string;
-  description: string;
-  columns: { key: string; label: string }[];
-}
-
-export interface TelemedSectionDef {
-  label: string;
-  blurb: string;
-  surfaces: TelemedSurfaceDef[];
-}
-
-export function telemedSection(_slug: string): TelemedSectionDef | null {
-  // The surface registry was removed with the telemed door — no slug
-  // resolves, so the section page renders nothing rather than inventing
-  // surfaces.
-  return null;
-}
+import {
+  telemedSection,
+  type TelemedSurfaceDef,
+} from "@/lib/telemed/surfaces";
 
 // ============================================================================
 // TelemedSurface — one working surface of the telemedicine portal,

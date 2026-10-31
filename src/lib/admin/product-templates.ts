@@ -125,6 +125,24 @@ export const PRODUCT_TEMPLATES: ProductTemplate[] = [
     colorOptions: GOODS_COLORS,
   },
   {
+    type: "Insulated Tumbler",
+    label: "Insulated Tumbler",
+    printArea: { x: 118, y: 168, width: 184, height: 236 },
+    silhouette: "tumbler",
+    scale: 1,
+    defaultColor: "#ffffff",
+    colorOptions: GOODS_COLORS,
+  },
+  {
+    type: "Enamel Cup",
+    label: "Enamel Cup",
+    printArea: { x: 108, y: 178, width: 204, height: 128 },
+    silhouette: "cup",
+    scale: 1,
+    defaultColor: "#ffffff",
+    colorOptions: GOODS_COLORS,
+  },
+  {
     type: "Tote Bag",
     label: "Tote Bag",
     printArea: { x: 100, y: 200, width: 220, height: 230 },
@@ -193,14 +211,16 @@ export const SHIRT_HEM_POINTS = [117, 393, 303, 393];
 export const MUG_BODY = { x: 90, y: 145, width: 235, height: 205, cornerRadius: 17 };
 export const MUG_HANDLE = { x: 322, y: 247, innerRadius: 34, outerRadius: 45, angle: 180, rotation: -90 };
 
-/* Insulated tumbler geometry — tall tapered body with a lid. */
-export const TUMBLER_BODY_POINTS = [160, 132, 260, 132, 250, 372, 170, 372];
-export const TUMBLER_LID = { x: 146, y: 110, width: 128, height: 24, cornerRadius: 10 };
+/* Tumbler geometry — tapered body with a lid band on top. */
+export const TUMBLER_BODY_POINTS = [
+  128, 128, 292, 128, 282, 402, 270, 428, 150, 428, 138, 402,
+];
+export const TUMBLER_LID = { x: 122, y: 102, width: 176, height: 26, cornerRadius: 8 };
 
-/* Enamel cup geometry — wide body, rolled rim, side handle. */
-export const CUP_BODY = { x: 118, y: 182, width: 190, height: 168, cornerRadius: 12 };
-export const CUP_RIM = { x: 110, y: 160, width: 206, height: 26, cornerRadius: 13 };
-export const CUP_HANDLE = { x: 305, y: 252, innerRadius: 24, outerRadius: 36, angle: 180, rotation: -90 };
+/* Enamel cup geometry — short wide camp cup, mug-style handle. */
+export const CUP_BODY = { x: 96, y: 158, width: 228, height: 168, cornerRadius: 12 };
+export const CUP_HANDLE = { x: 320, y: 228, innerRadius: 26, outerRadius: 36, angle: 180, rotation: -90 };
+export const CUP_RIM = { x: 96, y: 150, width: 228, height: 14, cornerRadius: 7 };
 
 /* Tote geometry */
 export const TOTE_HANDLE = { x: 210, y: 160, innerRadius: 44, outerRadius: 51, angle: 180, rotation: 180 };

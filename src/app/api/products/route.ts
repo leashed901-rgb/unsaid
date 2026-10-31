@@ -6,6 +6,7 @@ import {
   type SupplierProduct,
 } from "@/lib/supabase";
 import { getCachedCategoryProducts, resolveCategoryBySlugOrName } from "@/lib/catalog-cache";
+import { fetchProductsForStaticPath, isStaticPath } from "@/lib/static-catalog";
 
 // GET /api/products?path=apparel/men&page=2&perPage=32
 //   &search=mug&supplier=<supplier_id>&category=<category_id>
@@ -27,7 +28,8 @@ function enrich(rawProducts: SupplierProduct[], pricing: Map<string, { minPrice:
       image: p.image_url || (p.images?.[0] ?? null),
       images: p.images,
       variantCount: pr?.variantCount ?? p.variant_count ?? 0,
-      minPrice: pr?.minPrice ?? null,
+      // Her set price for the listing wins over the supplier from-price.
+      minPrice: p.listing_price ?? pr?.minPrice ?? null,
       sizes: pr?.sizes ?? [],
       colors: pr?.colors ?? [],
     };
@@ -45,8 +47,14 @@ export async function GET(req: NextRequest) {
     const perPage = Math.min(100, Math.max(1, parseInt(req.nextUrl.searchParams.get("perPage") || "32", 10) || 32));
     const offset = (page - 1) * perPage;
 
-    // ── Plain path query (no filters): shared cached fetch + name resolution ──
+    // ── Plain path query (no filters): static taxonomy paths resolve
+    //    through the static→DB mapping (identical to the SSR first
+    //    page); anything else keeps the legacy cached fetch. ──
     if (!search && !supplier && !categoryId) {
+      if (slugs.length && isStaticPath(slugs)) {
+        const r = await fetchProductsForStaticPath(path, perPage, offset);
+        return NextResponse.json({ products: r.products, total: r.total });
+      }
       const r = await getCachedCategoryProducts(path, perPage, offset);
       return NextResponse.json({ products: r.products, total: r.total });
     }

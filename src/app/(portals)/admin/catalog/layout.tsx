@@ -1,13 +1,15 @@
-
+import ProductsShell from "@/components/admin/ProductsShell";
 
 /**
- * Supplier Catalog — the Ecommerce module's catalog face.
- *
- * Module framing: the (portals)/admin layout's ModuleFrame router
- * renders this module's shell around every route in this tree — one
- * frame per route, no second shell here (double-sidebar fix,
- * 2026-11-01). This layout stays for its CSS scope.
+ * Products module frame: /admin/catalog is the Products module's
+ * Supplier Catalog face (the owner's tree, src/lib/admin/nav-tree.ts),
+ * so it renders inside the same fixed Products sidebar as
+ * /admin/products — the module's own children only, per the owner's
+ * navigation model. This page previously rendered with no module
+ * sidebar at all, straight in the shell. Its contents are unchanged
+ * apart from their design unification onto the (portals)
+ * Orders/Accounting system.
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function CatalogLayout({ children }: { children: React.ReactNode }) {
+  return <ProductsShell>{children}</ProductsShell>;
 }

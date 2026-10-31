@@ -159,6 +159,7 @@ async function fetchRecommendationsUncached(
   const { data, error } = await supabase
     .from("supplier_catalog_products")
     .select("*")
+    .eq("is_hidden", false)
     .eq("category_id", categoryId)
     .neq("id", productId)
     .not("image_url", "is", null)
@@ -189,6 +190,7 @@ async function fetchPdpPicksUncached(
   const { data, error } = await supabase
     .from("supplier_catalog_products")
     .select("*")
+    .eq("is_hidden", false)
     .not("image_url", "is", null)
     .neq("id", productId)
     .order("created_at", { ascending: false })

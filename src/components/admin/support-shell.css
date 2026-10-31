@@ -1,0 +1,46 @@
+/* Support Desk module — fixed-sidebar frame on the Accounting
+ * pattern (src/app/admin/accounting/accounting.css), scoped .sup-*,
+ * mirroring the Orders frame (orders-shell.css) rule for rule.
+ * Extends the shared fabric admin tokens, no one-off styling.
+ * Owner readable-text law: sidebar items are full ink in every
+ * state; the active item is shown by background + weight, never
+ * by fading the others. */
+.sup-shell { display: flex; gap: 24px; align-items: flex-start; }
+.sup-side {
+  width: 220px; flex: 0 0 220px; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px 10px; position: sticky; top: 88px;
+}
+.sup-side-title { font-family: "Space Grotesk", "DM Sans", sans-serif; font-weight: 700; font-size: 15px; padding: 0 10px 10px; color: var(--ink); }
+.sup-side-item { display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink); font-size: 13px; text-decoration: none; }
+.sup-side-item:hover { background: #f2efff; }
+.sup-side-item.active { background: #f2efff; font-weight: 700; }
+.sup-body { flex: 1; min-width: 0; }
+/* The sticky header is each page's OWN title bar (.fabric-page-head):
+ * the frame makes it sticky at the top of the scrolling column —
+ * no page is edited and no title is duplicated. top:-26px tucks the
+ * bar flush against the shell pane's top edge (the pane pads 26px);
+ * the offsetting negative margin / top padding keep the bar's
+ * in-flow position pixel-identical until it sticks, and the bottom
+ * padding (12px + the kept 12px margin = the original 24px) gives
+ * it a covered cushion while content scrolls beneath.
+ * The background MUST be the literal canvas color, never var(--soft):
+ * --soft is defined only on .fabric-admin (admin.css), and FabricShell
+ * renders that class only in the full shell — workspace tab frames
+ * render .f-embed with no .fabric-admin ancestor, so the variable is
+ * undefined there, the declaration is invalid, and the stuck bar came
+ * out transparent: sticky worked, but rows streamed straight through
+ * the title (verified in a real tab frame, 2026-10-30). #f7f7fa is
+ * --soft's exact value and the canvas both contexts paint (.f-view
+ * in the shell, .f-embed in frames), so the bar is opaque in both. */
+.sup-body .fabric-page-head {
+  position: sticky; top: -26px; z-index: 6;
+  background: #f7f7fa;
+  margin-top: -38px; padding-top: 38px;
+  padding-bottom: 12px; margin-bottom: 12px;
+}
+@media (max-width: 900px) {
+  .sup-shell { flex-direction: column; }
+  .sup-side { width: 100%; flex: none; position: static; }
+  .sup-body { width: 100%; }
+}
+@media print { .sup-side { display: none; } }

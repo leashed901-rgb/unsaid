@@ -6,10 +6,6 @@
 export type DawgNavSection =
   | "dashboard"
   | "customers"
-  | "pets"
-  | "appointments"
-  | "grooming-records"
-  | "pos"
   | "calendar"
   | "services"
   | "staff"

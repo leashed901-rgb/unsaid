@@ -1,12 +1,4 @@
-// lib/lms/authors no longer exists — the author shape the card renders
-// is declared here (fields come straight from the LMS course record).
-interface CourseAuthor {
-  name: string | null;
-  title?: string | null;
-  credentials?: string | null;
-  bio?: string | null;
-  expertise: string[];
-}
+import type { CourseAuthor } from '@/lib/lms/authors';
 
 // Learner-facing author card: who wrote/taught this course, with
 // their credentials, and whether the course is state-board approved.

@@ -5,7 +5,7 @@ import { createAuthClient } from "@/lib/supabase/server";
  * Resolve the signed-in customer from the Supabase session cookie.
  * Returns { supabase, user } on success, or a 401 NextResponse on failure.
  *
- * Adapted from the allaboutpawz gate pattern (requireAdminApi) — same shape,
+ * Adapted from the unsaidmemories gate pattern (requireAdminApi) — same shape,
  * but for customer sessions instead of admin API keys.
  */
 export async function requireCustomer() {

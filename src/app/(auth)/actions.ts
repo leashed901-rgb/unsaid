@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
+import { createServerClient } from "@/lib/supabase";
 
 export type AuthResult = { error?: string };
 
@@ -64,6 +65,25 @@ export async function signUp(
 
   if (error) {
     return { error: error.message };
+  }
+
+  // Create the profiles row so /api/customers/me has a display_name +
+  // member_since. The service-role client is used because the auth client
+  // may not have a session yet (email confirmation pending).
+  if (data.user) {
+    try {
+      const sb = createServerClient();
+      await sb.from("profiles").upsert(
+        {
+          id: data.user.id,
+          email: data.user.email ?? email,
+          display_name: email.split("@")[0],
+        },
+        { onConflict: "id" }
+      );
+    } catch {
+      // non-fatal — the auth user exists; profile can be patched later
+    }
   }
 
   revalidatePath("/", "layout");

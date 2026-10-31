@@ -55,9 +55,16 @@ import {
   type SupplierVariant,
 } from "@/lib/supabase";
 import { getCachedRecommendations, getPdpPicks } from "@/lib/catalog-cache";
-import { ProductDetail, type PdpRecord } from "./product-detail";
+import { fetchListingOverride } from "@/lib/catalog-overrides";
+import {
+  ProductDetail,
+  type PdpCustomizerData,
+  type PdpRecord,
+} from "./product-detail";
+import { resolveTemplate } from "@/lib/fabric/templates";
 import { parseProductId, productSlug } from "@/lib/product-slug";
 import { displayTitle } from "@/lib/pdp-display";
+import { LicenseeAdSlot } from "@/components/ads/licensee-ad-slot";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://unsaid-leashed.vercel.app";
 
@@ -358,12 +365,26 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     "product row",
   );
   if (error || !product) return { status: "missing" };
-  const typedProduct = product as SupplierProduct;
+  // Staff-hidden catalog products are not shoppable (admin catalog
+  // publish/hide writes supplier_catalog_products.is_hidden).
+  if ((product as any).is_hidden) return { status: "missing" };
+  // The owner's listing edits win on the product page too — her name and
+  // her shelf replace the mirrored supplier values before every leg
+  // below reads them (the same catalog_listing_overrides the joined
+  // catalog read applies; her description is swapped in further down).
+  const listingOverride = await fetchListingOverride(id).catch(() => null);
+  const typedProduct = (listingOverride
+    ? {
+        ...(product as SupplierProduct),
+        name: listingOverride.name ?? (product as SupplierProduct).name,
+        category_id: listingOverride.category_id ?? (product as SupplierProduct).category_id,
+      }
+    : product) as SupplierProduct;
 
   // EVERY leg below depends only on the product row — run them all
   // concurrently. Sequential awaits are what multiplied a slow spell
   // (§4 in the header).
-  const [variantsLeg, categoryInfo, reviewRows, recommendations, picksRaw] = await Promise.all([
+  const [variantsLeg, categoryInfo, reviewRows, recommendations, picksRaw, customizer] = await Promise.all([
     // Variants — ONE attempt, ONE bounded fallback, never a retry loop.
     (async (): Promise<{
       variants: SupplierVariant[];
@@ -443,6 +464,106 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     // so they cannot collide with the same-category related rail; the
     // no-category edge case is deduped after both resolve.
     getPdpPicks(id, typedProduct.category_id, []).catch(() => []),
+
+    // PDP customizer — present only when this product is a design base
+    // (published designs target it) or a published design's own product
+    // (its mirror). Artworks = the published designs on that base, with
+    // their Front-surface nodes for the live mockup preview; the print
+    // grid + trim come from the same template resolution the studio
+    // uses. Degrades to null — most catalog products have no designs.
+    (async (): Promise<PdpCustomizerData | null> => {
+      try {
+        const { data: rel } = await withCeiling(
+          supabase
+            .from("designs")
+            .select("id, supplier_catalog_product_id, published_product_id")
+            .eq("status", "published")
+            .or(`supplier_catalog_product_id.eq.${id},published_product_id.eq.${id}`),
+          10_000,
+          "customizer relations",
+        );
+        if (!rel?.length) return null;
+        const own = rel.find((r) => r.published_product_id === id);
+        const baseId = (own?.supplier_catalog_product_id as string) ?? id;
+
+        const [{ data: designs }, { data: baseProd }, { data: baseSpecs }] =
+          await Promise.all([
+            withCeiling(
+              supabase
+                .from("designs")
+                .select("id, name, product_title, canvas_state, garment_color")
+                .eq("status", "published")
+                .eq("supplier_catalog_product_id", baseId),
+              10_000,
+              "customizer designs",
+            ),
+            withCeiling(
+              supabase
+                .from("supplier_catalog_products")
+                .select("name, image_url")
+                .eq("id", baseId)
+                .single(),
+              10_000,
+              "customizer base product",
+            ),
+            withCeiling(
+              supabase
+                .from("supplier_catalog_variants")
+                .select("print_specs")
+                .eq("supplier_catalog_product_id", baseId)
+                .limit(24),
+              10_000,
+              "customizer base specs",
+            ),
+          ]);
+        if (!designs?.length || !baseProd) return null;
+        const template = resolveTemplate(
+          baseProd as { name: string; image_url: string | null },
+          (baseSpecs ?? []) as { print_specs: unknown }[],
+        );
+        const ownIds = new Set(
+          rel.filter((r) => r.published_product_id === id).map((r) => r.id as string),
+        );
+        const artworks = designs
+          .map((d) => {
+            const cs: Record<string, unknown> = (d.canvas_state as Record<string, unknown>) ?? {};
+            // Shopper customizations are private derivatives of a
+            // published artwork (they carry a `customization` block) —
+            // never offer them as artworks to the next shopper.
+            if (cs.customization) return null;
+            const surfaces = cs.surfaces as Record<string, unknown[]> | undefined;
+            const frontNodes =
+              cs.version === 2 && surfaces
+                ? (surfaces.Front ?? [])
+                : Array.isArray(cs.nodes)
+                  ? (cs.nodes as unknown[])
+                  : [];
+            return {
+              id: d.id as string,
+              name: (d.product_title as string) || (d.name as string),
+              frontNodes,
+              garmentColor: (d.garment_color as string | null) ?? null,
+              isOwn: ownIds.has(d.id as string),
+            };
+          })
+          .filter((a): a is NonNullable<typeof a> => !!a && a.frontNodes.length > 0);
+        if (!artworks.length) return null;
+        return {
+          baseProductId: baseId,
+          trim: template.stage.trim,
+          spec: {
+            widthPx: template.spec.widthPx,
+            heightPx: template.spec.heightPx,
+            dpi: template.spec.dpi,
+          },
+          kind: template.kind,
+          artworks,
+        };
+      } catch (err) {
+        console.error("[pdp] customizer leg failed:", err instanceof Error ? err.message : err);
+        return null;
+      }
+    })(),
   ]);
 
   const variants = variantsLeg.variants;
@@ -488,14 +609,16 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   const categorySlug = categoryInfo?.slug ?? null;
   const brand = typedProduct.brand_name ?? "UnSaid";
   const title = displayTitle(typedProduct.name);
-  const description = buildDescription(
-    typedProduct,
-    brand,
-    categoryName,
-    sizes,
-    colors,
-    materials.material,
-  );
+  const description =
+    listingOverride?.description ??
+    buildDescription(
+      typedProduct,
+      brand,
+      categoryName,
+      sizes,
+      colors,
+      materials.material,
+    );
 
   const reviews = reviewRows.map((r) => ({
     id: String(r.id),
@@ -585,6 +708,13 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     sellerHref: "/shop",
     related,
     picks,
+    variants: variants.map((v) => ({
+      id: v.id,
+      size: v.size,
+      color: v.color,
+      price: v.price_snapshot,
+    })),
+    customizer,
   };
 
   return { status: "ok", record, title, brand };
@@ -703,6 +833,8 @@ export default async function ProductPage({
   return (
     <>
       <ProductDetail record={record} />
+      {/* Licensee ad slot (W5): renders nothing when no ad serves. */}
+      <LicenseeAdSlot placement="pdp_below_gallery" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}

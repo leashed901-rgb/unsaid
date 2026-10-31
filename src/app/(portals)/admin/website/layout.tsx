@@ -1,13 +1,12 @@
-
+import WebsiteShell from "@/components/admin/WebsiteShell";
 
 /**
- * Website module pages: settings, analytics, CMS.
- *
- * Module framing: the (portals)/admin layout's ModuleFrame router
- * renders this module's shell around every route in this tree — one
- * frame per route, no second shell here (double-sidebar fix,
- * 2026-11-01). This layout stays for its CSS scope.
+ * Website module frame: the fixed Website sidebar (Accounting
+ * pattern, via WebsiteShell — the same treatment the Orders, CRM,
+ * Support Desk and Ecommerce modules shipped with) wraps every
+ * page under /admin/website: Website Settings, Website Analytics,
+ * and CMS Management.
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
+  return <WebsiteShell>{children}</WebsiteShell>;
 }

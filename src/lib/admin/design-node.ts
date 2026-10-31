@@ -19,7 +19,11 @@ export interface BaseNode {
   opacity: number;
   scaleX: number;
   scaleY: number;
-  /** Locked nodes ignore hit/drag/transform in the canvas editor. */
+  /**
+   * Layer lock: a locked node still renders and exports, but cannot be
+   * dragged or transformed until unlocked. Optional — states saved
+   * before locking existed simply have it unset (unlocked).
+   */
   locked?: boolean;
 }
 
@@ -32,10 +36,11 @@ export interface TextNode extends BaseNode {
   fill: string;
   align: "left" | "center" | "right";
   width: number;
-  /** Curved text: arc radius + per-letter spacing (undefined = straight). */
-  curve?: { radius: number; spacingDeg: number };
-  lineHeight?: number;
+  /** Optional typography extensions (Konva spec additions). */
   letterSpacing?: number;
+  lineHeight?: number;
+  /** Curved lettering: letters are placed on an arc when set. */
+  curve?: { radius: number; spacingDeg: number } | null;
 }
 
 export interface RectNode extends BaseNode {
@@ -56,55 +61,86 @@ export interface CircleNode extends BaseNode {
   strokeWidth: number;
 }
 
+export interface ImageFilters {
+  brightness: number; // -1..1 (Konva Brighten)
+  contrast: number; // -100..100 (Konva Contrast)
+  saturation: number; // 0..2 (Konva HSL)
+}
+
 export interface ImageNode extends BaseNode {
   kind: "image";
   width: number;
   height: number;
   src: string;
-  /** Clip the image into a shape (composited via a cached group). */
-  mask?: ImageMask;
-  /** Source-pixel window drawn into the node box (Konva crop). */
+  /**
+   * Source-pixel crop window (Konva cropX/cropY/cropWidth/cropHeight).
+   * The node width/height stay the DISPLAY size; Konva stretches the
+   * crop window into it. Unset = the full source image.
+   */
   crop?: { x: number; y: number; width: number; height: number };
-  /** Konva filter chain values (Brighten / Contrast / HSL). */
-  filters?: { brightness: number; contrast: number; saturation: number };
-  /** Chroma-key removal: pixels within tolerance of color go transparent. */
-  chromaKey?: { color: string; tolerance: number };
-  /** Intrinsic bitmap size, reported once by the canvas (DPI auditor). */
+  /**
+   * Chroma key: pixels near `color` (hex) become transparent, with
+   * `tolerance` 0..1 feathering the edge. Applied through the Konva
+   * filter pipeline alongside brightness/contrast/saturation.
+   */
+  chromaKey?: { color: string; tolerance: number } | null;
+  /** Intrinsic pixel size of the source asset — drives the DPI auditor. */
   naturalWidth?: number;
   naturalHeight?: number;
-  /** Blend op on the canvas (only "multiply" is special-cased today). */
-  blend?: string;
+  /** Konva filter engine values (unset = no filters applied). */
+  filters?: ImageFilters;
+  /** Mockup realism: multiply weaves the fabric texture into the art. */
+  blend?: "multiply" | "normal";
+  /**
+   * Mask: the image is only visible inside this shape (a circle, a
+   * rounded rectangle, a heart, a star, or the outline of a word).
+   * Rendered by compositing inside the node's own group, so it rides
+   * the normal raster export path (PNG / print file / PDF) unchanged.
+   * Unset/null = no mask (the whole image shows).
+   */
+  mask?: ImageMask | null;
 }
-
-export type MaskShape = "circle" | "rect" | "heart" | "star" | "text";
 
 export interface ImageMask {
-  shape: MaskShape;
-  cornerRadius?: number;
-  /** For shape: "text" — the clip is the text itself. */
+  shape: "circle" | "rect" | "heart" | "star" | "text";
+  /** The word whose letterforms form the mask (shape === "text"). */
   text?: string;
   fontFamily?: string;
+  /** Corner radius for the "rect" mask, in design units. */
+  cornerRadius?: number;
 }
 
-export interface LineNode extends BaseNode {
-  kind: "line";
-  /** Flat [x1,y1,x2,y2,…] polyline, local to the node anchor. */
-  points: number[];
-  stroke: string;
-  strokeWidth: number;
-  /** Konva tension for smoothed freehand strokes (0 = straight). */
-  tension?: number;
-}
-
+/**
+ * Freehand drawing / annotation stroke (Konva.Line). Points are flat
+ * [x1, y1, x2, y2, …] in the node's local space; the node x/y anchors
+ * the stroke like every other node.
+ */
 export interface ArrowNode extends BaseNode {
   kind: "arrow";
+  /** Flat [x1, y1, x2, y2, ...] in local coords — same model as a line. */
   points: number[];
   stroke: string;
   strokeWidth: number;
+  /** Arrowhead size in design units (defaults scale with the stroke). */
   pointerLength?: number;
   pointerWidth?: number;
 }
 
+export interface LineNode extends BaseNode {
+  kind: "line";
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  /** Konva Line tension (0 = polyline, 0.5 = smooth curve). */
+  tension?: number;
+}
+
+/**
+ * A group of nodes that move, scale, rotate and lock as one unit.
+ * Children keep LOCAL coordinates (relative to the group's anchor);
+ * grouping converts surface coords → local, ungrouping converts back.
+ * Single-level by design — the studio never nests groups in groups.
+ */
 export interface GroupNode extends BaseNode {
   kind: "group";
   children: DesignNode[];
@@ -120,10 +156,46 @@ export const FONT_FAMILY_OPTIONS = [
   "Space Grotesk",
   "DM Sans",
   "Manrope",
+  "Anton",
+  "Archivo Black",
+  "Bebas Neue",
+  "Lobster",
+  "Montserrat",
+  "Oswald",
+  "Pacifico",
+  "Playfair Display",
+  "Poppins",
   "Arial",
   "Georgia",
   "Courier New",
 ] as const;
+
+/** Families served locally/system — everything else loads from Google Fonts. */
+const LOCAL_FONTS = new Set(["Arial", "Georgia", "Courier New"]);
+const fontLinkLoaded = new Set<string>();
+
+/**
+ * Load a Google Font on the fly and WAIT until the browser has it
+ * parsed (FontFace set), so Konva text renders — and exports — in the
+ * real typeface instead of falling back mid-snapshot.
+ */
+export async function loadGoogleFont(family: string): Promise<boolean> {
+  if (LOCAL_FONTS.has(family)) return true;
+  try {
+    if (!fontLinkLoaded.has(family)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}:wght@400;700&display=swap`;
+      document.head.appendChild(link);
+      fontLinkLoaded.add(family);
+    }
+    await document.fonts.load(`16px "${family}"`);
+    await document.fonts.load(`700 16px "${family}"`);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Quick text colors offered in the inspector. */
 export const TEXT_COLOR_SWATCHES = [
@@ -205,6 +277,45 @@ export function defaultCircleNode(overrides: Partial<CircleNode> = {}): CircleNo
   };
 }
 
+export function defaultArrowNode(overrides: Partial<ArrowNode> = {}): ArrowNode {
+  return {
+    id: nextId("arrow"),
+    kind: "arrow",
+    name: "Arrow",
+    x: 0,
+    y: 0,
+    points: [],
+    stroke: "#202126",
+    strokeWidth: 3,
+    pointerLength: 16,
+    pointerWidth: 13,
+    rotation: 0,
+    opacity: 1,
+    scaleX: 1,
+    scaleY: 1,
+    ...overrides,
+  };
+}
+
+export function defaultLineNode(overrides: Partial<LineNode> = {}): LineNode {
+  return {
+    id: nextId("line"),
+    kind: "line",
+    name: "Drawing",
+    x: 0,
+    y: 0,
+    points: [],
+    stroke: "#202126",
+    strokeWidth: 3,
+    tension: 0.5,
+    rotation: 0,
+    opacity: 1,
+    scaleX: 1,
+    scaleY: 1,
+    ...overrides,
+  };
+}
+
 export function defaultImageNode(src: string, overrides: Partial<ImageNode> = {}): ImageNode {
   return {
     id: nextId("img"),
@@ -233,23 +344,4 @@ export interface StudioProject {
   currentSide: "Front" | "Back";
   sides: { Front: DesignNode[]; Back: DesignNode[] };
   updatedAt: string;
-}
-
-/* Loaded Google Font families — the canvas rasterizer needs the real
-   font before text nodes measure and draw correctly. */
-const loadedFonts = new Set<string>();
-
-/**
- * Load a Google Font family into the document (no-op once loaded, and
- * outside the browser). Failures are swallowed — the text falls back
- * to its family stack.
- */
-export async function loadGoogleFont(family: string): Promise<void> {
-  if (typeof document === "undefined" || loadedFonts.has(family)) return;
-  loadedFonts.add(family);
-  try {
-    await document.fonts.load(`16px "${family}"`);
-  } catch {
-    // Font stays on its fallback stack.
-  }
 }

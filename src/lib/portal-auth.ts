@@ -161,11 +161,6 @@ export function verifySessionToken(_token: string | undefined | null): SessionPa
 // roles even though no impersonation target resolves to them.
 export type PortalRole = "admin" | "customer" | "seller" | "advertiser" | "affiliate";
 
-/** Auth-door ids — which portal surface a sign-in form sits on. The
- *  /api/auth/* routes accept these as ?portal= / body.portal and resolve
- *  the real role server-side; the client value is only a hint. */
-export type PortalId = "admin" | "customer" | "seller" | "groomer" | "lms";
-
 export interface ImpersonationClaim {
   sessionId: string;
   byEmail: string;

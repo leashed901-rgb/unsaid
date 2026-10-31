@@ -1444,8 +1444,8 @@ export async function getOperatorOverview(c: Client, tenant: string) {
  * records and the session receipt email. The response is BEST-EFFORT
  * by design — the caller wraps it in try/catch and the register open
  * stands regardless. This build does not yet write those records, so
- * this resolves as a no-op (identical runtime outcome to the previous
- * failed dynamic import, now typed).
+ * this resolves as a typed no-op (identical runtime outcome to a
+ * failed dynamic import).
  */
 export async function respondToRegisterOpen(
   _client: unknown,

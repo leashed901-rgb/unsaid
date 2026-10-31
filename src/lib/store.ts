@@ -11,12 +11,8 @@ type State = {
   added: boolean;
   searchOpen: boolean;
   mobileMenu: boolean;
-  /** Shopping assistant flyout (assistant-panel.tsx) — opened from the header. */
   assistantOpen: boolean;
-  setAssistantOpen: (v: boolean) => void;
-  /** Account flyout (account-flyout.tsx) — opened from the header's Account control. */
   accountOpen: boolean;
-  setAccountOpen: (v: boolean) => void;
   openQuickAdd: (p: Product) => void;
   closeQuickAdd: () => void;
   setSize: (s: string) => void;
@@ -24,6 +20,8 @@ type State = {
   toggleSaved: (id: number | string) => void;
   setSearchOpen: (v: boolean) => void;
   setMobileMenu: (v: boolean) => void;
+  setAssistantOpen: (v: boolean) => void;
+  setAccountOpen: (v: boolean) => void;
 };
 
 export const useStore = create<State>((set, get) => ({
@@ -35,9 +33,7 @@ export const useStore = create<State>((set, get) => ({
   searchOpen: false,
   mobileMenu: false,
   assistantOpen: false,
-  setAssistantOpen: (v) => set({ assistantOpen: v }),
   accountOpen: false,
-  setAccountOpen: (v) => set({ accountOpen: v }),
   openQuickAdd: (p) => set({ quickProduct: p, size: "", added: false }),
   closeQuickAdd: () => set({ quickProduct: null }),
   setSize: (s) => set({ size: s }),
@@ -53,4 +49,6 @@ export const useStore = create<State>((set, get) => ({
     })),
   setSearchOpen: (v) => set({ searchOpen: v }),
   setMobileMenu: (v) => set({ mobileMenu: v }),
+  setAssistantOpen: (v) => set({ assistantOpen: v }),
+  setAccountOpen: (v) => set({ accountOpen: v }),
 }));

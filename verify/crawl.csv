@@ -1,0 +1,408 @@
+source,url,route_check,http_status,evidence,note
+footer:exploreLinks,/shop,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Shop all products
+footer:exploreLinks,/shop,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Best sellers
+footer:exploreLinks,/shop,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=New arrivals
+footer:exploreLinks,/shop,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Bundles & gifts
+footer:exploreLinks,/collections/kin-score,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,label=UnSaid signature line
+footer:ourWorldLinks,/how-it-works,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=How it works
+footer:ourWorldLinks,/gift-finder,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Gift finder
+footer:ourWorldLinks,/guides-stories,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Guides & stories
+footer:ourWorldLinks,/kinnectai,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=KinnectAI
+footer:ourWorldLinks,/our-story,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Our story
+footer:ourWorldLinks,/advertise,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Advertise with us
+footer:helpLinks,/contact,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Contact us
+footer:helpLinks,/help/faq,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=FAQ
+footer:helpLinks,/shipping-returns,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Shipping & returns
+footer:helpLinks,/track-order,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Track your order
+footer:helpLinks,/size-guide,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Size guide
+footer:helpLinks,/login,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Login
+footer:inspirationsLinks,/funeral-homes,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Funeral homes
+footer:inspirationsLinks,/senior-living,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Senior living
+footer:inspirationsLinks,/schools-hospitals,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Schools & hospitals
+footer:inspirationsLinks,/wedding-planners,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Wedding planners
+footer:inspirationsLinks,/corporate-gifting,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,label=Corporate gifting
+footer:collectionsLinks,/collections/kin-keeper-month,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,label=Kin Keeper Month
+footer:collectionsLinks,/collections/family-by-choice,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,label=Family by Choice
+footer:collectionsLinks,/collections/just-because,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,label=Just Because
+footer:collectionsLinks,/collections/day-ones,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,label=Day Ones
+footer:bottom,/help/privacy,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/help/terms,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/help/accessibility,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/sitemap,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/our-world,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+footer:bottom,/help/contact-us,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,footer bottom/social (privacy/terms may be overridden by site settings)
+taxonomy:static-tree,/shop/accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Accessories stored_count=203 level=1
+taxonomy:static-tree,/shop/accessories/accessories-for-kids-and-babies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Accessories for Kids & Babies stored_count=0 level=2
+taxonomy:static-tree,/shop/accessories/all-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=All accessories stored_count=1 level=2
+taxonomy:static-tree,/shop/accessories/bags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bags stored_count=121 level=2
+taxonomy:static-tree,/shop/accessories/bags/backpacks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Backpacks stored_count=4 level=3
+taxonomy:static-tree,/shop/accessories/bags/drawstring-bags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Drawstring bags stored_count=1 level=3
+taxonomy:static-tree,/shop/accessories/bags/duffle-bags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Duffle bags stored_count=1 level=3
+taxonomy:static-tree,/shop/accessories/bags/fanny-packs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Fanny packs stored_count=3 level=3
+taxonomy:static-tree,/shop/accessories/bags/handbags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Handbags stored_count=1 level=3
+taxonomy:static-tree,/shop/accessories/bags/tote-bags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tote bags stored_count=10 level=3
+taxonomy:static-tree,/shop/accessories/face-masks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Face masks stored_count=1 level=2
+taxonomy:static-tree,/shop/accessories/footwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Footwear stored_count=19 level=2
+taxonomy:static-tree,/shop/accessories/footwear/flip-flops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Flip flops stored_count=2 level=3
+taxonomy:static-tree,/shop/accessories/footwear/shoes,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Shoes stored_count=10 level=3
+taxonomy:static-tree,/shop/accessories/footwear/socks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Socks stored_count=7 level=3
+taxonomy:static-tree,/shop/accessories/hair-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hair accessories stored_count=3 level=2
+taxonomy:static-tree,/shop/accessories/patches,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Patches stored_count=1 level=2
+taxonomy:static-tree,/shop/accessories/pet,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pet stored_count=13 level=2
+taxonomy:static-tree,/shop/accessories/pet/id-tags,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=ID tags stored_count=0 level=3
+taxonomy:static-tree,/shop/accessories/pet/pet-products,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pet products stored_count=8 level=3
+taxonomy:static-tree,/shop/accessories/pet/pets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pets stored_count=0 level=3
+taxonomy:static-tree,/shop/accessories/pins,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pins stored_count=1 level=2
+taxonomy:static-tree,/shop/accessories/sports-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sports accessories stored_count=2 level=2
+taxonomy:static-tree,/shop/apparel,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Apparel stored_count=9199 level=1
+taxonomy:static-tree,/shop/apparel/apparel-for-babies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Apparel for Babies stored_count=23 level=2
+taxonomy:static-tree,/shop/apparel/apparel-for-babies/baby-beanies-and-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Baby Beanies & Hats stored_count=8 level=3
+taxonomy:static-tree,/shop/apparel/apparel-for-babies/bibs-and-feeding,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bibs & Feeding stored_count=4 level=3
+taxonomy:static-tree,/shop/apparel/apparel-for-babies/bodysuits-and-one-pieces,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bodysuits & One Pieces stored_count=7 level=3
+taxonomy:static-tree,/shop/apparel/apparel-for-babies/dresses-blankets-and-toddler,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"node=Dresses, Blankets & Toddler stored_count=4 level=3"
+taxonomy:static-tree,/shop/apparel/bottoms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottoms stored_count=45 level=2
+taxonomy:static-tree,/shop/apparel/bottoms/bottoms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottoms stored_count=45 level=3
+taxonomy:static-tree,/shop/apparel/dresses,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Dresses stored_count=8 level=2
+taxonomy:static-tree,/shop/apparel/dresses/dresses,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Dresses stored_count=8 level=3
+taxonomy:static-tree,/shop/apparel/hoodies-and-sweatshirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hoodies & Sweatshirts stored_count=121 level=2
+taxonomy:static-tree,/shop/apparel/hoodies-and-sweatshirts/hoodies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hoodies stored_count=3659 level=3
+taxonomy:static-tree,/shop/apparel/hoodies-and-sweatshirts/pullover-hoodies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pullover hoodies stored_count=0 level=3
+taxonomy:static-tree,/shop/apparel/hoodies-and-sweatshirts/sweatshirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sweatshirts stored_count=28 level=3
+taxonomy:static-tree,/shop/apparel/kids,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Kids stored_count=7852 level=2
+taxonomy:static-tree,/shop/apparel/kids/bottoms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottoms stored_count=2 level=3
+taxonomy:static-tree,/shop/apparel/kids/hoodies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hoodies stored_count=2716 level=3
+taxonomy:static-tree,/shop/apparel/kids/swimwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Swimwear stored_count=2 level=3
+taxonomy:static-tree,/shop/apparel/kids/t-shirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=T-Shirts stored_count=5126 level=3
+taxonomy:static-tree,/shop/apparel/kids/tops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tops stored_count=0 level=3
+taxonomy:static-tree,/shop/apparel/men,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Men stored_count=655 level=2
+taxonomy:static-tree,/shop/apparel/men/bottoms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottoms stored_count=2 level=3
+taxonomy:static-tree,/shop/apparel/men/hoodies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hoodies stored_count=605 level=3
+taxonomy:static-tree,/shop/apparel/men/outerwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Outerwear stored_count=3 level=3
+taxonomy:static-tree,/shop/apparel/men/swimwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Swimwear stored_count=1 level=3
+taxonomy:static-tree,/shop/apparel/men/t-shirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=T-Shirts stored_count=44 level=3
+taxonomy:static-tree,/shop/apparel/outerwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Outerwear stored_count=22 level=2
+taxonomy:static-tree,/shop/apparel/outerwear/outerwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Outerwear stored_count=22 level=3
+taxonomy:static-tree,/shop/apparel/outerwear/zip-jackets-and-outwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Zip Jackets & Outwear stored_count=0 level=3
+taxonomy:static-tree,/shop/apparel/swimwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Swimwear stored_count=15 level=2
+taxonomy:static-tree,/shop/apparel/swimwear/swimwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Swimwear stored_count=15 level=3
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=T-Shirts & Polo Shirts stored_count=146 level=2
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts/t-shirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=T-Shirts stored_count=5201 level=3
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts/tops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tops stored_count=5 level=3
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts/tops/graphic-tees,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Graphic tees stored_count=0 level=4
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts/tops/premium-tees,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Premium Tees stored_count=0 level=4
+taxonomy:static-tree,/shop/apparel/t-shirts-and-polo-shirts/tops/tops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tops stored_count=5 level=4
+taxonomy:static-tree,/shop/apparel/women,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Women stored_count=324 level=2
+taxonomy:static-tree,/shop/apparel/women/bottoms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottoms stored_count=3 level=3
+taxonomy:static-tree,/shop/apparel/women/dresses,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Dresses stored_count=0 level=3
+taxonomy:static-tree,/shop/apparel/women/hoodies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hoodies stored_count=287 level=3
+taxonomy:static-tree,/shop/apparel/women/outerwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Outerwear stored_count=2 level=3
+taxonomy:static-tree,/shop/apparel/women/swimwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Swimwear stored_count=0 level=3
+taxonomy:static-tree,/shop/apparel/women/t-shirts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=T-Shirts stored_count=31 level=3
+taxonomy:static-tree,/shop/apparel/women/tops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tops stored_count=1 level=3
+taxonomy:static-tree,/shop/business-and-commercial,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Business & commercial stored_count=362 level=1
+taxonomy:static-tree,/shop/business-and-commercial/cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cards stored_count=175 level=2
+taxonomy:static-tree,/shop/business-and-commercial/notebooks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Notebooks stored_count=96 level=2
+taxonomy:static-tree,/shop/business-and-commercial/posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Posters stored_count=81 level=2
+taxonomy:static-tree,/shop/business-and-commercial/print-products,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Print Products stored_count=10 level=2
+taxonomy:static-tree,/shop/cards-and-stationery,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cards & stationery stored_count=970 level=1
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Celebrations stored_count=876 level=2
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations/gift-packaging,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Gift Packaging stored_count=872 level=3
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations/gift-packaging/cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cards stored_count=863 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations/gift-packaging/gift-insert-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Gift insert sets stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations/gift-packaging/gift-wrap,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Gift Wrap stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/celebrations/gift-packaging/message-inserts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Message Inserts stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Office & Desk stored_count=70 level=2
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Desk Gifts stored_count=70 level=3
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts/calendars,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Calendars stored_count=26 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts/journals,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Journals stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts/notebooks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Notebooks stored_count=20 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts/notecard-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Notecard sets stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/office-and-desk/desk-gifts/pens,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pens stored_count=0 level=4
+taxonomy:static-tree,/shop/cards-and-stationery/stationery,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Stationery stored_count=4 level=2
+taxonomy:static-tree,/shop/cards-and-stationery/stationery/greeting-cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Greeting cards stored_count=1 level=3
+taxonomy:static-tree,/shop/cards-and-stationery/stationery/postcards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Postcards stored_count=1 level=3
+taxonomy:static-tree,/shop/cards-and-stationery/sticker-and-magnets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sticker & Magnets stored_count=0 level=2
+taxonomy:static-tree,/shop/cards-and-stationery/sticker-and-magnets/magnets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Magnets stored_count=2 level=3
+taxonomy:static-tree,/shop/cards-and-stationery/sticker-and-magnets/stickers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Stickers stored_count=6 level=3
+taxonomy:static-tree,/shop/collections-and-occasions,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Collections & Occasions stored_count=482 level=1
+taxonomy:static-tree,/shop/collections-and-occasions/collections,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Collections stored_count=265 level=2
+taxonomy:static-tree,/shop/collections-and-occasions/collections/back-to-school,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Back to school stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/beachwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Beachwear stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Gifts stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/grow-a-fashion-brand,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Grow a fashion brand stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/halloween,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Halloween stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/holiday-season,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Holiday Season stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/made-in-eu,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Made in EU stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/matching-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Matching Sets stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/new-apparel-variants,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=New Apparel Variants stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/sportswear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sportswear stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/streetwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Streetwear stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/collections/style-trends,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Style Trends stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Relationships stored_count=159 level=2
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/caregiver,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Caregiver stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/chosen-family,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Chosen family stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/godparent,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Godparent stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/kin-keeper,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Kin Keeper stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/mentor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mentor stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/sister-friend,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sister-Friend stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/relationships/work-bestie,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Work Bestie stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=UnSaid Holidays stored_count=117 level=2
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays/all-unsaid-holidays,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=All UnSaid Holidays stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays/day-ones,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Day Ones stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays/family-by-choice,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Family by Choice stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays/just-because,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Just Because stored_count=24 level=3
+taxonomy:static-tree,/shop/collections-and-occasions/unsaid-holidays/kin-keeper-month,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Kin Keeper Month stored_count=24 level=3
+taxonomy:static-tree,/shop/drinkware,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Drinkware stored_count=123 level=1
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Drinkware & coasters stored_count=118 level=2
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters/coasters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Coasters stored_count=4 level=3
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters/glassware,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Glassware stored_count=24 level=3
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters/mugs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mugs stored_count=60 level=3
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters/tumblers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tumblers stored_count=30 level=3
+taxonomy:static-tree,/shop/drinkware/drinkware-and-coasters/water-bottles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Water bottles stored_count=3 level=3
+taxonomy:static-tree,/shop/drinkware/glassware,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Glassware stored_count=24 level=2
+taxonomy:static-tree,/shop/drinkware/glassware/pint-glasses,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pint glasses stored_count=0 level=3
+taxonomy:static-tree,/shop/drinkware/mugs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mugs stored_count=60 level=2
+taxonomy:static-tree,/shop/drinkware/mugs/ceramic-mugs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Ceramic mugs stored_count=0 level=3
+taxonomy:static-tree,/shop/drinkware/mugs/travel-mugs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Travel Mugs stored_count=0 level=3
+taxonomy:static-tree,/shop/drinkware/mugs-and-drinkware,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mugs & Drinkware stored_count=0 level=2
+taxonomy:static-tree,/shop/drinkware/tumblers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tumblers stored_count=30 level=2
+taxonomy:static-tree,/shop/drinkware/tumblers/bottles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bottles stored_count=0 level=3
+taxonomy:static-tree,/shop/drinkware/tumblers/insulated-tumblers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Insulated tumblers stored_count=0 level=3
+taxonomy:static-tree,/shop/drinkware/tumblers/water-bottles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Water bottles stored_count=3 level=3
+taxonomy:static-tree,/shop/games-and-puzzles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Games & Puzzles stored_count=12 level=1
+taxonomy:static-tree,/shop/games-and-puzzles/cuddle-toys,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cuddle Toys stored_count=0 level=2
+taxonomy:static-tree,/shop/games-and-puzzles/puzzles-and-cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Puzzles & Cards stored_count=5 level=2
+taxonomy:static-tree,/shop/games-and-puzzles/puzzles-and-cards/jigsaw-puzzles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Jigsaw puzzles stored_count=1 level=3
+taxonomy:static-tree,/shop/games-and-puzzles/toys-and-games,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Toys & games stored_count=3 level=2
+taxonomy:static-tree,/shop/headwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Headwear stored_count=1607 level=1
+taxonomy:static-tree,/shop/headwear/beanies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Beanies stored_count=13 level=2
+taxonomy:static-tree,/shop/headwear/caps,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Caps stored_count=0 level=2
+taxonomy:static-tree,/shop/headwear/caps-and-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Caps & Hats stored_count=18 level=2
+taxonomy:static-tree,/shop/headwear/dad-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Dad hats stored_count=0 level=2
+taxonomy:static-tree,/shop/headwear/hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hats stored_count=1576 level=2
+taxonomy:static-tree,/shop/headwear/hats/all-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=All hats stored_count=46 level=3
+taxonomy:static-tree,/shop/headwear/hats/all-hats/5-panel-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=5-panel hats stored_count=2 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/beanies,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Beanies stored_count=13 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/bucket-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bucket hats stored_count=6 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/dad-hats-baseball-caps,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Dad hats / baseball caps stored_count=22 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/mesh-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mesh hats stored_count=1 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/snapbacks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Snapbacks stored_count=6 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/trucker-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Trucker hats stored_count=6 level=4
+taxonomy:static-tree,/shop/headwear/hats/all-hats/visors,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Visors stored_count=1 level=4
+taxonomy:static-tree,/shop/headwear/kids-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Kids' Hats stored_count=107 level=2
+taxonomy:static-tree,/shop/headwear/men-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Men's Hats stored_count=0 level=2
+taxonomy:static-tree,/shop/headwear/women-hats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Women's Hats stored_count=0 level=2
+taxonomy:static-tree,/shop/home-and-living,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Home & Living stored_count=153 level=1
+taxonomy:static-tree,/shop/home-and-living/all-home-and-living-products,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=All home & living products stored_count=7 level=2
+taxonomy:static-tree,/shop/home-and-living/bathroom,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bathroom stored_count=8 level=2
+taxonomy:static-tree,/shop/home-and-living/furniture-and-storage,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Furniture & Storage stored_count=0 level=2
+taxonomy:static-tree,/shop/home-and-living/furniture-and-storage/small-home-goods,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Small Home Goods stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/furniture-and-storage/small-home-goods/organizers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Organizers stored_count=0 level=4
+taxonomy:static-tree,/shop/home-and-living/furniture-and-storage/small-home-goods/shelves,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Shelves stored_count=0 level=4
+taxonomy:static-tree,/shop/home-and-living/home-decor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Home decor stored_count=37 level=2
+taxonomy:static-tree,/shop/home-and-living/home-decor/flags-and-signs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Flags & signs stored_count=2 level=3
+taxonomy:static-tree,/shop/home-and-living/home-decor/holiday-decor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Holiday decor stored_count=13 level=3
+taxonomy:static-tree,/shop/home-and-living/home-decor/holiday-decor/christmas,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Christmas stored_count=0 level=4
+taxonomy:static-tree,/shop/home-and-living/home-decor/holiday-decor/christmas-decoration-and-gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Christmas Decoration & Gifts stored_count=8 level=4
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Kitchen & Dining stored_count=33 level=2
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining/aprons,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Aprons stored_count=14 level=3
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining/cutting-boards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cutting boards stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining/placemat-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Placemat sets stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining/tabletops,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tabletops stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/kitchen-and-dining/tableware,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tableware stored_count=2 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Textiles stored_count=22 level=2
+taxonomy:static-tree,/shop/home-and-living/textiles/bedding,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bedding stored_count=12 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/blankets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Blankets stored_count=6 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/cushions-and-pillows,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Cushions & Pillows stored_count=7 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/home-textiles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Home Textiles stored_count=9 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/pillows,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pillows stored_count=1 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/pillows-and-pillow-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Pillows & pillow cases stored_count=7 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/rugs-and-blankets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Rugs & Blankets stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/tea-towels,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tea towels stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/throw-blankets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Throw blankets stored_count=0 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/towels,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Towels stored_count=2 level=3
+taxonomy:static-tree,/shop/home-and-living/textiles/woven-throws,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Woven throws stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Keepsakes stored_count=18 level=1
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Books & magazines stored_count=14 level=2
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines/books,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Books stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines/hardcover,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Hardcover stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines/lay-flat-photo-book,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Lay Flat Photo book stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines/magazines,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Magazines stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/books-and-magazines/softcover,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Softcover stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/bundles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bundles stored_count=1 level=2
+taxonomy:static-tree,/shop/keepsakes/bundles/tee-+-mug-+-cap,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tee + mug + cap stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/bundles/themed-kits,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Themed Kits stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Digital & Memory stored_count=0 level=2
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/digital-keepsakes,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Digital Keepsakes stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/digital-keepsakes/memory-prompts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Memory Prompts stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/digital-keepsakes/story-collections,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Story collections stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/memory-links,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Memory Links stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/memory-links/nfc-stickers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=NFC stickers stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/memory-links/prompt-decks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Prompt decks stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/digital-and-memory/memory-links/qr-and-nfc-cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=QR & NFC cards stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/memory-gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Memory Gifts stored_count=1 level=2
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/journals,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Journals stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/keychains,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Keychains stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/memory-boxes,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Memory boxes stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/photo-albums,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Photo Albums stored_count=0 level=3
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/sentimental,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Sentimental stored_count=1 level=3
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/sentimental/bracelets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Bracelets stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/sentimental/engraved-charms,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Engraved Charms stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/sentimental/lockets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Lockets stored_count=0 level=4
+taxonomy:static-tree,/shop/keepsakes/memory-gifts/sentimental/necklaces,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Necklaces stored_count=0 level=4
+taxonomy:static-tree,/shop/technology,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Technology stored_count=19 level=1
+taxonomy:static-tree,/shop/technology/gaming,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Gaming stored_count=0 level=2
+taxonomy:static-tree,/shop/technology/laptop-and-computer-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Laptop & computer Cases stored_count=1 level=2
+taxonomy:static-tree,/shop/technology/phone-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Phone cases stored_count=9 level=2
+taxonomy:static-tree,/shop/technology/tablet-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tablet Cases stored_count=0 level=2
+taxonomy:static-tree,/shop/technology/tech-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Tech accessories stored_count=15 level=2
+taxonomy:static-tree,/shop/technology/tech-accessories/earphone-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Earphone cases stored_count=2 level=3
+taxonomy:static-tree,/shop/technology/tech-accessories/laptop-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Laptop cases stored_count=1 level=3
+taxonomy:static-tree,/shop/technology/tech-accessories/mouse-pads,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Mouse pads stored_count=4 level=3
+taxonomy:static-tree,/shop/technology/tech-accessories/phone-cases,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Phone cases stored_count=9 level=3
+taxonomy:static-tree,/shop/technology/watch-straps,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Watch Straps stored_count=0 level=2
+taxonomy:static-tree,/shop/wall-art,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wall Art stored_count=7411 level=1
+taxonomy:static-tree,/shop/wall-art/acrylic-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Acrylic prints stored_count=3 level=2
+taxonomy:static-tree,/shop/wall-art/canvas,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Canvas stored_count=15 level=2
+taxonomy:static-tree,/shop/wall-art/display-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Display Prints stored_count=4 level=2
+taxonomy:static-tree,/shop/wall-art/décor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Décor stored_count=3 level=2
+taxonomy:static-tree,/shop/wall-art/décor/clocks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Clocks stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/décor/framed-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Framed prints stored_count=5205 level=3
+taxonomy:static-tree,/shop/wall-art/décor/frames,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Frames stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/décor/ornaments,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Ornaments stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/décor/poster-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Poster prints stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/décor/signs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Signs stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/décor/wall-art,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wall Art stored_count=7411 level=3
+taxonomy:static-tree,/shop/wall-art/framed-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Framed prints stored_count=5205 level=2
+taxonomy:static-tree,/shop/wall-art/framed-prints/aluminum-framed-posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Aluminum-Framed Posters stored_count=1987 level=3
+taxonomy:static-tree,/shop/wall-art/framed-prints/wood-framed-posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wood-Framed Posters stored_count=3200 level=3
+taxonomy:static-tree,/shop/wall-art/metal-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Metal Prints stored_count=8 level=2
+taxonomy:static-tree,/shop/wall-art/photo-tiles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Photo Tiles stored_count=0 level=2
+taxonomy:static-tree,/shop/wall-art/poster-and-wallart,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Poster & Wallart stored_count=0 level=2
+taxonomy:static-tree,/shop/wall-art/prints-and-posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Prints & posters stored_count=2072 level=2
+taxonomy:static-tree,/shop/wall-art/prints-and-posters/art-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Art prints stored_count=1346 level=3
+taxonomy:static-tree,/shop/wall-art/prints-and-posters/photo-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Photo prints stored_count=0 level=3
+taxonomy:static-tree,/shop/wall-art/prints-and-posters/poster-hangers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Poster hangers stored_count=1 level=3
+taxonomy:static-tree,/shop/wall-art/prints-and-posters/posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Posters stored_count=730 level=3
+taxonomy:static-tree,/shop/wall-art/wall-art,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wall art stored_count=20 level=2
+taxonomy:static-tree,/shop/wall-art/wall-art/canvas-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Canvas prints stored_count=3 level=3
+taxonomy:static-tree,/shop/wall-art/wall-art/framed-posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Framed posters stored_count=6 level=3
+taxonomy:static-tree,/shop/wall-art/wall-art/metal-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Metal prints stored_count=1 level=3
+taxonomy:static-tree,/shop/wall-art/wall-art/posters,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Posters stored_count=730 level=3
+taxonomy:static-tree,/shop/wall-art/wooden-prints,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wooden Prints stored_count=0 level=2
+taxonomy:static-tree,/shop/wellness,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Wellness stored_count=5 level=1
+taxonomy:static-tree,/shop/wellness/self-care,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Self-Care stored_count=5 level=2
+taxonomy:static-tree,/shop/wellness/self-care/candles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Candles stored_count=3 level=3
+taxonomy:static-tree,/shop/wellness/self-care/jar-candles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Jar candles stored_count=0 level=3
+taxonomy:static-tree,/shop/wellness/self-care/room-sprays,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Room sprays stored_count=0 level=3
+taxonomy:static-tree,/shop/wellness/self-care/spa-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,node=Spa Sets stored_count=0 level=3
+collections:placeholder-temp,/shop/collections-and-occasions,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/back-to-school,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/beachwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/grow-a-fashion-brand,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/halloween,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/holiday-season,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/made-in-eu,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/matching-sets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/new-apparel-variants,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/sportswear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/streetwear,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/collections/style-trends,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/caregiver,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/chosen-family,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/godparent,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/kin-keeper,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/mentor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/sister-friend,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/relationships/work-bestie,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays/all-unsaid-holidays,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays/day-ones,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays/family-by-choice,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays/just-because,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+collections:placeholder-temp,/shop/collections-and-occasions/unsaid-holidays/kin-keeper-month,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,"placeholder-temp rows live (leaf=24, branches=union, root=482)"
+shop-bands:lib,/collections/just-because,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/caregiver,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/chosen-family,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/godparent,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/kin-keeper,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/mentor,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/sister-friend,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/relationships/work-bestie,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+shop-bands:lib,/shop/keepsakes/bundles,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,/api/shop-bands payload href
+sitemap-source:static,/shop,static-route-listed,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/all-about-pawz-picks,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/back-to-school,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/better-for-your-dog,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/birthday,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/birthday/pet-birthday-cakes-treats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/birthday/pet-birthday-hats-outfits,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/birthday/pet-birthday-party-supplies-gifts,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/birthday/pet-birthday-toys,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/easter,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/easter/cat-easter,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/easter/dog-easter,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/exclusively-by-all-about-pawz,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fall,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fall/cozy-beds-furniture-more,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fall/fall-flavors,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fall/fall-pet-apparel,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fall/travel-essentials,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/family-game-night,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fathers-day,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july/calming-supplements,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july/clothes-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july/collars-leashes-harnesses,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july/food-treats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fourth-of-july/toys,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/fresh-finds-under-20,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/get-outside,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/gift-cards,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/cat-food,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/cat-supplies-under-20,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/dog-cat-food-bags-under-19-99,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/dog-cat-food-toppers-under-10,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/dog-cat-toys-under-5,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/low-prices-everyday-essentials/flea-tick-solutions,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/mothers-day,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/my-human-favorites,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/new,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/new-pet-essentials,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/new/new-for-cats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/new/new-for-dogs,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/new/new-for-pet-parents,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/pet-supply-influencers,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/pride-for-pets,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/pride-for-pets/dog-pride,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/products-with-impact,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/products-with-impact/clean-products,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/products-with-impact/sustainable-products,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/purina-cat-items,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/purina-cat-items/the-golden-girl,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/purina-cat-items/the-stage-5-clinger,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/spring,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/spring/spring-cleaning,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/spring/spring-fashion,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/spring/spring-travel,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/st-patricks-day,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/st-patricks-day/st-patricks-day-cat,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/st-patricks-day/st-patricks-day-my-human,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/summer-adventures,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/summer-adventures/hydrating-food-treats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/summer-adventures/summer-clothing-accessories,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/summer-adventures/summer-toys,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/summer-bbq,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/trending-now,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/valentines-day,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/valentines-day/my-human-valentines-day,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/winter,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/winter/winter-toys-treats,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)
+sitemap-source:static,/shop/collections/winter/winter-weather-essentials,dynamic-route,NOT_CHECKED_no_live_browser,L2_static_only,quoted URL in sitemap-source.ts (Tier 3 static / Tier 2 fallback context)

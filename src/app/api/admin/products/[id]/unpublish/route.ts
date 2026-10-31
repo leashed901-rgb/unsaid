@@ -6,16 +6,20 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const TENANT_ID = getTenantId();
 
 export async function POST(
   _req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const { id } = await ctx.params;
     const supabase = createServerClient();

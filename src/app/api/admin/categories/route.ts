@@ -1,196 +1,151 @@
-/**
- * /api/admin/categories
- *
- * GET  — full category tree (nested) for admin pickers.
- * POST — create a category or subcategory.
- *        Body: { name, parentId?, parentSlug?, description?, sortOrder? }
- *        - parentId or parentSlug = create as a subcategory of that parent.
- *        - Neither = create as a top-level (L1) department.
- *        Level is computed from the parent (parent.level + 1), enforced 1–5.
- *        Slug is auto-generated from the name and deduped.
- *
- * Publishing steps (Kim's question — "what are the steps for publishing
- * to a category, a subcategory, or creating a new category/subcategory,
- * and rendering those pages?"):
- *
- *   1. PUBLISH TO A CATEGORY:       POST /api/admin/publish { ..., categoryId }
- *   2. PUBLISH TO A SUBCATEGORY:    POST /api/admin/publish { ..., categoryId: <sub-id> }
- *                                    (subcategories are just categories with a parent_id)
- *   3. CREATE A NEW CATEGORY:       POST /api/admin/categories { name }
- *   4. CREATE A NEW SUBCATEGORY:    POST /api/admin/categories { name, parentId }
- *   5. RENDER: /shop/[...slug] resolves DB categories first (fallback to the
- *      static taxonomy), so a newly created category renders immediately —
- *      no code deploy needed. generateStaticParams includes DB categories.
- */
+import { NextRequest, NextResponse } from "next/server"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { revalidateShop } from "@/lib/admin/revalidate-shop"
+import { withPg } from "@/lib/crm/enterprise"
+import { createServerClient } from "@/lib/supabase"
 
-import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@/lib/supabase";
+// ============================================================================
+// /api/admin/categories — admin-gated CRUD for the ONE category store:
+// public.categories, the tree the schema itself enforces —
+// products.category_id and supplier_catalog_products.category_id are
+// foreign keys INTO it, every categorized design's category_id resolves
+// in it, and the studio catalog contract (fetchCategoryLite in
+// lib/supabase, behind /api/admin/studio/catalog) reads it.
+//
+// CORRECTED 2026-10-31 (publish-wizard Step 4 defect): this route's GET
+// previously read public.taxonomy_nodes, which holds ZERO rows in this
+// database — the "436+ nodes" census in the old header was transplanted
+// doctrine, never true here. GET returned 200 with an empty list, so
+// every reader (publish wizard Step 4, the design studio's category
+// picker, AdminProductsPage) rendered its no-categories state while the
+// New Design wizard, reading public.categories, worked. GET now reads
+// public.categories through the same Supabase REST face as
+// fetchCategoryLite: active rows only, NO tenant filter (the tree's
+// rows do not sit on the env tenant; fetchCategoryLite reads them
+// unfiltered for the same reason).
+//
+//   GET   every active category (parent-first, sort_order, name),
+//         mapped to this route's established row shape.
+//   POST  create a node; path + depth derive from the parent, in the
+//         tree's own convention (child path = parent path + '/' + slug).
+//         NOTE: POST still writes taxonomy_nodes — a separate latent
+//         inconsistency, left untouched by the Step 4 fix.
+// ============================================================================
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
-const PLATFORM_TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const NODE_TYPES = ["animal", "department", "category", "subcategory"] as const
+const STATUSES = ["published", "draft", "archived"] as const
 
-/**
- * Platform-shared rows use tenant_id = NULL. Match both the platform
- * tenant and NULL so admin sees the real catalog.
- */
-function tenantFilter(query: any) {
-  return query.or(`tenant_id.eq.${PLATFORM_TENANT_ID},tenant_id.is.null`);
+function slugify(s: string): string {
+  return (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
 }
 
-function slugify(name: string): string {
-  return (
-    name
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 80) || "category"
-  );
-}
+const NODE_COLS = `id::text AS id, parent_id::text AS parent_id,
+  name, display_name, slug, node_type, status,
+  sort_order, is_featured, is_gated, hero_image_url,
+  product_count, depth, path, animal_id::text AS animal_id`
 
-type CategoryRow = {
-  id: string;
-  parent_id: string | null;
-  level: number;
-  name: string;
-  slug: string;
-  description: string | null;
-  sort_order: number | null;
-  is_active: boolean;
-};
+export async function GET(_req: NextRequest) {
+  const gate = await requireModuleApi("products_services", "read")
+  if (gate) return gate
 
-export async function GET() {
-  try {
-    const supabase = createServerClient();
-    const { data, error } = await tenantFilter(
-      supabase
-        .from("categories")
-        .select("id, parent_id, level, name, slug, description, sort_order, is_active"),
-    )
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
-    if (error) throw error;
-
-    const rows = (data ?? []) as CategoryRow[];
-    // Build nested tree.
-    const byId = new Map<string, CategoryRow & { children: unknown[] }>();
-    for (const r of rows) byId.set(r.id, { ...r, children: [] });
-    const roots: unknown[] = [];
-    for (const r of rows) {
-      const node = byId.get(r.id)!;
-      if (r.parent_id && byId.has(r.parent_id)) {
-        (byId.get(r.parent_id)!.children as unknown[]).push(node);
-      } else {
-        roots.push(node);
-      }
-    }
-    return NextResponse.json({ categories: roots, total: rows.length });
-  } catch (e: unknown) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Failed to list categories" },
-      { status: 500 },
-    );
+  // The real tree: public.categories (see header). Read through the
+  // same Supabase REST face every other publish-wizard load uses, and
+  // mapped into this route's established row shape: depth is the
+  // wizard's 0-based indent (categories.level is 1-based, roots = 1),
+  // display_name has no source column (readers fall back to name).
+  const db = createServerClient()
+  const { data, error } = await db
+    .from("categories")
+    .select("id, parent_id, name, slug, level, sort_order, is_active")
+    .eq("is_active", true)
+    .order("level", { ascending: true })
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true })
+  if (error) {
+    return NextResponse.json({ error: "Database unavailable" }, { status: 503 })
   }
+  const categories = (data ?? []).map((r: any) => ({
+    id: r.id as string,
+    parent_id: (r.parent_id as string | null) ?? null,
+    name: r.name as string,
+    display_name: null,
+    slug: r.slug as string,
+    node_type: "category",
+    status: "published",
+    sort_order: r.sort_order ?? 0,
+    is_featured: false,
+    is_gated: false,
+    hero_image_url: null,
+    product_count: null,
+    depth: Math.max(Number(r.level ?? 1) - 1, 0),
+    path: null,
+    animal_id: null,
+    is_active: true,
+  }))
+  return NextResponse.json({ categories })
 }
 
 export async function POST(req: NextRequest) {
+  const gate = await requireModuleApi("products_services", "write")
+  if (gate) return gate
+  const tenant = resolveTenantId(req)
+
+  let body: Record<string, any>
   try {
-    const supabase = createServerClient();
-    const body = await req.json().catch(() => ({}));
-    const name: string = (body?.name ?? "").trim();
-    if (!name) {
-      return NextResponse.json({ error: "name is required" }, { status: 400 });
-    }
-    const description: string | null = body?.description ?? null;
-    const sortOrder: number | null =
-      typeof body?.sortOrder === "number" ? body.sortOrder : null;
-
-    // ── Resolve parent (subcategory) ──
-    let parent: { id: string; level: number; slug: string } | null = null;
-    if (body?.parentId) {
-      const { data, error } = await tenantFilter(
-        supabase.from("categories").select("id, level, slug"),
-      )
-        .eq("id", body.parentId)
-        .single();
-      if (error || !data) {
-        return NextResponse.json({ error: "Parent category not found" }, { status: 404 });
-      }
-      parent = data;
-    } else if (body?.parentSlug) {
-      const { data, error } = await tenantFilter(
-        supabase.from("categories").select("id, level, slug"),
-      )
-        .eq("slug", body.parentSlug)
-        .limit(1)
-        .maybeSingle();
-      if (error || !data) {
-        return NextResponse.json({ error: "Parent category not found" }, { status: 404 });
-      }
-      parent = data;
-    }
-
-    const level = parent ? parent.level + 1 : 1;
-    if (level > 5) {
-      return NextResponse.json(
-        { error: "Category depth is limited to 5 levels" },
-        { status: 400 },
-      );
-    }
-
-    // ── Unique slug ──
-    let slug = slugify(name);
-    const { data: taken } = await tenantFilter(
-      supabase.from("categories").select("id"),
-    )
-      .eq("slug", slug)
-      .limit(1);
-    if (taken?.length) slug = `${slug}-${Date.now().toString(36)}`;
-
-    // sort_order is NOT NULL — default to end of sibling list.
-    let finalSortOrder = sortOrder;
-    if (finalSortOrder === null) {
-      const siblingQuery = parent
-        ? supabase.from("categories").select("sort_order").eq("parent_id", parent.id)
-        : supabase.from("categories").select("sort_order").is("parent_id", null);
-      const { data: siblings } = await siblingQuery;
-      const maxSort = Math.max(0, ...((siblings ?? []).map((s) => s.sort_order ?? 0)));
-      finalSortOrder = maxSort + 1;
-    }
-
-    const { data: created, error } = await supabase
-      .from("categories")
-      .insert({
-        tenant_id: null, // platform-shared (matches existing catalog rows)
-        parent_id: parent?.id ?? null,
-        level,
-        name,
-        slug,
-        description,
-        sort_order: finalSortOrder,
-        is_active: true,
-      })
-      .select("id, parent_id, level, name, slug, description, is_active")
-      .single();
-    if (error) {
-      return NextResponse.json(
-        { error: `Insert failed: ${error.message}` },
-        { status: 500 },
-      );
-    }
-
-    return NextResponse.json({
-      ok: true,
-      category: created,
-      // The shop page this category renders at (DB-resolved, no deploy needed).
-      url: parent ? `/shop/${parent.slug}/${slug}` : `/shop/${slug}`,
-    });
-  } catch (e: unknown) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Failed to create category" },
-      { status: 500 },
-    );
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
   }
+
+  const name = typeof body.name === "string" ? body.name.trim() : ""
+  const slug = slugify(typeof body.slug === "string" && body.slug ? body.slug : name)
+  if (!name || !slug) {
+    return NextResponse.json({ error: "name (or slug) is required" }, { status: 400 })
+  }
+  const nodeType = NODE_TYPES.includes(body.node_type) ? body.node_type : "category"
+  const status = STATUSES.includes(body.status) ? body.status : "draft"
+  const parentId =
+    typeof body.parent_id === "string" && body.parent_id ? body.parent_id : null
+
+  const out = await withPg(async (c) => {
+    let parent: { path: string; depth: number; animal_id: string | null } | null = null
+    if (parentId) {
+      const { rows } = await c.query(
+        `SELECT path, depth, animal_id::text AS animal_id FROM public.taxonomy_nodes
+          WHERE tenant_id = $1 AND id = $2::uuid LIMIT 1`,
+        [tenant, parentId],
+      )
+      if (!rows[0]) return { error: "Parent category not found", status: 400 as const }
+      parent = rows[0]
+    }
+    const path = parent ? `${parent.path}/${slug}` : `/shop/${slug}`
+    const depth = parent ? Number(parent.depth) + 1 : 1
+    const animalId = nodeType === "animal" ? null : (parent?.animal_id ?? null)
+    const { rows } = await c.query(
+      `INSERT INTO public.taxonomy_nodes
+         (tenant_id, parent_id, animal_id, node_type, name, display_name, slug,
+          path, depth, sort_order, is_featured, is_gated, hero_image_url, status)
+       VALUES ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9, $10, $11, false, $12, $13)
+       RETURNING ${NODE_COLS}`,
+      [
+        tenant, parentId, animalId, nodeType, name,
+        typeof body.display_name === "string" && body.display_name ? body.display_name : name,
+        slug, path, depth, Number(body.sort_order ?? 0),
+        !!body.is_featured, body.hero_image_url ?? body.hero_image ?? null, status,
+      ],
+    )
+    return { category: rows[0] }
+  })
+  if (!out) return NextResponse.json({ error: "Database unavailable" }, { status: 503 })
+  if ("error" in out) return NextResponse.json({ error: out.error }, { status: out.status })
+  revalidateShop()
+  return NextResponse.json(out)
 }

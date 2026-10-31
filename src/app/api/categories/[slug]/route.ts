@@ -9,11 +9,12 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const TENANT_ID = getTenantId();
 
 export async function GET(
   req: NextRequest,
@@ -83,6 +84,7 @@ export async function GET(
     const { data: supplierProducts, count } = await supabase
       .from("supplier_catalog_products")
       .select("id, name, brand_name, image_url", { count: "exact" })
+      .eq("is_hidden", false)
       .in("category_id", ids)
       .order("name", { ascending: true })
       .range(offset, offset + perPage - 1);

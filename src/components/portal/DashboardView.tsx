@@ -72,9 +72,7 @@ interface DashboardViewProps {
 
 type KpiIconName = KPIMetric['iconName'];
 
-// Partial: the map covers the icons the dashboard KPIs actually use —
-// any other iconName in the union falls back to Calendar at the use site.
-const KPI_ICON_MAP: Partial<Record<KpiIconName, React.ComponentType<{ className?: string }>>> = {
+const KPI_ICON_MAP: Record<KpiIconName, React.ComponentType<{ className?: string }>> = {
   calendar: Calendar,
   'currency-dollar': DollarSign,
   'user-plus': UserPlus,

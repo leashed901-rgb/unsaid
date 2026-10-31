@@ -10,16 +10,20 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { getTenantId } from "@/lib/tenant";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TENANT_ID = "652fd2be-d19a-4778-835d-db38094d7718";
+const TENANT_ID = getTenantId();
 
 export async function PATCH(
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const { id } = await ctx.params;
     const supabase = createServerClient();
@@ -35,6 +39,31 @@ export async function PATCH(
       const newParentId: string | null = body.parent_id ?? null;
       if (newParentId === id) {
         return NextResponse.json({ error: "A category cannot be its own parent" }, { status: 400 });
+      }
+      if (newParentId) {
+        // Nor can it move UNDER one of its own subcategories — that would
+        // loop the tree the storefront walks.
+        const { data: all } = await supabase.from("categories").select("id, parent_id");
+        const childrenOf = new Map<string, string[]>();
+        for (const c of all ?? []) {
+          if (!c.parent_id) continue;
+          const list = childrenOf.get(c.parent_id) ?? [];
+          list.push(c.id);
+          childrenOf.set(c.parent_id, list);
+        }
+        const descendants = new Set<string>();
+        const queue = [id];
+        while (queue.length) {
+          for (const child of childrenOf.get(queue.shift()!) ?? []) {
+            if (!descendants.has(child)) { descendants.add(child); queue.push(child); }
+          }
+        }
+        if (descendants.has(newParentId)) {
+          return NextResponse.json(
+            { error: "A category cannot be moved under one of its own subcategories" },
+            { status: 400 },
+          );
+        }
       }
       let level = 1;
       if (newParentId) {
@@ -68,6 +97,32 @@ export async function PATCH(
     if (error || !data) {
       return NextResponse.json({ error: "Category not found" }, { status: 404 });
     }
+
+    // A move changes the whole subtree's depth — restamp the stored
+    // levels below the moved category so they stay parent.level + 1.
+    if (body?.parent_id !== undefined) {
+      const { data: all } = await supabase.from("categories").select("id, parent_id, level");
+      const byId = new Map((all ?? []).map((c: any) => [c.id, c]));
+      const childrenOf = new Map<string, string[]>();
+      for (const c of all ?? []) {
+        if (!c.parent_id) continue;
+        const list = childrenOf.get(c.parent_id) ?? [];
+        list.push(c.id);
+        childrenOf.set(c.parent_id, list);
+      }
+      const queue: Array<{ cid: string; level: number }> = [{ cid: id, level: data.level }];
+      while (queue.length) {
+        const { cid, level } = queue.shift()!;
+        for (const child of childrenOf.get(cid) ?? []) {
+          const row: any = byId.get(child);
+          if (row && row.level !== level + 1) {
+            await supabase.from("categories").update({ level: level + 1 }).eq("id", child);
+          }
+          queue.push({ cid: child, level: level + 1 });
+        }
+      }
+    }
+
     return NextResponse.json({ ok: true, category: data });
   } catch (e: unknown) {
     return NextResponse.json(
@@ -81,6 +136,8 @@ export async function DELETE(
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   try {
     const { id } = await ctx.params;
     const supabase = createServerClient();

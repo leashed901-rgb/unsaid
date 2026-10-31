@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 // ─────────────────────────────────────────────────────────────
 // Catalog Sync Route — fetches product images from supplier APIs
@@ -242,7 +243,8 @@ async function syncProdigi(): Promise<{ synced: number; failed: number }> {
 
 async function syncGooten(): Promise<{ synced: number; failed: number }> {
   const supabase = getSupabase();
-  const recipeId = process.env.GOOTEN_RECIPE_ID;
+  const { getIntegrationKey } = await import("@/lib/integrations/keys");
+  const recipeId = await getIntegrationKey("GOOTEN_RECIPE_ID");
   if (!recipeId) return { synced: 0, failed: 0 };
   const { data: products } = await supabase
     .from("supplier_catalog_products")
@@ -271,17 +273,22 @@ async function syncGooten(): Promise<{ synced: number; failed: number }> {
 }
 
 export async function GET() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
+  const { getIntegrationKey } = await import("@/lib/integrations/keys");
   const supabase = getSupabase();
   const { count: withImages } = await supabase.from("supplier_catalog_products").select("*", { count: "exact", head: true }).not("image_url", "is", null);
   const { count: withoutImages } = await supabase.from("supplier_catalog_products").select("*", { count: "exact", head: true }).is("image_url", null);
   return NextResponse.json({
     products: { withImages: withImages || 0, withoutImages: withoutImages || 0, total: (withImages || 0) + (withoutImages || 0) },
-    keys: { printful: !!process.env.PRINTFUL_API_KEY, gelato: !!process.env.GELATO_API_KEY, prodigi: !!process.env.PRODIGI_API_KEY, gooten: !!process.env.GOOTEN_RECIPE_ID },
+    keys: { printful: !!(await getIntegrationKey("PRINTFUL_API_KEY")), gelato: !!(await getIntegrationKey("GELATO_API_KEY")), prodigi: !!(await getIntegrationKey("PRODIGI_API_KEY")), gooten: !!(await getIntegrationKey("GOOTEN_RECIPE_ID")) },
     usage: "POST /api/admin/sync-catalog?supplier=printful|gelato|prodigi|gooten|all",
   });
 }
 
 export async function POST(request: NextRequest) {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   const supplier = request.nextUrl.searchParams.get("supplier") || "all";
   const results: Record<string, any> = {};
   const allErrors: string[] = [];

@@ -1,13 +1,13 @@
-
+import EcommerceShell from "@/components/admin/EcommerceShell";
 
 /**
- * Ecommerce module pages: overview, collections, publishing, orders, shipping settings, taxes, returns.
- *
- * Module framing: the (portals)/admin layout's ModuleFrame router
- * renders this module's shell around every route in this tree — one
- * frame per route, no second shell here (double-sidebar fix,
- * 2026-11-01). This layout stays for its CSS scope.
+ * Ecommerce module frame: the fixed Ecommerce sidebar (Accounting
+ * pattern, via EcommerceShell — the same treatment the Orders, CRM
+ * and Support Desk modules shipped with) wraps every page under
+ * /admin/ecommerce: the overview, Product Collections, Product
+ * Publishing, Ecommerce Orders, Shipping Settings, Ecommerce Taxes,
+ * and Ecommerce Returns.
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function EcommerceLayout({ children }: { children: React.ReactNode }) {
+  return <EcommerceShell>{children}</EcommerceShell>;
 }

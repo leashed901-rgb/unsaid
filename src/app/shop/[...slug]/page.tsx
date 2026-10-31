@@ -1,142 +1,86 @@
 /**
- * /shop/[...slug] — category pages.
+ * /shop/[...slug] — category pages, STATIC taxonomy only.
  *
- * Kim's pattern: the server component fetches the products (via
- * unstable_cache, 5-min revalidate) and passes them as props to the
- * client grid. The client grid seeds useState from those props — no
- * useEffect, no fetch, no "Loading…" state on first paint. fetch() is
- * only used for "Load More" (subsequent pages).
+ * The render source is the static client-side taxonomy
+ * (src/lib/taxonomy.ts — Sunny's re-parented spec: 13 departments, 251
+ * nodes, no nodes dropped). A path that is not in the static tree 404s;
+ * the DB `categories` table is used ONLY to map the static node to the
+ * DB categories holding its products (src/lib/static-catalog.ts —
+ * name-path walk, same-name-in-department union for the re-parented
+ * merges, children union for grouping nodes). Because resolution is by
+ * the static tree, every node — all four levels, including the
+ * restored Apparel breakouts /shop/apparel/men and
+ * /shop/apparel/apparel-for-babies — is a real page.
  *
- * Category resolution: DB categories are the source of truth (so
- * categories created via POST /api/admin/categories render immediately).
- * The static taxonomy is the fallback for legacy paths.
+ * Products are server-fetched (unstable_cache, 5-min revalidate) and
+ * passed as props; the client grid seeds useState from them — no
+ * fetch, no "Loading…" state on first paint. The page and per-page
+ * come from the URL (?page=, ?perPage= 25/50/100, clamped to the
+ * last page); page changes fetch that page via /api/products, which
+ * hits the same static mapping as the server first page.
  *
- * Sidebar: DB-driven (Amazon-style scoped). Shows the current category's
- * children; at a leaf, shows siblings with the current node active.
- * The `key={path}` on ShopApp forces a remount on navigation, which
- * resets all filter/search/sort state — filters never carry over
- * between categories (Kim's requirement).
+ * The sidebar is SCOPED to the current category (ShopApp) — the
+ * current node plus its children only, never all departments.
+ * It is still static-tree rendered, never DB-rendered.
  */
 
 import ShopApp from "../shop-app";
-import { taxonomy, findCategoryByPath } from "@/lib/taxonomy";
-import { fetchChildren } from "@/lib/supabase";
-import { getCachedCategoryProducts, resolveCategoryBySlugOrName } from "@/lib/catalog-cache";
+import { findCategoryByPath, flattenTaxonomy } from "@/lib/taxonomy";
+import { fetchProductsForStaticPath } from "@/lib/static-catalog";
+import { parsePage, parsePerPage, totalPages, clampPage } from "@/lib/shop-pagination";
 import { notFound } from "next/navigation";
 
-const PER_PAGE = 32;
-
-export interface SidebarItem {
-  name: string;
-  slug: string;
-}
+export const dynamic = "force-dynamic";
 
 export default async function ShopCategoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string[] }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  // Route params arrive percent-encoded in this Next build (proven by
+  // probe: "décor" arrives as "d%C3%A9cor", "tee-+-mug-+-cap" as
+  // "tee-%2B-mug-%2B-cap"), which silently 404'd the two taxonomy
+  // slugs that aren't plain ASCII. Decode before resolving.
+  const slug = rawSlug.map((s) => {
+    try {
+      return decodeURIComponent(s);
+    } catch {
+      return s;
+    }
+  });
   const path = slug.join("/");
 
-  // 1. Resolve the category: DB first (new categories render immediately),
-  //    static taxonomy as fallback.
-  let dbCategory: { id: string; name: string; slug: string } | null = null;
-  let dbAncestors: { id: string; name: string; slug: string }[] = [];
-  let valid = false;
+  // Static resolution ONLY — the tree is the routing source of truth.
+  const found = slug.length ? findCategoryByPath(slug) : null;
+  if (slug.length && !found) notFound();
 
-  if (!slug.length) {
-    valid = true; // shop root
-  } else {
-    // Slug walk first; falls back to NAME resolution (slug mismatches:
-    // wall-art vs wall-art-2, cards-and-stationery vs cards-stationery…).
-    const dbResult = await resolveCategoryBySlugOrName(slug);
-    if (dbResult) {
-      valid = true;
-      dbCategory = dbResult.category;
-      dbAncestors = dbResult.ancestors;
-    } else {
-      // Static taxonomy fallback.
-      let nodes: typeof taxonomy = taxonomy;
-      let found = true;
-      for (const s of slug) {
-        const node = nodes.find((n) => n.slug === s);
-        if (!node) {
-          found = false;
-          break;
-        }
-        nodes = node.children || [];
-      }
-      valid = found;
-      // Also try the taxonomy helper (handles edge cases).
-      if (!valid && findCategoryByPath(slug)) valid = true;
-    }
+  const sp = (await searchParams) ?? {};
+  const perPage = parsePerPage(sp.perPage);
+  const requestedPage = parsePage(sp.page);
+  const first = slug.length
+    ? await fetchProductsForStaticPath(path, perPage, (requestedPage - 1) * perPage)
+    : { products: [], total: 0 };
+  let total = first.total;
+  let products = first.products;
+  let page = clampPage(requestedPage, totalPages(total, perPage));
+  if (slug.length && requestedPage > 1 && total === 0) {
+    // Out-of-range page: the fetch layer reports total 0 when the
+    // offset is past the data, so the true total is unknown from
+    // that fetch. Probe page 1 for the true total, then clamp.
+    // (A genuinely empty category probes to 0 and stays on page 1.)
+    const probe = await fetchProductsForStaticPath(path, perPage, 0);
+    total = probe.total;
+    page = clampPage(requestedPage, totalPages(total, perPage));
+    products =
+      page === 1
+        ? probe.products
+        : (await fetchProductsForStaticPath(path, perPage, (page - 1) * perPage)).products;
+  } else if (page !== requestedPage && slug.length) {
+    products = (await fetchProductsForStaticPath(path, perPage, (page - 1) * perPage)).products;
   }
-  if (!valid) notFound();
-
-  // 2. Build DB-driven sidebar data (Amazon-style scoped).
-  //    - Category with children → sidebar shows children
-  //    - Leaf (no children) → sidebar shows siblings (parent's children), current active
-  //    - Shop root → top-level departments
-  let sidebarLabel = "Shop all departments";
-  let sidebarChildren: SidebarItem[] = [];
-  let childBasePath = "";
-  let activeChildSlug: string | null = null;
-  let parentHref: string | null = null;
-  let parentLabel: string | null = null;
-  let currentCategoryName = "All products";
-  let breadcrumb: { name: string; slug: string }[] = [];
-
-  if (!slug.length) {
-    // Shop root: top-level departments from DB.
-    const topLevel = await fetchChildren(null);
-    sidebarChildren = topLevel.map((c) => ({ name: c.name, slug: c.slug }));
-  } else if (dbCategory) {
-    // DB-resolved: build sidebar from DB.
-    const chain = [...dbAncestors, dbCategory];
-    breadcrumb = chain.map((c) => ({ name: c.name, slug: c.slug }));
-    currentCategoryName = dbCategory.name;
-
-    const children = await fetchChildren(dbCategory.id);
-    const upHref = `/shop/${slug.slice(0, -1).join("/")}`;
-    const upLabel =
-      dbAncestors.length > 0
-        ? dbAncestors[dbAncestors.length - 1].name
-        : "Shop all";
-
-    if (children.length > 0) {
-      // Has children → show them.
-      sidebarLabel = dbCategory.name;
-      sidebarChildren = children.map((c) => ({ name: c.name, slug: c.slug }));
-      childBasePath = slug.join("/");
-      parentHref = upHref;
-      parentLabel = upLabel;
-    } else {
-      // Leaf → show siblings (parent's children), current marked active.
-      const parent = dbAncestors[dbAncestors.length - 1];
-      if (parent) {
-        const siblings = await fetchChildren(parent.id);
-        sidebarLabel = parent.name;
-        sidebarChildren = siblings.map((c) => ({ name: c.name, slug: c.slug }));
-        childBasePath = slug.slice(0, -1).join("/");
-        activeChildSlug = dbCategory.slug;
-        parentHref = upHref;
-        parentLabel = upLabel;
-      } else {
-        // L1 leaf (no parent): show top-level departments, current active.
-        const topLevel = await fetchChildren(null);
-        sidebarChildren = topLevel.map((c) => ({ name: c.name, slug: c.slug }));
-        activeChildSlug = dbCategory.slug;
-        parentHref = "/shop";
-        parentLabel = "Shop all";
-      }
-    }
-  }
-  // else: static fallback path — ShopApp will use its static sidebar.
-
-  // 3. Server-fetch the first page (cached 5 min) and pass as props.
-  //    The client seeds useState from these — no loading state on first paint.
-  const { products, total } = await getCachedCategoryProducts(path, PER_PAGE, 0);
 
   return (
     <ShopApp
@@ -144,71 +88,24 @@ export default async function ShopCategoryPage({
       slugs={slug}
       initialProducts={products}
       initialTotal={total}
-      perPage={PER_PAGE}
-      dbSidebar={
-        dbCategory || !slug.length
-          ? {
-              currentCategory: currentCategoryName,
-              sidebarLabel,
-              sidebarChildren,
-              childBasePath,
-              activeChildSlug,
-              parentHref,
-              parentLabel,
-              breadcrumb,
-            }
-          : null
-      }
+      perPage={perPage}
+      initialPage={page}
+      paged
     />
   );
 }
 
 export async function generateStaticParams() {
-  const paths: { slug: string[] }[] = [];
-
-  // Static taxonomy paths (existing behavior).
-  function walk(nodes: typeof taxonomy, path: string[] = []) {
-    for (const n of nodes) {
-      const full = [...path, n.slug];
-      paths.push({ slug: full });
-      if (n.children?.length) walk(n.children, full);
-    }
-  }
-  walk(taxonomy);
-
-  // DB category paths (so published categories pre-render).
-  // Best-effort: if the DB is unreachable at build time, static paths still work.
-  try {
-    const { createServerClient } = await import("@/lib/supabase");
-    const supabase = createServerClient();
-    const { data } = await supabase
-      .from("categories")
-      .select("id, slug, parent_id")
-      .eq("is_active", true);
-    if (data?.length) {
-      const byId = new Map(data.map((c) => [c.id, c]));
-      for (const c of data) {
-        const chain: string[] = [c.slug];
-        let parentId = c.parent_id as string | null;
-        let guard = 0;
-        while (parentId && byId.has(parentId) && guard++ < 6) {
-          const p = byId.get(parentId)!;
-          chain.unshift(p.slug);
-          parentId = p.parent_id as string | null;
-        }
-        paths.push({ slug: chain });
-      }
-    }
-  } catch {
-    // Build-time DB unreachable — static taxonomy paths still pre-render.
-  }
-
-  // Dedupe by joined path.
+  // Every static tree node gets a path (duplicate sibling slugs collapse
+  // to one path — the same-named DB branches behind them are unioned by
+  // the static→DB product mapping, so no products are lost).
   const seen = new Set<string>();
-  return paths.filter((p) => {
-    const key = p.slug.join("/");
-    if (seen.has(key)) return false;
+  const paths: { slug: string[] }[] = [];
+  for (const f of flattenTaxonomy()) {
+    const key = f.path.join("/");
+    if (seen.has(key)) continue;
     seen.add(key);
-    return true;
-  });
+    paths.push({ slug: f.path });
+  }
+  return paths;
 }

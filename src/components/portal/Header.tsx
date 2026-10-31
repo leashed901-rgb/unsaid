@@ -20,6 +20,7 @@ import {
   Plus,
   Search,
   Settings,
+  Sparkles,
   UserCog,
   Users,
 } from 'lucide-react';

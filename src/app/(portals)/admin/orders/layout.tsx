@@ -1,13 +1,11 @@
-
+import OrdersShell from "@/components/admin/OrdersShell";
 
 /**
- * Orders module pages: orders list, order detail, Create Order, packing slip, Operations Reporting.
- *
- * Module framing: the (portals)/admin layout's ModuleFrame router
- * renders this module's shell around every route in this tree — one
- * frame per route, no second shell here (double-sidebar fix,
- * 2026-11-01). This layout stays for its CSS scope.
+ * Orders module frame: the fixed Orders sidebar (Accounting
+ * pattern) wraps every page under /admin/orders — the orders
+ * list, order detail, Create Order, the packing slip, and
+ * Operations Reporting (/admin/orders/reports).
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default function OrdersLayout({ children }: { children: React.ReactNode }) {
+  return <OrdersShell>{children}</OrdersShell>;
 }

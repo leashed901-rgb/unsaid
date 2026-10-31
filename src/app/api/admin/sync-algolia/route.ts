@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
+import { requireAdminApi } from "@/lib/admin/gate";
 
 // POST /api/admin/sync-algolia
 // Pushes all supplier_catalog_products into the Algolia index so the search
@@ -16,6 +17,8 @@ const INDEX = process.env.ALGOLIA_PRODUCTS_INDEX || "unsaid_products";
 const BATCH_SIZE = 500; // Algolia batch limit per request
 
 export async function POST() {
+  const gate = await requireAdminApi();
+  if (gate) return gate;
   if (!ALGOLIA_APP_ID || !ALGOLIA_WRITE_KEY) {
     return NextResponse.json(
       { error: "ALGOLIA_APP_ID or ALGOLIA_WRITE_API_KEY not set" },
