@@ -31,6 +31,14 @@ import { createServerClient } from "@/lib/supabase";
 
 export interface StagePrintSpec {
   placement: string;
+  /**
+   * Size discriminator from the capture (migration 20261030213100):
+   * a real variant size ('11 oz', '15 oz', …), 'placeholder' for
+   * Placeholder-category fallbacks, a geometry tag ('12x16in@150')
+   * for product-wide specs, 'unsized' for pre-recapture rows, or
+   * null when the row predates the column.
+   */
+  sizeTag: string | null;
   /** Print-file trim size in pixels at `targetDpi`. */
   printWidthPx: number;
   printHeightPx: number;
@@ -85,7 +93,7 @@ export const PRINTFUL_BLUEPRINT_TO_CANONICAL_SLUG: Record<string, string> = {
 };
 
 const SPEC_COLUMNS =
-  "placement_tag, print_width_px, print_height_px, target_dpi, offset_top_percent, offset_left_percent, captured_at";
+  "placement_tag, size_tag, print_width_px, print_height_px, target_dpi, offset_top_percent, offset_left_percent, captured_at";
 const TEMPLATE_COLUMNS =
   "placement_tag, technique, template_width, template_height, print_area_width, print_area_height, print_area_top, print_area_left, image_url, stored_image_path, background_url, background_color, printfile_id, catalog_variant_ids, captured_at";
 
@@ -164,6 +172,7 @@ export async function loadProductStage(
 
   const specs = (specRows ?? []).map((r: any) => ({
     placement: r.placement_tag,
+    sizeTag: (r.size_tag ?? null) as string | null,
     printWidthPx: r.print_width_px,
     printHeightPx: r.print_height_px,
     targetDpi: r.target_dpi,
@@ -335,6 +344,7 @@ export async function loadSupplierOptionsForCatalogProduct(
         const list = specsBySupplier.get(key) ?? [];
         list.push({
           placement: r.placement_tag,
+          sizeTag: (r.size_tag ?? null) as string | null,
           printWidthPx: r.print_width_px,
           printHeightPx: r.print_height_px,
           targetDpi: r.target_dpi,

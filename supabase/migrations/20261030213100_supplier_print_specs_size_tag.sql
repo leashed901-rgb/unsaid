@@ -1,8 +1,9 @@
 -- =====================================================================
--- DRAFT — DO NOT APPLY. DO NOT RUN AGAINST ANY DATABASE.
+-- APPLIED in harvest CP2a (2026-10-30) via the Supabase Management API.
 -- Proposed in harvest CP1 (2026-10-30, scripts/capture-printful-harvest.mjs
--- dry-run evidence: verify/harvest-cp1-dryrun.md). Awaiting owner
--- checkpoint approval; a later checkpoint applies + recaptures.
+-- dry-run evidence: verify/harvest-cp1-dryrun.md). CP2a finalizes this
+-- file, applies it once, updates both capture scripts to the 4-column
+-- on_conflict key, and recaptures the 4 anchor products.
 -- =====================================================================
 --
 -- Problem (proven by live Printful payloads, not hypothetical):
@@ -84,7 +85,7 @@ BEGIN
   WHERE t.relname = 'supplier_print_specs'
     AND c.contype = 'u'
     AND (
-      SELECT array_agg(a.attname ORDER BY a.attname)
+      SELECT array_agg(a.attname::text ORDER BY a.attname)
       FROM unnest(c.conkey) AS k
       JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k
     ) = ARRAY['canonical_product_id', 'placement_tag', 'supplier_name'];

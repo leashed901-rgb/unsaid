@@ -704,12 +704,22 @@ export function firstCapturedStageColorName(
   return null;
 }
 
-/** The captured print spec for one placement, when one was captured. */
+/** The captured print spec for one placement, when one was captured.
+ *  A placement can carry several size-tagged specs (migration
+ *  20261030213100): prefer the first whose sizeTag is a REAL size —
+ *  not 'placeholder', not 'unsized', not null — so a mug's real
+ *  per-size spec wins over its Placeholder fallback regardless of
+ *  row order; fall back to the first placement match when none
+ *  qualify (e.g. only placeholder/unsized rows were captured). */
 export function stageSpecForPlacement(
   stage: ProductStage,
   placement: string,
 ): StagePrintSpec | null {
-  return stage.specs.find((s) => s.placement === placement) ?? null;
+  const matches = stage.specs.filter((s) => s.placement === placement);
+  const realSize = matches.find(
+    (s) => s.sizeTag !== null && s.sizeTag !== "placeholder" && s.sizeTag !== "unsized",
+  );
+  return realSize ?? matches[0] ?? null;
 }
 
 /** Placement + captured spec for a side — the auditor/export lookup. */

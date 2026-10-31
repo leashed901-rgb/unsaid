@@ -49,6 +49,15 @@
  *   node scripts/capture-printful-harvest.mjs --json-out out.json # + machine-readable analysis
  *   node scripts/capture-printful-harvest.mjs --write             # later checkpoint only;
  *                                                                   # skips targets with no canonical row
+ *   node scripts/capture-printful-harvest.mjs --write --specs-only
+ *                                                                 # CP2a-2: spec writes are a
+ *                                                                   # SIZE-AWARE REPLACE-SET (delete the
+ *                                                                   # product's spec rows, insert the fresh
+ *                                                                   # set with size_tag per the CP1 contract);
+ *                                                                   # --specs-only writes SPECS ONLY —
+ *                                                                   # templates/costs are not written.
+ *                                                                   # Without the flag, templates/costs
+ *                                                                   # write behaviour is exactly as before.
  *
  * Keys come from the repo .env (PRINTFUL_API_KEY / PRINTFUL_BASE_URL,
  * SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) — the same source the
@@ -90,6 +99,7 @@ function argValues(name) {
   return out;
 }
 const write = args.includes("--write");
+const specsOnly = args.includes("--specs-only");
 const jsonOut = argValues("--json-out")[0] ?? null;
 const targetFilter = new Set(argValues("--target"));
 const targets = targetFilter.size
@@ -162,8 +172,41 @@ async function fetchVariantLabels(productId) {
   }
 }
 
+/** v1 variant id → size name only ('11 oz', 'S', …), for size_tag. */
+async function fetchVariantSizes(productId) {
+  try {
+    const j = await pfGet(`/products/${productId}`);
+    const map = new Map();
+    for (const v of j.result?.variants ?? []) {
+      if (v.size) map.set(v.id, v.size);
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+/** Geometry tag component: trim float noise ('10.2367', '3.5', '12'). */
+function fmtNum(n) {
+  return String(Number(Number(n).toFixed(4)));
+}
+
+/**
+ * size_tag per the CP1 contract (migration 20261030213100):
+ * Placeholder-category → 'placeholder'; entry restricted to
+ * variants of ONE size → that size name; otherwise the geometry
+ * tag '<w>x<h>in@<dpi>'.
+ */
+function computeSizeTag(entry) {
+  if (entry.is_placeholder_style) return "placeholder";
+  if (entry.variant_ids.length > 0 && entry.variant_sizes_pure.length === 1) {
+    return entry.variant_sizes_pure[0];
+  }
+  return `${fmtNum(entry.print_area_width_in)}x${fmtNum(entry.print_area_height_in)}in@${entry.target_dpi}`;
+}
+
 /** mockup-styles → spec entries (exact duplicates removed) + collapse analysis. */
-async function fetchSpecs(productId, variantLabels) {
+async function fetchSpecs(productId, variantLabels, variantSizes) {
   const j = await pfGet(`/v2/catalog-products/${productId}/mockup-styles`);
   const raw = (j.data ?? []).map((s) => {
     const dpi = s.dpi || 300;
@@ -181,6 +224,7 @@ async function fetchSpecs(productId, variantLabels) {
       target_dpi: dpi,
       variant_ids: variantIds,
       variant_sizes: [...new Set(variantIds.map((id) => variantLabels.get(id)).filter(Boolean))],
+      variant_sizes_pure: [...new Set(variantIds.map((id) => variantSizes.get(id)).filter(Boolean))],
       // Printful marks generic fallback styles category_name
       // "Placeholder" (seen on mugs, restricted_to_variants null).
       // Apparel entries with null restriction are NOT placeholders —
@@ -191,29 +235,54 @@ async function fetchSpecs(productId, variantLabels) {
     };
   });
 
+  // size_tag per the CP1 contract (CP2a-2) — computed for every
+  // entry before dedupe so both dedupe stages see it.
+  for (const e of raw) e.size_tag = computeSizeTag(e);
+
   // Exact duplicates exist in the wild (e.g. Gildan 5000 label_inside
   // 3×3in @150 "color_group" appears twice, identical in every spec
   // field). Deduping them loses nothing; only DISTINCT tuples matter
   // for the collapse analysis.
   const seen = new Set();
-  const entries = [];
+  const deduped = [];
   let exactDuplicates = 0;
   for (const e of raw) {
     const key = [
-      e.placement_tag, e.technique, e.print_area_type,
+      e.placement_tag, e.size_tag, e.technique, e.print_area_type,
       e.print_width_px, e.print_height_px, e.target_dpi,
       e.variant_ids.join(","),
     ].join("|");
     if (seen.has(key)) { exactDuplicates++; continue; }
     seen.add(key);
-    entries.push(e);
+    deduped.push(e);
   }
 
-  // Collapse analysis: the live unique key has no size discriminator,
-  // so within one placement every DISTINCT size tuple competes for a
-  // single row. Group by placement → distinct (w,h,dpi) tuples.
+  // Key dedupe: the size-aware unique key (migration 20261030213100)
+  // holds one row per (placement_tag, size_tag). Distinct tuples can
+  // still collide there (a mug's two Placeholder geometries, both
+  // 'placeholder') — LAST wins, recorded here, never silent.
+  const bySizeKey = new Map();
+  const keyCollisions = [];
+  for (const e of deduped) {
+    const key = `${e.placement_tag}|${e.size_tag}`;
+    if (bySizeKey.has(key)) {
+      const prev = bySizeKey.get(key);
+      keyCollisions.push(
+        `${e.placement_tag} [${e.size_tag}]: ${prev.print_width_px}×${prev.print_height_px}px superseded by ${e.print_width_px}×${e.print_height_px}px (unique key holds one)`,
+      );
+    }
+    bySizeKey.set(key, e);
+  }
+  const entries = [...bySizeKey.values()];
+
+  // Collapse analysis (CP1, pre-migration key): the old unique key
+  // had no size discriminator, so within one placement every
+  // DISTINCT size tuple competed for a single row. Group by
+  // placement → distinct (w,h,dpi) tuples. Built from `deduped`
+  // (exact duplicates removed, size-key dedupe NOT yet applied) so
+  // the geometry census stays the CP1 one.
   const byPlacement = new Map();
-  for (const e of entries) {
+  for (const e of deduped) {
     if (!byPlacement.has(e.placement_tag)) byPlacement.set(e.placement_tag, new Map());
     const key = `${e.print_width_px}x${e.print_height_px}@${e.target_dpi}`;
     const group = byPlacement.get(e.placement_tag);
@@ -245,10 +314,14 @@ async function fetchSpecs(productId, variantLabels) {
     exactDuplicates,
     entryCount: entries.length,
     distinctSpecRows,
-    // Rows an upsert on the CURRENT unique key would leave behind:
+    // Rows an upsert on the pre-migration unique key would have
+    // left behind (CP1 collapse analysis, kept for comparison):
     survivingRowCount: byPlacement.size,
     distinctSpecsLost: distinctSpecRows - byPlacement.size,
     collisions,
+    // Rows the size-aware replace-set actually stores:
+    sizeAwareRowCount: entries.length,
+    keyCollisions,
   };
 }
 
@@ -354,12 +427,17 @@ async function resolveCanonicalId(slug) {
 }
 
 // ── Supabase writes (later checkpoint only; never run in CP1) ─
-async function writeAll(canonicalId, target, specs, templates, costs) {
+async function writeAll(canonicalId, target, specs, templates, costs, specsOnlyFlag = false) {
+  // Specs: SIZE-AWARE REPLACE-SET (CP2a-2) — delete this
+  // product+supplier's existing spec rows, then insert the full
+  // fresh set with size_tag. Plain insert: capture-time dedupe
+  // guarantees no (placement_tag, size_tag) key repeats in the set.
   const specRows = specs.entries.map((e) => ({
     canonical_product_id: canonicalId,
     supplier_name: "printful",
     supplier_blueprint_id: String(target.printfulId),
     placement_tag: e.placement_tag,
+    size_tag: e.size_tag,
     print_width_px: e.print_width_px,
     print_height_px: e.print_height_px,
     target_dpi: e.target_dpi,
@@ -367,15 +445,20 @@ async function writeAll(canonicalId, target, specs, templates, costs) {
     offset_left_percent: 0,
     raw_payload: e.raw_payload,
   }));
-  const r1 = await fetch(
-    `${SB_URL}/rest/v1/supplier_print_specs?on_conflict=canonical_product_id,supplier_name,placement_tag`,
-    {
-      method: "POST",
-      headers: { ...SB_HEADERS, Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify(specRows),
-    },
+  const delSpecs = await fetch(
+    `${SB_URL}/rest/v1/supplier_print_specs?canonical_product_id=eq.${canonicalId}&supplier_name=eq.printful`,
+    { method: "DELETE", headers: { ...SB_HEADERS, Prefer: "return=minimal" } },
   );
-  if (!r1.ok) throw new Error(`specs upsert → HTTP ${r1.status}: ${await r1.text()}`);
+  if (!delSpecs.ok) throw new Error(`specs delete → HTTP ${delSpecs.status}: ${await delSpecs.text()}`);
+  const r1 = await fetch(`${SB_URL}/rest/v1/supplier_print_specs`, {
+    method: "POST",
+    headers: { ...SB_HEADERS, Prefer: "return=minimal" },
+    body: JSON.stringify(specRows),
+  });
+  if (!r1.ok) throw new Error(`specs insert → HTTP ${r1.status}: ${await r1.text()}`);
+
+  // --specs-only (CP2a-2): templates and costs are NOT written.
+  if (specsOnlyFlag) return;
 
   const del = await fetch(
     `${SB_URL}/rest/v1/supplier_mockup_templates?canonical_product_id=eq.${canonicalId}&supplier_name=eq.printful`,
@@ -415,7 +498,8 @@ const report = [];
 for (const target of targets) {
   const product = await fetchProduct(target.printfulId);
   const variantLabels = await fetchVariantLabels(target.printfulId);
-  const specs = await fetchSpecs(target.printfulId, variantLabels);
+  const variantSizes = await fetchVariantSizes(target.printfulId);
+  const specs = await fetchSpecs(target.printfulId, variantLabels, variantSizes);
   const { templates, scanned, total } = await fetchTemplates(target.printfulId);
   const costs = await fetchCosts(target.printfulId, product.primaryTechnique, product.isDiscontinued);
   const canonicalId = await resolveCanonicalId(target.proposedSlug);
@@ -432,6 +516,8 @@ for (const target of targets) {
       rows_under_current_unique_key: specs.survivingRowCount,
       distinct_specs_lost_to_collapse: specs.distinctSpecsLost,
       collisions: specs.collisions,
+      size_aware_rows: specs.sizeAwareRowCount,
+      key_collisions: specs.keyCollisions,
       entries: specs.entries.map(({ raw_payload, ...rest }) => rest),
     },
     templates: { scanned, total, rows: templates.length, by_placement: countBy(templates, "placement_tag") },
@@ -446,7 +532,7 @@ for (const target of targets) {
   report.push(entry);
 
   console.log(
-    `\n■ Printful ${target.printfulId} — ${target.catalogName}  [${target.family}]  (${write ? "WRITE" : "DRY RUN"})`,
+    `\n■ Printful ${target.printfulId} — ${target.catalogName}  [${target.family}]  (${write ? "WRITE" : "DRY RUN"}${specsOnly ? ", SPECS ONLY" : ""})`,
   );
   console.log(
     `  canonical '${target.proposedSlug}': ${canonicalId ? `FOUND ${canonicalId}` : "GAP — no canonical_products row (CP1 creates none)"}`,
@@ -465,6 +551,12 @@ for (const target of targets) {
     }
   }
   console.log(
+    `  size-aware replace-set: ${specs.sizeAwareRowCount} spec rows would be stored (size_tag per entry in the analysis JSON)`,
+  );
+  for (const kc of specs.keyCollisions) {
+    console.log(`      ⚠ size-key collision: ${kc}`);
+  }
+  console.log(
     `  templates: scanned ${scanned}/${total}, ${templates.length} rows would be written ${JSON.stringify(entry.templates.by_placement)}`,
   );
   console.log(
@@ -475,8 +567,12 @@ for (const target of targets) {
     if (!canonicalId) {
       console.log("  --write SKIPPED for this target: no canonical row (seed it in a later checkpoint first).");
     } else {
-      await writeAll(canonicalId, target, specs, templates, costs);
-      console.log(`  Written for canonical ${canonicalId}.`);
+      await writeAll(canonicalId, target, specs, templates, costs, specsOnly);
+      console.log(
+        specsOnly
+          ? `  Written (specs only) for canonical ${canonicalId}: ${specs.sizeAwareRowCount} spec rows replace-set; templates/costs untouched.`
+          : `  Written for canonical ${canonicalId}.`,
+      );
     }
   }
 }
