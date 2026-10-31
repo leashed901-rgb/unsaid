@@ -8,9 +8,11 @@
  * (portal_user_id, module_key, permission_level; the stored value 'all'
  * is read as 'full', matching the AAPAWZ M3 store semantics).
  *
- * Unsaid's code list drops the AAPAWZ pet/marketplace codes
- * (appointments, lms, telemed, sellers, staff_groomer_management,
- * subscriptions, ai_ops) and keeps the set this app actually runs.
+ * Originally Unsaid's list dropped the AAPAWZ marketplace codes;
+ * the 2026-10-30 wholesale admin import restored them (sellers,
+ * ai_ops, subscriptions, social, …) because the imported routes gate
+ * on them. Excluded-module codes (lms, telemed) stay out — no route
+ * in this tree uses them.
  */
 
 export type ModuleCode =
@@ -26,7 +28,25 @@ export type ModuleCode =
   | "analytics"
   | "ecommerce"
   | "website"
-  | "administration";
+  | "administration"
+  | "ai_ops"
+  | "appointments"
+  | "communications"
+  | "customers"
+  | "deposits"
+  | "docs"
+  | "gift_cards_credits"
+  | "invoices"
+  | "payments"
+  | "policies"
+  | "products_services"
+  | "purchasing"
+  | "refunds_disputes"
+  | "reports"
+  | "sellers"
+  | "social"
+  | "staff_groomer_management"
+  | "subscriptions";
 
 /** Runtime list of every grantable module code — must stay in lockstep
  *  with the ModuleCode union above; the admin UI offers exactly these. */
@@ -44,6 +64,24 @@ export const MODULE_CODES: ModuleCode[] = [
   "ecommerce",
   "website",
   "administration",
+  "ai_ops",
+  "appointments",
+  "communications",
+  "customers",
+  "deposits",
+  "docs",
+  "gift_cards_credits",
+  "invoices",
+  "payments",
+  "policies",
+  "products_services",
+  "purchasing",
+  "refunds_disputes",
+  "reports",
+  "sellers",
+  "social",
+  "staff_groomer_management",
+  "subscriptions",
 ];
 
 export const MODULE_LABELS: Record<ModuleCode, string> = {
@@ -60,6 +98,24 @@ export const MODULE_LABELS: Record<ModuleCode, string> = {
   ecommerce: "Ecommerce",
   website: "Website",
   administration: "Administration",
+  ai_ops: "AI Ops",
+  appointments: "Appointments",
+  communications: "Communications",
+  customers: "Customers",
+  deposits: "Deposits",
+  docs: "Documents",
+  gift_cards_credits: "Gift Cards & Credits",
+  invoices: "Invoices",
+  payments: "Payments",
+  policies: "Policies",
+  products_services: "Products & Services",
+  purchasing: "Purchasing",
+  refunds_disputes: "Refunds & Disputes",
+  reports: "Reports",
+  sellers: "Sellers",
+  social: "Social",
+  staff_groomer_management: "Staff",
+  subscriptions: "Subscriptions",
 };
 
 export type AccessLevel = "read" | "write" | "full";
