@@ -31,21 +31,21 @@ const LOGO = "/AaPAWZFOOGTERLOGOTRANAPARENT.png"
 function BrandSide() {
   return (
     <section className="brand-side">
-      <Link className="logo-lockup" href="/" aria-label="All About Pawz home">
+      <Link className="logo-lockup" href="/" aria-label="UnSaid Memories home">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="All About Pawz" />
+        <img src={LOGO} alt="UnSaid Memories" />
       </Link>
       <div className="brand-copy">
-        <p className="eyebrow">All About Pawz · One account</p>
-        <h1>Everything your pet life needs, <em>together.</em></h1>
-        <p>Shop, book care, save favorites, follow your orders, and stay connected to the things that make life better for pets and the people who love them.</p>
+        <p className="eyebrow">UnSaid Memories · One account</p>
+        <h1>Everything your shopping life needs, <em>together.</em></h1>
+        <p>Shop, save favorites, follow your orders, and stay connected to the things that make life better.</p>
         <div className="promise-row">
-          <span className="promise"><i /> Pet-first</span>
+          <span className="promise"><i /> Customer-first</span>
           <span className="promise"><i /> Secure access</span>
-          <span className="promise"><i /> One Pawz account</span>
+          <span className="promise"><i /> One account</span>
         </div>
       </div>
-      <Link className="back-link" href="/">← Back to All About Pawz</Link>
+      <Link className="back-link" href="/">← Back to UnSaid Memories</Link>
     </section>
   )
 }
@@ -245,9 +245,9 @@ export function AuthExperience({
         <BrandSide />
         <section className="form-side">
           <div className="form-wrap">
-            <Link className="mobile-logo" href="/" aria-label="All About Pawz home">
+            <Link className="mobile-logo" href="/" aria-label="UnSaid Memories home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={LOGO} alt="All About Pawz" />
+              <img src={LOGO} alt="UnSaid Memories" />
             </Link>
 
             {mode === "login" && view === "verify" ? (
@@ -283,7 +283,7 @@ export function AuthExperience({
                   <div>
                     <p className="form-kicker">Member access</p>
                     <h2>Welcome back.</h2>
-                    <p className="form-intro">Sign in to keep your orders, care bookings, favorites, and Pawz experience together.</p>
+                    <p className="form-intro">Sign in to keep your orders, favorites, and your UnSaid Memories experience together.</p>
                   </div>
                 </div>
                 <form className="form" onSubmit={submitLogin}>
@@ -304,16 +304,16 @@ export function AuthExperience({
                     <button className="oauth" type="button" onClick={goApple}>Apple</button>
                   </div>
                 </form>
-                <p className="switch">New to All About Pawz? <Link href={redirectTo ? `/create-account?redirect=${encodeURIComponent(redirectTo)}` : "/create-account"}>Create an account</Link></p>
-                <p className="legal-note">By continuing, you acknowledge that your account is subject to All About Pawz terms, privacy practices, and applicable policies.</p>
+                <p className="switch">New to UnSaid Memories? <Link href={redirectTo ? `/create-account?redirect=${encodeURIComponent(redirectTo)}` : "/create-account"}>Create an account</Link></p>
+                <p className="legal-note">By continuing, you acknowledge that your account is subject to UnSaid Memories terms, privacy practices, and applicable policies.</p>
               </>
             ) : (
               <>
                 <div className="form-top">
                   <div>
-                    <p className="form-kicker">Join All About Pawz</p>
+                    <p className="form-kicker">Join UnSaid Memories</p>
                     <h2>Create your account.</h2>
-                    <p className="form-intro">Create one account for shopping, care bookings, learning, and everything All About Pawz.</p>
+                    <p className="form-intro">Create one account for shopping, learning, and everything UnSaid Memories.</p>
                   </div>
                 </div>
                 <form className="form" onSubmit={submitSignup}>
@@ -338,7 +338,7 @@ export function AuthExperience({
                   </div>
                 </form>
                 <p className="switch">Already have an account? <Link href={redirectTo ? `/access-customer?redirect=${encodeURIComponent(redirectTo)}` : "/access-customer"}>Sign in</Link></p>
-                <p className="legal-note">By continuing, you acknowledge that your account is subject to All About Pawz terms, privacy practices, and applicable policies.</p>
+                <p className="legal-note">By continuing, you acknowledge that your account is subject to UnSaid Memories terms, privacy practices, and applicable policies.</p>
               </>
             )}
           </div>

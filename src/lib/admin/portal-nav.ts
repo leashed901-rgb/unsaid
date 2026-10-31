@@ -17,20 +17,15 @@ import type { DawgNavSection } from '@/lib/types';
 import { MASTER_ONLY_MODULES } from '@/lib/franchise-access';
 
 /** Admin OS pillars (the header pills + ModuleNav groups). */
-export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'POS' | 'LEARN';
+export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'LEARN';
 
 /** Canonical map: nav section id → portal_module_permissions module_key.
  *  Audited against the real route tree in src/app/(portals)/admin/. */
 export const SECTION_MODULE: Record<string, string> = {
   dashboard: 'crm',
   customers: 'customers',
-  pets: 'customers',
-  appointments: 'appointments',
-  'grooming-records': 'appointments',
-  calendar: 'appointments',
   services: 'products_services',
-  staff: 'staff_groomer_management',
-  schedule: 'staff_groomer_management',
+  staff: 'crm',
   orders: 'orders',
   'order-details': 'orders',
   products: 'products_services',
@@ -61,7 +56,6 @@ export const SECTION_MODULE: Record<string, string> = {
   'financial-settings': 'accounting',
   'stripe-connections': 'payments',
   advertising: 'payments',
-  pos: 'payments',
   subscriptions: 'payments',
   sellers: 'sellers',
   'sellers/review-queue': 'sellers',
@@ -103,11 +97,10 @@ export const MASTER_ONLY_SECTION_IDS: string[] = [
 
 /** Module keys that gate each pillar (mirrors the permission editor's groups). */
 export const PILLAR_MODULES: Record<AdminPillar, string[]> = {
-  CRM: ['crm', 'customers', 'leads', 'appointments', 'communications', 'staff_groomer_management'],
+  CRM: ['crm', 'customers', 'communications'],
   ORDERS: ['orders', 'inventory', 'products_services', 'purchasing', 'shipping', 'marketing'],
   ACCOUNTING: ['accounting', 'payments', 'invoices', 'deposits', 'refunds_disputes', 'gift_cards_credits', 'reports', 'analytics'],
   MARKETPLACE: ['sellers', 'trust_safety'],
-  POS: ['payments'],
   // LEARN leaves the admin OS for /learn (separate surface, own auth) —
   // always rendered, like before.
   LEARN: [],

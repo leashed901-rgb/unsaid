@@ -17,10 +17,9 @@
 //
 // This component replaces the two faces previously stacked on this page —
 // the commerce-spine PlatformAnalyticsView (wrong ledger, "DB unavailable"
-// 503 path) and the AAPawZ salon report runner AnalyticsView (bookings,
-// groomers, no-shows: concepts that do not exist in Unsaid). Both component
-// files are untouched on disk per the component-preservation law; they are
-// simply no longer mounted here.
+// 503 path) and the analytics report runner AnalyticsView (concepts that
+// do not exist in Unsaid). Both component files are untouched on disk per
+// the component-preservation law; they are simply no longer mounted here.
 // ============================================================================
 
 import React, { useCallback, useEffect, useState } from 'react';

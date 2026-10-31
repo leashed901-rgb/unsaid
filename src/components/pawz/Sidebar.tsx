@@ -202,7 +202,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
         category: 'ORDERS',
         categoryDefaultSection: 'orders',
         items: [
-          { id: 'orders', label: 'Orders & POS', icon: Receipt },
+          { id: 'orders', label: 'Orders', icon: Receipt },
           { id: 'order-details', label: 'Order Details', icon: FileSearch },
           { id: 'inventory', label: 'Products & Inventory', icon: Package },
           { id: 'shipping', label: 'Shipping Station', icon: Truck },
@@ -218,7 +218,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
           // P0-4: Hidden — no backend (was mock/fiction). Re-enable when wired.
           // { id: 'books', label: 'Books & Records', icon: BookOpen },
           { id: 'invoices', label: 'Invoices & Sales', icon: FileText },
-          { id: 'payments', label: 'Payments & Register', icon: CreditCard },
+          { id: 'payments', label: 'Payments', icon: CreditCard },
           { id: 'bills', label: 'Bills & Purchases', icon: Receipt },
           { id: 'banking', label: 'Banking', icon: Landmark },
           { id: 'deposits', label: 'Deposits & Escrow', icon: Coins },
@@ -229,14 +229,6 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
           { id: 'reports', label: 'Financial Reports', icon: BarChart3 },
           // P0-4: Hidden — Save button was alert(). Re-enable when wired.
           // { id: 'financial-settings', label: 'Financial Settings', icon: Settings },
-        ],
-      },
-      {
-        category: 'POS',
-        categoryDefaultSection: 'pos',
-        items: [
-          { id: 'pos', label: 'Cloud Register', icon: CreditCard },
-          { id: 'subscriptions', label: 'Subscriptions', icon: Repeat },
         ],
       },
       {
@@ -280,7 +272,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
   customer: {
     // The customer rail is the owner's exact My Account tree, rendered as
     // <Link> rows (route-driven) — see CUSTOMER_NAV. No section-id groups.
-    subtitle: 'Pet Parent Portal',
+    subtitle: 'Customer Portal',
   },
 
   groomer: {
@@ -291,11 +283,9 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
         categoryDefaultSection: 'dashboard',
         items: [
           { id: 'dashboard', label: 'Station Dashboard', icon: LayoutGrid },
-          { id: 'appointments', label: 'Assigned Appointments', icon: Calendar },
           { id: 'schedule', label: 'My Shifts', icon: CalendarClock },
           { id: 'pay', label: 'My Pay', icon: Wallet },
           { id: 'hr', label: 'HR & Profile', icon: ClipboardCheck },
-          { id: 'grooming-records', label: 'Handling Notes', icon: FileText },
           { id: 'messages', label: 'Support', icon: LifeBuoy },
         ],
       },
@@ -411,12 +401,11 @@ interface CustomerNavBlock {
 }
 
 const CUSTOMER_NAV: CustomerNavBlock[] = [
-  // The two tenets the portal owes every signed-in visitor: a way BACK to
-  // the public site (shop/services) and a way to start the NEXT booking —
-  // both pinned at the very top of the rail, above everything else.
+  // The portal owes every signed-in visitor a way BACK to the public
+  // site (shop) — pinned at the very top of the rail, above everything
+  // else.
   {
     items: [
-      { label: 'Book a New Appointment', icon: CalendarPlus, href: '/book/appointment' },
       { label: 'Back to the Shop', icon: Store, href: '/shop' },
     ],
   },
@@ -435,27 +424,6 @@ const CUSTOMER_NAV: CustomerNavBlock[] = [
       { label: 'Perks Dashboard', icon: Gift, href: '/customer/orders/perks' },
       { label: 'Gift Cards', icon: Gift, href: '/customer/orders/gift-cards' },
       { label: 'Start a Return', icon: Undo2, href: '/customer/orders/returns' },
-    ],
-  },
-  {
-    category: 'My Appointments',
-    items: [
-      { label: 'Grooming Appointments', icon: Calendar, href: '/customer/appointments' },
-      { label: 'Vet Appointments', icon: Stethoscope, href: '/customer/appointments/vet' },
-    ],
-  },
-  {
-    category: 'My Pet Health',
-    items: [
-      { label: 'Records', icon: FileText, href: '/customer/health/records' },
-      { label: 'My Prescriptions', icon: Pill, href: '/customer/health/prescriptions' },
-      { label: 'My Vet', icon: Building2, href: '/customer/health/my-vet' },
-      { label: 'Insurance', icon: ShieldCheck, href: '/customer/health/insurance' },
-      { label: 'Telemedicine', icon: Video, href: '/customer/health/telemedicine' },
-      { label: 'Book a Vet Visit', icon: CalendarPlus, href: '/customer/health/telemedicine/book' },
-      { label: 'Vet Directory', icon: Users, href: '/customer/health/telemedicine/directory' },
-      { label: 'Symptom Triage', icon: ClipboardList, href: '/customer/health/telemedicine/triage' },
-      { label: 'Health File Cabinet', icon: FolderOpen, href: '/customer/health/telemedicine/cabinet' },
     ],
   },
   {

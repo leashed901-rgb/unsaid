@@ -9,7 +9,7 @@ import { CONSENT_CHANGED_EVENT, readConsentCookie } from "@/lib/consent";
  * /api/public/analytics-config (public-safe values only). Nothing
  * loads when nothing is connected.
  *
- * CONSENT GATE (2026-10-30, adapted from All About Pawz): nothing
+ * CONSENT GATE (2026-10-30, UnSaid Memories analytics): nothing
  * fires before consent. The loaders run only when the visitor's
  * consent record grants analytics. With no record yet (banner
  * unanswered) or analytics denied, no tag script is added and no

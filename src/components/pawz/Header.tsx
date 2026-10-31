@@ -73,7 +73,7 @@ interface HeaderProps {
   onSelectLocation?: (loc: string) => void;
   locationsList?: string[];
   /** Render the admin OS pillar pills (CRM / Orders / Accounting). Only the
-   *  admin OS shows these — customer, groomer, seller and LMS portals
+   *  admin OS shows these — customer, seller and LMS portals
    *  pass false so business nav never leaks into their chrome. */
   showPillars?: boolean;
   /** Show the MAIN SITE navigation hamburger — the public site's nav
@@ -138,12 +138,8 @@ export const Header: React.FC<HeaderProps> = ({
     switch (section) {
       case 'dashboard':
       case 'customers':
-      case 'appointments':
-      case 'grooming-records':
-      case 'calendar':
       case 'services':
       case 'staff':
-      case 'schedule':
         return 'CRM';
       case 'orders':
       case 'order-details':
@@ -177,9 +173,6 @@ export const Header: React.FC<HeaderProps> = ({
       case 'fees':
       case 'trust-safety':
         return 'MARKETPLACE';
-      case 'pos':
-      case 'subscriptions':
-        return 'POS';
       default:
         return 'LEARN';
     }
@@ -193,15 +186,11 @@ export const Header: React.FC<HeaderProps> = ({
     CRM: [
       { id: 'dashboard', label: 'Dashboard' },
       { id: 'customers', label: 'Customers' },
-      { id: 'appointments', label: 'Appointments' },
-      { id: 'grooming-records', label: 'Grooming Records' },
-      { id: 'calendar', label: 'Calendar' },
       { id: 'services', label: 'Services' },
       { id: 'staff', label: 'Staff' },
-      { id: 'schedule', label: 'Shifts' },
     ],
     ORDERS: [
-      { id: 'orders', label: 'Orders & POS' },
+      { id: 'orders', label: 'Orders' },
       { id: 'order-details', label: 'Order Details' },
       { id: 'products', label: 'Products' },
       { id: 'categories', label: 'Categories' },
@@ -238,10 +227,6 @@ export const Header: React.FC<HeaderProps> = ({
     LEARN: [
       { id: 'dashboard', label: 'Academy Home' },
     ],
-    POS: [
-      { id: 'pos', label: 'Register' },
-      { id: 'subscriptions', label: 'Subscriptions' },
-    ],
   };
 
   const pillarDefaultSection: Record<PillarType, DawgNavSection> = {
@@ -250,7 +235,6 @@ export const Header: React.FC<HeaderProps> = ({
     ACCOUNTING: 'books',
     MARKETPLACE: 'sellers',
     LEARN: 'dashboard',
-    POS: 'pos',
   };
 
   const pillars: { id: PillarType; label: string }[] = [
@@ -258,7 +242,6 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'ORDERS', label: 'Orders' },
     { id: 'ACCOUNTING', label: 'Accounting' },
     { id: 'MARKETPLACE', label: 'Marketplace' },
-    { id: 'POS', label: 'POS' },
     // NO Learn pill (owner order, 2026-10-30): Learn is not part of Unsaid,
     // and navigation lives in the sidebar only — no route buttons ride the
     // header chrome (it rendered on every admin page, the studio included).
@@ -290,8 +273,8 @@ export const Header: React.FC<HeaderProps> = ({
     : 'U';
 
   const roleLabel = currentUser?.role
-  // Location switching and admin links are admin-only. Customers, groomers,
-  // sellers and other roles never see the location list or Admin Settings —
+  // Location switching and admin links are admin-only. Customers, sellers,
+  // and other roles never see the location list or Admin Settings —
   // they get their own portal + personal settings only.
   const currentRole = currentUser?.role;
   const isAdmin = currentUser?.role === 'admin' || isOwner
@@ -536,12 +519,6 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 Customer
               </button>
-              <button
-                onClick={onSwitchToGroomer}
-                className="rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 text-[13px] font-medium shadow-card transition-colors duration-150"
-              >
-                Groomer
-              </button>
             </div>
           )}
         </div>
@@ -604,11 +581,10 @@ export const Header: React.FC<HeaderProps> = ({
       )}
 
       {/* MAIN SITE navigation drawer — the public site's nav (Home / About /
-          Services / Shop / Book / …), the BOOK APPOINTMENT shortcut, and the
-          salon's real contact facts, in the salon's cream/ink/gold language
-          so it reads as the main site. Rendered for portals that pass
-          showSiteNav (the customer portal — My Account keeps visibility of
-          the main navigation). */}
+          Services / Shop / …), the store's real contact facts, in the store's
+          cream/ink/gold language so it reads as the main site. Rendered for
+          portals that pass showSiteNav (the customer portal — My Account
+          keeps visibility of the main navigation). */}
       {showSiteNav && (
         <Sheet open={siteNavOpen} onOpenChange={setSiteNavOpen}>
           <SheetContent
@@ -618,19 +594,11 @@ export const Header: React.FC<HeaderProps> = ({
             <SheetHeader className="border-b border-gold/25 bg-white px-6 pb-4 pt-6 text-left">
               <SheetTitle className="flex items-center gap-2 font-display text-[15px] tracking-[0.1em] text-ink">
                 <PawPrint className="h-4 w-4 text-gold-deep" aria-hidden="true" />
-                ALL ABOUT PAWZ
+                UNSAID MEMORIES
               </SheetTitle>
               <SheetDescription className="text-[11px] text-ink-soft">
-                The main site — book a groom, shop, and explore.
+                The main site — shop, explore, and discover.
               </SheetDescription>
-              <Link
-                href="/book/appointment"
-                onClick={() => setSiteNavOpen(false)}
-                className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-[10.5px] font-bold tracking-[0.14em] text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5"
-              >
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                BOOK APPOINTMENT
-              </Link>
             </SheetHeader>
             <nav aria-label="Main site" className="custom-scrollbar flex-1 overflow-y-auto px-6 py-5">
               <ul className="space-y-[9px]">
@@ -658,7 +626,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </p>
                 <p className="flex gap-2.5">
                   <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-deep" aria-hidden="true" />
-                  booking@aapawz.com
+                  hello@unsaidmemories.com
                 </p>
               </div>
             </nav>

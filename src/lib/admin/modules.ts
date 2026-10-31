@@ -1,14 +1,14 @@
 /**
  * Admin module permissions matrix for Unsaid.
  *
- * Adapted from AAPAWZ src/lib/admin/modules.ts (branch 10-28-2026):
+ * Adapted from UnSaid Memories src/lib/admin/modules.ts (branch 10-28-2026):
  * the pattern is the prize — a closed ModuleCode union, a runtime list
  * that must stay in lockstep, AccessLevel read|write|full with a rank
  * order, and grants stored per user in public.portal_module_permissions
  * (portal_user_id, module_key, permission_level; the stored value 'all'
- * is read as 'full', matching the AAPAWZ M3 store semantics).
+ * is read as 'full', matching the UnSaid Memories M3 store semantics).
  *
- * Originally Unsaid's list dropped the AAPAWZ marketplace codes;
+ * Originally Unsaid's list dropped the UnSaid Memories marketplace codes;
  * the 2026-10-30 wholesale admin import restored them (sellers,
  * ai_ops, subscriptions, social, …) because the imported routes gate
  * on them. Excluded-module codes (lms, telemed) stay out — no route
@@ -30,7 +30,6 @@ export type ModuleCode =
   | "website"
   | "administration"
   | "ai_ops"
-  | "appointments"
   | "communications"
   | "customers"
   | "deposits"
@@ -45,7 +44,6 @@ export type ModuleCode =
   | "reports"
   | "sellers"
   | "social"
-  | "staff_groomer_management"
   | "subscriptions";
 
 /** Runtime list of every grantable module code — must stay in lockstep
@@ -65,7 +63,6 @@ export const MODULE_CODES: ModuleCode[] = [
   "website",
   "administration",
   "ai_ops",
-  "appointments",
   "communications",
   "customers",
   "deposits",
@@ -80,7 +77,6 @@ export const MODULE_CODES: ModuleCode[] = [
   "reports",
   "sellers",
   "social",
-  "staff_groomer_management",
   "subscriptions",
 ];
 
@@ -99,7 +95,6 @@ export const MODULE_LABELS: Record<ModuleCode, string> = {
   website: "Website",
   administration: "Administration",
   ai_ops: "AI Ops",
-  appointments: "Appointments",
   communications: "Communications",
   customers: "Customers",
   deposits: "Deposits",
@@ -114,7 +109,6 @@ export const MODULE_LABELS: Record<ModuleCode, string> = {
   reports: "Reports",
   sellers: "Sellers",
   social: "Social",
-  staff_groomer_management: "Staff",
   subscriptions: "Subscriptions",
 };
 
