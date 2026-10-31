@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------------------
 
 import { useEffect } from "react";
-import { useAppStore } from "@/lib/store";
+import { useAppStore } from "@/lib/pawz-store";
 import type { LocationItem } from "@/lib/types";
 
 interface TenantLocationRow {

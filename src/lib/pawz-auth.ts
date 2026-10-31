@@ -222,3 +222,127 @@ export async function resolvePortalUser(_authUserId: string): Promise<ResolvedPo
 export function signSession(_user: ResolvedPortalUser, _ttlSeconds?: number): string {
   throw new Error("signSession is not available in Unsaid: pawz session tokens are not minted here.");
 }
+
+// ---------------------------------------------------------------------------
+// Grant-door helpers (ported from AAPawZ lib/pawz-auth at the 2026-10-30
+// wholesale import — /api/session/bootstrap imports these). Semantics are
+// AAPawZ's verbatim; ONE deviation: refreshSessionGrants does not adjoin an
+// affiliate grant (Affiliate is owner-excluded in Unsaid; the affiliate door
+// row stays in the meta map as data but no grant can ever carry it here).
+// ---------------------------------------------------------------------------
+
+export interface GrantDoor {
+  scope: string;
+  label: string;
+  destination: string;
+  door: string | null;
+}
+
+const GRANT_DOOR_META: Record<string, { label: string; destination: string; door: string | null }> = {
+  admin: { label: "Admin", destination: "/admin/dashboard", door: "/admin-login" },
+  employee: { label: "Employee Portal", destination: "/employee/dashboard", door: "/employee" },
+  customer: { label: "Customer Portal", destination: "/customer/dashboard", door: "/access-customer" },
+  seller: { label: "Seller Center", destination: "/seller/dashboard", door: "/access-seller" },
+  vet: { label: "Vet Portal", destination: "/vet/dashboard", door: null },
+  pharmacy: { label: "Pharmacy Portal", destination: "/vet/pharmacy", door: null },
+  ads: { label: "Ad Center", destination: "/ads", door: null },
+  affiliate: { label: "Affiliate Portal", destination: "/affiliate/dashboard", door: "/affiliate/signin" },
+};
+
+export function isGrantDoorScope(scope: string): boolean {
+  return Boolean(GRANT_DOOR_META[scope]);
+}
+
+export function doorsForUser(user: ResolvedPortalUser): GrantDoor[] {
+  const seen = new Set<string>();
+  const doors: GrantDoor[] = [];
+  for (const g of user.grants ?? []) {
+    const meta = GRANT_DOOR_META[g.scope];
+    if (!meta || seen.has(g.scope)) continue;
+    seen.add(g.scope);
+    doors.push({ scope: g.scope, label: meta.label, destination: meta.destination, door: meta.door });
+  }
+  if (doors.length === 0) {
+    const meta = GRANT_DOOR_META[user.scope];
+    if (meta) doors.push({ scope: user.scope, label: meta.label, destination: meta.destination, door: meta.door });
+  }
+  return doors;
+}
+
+export function activeGrant(user: ResolvedPortalUser): IdentityGrant {
+  const grants = user.grants ?? [];
+  if (user.activeGrantId) {
+    const found = grants.find((g) => g.id === user.activeGrantId);
+    if (found) return found;
+  }
+  if (grants.length > 0) return grants[0];
+  return {
+    scope: user.scope,
+    role: user.role,
+    membershipRole: user.membershipRole,
+    tenantId: user.tenantId ?? user.homeTenantId ?? null,
+    displayName: user.displayName ?? undefined,
+    stationName: user.stationName ?? undefined,
+  };
+}
+
+const GRANT_SOURCE_RANK: Record<string, number> = {
+  platform_admins: 0,
+  portal_users: 1,
+  tenant_memberships: 2,
+  staff: 3,
+  portal_customer_accounts: 4,
+  customers: 5,
+  legacy_cascade: 6,
+  ad_center_activation: 7,
+  affiliate_profiles: 8,
+};
+
+export async function refreshSessionGrants(user: ResolvedPortalUser): Promise<ResolvedPortalUser | null> {
+  if (user.impersonation) return user;
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+  try {
+    const { data } = await (admin as any)
+      .from("identity_grants")
+      .select("id, scope, role, membership_role, tenant_id, display_name, station_name, source")
+      .eq("user_id", user.authUserId)
+      .eq("status", "active");
+    const rows = (data ?? []) as Array<Record<string, unknown>>;
+    if (rows.length === 0) return null;
+    const live: IdentityGrant[] = rows.map((g) => ({
+      id: g.id ? String(g.id) : undefined,
+      scope: g.scope as IdentityGrant["scope"],
+      role: g.role as PortalRole,
+      membershipRole: (g.membership_role as string) || undefined,
+      tenantId: (g.tenant_id as string) || undefined,
+      displayName: (g.display_name as string) || undefined,
+      stationName: (g.station_name as string) || undefined,
+      source: (g.source as string) || undefined,
+    }));
+    live.sort((a, b) => {
+      const rank =
+        (GRANT_SOURCE_RANK[a.source ?? "legacy_cascade"] ?? 6) -
+        (GRANT_SOURCE_RANK[b.source ?? "legacy_cascade"] ?? 6);
+      if (rank !== 0) return rank;
+      const aTail = a.scope === "customer" || a.scope === "ads" ? 1 : 0;
+      const bTail = b.scope === "customer" || b.scope === "ads" ? 1 : 0;
+      return aTail - bTail;
+    });
+    const active = live.find((g) => g.id === user.activeGrantId) ?? live[0];
+    return {
+      ...user,
+      scope: active.scope,
+      role: active.role,
+      membershipRole: active.membershipRole,
+      tenantId: active.tenantId ?? null,
+      displayName: active.displayName ?? user.displayName,
+      stationName: active.stationName ?? null,
+      homeTenantId: active.tenantId ?? undefined,
+      grants: live,
+      activeGrantId: active.id,
+    };
+  } catch {
+    return null;
+  }
+}

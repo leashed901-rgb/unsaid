@@ -22,7 +22,7 @@
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useAppStore } from "@/lib/store"
+import { useAppStore } from "@/lib/pawz-store"
 import { createClient } from "@/lib/auth/client"
 import "./auth.css"
 

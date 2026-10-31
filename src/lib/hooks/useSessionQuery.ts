@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAppStore } from '@/lib/store';
+import { useAppStore } from '@/lib/pawz-store';
 import type { AuthUser } from '@/lib/types';
 
 // ============================================================================
