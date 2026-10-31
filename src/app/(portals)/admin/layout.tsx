@@ -23,7 +23,8 @@ import AdminUsersShell from '@/components/admin/AdminUsersShell';
 import TrustShell from '@/components/admin/TrustShell';
 import { ADMIN_NAV_TREE } from '@/lib/admin/nav-tree';
 import type { ModuleCode } from '@/lib/admin/modules';
-import '../../admin/fabric-shell.css';
+import './admin.css';
+import './fabric-shell.css';
 
 // ── Shell unification (owner order 2026-10-31) ─────────────────────
 // The imported AAPawZ shell (pawz Sidebar + Header) is RETIRED here:
