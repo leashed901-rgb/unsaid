@@ -40,7 +40,7 @@ async function activeRules(client: TaxQueryClient, tenantId: string): Promise<Ta
 
 /**
  * The tenant's headline rate in PERCENT (the goods total — the sum of
- * every active auto-calc rule, exactly what the register charges on
+ * every active auto-calc rule, exactly what the checkout charges on
  * goods), or null when the tenant has no tax rules at all.
  */
 export async function getHeadlineRatePct(
@@ -56,10 +56,10 @@ const GOODS_ONLY_RE = /GOODS|RETAIL|PRODUCT/i;
 
 /**
  * The tenant's services rate in PERCENT — the sum of active auto-calc
- * rules NOT classified goods-only. This is the same split the register
+ * rules NOT classified goods-only. This is the same split the checkout
  * applies (goods get every rule; services get only the non-goods-only
- * ones), so online booking pricing and the POS agree. Null when the
- * tenant has no tax rules at all.
+ * ones), so online booking pricing and the storefront agree. Null when
+ * the tenant has no tax rules at all.
  */
 export async function getServicesRatePct(
   client: TaxQueryClient,
@@ -80,7 +80,7 @@ export async function getServicesRatePct(
  * first (each rule floors at 0; any remainder spills to the next).
  * With no rules and a positive target, create the tenant's first
  * standard ALL_SALES rule. A target of 0 zeroes every rule (the
- * register then charges no tax — its existing honest behavior).
+ * checkout then charges no tax — its existing honest behavior).
  * Returns the resulting rule set.
  */
 export async function setHeadlineRatePct(

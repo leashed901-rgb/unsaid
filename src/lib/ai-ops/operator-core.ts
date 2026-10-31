@@ -2,14 +2,14 @@
 // ai-ops/operator-core.ts — the PURE half of the AI OPERATOR layer (Admin §J
 // deepening, Sunny's doctrine 2026-10-14 ~18:21 CDT: "it needs to be more
 // than a chat bot — if i click it to build a product category and sub
-// category or to calculate change or manage a high risk seller but more
-// importantly to manage fraud — thats what the platform should do, not
-// just ask and answer, but a real scanner that hints detects responds").
+// category or manage a high risk seller but more importantly to manage
+// fraud — thats what the platform should do, not just ask and answer,
+// but a real scanner that hints detects responds").
 //
-// No imports, no database: input validation, the register's change math,
-// the taxonomy slug/path builders, and the signal → policy-citation seat
-// map. The database half lives in operator.ts and uses these verbatim, so
-// what is proven against this file is what the routes run.
+// No imports, no database: input validation, the taxonomy slug/path
+// builders, and the signal → policy-citation seat map. The database half
+// lives in operator.ts and uses these verbatim, so what is proven against
+// this file is what the routes run.
 // ---------------------------------------------------------------------------
 
 export const UUID_RE =
@@ -86,10 +86,9 @@ export function citationResolved(c: PolicyCitation | null | undefined): boolean 
 // --- Responses -------------------------------------------------------------
 // The governed response acts an operator applies from a detection. Every
 // act is applied BY A HUMAN from the task (state proposed → applied, the
-// decider stamped) — except the two legs Sunny named automatic: a filed
+// decider stamped) — except the one leg Sunny named automatic: a filed
 // Case locks the payout (the case is born 'frozen' when the response set
-// includes the freeze, per the decided Connect model), and the register
-// response (operator.ts respondToRegisterOpen).
+// includes the freeze, per the decided Connect model).
 
 export const RESPONSE_KINDS = [
   "open_case",
@@ -151,67 +150,6 @@ export function validateResponseInput(
     }
   }
   return { ok: true };
-}
-
-// --- Register change math --------------------------------------------------
-// The register assist: exact change for a stated tender, broken into US
-// denominations. Pure arithmetic over integer cents — never floats.
-
-export const DENOMINATIONS: { label: string; cents: number }[] = [
-  { label: "$100", cents: 10000 },
-  { label: "$50", cents: 5000 },
-  { label: "$20", cents: 2000 },
-  { label: "$10", cents: 1000 },
-  { label: "$5", cents: 500 },
-  { label: "$1", cents: 100 },
-  { label: "25¢", cents: 25 },
-  { label: "10¢", cents: 10 },
-  { label: "5¢", cents: 5 },
-  { label: "1¢", cents: 1 },
-];
-
-export interface ChangeResult {
-  tendered_cents: number;
-  total_cents: number;
-  change_cents: number;
-  denominations: { label: string; cents: number; count: number }[];
-}
-
-export function calculateChange(
-  tenderedCents: number,
-  totalCents: number,
-): { ok: true; result: ChangeResult } | { ok: false; error: string } {
-  if (!Number.isInteger(tenderedCents) || !Number.isInteger(totalCents)) {
-    return { ok: false, error: "Amounts are integer cents." };
-  }
-  if (totalCents < 0 || tenderedCents < 0) {
-    return { ok: false, error: "Amounts cannot be negative." };
-  }
-  if (tenderedCents < totalCents) {
-    return {
-      ok: false,
-      error: `Tendered ${tenderedCents} is short of the total ${totalCents} by ${totalCents - tenderedCents} cents — no change is due.`,
-    };
-  }
-  let rest = tenderedCents - totalCents;
-  const change = rest;
-  const denominations: ChangeResult["denominations"] = [];
-  for (const d of DENOMINATIONS) {
-    if (rest >= d.cents) {
-      const count = Math.floor(rest / d.cents);
-      denominations.push({ label: d.label, cents: d.cents, count });
-      rest -= count * d.cents;
-    }
-  }
-  return {
-    ok: true,
-    result: {
-      tendered_cents: tenderedCents,
-      total_cents: totalCents,
-      change_cents: change,
-      denominations,
-    },
-  };
 }
 
 // --- Taxonomy builders -----------------------------------------------------

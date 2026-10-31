@@ -51,9 +51,9 @@ import type Stripe from "stripe";
 //     /api/admin/stripe-connections/connect, ids in
 //     tenant_stripe_accounts. The seller-account builder below mirrors
 //     that exact shape and ADDS the payout schedule the ruling requires.
-//   · Charges today are plain PaymentIntents (src/lib/card-payments.ts)
-//     with metadata { type, tenant_id, ... } — the builders keep that
-//     metadata idiom and add the marketplace keys.
+//   · Charges today are plain PaymentIntents (the booking/checkout
+//     charge paths) with metadata { type, tenant_id, ... } — the
+//     builders keep that metadata idiom and add the marketplace keys.
 //   · Field names verified against the installed SDK (stripe 22.6.x):
 //     settings.payouts.schedule.delay_days · PaymentIntent
 //     application_fee_amount + transfer_data.destination · Checkout

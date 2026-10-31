@@ -198,10 +198,10 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
     key: "directed_action",
     label: "Directed actions (operator)",
     surface: "Admin · AI Ops operator",
-    subjects: ["taxonomy_node", "register_assist", "seller"],
+    subjects: ["taxonomy_node", "seller"],
     subjectRequired: false,
     gate: "A click executes a governed act: its input, output, citation, and audit id are recorded on the task. Consequential acts refuse without a cited policy and a reason.",
-    blurb: "Click-to-do from the operator surface: build a category + subcategory on the canonical taxonomy, calculate change for the register, and the acts aimed from a high-risk seller's file (open case, temporary suspension, reinstate, notify).",
+    blurb: "Click-to-do from the operator surface: build a category + subcategory on the canonical taxonomy, and the acts aimed from a high-risk seller's file (open case, temporary suspension, reinstate, notify).",
   },
   {
     key: "social_watch",

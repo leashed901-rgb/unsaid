@@ -355,26 +355,6 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
     { name: 'card_number', label: 'Card Number', type: 'text', required: true, placeholder: 'GC-XXXX' },
   ] },
   { id: 'accts-view-tax-forms', domain: 'accounting', subCategory: 'Payroll', label: 'View Tax Forms', icon: 'FileText', actionType: 'mutation', mutationKey: 'finance:actions' },
-  // Register POS shortcuts (delegation to existing handlers)
-  { id: 'reg-print-receipts', domain: 'accounting', subCategory: 'Register', label: 'Register: Print Receipt', icon: 'Printer', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [
-    { name: 'payment_id', label: 'Payment ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
-  ] },
-  { id: 'reg-refunds', domain: 'accounting', subCategory: 'Register', label: 'Register: Process Refund', icon: 'RotateCcw', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true },
-  { id: 'reg-credits', domain: 'accounting', subCategory: 'Register', label: 'Register: Issue Credit', icon: 'Ticket', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true },
-  { id: 'reg-discounts', domain: 'accounting', subCategory: 'Register', label: 'Register: Apply Discount', icon: 'Percent', actionType: 'mutation', mutationKey: 'commerce:actions', requiresPayload: true, payloadFields: [
-    { name: 'code', label: 'Discount Code', type: 'text', required: true, placeholder: 'WELCOME10' },
-    { name: 'name', label: 'Name', type: 'text', placeholder: 'Welcome discount' },
-    { name: 'promotion_type', label: 'Type', type: 'select', options: ['fixed_amount', 'percentage'], defaultValue: 'fixed_amount' },
-    { name: 'value', label: 'Value', type: 'number', required: true, placeholder: '10.00' },
-  ] },
-  { id: 'reg-gift-card', domain: 'accounting', subCategory: 'Register', label: 'Register: Sell Gift Card', icon: 'Gift', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [
-    { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
-    { name: 'initial_balance', label: 'Initial Balance (USD)', type: 'number', required: true, placeholder: '50.00' },
-    { name: 'recipient_email', label: 'Recipient Email', type: 'email', placeholder: 'recipient@example.com' },
-  ] },
-  { id: 'reg-coupons', domain: 'accounting', subCategory: 'Register', label: 'Register: Accept Coupon', icon: 'Ticket', actionType: 'mutation', mutationKey: 'commerce:actions', requiresPayload: true, payloadFields: [
-    { name: 'code', label: 'Coupon Code', type: 'text', required: true, placeholder: 'SAVE20' },
-  ] },
   // 8. Settings
   { id: 'set-add-location', domain: 'settings', subCategory: 'Organization', label: 'Add Location', icon: 'MapPin', actionType: 'mutation', mutationKey: 'system:actions', requiresPayload: true, payloadFields: [ { name: 'name', label: 'Location Name', type: 'text', required: true, placeholder: 'UnSaid Memories' }, { name: 'city', label: 'City', type: 'text' }, { name: 'state', label: 'State', type: 'text' } ] },
   { id: 'set-switch-location', domain: 'settings', subCategory: 'Organization', label: 'Switch Location', icon: 'ArrowLeftRight', actionType: 'mutation', mutationKey: 'system:actions', requiresPayload: true, payloadFields: [ { name: 'location_id', label: 'Location ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' } ] },

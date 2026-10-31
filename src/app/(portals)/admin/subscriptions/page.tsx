@@ -24,8 +24,7 @@ export default function SubscriptionsPage() {
   useEffect(() => {
     // Load subscription plans from the subscriptions offers API
     // (/api/admin/subscriptions/offers — per-tenant offers authored in the
-    // admin Subscriptions seat). The old POS catalog endpoint was removed
-    // when point-of-sale was deleted; offers are the canonical source now.
+    // admin Subscriptions seat). Offers are the canonical source for plans.
     fetch('/api/admin/subscriptions/offers')
       .then((r) => r.ok ? r.json() : null)
       .then((d) => {

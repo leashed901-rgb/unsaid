@@ -12,13 +12,12 @@ import { TENANT_ID } from "@/lib/crm/enterprise"
 // Connect Express; see src/lib/stripe-connect.ts): the tenant onboards
 // THEIR OWN Stripe account and bank there. Until now that account was
 // only ever READ by the admin status pages and payroll — every charge
-// path (POS card payments, booking checkout) created its Stripe objects
-// on the PLATFORM account with no destination, so a franchise tenant's
-// register and website money silently settled to headquarters.
+// path (booking checkout) created its Stripe objects on the PLATFORM
+// account with no destination, so a franchise tenant's website money
+// silently settled to headquarters.
 //
 // The routing rule, applied by every charge path that takes money for a
-// tenant's own business (POS counter payments in src/lib/card-payments.ts,
-// booking checkout + resume):
+// tenant's own business (booking checkout + resume):
 //
 //   platform    — the platform/master tenant itself. The platform Stripe
 //                 account IS this tenant's account; charges are created

@@ -345,16 +345,6 @@ export const useSendGiftCardReminder = () => {
   });
 };
 
-// ---- Register (tree §7 → Register) ----
-export const useOpenRegister = () =>
-  finHook<{ location_id?: string; opening_cash_cents: number }>("fin_register_open");
-export const useCloseRegister = () =>
-  finHook<{ register_id: string; closing_cash_cents: number }>("fin_register_close");
-export const useRegisterXReport = () =>
-  finHook<{ register_id: string }>("fin_register_x_report");
-export const useRegisterZReport = () =>
-  finHook<{ register_id: string }>("fin_register_z_report");
-
 // ---- Banking (tree §7 → Banking) ----
 export const useConnectBankAccount = () =>
   finHook<Record<string, unknown>>("fin_bank_connect");

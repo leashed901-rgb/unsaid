@@ -131,7 +131,7 @@ export const DOCS_DOMAINS: DocsDomainData[] = [
   { id: "api", number: "1", title: "API Development", slug: "api", description: "Reference and developer guides for building on Pawz Shop.", sort: 10 },
   { id: "legal", number: "2", title: "Legal Policies", slug: "legal", description: "Binding, versioned policies by audience.", sort: 20 },
   { id: "help", number: "3", title: "Help Centers", slug: "help", description: "Operational help by portal and audience.", sort: 30 },
-  { id: "operations", number: "4", title: "Back-of-House Operations Help", slug: "operations", description: "POS, CRM, accounting, settings, CMS, and AI Ops help.", sort: 40 },
+  { id: "operations", number: "4", title: "Back-of-House Operations Help", slug: "operations", description: "CRM, accounting, settings, CMS, and AI Ops help.", sort: 40 },
 ];
 
 export const DOCS_AUDIENCES: DocsAudienceData[] = [

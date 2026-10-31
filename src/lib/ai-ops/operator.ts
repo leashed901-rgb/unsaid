@@ -3,14 +3,13 @@
 // doctrine 2026-10-14 ~18:21–18:24 CDT):
 //
 //   "it needs to be more than a chat bot — if i click it to build a
-//    product category and sub category or to calculate change or manage a
-//    high risk seller but more importantly to manage fraud — thats what
-//    the platform should do, not just ask and answer, but a real scanner
-//    that hints detects responds — if a register opens sends notification
-//    to user, email a receipt."
+//    product category and sub category or manage a high risk seller but
+//    more importantly to manage fraud — thats what the platform should
+//    do, not just ask and answer, but a real scanner that hints detects
+//    responds."
 //
 // §J built the records layer (public.ai_tasks, 20261061). This lib is the
-// layer WORKING, in four parts:
+// layer WORKING, in three parts:
 //
 //   1. THE FRAUD SCANNER — deterministic evaluations over RECORDED facts
 //      (no model judgment is faked: where an evaluation would need a
@@ -34,9 +33,8 @@
 //      the citation row is re-verified against its seat here).
 //   3. DIRECTED ACTIONS — an admin's click executes a governed act:
 //      build a category (+ subcategory) on taxonomy_nodes through its
-//      own conventions, calculate change (operator-core, exact cents),
-//      and the high-risk seller file (getSellerRiskFile) with the
-//      response acts attached.
+//      own conventions, and the high-risk seller file (getSellerRiskFile)
+//      with the response acts attached.
 //
 // SOCIAL WATCH: the watch includes reviews (live — the review_burst
 // detector) and SOCIAL-MEDIA COMMENTS. No social ingestion exists in
@@ -1209,27 +1207,6 @@ export async function createCategory(
   return { category, subcategory, task_id: String(taskRows[0].id) };
 }
 
-export async function recordChangeCalculation(
-  c: Client,
-  tenant: string,
-  actorId: string | null,
-  tenderedCents: number,
-  totalCents: number,
-  result: Record<string, unknown>,
-): Promise<string> {
-  const { rows } = await c.query(
-    `INSERT INTO public.ai_tasks (tenant_id, function, subject_type, state, input, output)
-     VALUES ($1::uuid, 'directed_action', 'register_assist', 'recorded', $2::jsonb, $3::jsonb)
-     RETURNING id`,
-    [
-      tenant,
-      JSON.stringify({ act: "calculate_change", tendered_cents: tenderedCents, total_cents: totalCents, requested_by: actorId }),
-      JSON.stringify(result),
-    ],
-  );
-  return String(rows[0].id);
-}
-
 /** A governed act aimed from the high-risk seller file: the act is
  *  recorded as a directed_action task and executed through the same
  *  response machinery as a scanner detection's response. */
@@ -1381,7 +1358,7 @@ export async function getSellerRiskFile(c: Client, tenant: string, sellerId: str
 // ===========================================================================
 
 export async function getOperatorOverview(c: Client, tenant: string) {
-  const [lastRun, detections, bySignal, registerResponses, sellerPolicies, sitePolicies, parents, sellers, recentReviews] =
+  const [lastRun, detections, bySignal, sellerPolicies, sitePolicies, parents, sellers, recentReviews] =
     await Promise.all([
       c.query(
         `SELECT id, output, created_at FROM public.ai_tasks
@@ -1412,12 +1389,6 @@ export async function getOperatorOverview(c: Client, tenant: string) {
         [tenant],
       ),
       c.query(
-        `SELECT id, subject_id, output, created_at FROM public.ai_tasks
-          WHERE tenant_id = $1 AND function = 'register_response'
-          ORDER BY created_at DESC LIMIT 10`,
-        [tenant],
-      ),
-      c.query(
         `SELECT id, title, current_version FROM public.seller_policies
           WHERE tenant_id = $1 AND status = 'published' ORDER BY title`,
         [tenant],
@@ -1442,7 +1413,6 @@ export async function getOperatorOverview(c: Client, tenant: string) {
     last_run: lastRun.rows[0] ?? null,
     detections: detections.rows,
     counts_by_signal: bySignal.rows,
-    register_responses: registerResponses.rows,
     citations: {
       seller_policies: sellerPolicies.rows.map((r) => ({
         source: "seller_policies", id: r.id, title: r.title, version: num(r.current_version) || null,

@@ -476,9 +476,8 @@ export async function deleteCoupon(id: string): Promise<boolean> {
 }
 
 // ============================================================================
-// SCOPE + MATH — shared by validateCoupon, the POS pre-check, and the
-// register transaction (completePosSale imports these same helpers so the
-// pre-check and the charged amount can never drift apart).
+// SCOPE + MATH — shared by validateCoupon and the checkout pre-check
+// (the pre-check and the charged amount can never drift apart).
 //
 // A cart line is { catalogItemId, quantity, unitPrice }. Services and
 // subscription lines carry no catalogItemId and are only eligible for
@@ -559,7 +558,7 @@ export async function resolveEligibleLines(
   })
 }
 
-// The three price mechanics the register honors. eligibleSubtotal is the
+// The three price mechanics the checkout honors. eligibleSubtotal is the
 // gross of the eligible lines; set_price works per line (each eligible
 // unit is repriced to `value`). maximum_discount caps the total.
 export function computePromotionDiscount(
@@ -790,7 +789,7 @@ export async function validateCoupon(
     return result
   }
 
-  // Discount math (shared with the register via computePromotionDiscount).
+  // Discount math (shared with the checkout via computePromotionDiscount).
   const ptype = String(promotion.promotionType || "").toLowerCase()
   if (ptype === "bogo") {
     result.valid = true
@@ -801,7 +800,7 @@ export async function validateCoupon(
   if (ptype === "set_price" && (!lines || lines.length === 0)) {
     result.valid = true
     result.discount = 0
-    result.message = "Set-price promotion — priced per item at the register."
+    result.message = "Set-price promotion — priced per item at the checkout."
     return result
   }
 

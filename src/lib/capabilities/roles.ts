@@ -317,7 +317,6 @@ export const SECTION_CAPABILITIES: Record<string, readonly string[]> = {
   // so every team member is denied (owner/admin pass via the full set).
   messages: ["communication.converse"],
   "phone-messages": ["communication.converse"],
-  pos: ["order.settle"],
   subscriptions: ["money.settle"],
   documents: ["evidence.inspect"],
   calendar: ["commitment.inspect"],

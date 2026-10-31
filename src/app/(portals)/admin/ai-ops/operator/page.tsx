@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Radar, Play, FolderPlus, Calculator, ShieldAlert, BellRing, Eye, RefreshCw } from 'lucide-react';
+import { Radar, Play, FolderPlus, ShieldAlert, Eye, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,9 +22,8 @@ import {
 //   · the governed responses applied BY A HUMAN from a detection (open
 //     case, freeze payout, notify, temporary suspension) — consequential
 //     acts refuse without a cited policy + reason, enforced server-side,
-//   · the register-open event responses (records + receipt email leg),
-//   · directed actions: build a category + subcategory, calculate
-//     change, and the high-risk seller file with its acts attached,
+//   · directed actions: build a category + subcategory, and the
+//     high-risk seller file with its acts attached,
 //   · the watch: reviews are live scanner signals; social comments are
 //     NOT connected — stated plainly, never faked.
 // ---------------------------------------------------------------------------
@@ -40,7 +39,6 @@ type Overview = {
   last_run: { id: string; output: any; created_at: string } | null;
   detections: Detection[];
   counts_by_signal: Array<{ signal: string; state: string; n: number }>;
-  register_responses: Array<{ id: string; subject_id: string; output: any; created_at: string }>;
   citations: { seller_policies: Citation[]; site_policies: Citation[] };
   taxonomy_parents: Array<{ id: string; name: string; path: string; node_type: string; depth: number }>;
   sellers: Array<{ id: string; display_name: string; status: string }>;
@@ -222,52 +220,9 @@ export default function AiOpsOperatorPage() {
             )}
           </section>
 
-          {/* ---- register responses ---- */}
-          <section className="space-y-3">
-            <h2 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
-              <BellRing className="size-4" /> Register responses
-              <span className="text-muted-foreground font-normal text-[13px]">(automatic — a register opening notifies the owner/staff and emails the session receipt)</span>
-            </h2>
-            {data.register_responses.length === 0 ? (
-              <div className="bg-card border border-border rounded-xl p-8 text-center text-[13px] text-muted-foreground">
-                No register openings have been responded to yet. The next NEW register session lands here.
-              </div>
-            ) : (
-              <div className="border border-border rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted">
-                    <tr>
-                      <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Register</th>
-                      <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Opened</th>
-                      <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Opening cash</th>
-                      <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Notified</th>
-                      <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Receipt email</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.register_responses.map((r) => (
-                      <tr key={r.id} className="border-t border-border">
-                        <td className="p-3 font-medium">{r.output?.register ?? r.subject_id}</td>
-                        <td className="p-3 text-muted-foreground">{r.output?.opened_at ? new Date(r.output.opened_at).toLocaleString() : new Date(r.created_at).toLocaleString()}</td>
-                        <td className="p-3 text-muted-foreground">${Number(r.output?.opening_cash ?? 0).toFixed(2)}</td>
-                        <td className="p-3 text-muted-foreground">{(r.output?.recipients_notified ?? []).length} staff record(s)</td>
-                        <td className="p-3 text-muted-foreground">
-                          {r.output?.receipt_email?.attempted
-                            ? `outbox written${r.output.receipt_email.ok ? '' : ' (provider not configured — recorded, not sent)'}`
-                            : 'no owner email on file'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
           {/* ---- directed actions ---- */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <CategoryBuilder parents={data.taxonomy_parents} onDone={load} setNotice={setNotice} />
-            <ChangeCalculator setNotice={setNotice} />
           </section>
 
           {/* ---- seller risk files ---- */}
@@ -481,69 +436,6 @@ function CategoryBuilder({
         <Button size="sm" onClick={build} disabled={busy || !parentId || !name.trim()}>{busy ? 'Building…' : 'Build it'}</Button>
         {msg && <p className="text-[12px] text-muted-foreground">{msg}</p>}
       </div>
-    </div>
-  );
-}
-
-function ChangeCalculator({ setNotice }: { setNotice: (s: string) => void }) {
-  const [tendered, setTendered] = useState('');
-  const [total, setTotal] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<any>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-
-  async function calc() {
-    setBusy(true);
-    setMsg(null);
-    setResult(null);
-    try {
-      const r = await post('/api/admin/ai-ops/operator/actions', {
-        act: 'calculate_change',
-        tendered_cents: Math.round(parseFloat(tendered) * 100),
-        total_cents: Math.round(parseFloat(total) * 100),
-      });
-      setResult(r);
-    } catch (e: any) {
-      setMsg(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="bg-card border border-border rounded-xl p-5 space-y-3">
-      <p className="text-[14px] font-semibold text-foreground flex items-center gap-2">
-        <Calculator className="size-4" /> Directed action — calculate change
-      </p>
-      <p className="text-[13px] text-muted-foreground">
-        The register assist: exact change in cents with the denomination breakdown, computed and recorded
-        on the task. (Its seat is this action surface.)
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <Label className="text-[12px]">Tendered ($)</Label>
-          <Input value={tendered} onChange={(e) => setTendered(e.target.value)} inputMode="decimal" placeholder="20.00" />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-[12px]">Total due ($)</Label>
-          <Input value={total} onChange={(e) => setTotal(e.target.value)} inputMode="decimal" placeholder="13.67" />
-        </div>
-      </div>
-      <div className="flex items-center gap-3">
-        <Button size="sm" onClick={calc} disabled={busy || !tendered || !total}>{busy ? 'Calculating…' : 'Calculate change'}</Button>
-        {msg && <p className="text-[12px] text-destructive">{msg}</p>}
-      </div>
-      {result && (
-        <div className="text-[13px] space-y-1">
-          <p className="font-medium">Change due: ${(result.change_cents / 100).toFixed(2)}</p>
-          <p className="text-muted-foreground">
-            {(result.denominations as Array<{ label: string; count: number }>)
-              .map((d) => `${d.count} × ${d.label}`)
-              .join(' · ') || 'Exact tender — no change.'}
-          </p>
-          <p className="text-[12px] text-muted-foreground">Recorded as task {result.task_id}.</p>
-        </div>
-      )}
     </div>
   );
 }
