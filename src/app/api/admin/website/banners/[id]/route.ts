@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
-import { parseBanner, unpublishOthers } from "@/lib/website-cms";
+import { parseBanner, unpublishOthers, createPayloadClient } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +9,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
   const { id } = await params;
-  const { data, error } = await createServerClient().from("website_banners").select("*").eq("id", id).single();
+  const { data, error } = await createPayloadClient().from("banners").select("*").eq("id", id).single();
   if (error || !data) return NextResponse.json({ error: "Banner not found" }, { status: 404 });
   return NextResponse.json({ banner: data });
 }
@@ -23,11 +22,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => null);
   const { errors, data } = parseBanner(body);
   if (!data) return NextResponse.json({ errors }, { status: 400 });
-  const db = createServerClient();
+  const db = createPayloadClient();
   if (data.status === "published") {
-    await unpublishOthers(db, "website_banners", String(data.placement), id);
+    await unpublishOthers(db, "banners", String(data.placement), id);
   }
-  const { data: row, error } = await db.from("website_banners").update(data).eq("id", id).select().single();
+  const { data: row, error } = await db.from("banners").update(data).eq("id", id).select().single();
   if (error || !row) return NextResponse.json({ error: error?.message ?? "Banner not found" }, { status: error ? 500 : 404 });
   return NextResponse.json({ banner: row });
 }

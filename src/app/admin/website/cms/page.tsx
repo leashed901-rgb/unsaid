@@ -32,7 +32,7 @@ export default async function WebsiteCmsPage() {
         </div>
         <div className="adm-card">
           <h2>Where things live</h2>
-          <p className="adm-help">Pages, menus, redirects, forms and media are Payload content (the unsaid-cms project) and are shown live under Content. Banners and pop-ups have no Payload collection, so they live in this shop&apos;s own banner and pop-up records — edited on the Banners and Pop-ups pages above.</p>
+          <p className="adm-help">Pages, menus, redirects, forms, media — and banners and pop-ups — are Payload content, read live. Banners and pop-ups live in Payload&apos;s banners and popups tables, edited on the Banners and Pop-ups pages above.</p>
         </div>
       </div>
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>

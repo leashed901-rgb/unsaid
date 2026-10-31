@@ -10,13 +10,18 @@ import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
  * Ownership, stated plainly so the two CMSs are never confused:
  * - Payload CMS (the separate unsaid-cms project) owns pages, posts,
  *   header, footer, redirects, forms and media in the `payload` schema
- *   of this Supabase project. This repo READS those tables (server-side,
- *   service role) and writes only redirects and media rows — page and
- *   form editing stays in the Payload admin, which owns their block
- *   and version tables.
- * - Banners and pop-ups have no Payload collection, so they live in
- *   `public.website_banners` / `public.website_popups` (migration
- *   20261030233000) and are fully CRUD-ed here.
+ *   of this Supabase project — and, per the coordinator's Payload-wins
+ *   rule, banners and pop-ups too: `payload.banners` /
+ *   `payload.popups` (migration 20261031010000, which moved them out
+ *   of the short-lived public tables from 20261030233000). This repo
+ *   READS those tables (server-side, service role) and writes banners,
+ *   pop-ups, redirects, nav items and media rows through the API
+ *   routes below. Page and form editing stays in the Payload admin,
+ *   which owns their block and version tables; the banners/popups
+ *   collection definitions in the unsaid-cms project are still owed
+ *   by whoever owns that project, so the Payload admin UI does not
+ *   yet list them — this repo's Website admin pages are the editor
+ *   until then.
  * - Placement is a page path. The placement list is generated, not
  *   typed: every static page, every shop category path from the
  *   taxonomy (all 278 nodes), every collection from the database and
@@ -31,7 +36,7 @@ import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
  */
 
 export interface BannerRow {
-  id: string;
+  id: number;
   placement: string;
   placement_label: string;
   title: string;
@@ -180,7 +185,7 @@ export function isLive(row: { status: string; starts_at: string | null; ends_at:
 /** Publish swap: unpublish every other published row for the placement. */
 export async function unpublishOthers(
   db: SupabaseClient,
-  table: "website_banners" | "website_popups",
+  table: "banners" | "popups",
   placement: string,
   exceptId?: string,
 ): Promise<void> {

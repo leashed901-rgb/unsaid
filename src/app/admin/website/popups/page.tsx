@@ -1,8 +1,7 @@
 import { getAdminContext } from "@/lib/admin/gate";
-import { createServerClient } from "@/lib/supabase";
 import { PageHead, StaffDenied } from "@/components/admin/ui";
 import WebsiteItemManager from "@/components/admin/website/WebsiteItemManager";
-import { listPlacements, type PopupRow } from "@/lib/website-cms";
+import { createPayloadClient, listPlacements, type PopupRow } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function WebsitePopupsPage() {
   const ctx = await getAdminContext();
   if (!ctx) return <StaffDenied />;
-  const db = createServerClient();
-  const { data } = await db.from("website_popups").select("*").order("updated_at", { ascending: false }).limit(500);
+  const db = createPayloadClient();
+  const { data } = await db.from("popups").select("*").order("updated_at", { ascending: false }).limit(500);
   const placements = await listPlacements();
   return (
     <div>

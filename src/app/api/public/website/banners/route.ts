@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase";
-import { isLive, isValidPlacement } from "@/lib/website-cms";
+import { isLive, isValidPlacement, createPayloadClient } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +15,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "placement must be a page path like /shop/accessories" }, { status: 400 });
   }
   try {
-    const { data } = await createServerClient()
-      .from("website_banners")
+    const { data } = await createPayloadClient()
+      .from("banners")
       .select("*")
       .eq("placement", placement)
       .eq("status", "published")

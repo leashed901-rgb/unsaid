@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
-import { parsePopup, unpublishOthers } from "@/lib/website-cms";
+import { parsePopup, unpublishOthers, createPayloadClient } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +9,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const gate = await requireAdmin();
   if (gate.error) return gate.error;
   const { id } = await params;
-  const { data, error } = await createServerClient().from("website_popups").select("*").eq("id", id).single();
+  const { data, error } = await createPayloadClient().from("popups").select("*").eq("id", id).single();
   if (error || !data) return NextResponse.json({ error: "Pop-up not found" }, { status: 404 });
   return NextResponse.json({ popup: data });
 }
@@ -23,11 +22,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json().catch(() => null);
   const { errors, data } = parsePopup(body);
   if (!data) return NextResponse.json({ errors }, { status: 400 });
-  const db = createServerClient();
+  const db = createPayloadClient();
   if (data.status === "published") {
-    await unpublishOthers(db, "website_popups", String(data.placement), id);
+    await unpublishOthers(db, "popups", String(data.placement), id);
   }
-  const { data: row, error } = await db.from("website_popups").update(data).eq("id", id).select().single();
+  const { data: row, error } = await db.from("popups").update(data).eq("id", id).select().single();
   if (error || !row) return NextResponse.json({ error: error?.message ?? "Pop-up not found" }, { status: error ? 500 : 404 });
   return NextResponse.json({ popup: row });
 }

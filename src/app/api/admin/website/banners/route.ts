@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase";
 import { requireAdmin } from "@/lib/admin/gate";
-import { parseBanner, unpublishOthers } from "@/lib/website-cms";
+import { parseBanner, unpublishOthers, createPayloadClient } from "@/lib/website-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +10,8 @@ export async function GET(req: NextRequest) {
   if (gate.error) return gate.error;
   const placement = req.nextUrl.searchParams.get("placement");
   const status = req.nextUrl.searchParams.get("status");
-  const db = createServerClient();
-  let q = db.from("website_banners").select("*").order("updated_at", { ascending: false }).limit(500);
+  const db = createPayloadClient();
+  let q = db.from("banners").select("*").order("updated_at", { ascending: false }).limit(500);
   if (placement) q = q.eq("placement", placement);
   if (status) q = q.eq("status", status);
   const { data, error } = await q;
@@ -27,12 +26,12 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const { errors, data } = parseBanner(body);
   if (!data) return NextResponse.json({ errors }, { status: 400 });
-  const db = createServerClient();
+  const db = createPayloadClient();
   if (data.status === "published") {
-    await unpublishOthers(db, "website_banners", String(data.placement));
+    await unpublishOthers(db, "banners", String(data.placement));
   }
   const { data: row, error } = await db
-    .from("website_banners")
+    .from("banners")
     .insert({ ...data, created_by: gate.context?.email ?? null })
     .select()
     .single();
