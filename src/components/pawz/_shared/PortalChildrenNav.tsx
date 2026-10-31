@@ -72,10 +72,6 @@ const ROUTE_CHILDREN: Record<string, { label: string; children: ChildRoute[] }> 
     label: "Appointments",
     children: [{ href: "/customer/appointments/vet", label: "Vet" }],
   },
-  "/customer/pets": {
-    label: "Pets",
-    children: [{ href: "/customer/pets/gallery", label: "Gallery" }],
-  },
 };
 
 export function PortalChildrenNav() {

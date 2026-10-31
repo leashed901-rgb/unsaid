@@ -7,7 +7,6 @@ import { DawgNavSection, LocationItem } from '@/lib/types';
 import { MASTER_ONLY_SECTION_IDS } from '@/lib/admin/portal-nav';
 import { SELLER_NAV_CHILDREN } from '@/lib/sellers/nav';
 import {
-  PawPrint,
   LayoutGrid,
   Users,
   Calendar,
@@ -464,13 +463,11 @@ const CUSTOMER_NAV: CustomerNavBlock[] = [
   {
     category: 'My Profile',
     items: [
-      { label: 'My Pets', icon: PawPrint, href: '/customer/pets' },
       { label: 'Payment Methods', icon: CreditCard, href: '/customer/profile/payment-methods' },
       { label: 'Address Book', icon: House, href: '/customer/profile/address-book' },
       { label: 'Communication Preferences', icon: Bell, href: '/customer/profile/communication-preferences' },
       { label: 'Pawzsly & AI', icon: Bot, href: '/customer/profile/ai-preferences' },
       { label: 'Documents', icon: FileText, href: '/customer/documents' },
-      { label: 'Pet Gallery', icon: PawPrint, href: '/customer/pets/gallery' },
     ],
   },
   {
