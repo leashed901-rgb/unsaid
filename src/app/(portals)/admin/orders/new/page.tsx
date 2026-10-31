@@ -22,7 +22,7 @@ export default async function NewOrderPage() {
         <h1>Create Order</h1>
         <p>Manual order — lands in the ERP queue as pending, with a status-history record.</p>
       </div>
-      <div className="fabric-card">
+      <div className="adm-card">
         <CreateOrderForm variants={options} />
       </div>
     </div>

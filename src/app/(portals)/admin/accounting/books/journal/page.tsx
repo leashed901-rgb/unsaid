@@ -29,7 +29,7 @@ export default async function JournalPage() {
       </Card>
       {(entries || []).map((e: any) => (
         <Card key={e.id} title={`#${e.entry_no} · ${fmtDate(e.entry_date)} · ${e.memo || e.source}`}>
-          <table className="fabric-table acct-table">
+          <table className="adm-table acct-table">
             <thead><tr><th>Account</th><th>Description</th><th style={{ textAlign: "right" }}>Debit</th><th style={{ textAlign: "right" }}>Credit</th><th>Status</th></tr></thead>
             <tbody>
               {(byEntry.get(e.id) || []).map((l: any) => (
@@ -45,7 +45,7 @@ export default async function JournalPage() {
           </table>
         </Card>
       ))}
-      {!entries?.length ? <div className="fabric-empty">No journal entries yet.</div> : null}
+      {!entries?.length ? <div className="adm-empty">No journal entries yet.</div> : null}
     </div>
   );
 }

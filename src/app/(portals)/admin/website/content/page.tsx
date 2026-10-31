@@ -33,7 +33,7 @@ export default async function WebsiteContentPage() {
     safe(`SELECT id, filename, url, alt, created_at FROM payload.media ORDER BY created_at DESC LIMIT 100`),
   ]);
   const table = (rows: Record<string, unknown>[], cols: [string, string][]) => (
-    <table className="adm-table">
+    <div className="adm-table-wrap"><table className="adm-table">
       <thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>
         {rows.map((r, i) => (
@@ -42,7 +42,7 @@ export default async function WebsiteContentPage() {
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
   const section = (title: string, node: React.ReactNode, empty: string) => (
     <div className="adm-card">

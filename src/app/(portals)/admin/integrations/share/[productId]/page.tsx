@@ -97,7 +97,7 @@ export default async function ShareProductPage({
           .map((a) => ({ id: a.id, network: a.network, handle: a.handle }))}
       />
       <h2 style={{ margin: "28px 0 12px" }}>Posts for this product</h2>
-      {previousPosts.length === 0 && <div className="fabric-empty">No posts yet for this product.</div>}
+      {previousPosts.length === 0 && <div className="adm-empty">No posts yet for this product.</div>}
       <div className="int-queue">
         {previousPosts.map((p) => (
           <div className="int-queue-item" key={p.id}>
@@ -108,7 +108,7 @@ export default async function ShareProductPage({
             </div>
             <div className="int-actions">
               <span className={`int-status ${p.status}`}>{p.status.replace("_", " ")}</span>
-              <Link href="/admin/integrations/calendar" className="fabric-btn fabric-btn-sm">Open in calendar</Link>
+              <Link href="/admin/integrations/calendar" className="adm-btn adm-btn-sm">Open in calendar</Link>
             </div>
             {p.error && <div className="int-muted" style={{ color: "#9c2222", marginTop: 6 }}>{p.error}</div>}
           </div>

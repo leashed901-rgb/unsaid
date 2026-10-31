@@ -92,7 +92,7 @@ export default function PartnersClient({
           </div>
         )}
         <div className="int-actions">
-          <button className="fabric-btn fabric-btn-primary" disabled={busy} onClick={push}>
+          <button className="adm-btn" disabled={busy} onClick={push}>
             {busy ? "Working…" : "Push product"}
           </button>
         </div>
@@ -128,7 +128,7 @@ export default function PartnersClient({
         <label className="int-label">Site URL</label>
         <input className="int-input" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} placeholder="https://partner.example" />
         <div className="int-actions">
-          <button className="fabric-btn fabric-btn-primary" disabled={busy || !name.trim()} onClick={createPortal}>
+          <button className="adm-btn" disabled={busy || !name.trim()} onClick={createPortal}>
             Register portal
           </button>
         </div>

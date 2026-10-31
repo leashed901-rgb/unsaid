@@ -243,7 +243,7 @@ export default function FeesPage() {
         </div>
       ) : (
         <div className="border border-border rounded-lg overflow-hidden">
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead>
               <tr>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Fee type</th>
@@ -271,7 +271,7 @@ export default function FeesPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

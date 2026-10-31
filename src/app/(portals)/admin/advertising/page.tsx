@@ -541,7 +541,7 @@ export default function AdvertisingConsolePage() {
                 </button>
               </div>
               <div className="mt-2 overflow-x-auto">
-                <table className="adm-table">
+                <div className="adm-table-wrap"><table className="adm-table">
                   <thead>
                     <tr className="text-xs text-muted-foreground">
                       <th className="py-1 pr-3">Tier</th>
@@ -557,7 +557,7 @@ export default function AdvertisingConsolePage() {
                         <RateItemRow key={i.id} item={i} busy={busy !== null} act={act} />
                       ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             </section>
           ))}

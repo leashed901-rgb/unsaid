@@ -34,8 +34,8 @@ export default async function PartnersPage() {
         products={(products ?? []).map((p) => ({ id: p.id, name: p.name }))}
       />
       <h2 style={{ margin: "28px 0 12px" }}>Push history</h2>
-      <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="fabric-table">
+      <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+        <table className="adm-table">
           <thead>
             <tr><th>When</th><th>Portal</th><th>Product</th><th>Status</th><th>Result</th></tr>
           </thead>
@@ -56,7 +56,7 @@ export default async function PartnersPage() {
               </tr>
             ))}
             {pushes.length === 0 && (
-              <tr><td colSpan={5}><div className="fabric-empty">No pushes yet.</div></td></tr>
+              <tr><td colSpan={5}><div className="adm-empty">No pushes yet.</div></td></tr>
             )}
           </tbody>
         </table>

@@ -21,7 +21,7 @@ export default async function TrialBalancePage() {
     <div>
       <PageHead title="Trial Balance" sub={`As of ${fmtDate(new Date().toISOString().slice(0, 10))} — proves the books balance before statements are drawn.`} />
       <Card title="Trial Balance">
-        <table className="fabric-table acct-table">
+        <table className="adm-table acct-table">
           <thead><tr><th>Code</th><th>Account</th><th>Type</th><th style={{ textAlign: "right" }}>Debit</th><th style={{ textAlign: "right" }}>Credit</th></tr></thead>
           <tbody>
             {lines.map((l: any) => (

@@ -83,7 +83,7 @@ export default function NewsletterPage() {
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead className="bg-neutral-50 dark:bg-neutral-900/60">
             <tr className="text-left text-xs uppercase tracking-wide text-neutral-500">
               <th className="px-4 py-3">Email</th>
@@ -110,7 +110,7 @@ export default function NewsletterPage() {
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
       <p className="mt-3 text-xs text-neutral-400">Showing up to the 500 most recent subscribers.</p>
     </div>

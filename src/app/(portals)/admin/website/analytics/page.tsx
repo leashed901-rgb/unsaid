@@ -46,7 +46,7 @@ export default async function WebsiteAnalyticsPage() {
           {recentAccounts.length === 0 ? (
             <div className="adm-empty">No accounts yet.</div>
           ) : (
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead><tr><th>Account</th><th>Created</th><th>Last sign-in</th></tr></thead>
               <tbody>
                 {recentAccounts.map((u) => (
@@ -57,7 +57,7 @@ export default async function WebsiteAnalyticsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
         <div className="adm-card">
@@ -65,7 +65,7 @@ export default async function WebsiteAnalyticsPage() {
           {subs.length === 0 ? (
             <div className="adm-empty">No newsletter subscribers yet.</div>
           ) : (
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead><tr><th>Email</th><th>Source</th><th>Joined</th></tr></thead>
               <tbody>
                 {subs.slice(0, 10).map((s) => (
@@ -76,7 +76,7 @@ export default async function WebsiteAnalyticsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
           <p className="adm-help">Visit and page-view analytics are not stored in this database; connect an analytics provider under System → Integrations to measure traffic.</p>
         </div>

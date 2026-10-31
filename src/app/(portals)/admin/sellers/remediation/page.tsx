@@ -223,7 +223,7 @@ export default function RemediationPlansPage() {
       </div>
 
       <div className="border mt-3 overflow-x-auto">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr className="text-left text-[10px] uppercase text-muted-foreground border-b">
               <th className="p-2.5 font-medium">Seller</th>
@@ -284,7 +284,7 @@ export default function RemediationPlansPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   );

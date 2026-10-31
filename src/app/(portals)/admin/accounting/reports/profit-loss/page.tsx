@@ -29,7 +29,7 @@ export default async function ProfitLossPage({ searchParams }: { searchParams: P
   const cogs = expenses.filter(a => String(a.code).startsWith("5")).reduce((s, a) => s + a.bal, 0);
   const Section = ({ title, items, totalLabel, total }: any) => (
     <Card title={title}>
-      <table className="fabric-table acct-table"><tbody>
+      <table className="adm-table acct-table"><tbody>
         {items.map((a: any) => (
           <tr key={a.id}><td>{a.code} · {a.name}</td><td style={{ textAlign: "right" }}>{money(a.bal)}</td></tr>
         ))}
@@ -49,7 +49,7 @@ export default async function ProfitLossPage({ searchParams }: { searchParams: P
       <Section title="Revenue" items={revenue} totalLabel="Total Revenue" total={totalRev} />
       <Section title="Expenses (incl. Cost of Goods Sold)" items={expenses} totalLabel="Total Expenses" total={totalExp} />
       <Card title="Bottom Line">
-        <table className="fabric-table acct-table"><tbody>
+        <table className="adm-table acct-table"><tbody>
           <tr><td>Gross Profit (Revenue − COGS)</td><td style={{ textAlign: "right" }}>{money(round2(totalRev - cogs))}</td></tr>
           <tr className="acct-total-row"><td>Net Income</td><td style={{ textAlign: "right" }}>{money(round2(totalRev - totalExp))}</td></tr>
         </tbody></table>

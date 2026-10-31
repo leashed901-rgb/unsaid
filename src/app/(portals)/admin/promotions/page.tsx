@@ -495,7 +495,7 @@ export default function PromotionsPage() {
 
       {/* Promotions Table */}
       <div className="border border-border rounded-lg overflow-hidden overflow-x-auto bg-white">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead className="bg-muted text-muted-foreground">
             <tr>
               <th className="p-3 text-left font-semibold">Code</th>
@@ -599,7 +599,7 @@ export default function PromotionsPage() {
               </tr>
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {/* Coupons Section */}
@@ -644,7 +644,7 @@ export default function PromotionsPage() {
         </div>
 
         <div className="border border-border rounded-lg overflow-hidden overflow-x-auto bg-white">
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead className="bg-muted text-muted-foreground">
               <tr>
                 <th className="p-3 text-left font-semibold">Code</th>
@@ -718,7 +718,7 @@ export default function PromotionsPage() {
                 </tr>
               )}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

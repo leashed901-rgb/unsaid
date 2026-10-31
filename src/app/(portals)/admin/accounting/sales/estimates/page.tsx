@@ -37,12 +37,12 @@ export default async function EstimatesPage() {
               const url = `/api/admin/accounting/estimates/${r.id}`;
               return (
                 <span className="acct-row-actions">
-                  {r.status === "draft" ? <ApiButton url={url} body={{ action: "send" }} className="fabric-btn fabric-btn-sm fabric-btn-primary">Send</ApiButton> : null}
+                  {r.status === "draft" ? <ApiButton url={url} body={{ action: "send" }} className="adm-btn adm-btn-sm adm-btn">Send</ApiButton> : null}
                   {r.status === "sent" ? <>
                     <ApiButton url={url} body={{ action: "accept" }}>Accept</ApiButton>
                     <ApiButton url={url} body={{ action: "decline" }}>Decline</ApiButton>
                   </> : null}
-                  {["sent", "accepted"].includes(r.status) ? <ApiButton url={url} body={{ action: "convert" }} className="fabric-btn fabric-btn-sm fabric-btn-primary">Convert to Invoice</ApiButton> : null}
+                  {["sent", "accepted"].includes(r.status) ? <ApiButton url={url} body={{ action: "convert" }} className="adm-btn adm-btn-sm adm-btn">Convert to Invoice</ApiButton> : null}
                   {r.status === "converted" && r.converted_invoice_id ? <Link className="acct-link" href={`/admin/accounting/invoices/${r.converted_invoice_id}`}>View Invoice →</Link> : null}
                 </span>
               );

@@ -45,34 +45,34 @@ export default async function IntegrationsOverviewPage() {
       </div>
       <Subnav />
 
-      <div className="fabric-kpi-grid">
-        <div className="fabric-kpi" data-tip="Your printing suppliers (like Printful and Gelato). “Connected” means their key is saved and their product catalog has been copied in.">
-          <div className="fabric-kpi-label">Suppliers connected</div>
-          <div className="fabric-kpi-value">
+      <div className="adm-grid adm-grid-4">
+        <div className="adm-card" data-tip="Your printing suppliers (like Printful and Gelato). “Connected” means their key is saved and their product catalog has been copied in.">
+          <div className="adm-kpi-label">Suppliers connected</div>
+          <div className="adm-kpi-value">
             {suppliers.filter((s) => s.health === "connected").length}/{suppliers.length}
           </div>
-          <div className="fabric-kpi-foot">with credentials and a synced catalog</div>
+          <div className="adm-kpi-foot">with credentials and a synced catalog</div>
         </div>
-        <div className="fabric-kpi" data-tip="How many social networks have their app keys registered — the behind-the-scenes setup that lets you connect accounts. This is done once, in Connections & Keys.">
-          <div className="fabric-kpi-label">Social networks configured</div>
-          <div className="fabric-kpi-value">{configuredCount}/{SOCIAL_PROVIDERS.length}</div>
-          <div className="fabric-kpi-foot">OAuth apps registered</div>
+        <div className="adm-card" data-tip="How many social networks have their app keys registered — the behind-the-scenes setup that lets you connect accounts. This is done once, in Connections & Keys.">
+          <div className="adm-kpi-label">Social networks configured</div>
+          <div className="adm-kpi-value">{configuredCount}/{SOCIAL_PROVIDERS.length}</div>
+          <div className="adm-kpi-foot">OAuth apps registered</div>
         </div>
-        <div className="fabric-kpi" data-tip="Social accounts you've actually signed in and linked — these are the ones posts can go out from.">
-          <div className="fabric-kpi-label">Social accounts connected</div>
-          <div className="fabric-kpi-value">{connectedCount}</div>
-          <div className="fabric-kpi-foot">across all networks</div>
+        <div className="adm-card" data-tip="Social accounts you've actually signed in and linked — these are the ones posts can go out from.">
+          <div className="adm-kpi-label">Social accounts connected</div>
+          <div className="adm-kpi-value">{connectedCount}</div>
+          <div className="adm-kpi-foot">across all networks</div>
         </div>
-        <div className="fabric-kpi" data-tip="Social posts you've written and scheduled for later. They go out by themselves at the time you picked.">
-          <div className="fabric-kpi-label">Scheduled posts</div>
-          <div className="fabric-kpi-value">{upcoming ?? 0}</div>
-          <div className="fabric-kpi-foot">{publishedPosts ?? 0} already published</div>
+        <div className="adm-card" data-tip="Social posts you've written and scheduled for later. They go out by themselves at the time you picked.">
+          <div className="adm-kpi-label">Scheduled posts</div>
+          <div className="adm-kpi-value">{upcoming ?? 0}</div>
+          <div className="adm-kpi-foot">{publishedPosts ?? 0} already published</div>
         </div>
       </div>
 
       <h2 style={{ margin: "26px 0 12px" }}>Supplier integrations</h2>
-      <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="fabric-table">
+      <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Supplier</th>
@@ -105,7 +105,7 @@ export default async function IntegrationsOverviewPage() {
               </tr>
             ))}
             {suppliers.length === 0 && (
-              <tr><td colSpan={5}><div className="fabric-empty">No suppliers in the directory yet.</div></td></tr>
+              <tr><td colSpan={5}><div className="adm-empty">No suppliers in the directory yet.</div></td></tr>
             )}
           </tbody>
         </table>
@@ -131,7 +131,7 @@ export default async function IntegrationsOverviewPage() {
                             : "OAuth app not configured"}
                       </div>
                     </div>
-                    <Link href="/admin/integrations/social" className="fabric-btn fabric-btn-sm"
+                    <Link href="/admin/integrations/social" className="adm-btn adm-btn-sm"
                       data-tip={mine.length ? "See and manage the account connected here." : "Connect your account. You'll sign in on the network's own website — your password never touches this admin."}>
                       {mine.length ? "Manage" : "Connect"}
                     </Link>
@@ -157,10 +157,10 @@ export default async function IntegrationsOverviewPage() {
               </div>
             ))}
             <div className="int-actions">
-              <Link href="/admin/integrations/partners" className="fabric-btn fabric-btn-primary fabric-btn-sm" data-tip="Register and manage partner portals — other sites that can receive your product shares.">
+              <Link href="/admin/integrations/partners" className="adm-btn adm-btn-sm" data-tip="Register and manage partner portals — other sites that can receive your product shares.">
                 Manage portals
               </Link>
-              <Link href="/admin/integrations/calendar" className="fabric-btn fabric-btn-sm" data-tip="See your scheduled social posts on a calendar.">
+              <Link href="/admin/integrations/calendar" className="adm-btn adm-btn-sm" data-tip="See your scheduled social posts on a calendar.">
                 Open calendar
               </Link>
             </div>

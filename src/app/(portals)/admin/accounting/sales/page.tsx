@@ -41,7 +41,7 @@ export default async function CustomerAccountsPage() {
           {
             key: "actions", label: "Actions", render: (r) => (
               <span className="acct-row-actions">
-                <Link className="fabric-btn fabric-btn-sm" href={`/admin/accounting/sales/statements?customer=${r.id}`}>Statement</Link>
+                <Link className="adm-btn adm-btn-sm" href={`/admin/accounting/sales/statements?customer=${r.id}`}>Statement</Link>
                 <ApiButton url={url} body={{ action: "toggle_active", id: r.id, is_active: !r.is_active }}>{r.is_active ? "Deactivate" : "Activate"}</ApiButton>
               </span>
             ),

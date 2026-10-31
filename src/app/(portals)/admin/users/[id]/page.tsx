@@ -80,7 +80,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
                 Full access to every module ({member.isPlatformAdmin ? "platform administrator" : "owner"}).
               </p>
             ) : (
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <tbody>
                   {MODULE_CODES.map((m) => (
                     <tr key={m}>
@@ -91,7 +91,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
             <p className="adm-help">
               Change grants on the <Link href="/admin/users/roles" style={{ textDecoration: "underline" }} data-tip="Open the permissions matrix — the grid where you set what each person can do in each part of the admin.">Roles &amp; Permissions</Link> matrix.
@@ -102,7 +102,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
             {(audit ?? []).length === 0 ? (
               <p style={{ fontSize: 13, color: "var(--muted-foreground)" }}>No recorded changes for this account yet.</p>
             ) : (
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <thead>
                   <tr><th>When</th><th>Change</th><th>Detail</th></tr>
                 </thead>
@@ -115,7 +115,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
         </div>

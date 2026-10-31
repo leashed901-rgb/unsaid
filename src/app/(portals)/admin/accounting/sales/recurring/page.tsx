@@ -41,7 +41,7 @@ export default async function RecurringPage() {
               return (
                 <span className="acct-row-actions">
                   {r.status === "active" ? <>
-                    <ApiButton url={url} body={{ action: "generate" }} className="fabric-btn fabric-btn-sm fabric-btn-primary">Generate Invoice</ApiButton>
+                    <ApiButton url={url} body={{ action: "generate" }} className="adm-btn adm-btn-sm adm-btn">Generate Invoice</ApiButton>
                     <ApiButton url={url} body={{ action: "pause" }}>Pause</ApiButton>
                     <ApiButton url={url} body={{ action: "end" }} confirm="End this template?">End</ApiButton>
                   </> : null}

@@ -53,7 +53,7 @@ export default async function OperationsPage() {
           {(profiles ?? []).length === 0 ? (
             <div className="adm-empty">No shipping profiles configured.</div>
           ) : (
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead>
                 <tr><th>Profile</th><th>Method</th><th>First / Addl</th><th>Days</th><th>Default</th></tr>
               </thead>
@@ -74,7 +74,7 @@ export default async function OperationsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       </div>

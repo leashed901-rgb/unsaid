@@ -116,7 +116,7 @@ export default function ShareComposer({
       {media.map((m) => (
         <div className="int-row" key={m} style={{ marginBottom: 6 }}>
           <span className="int-grow" style={{ wordBreak: "break-all", fontSize: 13 }}>{m}</span>
-          <button className="fabric-btn fabric-btn-sm int-danger" onClick={() => setMedia(media.filter((x) => x !== m))}>
+          <button className="adm-btn adm-btn-sm int-danger" onClick={() => setMedia(media.filter((x) => x !== m))}>
             Remove
           </button>
         </div>
@@ -129,7 +129,7 @@ export default function ShareComposer({
           onChange={(e) => setMediaInput(e.target.value)}
         />
         <button
-          className="fabric-btn fabric-btn-sm"
+          className="adm-btn adm-btn-sm"
           onClick={() => { if (mediaInput.trim()) { setMedia([...media, mediaInput.trim()]); setMediaInput(""); } }}
         >
           Add
@@ -193,13 +193,13 @@ export default function ShareComposer({
         </div>
       )}
       <div className="int-actions">
-        <button className="fabric-btn fabric-btn-primary" disabled={busy !== null} onClick={() => submit("now")}>
+        <button className="adm-btn" disabled={busy !== null} onClick={() => submit("now")}>
           {busy === "now" ? "Publishing…" : "Share now"}
         </button>
-        <button className="fabric-btn" disabled={busy !== null} onClick={() => submit("schedule")}>
+        <button className="adm-btn adm-btn-ghost" disabled={busy !== null} onClick={() => submit("schedule")}>
           {busy === "schedule" ? "Scheduling…" : "Schedule"}
         </button>
-        <button className="fabric-btn" disabled={busy !== null} onClick={() => submit("draft")}>
+        <button className="adm-btn adm-btn-ghost" disabled={busy !== null} onClick={() => submit("draft")}>
           {busy === "draft" ? "Saving…" : "Save draft"}
         </button>
       </div>

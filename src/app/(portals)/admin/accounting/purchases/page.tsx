@@ -48,7 +48,7 @@ export default async function PurchasesPage() {
           { key: "status", label: "Status", render: (r) => <Pill tone={statusTone(r.status === "open" ? "sent" : r.status)}>{r.status}</Pill> },
           {
             key: "actions", label: "Actions", render: (r) => ["open", "partially_paid"].includes(r.status) ? (
-              <ApiButton url={`/api/admin/accounting/bills/${r.id}`} body={{ action: "pay" }} className="fabric-btn fabric-btn-sm fabric-btn-primary" confirm="Pay this bill in full from the operating account?">Pay Bill</ApiButton>
+              <ApiButton url={`/api/admin/accounting/bills/${r.id}`} body={{ action: "pay" }} className="adm-btn adm-btn-sm adm-btn" confirm="Pay this bill in full from the operating account?">Pay Bill</ApiButton>
             ) : "—",
           },
         ]} rows={rows} />

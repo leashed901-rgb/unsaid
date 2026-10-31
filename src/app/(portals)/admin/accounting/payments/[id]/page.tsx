@@ -17,7 +17,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     <div>
       <PageHead title={`Receipt ${r.receipt_number}`} sub="Print this page for a paper receipt (browser print)." />
       <Card title="UnSaid Memories — Payment Receipt">
-        <table className="fabric-table acct-table">
+        <table className="adm-table acct-table">
           <tbody>
             <tr><td>Received from</td><td>{custName(r.crm_customers)}</td></tr>
             <tr><td>Date</td><td>{fmtDate(r.receipt_date)}</td></tr>

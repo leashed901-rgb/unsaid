@@ -217,7 +217,7 @@ export default function PayoutsPage() {
     rows.length === 0 ? (
       <p className="px-5 py-6 text-[13px] text-muted-foreground">{emptyText}</p>
     ) : (
-      <table className="adm-table">
+      <div className="adm-table-wrap"><table className="adm-table">
         <thead className="border-b border-border bg-muted/40">
           <tr>
             <th className="px-5 py-3 font-medium text-muted-foreground">Seller</th>
@@ -240,7 +240,7 @@ export default function PayoutsPage() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     );
 
   return (

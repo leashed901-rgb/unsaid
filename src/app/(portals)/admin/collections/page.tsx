@@ -21,13 +21,13 @@ export default async function AdminCollectionsPage() {
       </div>
 
       <div className="fabric-toolbar">
-        <Link href="/admin/studio/collection-builder" className="fabric-btn fabric-btn-primary fabric-btn-sm">
+        <Link href="/admin/studio/collection-builder" className="adm-btn adm-btn-sm">
           + Build Collection
         </Link>
       </div>
 
-      <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="fabric-table">
+      <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+        <table className="adm-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -53,13 +53,13 @@ export default async function AdminCollectionsPage() {
                 <td>
                   <div className="fabric-actions">
                     {c.slug && (
-                      <Link href={`/collections/${c.slug}`} className="fabric-btn fabric-btn-sm">
+                      <Link href={`/collections/${c.slug}`} className="adm-btn adm-btn-sm">
                         View
                       </Link>
                     )}
                     <Link
                       href={`/admin/studio/collection-builder?collection=${c.id}`}
-                      className="fabric-btn fabric-btn-sm"
+                      className="adm-btn adm-btn-sm"
                     >
                       Edit
                     </Link>
@@ -70,7 +70,7 @@ export default async function AdminCollectionsPage() {
           </tbody>
         </table>
         {(!collections || collections.length === 0) && (
-          <div className="fabric-empty">No collections yet. Build one from the studio.</div>
+          <div className="adm-empty">No collections yet. Build one from the studio.</div>
         )}
       </div>
     </div>

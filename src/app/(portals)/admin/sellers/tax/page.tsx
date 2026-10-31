@@ -287,7 +287,7 @@ export default function SellerTaxPage() {
         ) : standing.length === 0 ? (
           <p className="px-5 py-6 text-[13px] text-muted-foreground">No sellers in this tenant yet.</p>
         ) : (
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead className="border-b border-border bg-muted/40">
               <tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Seller</th>
@@ -306,7 +306,7 @@ export default function SellerTaxPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
 
@@ -366,7 +366,7 @@ export default function SellerTaxPage() {
         ) : documents.length === 0 ? (
           <p className="px-5 py-6 text-[13px] text-muted-foreground">No tax documents recorded yet.</p>
         ) : (
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead className="border-b border-border bg-muted/40">
               <tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Seller</th>
@@ -401,7 +401,7 @@ export default function SellerTaxPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
 
@@ -431,11 +431,11 @@ export default function SellerTaxPage() {
           </div>
         )}
         {remitError ? <p className="px-5 py-6 text-[13px] text-red-600">{remitError}</p> : loading ? <div className="px-5 py-6 text-muted-foreground text-[13px]">Loading…</div> : filings.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No remittance filings recorded yet.</p> : (
-          <table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Jurisdiction</th><th className="px-5 py-3 font-medium text-muted-foreground">Period</th><th className="px-5 py-3 font-medium text-muted-foreground">Collected</th><th className="px-5 py-3 font-medium text-muted-foreground">Remitted</th><th className="px-5 py-3 font-medium text-muted-foreground">Status</th><th className="px-5 py-3 font-medium text-muted-foreground">Filed / Confirmation</th><th className="px-5 py-3 font-medium text-muted-foreground">Actions</th></tr></thead>
-          <tbody className="divide-y divide-border">{filings.map((f) => (<tr key={f.id}><td className="px-5 py-3 font-medium">{f.jurisdiction}</td><td className="px-5 py-3">{fmtDay(f.period_start)} – {fmtDay(f.period_end)}</td><td className="px-5 py-3">{fmtMoney(f.tax_collected)}</td><td className="px-5 py-3">{fmtMoney(f.amount_remitted)}</td><td className="px-5 py-3"><Badge status={f.status} /></td><td className="px-5 py-3">{fmtDay(f.filed_at)}{f.confirmation_number ? ` · ${f.confirmation_number}` : ''}</td><td className="px-5 py-3"><div className="flex flex-wrap gap-1.5">{f.status === 'draft' && <button className={btn} onClick={() => patchRemit(f, 'filed')}>Mark filed</button>}{f.status === 'filed' && <button className={btn} onClick={() => patchRemit(f, 'accepted')}>Mark accepted</button>}{(f.status === 'filed' || f.status === 'accepted') && <button className={btn} onClick={() => patchRemit(f, 'amended')}>Mark amended</button>}</div></td></tr>))}</tbody></table>
+          <div className="adm-table-wrap"><table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Jurisdiction</th><th className="px-5 py-3 font-medium text-muted-foreground">Period</th><th className="px-5 py-3 font-medium text-muted-foreground">Collected</th><th className="px-5 py-3 font-medium text-muted-foreground">Remitted</th><th className="px-5 py-3 font-medium text-muted-foreground">Status</th><th className="px-5 py-3 font-medium text-muted-foreground">Filed / Confirmation</th><th className="px-5 py-3 font-medium text-muted-foreground">Actions</th></tr></thead>
+          <tbody className="divide-y divide-border">{filings.map((f) => (<tr key={f.id}><td className="px-5 py-3 font-medium">{f.jurisdiction}</td><td className="px-5 py-3">{fmtDay(f.period_start)} – {fmtDay(f.period_end)}</td><td className="px-5 py-3">{fmtMoney(f.tax_collected)}</td><td className="px-5 py-3">{fmtMoney(f.amount_remitted)}</td><td className="px-5 py-3"><Badge status={f.status} /></td><td className="px-5 py-3">{fmtDay(f.filed_at)}{f.confirmation_number ? ` · ${f.confirmation_number}` : ''}</td><td className="px-5 py-3"><div className="flex flex-wrap gap-1.5">{f.status === 'draft' && <button className={btn} onClick={() => patchRemit(f, 'filed')}>Mark filed</button>}{f.status === 'filed' && <button className={btn} onClick={() => patchRemit(f, 'accepted')}>Mark accepted</button>}{(f.status === 'filed' || f.status === 'accepted') && <button className={btn} onClick={() => patchRemit(f, 'amended')}>Mark amended</button>}</div></td></tr>))}</tbody></table></div>
         )}
         {collected && collected.length > 0 && (
-          <div className="border-t border-border px-5 py-4"><h3 className="text-[13px] font-semibold mb-2">Platform tax collected (POS sale tax lines, by month)</h3><table className="adm-table"><thead><tr><th className="py-1 font-medium text-muted-foreground">Jurisdiction</th><th className="py-1 font-medium text-muted-foreground">Month</th><th className="py-1 font-medium text-muted-foreground">Taxable</th><th className="py-1 font-medium text-muted-foreground">Collected</th><th className="py-1 font-medium text-muted-foreground">Lines</th></tr></thead><tbody>{collected.map((c, i) => (<tr key={i}><td className="py-1">{c.jurisdiction}</td><td className="py-1">{c.period_month}</td><td className="py-1">{fmtMoney(c.taxable_amount)}</td><td className="py-1">{fmtMoney(c.tax_collected)}</td><td className="py-1">{c.sale_tax_lines}</td></tr>))}</tbody></table></div>
+          <div className="border-t border-border px-5 py-4"><h3 className="text-[13px] font-semibold mb-2">Platform tax collected (POS sale tax lines, by month)</h3><div className="adm-table-wrap"><table className="adm-table"><thead><tr><th className="py-1 font-medium text-muted-foreground">Jurisdiction</th><th className="py-1 font-medium text-muted-foreground">Month</th><th className="py-1 font-medium text-muted-foreground">Taxable</th><th className="py-1 font-medium text-muted-foreground">Collected</th><th className="py-1 font-medium text-muted-foreground">Lines</th></tr></thead><tbody>{collected.map((c, i) => (<tr key={i}><td className="py-1">{c.jurisdiction}</td><td className="py-1">{c.period_month}</td><td className="py-1">{fmtMoney(c.taxable_amount)}</td><td className="py-1">{fmtMoney(c.tax_collected)}</td><td className="py-1">{c.sale_tax_lines}</td></tr>))}</tbody></table></div></div>
         )}
         {collected === null && !remitError && <p className="px-5 py-3 text-[12px] text-muted-foreground border-t border-border">Collected-tax context is unavailable in this environment (not shown as zero).</p>}
       </section>
@@ -460,14 +460,14 @@ export default function SellerTaxPage() {
         ) : genResults.length === 0 ? (
           <p className="px-5 py-4 text-[13px] text-muted-foreground">No sellers in this tenant.</p>
         ) : (
-          <table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Seller</th><th className="px-5 py-3 font-medium text-muted-foreground">Outcome</th><th className="px-5 py-3 font-medium text-muted-foreground">Gross</th><th className="px-5 py-3 font-medium text-muted-foreground">Transactions</th><th className="px-5 py-3 font-medium text-muted-foreground">Form</th></tr></thead>
+          <div className="adm-table-wrap"><table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Seller</th><th className="px-5 py-3 font-medium text-muted-foreground">Outcome</th><th className="px-5 py-3 font-medium text-muted-foreground">Gross</th><th className="px-5 py-3 font-medium text-muted-foreground">Transactions</th><th className="px-5 py-3 font-medium text-muted-foreground">Form</th></tr></thead>
           <tbody className="divide-y divide-border">{genResults.map((r) => (
             <tr key={r.seller_id}><td className="px-5 py-3 font-medium">{r.seller_name}</td>
             <td className="px-5 py-3">{r.outcome === 'generated' ? 'Generated' : 'Skipped — no reportable activity'}</td>
             <td className="px-5 py-3">{r.outcome === 'generated' ? fmtMoney(r.gross_amount) : '—'}</td>
             <td className="px-5 py-3">{r.outcome === 'generated' ? r.transaction_count : '—'}</td>
             <td className="px-5 py-3">{r.form_url ? <Link href={r.form_url} className="text-primary hover:underline">View form</Link> : '—'}</td></tr>
-          ))}</tbody></table>
+          ))}</tbody></table></div>
         )}
       </section>
 
@@ -490,8 +490,8 @@ export default function SellerTaxPage() {
           </div>
         )}
         {exemptError ? <p className="px-5 py-6 text-[13px] text-red-600">{exemptError}</p> : loading ? <div className="px-5 py-6 text-muted-foreground text-[13px]">Loading…</div> : exemptions.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No seller tax exemptions recorded yet.</p> : (
-          <table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Seller</th><th className="px-5 py-3 font-medium text-muted-foreground">Type</th><th className="px-5 py-3 font-medium text-muted-foreground">Certificate / Jurisdiction</th><th className="px-5 py-3 font-medium text-muted-foreground">Validity</th><th className="px-5 py-3 font-medium text-muted-foreground">Status</th><th className="px-5 py-3 font-medium text-muted-foreground">Actions</th></tr></thead>
-          <tbody className="divide-y divide-border">{exemptions.map((ex) => (<tr key={ex.id}><td className="px-5 py-3 font-medium">{ex.seller_name}</td><td className="px-5 py-3 capitalize">{ex.exemption_type}</td><td className="px-5 py-3">{ex.certificate_ref || '—'}{ex.jurisdiction ? ` · ${ex.jurisdiction}` : ''}</td><td className="px-5 py-3">{fmtDay(ex.valid_from)} – {fmtDay(ex.valid_to)}{ex.effective_now ? ' · effective now' : ''}</td><td className="px-5 py-3"><Badge status={ex.status} /></td><td className="px-5 py-3"><div className="flex flex-wrap gap-1.5">{ex.status === 'pending_review' && <button className={btn} onClick={() => patchExempt(ex, 'active')}>Activate</button>}{ex.status !== 'revoked' && <button className={btn} onClick={() => patchExempt(ex, 'revoked')}>Revoke</button>}{ex.status !== 'expired' && <button className={btn} onClick={() => patchExempt(ex, 'expired')}>Mark expired</button>}<button className={btn} onClick={() => deleteExempt(ex)}>Delete</button></div></td></tr>))}</tbody></table>
+          <div className="adm-table-wrap"><table className="adm-table"><thead className="border-b border-border bg-muted/40"><tr><th className="px-5 py-3 font-medium text-muted-foreground">Seller</th><th className="px-5 py-3 font-medium text-muted-foreground">Type</th><th className="px-5 py-3 font-medium text-muted-foreground">Certificate / Jurisdiction</th><th className="px-5 py-3 font-medium text-muted-foreground">Validity</th><th className="px-5 py-3 font-medium text-muted-foreground">Status</th><th className="px-5 py-3 font-medium text-muted-foreground">Actions</th></tr></thead>
+          <tbody className="divide-y divide-border">{exemptions.map((ex) => (<tr key={ex.id}><td className="px-5 py-3 font-medium">{ex.seller_name}</td><td className="px-5 py-3 capitalize">{ex.exemption_type}</td><td className="px-5 py-3">{ex.certificate_ref || '—'}{ex.jurisdiction ? ` · ${ex.jurisdiction}` : ''}</td><td className="px-5 py-3">{fmtDay(ex.valid_from)} – {fmtDay(ex.valid_to)}{ex.effective_now ? ' · effective now' : ''}</td><td className="px-5 py-3"><Badge status={ex.status} /></td><td className="px-5 py-3"><div className="flex flex-wrap gap-1.5">{ex.status === 'pending_review' && <button className={btn} onClick={() => patchExempt(ex, 'active')}>Activate</button>}{ex.status !== 'revoked' && <button className={btn} onClick={() => patchExempt(ex, 'revoked')}>Revoke</button>}{ex.status !== 'expired' && <button className={btn} onClick={() => patchExempt(ex, 'expired')}>Mark expired</button>}<button className={btn} onClick={() => deleteExempt(ex)}>Delete</button></div></td></tr>))}</tbody></table></div>
         )}
       </section>
     </div>

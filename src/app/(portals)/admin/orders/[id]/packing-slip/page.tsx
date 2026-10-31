@@ -38,7 +38,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
         <h1>Packing Slip — {order.order_number}</h1>
         <p><PrintButton /></p>
       </div>
-      <div className="fabric-card">
+      <div className="adm-card">
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <div>
             <div style={{ fontWeight: 700, fontSize: 18 }}>UnSaid Memories</div>
@@ -55,7 +55,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
             </div>
           )}
         </div>
-        <table className="fabric-table" style={{ marginTop: 16 }}>
+        <table className="adm-table" style={{ marginTop: 16 }}>
           <thead><tr><th>Item</th><th>SKU</th><th>Bin</th><th>Qty</th><th>Picked ✓</th></tr></thead>
           <tbody>
             {(lines || []).map((l: any) => (

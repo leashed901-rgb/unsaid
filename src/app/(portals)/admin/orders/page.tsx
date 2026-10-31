@@ -514,7 +514,7 @@ export default function OrdersPage() {
       </div>
 
       <div className="border border-border rounded-lg overflow-hidden">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr>
               <th className="p-3 text-left">Order ID</th>
@@ -646,7 +646,7 @@ export default function OrdersPage() {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
         {visibleOrders.length === 0 && (
           <p className="p-8 text-center text-sm text-muted-foreground">No orders in this view.</p>
         )}

@@ -218,7 +218,7 @@ export default function CatalogReviewPage() {
       ) : (
         <>
           <div className="border border-border rounded-lg overflow-hidden">
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead>
                 <tr>
                   <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Product</th>
@@ -287,7 +287,7 @@ export default function CatalogReviewPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
           <div className="flex items-center justify-between text-[13px] text-muted-foreground">
             <span>

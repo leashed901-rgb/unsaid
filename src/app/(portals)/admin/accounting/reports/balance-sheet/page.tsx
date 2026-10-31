@@ -20,7 +20,7 @@ export default async function BalanceSheetPage() {
   const totalEquity = round2(equity.reduce((s, a) => s + a.bal, 0) + netIncome);
   const Section = ({ title, items, totalLabel, total, extra }: any) => (
     <Card title={title}>
-      <table className="fabric-table acct-table"><tbody>
+      <table className="adm-table acct-table"><tbody>
         {items.map((a: any) => (
           <tr key={a.id}><td>{a.code} · {a.name}</td><td style={{ textAlign: "right" }}>{money(a.bal)}</td></tr>
         ))}

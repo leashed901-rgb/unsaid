@@ -111,7 +111,7 @@ export default function SocialClient({
                     </div>
                   </div>
                   <button
-                    className="fabric-btn fabric-btn-sm int-danger"
+                    className="adm-btn adm-btn-sm int-danger"
                     disabled={busy === a.id}
                     onClick={() => disconnect(a.id, `${p.label} ${a.handle ?? ""}`)}
                   >
@@ -123,7 +123,7 @@ export default function SocialClient({
               {p.configured ? (
                 <div className="int-actions">
                   <a
-                    className="fabric-btn fabric-btn-primary fabric-btn-sm"
+                    className="adm-btn adm-btn-sm"
                     href={`/api/admin/integrations/social/connect/${p.id}`}
                   >
                     {connected.length ? "Connect another account" : `Connect ${p.label}`}
@@ -152,19 +152,19 @@ export default function SocialClient({
                       />
                       <div className="int-actions">
                         <button
-                          className="fabric-btn fabric-btn-primary fabric-btn-sm"
+                          className="adm-btn adm-btn-sm"
                           disabled={busy === p.id || !clientId || !clientSecret}
                           onClick={() => saveConfig(p.id)}
                         >
                           Save credentials
                         </button>
-                        <button className="fabric-btn fabric-btn-sm" onClick={() => setOpenConfig(null)}>
+                        <button className="adm-btn adm-btn-sm" onClick={() => setOpenConfig(null)}>
                           Cancel
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <button className="fabric-btn fabric-btn-sm" onClick={() => setOpenConfig(p.id)}>
+                    <button className="adm-btn adm-btn-sm" onClick={() => setOpenConfig(p.id)}>
                       Add credentials
                     </button>
                   )}

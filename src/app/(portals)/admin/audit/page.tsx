@@ -196,7 +196,7 @@ export default function AuditPage() {
         </div>
       ) : (
         <div className="border border-border rounded-lg overflow-hidden">
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead>
               <tr>
                 <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Timestamp</th>
@@ -237,7 +237,7 @@ export default function AuditPage() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

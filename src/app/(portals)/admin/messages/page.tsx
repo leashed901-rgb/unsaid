@@ -1638,7 +1638,7 @@ export default function SupportDeskPage() {
 
         {/* Queue table */}
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead className="sticky top-0 bg-neutral-50 text-[11px] uppercase tracking-wide text-neutral-500">
               <tr>
                 <th className="px-3 py-2"><input type="checkbox" checked={!!data && data.tickets.length > 0 && data.tickets.every((t) => selected.has(t.id))} onChange={(e) => setSelected(e.target.checked && data ? new Set(data.tickets.map((t) => t.id)) : new Set())} /></th>
@@ -1707,7 +1707,7 @@ export default function SupportDeskPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
 
         {/* Pagination */}

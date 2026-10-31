@@ -33,7 +33,7 @@ export default async function PurchasingPage() {
         <p>{bills.length} purchase orders · {vendors.length} vendors · receiving posts stock with movement records</p>
       </div>
 
-      <div className="fabric-card" style={{ marginBottom: 16 }}>
+      <div className="adm-card" style={{ marginBottom: 16 }}>
         <h2 className="fabric-section-title">Create purchase order</h2>
         <PurchaseOrderForm vendors={vendors.map((v: any) => ({ id: v.id, label: v.legal_name }))} variants={variantOptions} />
       </div>
@@ -41,8 +41,8 @@ export default async function PurchasingPage() {
       {Object.entries(groups).map(([label, rows]) => (
         <div key={label} style={{ marginBottom: 16 }}>
           <h2 className="fabric-section-title">{label}</h2>
-          <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-            <table className="fabric-table">
+          <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+            <table className="adm-table">
               <thead><tr><th>PO / Bill #</th><th>Vendor</th><th>Total</th><th>Paid</th><th>Balance</th><th>Due</th><th>Status</th><th>Receiving</th></tr></thead>
               <tbody>
                 {rows.map((b: any) => (
@@ -61,15 +61,15 @@ export default async function PurchasingPage() {
                 ))}
               </tbody>
             </table>
-            {rows.length === 0 && <div className="fabric-empty">None in this stage.</div>}
+            {rows.length === 0 && <div className="adm-empty">None in this stage.</div>}
           </div>
         </div>
       ))}
 
-      <div className="fabric-card">
+      <div className="adm-card">
         <h2 className="fabric-section-title">Vendors</h2>
         <VendorForm />
-        <table className="fabric-table" style={{ marginTop: 12 }}>
+        <table className="adm-table" style={{ marginTop: 12 }}>
           <thead><tr><th>Vendor #</th><th>Legal name</th><th>Email</th><th>Phone</th><th>Terms (days)</th><th>Active</th></tr></thead>
           <tbody>
             {vendors.map((v: any) => (
@@ -84,7 +84,7 @@ export default async function PurchasingPage() {
             ))}
           </tbody>
         </table>
-        {vendors.length === 0 && <div className="fabric-empty">No vendors yet — add the first one above.</div>}
+        {vendors.length === 0 && <div className="adm-empty">No vendors yet — add the first one above.</div>}
       </div>
     </div>
   );

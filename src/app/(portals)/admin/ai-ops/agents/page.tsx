@@ -103,7 +103,7 @@ export default function AiAgentsPage() {
         {loading ? <p className="px-5 py-6 text-[13px] text-muted-foreground">Loading…</p>
           : agents.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No agents registered yet.</p>
           : (
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Agent</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Key</th>
@@ -126,7 +126,7 @@ export default function AiAgentsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         <div className="border-t border-border px-5 py-4">
           <h3 className="text-[13px] font-semibold mb-2">Register an agent</h3>
@@ -148,7 +148,7 @@ export default function AiAgentsPage() {
         {loading ? <p className="px-5 py-6 text-[13px] text-muted-foreground">Loading…</p>
           : mcp.length === 0 ? <p className="px-5 py-6 text-[13px] text-muted-foreground">No MCP connections registered yet. Register one below — it will read &lsquo;registered&rsquo; until a probe reaches it.</p>
           : (
-            <table className="adm-table">
+            <div className="adm-table-wrap"><table className="adm-table">
               <thead className="border-b border-border bg-muted/40"><tr>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Name</th>
                 <th className="px-5 py-3 font-medium text-muted-foreground">Endpoint</th>
@@ -171,7 +171,7 @@ export default function AiAgentsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         <div className="border-t border-border px-5 py-4">
           <h3 className="text-[13px] font-semibold mb-2">Register an MCP connection</h3>

@@ -125,7 +125,7 @@ export default function FeatureFlagsPage() {
           resolves OFF unless a global flag covers the key.
         </p>
       ) : (
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               <th className="p-2.5">Key</th>
@@ -178,7 +178,7 @@ export default function FeatureFlagsPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       <div className="border rounded p-4 mt-6">

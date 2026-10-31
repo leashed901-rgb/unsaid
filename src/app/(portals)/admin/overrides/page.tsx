@@ -349,7 +349,7 @@ export default function OverridesPage() {
       ) : overrides.length === 0 ? (
         <p className="text-sm text-muted-foreground border rounded p-4">No manual overrides have been recorded for this tenant.</p>
       ) : (
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               <th className="p-2.5">When</th>
@@ -377,7 +377,7 @@ export default function OverridesPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

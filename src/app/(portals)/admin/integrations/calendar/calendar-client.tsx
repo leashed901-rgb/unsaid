@@ -117,18 +117,18 @@ export default function CalendarClient() {
       {error && <div className="int-banner err">{error}</div>}
       <div className="fabric-toolbar">
         <div style={{ display: "flex", gap: 8 }}>
-          <button className="fabric-btn fabric-btn-sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - (view === "month" ? 1 : 0), cursor.getDate() - (view === "week" ? 7 : 0)))}>
+          <button className="adm-btn adm-btn-sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - (view === "month" ? 1 : 0), cursor.getDate() - (view === "week" ? 7 : 0)))}>
             ← Prev
           </button>
-          <button className="fabric-btn fabric-btn-sm" onClick={() => setCursor(new Date())}>Today</button>
-          <button className="fabric-btn fabric-btn-sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + (view === "month" ? 1 : 0), cursor.getDate() + (view === "week" ? 7 : 0)))}>
+          <button className="adm-btn adm-btn-sm" onClick={() => setCursor(new Date())}>Today</button>
+          <button className="adm-btn adm-btn-sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + (view === "month" ? 1 : 0), cursor.getDate() + (view === "week" ? 7 : 0)))}>
             Next →
           </button>
         </div>
         <b style={{ fontSize: 16 }}>{monthLabel}</b>
         <div style={{ display: "flex", gap: 8 }}>
-          <button className={`fabric-btn fabric-btn-sm ${view === "month" ? "fabric-btn-primary" : ""}`} onClick={() => setView("month")}>Month</button>
-          <button className={`fabric-btn fabric-btn-sm ${view === "week" ? "fabric-btn-primary" : ""}`} onClick={() => setView("week")}>Week</button>
+          <button className={`adm-btn adm-btn-sm ${view === "month" ? "adm-btn" : ""}`} onClick={() => setView("month")}>Month</button>
+          <button className={`adm-btn adm-btn-sm ${view === "week" ? "adm-btn" : ""}`} onClick={() => setView("week")}>Week</button>
         </div>
       </div>
 
@@ -185,7 +185,7 @@ export default function CalendarClient() {
                     {selected.approved_by ? " · approved" : " · not approved"}
                   </div>
                 </div>
-                <button className="fabric-btn fabric-btn-sm" onClick={() => setSelected(null)}>Close</button>
+                <button className="adm-btn adm-btn-sm" onClick={() => setSelected(null)}>Close</button>
               </div>
               {selected.product_url && (
                 <p className="int-muted" style={{ margin: "8px 0 0" }}>
@@ -207,22 +207,22 @@ export default function CalendarClient() {
               </div>
               <div className="int-actions">
                 {!selected.approved_by && ["scheduled", "draft"].includes(selected.status) && (
-                  <button className="fabric-btn fabric-btn-sm" disabled={busy} onClick={() => act(selected.id, { action: "approve" })}>
+                  <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act(selected.id, { action: "approve" })}>
                     Approve
                   </button>
                 )}
                 {["scheduled", "draft", "failed"].includes(selected.status) && (
-                  <button className="fabric-btn fabric-btn-primary fabric-btn-sm" disabled={busy} onClick={() => act(selected.id, { action: "publish-now" })}>
+                  <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act(selected.id, { action: "publish-now" })}>
                     Publish now
                   </button>
                 )}
                 {["scheduled", "draft", "failed"].includes(selected.status) && (
-                  <button className="fabric-btn fabric-btn-sm int-danger" disabled={busy} onClick={() => act(selected.id, { action: "cancel" })}>
+                  <button className="adm-btn adm-btn-sm int-danger" disabled={busy} onClick={() => act(selected.id, { action: "cancel" })}>
                     Cancel post
                   </button>
                 )}
                 {["draft", "cancelled", "failed"].includes(selected.status) && (
-                  <button className="fabric-btn fabric-btn-sm int-danger" disabled={busy} onClick={() => remove(selected.id)}>
+                  <button className="adm-btn adm-btn-sm int-danger" disabled={busy} onClick={() => remove(selected.id)}>
                     Delete
                   </button>
                 )}
@@ -237,7 +237,7 @@ export default function CalendarClient() {
         <div>
           <h3 style={{ margin: "0 0 10px" }}>Queue — upcoming</h3>
           <div className="int-queue">
-            {queue.length === 0 && <div className="fabric-empty">Nothing scheduled. Share a product to fill the queue.</div>}
+            {queue.length === 0 && <div className="adm-empty">Nothing scheduled. Share a product to fill the queue.</div>}
             {queue.map((p) => (
               <div className="int-queue-item" key={p.id}>
                 <b style={{ display: "block" }}>{p.caption}</b>
@@ -246,9 +246,9 @@ export default function CalendarClient() {
                 </div>
                 <div className="int-actions">
                   <span className={`int-status ${p.status}`}>{p.status.replace("_", " ")}</span>
-                  <button className="fabric-btn fabric-btn-sm" onClick={() => setSelected(p)}>Details</button>
+                  <button className="adm-btn adm-btn-sm" onClick={() => setSelected(p)}>Details</button>
                   {["scheduled", "draft", "failed"].includes(p.status) && (
-                    <button className="fabric-btn fabric-btn-sm" disabled={busy} onClick={() => act(p.id, { action: "publish-now" })}>
+                    <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act(p.id, { action: "publish-now" })}>
                       Publish now
                     </button>
                   )}
@@ -259,7 +259,7 @@ export default function CalendarClient() {
           </div>
           <h3 style={{ margin: "22px 0 10px" }}>Recent activity</h3>
           <div className="int-queue">
-            {history.length === 0 && <div className="fabric-empty">No published or canceled posts yet.</div>}
+            {history.length === 0 && <div className="adm-empty">No published or canceled posts yet.</div>}
             {history.map((p) => (
               <div className="int-queue-item" key={p.id}>
                 <b style={{ display: "block" }}>{p.caption}</b>
@@ -269,7 +269,7 @@ export default function CalendarClient() {
                 <div className="int-actions">
                   <span className={`int-status ${p.status}`}>{p.status.replace("_", " ")}</span>
                   {p.networks.filter((n) => n.external_url).map((n) => (
-                    <a key={n.network} href={n.external_url!} target="_blank" rel="noreferrer" className="fabric-btn fabric-btn-sm">
+                    <a key={n.network} href={n.external_url!} target="_blank" rel="noreferrer" className="adm-btn adm-btn-sm">
                       {n.network} ↗
                     </a>
                   ))}

@@ -118,7 +118,7 @@ export default function ReconciliationPage() {
             </div>
           ) : (
             <div className="border border-border rounded-lg overflow-hidden bg-card overflow-x-auto">
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <thead>
                   <tr>
                     <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Classification</th>
@@ -143,7 +143,7 @@ export default function ReconciliationPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </div>
           )}
         </>

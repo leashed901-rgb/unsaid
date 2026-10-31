@@ -60,7 +60,7 @@ export default async function FinancialSettingsPage() {
             {(currencies ?? []).length === 0 ? (
               <div className="adm-empty">No accounting currencies seeded yet — the Accounting module seeds them with the chart of accounts.</div>
             ) : (
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <thead><tr><th>Code</th><th>Name</th><th>Active</th></tr></thead>
                 <tbody>
                   {(currencies ?? []).map((c, i) => (
@@ -71,7 +71,7 @@ export default async function FinancialSettingsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
           <div className="adm-card">
@@ -79,7 +79,7 @@ export default async function FinancialSettingsPage() {
             {(years ?? []).length === 0 ? (
               <div className="adm-empty">No fiscal years opened yet — Accounting opens the first year with its books.</div>
             ) : (
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <thead><tr><th>Fiscal year</th><th>Start</th><th>End</th><th>Adjustment year</th></tr></thead>
                 <tbody>
                   {(years ?? []).map((y, i) => {
@@ -94,7 +94,7 @@ export default async function FinancialSettingsPage() {
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
             )}
             {(periods ?? []).length > 0 && (
               <p className="adm-help">{(periods ?? []).length} accounting periods on record (managed in Accounting → Books).</p>

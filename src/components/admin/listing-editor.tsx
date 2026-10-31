@@ -52,8 +52,8 @@ function useAction() {
 function Feedback({ error, ok }: { error: string | null; ok: string | null }) {
   return (
     <>
-      {error && <div className="fabric-form-error">{error}</div>}
-      {ok && <div className="fabric-form-ok">{ok}</div>}
+      {error && <div className="adm-alert adm-alert-error">{error}</div>}
+      {ok && <div className="adm-alert adm-alert-ok">{ok}</div>}
     </>
   );
 }
@@ -95,7 +95,7 @@ export function ListingEditor({
   if (!open) {
     return (
       <button
-        className="fabric-btn fabric-btn-sm"
+        className="adm-btn adm-btn-sm"
         disabled={busy}
         data-tip="Change this listing — its name, the words shoppers read, its price, or which shelf it sits on. Your changes are what shoppers see, and they stay yours even when the supplier updates their catalog."
         onClick={() => setOpen(true)}
@@ -107,10 +107,10 @@ export function ListingEditor({
 
   return (
     <div style={{ minWidth: 320, maxWidth: 460, display: "grid", gap: 8, textAlign: "left" }}>
-      <label className="fabric-label">
+      <label className="adm-label">
         Listing name
         <input
-          className="fabric-input"
+          className="adm-input"
           value={v.name}
           onChange={(e) => setV({ ...v, name: e.target.value })}
           aria-label="Listing name"
@@ -121,10 +121,10 @@ export function ListingEditor({
           The supplier calls it: {supplierName}
         </div>
       )}
-      <label className="fabric-label">
+      <label className="adm-label">
         Description shoppers read
         <textarea
-          className="fabric-input"
+          className="adm-input"
           rows={4}
           value={v.description}
           onChange={(e) => setV({ ...v, description: e.target.value })}
@@ -132,10 +132,10 @@ export function ListingEditor({
           aria-label="Description shoppers read"
         />
       </label>
-      <label className="fabric-label">
+      <label className="adm-label">
         Your price ($)
         <input
-          className="fabric-input"
+          className="adm-input"
           type="number"
           min="0"
           step="0.01"
@@ -145,10 +145,10 @@ export function ListingEditor({
           aria-label="Your price in dollars"
         />
       </label>
-      <label className="fabric-label">
+      <label className="adm-label">
         Shelf (category)
         <select
-          className="fabric-select"
+          className="adm-select"
           value={v.categoryId}
           onChange={(e) => setV({ ...v, categoryId: e.target.value })}
           aria-label="Shelf (category)"
@@ -162,7 +162,7 @@ export function ListingEditor({
       </label>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button
-          className="fabric-btn fabric-btn-sm fabric-btn-primary"
+          className="adm-btn adm-btn-sm adm-btn"
           disabled={busy || !v.name.trim()}
           onClick={() =>
             run(
@@ -179,12 +179,12 @@ export function ListingEditor({
         >
           Save listing
         </button>
-        <button className="fabric-btn fabric-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
+        <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
           Cancel
         </button>
         {edited && (
           <button
-            className="fabric-btn fabric-btn-sm"
+            className="adm-btn adm-btn-sm"
             disabled={busy}
             data-tip="Throw away your edits and go back to exactly what the supplier sends for this listing."
             onClick={() =>
@@ -230,7 +230,7 @@ export function CategoryEditor({
   if (!open) {
     return (
       <button
-        className="fabric-btn fabric-btn-sm"
+        className="adm-btn adm-btn-sm"
         disabled={busy}
         style={{ padding: "2px 8px", fontSize: 12 }}
         data-tip={`Change “${category.name}” — its name, its words, where it sits, or turn it off so shoppers stop seeing it.`}
@@ -243,20 +243,20 @@ export function CategoryEditor({
 
   return (
     <div style={{ display: "grid", gap: 8, margin: "8px 0", textAlign: "left" }}>
-      <label className="fabric-label">
+      <label className="adm-label">
         Category name
         <input
-          className="fabric-input"
+          className="adm-input"
           value={v.name}
           onChange={(e) => setV({ ...v, name: e.target.value })}
           aria-label="Category name"
         />
       </label>
       <div style={{ fontSize: 12, color: "#55565e" }}>Renaming does not change its web address.</div>
-      <label className="fabric-label">
+      <label className="adm-label">
         Description
         <textarea
-          className="fabric-input"
+          className="adm-input"
           rows={3}
           value={v.description}
           onChange={(e) => setV({ ...v, description: e.target.value })}
@@ -264,10 +264,10 @@ export function CategoryEditor({
           aria-label="Category description"
         />
       </label>
-      <label className="fabric-label">
+      <label className="adm-label">
         Sits under
         <select
-          className="fabric-select"
+          className="adm-select"
           value={v.parentId}
           onChange={(e) => setV({ ...v, parentId: e.target.value })}
           aria-label="Parent category"
@@ -280,10 +280,10 @@ export function CategoryEditor({
             ))}
         </select>
       </label>
-      <label className="fabric-label">
+      <label className="adm-label">
         Sort order (lower shows first)
         <input
-          className="fabric-input"
+          className="adm-input"
           type="number"
           value={v.sortOrder}
           onChange={(e) => setV({ ...v, sortOrder: e.target.value })}
@@ -300,7 +300,7 @@ export function CategoryEditor({
       </label>
       <div style={{ display: "flex", gap: 6 }}>
         <button
-          className="fabric-btn fabric-btn-sm fabric-btn-primary"
+          className="adm-btn adm-btn-sm adm-btn"
           disabled={busy || !v.name.trim()}
           onClick={() =>
             run(
@@ -318,7 +318,7 @@ export function CategoryEditor({
         >
           Save category
         </button>
-        <button className="fabric-btn fabric-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
+        <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
           Cancel
         </button>
       </div>

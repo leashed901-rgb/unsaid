@@ -25,14 +25,14 @@ export default async function ShareIndexPage() {
       <div style={{ margin: "0 0 16px" }}>
         <Link
           href="/admin/integrations/social-post"
-          className="fabric-btn fabric-btn-primary"
+          className="adm-btn"
           data-tip="The guided way to write one social post — pick what you're sharing, write it once with a preview per network, then choose where it goes."
         >
           Create a social post — step by step
         </Link>
       </div>
-      <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="fabric-table">
+      <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+        <table className="adm-table">
           <thead>
             <tr><th>Product</th><th>Status</th><th>Created</th><th></th></tr>
           </thead>
@@ -44,7 +44,7 @@ export default async function ShareIndexPage() {
                 <td>{new Date(p.created_at).toLocaleDateString()}</td>
                 <td>
                   {p.status === "published" ? (
-                    <Link href={`/admin/integrations/share/${p.id}`} className="fabric-btn fabric-btn-primary fabric-btn-sm">
+                    <Link href={`/admin/integrations/share/${p.id}`} className="adm-btn adm-btn-sm">
                       Share
                     </Link>
                   ) : (
@@ -54,7 +54,7 @@ export default async function ShareIndexPage() {
               </tr>
             ))}
             {(products ?? []).length === 0 && (
-              <tr><td colSpan={4}><div className="fabric-empty">No products yet.</div></td></tr>
+              <tr><td colSpan={4}><div className="adm-empty">No products yet.</div></td></tr>
             )}
           </tbody>
         </table>

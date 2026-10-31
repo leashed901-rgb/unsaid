@@ -255,7 +255,7 @@ export default async function CatalogAdminPage({
             )}
           </form>
 
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead>
               <tr>
                 <th className="p-3 text-left"></th>
@@ -352,7 +352,7 @@ export default async function CatalogAdminPage({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           {result.rows.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No products in this view.</div>}
 
           {totalPages > 1 && (

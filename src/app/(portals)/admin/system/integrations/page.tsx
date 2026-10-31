@@ -43,7 +43,7 @@ export default async function IntegrationsPage() {
                 )}
               </div>
               <p style={{ fontSize: 13, color: "var(--muted-foreground)" }}>{p.note}</p>
-              <table className="adm-table">
+              <div className="adm-table-wrap"><table className="adm-table">
                 <tbody>
                   {p.env.map((name) => (
                     <tr key={name}>
@@ -52,7 +52,7 @@ export default async function IntegrationsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
               {supplier && (
                 <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 12 }}>
                   <div style={{ fontSize: 12, color: "var(--muted-foreground)", marginBottom: 8 }}>
@@ -78,7 +78,7 @@ export default async function IntegrationsPage() {
       {others.length > 0 && (
         <div className="adm-card" style={{ marginTop: 16 }}>
           <h2>Other registered suppliers</h2>
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th>Supplier</th><th>Kind</th><th>Catalog source</th><th>Ordering</th></tr></thead>
             <tbody>
               {others.map((s) => (
@@ -92,7 +92,7 @@ export default async function IntegrationsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

@@ -88,7 +88,7 @@ export default function SupplierOrdersPage() {
               </a>
             )}
           </div>
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr className="text-left text-xs text-muted-foreground"><th>SKU</th><th>Product</th><th>Qty</th><th>Cost</th></tr></thead>
             <tbody>
               {o.items.map((i, n) => (
@@ -96,7 +96,7 @@ export default function SupplierOrdersPage() {
                   <td className="pr-3">{i.name}</td><td>{i.quantity}</td><td>{i.cost != null ? `$${i.cost.toFixed(2)}` : '—'}</td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <div className="flex items-start justify-between gap-3 text-sm">
             <div><span className="text-muted-foreground">Ship to: </span>{o.ship_to || 'Pickup / not provided'}</div>
             {o.ship_to && (

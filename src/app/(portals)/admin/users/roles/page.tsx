@@ -52,7 +52,7 @@ export default async function RolesPage() {
             {[...byModule.entries()].map(([module, caps]) => (
               <div key={module}>
                 <h3 style={{ textTransform: "capitalize" }}>{module.replace(/_/g, " ")}</h3>
-                <table className="adm-table">
+                <div className="adm-table-wrap"><table className="adm-table">
                   <tbody>
                     {caps.map((c) => (
                       <tr key={c.permission_code}>
@@ -68,7 +68,7 @@ export default async function RolesPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             ))}
           </div>

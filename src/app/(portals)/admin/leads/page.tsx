@@ -206,7 +206,7 @@ export default function LeadsPage() {
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead className="bg-neutral-50 dark:bg-neutral-900/60">
             <tr className="text-left text-xs uppercase tracking-wide text-neutral-500">
               <th className="px-4 py-3">Contact</th>
@@ -253,7 +253,7 @@ export default function LeadsPage() {
               ))
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {selected && (

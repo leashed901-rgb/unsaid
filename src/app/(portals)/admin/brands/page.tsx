@@ -249,7 +249,7 @@ export default function BrandsPage() {
       )}
 
       <div className="border border-border rounded-lg overflow-hidden overflow-x-auto">
-        <table className="adm-table">
+        <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr>
               <th className="p-3 text-left">Logo</th>
@@ -322,7 +322,7 @@ export default function BrandsPage() {
               </tr>
             )}
           </tbody>
-        </table>
+        </table></div>
       </div>
 
       {showForm && (

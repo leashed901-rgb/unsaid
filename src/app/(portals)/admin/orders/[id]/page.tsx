@@ -31,8 +31,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16, alignItems: "start" }}>
         <div style={{ display: "grid", gap: 16 }}>
-          <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-            <table className="fabric-table">
+          <div className="adm-card" style={{ padding: 0, overflow: "hidden" }}>
+            <table className="adm-table">
               <thead>
                 <tr><th>Item</th><th>SKU</th><th>Qty</th><th>Picked</th><th>Packed</th><th>Shipped</th><th>Unit</th><th>Line total</th><th>Status</th></tr>
               </thead>
@@ -52,20 +52,20 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 ))}
               </tbody>
             </table>
-            {lines.length === 0 && <div className="fabric-empty">No lines on this order.</div>}
+            {lines.length === 0 && <div className="adm-empty">No lines on this order.</div>}
           </div>
 
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Fulfillment</h2>
-            {fulfillments.length === 0 && <div className="fabric-empty">No ERP fulfillment yet — it is created when the order is released.</div>}
+            {fulfillments.length === 0 && <div className="adm-empty">No ERP fulfillment yet — it is created when the order is released.</div>}
             {fulfillments.map((f: any) => (
               <div key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee" }}>
                 <span className="font-mono text-xs">{f.fulfillment_number}</span>
                 <span className="fabric-pill blue">{f.status}</span>
                 <span style={{ fontSize: 13 }}>{(f.method || "ship").replace(/_/g, " ")}</span>
                 <span style={{ flex: 1 }} />
-                <Link href={`/admin/orders/${order.id}/packing-slip`} className="fabric-btn fabric-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Packing slip</Link>
-                <Link href="/admin/fulfillment" className="fabric-btn fabric-btn-sm" data-tip="Open the packing queue — every order being picked and packed, in one list.">Queue</Link>
+                <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Packing slip</Link>
+                <Link href="/admin/fulfillment" className="adm-btn adm-btn-sm" data-tip="Open the packing queue — every order being picked and packed, in one list.">Queue</Link>
               </div>
             ))}
             {shipments.map((s: any) => (
@@ -80,10 +80,10 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             ))}
           </div>
 
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Supplier fulfillment (POD)</h2>
             {supplierFulfillment.length === 0 && (
-              <div className="fabric-empty">Not pushed yet. Push sends each line to its routed supplier (Printful draft first — nothing is produced until you confirm).</div>
+              <div className="adm-empty">Not pushed yet. Push sends each line to its routed supplier (Printful draft first — nothing is produced until you confirm).</div>
             )}
             {supplierFulfillment.map((f: any) => (
               <div key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee", fontSize: 13 }}>
@@ -98,7 +98,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </div>
           </div>
 
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Notes & activity</h2>
             <OrderNoteForm orderId={order.id} />
             <div style={{ marginTop: 12 }}>
@@ -114,12 +114,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                   {h.reason ? ` — ${h.reason}` : ""} · {new Date(h.changed_at).toLocaleString()}
                 </div>
               ))}
-              {notes.length === 0 && history.length === 0 && <div className="fabric-empty">No activity yet.</div>}
+              {notes.length === 0 && history.length === 0 && <div className="adm-empty">No activity yet.</div>}
             </div>
           </div>
 
           {returns.length > 0 && (
-            <div className="fabric-card">
+            <div className="adm-card">
               <h2 className="fabric-section-title">Returns</h2>
               {returns.map((r: any) => (
                 <div key={r.id} style={{ fontSize: 13, padding: "4px 0" }}>
@@ -132,7 +132,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         </div>
 
         <div style={{ display: "grid", gap: 16 }}>
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Customer</h2>
             <div style={{ fontSize: 14 }}>{order.customer_email || "—"}</div>
             <div style={{ fontSize: 13, color: "#555" }}>{order.customer_phone || ""}</div>
@@ -149,9 +149,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </div>
           </div>
 
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Totals</h2>
-            <table className="fabric-table">
+            <table className="adm-table">
               <tbody>
                 <tr><td>Subtotal</td><td style={{ textAlign: "right" }}>{money(order.subtotal)}</td></tr>
                 <tr><td>Discount</td><td style={{ textAlign: "right" }}>−{money(order.discount_total)}</td></tr>
@@ -165,13 +165,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </table>
           </div>
 
-          <div className="fabric-card">
+          <div className="adm-card">
             <h2 className="fabric-section-title">Actions</h2>
             <OrderTransition orderId={order.id} current={order.status} allowed={allowed} />
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-              <Link href={`/admin/orders/${order.id}/packing-slip`} className="fabric-btn fabric-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Print packing slip</Link>
-              <Link href="/admin/shipping" className="fabric-btn fabric-btn-sm" data-tip="Go to Shipping to record this parcel's label and tracking number.">Create shipping label</Link>
-              <Link href="/admin/returns" className="fabric-btn fabric-btn-sm" data-tip="Open Returns — handle items customers sent back, and any problems with this order.">Returns & issues</Link>
+              <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Print packing slip</Link>
+              <Link href="/admin/shipping" className="adm-btn adm-btn-sm" data-tip="Go to Shipping to record this parcel's label and tracking number.">Create shipping label</Link>
+              <Link href="/admin/returns" className="adm-btn adm-btn-sm" data-tip="Open Returns — handle items customers sent back, and any problems with this order.">Returns & issues</Link>
             </div>
           </div>
         </div>

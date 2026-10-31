@@ -4,6 +4,7 @@ import { db, T, listTickets, evaluateSla, type TicketFilters } from "@/lib/trust
 import { getAdminIdentity } from "@/lib/admin/gate";
 import { DEPARTMENTS, REQUESTER_LABELS, SORTS, fmtDateTime, timeAgo } from "@/lib/trust/constants";
 import { SaveViewForm, DeleteViewButton, NewTicketForm } from "@/components/trust/admin-widgets";
+import { PageHead } from "@/components/admin/ui";
 
 export const metadata: Metadata = { title: "Support Desk — UnSaid Admin" };
 export const dynamic = "force-dynamic";
@@ -46,41 +47,40 @@ export default async function SupportQueuePage({ searchParams }: { searchParams:
 
   return (
     <div>
-      <div className="fabric-page-head">
-        <h1>Support Desk</h1>
-        <p>{openCount} open across every user type · {count} in this view{identity ? ` · signed in as ${identity.displayName || identity.email}` : " · sign in for personal views"}</p>
-      </div>
+      <PageHead title="Support Desk" sub={`${openCount} open across every user type · ${count} in this view${identity ? ` · signed in as ${identity.displayName || identity.email}` : " · sign in for personal views"}`} />
       <div style={{ marginBottom: 14 }}><NewTicketForm staff={staff} teams={teams} /></div>
-      <div className="ts-grid">
-        <aside>
-          <div className="ts-card">
-            <h3>Views</h3>
-            <Link className={`ts-side-link ${!sp.status && !sp.view ? "on" : ""}`} href={viewHref({})} data-tip="Every ticket that still needs an answer or a fix.">All open<span className="n">{openCount}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "open" ? "on" : ""}`} href={viewHref({ status: "open" })} data-tip="Tickets marked “open” — work in progress.">Open<span className="n">{all.filter((t: any) => t.status === "open").length}</span></Link>
-            <Link className={`ts-side-link ${sp.assignee === "unassigned" ? "on" : ""}`} href={viewHref({ assignee: "unassigned" })} data-tip="Tickets nobody has claimed yet. These need someone — maybe you.">Unassigned<span className="n">{unassigned}</span></Link>
-            <Link className={`ts-side-link ${sp.assignee === "me" ? "on" : ""}`} href={viewHref({ assignee: "me" })} data-tip="Tickets assigned to you personally.">Mine<span className="n">{mine}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "pending" ? "on" : ""}`} href={viewHref({ status: "pending" })} data-tip="You've replied and you're waiting for the person to answer back. The ball is in their court.">Awaiting requester<span className="n">{awaiting}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "resolved" ? "on" : ""}`} href={viewHref({ status: "resolved" })} data-tip="Finished tickets — the person's problem was solved.">Resolved<span className="n">{resolved}</span></Link>
-            <Link className={`ts-side-link ${sp.status === "any" ? "on" : ""}`} href={viewHref({ status: "any" })} data-tip="Absolutely every ticket, open and finished alike.">All statuses</Link>
-            <h4>By user type</h4>
-            {["customer", "employee", "partner", "franchise", "external"].map((t) => (
-              <Link key={t} className={`ts-side-link ${sp.requester_type === t ? "on" : ""}`} href={viewHref({ requester_type: t })} data-tip="Show only tickets from this kind of person.">
-                {REQUESTER_LABELS[t]}<span className="n">{byType(t)}</span>
-              </Link>
-            ))}
-            <h4>Saved views</h4>
-            {queues.length === 0 && <p style={{ fontSize: 12.5, color: "var(--muted)" }}>No saved views yet — filter the queue, name it below, and it lives here.</p>}
-            {queues.map((q: any) => (
-              <div key={q.id} className="ts-row" style={{ justifyContent: "space-between" }}>
-                <Link className={`ts-side-link ${sp.view === q.id ? "on" : ""}`} href={viewHref({ view: q.id })}>{q.name}{q.scope === "master" ? " (master)" : ""}</Link>
-                {q.scope !== "master" && <DeleteViewButton id={q.id} />}
-              </div>
-            ))}
-            <SaveViewForm filter={currentFilter} />
-            <p style={{ fontSize: 12, color: "var(--muted)", marginTop: 10 }}>Scope: this tenant. Master-scope views are shared by the platform desk.</p>
-          </div>
-        </aside>
-        <section>
+      <div className="adm-tabs" style={{ marginBottom: 12 }}>
+        <Link className={`adm-tab ${!sp.status && !sp.view ? "active" : ""}`} href={viewHref({})} data-tip="Every ticket that still needs an answer or a fix.">All open ({openCount})</Link>
+        <Link className={`adm-tab ${sp.status === "open" ? "active" : ""}`} href={viewHref({ status: "open" })} data-tip="Tickets marked “open” — work in progress.">Open ({all.filter((t: any) => t.status === "open").length})</Link>
+        <Link className={`adm-tab ${sp.assignee === "unassigned" ? "active" : ""}`} href={viewHref({ assignee: "unassigned" })} data-tip="Tickets nobody has claimed yet. These need someone — maybe you.">Unassigned ({unassigned})</Link>
+        <Link className={`adm-tab ${sp.assignee === "me" ? "active" : ""}`} href={viewHref({ assignee: "me" })} data-tip="Tickets assigned to you personally.">Mine ({mine})</Link>
+        <Link className={`adm-tab ${sp.status === "pending" ? "active" : ""}`} href={viewHref({ status: "pending" })} data-tip="You've replied and you're waiting for the person to answer back. The ball is in their court.">Awaiting ({awaiting})</Link>
+        <Link className={`adm-tab ${sp.status === "resolved" ? "active" : ""}`} href={viewHref({ status: "resolved" })} data-tip="Finished tickets — the person's problem was solved.">Resolved ({resolved})</Link>
+        <Link className={`adm-tab ${sp.status === "any" ? "active" : ""}`} href={viewHref({ status: "any" })} data-tip="Absolutely every ticket, open and finished alike.">All statuses</Link>
+      </div>
+      <div className="adm-card" style={{ marginBottom: 16 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "center" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted-foreground)" }}>By user type:</span>
+          {["customer", "employee", "partner", "franchise", "external"].map((t) => (
+            <Link key={t} className={`adm-link-row ${sp.requester_type === t ? "active" : ""}`} href={viewHref({ requester_type: t })} data-tip="Show only tickets from this kind of person.">
+              {REQUESTER_LABELS[t]} ({byType(t)})
+            </Link>
+          ))}
+        </div>
+        <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: "4px 16px", alignItems: "center" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--muted-foreground)" }}>Saved views:</span>
+          {queues.length === 0 && <span style={{ fontSize: 12.5, color: "var(--muted-foreground)" }}>None yet — filter the queue, name it below, and it lives here.</span>}
+          {queues.map((q: any) => (
+            <span key={q.id} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <Link className={`adm-link-row ${sp.view === q.id ? "active" : ""}`} href={viewHref({ view: q.id })}>{q.name}{q.scope === "master" ? " (master)" : ""}</Link>
+              {q.scope !== "master" && <DeleteViewButton id={q.id} />}
+            </span>
+          ))}
+        </div>
+        <div style={{ marginTop: 10 }}><SaveViewForm filter={currentFilter} /></div>
+        <p className="adm-help" style={{ marginTop: 8 }}>Scope: this tenant. Master-scope views are shared by the platform desk.</p>
+      </div>
+      <section>
           <form className="ts-card" method="get">
             <h3>Ticket filters</h3>
             <div className="ts-filters">
@@ -148,7 +148,6 @@ export default async function SupportQueuePage({ searchParams }: { searchParams:
             )}
           </div>
         </section>
-      </div>
     </div>
   );
 }

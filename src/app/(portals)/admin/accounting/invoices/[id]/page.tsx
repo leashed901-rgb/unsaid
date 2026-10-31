@@ -22,8 +22,8 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
     <div>
       <PageHead title={`Invoice ${inv.invoice_number}`} sub={`${custName(inv.crm_customers)} · issued ${fmtDate(inv.invoice_date)} · due ${fmtDate(inv.due_date)}`}>
         <span className="acct-row-actions">
-          {inv.status === "draft" ? <ApiButton url={url} body={{ action: "send" }} className="fabric-btn fabric-btn-primary">Send Invoice</ApiButton> : null}
-          {["sent", "partially_paid"].includes(inv.status) ? <ApiButton url={url} body={{ action: "mark_paid" }} className="fabric-btn fabric-btn-primary">Mark as Paid</ApiButton> : null}
+          {inv.status === "draft" ? <ApiButton url={url} body={{ action: "send" }} className="adm-btn">Send Invoice</ApiButton> : null}
+          {["sent", "partially_paid"].includes(inv.status) ? <ApiButton url={url} body={{ action: "mark_paid" }} className="adm-btn">Mark as Paid</ApiButton> : null}
           {["sent", "partially_paid"].includes(inv.status) ? <ApiButton url={url} body={{ action: "remind" }}>Send Reminder</ApiButton> : null}
           <ApiButton url={url} body={{ action: "duplicate" }}>Duplicate</ApiButton>
           {inv.status !== "voided" && inv.status !== "paid" ? <ApiButton url={url} body={{ action: "void" }} promptField="reason" promptLabel="Void reason" confirm="Void this invoice?">Void</ApiButton> : null}
