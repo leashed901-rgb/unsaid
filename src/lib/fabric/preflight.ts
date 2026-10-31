@@ -109,7 +109,12 @@ interface DesignFacts {
   print_file_path: string | null;
 }
 
-function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
+/**
+ * On-canvas bounds of one node. Exported (additive) so the Publish
+ * wizard's Step 2 can run this exact geometry for its live print-area
+ * fit check — one bounds implementation, never a parallel copy.
+ */
+export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h: number } {
   // A flipped node (negative scale) renders in the negative direction
   // from its anchor; span() maps (origin, size, scale) to the true
   // on-canvas start + positive size either way.
