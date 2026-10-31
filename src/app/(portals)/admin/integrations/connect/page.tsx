@@ -13,7 +13,6 @@ export const dynamic = "force-dynamic";
  * integrations catalog, what it does + what you'll need, paste the
  * key through the existing connections save path, and the live test
  * ending on the proof line (or an honest saved-not-testable line).
- * The matching Help article (wizard rule 7) ships with it.
  */
 export default function ConnectServicePage() {
   return (
