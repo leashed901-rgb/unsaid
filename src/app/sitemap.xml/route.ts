@@ -1,4 +1,4 @@
-import { taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
+import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
 import { createServerClient } from "@/lib/supabase";
 import { productSlug } from "@/lib/product-slug";
@@ -55,7 +55,17 @@ async function collectUrls(): Promise<SitemapUrl[]> {
     })),
   ];
 
+  // Relationship pages exist only where the taxonomy has a matching
+  // child category — the lib/catalog list still describes "Ride or Die",
+  // but no such category exists in the taxonomy or the DB, so its page
+  // 404s. The human-readable /sitemap already filters the same way;
+  // the XML sitemap must too, or it advertises a dead URL.
+  const relationshipChain = findNodePathByName("Relationships");
+  const relationshipSlugs = new Set(
+    (relationshipChain?.[relationshipChain.length - 1]?.children ?? []).map((c) => c.slug),
+  );
   for (const r of relationships) {
+    if (!relationshipSlugs.has(r.slug)) continue;
     urls.push({ url: `${BASE}/relationships/${r.slug}`, changeFrequency: "weekly", priority: 0.6 });
   }
   for (const a of ourWorldArticles) {
