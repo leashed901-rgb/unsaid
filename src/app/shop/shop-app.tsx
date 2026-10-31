@@ -546,7 +546,8 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage 
               visible.map((p, i) => (
                 <Fragment key={p.id}>
                   <CatalogCard p={p} index={i} />
-                  {(i + 1) % 8 === 0 && i < visible.length - 1 && (
+                  {/* One banner per page (owner rule, 2026-10-30): PromoBand renders at most once, at the first insertion point only. */}
+                  {i === 7 && i < visible.length - 1 && (
                     <div style={{ gridColumn: "1/-1" }}>
                       <PromoBand />
                     </div>
