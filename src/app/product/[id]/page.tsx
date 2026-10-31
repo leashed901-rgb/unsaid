@@ -55,6 +55,7 @@ import {
   type SupplierVariant,
 } from "@/lib/supabase";
 import { getCachedRecommendations, getPdpPicks } from "@/lib/catalog-cache";
+import { fetchListingOverride } from "@/lib/catalog-overrides";
 import {
   ProductDetail,
   type PdpCustomizerData,
@@ -366,7 +367,18 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   // Staff-hidden catalog products are not shoppable (admin catalog
   // publish/hide writes supplier_catalog_products.is_hidden).
   if ((product as any).is_hidden) return { status: "missing" };
-  const typedProduct = product as SupplierProduct;
+  // The owner's listing edits win on the product page too — her name and
+  // her shelf replace the mirrored supplier values before every leg
+  // below reads them (the same catalog_listing_overrides the joined
+  // catalog read applies; her description is swapped in further down).
+  const listingOverride = await fetchListingOverride(id).catch(() => null);
+  const typedProduct = (listingOverride
+    ? {
+        ...(product as SupplierProduct),
+        name: listingOverride.name ?? (product as SupplierProduct).name,
+        category_id: listingOverride.category_id ?? (product as SupplierProduct).category_id,
+      }
+    : product) as SupplierProduct;
 
   // EVERY leg below depends only on the product row — run them all
   // concurrently. Sequential awaits are what multiplied a slow spell
@@ -596,14 +608,16 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   const categorySlug = categoryInfo?.slug ?? null;
   const brand = typedProduct.brand_name ?? "UnSaid";
   const title = displayTitle(typedProduct.name);
-  const description = buildDescription(
-    typedProduct,
-    brand,
-    categoryName,
-    sizes,
-    colors,
-    materials.material,
-  );
+  const description =
+    listingOverride?.description ??
+    buildDescription(
+      typedProduct,
+      brand,
+      categoryName,
+      sizes,
+      colors,
+      materials.material,
+    );
 
   const reviews = reviewRows.map((r) => ({
     id: String(r.id),

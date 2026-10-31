@@ -43,6 +43,18 @@ export type SupplierProduct = {
   image_url: string | null;
   images: string[] | null;
   created_at: string;
+  is_hidden?: boolean;
+  /** Owner's listing edits, merged in by the joined read when present
+   *  (lib/catalog-overrides.ts). `name`/`category_id` above already carry
+   *  her values when she set them; these carry the rest. */
+  description?: string | null;
+  /** Her selling price for the listing — wins over the supplier
+   *  from-price wherever a single listing price is displayed. */
+  listing_price?: number | null;
+  /** The supplier's own name, kept when her name replaced it. */
+  original_name?: string;
+  /** True when the owner has edited this listing. */
+  edited?: boolean;
 };
 
 export type SupplierVariant = {
@@ -138,7 +150,12 @@ export function categoryChain(tree: CategoryLite[], id: string): CategoryLite[] 
  * tagged at leaf categories. This is the joined read the storefront and
  * the studio share: same table, same category tree, same words.
  */
-function applyCatalogSearch(query: any, tree: CategoryLite[], search?: string): any {
+function applyCatalogSearch(
+  query: any,
+  tree: CategoryLite[],
+  search?: string,
+  overrideIdsByWord?: Map<string, string[]>,
+): any {
   for (const raw of searchWords(search)) {
     // or() filter grammar cannot carry commas/parens inside a value.
     const word = raw.replace(/[,()]/g, "");
@@ -152,9 +169,72 @@ function applyCatalogSearch(query: any, tree: CategoryLite[], search?: string): 
     }
     const clauses = [`name.ilike.%${word}%`, `brand_name.ilike.%${word}%`];
     if (catIds.size) clauses.push(`category_id.in.(${[...catIds].join(",")})`);
+    // A product she renamed is findable by its NEW name too: the SQL runs
+    // against the mirrored supplier name, so her name matches by id.
+    const renamed = overrideIdsByWord?.get(raw);
+    if (renamed?.length) clauses.push(`id.in.(${renamed.join(",")})`);
     query = query.or(clauses.join(","));
   }
   return query;
+}
+
+/** Sort orders the admin catalog can ask the joined read for. Absent =
+ *  the storefront's own order (imaged products first, then name). */
+export type CatalogSort = "name" | "name-desc" | "variants" | "variants-asc" | "newest";
+
+function applyCatalogSort(query: any, sort?: CatalogSort): any {
+  switch (sort) {
+    case "name":
+      return query.order("name", { ascending: true });
+    case "name-desc":
+      return query.order("name", { ascending: false });
+    case "variants":
+      return query.order("variant_count", { ascending: false, nullsFirst: false }).order("name", { ascending: true });
+    case "variants-asc":
+      return query.order("variant_count", { ascending: true, nullsFirst: false }).order("name", { ascending: true });
+    case "newest":
+      return query.order("created_at", { ascending: false });
+    default:
+      return query
+        .order("image_url", { ascending: false, nullsFirst: false })
+        .order("name", { ascending: true });
+  }
+}
+
+/**
+ * Category-membership fix for owner category moves: given the category
+ * id set a read is scoped to, split the category overrides into products
+ * moved INTO the set (they belong here even though the supplier mirror
+ * points elsewhere) and products moved OUT of it (they no longer belong,
+ * even though the mirror still points here).
+ */
+async function categoryMoveSets(scopeIds: Set<string>): Promise<{ movedIn: string[]; movedOut: string[] }> {
+  const { fetchCategoryOverrides } = await import("@/lib/catalog-overrides");
+  const overrides = await fetchCategoryOverrides();
+  const movedIn: string[] = [];
+  const movedOut: string[] = [];
+  for (const o of overrides) {
+    if (!o.category_id) continue;
+    (scopeIds.has(o.category_id) ? movedIn : movedOut).push(o.supplier_catalog_product_id);
+  }
+  return { movedIn, movedOut };
+}
+
+/** Post-fetch half of the joined read: merge the owner's listing edits
+ *  into a page of mirror rows (her name/shelf/description/price win). */
+async function mergeListingOverrides<T extends SupplierProduct>(rows: T[]): Promise<T[]> {
+  if (!rows.length) return rows;
+  const { fetchListingOverrides, applyListingOverrides } = await import("@/lib/catalog-overrides");
+  const overrides = await fetchListingOverrides(rows.map((r) => r.id));
+  return applyListingOverrides(rows, overrides);
+}
+
+/** Override-name matches for a search, keyed by the raw search word. */
+async function overrideNameMatches(search?: string): Promise<Map<string, string[]> | undefined> {
+  const words = searchWords(search);
+  if (!words.length) return undefined;
+  const { fetchOverrideIdsByNameWord } = await import("@/lib/catalog-overrides");
+  return fetchOverrideIdsByNameWord(words);
 }
 
 /**
@@ -173,6 +253,12 @@ export async function fetchSupplierProducts(opts: {
   search?: string;
   /** Filter by supplier_id. */
   supplier?: string;
+  /** Admin-only: ask for a different column order (see CatalogSort). */
+  sort?: CatalogSort;
+  /** Admin-only: keep only these product ids (e.g. the designed set). */
+  restrictIds?: string[];
+  /** Admin-only: drop these product ids (e.g. for "not designed"). */
+  excludeIds?: string[];
 } = {}): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const limit = opts.limit ?? 24;
@@ -180,15 +266,29 @@ export async function fetchSupplierProducts(opts: {
   // Search joins the category tree (words can match category names too).
   const searchTree = searchWords(opts.search).length ? await fetchCategoryLite() : null;
 
+  if (opts.restrictIds && opts.restrictIds.length === 0) {
+    return { products: [], total: 0 };
+  }
+
   let query = supabase
     .from("supplier_catalog_products")
     .select("*", { count: "exact" })
     .eq("is_hidden", false);
 
-  if (opts.categoryIds && opts.categoryIds.length) {
-    query = query.in("category_id", opts.categoryIds);
-  } else if (opts.categoryId) {
-    query = query.eq("category_id", opts.categoryId);
+  const scopeIds = opts.categoryIds?.length
+    ? new Set(opts.categoryIds)
+    : opts.categoryId
+      ? new Set([opts.categoryId])
+      : null;
+  if (scopeIds) {
+    // Her category moves count: products she moved into this scope are
+    // in, products she moved out are out — whatever the mirror says.
+    const { movedIn, movedOut } = await categoryMoveSets(scopeIds);
+    const scope = [...scopeIds].join(",");
+    query = movedIn.length
+      ? query.or(`category_id.in.(${scope}),id.in.(${movedIn.join(",")})`)
+      : query.in("category_id", [...scopeIds]);
+    if (movedOut.length) query = query.not("id", "in", `(${movedOut.join(",")})`);
   }
 
   if (opts.hasImagesOnly) {
@@ -196,20 +296,26 @@ export async function fetchSupplierProducts(opts: {
   }
 
   if (searchTree) {
-    query = applyCatalogSearch(query, searchTree, opts.search);
+    query = applyCatalogSearch(query, searchTree, opts.search, await overrideNameMatches(opts.search));
   }
 
   if (opts.supplier) {
     query = query.eq("supplier_id", opts.supplier);
   }
 
-  const { data, count, error } = await query
-    .order("image_url", { ascending: false, nullsFirst: false })
-    .order("name", { ascending: true })
+  if (opts.restrictIds) {
+    query = query.in("id", opts.restrictIds);
+  }
+  if (opts.excludeIds?.length) {
+    query = query.not("id", "in", `(${opts.excludeIds.join(",")})`);
+  }
+
+  const { data, count, error } = await applyCatalogSort(query, opts.sort)
     .range(offset, offset + limit - 1);
 
   if (error || !data) return { products: [], total: 0 };
-  return { products: data as SupplierProduct[], total: count ?? 0 };
+  const products = await mergeListingOverrides(data as SupplierProduct[]);
+  return { products, total: count ?? 0 };
 }
 
 /**
@@ -460,7 +566,16 @@ export async function fetchProductsByCategoryRecursive(
   categoryId: string,
   limit = 24,
   offset = 0,
-  opts: { search?: string; supplier?: string } = {}
+  opts: {
+    search?: string;
+    supplier?: string;
+    /** Admin-only: ask for a different column order (see CatalogSort). */
+    sort?: CatalogSort;
+    /** Admin-only: keep only these product ids (e.g. the designed set). */
+    restrictIds?: string[];
+    /** Admin-only: drop these product ids (e.g. for "not designed"). */
+    excludeIds?: string[];
+  } = {}
 ): Promise<{ products: SupplierProduct[]; total: number }> {
   const supabase = createServerClient();
   const allIds = new Set<string>([categoryId]);
@@ -469,22 +584,30 @@ export async function fetchProductsByCategoryRecursive(
     if (data) for (const c of data) { if (!allIds.has(c.id)) { allIds.add(c.id); await collectChildren(c.id); } }
   }
   await collectChildren(categoryId);
-  const idsArray = Array.from(allIds);
+  if (opts.restrictIds && opts.restrictIds.length === 0) {
+    return { products: [], total: 0 };
+  }
+  // Her category moves count toward membership of this shelf's subtree.
+  const { movedIn, movedOut } = await categoryMoveSets(allIds);
   let q = supabase
     .from("supplier_catalog_products")
     .select("*", { count: "exact" })
-    .eq("is_hidden", false)
-    .in("category_id", idsArray);
+    .eq("is_hidden", false);
+  q = movedIn.length
+    ? q.or(`category_id.in.(${[...allIds].join(",")}),id.in.(${movedIn.join(",")})`)
+    : q.in("category_id", [...allIds]);
+  if (movedOut.length) q = q.not("id", "in", `(${movedOut.join(",")})`);
   if (searchWords(opts.search).length) {
-    q = applyCatalogSearch(q, await fetchCategoryLite(), opts.search);
+    q = applyCatalogSearch(q, await fetchCategoryLite(), opts.search, await overrideNameMatches(opts.search));
   }
   if (opts.supplier) q = q.eq("supplier_id", opts.supplier);
-  const { data, count, error } = await q
-    .order("image_url", { ascending: false, nullsFirst: false })
-    .order("name", { ascending: true })
+  if (opts.restrictIds) q = q.in("id", opts.restrictIds);
+  if (opts.excludeIds?.length) q = q.not("id", "in", `(${opts.excludeIds.join(",")})`);
+  const { data, count, error } = await applyCatalogSort(q, opts.sort)
     .range(offset, offset + limit - 1);
   if (error || !data) return { products: [], total: 0 };
-  return { products: data as SupplierProduct[], total: count ?? 0 };
+  const products = await mergeListingOverrides(data as SupplierProduct[]);
+  return { products, total: count ?? 0 };
 }
 
 /**
