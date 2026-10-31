@@ -1,18 +1,50 @@
 "use client";
 
 /**
- * Publish wizard — CHECKPOINT 1 (stepper shell + Steps 1–2).
+ * Publish wizard — CP1/CP2a (Steps 1–2) + CP2b (Steps 3–6).
  *
  * Wizard #2 in notes/wizard-catalog.md, built under its rules and
  * notes/publish-wizard-spec.md: ONE job (publish this design), ONE
  * decision per step, checks inside the flow in plain language, Back
  * always allowed, and a failing step cannot be passed. The full step
  * list is Product → Artwork & print checks → Collection → Price &
- * details → Destinations → Publish. CP1 makes Steps 1–2 real; Steps
- * 3–6 render as honest "next checkpoint" placeholders inside the
- * stepper — no fake data, no buttons that pretend to work. The Help
- * article (wizard rule 7) and any publish plumbing are CP2: nothing
- * here calls publish.ts, the export path, or the publish API.
+ * details → Destinations → Publish.
+ *
+ * CP2b wiring (all underneath the CP1 shell; Steps 1–2 unchanged
+ * except the additive reads/writes below):
+ *   Step 3 — collections from GET /api/admin/collections (create via
+ *     its POST), Rule A checked EXACTLY as the studio checks it
+ *     (GET /api/admin/collections/[id]/designs + POST
+ *     /api/admin/collections/builder/conflicts), the choice saved
+ *     through PUT /api/admin/designs/[id], and a publish-as-
+ *     collection option that Step 6 fires through POST
+ *     /api/admin/collections/[id]/publish (the existing collection
+ *     publish path in lib/fabric/publish).
+ *   Step 4 — title / category / description edited on the design
+ *     (same PUT; categories from GET /api/admin/categories, the
+ *     studio's own picker source) and the price block in the owner's
+ *     order: captured cost from supplier_product_costs via GET
+ *     /api/admin/studio/supplier-options (the New Design wizard's
+ *     cost read — cost + last-checked stamp, null when uncaptured)
+ *     → suggested price = cost / (1 − target margin), the margin an
+ *     editable field → the final editable retail price.
+ *   Step 5 — destinations (storefront / social / both) with the
+ *     social state read from GET
+ *     /api/admin/integrations/social/accounts: only accounts whose
+ *     status is "connected" can be picked, and with none connected
+ *     the social choices cannot be passed — no fake dispatch.
+ *   Step 6 — Publish fires through the EXISTING publish path: the
+ *     review lifecycle (submit → approve → publish) over POST
+ *     /api/admin/designs/[id]/review — the same calls the studio's
+ *     Review tab makes into lib/fabric/publish — or the collection
+ *     publish above. Rule B print-file exports stay where they live
+ *     (the canvas editor's exportPrintFiles, which needs the live
+ *     canvas): this wizard never reimplements them, and Step 6 shows
+ *     the print-file state of record before publishing. A chosen
+ *     social destination dispatches after the storefront publish
+ *     through POST /api/admin/integrations/social/posts (the Share
+ *     composer's own API). The flow ends on the LIVE storefront
+ *     product URL returned by the publish call — proof, not a toast.
  *
  * Launch: the studio's Review tab keeps its status/gates summary and
  * gains one additive button ("Publish wizard — step by step") whose
@@ -88,7 +120,7 @@ import {
   runPreflight,
   type CanvasStateV2,
 } from "@/lib/fabric/preflight";
-import type { ProductStage } from "@/lib/fabric/product-stage";
+import type { ProductStage, SupplierOptions } from "@/lib/fabric/product-stage";
 import {
   colorNameToHex,
   type ResolvedTemplate,
@@ -127,11 +159,56 @@ interface DesignRow {
   status: string;
   canvas_state: unknown;
   product_title: string | null;
+  description: string | null;
   retail_price: number | string | null;
   category_id: string | null;
+  collection_id: string | null;
   supplier_catalog_product_id: string | null;
   garment_color: string | null;
   print_file_path: string | null;
+  mockup_path: string | null;
+  published_product_id: string | null;
+}
+
+/** One row of GET /api/admin/collections (folders with live counts). */
+interface CollectionRow {
+  id: string;
+  name: string;
+  slug: string;
+  design_count: number;
+  product_count: number;
+}
+
+/** One row of GET /api/admin/categories — the flat taxonomy_nodes
+ *  list the studio's own category picker reads. */
+interface CategoryRow {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  display_name: string | null;
+  depth: number | string | null;
+}
+
+/** One row of GET /api/admin/integrations/social/accounts. */
+interface SocialAccount {
+  id: string;
+  network: string;
+  handle: string | null;
+  display_name: string | null;
+  status: string;
+}
+
+/** What Step 6 shows when publishing finishes: the proof. */
+interface PublishProof {
+  productUrl: string | null;
+  productId: string | null;
+  variantCount: number | null;
+  alreadyPublished: boolean;
+  collection: {
+    name: string;
+    items: { designId: string; productId: string }[];
+  } | null;
+  social: { attempted: boolean; ok: boolean; text: string } | null;
 }
 
 /** One print-file record from the design read (design_files rows). */
@@ -154,24 +231,16 @@ const STEP_LABELS = [
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
-const PLACEHOLDER_COPY: Record<number, { title: string; body: string }> = {
-  3: {
-    title: "Collection",
-    body: "This is where you will choose or create the collection this design is published in — and where publishing a whole collection together will live. The collection check (one supplier per collection) moves here from the Review tab's gate box.",
-  },
-  4: {
-    title: "Price & details",
-    body: "This is where the product title, category, and description will be confirmed, and the price set in the owner's order: the supplier's captured cost first, then the suggested selling price, then your final price.",
-  },
-  5: {
-    title: "Destinations",
-    body: "This is where you will choose where this publish goes — the storefront, social media, or both — once those choices are wired in.",
-  },
-  6: {
-    title: "Publish",
-    body: "This is the finish: a final summary, then Publish itself, ending on the live storefront product page — proof, not a toast. Publishing does not happen from this wizard yet.",
-  },
-};
+function fmtMoney(n: number): string {
+  return `$${n.toFixed(2)}`;
+}
+
+function fmtDateTime(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
 
 interface PrintCheck {
   id: string;
@@ -201,6 +270,43 @@ export default function PublishWizard() {
   const [stage, setStage] = useState<ProductStage | null>(null);
   const startedRef = useRef(false);
 
+  /* ---- CP2b reference data + step state (Steps 3–6) ---- */
+  const [collections, setCollections] = useState<CollectionRow[]>([]);
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+  const [supplierOptions, setSupplierOptions] = useState<SupplierOptions | null>(null);
+  const [supplierOptionsFailed, setSupplierOptionsFailed] = useState(false);
+  const [socialAccounts, setSocialAccounts] = useState<SocialAccount[]>([]);
+  /* Step 3 */
+  const [collectionChoice, setCollectionChoice] = useState("");
+  const [newCollectionName, setNewCollectionName] = useState("");
+  const [creatingCollection, setCreatingCollection] = useState(false);
+  const [publishAsCollection, setPublishAsCollection] = useState(false);
+  const [collectionLock, setCollectionLock] = useState<{
+    lockedSupplier: string;
+    ownSupplier: string;
+  } | null>(null);
+  const [collectionCheckBusy, setCollectionCheckBusy] = useState(false);
+  const [collectionMembers, setCollectionMembers] = useState<
+    { id: string; name: string }[]
+  >([]);
+  /* Step 4 */
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [marginPct, setMarginPct] = useState("40");
+  const [finalPrice, setFinalPrice] = useState("");
+  /* Step 5 */
+  const [destination, setDestination] = useState<"storefront" | "both" | "social">(
+    "storefront",
+  );
+  const [caption, setCaption] = useState("");
+  const [socialTargets, setSocialTargets] = useState<Record<string, string>>({});
+  /* Shared step plumbing + Step 6 */
+  const [stepBusy, setStepBusy] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [proof, setProof] = useState<PublishProof | null>(null);
+
   /* ---- First load: the studio's own reads, in its own order ---- */
   useEffect(() => {
     if (startedRef.current) return;
@@ -218,6 +324,19 @@ export default function PublishWizard() {
           row = data.design as DesignRow;
           setDesign(row);
           setPrintFiles((data.printFiles ?? []) as PrintFileRow[]);
+          /* CP2b form defaults — the design's own saved values (wizard
+           * rule 3: defaults come from real data; she confirms more
+           * than she types). */
+          setTitle(row.product_title ?? row.name ?? "");
+          setDescription(row.description ?? "");
+          setFinalPrice(
+            row.retail_price != null ? String(Number(row.retail_price)) : "",
+          );
+          setCollectionChoice(row.collection_id ?? "");
+          if (row.category_id) setCategoryId(row.category_id);
+          setCaption(
+            `New in the shop: ${(row.product_title ?? row.name ?? "a new design").trim()} — made to order, made to mean something.`,
+          );
         } else {
           // Launched without a saved design (e.g. typed URL): Step 1
           // can still show a bound product, Step 2 will say plainly
@@ -237,6 +356,9 @@ export default function PublishWizard() {
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "That product could not be loaded.");
           setCatalogDetail(data as CatalogDetail);
+          if (!row?.category_id && data.product?.category_id) {
+            setCategoryId(data.product.category_id);
+          }
           // The stage read mirrors loadProductStage(): a 404 is the
           // honest "no capture yet" state, not a failure.
           try {
@@ -247,6 +369,48 @@ export default function PublishWizard() {
             else setStage(null);
           } catch {
             setStage(null);
+          }
+        }
+        /* CP2b reference data — the same endpoints the studio and
+         * the integrations pages read. Each fetch fails soft: an
+         * empty result renders as its step's plain "nothing here
+         * yet" state, never as invented data. */
+        try {
+          const r = await fetch("/api/admin/collections");
+          if (r.ok) {
+            const d = await r.json();
+            setCollections((d.collections ?? []) as CollectionRow[]);
+          }
+        } catch {
+          /* Step 3 shows its empty state. */
+        }
+        try {
+          const r = await fetch("/api/admin/categories");
+          if (r.ok) {
+            const d = await r.json();
+            setCategories((d.categories ?? []) as CategoryRow[]);
+          }
+        } catch {
+          /* Step 4 says plainly that no categories loaded. */
+        }
+        try {
+          const r = await fetch("/api/admin/integrations/social/accounts");
+          if (r.ok) {
+            const d = await r.json();
+            setSocialAccounts((d.accounts ?? []) as SocialAccount[]);
+          }
+        } catch {
+          /* Step 5 shows the not-connected state. */
+        }
+        if (catalogId) {
+          try {
+            const r = await fetch(
+              `/api/admin/studio/supplier-options?catalogProductId=${encodeURIComponent(catalogId)}`,
+            );
+            if (r.ok) setSupplierOptions((await r.json()) as SupplierOptions);
+            else setSupplierOptionsFailed(true);
+          } catch {
+            setSupplierOptionsFailed(true);
           }
         }
       } catch (e) {
@@ -564,7 +728,7 @@ export default function PublishWizard() {
       blocking: false,
       detail: hasPrintFile
         ? `A print file is already on record for this design${printFiles.length ? ` (${printFiles.length} file${printFiles.length === 1 ? "" : "s"}: ${printFiles.map((f) => `${f.width_px ?? "?"}×${f.height_px ?? "?"}px${f.dpi ? ` at ${f.dpi} DPI` : ""}`).join(", ")})` : ""}.`
-        : "No print file has been exported yet. That is expected at this step — the print-ready file (a transparent PNG at full print size, plus the shop mockup) is created during the Publish step, which arrives in the next checkpoint.",
+        : "No print file has been exported yet. That is expected at this step — the print-ready file (a transparent PNG at full print size, plus the shop mockup) is rendered from the canvas in the studio, and Step 6 shows this state again before you publish.",
     });
 
     return out;
@@ -615,6 +779,429 @@ export default function PublishWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template, canvasState, layoutBySide]);
 
+  /* ================= CP2b — Steps 3–6 plumbing ================= */
+
+  /* The locked supplier's captured cost (Step 4's price block): the
+   * supplier-options row for THIS design's supplier — the stage's
+   * supplier first, then the catalog row's own supplier. Costs come
+   * only from supplier_product_costs (via the supplier-options API);
+   * a null cost is shown as "price not captured yet", never filled
+   * in from the variants' price snapshots or any other number. */
+  const lockedOption = useMemo(() => {
+    if (!supplierOptions) return null;
+    const slug = (
+      stage?.supplier ??
+      catalogDetail?.product.supplier_slug ??
+      ""
+    ).toLowerCase();
+    return (
+      supplierOptions.options.find((o) => o.supplier.toLowerCase() === slug) ??
+      supplierOptions.options.find((o) => o.isOwnSupplier) ??
+      null
+    );
+  }, [supplierOptions, stage, catalogDetail]);
+  const capturedCost = lockedOption?.cost ?? null;
+  const marginNum = Number(marginPct);
+  const suggestedPrice =
+    capturedCost &&
+    Number.isFinite(marginNum) &&
+    marginNum >= 0 &&
+    marginNum < 100
+      ? capturedCost.minBaseCostUsd / (1 - marginNum / 100)
+      : null;
+  const finalPriceNum = Number(finalPrice);
+
+  /* Category paths (Step 4): walk the flat taxonomy list's parent
+   * chain so the chosen shelf reads as a path, e.g. "Clothing ›
+   * T-Shirts". */
+  const categoryById = useMemo(
+    () => new Map(categories.map((c) => [c.id, c])),
+    [categories],
+  );
+  const categoryPath = (id: string): string => {
+    const parts: string[] = [];
+    const seen = new Set<string>();
+    let cur = categoryById.get(id);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      parts.unshift(cur.display_name ?? cur.name);
+      cur = cur.parent_id ? categoryById.get(cur.parent_id) : undefined;
+    }
+    return parts.join(" › ");
+  };
+  const selectedCollection = collections.find((c) => c.id === collectionChoice);
+
+  /* Rule A (Step 3) — the studio's own check, the studio's own
+   * endpoints: the target collection's member designs plus this one,
+   * grouped by supplier through the builder conflicts report. More
+   * than one supplier group = locked, and the warning NAMES both
+   * suppliers, exactly as the studio's gate box does. The report's
+   * groups also carry the member names the step lists. */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!collectionChoice || !design || !catalogDetail) {
+        setCollectionLock(null);
+        setCollectionMembers([]);
+        return;
+      }
+      setCollectionCheckBusy(true);
+      try {
+        const mRes = await fetch(
+          `/api/admin/collections/${encodeURIComponent(collectionChoice)}/designs`,
+        );
+        const mData = await mRes.json();
+        const memberIds: string[] = (mData.designIds ?? []).filter(
+          (id: string) => id !== design.id,
+        );
+        const cRes = await fetch("/api/admin/collections/builder/conflicts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ designIds: [...memberIds, design.id] }),
+        });
+        const report = await cRes.json();
+        if (cancelled) return;
+        const groups: any[] = report.groups ?? [];
+        const members: { id: string; name: string }[] = [];
+        for (const g of groups) {
+          (g.design_ids as string[]).forEach((id, i) => {
+            if (id !== design.id) {
+              members.push({ id, name: g.design_names[i] ?? "A design" });
+            }
+          });
+        }
+        for (const u of report.unknownSupplier ?? []) {
+          if (u.id !== design.id) members.push({ id: u.id, name: u.name });
+        }
+        setCollectionMembers(members);
+        if (groups.length > 1) {
+          const ownGroup = groups.find((g) => g.design_ids.includes(design.id));
+          const locked = groups.find((g) => g !== ownGroup) ?? groups[0];
+          setCollectionLock({
+            lockedSupplier: locked.supplier_name,
+            ownSupplier:
+              ownGroup?.supplier_name ??
+              catalogDetail.product.supplier_name ??
+              "another supplier",
+          });
+        } else {
+          setCollectionLock(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setCollectionLock(null);
+          setCollectionMembers([]);
+        }
+      } finally {
+        if (!cancelled) setCollectionCheckBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [collectionChoice, design, catalogDetail]);
+
+  const step3Pass = !collectionLock && !collectionCheckBusy;
+  const step4Pass =
+    title.trim().length > 0 &&
+    categoryId !== "" &&
+    Number.isFinite(finalPriceNum) &&
+    finalPriceNum > 0;
+
+  const connectedAccounts = socialAccounts.filter(
+    (a) => a.status === "connected",
+  );
+  const socialChosen = destination !== "storefront";
+  const chosenTargets = Object.entries(socialTargets).map(
+    ([network, accountId]) => ({ network, accountId: accountId || null }),
+  );
+  /* A social post links to the live product page, so "social only"
+   * needs this design already live — or going live as a collection
+   * in this same run. Anything else would dispatch a post with no
+   * product to point at. */
+  const socialOnlyBlocked =
+    destination === "social" &&
+    !design?.published_product_id &&
+    !(publishAsCollection && collectionChoice);
+  const step5Pass =
+    (!socialChosen || chosenTargets.length > 0) && !socialOnlyBlocked;
+
+  /** Save fields onto the design through its own PUT (the studio's
+   *  save contract) — Steps 3 and 4 persist before advancing, so
+   *  the publish in Step 6 reads exactly what these steps showed. */
+  const saveDesignFields = async (patch: Record<string, unknown>) => {
+    if (!design) throw new Error("This design has not been saved yet.");
+    const res = await fetch(
+      `/api/admin/designs/${encodeURIComponent(design.id)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      },
+    );
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(d.error || "The change could not be saved.");
+    }
+  };
+
+  const createCollection = async () => {
+    const name = newCollectionName.trim();
+    if (!name) return;
+    setCreatingCollection(true);
+    setStepError(null);
+    try {
+      const res = await fetch("/api/admin/collections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "The collection could not be created.");
+      const col = d.collection as { id: string; name: string; slug: string };
+      setCollections((prev) => [
+        { ...col, design_count: 0, product_count: 0 },
+        ...prev,
+      ]);
+      setCollectionChoice(col.id);
+      setNewCollectionName("");
+    } catch (e) {
+      setStepError(
+        e instanceof Error ? e.message : "The collection could not be created.",
+      );
+    } finally {
+      setCreatingCollection(false);
+    }
+  };
+
+  const continueFromStep3 = async () => {
+    setStepError(null);
+    setStepBusy(true);
+    try {
+      if (design && (design.collection_id ?? "") !== collectionChoice) {
+        await saveDesignFields({ collection_id: collectionChoice || null });
+        setDesign({ ...design, collection_id: collectionChoice || null });
+      }
+      setStep(4);
+    } catch (e) {
+      setStepError(
+        e instanceof Error ? e.message : "The collection could not be saved.",
+      );
+    } finally {
+      setStepBusy(false);
+    }
+  };
+
+  const continueFromStep4 = async () => {
+    setStepError(null);
+    setStepBusy(true);
+    try {
+      await saveDesignFields({
+        product_title: title.trim(),
+        description: description.trim() || null,
+        retail_price: finalPriceNum,
+        category_id: categoryId,
+      });
+      if (design) {
+        setDesign({
+          ...design,
+          product_title: title.trim(),
+          description: description.trim() || null,
+          retail_price: finalPriceNum,
+          category_id: categoryId,
+        });
+      }
+      setStep(5);
+    } catch (e) {
+      setStepError(
+        e instanceof Error ? e.message : "The details could not be saved.",
+      );
+    } finally {
+      setStepBusy(false);
+    }
+  };
+
+  /* Step 6 — Publish through the EXISTING publish path. Single
+   * design: the review lifecycle the studio's Review tab drives
+   * (submit → approve → publish over /api/admin/designs/[id]/review,
+   * into lib/fabric/publish's publishDesign). Collection: POST
+   * /api/admin/collections/[id]/publish (publishCollection). Social:
+   * the Share composer's posts API, after the storefront publish,
+   * only to the accounts Step 5 picked. Rule B print-file exports
+   * are NOT reimplemented here — they are rendered by the studio's
+   * canvas editor; Step 6 reports the print-file state of record
+   * instead of pretending to create one. */
+  const runPublish = async () => {
+    if (!design) return;
+    setPublishError(null);
+    setStepBusy(true);
+    try {
+      let productId: string | null = design.published_product_id ?? null;
+      let productUrl: string | null = productId ? `/product/${productId}` : null;
+      let variantCount: number | null = null;
+      let already = design.status === "published" && Boolean(productId);
+      let collectionResult: PublishProof["collection"] = null;
+
+      if (publishAsCollection && collectionChoice) {
+        const res = await fetch(
+          `/api/admin/collections/${encodeURIComponent(collectionChoice)}/publish`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          },
+        );
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(
+            d.message || d.error || "The collection could not be published.",
+          );
+        }
+        collectionResult = {
+          name: d.collection?.name ?? selectedCollection?.name ?? "Collection",
+          items: (d.items ?? []) as { designId: string; productId: string }[],
+        };
+        const mine = collectionResult.items.find((i) => i.designId === design.id);
+        if (mine) {
+          productId = mine.productId;
+          productUrl = `/product/${mine.productId}`;
+        }
+        already = false;
+      } else if (!already) {
+        let status = design.status;
+        const lifecycleCall = async (action: string) => {
+          const res = await fetch(
+            `/api/admin/designs/${encodeURIComponent(design.id)}/review`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action }),
+            },
+          );
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (Array.isArray(d.preflight?.errors) && d.preflight.errors.length) {
+              throw new Error(
+                `The review check failed: ${d.preflight.errors
+                  .map((i: any) => i.message)
+                  .join(" ")}`,
+              );
+            }
+            throw new Error(d.error || `Could not ${action} this design.`);
+          }
+          return d;
+        };
+        if (status === "draft" || status === "publish_failed") {
+          await lifecycleCall("submit");
+          status = "needs_review";
+        }
+        if (status === "needs_review") {
+          await lifecycleCall("approve");
+          status = "ready_to_publish";
+        }
+        if (status === "ready_to_publish") {
+          const d = await lifecycleCall("publish");
+          productId = d.productId ?? productId;
+          productUrl = d.url ?? productUrl;
+          variantCount =
+            typeof d.variantCount === "number" ? d.variantCount : null;
+          status = "published";
+        }
+        if (status !== "published") {
+          throw new Error(
+            `This design is “${status.replace(/_/g, " ")}” and cannot be published from here. Open it in the studio's Review tab to move it forward.`,
+          );
+        }
+        setDesign({ ...design, status, published_product_id: productId });
+      }
+
+      let social: PublishProof["social"] = null;
+      if (socialChosen && chosenTargets.length) {
+        if (!productId || !productUrl) {
+          social = {
+            attempted: false,
+            ok: false,
+            text: "The social post was not sent: there is no live product page for it to link to yet.",
+          };
+        } else {
+          try {
+            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+            const mediaUrls =
+              design.mockup_path && supabaseUrl
+                ? [
+                    `${supabaseUrl}/storage/v1/object/public/design-files/${design.mockup_path}`,
+                  ]
+                : catalogDetail?.product.image_url
+                  ? [catalogDetail.product.image_url]
+                  : [];
+            const res = await fetch("/api/admin/integrations/social/posts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                caption: caption.trim(),
+                mediaUrls,
+                productId,
+                productUrl,
+                targets: chosenTargets,
+                publishNow: true,
+              }),
+            });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(d.error || "The post could not be created.");
+            const post = d.post;
+            social =
+              post?.status === "published"
+                ? {
+                    attempted: true,
+                    ok: true,
+                    text: `Posted live to ${chosenTargets.map((t) => t.network).join(", ")}.`,
+                  }
+                : {
+                    attempted: true,
+                    ok: false,
+                    text: `The post was created but did not go live${post?.error ? `: ${post.error}` : "."} See Calendar & queue for the per-network detail.`,
+                  };
+          } catch (e) {
+            social = {
+              attempted: true,
+              ok: false,
+              text: `The social post failed: ${e instanceof Error ? e.message : "unknown error"}`,
+            };
+          }
+        }
+      }
+
+      if (!productUrl && !collectionResult) {
+        throw new Error(
+          "Publishing finished without a product page to show. Check the Products list before trying again — nothing here is claimed live without its page.",
+        );
+      }
+      setProof({
+        productUrl,
+        productId,
+        variantCount,
+        alreadyPublished: already,
+        collection: collectionResult,
+        social,
+      });
+      try {
+        const { broadcastWorkspaceEvent } = await import("@/lib/workspace-bus");
+        broadcastWorkspaceEvent("products:changed", {
+          designId: design.id,
+          action: "publish",
+        });
+      } catch {
+        /* relay is best-effort */
+      }
+    } catch (e) {
+      setPublishError(
+        e instanceof Error ? e.message : "Publishing failed. Nothing was changed.",
+      );
+    } finally {
+      setStepBusy(false);
+    }
+  };
+
   /* ---- Stepper header ---- */
   const stepState = (n: number): "done" | "current" | "todo" =>
     n < step ? "done" : n === step ? "current" : "todo";
@@ -633,8 +1220,8 @@ export default function PublishWizard() {
         <p>
           Publishing, one step at a time. First we confirm the product, then the
           artwork is checked against the supplier&apos;s real print requirements —
-          a step that fails cannot be skipped. Nothing goes on sale until the
-          last step, in the next part of this wizard.
+          a step that fails cannot be skipped. Then the collection, the price,
+          and where this publish goes. Nothing goes on sale until the last step.
         </p>
       </div>
 
@@ -880,39 +1467,735 @@ export default function PublishWizard() {
         </section>
       )}
 
-      {/* ================= STEPS 3–6 — next-checkpoint placeholders ================= */}
-      {step >= 3 && (
-        <section
-          className="pw-panel"
-          aria-label={`Step ${step}: ${STEP_LABELS[step - 1]}`}
-        >
-          <h2>
-            Step {step} of 6 — {PLACEHOLDER_COPY[step].title}
-          </h2>
-          <p className="pw-lede">{PLACEHOLDER_COPY[step].body}</p>
-          <p className="pw-empty">
-            This step is coming in the next checkpoint of the Publish wizard.
-            Steps 1 and 2 — the product confirmation and the print checks —
-            are the working steps today; nothing on this step is wired up
-            yet, and nothing has been published.
+      {/* ================= STEP 3 — Collection ================= */}
+      {step === 3 && (
+        <section className="pw-panel" aria-label="Step 3: collection">
+          <h2>Step 3 of 6 — Collection</h2>
+          <p className="pw-lede">
+            Choose the collection this design is published in — or no
+            collection. One rule protects every collection: all of its
+            designs must print with the SAME supplier, so customers get one
+            parcel, not several. If the collection you pick already holds
+            designs from a different supplier, this step stops and names
+            both suppliers.
           </p>
+          {!design ? (
+            <p className="pw-empty">
+              This design has not been saved yet, so it cannot be filed into
+              a collection. Go back to the studio, press “Save design”, then
+              open this wizard again from the Review tab.
+            </p>
+          ) : (
+            <>
+              <div className="pw-choices" role="radiogroup" aria-label="Choose a collection">
+                <label className={`pw-choice ${collectionChoice === "" ? "pw-choice-selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name="pw-collection"
+                    checked={collectionChoice === ""}
+                    onChange={() => setCollectionChoice("")}
+                  />
+                  <span>
+                    <span className="pw-choice-title">No collection</span>
+                    Publish this design on its own. It can be filed into a
+                    collection later.
+                  </span>
+                </label>
+                {collections.map((c) => (
+                  <label
+                    key={c.id}
+                    className={`pw-choice ${collectionChoice === c.id ? "pw-choice-selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="pw-collection"
+                      checked={collectionChoice === c.id}
+                      onChange={() => setCollectionChoice(c.id)}
+                    />
+                    <span>
+                      <span className="pw-choice-title">{c.name}</span>
+                      {c.design_count} design{c.design_count === 1 ? "" : "s"} filed
+                      {" · "}
+                      {c.product_count} product{c.product_count === 1 ? "" : "s"} live
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {collections.length === 0 && (
+                <p className="pw-field-hint">
+                  No collections exist yet — create the first one below, or
+                  publish without one.
+                </p>
+              )}
+              <div className="pw-field" style={{ marginTop: 14 }}>
+                <label htmlFor="pw-new-collection">Or create a new collection</label>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <input
+                    id="pw-new-collection"
+                    className="pw-input"
+                    style={{ flex: "1 1 240px", width: "auto" }}
+                    value={newCollectionName}
+                    onChange={(e) => setNewCollectionName(e.target.value)}
+                    placeholder="e.g. Kin Keeper Month"
+                    data-tip="Type a name and press Create — the new collection is chosen for this design straight away."
+                  />
+                  <button
+                    type="button"
+                    className="pw-btn"
+                    disabled={!newCollectionName.trim() || creatingCollection}
+                    onClick={() => void createCollection()}
+                    data-tip="Create this collection and choose it for this design."
+                  >
+                    {creatingCollection ? "Creating…" : "Create collection"}
+                  </button>
+                </div>
+              </div>
+
+              {collectionChoice && (
+                <>
+                  {collectionCheckBusy ? (
+                    <p className="pw-field-hint">
+                      Checking this collection&apos;s supplier rule…
+                    </p>
+                  ) : collectionMembers.length > 0 ? (
+                    <p className="pw-field-hint">
+                      Already in “{selectedCollection?.name}”:{" "}
+                      {collectionMembers.map((m) => m.name).join(", ")}.
+                    </p>
+                  ) : (
+                    <p className="pw-field-hint">
+                      This design will be the first one filed in “
+                      {selectedCollection?.name}”.
+                    </p>
+                  )}
+                  {collectionLock && (
+                    <div className="pw-lock" role="alert">
+                      <b>Collection locked to {collectionLock.lockedSupplier}.</b>{" "}
+                      This design prints with {collectionLock.ownSupplier} — a
+                      collection can only use one supplier, so this design
+                      cannot join “{selectedCollection?.name}”. Pick a
+                      different collection, or start a new one for{" "}
+                      {collectionLock.ownSupplier}.
+                    </div>
+                  )}
+                  {!collectionLock && !collectionCheckBusy && (
+                    <label className="pw-choice" style={{ marginTop: 14 }}>
+                      <input
+                        type="checkbox"
+                        checked={publishAsCollection}
+                        onChange={(e) => setPublishAsCollection(e.target.checked)}
+                      />
+                      <span>
+                        <span className="pw-choice-title">
+                          Publish the whole collection together
+                        </span>
+                        At the Publish step, every design filed in “
+                        {selectedCollection?.name}” (
+                        {collectionMembers.length + 1} design
+                        {collectionMembers.length === 0 ? "" : "s"}, this one
+                        included) goes live in one run, each through the same
+                        publish path. If one design is missing its title or
+                        price, publishing stops at that design and says why —
+                        designs already published in the run stay live.
+                      </span>
+                    </label>
+                  )}
+                </>
+              )}
+              {stepError && (
+                <div className="pw-error" role="alert" style={{ marginTop: 14 }}>
+                  {stepError}
+                </div>
+              )}
+              <div className="pw-actions">
+                <button
+                  type="button"
+                  className="pw-btn"
+                  onClick={back}
+                  data-tip="Go back to Step 2. Nothing is final until the Publish step."
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="pw-btn pw-btn-primary"
+                  disabled={!step3Pass || stepBusy}
+                  onClick={() => void continueFromStep3()}
+                  data-tip="Save this collection choice on the design and continue to Step 4: price and details. Locked while the supplier rule fails."
+                >
+                  {stepBusy ? "Saving…" : "Continue — price & details →"}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {/* ================= STEP 4 — Price & details ================= */}
+      {step === 4 && (
+        <section className="pw-panel" aria-label="Step 4: price and details">
+          <h2>Step 4 of 6 — Price &amp; details</h2>
+          <p className="pw-lede">
+            The words on the product page, and the price — in this order: the
+            supplier&apos;s captured cost first, then the suggested selling
+            price worked out from it, then your final price. Costs are
+            captured ahead of time from what the supplier actually charges;
+            nothing here is guessed.
+          </p>
+          {!design ? (
+            <p className="pw-empty">
+              This design has not been saved yet, so there is nothing to put
+              details on. Go back to the studio, press “Save design”, then
+              open this wizard again from the Review tab.
+            </p>
+          ) : (
+            <>
+              <div className="pw-field">
+                <label htmlFor="pw-title">Product title</label>
+                <input
+                  id="pw-title"
+                  className="pw-input"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="The name shoppers see, e.g. Kin Keeper Tee"
+                  data-tip="The name of this product in your shop, exactly as shoppers will read it."
+                />
+              </div>
+              <div className="pw-field">
+                <label htmlFor="pw-category">Category — the shelf it sits on</label>
+                <select
+                  id="pw-category"
+                  className="pw-select"
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  data-tip="The shelf this product sits on in your shop — shoppers browse by category, deepest shelf last."
+                >
+                  <option value="">Choose a category…</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {"— ".repeat(Math.min(Number(c.depth) || 0, 3))}
+                      {c.display_name ?? c.name}
+                    </option>
+                  ))}
+                </select>
+                {categoryId && categoryPath(categoryId) && (
+                  <p className="pw-field-hint">
+                    Shelf path: {categoryPath(categoryId)}
+                  </p>
+                )}
+                {categories.length === 0 && (
+                  <p className="pw-field-hint">
+                    No categories loaded — the shop&apos;s shelves could not
+                    be read, so a category cannot be chosen here yet. The
+                    review check needs one; try opening this wizard again.
+                  </p>
+                )}
+              </div>
+              <div className="pw-field">
+                <label htmlFor="pw-description">Description</label>
+                <textarea
+                  id="pw-description"
+                  className="pw-textarea"
+                  rows={4}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the product, materials, fit, and who it's for…"
+                  data-tip="The words on the product page — what it is, what it is made of, and who it is for."
+                />
+              </div>
+
+              <div className="pw-priceblock">
+                <h3 style={{ margin: "0 0 8px", fontSize: 14 }}>
+                  The price, in order
+                </h3>
+                {supplierOptionsFailed ? (
+                  <p className="pw-field-hint" style={{ margin: 0 }}>
+                    The captured supplier costs could not be read just now,
+                    so no cost or suggested price can be shown. Set the final
+                    price yourself below — it is saved exactly as typed.
+                  </p>
+                ) : capturedCost ? (
+                  <>
+                    <dl className="pw-pricelist">
+                      <dt>1 — Supplier cost (captured)</dt>
+                      <dd>
+                        {fmtMoney(capturedCost.minBaseCostUsd)} — the cheapest
+                        captured variant price from{" "}
+                        {lockedOption?.displayName ?? "the supplier"}, last
+                        checked {fmtDateTime(capturedCost.lastCheckedAt)} (
+                        {capturedCost.variantCount} variant price
+                        {capturedCost.variantCount === 1 ? "" : "s"} captured
+                        {capturedCost.anyInStock ? "; in stock" : ""}). This
+                        is what printing one costs before shipping and fees.
+                      </dd>
+                      <dt>2 — Suggested selling price</dt>
+                      <dd>
+                        {suggestedPrice != null ? (
+                          <>
+                            {fmtMoney(suggestedPrice)} — the captured cost
+                            divided by (1 − your target margin).{" "}
+                            <button
+                              type="button"
+                              className="pw-btn"
+                              style={{ padding: "4px 10px", marginLeft: 6 }}
+                              onClick={() =>
+                                setFinalPrice(suggestedPrice.toFixed(2))
+                              }
+                              data-tip="Copy the suggested price into the final price. You can still change it afterwards."
+                            >
+                              Use suggested price
+                            </button>
+                          </>
+                        ) : (
+                          "Type a target margin between 0% and 99% to work out the suggested price."
+                        )}
+                      </dd>
+                    </dl>
+                    <div className="pw-field" style={{ maxWidth: 260 }}>
+                      <label htmlFor="pw-margin">Your target margin (%)</label>
+                      <input
+                        id="pw-margin"
+                        className="pw-input"
+                        type="number"
+                        min={0}
+                        max={99}
+                        step={1}
+                        value={marginPct}
+                        onChange={(e) => setMarginPct(e.target.value)}
+                        data-tip="The share of the selling price you keep after the supplier's cost. 40% means: of every $10, $4 covers everything beyond the print cost."
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <p className="pw-field-hint" style={{ margin: 0 }}>
+                    <b>Price not captured yet.</b> No cost has been captured
+                    for{" "}
+                    {lockedOption?.displayName ??
+                      catalogDetail?.product.supplier_name ??
+                      "this supplier"}{" "}
+                    in the supplier cost table, so no suggested price can be
+                    worked out — and none is invented here. Set the final
+                    price yourself below; it is saved exactly as typed. As
+                    costs are captured, the suggested price will appear here
+                    automatically.
+                  </p>
+                )}
+                <div className="pw-field" style={{ maxWidth: 260, marginTop: 12 }}>
+                  <label htmlFor="pw-final-price">3 — Your final price ($)</label>
+                  <input
+                    id="pw-final-price"
+                    className="pw-input"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={finalPrice}
+                    onChange={(e) => setFinalPrice(e.target.value)}
+                    placeholder="e.g. 24.00"
+                    data-tip="The price shoppers pay for this product. Every variant of the product sells at this price."
+                  />
+                </div>
+              </div>
+
+              {!step4Pass && (
+                <div className="pw-note">
+                  Continue needs a title, a category, and a final price above
+                  $0 — the same three things the review check at publish time
+                  asks for.
+                </div>
+              )}
+              {stepError && (
+                <div className="pw-error" role="alert" style={{ marginTop: 14 }}>
+                  {stepError}
+                </div>
+              )}
+              <div className="pw-actions">
+                <button
+                  type="button"
+                  className="pw-btn"
+                  onClick={back}
+                  data-tip="Go back to Step 3. Nothing is final until the Publish step."
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="pw-btn pw-btn-primary"
+                  disabled={!step4Pass || stepBusy}
+                  onClick={() => void continueFromStep4()}
+                  data-tip="Save the title, category, description and price on the design, then continue to Step 5: destinations."
+                >
+                  {stepBusy ? "Saving…" : "Continue — destinations →"}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {/* ================= STEP 5 — Destinations ================= */}
+      {step === 5 && (
+        <section className="pw-panel" aria-label="Step 5: destinations">
+          <h2>Step 5 of 6 — Destinations</h2>
+          <p className="pw-lede">
+            Where this publish goes. Social posting uses your own connected
+            accounts — what you see below is the real connection state of
+            this shop, read just now. Nothing is sent to a network that is
+            not connected.
+          </p>
+          <div className="pw-choices" role="radiogroup" aria-label="Choose where this publish goes">
+            <label className={`pw-choice ${destination === "storefront" ? "pw-choice-selected" : ""}`}>
+              <input
+                type="radio"
+                name="pw-destination"
+                checked={destination === "storefront"}
+                onChange={() => setDestination("storefront")}
+              />
+              <span>
+                <span className="pw-choice-title">Storefront only</span>
+                The product goes live in your shop. Nothing is posted to
+                social media.
+              </span>
+            </label>
+            <label
+              className={`pw-choice ${destination === "both" ? "pw-choice-selected" : ""} ${connectedAccounts.length === 0 ? "pw-choice-disabled" : ""}`}
+            >
+              <input
+                type="radio"
+                name="pw-destination"
+                checked={destination === "both"}
+                disabled={connectedAccounts.length === 0}
+                onChange={() => setDestination("both")}
+              />
+              <span>
+                <span className="pw-choice-title">Storefront + social media</span>
+                {connectedAccounts.length === 0
+                  ? "Not available yet — no social account is connected (see below)."
+                  : "The product goes live in your shop, and a post about it goes out to the accounts you pick below."}
+              </span>
+            </label>
+            <label
+              className={`pw-choice ${destination === "social" ? "pw-choice-selected" : ""} ${connectedAccounts.length === 0 ? "pw-choice-disabled" : ""}`}
+            >
+              <input
+                type="radio"
+                name="pw-destination"
+                checked={destination === "social"}
+                disabled={connectedAccounts.length === 0}
+                onChange={() => setDestination("social")}
+              />
+              <span>
+                <span className="pw-choice-title">Social media only</span>
+                {connectedAccounts.length === 0
+                  ? "Not available yet — no social account is connected (see below)."
+                  : "Only the post goes out — the shop listing is not changed. The post links to the live product page, so this design must already be live (or be published as a collection in this run)."}
+              </span>
+            </label>
+          </div>
+
+          {connectedAccounts.length === 0 ? (
+            <div className="pw-note">
+              <b>No social accounts are connected yet.</b> Social posting
+              becomes available the moment an account is connected — your
+              password never touches this admin; you sign in on the
+              network&apos;s own site.{" "}
+              <a href="/admin/integrations/social">
+                Connect an account in Integrations → Social accounts
+              </a>{" "}
+              — then come back to this step. Until then, “Storefront only” is
+              the honest choice.
+            </div>
+          ) : (
+            socialChosen && (
+              <>
+                <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>
+                  Post to these accounts
+                </h3>
+                <div className="pw-choices">
+                  {connectedAccounts.map((a) => {
+                    const picked = a.network in socialTargets;
+                    return (
+                      <label
+                        key={a.id}
+                        className={`pw-choice ${picked ? "pw-choice-selected" : ""}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={picked}
+                          onChange={(e) => {
+                            setSocialTargets((cur) => {
+                              const next = { ...cur };
+                              if (e.target.checked) next[a.network] = a.id;
+                              else delete next[a.network];
+                              return next;
+                            });
+                          }}
+                        />
+                        <span>
+                          <span className="pw-choice-title">
+                            {a.network}
+                            {a.handle ? ` — ${a.handle}` : ""}
+                          </span>
+                          Connected
+                          {a.display_name ? ` as ${a.display_name}` : ""}. The
+                          post goes out from this account when you publish.
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <div className="pw-field" style={{ marginTop: 14 }}>
+                  <label htmlFor="pw-caption">The post&apos;s words</label>
+                  <textarea
+                    id="pw-caption"
+                    className="pw-textarea"
+                    rows={3}
+                    value={caption}
+                    onChange={(e) => setCaption(e.target.value)}
+                    data-tip="What the social post says. The product's photo and its shop link travel with it automatically."
+                  />
+                  <p className="pw-field-hint">
+                    {caption.length} characters. The product&apos;s picture
+                    and its live shop link are attached when the post is sent.
+                  </p>
+                </div>
+              </>
+            )
+          )}
+          {socialAccounts.some((a) => a.status !== "connected") && (
+            <p className="pw-field-hint">
+              Also on file but not connected right now:{" "}
+              {socialAccounts
+                .filter((a) => a.status !== "connected")
+                .map((a) => `${a.network}${a.handle ? ` (${a.handle})` : ""}`)
+                .join(", ")}
+              . Reconnect them in Integrations → Social accounts to post from
+              them again.
+            </p>
+          )}
+          {socialOnlyBlocked && (
+            <div className="pw-lock" role="alert">
+              “Social media only” needs this design&apos;s product page to be
+              live already — a post has to link somewhere. This design is not
+              live yet: choose “Storefront + social media”, or publish the
+              whole collection in Step 3, or publish to the storefront first
+              and share afterwards from Integrations → Share a product.
+            </div>
+          )}
+          {socialChosen && connectedAccounts.length > 0 && chosenTargets.length === 0 && (
+            <div className="pw-note">
+              Pick at least one connected account above — otherwise the
+              social half of this publish would go nowhere.
+            </div>
+          )}
           <div className="pw-actions">
             <button
               type="button"
               className="pw-btn"
               onClick={back}
-              data-tip="Go back one step. Nothing is final until the Publish step."
+              data-tip="Go back to Step 4. Nothing is final until the Publish step."
             >
               ← Back
             </button>
-            <a
-              className="pw-btn"
-              href="/admin/studio"
-              data-tip="Return to the Design Studio."
+            <button
+              type="button"
+              className="pw-btn pw-btn-primary"
+              disabled={!step5Pass}
+              onClick={() => setStep(6)}
+              data-tip="Continue to Step 6: the final summary and Publish itself."
             >
-              Back to the studio
-            </a>
+              Continue — review &amp; publish →
+            </button>
           </div>
+        </section>
+      )}
+
+      {/* ================= STEP 6 — Publish ================= */}
+      {step === 6 && (
+        <section className="pw-panel" aria-label="Step 6: publish">
+          <h2>Step 6 of 6 — Publish</h2>
+          {proof ? (
+            <>
+              <p className="pw-lede">
+                {proof.collection
+                  ? "The collection is live. Every product below is on sale in the shop now — these are the real pages, not a confirmation message."
+                  : proof.alreadyPublished
+                    ? "This design was already live — its product page is below. Nothing was republished."
+                    : "It is live. The product page below is the proof — the same page your customers see."}
+              </p>
+              {proof.collection && (
+                <>
+                  <h3 style={{ fontSize: 14, margin: "0 0 8px" }}>
+                    “{proof.collection.name}” — {proof.collection.items.length}{" "}
+                    product{proof.collection.items.length === 1 ? "" : "s"} live
+                  </h3>
+                  <ul className="pw-bounds" style={{ margin: "0 0 14px" }}>
+                    {proof.collection.items.map((i) => (
+                      <li key={i.productId}>
+                        ✓{" "}
+                        <a href={`/product/${i.productId}`}>
+                          /product/{i.productId}
+                        </a>
+                        {i.designId === design?.id ? " — this design" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {proof.productUrl && (
+                <p className="pw-proof-url">
+                  <a
+                    href={proof.productUrl}
+                    data-tip="Open the live product page exactly as a customer sees it."
+                  >
+                    {typeof window !== "undefined"
+                      ? `${window.location.origin}${proof.productUrl}`
+                      : proof.productUrl}{" "}
+                    ↗
+                  </a>
+                </p>
+              )}
+              {proof.variantCount != null && (
+                <p className="pw-field-hint">
+                  {proof.variantCount} variant
+                  {proof.variantCount === 1 ? "" : "s"} on sale at{" "}
+                  {fmtMoney(finalPriceNum)}.
+                </p>
+              )}
+              {proof.social && (
+                <div
+                  className={`pw-check ${proof.social.ok ? "pw-check-pass" : "pw-check-fail"}`}
+                  style={{ marginTop: 14 }}
+                >
+                  <p className="pw-check-title">
+                    {proof.social.ok ? "✓ SOCIAL" : "✗ SOCIAL"} —{" "}
+                    {proof.social.text}
+                  </p>
+                </div>
+              )}
+              <div className="pw-actions">
+                {proof.productUrl && (
+                  <a
+                    className="pw-btn pw-btn-primary"
+                    href={proof.productUrl}
+                    data-tip="Open the live product page."
+                  >
+                    View the live product page ↗
+                  </a>
+                )}
+                <a
+                  className="pw-btn"
+                  href="/admin/studio"
+                  data-tip="Return to the Design Studio."
+                >
+                  Back to the Design Studio
+                </a>
+                <a
+                  className="pw-btn"
+                  href="/admin/integrations/calendar"
+                  data-tip="See every social post sent and scheduled, per network."
+                >
+                  Social calendar &amp; queue
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="pw-lede">
+                Everything from the steps before, in one place. Publishing
+                uses the same path as the studio&apos;s own Publish button —
+                the review lifecycle into the real publish — and this page
+                ends on the live product page, not a toast.
+              </p>
+              <div className="pw-summary">
+                <dl>
+                  <dt>Product</dt>
+                  <dd>
+                    {catalogDetail?.product.name ?? "—"} (
+                    {catalogDetail?.product.supplier_name ??
+                      stage?.supplier ??
+                      "supplier not recorded"}
+                    )
+                  </dd>
+                  <dt>Design</dt>
+                  <dd>
+                    {design ? `${design.name} (${design.status.replace(/_/g, " ")})` : "—"}
+                  </dd>
+                  <dt>Collection</dt>
+                  <dd>
+                    {collectionChoice
+                      ? `${selectedCollection?.name ?? "Chosen collection"}${
+                          publishAsCollection
+                            ? ` — PUBLISH AS A COLLECTION: all ${collectionMembers.length + 1} designs go live together`
+                            : ""
+                        }`
+                      : "No collection — this design on its own"}
+                  </dd>
+                  <dt>Title</dt>
+                  <dd>{title.trim() || "—"}</dd>
+                  <dt>Category</dt>
+                  <dd>{categoryId ? categoryPath(categoryId) || "—" : "—"}</dd>
+                  <dt>Price</dt>
+                  <dd>
+                    {fmtMoney(finalPriceNum)}
+                    {capturedCost
+                      ? ` (captured cost ${fmtMoney(capturedCost.minBaseCostUsd)}, last checked ${fmtDateTime(capturedCost.lastCheckedAt)})`
+                      : " (no captured cost — price set by hand in Step 4)"}
+                  </dd>
+                  <dt>Goes to</dt>
+                  <dd>
+                    {destination === "storefront"
+                      ? "Storefront only"
+                      : destination === "both"
+                        ? `Storefront + social (${chosenTargets.map((t) => t.network).join(", ")})`
+                        : `Social only (${chosenTargets.map((t) => t.network).join(", ")})`}
+                  </dd>
+                  <dt>Print checks</dt>
+                  <dd>
+                    {step2Pass
+                      ? "All passed at Step 2"
+                      : "A check failed at Step 2 — publishing will be refused by the review check until it is fixed"}
+                  </dd>
+                  <dt>Print file</dt>
+                  <dd>
+                    {design?.print_file_path || printFiles.length > 0
+                      ? `On record (${printFiles.length} file${printFiles.length === 1 ? "" : "s"})`
+                      : "None exported yet — the print file is rendered from the canvas in the studio (Export print files). Publishing here does not create one; export before orders come in."}
+                  </dd>
+                </dl>
+              </div>
+              {publishError && (
+                <div className="pw-error" role="alert">
+                  {publishError} Nothing is claimed live — fix the problem
+                  and press Publish again, or go back a step.
+                </div>
+              )}
+              <div className="pw-actions">
+                <button
+                  type="button"
+                  className="pw-btn"
+                  onClick={back}
+                  data-tip="Go back to Step 5. Nothing has been published yet."
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  className="pw-btn pw-btn-primary"
+                  disabled={stepBusy || !design}
+                  onClick={() => void runPublish()}
+                  data-tip="Publish now, through the same publish path the studio uses. This page then shows the live product page as proof."
+                >
+                  {stepBusy
+                    ? "Publishing…"
+                    : publishAsCollection && collectionChoice
+                      ? `Publish the whole collection — “${selectedCollection?.name ?? ""}”`
+                      : design?.status === "published"
+                        ? "Show the live page"
+                        : "Publish now"}
+                </button>
+              </div>
+            </>
+          )}
         </section>
       )}
     </div>
