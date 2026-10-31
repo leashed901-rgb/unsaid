@@ -1085,3 +1085,20 @@ textarea.pawzsly-field {
 .announce {
   display: none !important;
 }
+
+/* ==========================================================================
+   SHELL SCROLL LAW (owner, 2026-10-30): the workspace scrolls UNDER the
+   sticky header. The admin layout makes <main> itself the scroll region;
+   the header sticks to the top of that region and page content passes
+   beneath it. The header never consumes a fixed slice of workspace
+   height, so viewport-sized workspaces (the design studio canvas above
+   all) are never truncated by chrome.
+   ========================================================================== */
+.pawz-theme main {
+  overscroll-behavior: contain;
+}
+.pawz-theme main > header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}

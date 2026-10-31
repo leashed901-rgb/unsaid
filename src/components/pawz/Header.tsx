@@ -261,7 +261,9 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'ACCOUNTING', label: 'Accounting' },
     { id: 'MARKETPLACE', label: 'Marketplace' },
     { id: 'POS', label: 'POS' },
-    { id: 'LEARN', label: 'Learn' },
+    // NO Learn pill (owner order, 2026-10-30): Learn is not part of Unsaid,
+    // and navigation lives in the sidebar only — no route buttons ride the
+    // header chrome (it rendered on every admin page, the studio included).
   ];
 
   // Permission filter — fail open (null grants or owner = everything shows).
@@ -579,14 +581,8 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar shrink-0">
             {visiblePillars.map((pillar) => {
               const isSelected = activePillar === pillar.id;
-              // LEARN pill navigates to /learn (the academy) — it's a separate
-              // app surface, not an admin sub-section.
               const handleClick = () => {
-                if (pillar.id === 'LEARN') {
-                  window.location.href = '/learn';
-                } else {
-                  onNavigateSection(pillarDefaultSection[pillar.id]);
-                }
+                onNavigateSection(pillarDefaultSection[pillar.id]);
               };
               return (
                 <button
