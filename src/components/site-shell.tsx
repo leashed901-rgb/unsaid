@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
-import { taxonomy } from "@/lib/taxonomy";
 import { FooterColumn, type FooterLink } from "@/components/footer-column";
 import { AssistantPanel } from "@/components/assistant-panel";
 import { AccountFlyout } from "@/components/account-flyout";
@@ -523,20 +522,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <X size={22} />
               </button>
             </div>
-            {/* Shop departments — from the static taxonomy tree. */}
-            {taxonomy.map((dept) => (
-              <details key={dept.slug} className="mobile-menu-group">
-                <summary>{dept.name}<Plus size={16} /></summary>
-                <Link href={`/shop/${dept.slug}`} onClick={() => setMobileMenu(false)}>
-                  All {dept.name}
-                </Link>
-                {dept.children.map((child) => (
+            {/* Shop departments — the same 13 departments in 4 groups
+                as the desktop mega menu (menus.Shop.groups); no
+                subcategories, consistent by construction. */}
+            {menus.Shop.groups.map((group) => (
+              <details key={group.title} className="mobile-menu-group">
+                <summary>{group.title}<Plus size={16} /></summary>
+                {group.links.map((link) => (
                   <Link
-                    key={child.slug}
-                    href={`/shop/${dept.slug}/${child.slug}`}
+                    key={link.href}
+                    href={link.href}
                     onClick={() => setMobileMenu(false)}
                   >
-                    {child.name}
+                    {link.label}
                   </Link>
                 ))}
               </details>
