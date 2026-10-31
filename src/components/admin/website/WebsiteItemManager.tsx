@@ -163,13 +163,47 @@ export default function WebsiteItemManager({
     router.refresh();
   }
 
-  async function remove(id: string) {
-    if (!window.confirm("Delete this item? Shoppers will stop seeing it immediately.")) return;
+  async function unpublish(r: Row) {
+    // No-delete rule: taking an item down means unpublishing it, never
+    // deleting the row. PATCH needs the full row, so resend it with
+    // status draft.
+    if (!window.confirm("Take this down? It stops showing on its page, but the record stays.")) return;
     setBusy(true);
-    const res = await fetch(`${base}/${id}`, { method: "DELETE" });
+    const payload: Record<string, unknown> = {
+      placement: r.placement,
+      placement_label: r.placement_label,
+      title: r.title,
+      body: r.body,
+      cta_label: r.cta_label,
+      cta_href: r.cta_href,
+      bg_color: r.bg_color,
+      text_color: r.text_color,
+      image_url: r.image_url,
+      image_source: r.image_source,
+      image_prompt: r.image_prompt,
+      status: "draft",
+      starts_at: r.starts_at,
+      ends_at: r.ends_at,
+      dismissible: r.dismissible,
+    };
+    if (isPopup(r)) {
+      payload.trigger_type = r.trigger_type;
+      payload.trigger_value = r.trigger_value;
+      payload.frequency = r.frequency;
+      payload.form_id = r.form_id;
+      payload.show_on_mobile = r.show_on_mobile;
+    }
+    const res = await fetch(`${base}/${r.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
     setBusy(false);
-    if (!res.ok) setMsg("Delete failed — please try again.");
-    else router.refresh();
+    if (!res.ok) setMsg("Could not take it down — please try again.");
+    else {
+      setMsg("Taken down — it no longer shows on its page.");
+      router.refresh();
+    }
   }
 
   async function generate() {
@@ -306,7 +340,9 @@ export default function WebsiteItemManager({
                   <td>{r.status}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => load(r)}>Edit</button>{" "}
-                    <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm adm-btn-danger" onClick={() => remove(r.id)} disabled={busy}>Delete</button>
+                    {r.status === "published" && (
+                      <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => unpublish(r)} disabled={busy}>Take down</button>
+                    )}
                   </td>
                 </tr>
               ))}

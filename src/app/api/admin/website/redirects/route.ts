@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * "/new-path" }. `from` must be a root-relative path; the target is a
  * root-relative path or an https URL. Payload's to_type enum is
  * reference|custom — admin-created redirects are always custom.
- * DELETE ?id= — remove a redirect.
+ * There is no delete route, by the owner's no-delete rule.
  */
 export async function POST(req: NextRequest) {
   const gate = await requireAdmin();
@@ -27,12 +27,5 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ redirect: data }, { status: 201 });
 }
 
-export async function DELETE(req: NextRequest) {
-  const gate = await requireAdmin();
-  if (gate.error) return gate.error;
-  const id = req.nextUrl.searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 });
-  const { error } = await createPayloadClient().from("redirects").delete().eq("id", Number(id));
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ deleted: true });
-}
+// No DELETE route, by the owner's no-delete rule: redirects are added
+// and superseded, never deleted from this surface.

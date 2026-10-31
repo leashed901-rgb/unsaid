@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
  * repo owns — add a redirect, add a header/footer nav item. Each
  * button calls its real endpoint; failures print the endpoint's own
  * message. Page and form editing stays in the Payload admin (it owns
- * their block/version tables). Deletes use DeleteButton below.
+ * their block/version tables). There are no delete buttons here, by
+ * the owner's no-delete rule.
  */
 export function ContentAddForms() {
   const router = useRouter();
@@ -99,22 +100,5 @@ export function ContentAddForms() {
       </div>
       {msg && <p className="adm-help">{msg}</p>}
     </div>
-  );
-}
-
-export function DeleteButton({ url, confirm }: { url: string; confirm: string }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  async function run() {
-    if (!window.confirm(confirm)) return;
-    setBusy(true);
-    await fetch(url, { method: "DELETE" });
-    setBusy(false);
-    router.refresh();
-  }
-  return (
-    <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm adm-btn-danger" onClick={run} disabled={busy}>
-      Delete
-    </button>
   );
 }

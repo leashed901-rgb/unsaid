@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
  * POST /api/admin/website/nav — add a header or footer nav item to
  * Payload's nav tables (admin only). Body: { section: "header" |
  * "footer", label, url, new_tab? }. The item is appended after the
- * current last item of the singleton header/footer row.
- * DELETE ?section=header|footer&id= — remove a nav item.
+ * current last item of the singleton header/footer row. There is no
+ * delete route, by the owner's no-delete rule.
  */
 async function parentId(db: ReturnType<typeof createPayloadClient>, section: "header" | "footer"): Promise<number | null> {
   const table = section === "header" ? "header" : "footer";
@@ -42,16 +42,5 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ item: data }, { status: 201 });
 }
 
-export async function DELETE(req: NextRequest) {
-  const gate = await requireAdmin();
-  if (gate.error) return gate.error;
-  const section = req.nextUrl.searchParams.get("section");
-  const id = req.nextUrl.searchParams.get("id");
-  if ((section !== "header" && section !== "footer") || !id) {
-    return NextResponse.json({ error: "section=header|footer and id are required" }, { status: 400 });
-  }
-  const table = section === "header" ? "header_nav_items" : "footer_nav_items";
-  const { error } = await createPayloadClient().from(table).delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ deleted: true });
-}
+// No DELETE route, by the owner's no-delete rule: nav items are added
+// here; removal is not offered from this surface.

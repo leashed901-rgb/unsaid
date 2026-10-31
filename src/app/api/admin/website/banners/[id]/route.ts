@@ -32,12 +32,5 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   return NextResponse.json({ banner: row });
 }
 
-/** DELETE /api/admin/website/banners/[id] — remove a banner. */
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin();
-  if (gate.error) return gate.error;
-  const { id } = await params;
-  const { error } = await createServerClient().from("website_banners").delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ deleted: true });
-}
+// No DELETE route, by the owner's no-delete rule: a banner is taken
+// down by unpublishing it (PATCH status draft), never deleted.
