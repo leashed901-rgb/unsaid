@@ -174,8 +174,13 @@ export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h:
       // multi-line text and let it pass while its lower lines
       // clipped). Wrapped lines beyond the explicit count remain an
       // approximation the canvas itself measures at render time.
+      // The canvas renders lineHeight ?? 1.15; the 1.3 floor keeps
+      // the historical conservative height for ordinary text, while
+      // a lineHeight above 1.3 now measures honestly instead of
+      // under-measuring tall-spaced text past the print edge.
       const lines = Math.max(1, n.text.split("\n").length);
-      return placedBox(n, n.width, n.fontSize * 1.3 * lines);
+      const lh = Math.max(1.3, n.lineHeight ?? 1.15);
+      return placedBox(n, n.width, n.fontSize * lh * lines);
     }
     case "rect":
     case "image":
@@ -194,15 +199,43 @@ export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h:
       const rad = ((n.rotation ?? 0) * Math.PI) / 180;
       const cos = Math.cos(rad);
       const sin = Math.sin(rad);
-      const pts: Pt[] = [];
+      // Local points first: an arrow's head is a triangle whose tip
+      // is the last point and whose base corners sit pointerLength
+      // back along the final segment, spread pointerWidth across it.
+      // Those base corners can stick out sideways past the polyline,
+      // so they join the hull (a wide arrowhead flush with the print
+      // edge used to pass while its corners clipped).
+      const local: Pt[] = [];
       for (let i = 0; i + 1 < n.points.length; i += 2) {
-        const sx = n.points[i] * n.scaleX;
-        const sy = n.points[i + 1] * n.scaleY;
-        pts.push({
+        local.push({ x: n.points[i], y: n.points[i + 1] });
+      }
+      if (n.kind === "arrow" && local.length >= 2) {
+        const last = local[local.length - 1];
+        const prev = local[local.length - 2];
+        const dx = last.x - prev.x;
+        const dy = last.y - prev.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 0) {
+          const pl = n.pointerLength ?? 16;
+          const pw = n.pointerWidth ?? 13;
+          const ux = dx / len;
+          const uy = dy / len;
+          const bx = last.x - ux * pl;
+          const by = last.y - uy * pl;
+          local.push(
+            { x: bx - uy * (pw / 2), y: by + ux * (pw / 2) },
+            { x: bx + uy * (pw / 2), y: by - ux * (pw / 2) },
+          );
+        }
+      }
+      const pts: Pt[] = local.map((p) => {
+        const sx = p.x * n.scaleX;
+        const sy = p.y * n.scaleY;
+        return {
           x: n.x + sx * cos - sy * sin,
           y: n.y + sx * sin + sy * cos,
-        });
-      }
+        };
+      });
       return hull(pts);
     }
     case "group": {

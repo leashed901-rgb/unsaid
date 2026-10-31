@@ -4,7 +4,7 @@ import PublishClient from "./publish-client";
 export const metadata: Metadata = {
   title: "Publish — UnSaid",
   description:
-    "Publish a design step by step: confirm the product, pass the artwork and print checks against the supplier's captured spec, then — in the next checkpoint — collection, price, destinations, and publish.",
+    "Publish a design step by step: confirm the product, pass the artwork and print checks against the supplier's captured spec, file it in a collection, set price and details, choose destinations, and publish to the storefront.",
 };
 
 /**
@@ -13,11 +13,12 @@ export const metadata: Metadata = {
  * "Publish wizard — step by step" button with ?designId= and
  * ?catalogProduct= for the design being published.
  *
- * CHECKPOINT 1: the stepper shell (all six steps named) plus Steps
- * 1–2 working — Product (the studio's bound product/stage state) and
- * Artwork & print checks (the DPI auditor gate + preflight fit/stored
- * checks against the captured supplier spec). Steps 3–6 are honest
- * placeholders; no publish plumbing is touched. The server page
+ * CHECKPOINT 2: all six steps real — Product, Artwork & print
+ * checks, Collection (folders + one-supplier Rule A gate), Price &
+ * details (persisted to the design), Destinations (social
+ * announcement draft opt-in), and Publish (the submit → approve →
+ * publish lifecycle ending on the live product URL). No step renders
+ * a placeholder and no button pretends to work. The server page
  * renders the client wrapper (PublishClient) because the wizard
  * reuses canvas-editor's stage lookup, which pulls in Konva.
  */
