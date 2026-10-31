@@ -1160,9 +1160,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   // Filters for Appointments and Grooming
   const [apptStatusFilter, setApptStatusFilter] = useState<'Upcoming' | 'Past' | 'All'>('Upcoming');
-  const [apptPetFilter, setApptPetFilter] = useState<string>('All Pets');
   const [apptTypeFilter, setApptTypeFilter] = useState<string>('All Statuses');
-  const [groomingPetFilter, setGroomingPetFilter] = useState<string>('All Pets');
   const [groomingServiceFilter, setGroomingServiceFilter] = useState<string>('All Services');
   const [groomingGroomerFilter, setGroomingGroomerFilter] = useState<string>('All Groomers');
 
@@ -1182,17 +1180,15 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       if (apptStatusFilter === 'Past') return terminal || (Number.isFinite(starts) && starts < Date.now());
       return !terminal && (!Number.isFinite(starts) || starts >= Date.now());
     })
-    .filter((a) => (apptPetFilter === 'All Pets' ? true : a.pet === apptPetFilter))
     .filter((a) => (apptTypeFilter === 'All Statuses' ? true : a.status === apptTypeFilter));
   const apptDetailPager = useTablePagination(filteredApptRows, {
-    resetDeps: [pagerCustomerKey, apptStatusFilter, apptPetFilter, apptTypeFilter],
+    resetDeps: [pagerCustomerKey, apptStatusFilter, apptTypeFilter],
   });
   const filteredGroomingRows = groomingRecords
-    .filter((r) => (groomingPetFilter === 'All Pets' ? true : r.pet === groomingPetFilter))
     .filter((r) => (groomingServiceFilter === 'All Services' ? true : r.service === groomingServiceFilter))
     .filter((r) => (groomingGroomerFilter === 'All Groomers' ? true : r.groomer === groomingGroomerFilter));
   const groomingPager = useTablePagination(filteredGroomingRows, {
-    resetDeps: [pagerCustomerKey, groomingPetFilter, groomingServiceFilter, groomingGroomerFilter],
+    resetDeps: [pagerCustomerKey, groomingServiceFilter, groomingGroomerFilter],
   });
   const docsPager = useTablePagination(documentsList, {
     resetDeps: [pagerCustomerKey],
@@ -2784,20 +2780,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
               <div className="relative">
                 <select
-                  value={apptPetFilter}
-                  onChange={(e) => setApptPetFilter(e.target.value)}
-                  className="appearance-none bg-card border border-border rounded-lg pl-3 pr-8 py-1.5 text-[13px] text-foreground font-medium hover:bg-muted/40 cursor-pointer shadow-2xs focus:outline-none focus:border-primary"
-                >
-                  <option>All Pets</option>
-                  {(profile.pets || []).map((p: any) => (
-                    <option key={p.id || p.name} value={p.name}>{p.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
-              <div className="relative">
-                <select
                   value={apptTypeFilter}
                   onChange={(e) => setApptTypeFilter(e.target.value)}
                   className="appearance-none bg-card border border-border rounded-lg pl-3 pr-8 py-1.5 text-[13px] text-foreground font-medium hover:bg-muted/40 cursor-pointer shadow-2xs focus:outline-none focus:border-primary"
@@ -2961,20 +2943,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         <div className="p-6 sm:p-8 space-y-4 max-w-7xl mx-auto" data-purpose="customer-grooming-history-view">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="relative">
-                <select
-                  value={groomingPetFilter}
-                  onChange={(e) => setGroomingPetFilter(e.target.value)}
-                  className="appearance-none bg-card border border-border rounded-lg pl-3.5 pr-8 py-1.5 text-[13px] text-foreground font-medium hover:border-border focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs"
-                >
-                  <option>All Pets</option>
-                  {Array.from(new Set(groomingRecords.map((r: any) => r.pet).filter(Boolean))).map((name: any) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
               <div className="relative">
                 <select
                   value={groomingServiceFilter}
