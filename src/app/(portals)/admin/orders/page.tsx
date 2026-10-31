@@ -519,7 +519,7 @@ export default function OrdersPage() {
           <thead className="bg-muted">
             <tr>
               <th className="p-3 text-left">Order ID</th>
-              <th className="p-3 text-left">Customer &amp; Pet</th>
+              <th className="p-3 text-left">Customer</th>
               <th className="p-3 text-left">Items</th>
               <th className="p-3 text-left">Total</th>
               <th className="p-3 text-left">Method</th>

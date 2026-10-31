@@ -575,13 +575,25 @@ export async function POST(req: NextRequest) {
     if (cust.length) {
       customerId = cust[0].id;
     } else {
+      // W7-proven: customer_type, country, lifecycle_stage are all NOT
+      // NULL with no defaults, so a bare (tenant_id, email, first_name)
+      // insert dies 23502. 'Retail' / 'US' / 'new_customer' match the
+      // conventions already on live rows. W6 correction to W7's count:
+      // a FOURTH column, lifecycle_status, is also NOT NULL with no
+      // default — the triple alone still 23502s on it (proven live
+      // 2026-10-31). 'active' is the dominant live value (17 rows).
       const { rows: nc } = await client.query(
-        `INSERT INTO public.crm_customers (tenant_id, email, first_name, created_at)
-         VALUES ($1, $2, $3, now()) RETURNING id::text AS id`,
+        `INSERT INTO public.crm_customers (tenant_id, email, first_name, customer_type, country, lifecycle_stage, lifecycle_status, created_at)
+         VALUES ($1, $2, $3, 'Retail', 'US', 'new_customer', 'active', now()) RETURNING id::text AS id`,
         [tenant, email, email.split("@")[0]]
       );
       customerId = nc[0]?.id || null;
     }
+    // W7-proven silent failure: withPg returns null (not a throw) on ANY
+    // query failure, and the old code returned { ok: true, orderId: null }
+    // for it — no customer, no order, reported as success. Fail loudly
+    // inside the callback instead so the caller gets a 500 (below).
+    if (!customerId) throw new Error("customer lookup/creation returned no id");
 
     // Create order. commerce_orders.id is TEXT, NOT NULL, with NO default —
     // the old insert omitted it and died 23502 on every call. Money is
@@ -615,6 +627,11 @@ export async function POST(req: NextRequest) {
 
     return oid;
   });
+
+  // W7: withPg returns null on failure — never report that as success.
+  if (!orderId) {
+    return NextResponse.json({ error: "Order could not be created — the database write failed. No customer or order was created." }, { status: 500 });
+  }
 
   // Seller attribution (tree §5) — same writer and contract as shop
   // checkout: when the order's product lines resolve to exactly one
