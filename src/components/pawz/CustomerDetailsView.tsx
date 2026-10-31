@@ -1121,7 +1121,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
           method: r.method || 'Unspecified',
           invoiceNumber: r.invoiceNumber || null,
           reference: r.reference || null,
-          petName: r.petName || null,
         })),
       );
     } catch {
