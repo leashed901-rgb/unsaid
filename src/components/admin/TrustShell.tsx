@@ -23,7 +23,11 @@ import "./trust-shell.css";
  * see FabricShell — so no explanation is lost with the strip.
  */
 const NAV: { href: string; label: string; tip: string }[] = [
-  { href: "/admin/trust", label: "Trust & Safety Overview", tip: "Verification, risk, disputes, fraud, policy, compliance, and moderation — one desk, full audit trail." },
+  { href: "/admin/trust", label: "Overview", tip: "Verification, risk, disputes, fraud, policy, compliance, and moderation — one desk, full audit trail." },
+  { href: "/admin/sellers", label: "Sellers", tip: "Your marketplace sellers — manage accounts, review applications, and monitor performance." },
+  { href: "/admin/sellers/review-queue", label: "Seller Review Queue", tip: "New seller applications waiting for approval." },
+  { href: "/admin/sellers/verification", label: "Seller Verification", tip: "Identity and business verification for active sellers." },
+  { href: "/admin/listings", label: "Listings", tip: "Products listed on your marketplace by sellers — review and manage." },
   { href: "/admin/trust/verification", label: "Identity & Business Verification", tip: "Identity and business checks waiting for a reviewer's decision." },
   { href: "/admin/trust/risk", label: "Customer & Seller Risk", tip: "Open violations and risk signals, by customer and by listing." },
   { href: "/admin/trust/disputes", label: "Disputes & Chargebacks", tip: "Open chargeback tickets and what to do with each one." },
@@ -32,7 +36,7 @@ const NAV: { href: string; label: string; tip: string }[] = [
   { href: "/admin/trust/compliance", label: "Compliance Documents", tip: "DMCA notices and compliance documents in flight." },
   { href: "/admin/trust/moderation", label: "Moderation", tip: "The moderation queue — supplier products held for review." },
   { href: "/admin/trust/appeals", label: "Appeals", tip: "Appeals waiting on a decision." },
-  { href: "/admin/trust/audit", label: "Trust & Safety Audit Log", tip: "Every trust decision, on the record." },
+  { href: "/admin/trust/audit", label: "Audit Log", tip: "Every trust decision, on the record." },
 ];
 
 export default function TrustShell({ children }: { children: React.ReactNode }) {

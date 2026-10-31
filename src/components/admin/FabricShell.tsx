@@ -341,11 +341,17 @@ export default function FabricShell({
       const loc = f.contentWindow?.location;
       if (!loc) return;
       const clean = loc.pathname + (loc.search || "").replace(/[?&]embed=1/, "").replace(/\?$/, "");
-      const docTitle = f.contentDocument?.title?.split("—")[0]?.trim();
+      // Don't override the tab title with the page's document title.
+      // The document title is "Admin — UnSaid Memories" for every admin
+      // page (set by the layout metadata), so extracting it gives "Admin"
+      // or "UnSaid" — not the specific page name. The title was already
+      // set correctly by openTab() → titleForPath() which resolves from
+      // the nav tree (e.g. "Customers", "Orders", "Invoices").
+      // Only update the PATH so the breadcrumb stays accurate.
       setTabs((prev) =>
         prev.map((t) =>
           t.id === id
-            ? { ...t, path: clean || t.path, title: docTitle && docTitle.length > 1 ? docTitle : t.title }
+            ? { ...t, path: clean || t.path }
             : t,
         ),
       );

@@ -96,11 +96,15 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   { id: "ads", label: "Ad Center", icon: "Megaphone", href: "/advertise" },
   {
     id: "trust-safety",
-    label: "Trust & Safety",
+    label: "Marketplace & Trust",
     icon: "ShieldCheck",
     module: "trust_safety",
     children: [
       { label: "Overview", href: "/admin/trust" },
+      { label: "Sellers", href: "/admin/sellers" },
+      { label: "Seller Review Queue", href: "/admin/sellers/review-queue" },
+      { label: "Seller Verification", href: "/admin/sellers/verification" },
+      { label: "Listings", href: "/admin/listings" },
       { label: "Identity & Business Verification", href: "/admin/trust/verification" },
       { label: "Customer & Seller Risk", href: "/admin/trust/risk" },
       { label: "Disputes & Chargebacks", href: "/admin/trust/disputes" },

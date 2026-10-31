@@ -25,7 +25,7 @@ const FRAME_RULES: { prefixes: string[]; Shell: React.ComponentType<{ children: 
   { prefixes: ["/admin/integrations"], Shell: IntegrationsShell },
   { prefixes: ["/admin/website"], Shell: WebsiteShell },
   { prefixes: ["/admin/analytics", "/admin/reports"], Shell: AnalyticsShell },
-  { prefixes: ["/admin/trust", "/admin/trust-safety"], Shell: TrustShell },
+  { prefixes: ["/admin/trust", "/admin/trust-safety", "/admin/sellers", "/admin/listings"], Shell: TrustShell },
   { prefixes: ["/admin/users", "/admin/staff", "/admin/identity-grants", "/admin/impersonation", "/admin/onboarding", "/admin/profile"], Shell: AdminUsersShell },
   { prefixes: ["/admin/system", "/admin/settings", "/admin/feature-flags", "/admin/audit", "/admin/financial-settings", "/admin/policies"], Shell: SystemShell },
 ];
