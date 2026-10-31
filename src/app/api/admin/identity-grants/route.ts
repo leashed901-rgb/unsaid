@@ -37,12 +37,14 @@ export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The switch endpoint's vocabulary (POST /api/auth/switch).
+// The switch endpoint's vocabulary (POST /api/auth/switch). Vet and
+// pharmacy scopes are removed (2026-10-31) — Unsaid runs no telemed or
+// pharmacy portals.
 const SCOPES = ["admin", "employee", "customer", "seller"] as const;
 
-// Role defaults mirror the live rows' own pairings (admin→admin,
-// employee→staff, customer→customer) and the PortalRole union for the
-// rest. Both stay editable in the console form.
+// Role defaults mirror the PortalRole union (admin→admin,
+// employee→admin, customer→customer, seller→seller). Both stay editable
+// in the console form.
 const ROLE_DEFAULT: Record<(typeof SCOPES)[number], string> = {
   admin: "admin",
   employee: "admin",

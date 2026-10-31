@@ -476,10 +476,10 @@ export const EMAIL_TEMPLATES: EmailTemplateDef[] = [
     group: "accounts",
     channel: "resend",
     description: "Staff invite with role and one-time accept link.",
-    subject: "You're invited — Groomer at UnSaid Memories",
+    subject: "You're invited — Team member at UnSaid Memories",
     html: teamMemberInviteHtml({
       fullName: "Maya Johnson",
-      role: "groomer",
+      role: "Team Member",
       actionLink: "https://www.unsaidmemories.com/auth/set-password",
       invitedBy: "Brea",
     }),

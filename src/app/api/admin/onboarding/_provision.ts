@@ -211,16 +211,12 @@ function grantShapeFor(
   switch (roleType) {
     case "seller":
       return { scope: "seller", role: "seller", membershipRole: "seller" };
-    case "vet":
-      return { scope: "vet", role: "vet", membershipRole: "vet" };
-    case "pharmacy":
-      return { scope: "pharmacy", role: "pharmacy", membershipRole: "pharmacy" };
     case "franchise_owner":
     case "internal_employee":
       return { scope: "admin", role: "admin", membershipRole: roleType };
     case "groomer_partner":
     case "franchise_employee":
-      return { scope: "employee", role: "groomer", membershipRole: roleType };
+      return { scope: "employee", role: "admin", membershipRole: roleType };
     default:
       return null;
   }
