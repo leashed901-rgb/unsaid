@@ -6,7 +6,6 @@ import "server-only"
 // ONE provider integration for every SMS consumer in the platform:
 //   · CRM direct messages   (POST /api/admin/crm/customers/[id]/communications)
 //   · CRM quick actions     (POST /api/admin/crm/actions — send_message)
-//   · POS SMS receipts      (POST /api/admin/pos/receipt)
 //
 // The provider is Twilio — the codebase's named provider: credentials
 // resolve through lib/support/twilio (per-tenant app_settings → platform

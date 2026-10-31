@@ -195,15 +195,6 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
     blurb: "The operator's scanner pass over recorded facts: fraud-coded refunds, open disputes, SLA/stuck orders, repeat DMCA subjects (3 strikes → governance case), listings under applied brand opt-outs, review bursts, seller risk composites. Deterministic evaluation in src/lib/ai-ops/operator.ts; the model-judgment seam rides each record.",
   },
   {
-    key: "register_response",
-    label: "Register event response (operator)",
-    surface: "POS · register open",
-    subjects: ["register_session"],
-    subjectRequired: true,
-    gate: "Automatic by doctrine — a register opening gets a response. Records only: owner/staff notification records and the receipt email leg through sendEmail; no money moves.",
-    blurb: "When a register opens (openRegister, src/lib/enterprise/pos.ts), the platform responds: notification records land and the session receipt email is written through the sendEmail outbox. Fires only when a NEW session lands.",
-  },
-  {
     key: "directed_action",
     label: "Directed actions (operator)",
     surface: "Admin · AI Ops operator",

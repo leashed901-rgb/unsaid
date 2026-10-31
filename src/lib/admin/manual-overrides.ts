@@ -24,12 +24,11 @@
 //                seller_metric_definitions / seller_kpi_definitions.
 //   status     → the actor record's own status field, per portal:
 //                seller → sellers.status (CHECK: applied|approved|
-//                suspended|closed); vet → veterinarians.status (CHECK:
-//                pending|active|suspended|inactive); employee/groomer →
-//                crm_staff.is_active (the activation every module gate
-//                reads); customer → customers."customerStatus" (the shop
-//                account status — free text in the wild, no DB vocabulary;
-//                the override record is the governance on the act).
+//                suspended|closed); employee → crm_staff.is_active (the
+//                activation every module gate reads); customer →
+//                customers."customerStatus" (the shop account status —
+//                free text in the wild, no DB vocabulary; the override
+//                record is the governance on the act).
 //   hold       → seller_payouts.status through the E1 desk's own
 //                transition map (src/app/api/admin/payouts/route.ts):
 //                hold: pending|approved → on_hold; release: on_hold →
@@ -50,7 +49,6 @@ export const OVERRIDE_TYPES = ["price", "commission", "kpi", "status", "hold"] a
 export type OverrideType = (typeof OVERRIDE_TYPES)[number]
 
 export const SELLER_STATUS_VOCAB = ["applied", "approved", "suspended", "closed"] as const
-export const VET_STATUS_VOCAB = ["pending", "active", "suspended", "inactive"] as const
 
 export class OverrideError extends Error {
   status: number
@@ -332,47 +330,18 @@ async function applyStatusInTx(client: PgClientLike, input: ApplyOverrideInput):
     return { overrideId, field: "status", before, after, targetLabel: String(r.display_name), sellerId: targetId }
   }
 
-  if (input.targetType === "vet") {
-    if (!UUID_RE.test(targetId)) throw new OverrideError(400, "vet target must be a uuid")
-    const status = String(input.newValue || "")
-    if (!(VET_STATUS_VOCAB as readonly string[]).includes(status)) {
-      throw new OverrideError(400, `vet status must be one of ${VET_STATUS_VOCAB.join(", ")} — the store's CHECK vocabulary`)
-    }
-    const { rows } = await client.query(
-      `SELECT id::text AS id, status, display_name FROM clinical.veterinarians
-        WHERE id = $1::uuid AND tenant_id = $2::uuid FOR UPDATE`,
-      [targetId, tenantId],
-    )
-    const r = rows[0]
-    if (!r) throw new OverrideError(404, "veterinarian not found in this tenant")
-    const before = { status: r.status }
-    const after = { status }
-    const overrideId = await insertRecord(client, input, {
-      targetLabel: String(r.display_name), field: "status", before, after,
-    })
-    await client.query(
-      `UPDATE clinical.veterinarians SET status = $1, updated_at = now()
-        WHERE id = $2::uuid AND tenant_id = $3::uuid`,
-      [status, targetId, tenantId],
-    )
-    return { overrideId, field: "status", before, after, targetLabel: String(r.display_name), sellerId: null }
-  }
-
-  if (input.targetType === "employee" || input.targetType === "groomer") {
+  if (input.targetType === "employee") {
     if (!UUID_RE.test(targetId)) throw new OverrideError(400, "staff target must be a uuid")
     if (typeof input.newValue !== "boolean") {
       throw new OverrideError(400, "a staff status override carries newValue as a boolean (is_active)")
     }
     const { rows } = await client.query(
-      `SELECT id::text AS id, is_active, display_name, email, is_groomer FROM public.crm_staff
+      `SELECT id::text AS id, is_active, display_name, email FROM public.crm_staff
         WHERE id = $1::uuid AND tenant_id = $2::uuid FOR UPDATE`,
       [targetId, tenantId],
     )
     const r = rows[0]
     if (!r) throw new OverrideError(404, "staff record not found in this tenant")
-    if (input.targetType === "groomer" && !r.is_groomer) {
-      throw new OverrideError(400, "that staff record is not a groomer")
-    }
     const before = { is_active: Boolean(r.is_active) }
     const after = { is_active: input.newValue }
     const label = String(r.display_name || r.email || "Staff")

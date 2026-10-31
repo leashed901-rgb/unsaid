@@ -37,28 +37,23 @@ export const dynamic = "force-dynamic";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The switch endpoint's vocabulary (POST /api/auth/switch) plus the vet
-// scope the resolver/autoDestination carry.
-const SCOPES = ["admin", "employee", "customer", "seller", "vet", "pharmacy"] as const;
+// The switch endpoint's vocabulary (POST /api/auth/switch).
+const SCOPES = ["admin", "employee", "customer", "seller"] as const;
 
 // Role defaults mirror the live rows' own pairings (admin→admin,
-// employee→groomer, customer→customer) and the PortalRole union for the
+// employee→staff, customer→customer) and the PortalRole union for the
 // rest. Both stay editable in the console form.
 const ROLE_DEFAULT: Record<(typeof SCOPES)[number], string> = {
   admin: "admin",
-  employee: "groomer",
+  employee: "admin",
   customer: "customer",
   seller: "seller",
-  vet: "vet",
-  pharmacy: "pharmacy",
 };
 const MEMBERSHIP_DEFAULT: Record<(typeof SCOPES)[number], string | null> = {
   admin: "platform_admin",
-  employee: "groomer",
+  employee: "staff",
   customer: null,
   seller: "seller",
-  vet: null,
-  pharmacy: null,
 };
 
 const COLS = `id::text AS id, user_id::text AS user_id, scope, role,

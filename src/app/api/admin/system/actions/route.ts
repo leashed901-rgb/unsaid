@@ -64,7 +64,7 @@ async function saveSiteSetting(tenant: string, key: string, label: string, value
 // Best-effort by design: the profile stands even if the invite cannot be
 // sent, and the outcome is reported honestly to the operator.
 // ---------------------------------------------------------------------------
-const MEMBERSHIP_ROLES = ["owner", "admin", "manager", "staff", "viewer", "groomer", "seller", "stylist", "bather", "reception"];
+const MEMBERSHIP_ROLES = ["owner", "admin", "manager", "staff", "viewer", "seller", "stylist", "bather", "reception"];
 
 async function provisionEmployeeSignIn(opts: {
   tenant: string; email: string; displayName: string; phone: string | null;
@@ -75,7 +75,7 @@ async function provisionEmployeeSignIn(opts: {
     return { authUserId: null, invited: false, note: "No email on the profile — no sign-in was provisioned. Add an email and re-add the member to invite them." };
   }
   const roleLower = opts.role.trim().toLowerCase();
-  const membershipRole = MEMBERSHIP_ROLES.includes(roleLower) ? roleLower : opts.isGroomer ? "groomer" : "staff";
+  const membershipRole = MEMBERSHIP_ROLES.includes(roleLower) ? roleLower : "staff";
 
   let authUserId: string | null = null;
   let invited = false;

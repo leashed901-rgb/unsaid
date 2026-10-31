@@ -152,23 +152,11 @@ export function definedRolesForWord(word: string | null | undefined, scope: stri
       // decision); as a role word it resolves to the operator lens.
       out.push("salon operator");
       break;
-    case "groomer":
-    case "stylist":
-    case "bather":
-      out.push("groomer");
-      break;
     case "accountant":
       out.push("accountant");
       break;
     case "seller":
       out.push("seller");
-      break;
-    case "vet":
-    case "veterinarian":
-      out.push("vet");
-      break;
-    case "pharmacy":
-      out.push("pharmacy");
       break;
     case "affiliate":
       out.push("affiliate");
@@ -182,9 +170,6 @@ export function definedRolesForWord(word: string | null | undefined, scope: stri
       break;
     case "learner":
       out.push("learner");
-      break;
-    case "groomer_partner":
-      out.push("groomer");
       break;
     case "franchise_owner":
       out.push("salon admin", "salon operator");
@@ -201,8 +186,6 @@ export function definedRolesForWord(word: string | null | undefined, scope: stri
     const s = scope.toLowerCase();
     if (s === "customer") out.push("customer", "learner");
     else if (s === "seller") out.push("seller");
-    else if (s === "vet") out.push("vet");
-    else if (s === "pharmacy") out.push("pharmacy");
     else if (s === "ads") out.push("advertiser");
     else if (s === "affiliate") out.push("affiliate");
     else if (s === "employee") out.push("salon operator");
@@ -367,7 +350,6 @@ export function actorTransitionLenses(actor: CapabilityActor): LensAudience[] {
   if (actor.roles.includes("platform admin")) lenses.push("platform");
   if (actor.roles.includes("salon admin")) lenses.push("manager");
   if (actor.roles.includes("salon operator")) lenses.push("operator");
-  if (actor.roles.includes("groomer") || actor.roles.includes("vet")) lenses.push("provider");
   if (actor.roles.includes("customer") || actor.roles.includes("learner")) lenses.push("owner");
   return lenses;
 }

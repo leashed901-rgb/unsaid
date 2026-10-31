@@ -22,15 +22,25 @@ export default function SubscriptionsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Load subscription plans directly from the API
-    fetch('/api/admin/pos')
+    // Load subscription plans from the subscriptions offers API
+    // (/api/admin/subscriptions/offers — per-tenant offers authored in the
+    // admin Subscriptions seat). The old POS catalog endpoint was removed
+    // when point-of-sale was deleted; offers are the canonical source now.
+    fetch('/api/admin/subscriptions/offers')
       .then((r) => r.ok ? r.json() : null)
       .then((d) => {
-        if (d?.catalog) {
-          setPlans(d.catalog.filter((c: any) => c.itemType === 'subscription').map((c: any) => ({
-            id: c.id, code: c.sku, name: c.name, description: '',
-            billingInterval: c.subscriptionPlanInterval || 'month',
-            intervalCount: 1, price: c.price, setupFee: 0, trialDays: 0, active: true,
+        if (d?.offers) {
+          setPlans(d.offers.map((o: any) => ({
+            id: o.id,
+            code: o.category || '',
+            name: o.name,
+            description: o.description || '',
+            billingInterval: o.cadence || 'month',
+            intervalCount: 1,
+            price: Number(o.priceCents || 0) / 100,
+            setupFee: 0,
+            trialDays: 0,
+            active: o.isActive !== false,
           })));
         }
         setLoading(false);

@@ -11,7 +11,7 @@
 //     global-from-first-tenant default: a flag exists for a tenant only
 //     when an admin recorded it for that tenant.
 //   * `audience` is the tree's K5 leaf — seller | customer | employee |
-//     vet | global. "Global features" in the tree means the flag applies
+//     global. "Global features" in the tree means the flag applies
 //     across portals FOR THAT TENANT, so a read for a specific audience
 //     falls back to the tenant's 'global' row for the same key.
 //   * DEFAULT-OFF ON ABSENCE: no row (in the audience or in 'global')
@@ -21,12 +21,12 @@
 // every portal reads its own audience's resolved flags through
 // featureFlagsForAudience below — /api/seller/flags + the seller shell
 // payload (seller), /api/customer/flags (customer), /api/employee/flags
-// (employee), /api/telemed/flags (vet) — and the 'global' audience
-// reaches all four portals through the fallback in that same read,
-// which is the tree's "Global features → all four portals" leaf.
+// (employee) — and the 'global' audience reaches all three portals
+// through the fallback in that same read, which is the tree's "Global
+// features → all three portals" leaf.
 // ---------------------------------------------------------------------------
 
-export const FLAG_AUDIENCES = ["seller", "customer", "employee", "vet", "global"] as const
+export const FLAG_AUDIENCES = ["seller", "customer", "employee", "global"] as const
 export type FlagAudience = (typeof FLAG_AUDIENCES)[number]
 
 interface PgClientLike {
@@ -96,7 +96,7 @@ export async function listFeatureFlags(
  * for the same key; a key recorded only in 'global' reaches this
  * audience through the fallback; a key recorded nowhere is absent from
  * the map, and absence reads OFF (the isFeatureEnabled contract). This
- * is what the four portal flag endpoints and the seller shell serve:
+ * is what the three portal flag endpoints and the seller shell serve:
  * a flag an admin records for an audience now lands in that portal.
  */
 export async function featureFlagsForAudience(

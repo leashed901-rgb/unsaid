@@ -60,8 +60,7 @@ export const dynamic = "force-dynamic";
 function audienceForScope(scope: string | undefined, role: string | undefined): FlagAudience {
   if (scope === "seller") return "seller";
   if (scope === "customer") return "customer";
-  if (scope === "employee" || role === "groomer") return "employee";
-  if (scope === "vet" || scope === "pharmacy") return "vet";
+  if (scope === "employee") return "employee";
   return "global";
 }
 

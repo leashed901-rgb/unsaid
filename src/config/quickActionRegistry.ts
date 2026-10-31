@@ -49,7 +49,6 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
     { name: 'due_date', label: 'Due Date', type: 'date' },
     { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Invoice notes' },
   ] },
-  { id: 'cust-checkout', domain: 'customer', label: 'Checkout', icon: 'ShoppingCart', actionType: 'route', targetPath: '/admin/pos' },
   { id: 'cust-magic-link', domain: 'customer', label: 'Send Magic Link', icon: 'Link', actionType: 'mutation', mutationKey: 'system:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'customer@example.com' } ] },
   { id: 'cust-merge', domain: 'customer', label: 'Merge Customer', icon: 'GitMerge', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'source_id', label: 'Source Customer ID (merged away)', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'target_id', label: 'Target Customer ID (kept)', type: 'uuid', required: true, placeholder: '00000000-0000-...' } ] },
   { id: 'cust-merge-household', domain: 'customer', label: 'Merge Household', icon: 'Users', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [

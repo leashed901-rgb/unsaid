@@ -88,17 +88,6 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
           {/* KPI Metrics Row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-border">
             <div>
-              <span className="text-[10px] tabular-nums font-semibold uppercase tracking-wider text-muted-foreground">Today&apos;s Appointments</span>
-              <p className="text-xl font-semibold text-foreground mt-0.5">12</p>
-              <button
-                onClick={() => onNavigateSection && onNavigateSection('appointments')}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-foreground hover:underline mt-1 cursor-pointer"
-              >
-                <span>Calendar</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <div>
               <span className="text-[10px] tabular-nums font-semibold uppercase tracking-wider text-muted-foreground">Today&apos;s Revenue</span>
               <p className="text-xl font-semibold text-foreground mt-0.5">$2,450.00</p>
               <button

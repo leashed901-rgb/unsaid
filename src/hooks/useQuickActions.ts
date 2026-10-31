@@ -15,26 +15,25 @@ import type { QuickActionDomain } from '@/config/quickActionRegistry';
 // ---------------------------------------------------------------------------
 
 // Root query keys per useQueries.ts:
-//   ["dashboard","kpis"] | ["bookings", limit] | ["staff", limit]
-//   ["grooming-records", limit] | ["customers", limit, search]
+//   ["dashboard","kpis"] | ["staff", limit] | ["customers", limit, search]
 //   ["customer-orders", limit] | ["customer-account"]
 // Plus the page-level keys used inside View components:
 //   ["admin", "*"] (various) — invalidating ["admin"] catches all of them.
 const DOMAIN_TO_QUERY_ROOTS: Record<QuickActionDomain, string[]> = {
-  crm:              ['customers', 'bookings', 'grooming-records', 'admin'],
-  customer:         ['customers', 'customer-orders', 'customer-account', 'bookings', 'admin'],
-  appointment:      ['bookings', 'dashboard', 'admin'],
+  crm:              ['customers', 'admin'],
+  customer:         ['customers', 'customer-orders', 'customer-account', 'admin'],
+  appointment:      ['dashboard', 'admin'],
   orders:           ['customer-orders', 'dashboard', 'admin'],
   fulfillment:      ['customer-orders', 'admin'],
   purchasing:       ['admin'],
-  accounting:       ['dashboard', 'customer-orders', 'bookings', 'admin'],
+  accounting:       ['dashboard', 'customer-orders', 'admin'],
   settings:         ['staff', 'admin'],
   cms:              ['admin', 'cms'],
   staff:            ['staff', 'admin'],
   employee_portal:  ['staff', 'admin'],
-  customer_portal:  ['customer-account', 'customer-orders', 'bookings'],
+  customer_portal:  ['customer-account', 'customer-orders'],
   analytics:        ['dashboard', 'analytics', 'admin'],
-  system:           ['staff', 'customers', 'bookings', 'grooming-records', 'dashboard', 'admin'],
+  system:           ['staff', 'customers', 'dashboard', 'admin'],
 };
 
 export function useQuickActions() {

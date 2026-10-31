@@ -34,14 +34,14 @@
 // store target_auth_user_id NULL and the target's email rides the label.
 // crm_staff.user_id is NULL on most rows (the staff-linkage gap) — stored
 // when present, NULL when the record itself carries none. customers carry
-// "userId"; veterinarians carry user_id.
+// "userId".
 // ---------------------------------------------------------------------------
 
 /** Cookie holding the admin's own session while an impersonation
  *  session is live (set by the enter route, consumed by the exit). */
 export const ADMIN_SESSION_STASH_COOKIE = "pawz_admin_session"
 
-export const IMPERSONATION_TARGET_TYPES = ["seller", "customer", "employee", "groomer", "vet"] as const
+export const IMPERSONATION_TARGET_TYPES = ["seller", "customer", "employee"] as const
 export type ImpersonationTargetType = (typeof IMPERSONATION_TARGET_TYPES)[number]
 
 interface PgClientLike {
@@ -59,10 +59,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /**
  * Resolve a target inside the tenant. Returns null when the record does
- * not exist for that type in that tenant (a groomer target must be a
- * groomer staff row; a customer target admits the platform's unstamped
- * legacy rows only under the platform tenant — the same population the
- * customer notification writer serves).
+ * not exist for that type in that tenant (a customer target admits the
+ * platform's unstamped legacy rows only under the platform tenant — the
+ * same population the customer notification writer serves).
  */
 export async function resolveImpersonationTarget(
   client: PgClientLike,
@@ -106,14 +105,13 @@ export async function resolveImpersonationTarget(
       detail: "shop customer",
     }
   }
-  if (targetType === "employee" || targetType === "groomer") {
+  if (targetType === "employee") {
     if (!UUID_RE.test(targetId)) return null
     const { rows } = await client.query(
-      `SELECT id::text AS id, display_name, email, role, is_groomer, user_id::text AS user_id
+      `SELECT id::text AS id, display_name, email, role, user_id::text AS user_id
          FROM public.crm_staff
-        WHERE tenant_id = $1::uuid AND id = $2::uuid
-          AND ($3 = 'employee' OR is_groomer)`,
-      [tenantId, targetId, targetType],
+        WHERE tenant_id = $1::uuid AND id = $2::uuid`,
+      [tenantId, targetId],
     )
     const r = rows[0]
     if (!r) return null
@@ -121,25 +119,10 @@ export async function resolveImpersonationTarget(
       id: String(r.id),
       label: r.email ? `${r.display_name || r.email} <${r.email}>` : String(r.display_name || r.email || "Staff"),
       authUserId: r.user_id ?? null,
-      detail: `${r.role}${r.is_groomer ? " · groomer" : ""}`,
+      detail: `${r.role}`,
     }
   }
-  // vet
-  if (!UUID_RE.test(targetId)) return null
-  const { rows } = await client.query(
-    `SELECT id::text AS id, display_name, status, user_id::text AS user_id
-       FROM clinical.veterinarians
-      WHERE tenant_id = $1::uuid AND id = $2::uuid`,
-    [tenantId, targetId],
-  )
-  const r = rows[0]
-  if (!r) return null
-  return {
-    id: String(r.id),
-    label: String(r.display_name),
-    authUserId: r.user_id ?? null,
-    detail: `veterinarian · status ${r.status}`,
-  }
+  return null
 }
 
 /** Candidate targets for the start form's picker (tenant-scoped, by type). */
@@ -183,35 +166,23 @@ export async function searchImpersonationTargets(
       }
     })
   }
-  if (targetType === "employee" || targetType === "groomer") {
+  if (targetType === "employee") {
     const { rows } = await client.query(
-      `SELECT id::text AS id, display_name, email, role, is_groomer, user_id::text AS user_id
+      `SELECT id::text AS id, display_name, email, role, user_id::text AS user_id
          FROM public.crm_staff
-        WHERE tenant_id = $1::uuid AND ($2 = 'employee' OR is_groomer)
-          AND ($3 = '' OR display_name ILIKE $4 OR email ILIKE $4)
+        WHERE tenant_id = $1::uuid
+          AND ($2 = '' OR display_name ILIKE $3 OR email ILIKE $3)
         ORDER BY display_name NULLS LAST, email LIMIT 20`,
-      [tenantId, targetType, q, like],
+      [tenantId, q, like],
     )
     return rows.map((r) => ({
       id: String(r.id),
       label: r.email ? `${r.display_name || r.email} <${r.email}>` : String(r.display_name || r.email || "Staff"),
       authUserId: r.user_id ?? null,
-      detail: `${r.role}${r.is_groomer ? " · groomer" : ""}`,
+      detail: `${r.role}`,
     }))
   }
-  const { rows } = await client.query(
-    `SELECT id::text AS id, display_name, status, user_id::text AS user_id
-       FROM clinical.veterinarians
-      WHERE tenant_id = $1::uuid AND ($2 = '' OR display_name ILIKE $3)
-      ORDER BY display_name LIMIT 20`,
-    [tenantId, q, like],
-  )
-  return rows.map((r) => ({
-    id: String(r.id),
-    label: String(r.display_name),
-    authUserId: r.user_id ?? null,
-    detail: `veterinarian · status ${r.status}`,
-  }))
+  return []
 }
 
 export interface ImpersonationIdentity {
@@ -219,8 +190,8 @@ export interface ImpersonationIdentity {
   authUserId: string
   email: string
   name: string
-  role: "admin" | "groomer" | "customer" | "seller" | "vet"
-  scope: "employee" | "customer" | "seller" | "vet"
+  role: "admin" | "customer" | "seller"
+  scope: "employee" | "customer" | "seller"
   membershipRole?: string
   /** Where the entered session lands. */
   portalPath: string
@@ -235,11 +206,9 @@ export interface ImpersonationIdentity {
  *              portal_users identity registered for that email, else the
  *              seller record id rides as sub under the impersonation mark.
  *   customer — requires customers."userId" (the customer's auth identity).
- *   employee / groomer — requires crm_staff.user_id (most staff rows
- *              carry none — the staff-linkage gap; those cannot be entered
- *              until the linkage exists, and the refusal says so).
- *   vet      — requires clinical.veterinarians.user_id; email/name come
- *              from the portal_users identity registered for it.
+ *   employee — requires crm_staff.user_id (most staff rows carry none
+ *              — the staff-linkage gap; those cannot be entered until
+ *              the linkage exists, and the refusal says so).
  */
 export async function resolveImpersonationIdentity(
   client: PgClientLike,
@@ -294,14 +263,13 @@ export async function resolveImpersonationIdentity(
       portalPath: "/customer",
     }
   }
-  if (targetType === "employee" || targetType === "groomer") {
+  if (targetType === "employee") {
     if (!UUID_RE.test(targetId)) return null
     const { rows } = await client.query(
-      `SELECT id::text AS id, display_name, email, role, is_groomer, user_id::text AS user_id
+      `SELECT id::text AS id, display_name, email, role, user_id::text AS user_id
          FROM public.crm_staff
-        WHERE tenant_id = $1::uuid AND id = $2::uuid
-          AND ($3 = 'employee' OR is_groomer)`,
-      [tenantId, targetId, targetType],
+        WHERE tenant_id = $1::uuid AND id = $2::uuid`,
+      [tenantId, targetId],
     )
     const r = rows[0]
     if (!r?.user_id || !r?.email) return null
@@ -309,36 +277,11 @@ export async function resolveImpersonationIdentity(
       authUserId: String(r.user_id),
       email: String(r.email),
       name: String(r.display_name || r.email),
-      role: r.is_groomer ? "groomer" : "admin",
+      role: "admin",
       scope: "employee",
-      membershipRole: String(r.role || (r.is_groomer ? "groomer" : "staff")),
+      membershipRole: String(r.role || "staff"),
       portalPath: "/employee",
     }
   }
-  // vet
-  if (!UUID_RE.test(targetId)) return null
-  const { rows } = await client.query(
-    `SELECT id::text AS id, display_name, user_id::text AS user_id
-       FROM clinical.veterinarians
-      WHERE tenant_id = $1::uuid AND id = $2::uuid`,
-    [tenantId, targetId],
-  )
-  const r = rows[0]
-  if (!r?.user_id) return null
-  const { rows: pu } = await client.query(
-    `SELECT email, display_name FROM public.portal_users
-      WHERE user_id = $1::uuid AND is_active = true
-      ORDER BY created_at ASC LIMIT 1`,
-    [r.user_id],
-  ).catch(() => ({ rows: [] as any[] }))
-  if (!pu[0]?.email) return null
-  return {
-    authUserId: String(r.user_id),
-    email: String(pu[0].email),
-    name: String(pu[0].display_name || r.display_name || pu[0].email),
-    role: "vet",
-    scope: "vet",
-    membershipRole: "vet",
-    portalPath: "/telemed",
-  }
+  return null
 }

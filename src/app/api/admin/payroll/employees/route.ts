@@ -122,8 +122,8 @@ export async function POST(req: NextRequest) {
         return { authUserId: null, invited: false, note: "No email on the profile — no sign-in was provisioned." };
       }
       const roleLower = role.trim().toLowerCase();
-      const membershipRole = ["owner", "admin", "manager", "staff", "viewer", "groomer", "seller", "stylist", "bather", "reception"].includes(roleLower)
-        ? roleLower : isGroomer ? "groomer" : "staff";
+      const membershipRole = ["owner", "admin", "manager", "staff", "viewer", "seller", "stylist", "bather", "reception"].includes(roleLower)
+        ? roleLower : "staff";
       let authUserId: string | null = null;
       let invited = false;
       try {

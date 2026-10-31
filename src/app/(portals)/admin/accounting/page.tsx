@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, CreditCard, FileText, Receipt, PiggyBank, RotateCcw, Gift, Landmark, Wallet, Calculator, BarChart3, Users, ScrollText } from 'lucide-react';
+import { BookOpen, CreditCard, FileText, Receipt, PiggyBank, RotateCcw, Gift, Landmark, Wallet, BarChart3, Users, ScrollText } from 'lucide-react';
 import { KpiTiles } from '@/components/pawz/_shared/PageHeader';
 
 // /admin/accounting — §3.0 Accounting Dashboard → Overview.
@@ -32,7 +32,6 @@ const DOORS = [
   { href: '/admin/deposits', label: 'Deposits', desc: 'Escrow registry and deposit policy', icon: PiggyBank },
   { href: '/admin/refunds', label: 'Refunds', desc: 'Refunds, disputes, store credit', icon: RotateCcw },
   { href: '/admin/gift-cards', label: 'Gift Cards', desc: 'Cards, designs, store credits', icon: Gift },
-  { href: '/admin/pos', label: 'Point of Sale', desc: 'Register, sessions, cash movements', icon: Calculator },
   { href: '/admin/banking', label: 'Banking', desc: 'Accounts, transactions, reconciliation, payouts', icon: Landmark },
   { href: '/admin/payroll', label: 'Payroll', desc: 'Runs, timesheets, pay stubs, tax forms', icon: Wallet },
   { href: '/admin/reports', label: 'Reports', desc: 'P&L, balance sheet, revenue, disputes', icon: BarChart3 },

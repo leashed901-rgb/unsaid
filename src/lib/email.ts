@@ -975,7 +975,6 @@ export async function sendAppointmentRescheduled(b: {
 function signinDoorFor(role: string): string {
   if (["owner", "admin", "manager"].includes(role)) return `${SITE_URL}/admin-login`
   if (role === "customer") return `${SITE_URL}/access-customer`
-  if (role === "groomer") return `${SITE_URL}/employee`
   return `${SITE_URL}/access-seller`
 }
 

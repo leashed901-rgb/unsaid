@@ -32,15 +32,7 @@
 //      never a silent permanent state. A response without a cited,
 //      recorded policy + a reason is REFUSED (operator-core validation +
 //      the citation row is re-verified against its seat here).
-//   3. EVENT RESPONSES — REGISTER: openRegister (src/lib/enterprise/pos.ts)
-//      calls respondToRegisterOpen after a NEW session row lands: owner /
-//      opener staff get notification records, the session receipt goes
-//      out through sendEmail (which records its outbox row first, then
-//      delivers on the tenant's provider — production-side), and the
-//      response itself is recorded as a 'register_response' ai_task.
-//      The call site is fail-soft: a response failure can never fail a
-//      register open.
-//   4. DIRECTED ACTIONS — an admin's click executes a governed act:
+//   3. DIRECTED ACTIONS — an admin's click executes a governed act:
 //      build a category (+ subcategory) on taxonomy_nodes through its
 //      own conventions, calculate change (operator-core, exact cents),
 //      and the high-risk seller file (getSellerRiskFile) with the
@@ -58,8 +50,6 @@
 
 import { writeSellerAudit } from "@/lib/sellers/audit";
 import { buildCaseFreezeCall } from "@/lib/stripe-connect-payloads";
-import { sendEmail } from "@/lib/email";
-import { BRAND, esc, eyebrow, h1, p } from "@/lib/email/design";
 import {
   UUID_RE,
   SIGNAL_CITATIONS,
@@ -1101,98 +1091,7 @@ export async function reinstateSeller(
 }
 
 // ===========================================================================
-// 3. EVENT RESPONSES — REGISTER. Called by openRegister (pos.ts) after a
-// NEW commerce_register_sessions row lands; the call site is fail-soft.
-// ===========================================================================
-
-export interface RegisterSessionFact {
-  id: string;
-  register_id: string;
-  opened_by: string | null;
-  opening_cash: number;
-  opened_at: string;
-}
-
-export async function respondToRegisterOpen(
-  c: Client,
-  tenant: string,
-  session: RegisterSessionFact,
-): Promise<{ notified: number; receipt_email: { attempted: boolean; ok?: boolean; error?: string; to?: string } }> {
-  const { rows: reg } = await c.query(
-    `SELECT register_number, name FROM public.commerce_registers WHERE tenant_id = $1 AND id = $2::uuid`,
-    [tenant, session.register_id],
-  );
-  const regLabel = reg[0]
-    ? `#${reg[0].register_number}${reg[0].name ? ` (${reg[0].name})` : ""}`
-    : session.register_id;
-  const { rows: recipients } = await c.query(
-    `SELECT id, email, display_name, role, user_id FROM public.crm_staff
-      WHERE tenant_id = $1 AND is_active
-        AND (role = 'owner' OR ($2::uuid IS NOT NULL AND user_id = $2::uuid))
-      ORDER BY role = 'owner' DESC, display_name ASC`,
-    [tenant, session.opened_by],
-  );
-  const opener = recipients.find((r) => session.opened_by && r.user_id === session.opened_by);
-  const openerName =
-    (opener?.display_name as string) ||
-    recipients.find((r) => r.role === "owner")?.display_name ||
-    "a staff member";
-  const cash = Number(session.opening_cash || 0).toFixed(2);
-  const title = `Register ${regLabel} opened`;
-  const body = `Register ${regLabel} was opened by ${openerName} with opening cash $${cash} at ${session.opened_at}. If this was not expected, check the register now.`;
-  let notified = 0;
-  for (const r of recipients) {
-    const { rows } = await c.query(
-      `INSERT INTO public.employee_notifications (tenant_id, staff_id, notification_type, title, body)
-       VALUES ($1::uuid, $2::uuid, 'register_opened', $3, $4) RETURNING id`,
-      [tenant, String(r.id), title, body],
-    );
-    notified += rows.length;
-  }
-  // The receipt email — through sendEmail, which writes its outbox record
-  // (public.email_messages) before any delivery attempt; delivery itself
-  // runs on the tenant's configured provider in production.
-  const owner = recipients.find((r) => r.role === "owner" && r.email);
-  let receipt: { attempted: boolean; ok?: boolean; error?: string; to?: string } = { attempted: false };
-  if (owner?.email) {
-    const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#faf9f7;font-family:Georgia,serif;">
-      <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e7e2da;border-radius:12px;padding:28px;">
-        ${eyebrow("REGISTER SESSION RECEIPT")}
-        ${h1(`Register ${esc(regLabel)} opened`)}
-        ${p(`Opened by ${esc(openerName)} at ${esc(session.opened_at)}.`)}
-        ${p(`Opening cash: $${cash}`)}
-        ${p("This receipt is the platform's automatic record of the register opening. Keep it with the day's register paperwork.", { muted: true, small: true })}
-      </div></body></html>`;
-    const sent = await sendEmail({
-      to: String(owner.email),
-      template: "register_session_receipt",
-      subject: `Register ${regLabel} opened — session receipt`,
-      html,
-      tenantId: tenant,
-    }).catch((e: any) => ({ ok: false, error: String(e?.message || e) }));
-    receipt = { attempted: true, ok: sent.ok, error: sent.ok ? undefined : sent.error, to: String(owner.email) };
-  }
-  await c.query(
-    `INSERT INTO public.ai_tasks (tenant_id, function, subject_type, subject_id, state, input, output)
-     VALUES ($1::uuid, 'register_response', 'register_session', $2::uuid, 'recorded', $3::jsonb, $4::jsonb)`,
-    [
-      tenant,
-      session.id,
-      JSON.stringify({ register_id: session.register_id, opened_by: session.opened_by }),
-      JSON.stringify({
-        register: regLabel,
-        opening_cash: Number(session.opening_cash || 0),
-        opened_at: session.opened_at,
-        recipients_notified: recipients.map((r) => String(r.id)),
-        receipt_email: receipt,
-      }),
-    ],
-  );
-  return { notified, receipt_email: receipt };
-}
-
-// ===========================================================================
-// 4. DIRECTED ACTIONS — a click executes a governed act.
+// 3. DIRECTED ACTIONS — a click executes a governed act.
 // ===========================================================================
 
 export interface CreatedNode {

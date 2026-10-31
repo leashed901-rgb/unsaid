@@ -9,7 +9,6 @@ import { resolveAdminActor, requestIp } from "@/lib/admin/actor"
 import {
   OVERRIDE_TYPES,
   SELLER_STATUS_VOCAB,
-  VET_STATUS_VOCAB,
   OverrideError,
   applyOverride,
   type OverrideType,
@@ -116,9 +115,8 @@ export async function GET(req: NextRequest) {
         vocabularies: {
           overrideTypes: [...OVERRIDE_TYPES],
           sellerStatus: [...SELLER_STATUS_VOCAB],
-          vetStatus: [...VET_STATUS_VOCAB],
           holdActions: ["hold", "release"],
-          statusTargets: ["seller", "customer", "employee", "groomer", "vet"],
+          statusTargets: ["seller", "customer", "employee"],
         },
       }
     })

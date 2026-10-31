@@ -1,17 +1,17 @@
 // ---------------------------------------------------------------------------
 // The tenant's headline sales-tax rate — ONE source, two views.
 //
-// acct_tax_rules is the single source the register prices from
-// (src/lib/enterprise/pos.ts getPosTaxRates: the sum of a tenant's
-// active, auto-calc rules is the goods rate; rules NOT classified
-// goods-only make up the rest). The Business Profile "Tax Rate" field
-// is the tenant's headline view of that same configuration: it reads
-// the goods total, and saving it rebalances the tenant's OWN rules to
-// reach the new total — the state + county structure underneath is
-// preserved, the delta lands on the largest rule. No tenant ever reads
-// or writes another tenant's rules, and there is no global constant:
-// a tenant with no tax rules has no headline rate (null), and saving
-// one creates their first standard rule.
+// acct_tax_rules is the single source the storefront prices from: the
+// sum of a tenant's active, auto-calc rules is the goods rate; rules
+// NOT classified goods-only make up the rest. The Business Profile
+// "Tax Rate" field is the tenant's headline view of that same
+// configuration: it reads the goods total, and saving it rebalances the
+// tenant's OWN rules to reach the new total — the state + county
+// structure underneath is preserved, the delta lands on the largest
+// rule. No tenant ever reads or writes another tenant's rules, and
+// there is no global constant: a tenant with no tax rules has no
+// headline rate (null), and saving one creates their first standard
+// rule.
 // ---------------------------------------------------------------------------
 
 export interface TaxQueryClient {

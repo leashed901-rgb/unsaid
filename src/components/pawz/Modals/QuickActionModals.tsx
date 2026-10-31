@@ -1037,11 +1037,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                     onClose();
                     return;
                   }
-                  if (type === 'appointments') {
-                    window.location.assign(`/admin/appointments?appointment_id=${id}`);
-                    onClose();
-                    return;
-                  }
                   const sectionMap: Record<string, string> = {
                     invoices: 'invoices',
                     payments: 'payments',
@@ -1068,7 +1063,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                 { label: 'Purchase Orders & Receiving', sec: 'purchase-orders' },
                 { label: 'Payments & Revenue Ledger', sec: 'payments' },
                 { label: 'Customer Directory', sec: 'customers' },
-                { label: 'Appointments Schedule', sec: 'appointments' },
                 { label: 'Settings', sec: 'settings' },
               ].map((item) => (
                 <button

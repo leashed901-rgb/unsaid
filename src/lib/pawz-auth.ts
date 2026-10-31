@@ -154,14 +154,12 @@ export function verifySessionToken(_token: string | undefined | null): SessionPa
 // functions stay fail-closed per the header: UnSaid Memories does not
 // resolve pawz portal users and never mints pawz session tokens.
 //
-// E-COMMERCE CLEANUP (deferred): the PortalRole union below still carries
-// "groomer" | "vet" | "pharmacy" because lib/admin/impersonation.ts (line
-// ~222) declares its own local role/scope union that includes those values
-// and assigns it into IdentityGrant/ResolvedPortalUser. Narrowing PortalRole
-// here without also narrowing that local type would fail TypeScript
-// compilation. Removing the legacy values is a follow-up that lands
-// alongside the impersonation surface being rewritten for e-commerce.
-export type PortalRole = "admin" | "groomer" | "customer" | "seller" | "vet" | "pharmacy" | "advertiser" | "affiliate";
+// PortalRole was narrowed to the e-commerce vocabulary when the
+// impersonation surface was rewritten to drop the pet-salon groomer/vet
+// target types — those values no longer reach IdentityGrant or
+// ResolvedPortalUser. advertiser / affiliate are still defined portal
+// roles even though no impersonation target resolves to them.
+export type PortalRole = "admin" | "customer" | "seller" | "advertiser" | "affiliate";
 
 export interface ImpersonationClaim {
   sessionId: string;
@@ -190,7 +188,7 @@ export interface ResolvedPortalUser {
   tenantId?: string | null;
   displayName?: string | null;
   avatarUrl?: string;
-  scope: "admin" | "employee" | "customer" | "seller" | "vet" | "pharmacy" | "ads" | "affiliate";
+  scope: "admin" | "employee" | "customer" | "seller" | "ads" | "affiliate";
   membershipRole?: string;
   activeGrantId?: string;
   homeTenantId?: string;
