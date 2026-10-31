@@ -1,4 +1,11 @@
-import type { CourseAuthor } from '@/lib/lms/authors';
+/** Author record rendered by this card (lib/lms/authors is not in this build). */
+export interface CourseAuthor {
+  name: string;
+  title?: string;
+  credentials?: string;
+  bio?: string;
+  expertise?: string[];
+}
 
 // Learner-facing author card: who wrote/taught this course, with
 // their credentials, and whether the course is state-board approved.
@@ -23,9 +30,9 @@ export function AuthorCard({ authors, stateBoardApproved }: {
           {a.title && <p className="text-[12px] text-muted-foreground">{a.title}</p>}
           {a.credentials && <p className="text-[12px] mt-1">Credentials: {a.credentials}</p>}
           {a.bio && <p className="text-[13px] mt-2 text-muted-foreground">{a.bio}</p>}
-          {a.expertise.length > 0 && (
+          {!!a.expertise?.length && (
             <p className="text-[12px] text-muted-foreground mt-2">
-              Expertise: {a.expertise.join(', ')}
+              Expertise: {a.expertise!.join(', ')}
             </p>
           )}
         </article>

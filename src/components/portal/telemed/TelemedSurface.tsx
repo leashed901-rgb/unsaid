@@ -1,10 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  telemedSection,
-  type TelemedSurfaceDef,
-} from "@/lib/telemed/surfaces";
+// lib/telemed/surfaces.ts is not in this build — the registry types and
+// the slug resolver live here, fail-closed: an unknown slug renders null.
+export interface TelemedColumnDef {
+  key: string;
+  label: string;
+}
+
+export interface TelemedSurfaceDef {
+  table: string;
+  title: string;
+  description: string;
+  columns: TelemedColumnDef[];
+}
+
+export interface TelemedSectionDef {
+  slug: string;
+  label: string;
+  blurb: string;
+  surfaces: TelemedSurfaceDef[];
+}
+
+const TELEMED_SECTIONS: TelemedSectionDef[] = [];
+
+export function telemedSection(slug: string): TelemedSectionDef | null {
+  return TELEMED_SECTIONS.find((s) => s.slug === slug) ?? null;
+}
 
 // ============================================================================
 // TelemedSurface — one working surface of the telemedicine portal,

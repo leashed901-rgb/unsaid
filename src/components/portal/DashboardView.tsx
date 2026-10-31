@@ -72,7 +72,7 @@ interface DashboardViewProps {
 
 type KpiIconName = KPIMetric['iconName'];
 
-const KPI_ICON_MAP: Record<KpiIconName, React.ComponentType<{ className?: string }>> = {
+const KPI_ICON_MAP: Partial<Record<KpiIconName, React.ComponentType<{ className?: string }>>> = {
   calendar: Calendar,
   'currency-dollar': DollarSign,
   'user-plus': UserPlus,

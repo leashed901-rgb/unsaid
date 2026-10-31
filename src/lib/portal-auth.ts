@@ -452,3 +452,6 @@ export async function refreshSessionGrants(user: ResolvedPortalUser): Promise<Re
     return null;
   }
 }
+
+/** The portals this build knows about (type-only; erased at runtime). */
+export type PortalId = "admin" | "customer" | "seller" | "groomer" | "lms";

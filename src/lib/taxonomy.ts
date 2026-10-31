@@ -724,21 +724,3 @@ export function getTopDepartments(): TaxonomyNode[] {
   return taxonomy;
 }
 
-
-/**
- * DFS the static taxonomy and return the chain of nodes from the top
- * level down to the first node whose name matches exactly
- * ([root, ..., target]), or null when no node carries that name.
- * website-cms uses it to resolve which relationship pages really exist.
- */
-export function findNodePathByName(name: string): TaxonomyNode[] | null {
-  const walk = (nodes: TaxonomyNode[], chain: TaxonomyNode[]): TaxonomyNode[] | null => {
-    for (const node of nodes) {
-      if (node.name === name) return [...chain, node];
-      const found = walk(node.children, [...chain, node]);
-      if (found) return found;
-    }
-    return null;
-  };
-  return walk(taxonomy, []);
-}

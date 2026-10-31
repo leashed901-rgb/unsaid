@@ -17,7 +17,7 @@ import type { DawgNavSection } from '@/lib/types';
 import { MASTER_ONLY_MODULES } from '@/lib/franchise-access';
 
 /** Admin OS pillars (the header pills + ModuleNav groups). */
-export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'LEARN';
+export type AdminPillar = 'CRM' | 'ORDERS' | 'ACCOUNTING' | 'MARKETPLACE' | 'LEARN' | 'POS';
 
 /** Canonical map: nav section id → portal_module_permissions module_key.
  *  Audited against the real route tree in src/app/(portals)/admin/. */
@@ -97,6 +97,7 @@ export const MASTER_ONLY_SECTION_IDS: string[] = [
 
 /** Module keys that gate each pillar (mirrors the permission editor's groups). */
 export const PILLAR_MODULES: Record<AdminPillar, string[]> = {
+  POS: [],
   CRM: ['crm', 'customers', 'communications'],
   ORDERS: ['orders', 'inventory', 'products_services', 'purchasing', 'shipping', 'marketing'],
   ACCOUNTING: ['accounting', 'payments', 'invoices', 'deposits', 'refunds_disputes', 'gift_cards_credits', 'reports', 'analytics'],
