@@ -252,7 +252,7 @@ export function subscriptionNotificationHtml(d: SubscriptionNotifyData): string 
         ...(d.periodEnd ? [{ label: d.event === "cancelled" ? "Ends" : "Renews", value: esc(d.periodEnd) }] : []),
         ...(d.promoCode ? [{ label: "Promo", value: esc(d.promoCode) }] : []),
       ]),
-      button(`${BRAND.url}/admin/customers`, "Open the CRM"),
+      button(`${BRAND.url}/admin/crm`, "Open the CRM"),
     ].join(""),
     reason: `Internal notification — PAWfection Bath Club membership event.`,
   })

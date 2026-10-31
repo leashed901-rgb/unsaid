@@ -1223,12 +1223,12 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                   // types land on their section page.
                   const ownerId = (hit as any)?.primary_customer_id || (hit as any)?.customer_id || null;
                   if (type === 'customers') {
-                    window.location.assign(`/admin/customers?customer_id=${id}`);
+                    window.location.assign(`/admin/crm/customers/${id}`);
                     onClose();
                     return;
                   }
                   if ((type === 'pets' || type === 'messages' || type === 'documents') && ownerId) {
-                    window.location.assign(`/admin/customers?customer_id=${ownerId}`);
+                    window.location.assign(`/admin/crm/customers/${ownerId}`);
                     onClose();
                     return;
                   }

@@ -193,7 +193,7 @@ export async function GET(req: NextRequest) {
         message: `${upcomingBirthdays.length} pet birthday${upcomingBirthdays.length === 1 ? "" : "s"} in the next 30 days`,
         detail: `${first.petName} — ${new Date(`${first.nextBirthday}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}${upcomingBirthdays.length > 1 ? ` · +${upcomingBirthdays.length - 1} more` : ""}`,
         count: upcomingBirthdays.length,
-        link: "/admin/customers",
+        link: "/admin/crm",
       });
     }
 

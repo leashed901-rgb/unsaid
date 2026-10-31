@@ -87,11 +87,11 @@ export function GlobalCommandPalette() {
     // (OrderDetailsView reads ?id=). Pets, documents and messages live
     // on their owner's profile, so they deep-link there when the hit
     // carries the owning customer.
-    if (result.type === 'customer') router.push(`/admin/customers?customer_id=${result.id}`);
+    if (result.type === 'customer') router.push(`/admin/crm/customers/${result.id}`);
     else if (result.type === 'appointment') router.push(`/admin/appointments?appointment_id=${result.id}`);
     else if (result.type === 'order') router.push(`/admin/order-details?id=${result.id}`);
     else if (result.type === 'pet') {
-      if (result.customerId) router.push(`/admin/customers?customer_id=${result.customerId}`);
+      if (result.customerId) router.push(`/admin/crm/customers/${result.customerId}`);
       else router.push(`/admin/pets`);
     }
     else if (result.type === 'invoice') router.push(`/admin/invoices`);
@@ -99,8 +99,8 @@ export function GlobalCommandPalette() {
     else if (result.type === 'product') router.push(`/admin/products`);
     else if (result.type === 'seller') router.push(`/admin/sellers/${result.id}`);
     else if (result.type === 'document' || result.type === 'message') {
-      if (result.customerId) router.push(`/admin/customers?customer_id=${result.customerId}`);
-      else router.push(`/admin/customers`);
+      if (result.customerId) router.push(`/admin/crm/customers/${result.customerId}`);
+      else router.push(`/admin/crm`);
     }
   };
 
