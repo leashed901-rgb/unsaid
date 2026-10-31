@@ -1,12 +1,10 @@
-import WebsiteShell from "@/components/admin/WebsiteShell";
-
 /**
- * Website module frame: the fixed Website sidebar (Accounting
- * pattern, via WebsiteShell — the same treatment the Orders, CRM,
- * Support Desk and Ecommerce modules shipped with) wraps every
- * page under /admin/website: Website Settings, Website Analytics,
- * and CMS Management.
+ * Website (module) module pages. The module's on-page navigation (its name and
+ * ONLY its own children) is rendered by the (portals)/admin layout's
+ * unified ModuleFrame — the ONE framer of the admin OS. The per-module
+ * shell mounts are retired (owner order 2026-10-31: one chrome, one
+ * framer, no second sidebar anywhere).
  */
-export default function WebsiteLayout({ children }: { children: React.ReactNode }) {
-  return <WebsiteShell>{children}</WebsiteShell>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

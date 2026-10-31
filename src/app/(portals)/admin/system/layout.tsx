@@ -1,17 +1,10 @@
-import SystemShell from "@/components/admin/SystemShell";
-
 /**
- * System module frame: the fixed System sidebar (Accounting
- * pattern, via SystemShell — the same treatment the Orders, CRM,
- * Support Desk, Ecommerce, Website and Analytics modules shipped
- * with) wraps every page under /admin/system: System Overview,
- * Organization, Locations & Branches, Brand & Identity, Operations
- * Settings, Document Center, Financial Settings, Integrations,
- * System Health, Audit & Data Governance and Security & 2FA.
- * (The System tree section's "Users & Access" child points at
- * /admin/users — the Admin Users section's home — so that route
- * keeps its own module's frame, or lack of one; see SystemShell.)
+ * System (module) module pages. The module's on-page navigation (its name and
+ * ONLY its own children) is rendered by the (portals)/admin layout's
+ * unified ModuleFrame — the ONE framer of the admin OS. The per-module
+ * shell mounts are retired (owner order 2026-10-31: one chrome, one
+ * framer, no second sidebar anywhere).
  */
-export default function SystemLayout({ children }: { children: React.ReactNode }) {
-  return <SystemShell>{children}</SystemShell>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

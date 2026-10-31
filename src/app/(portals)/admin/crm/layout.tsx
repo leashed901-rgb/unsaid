@@ -1,18 +1,11 @@
 import "./crm.css";
-import CrmShell from "@/components/admin/CrmShell";
-
 /**
- * CRM module frame: the fixed CRM sidebar (Accounting pattern, via
- * CrmShell — the same treatment the Orders module shipped with)
- * wraps every page under /admin/crm: the customers list and
- * profiles, segments, leads, automations, Customer Data
- * Management, Global Search, and Message templates. The module's
- * own .crm-root token scope is preserved verbatim inside the frame.
+ * Crm (module) module pages. The module's on-page navigation (its name and
+ * ONLY its own children) is rendered by the (portals)/admin layout's
+ * unified ModuleFrame — the ONE framer of the admin OS. The per-module
+ * shell mounts are retired (owner order 2026-10-31: one chrome, one
+ * framer, no second sidebar anywhere).
  */
-export default function CrmLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <CrmShell>
-      <div className="crm-root">{children}</div>
-    </CrmShell>
-  );
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }
