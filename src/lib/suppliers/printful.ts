@@ -105,3 +105,10 @@ export async function printfulGetOrder(providerOrderId: string | number): Promis
 export async function printfulStoreInfo(): Promise<any> {
   return printfulFetch("/store");
 }
+
+/** The store's own sync products — the read the Connect wizard's
+ *  Step 4 test counts ("<N> products readable"). Same printfulFetch
+ *  path (vault-first key resolution, spacing, provider errors). */
+export async function printfulStoreProducts(): Promise<any> {
+  return printfulFetch("/store/products");
+}

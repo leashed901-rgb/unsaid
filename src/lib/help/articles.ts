@@ -709,6 +709,116 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "connect-a-service-wizard",
+    title: "Connect a service, step by step — the guided way",
+    summary: "Four short steps that connect one service and then prove it works, by reading something real back from your account.",
+    what: [
+      "“Connect a service — step by step” is the guided way to plug a service into your shop — Stripe, a printer like Printful, your email sender, and the rest. It does exactly the same saving as the Connections & Keys page (the same locked store, the same cards), just one decision at a time, with each step explained. You will find it at the top of Integrations → Connections & Keys.",
+      "The important part is the last step. Saving a key only proves the key was typed in — it does not prove the key works. So Step 4 tests it: the shop connects to the service with your key and reads something real back — your account's name, how many products it can see — and shows that to you as the proof line, like “Connected — Printful, account …, 12 products readable.” Only words the service itself sent back ever appear in that line.",
+    ],
+    doHere: [
+      "Connect one service at a time, in four steps: pick it, see what it does, paste its key, watch the test.",
+      "See the proof line when the test passes — and find the same line on the service's Connections & Keys card.",
+      "When a test fails, read the exact reason and what to fix, then go back to Step 3 and try again.",
+      "Learn which services cannot be test-read, and what was checked for them instead (the key is saved, and its last four characters).",
+    ],
+    tasks: [
+      {
+        title: "Connect a service, step by step",
+        steps: [
+          "Step 1 — Pick the service: services are grouped in plain words (Suppliers, Money, Social, Store tools). One that is already connected says so — you can still pick it to replace its key.",
+          "Step 2 — What it does: one short paragraph about the service, exactly what you will need (usually its API key), and a button that opens the service's own website, where the key lives.",
+          "Step 3 — Paste the key: paste it into the box and press “Save & test it”. The key is stored locked (encrypted) and is never shown again — only its last four characters. A sentence on this step reminds you that the test comes next.",
+          "Step 4 — We test it: the test runs by itself. If it passes, you see the proof line with your account's real name and counts. If it fails, you see the reason in plain words and what to fix, with a button straight back to Step 3.",
+        ],
+      },
+      {
+        title: "Test a service again from its card",
+        steps: [
+          "Go to Integrations → Connections & Keys and find the service's card.",
+          "Click “Test connection” at the bottom of the card.",
+          "The result shows right there on the card: the proof line when it passes, the reason and the fix when it does not.",
+          "A proof line from an earlier test (here or in the guide) stays on the card in this browser, with the date and time it was tested. Press “Test connection” any time to run it fresh.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "The test says the key was not accepted? Copy it again, fresh, from the service's own website — keys are long, and one missing character or a stray space at either end is the usual cause. If you made a new key on their website, the old one stops working, so paste the newest.",
+      "The test says a service “cannot be test-read yet”? That is the shop being honest, not your key failing. Some services give no way to read an account back (a Google Analytics Measurement ID is just a label; a PostHog project key can only send information in). For those, the step shows what WAS checked instead: that your key is saved, and its last four characters.",
+      "Resend connects but no emails arrive? The test reads your sending domains. Resend can only send once a domain is added and verified over on Resend's website — that part is done with whoever looks after your domain's settings, and the test will name the verified domain once it exists.",
+      "Stripe connects but says the account cannot take payments yet? Stripe still needs its own setup finished inside Stripe (identity and bank details). The key is fine — the account setup is the remaining step, and it is done on Stripe's website.",
+    ],
+    keywords: "connect a service wizard guided steps test proof connected printful stripe gelato prodigi resend algolia api key connections test connection",
+  },
+);
+
+HELP_ARTICLES.push(
+  {
+    slug: "publish-wizard",
+    title: "Publish a design — the Publish wizard",
+    summary: "Six short steps that take a finished design to a live product page: product, print checks, collection, price, destinations, publish — ending on the real page, not a message.",
+    what: [
+      "The Publish wizard is the guided way to put a design on sale. Instead of one crowded review panel, you walk through one decision at a time, and every check happens inside the steps — never as a surprise at the end.",
+      "You open it from the Design Studio: finish your design, press “Save design”, click “Review & publish”, then “Publish wizard — step by step”. The wizard opens with your design already loaded. Nothing goes on sale until the very last step, and you can go back at any step — every finished step at the top is a button that takes you back to it.",
+    ],
+    doHere: [
+      "Confirm the exact product, supplier, and colour the design is bound to.",
+      "See the sharpness (DPI) and print-area checks pass or fail, in plain words, against the supplier's real captured requirements.",
+      "File the design into a collection — or publish a whole collection together — with the one-supplier rule checked for you.",
+      "Set the price in order: the supplier's captured cost, the suggested price worked out from it, then your final price.",
+      "Choose where the publish goes: your shop, your social accounts, or both.",
+      "End on the live product page itself — the proof it worked.",
+    ],
+    tasks: [
+      {
+        title: "Publish a design, step by step",
+        steps: [
+          "Step 1 — The product: check the product, supplier, garment colour, and print areas are the ones you designed on. These are the studio's own saved values, shown back to you.",
+          "Step 2 — Artwork & print checks: the sharpness gate lives here (not in a bar over the canvas). Every check runs against the supplier's captured print spec, and the page says when those specs were captured. A failed check holds the step — fix it in the studio (a bigger original picture, artwork moved inside the print area), save, and open the wizard again.",
+          "Step 3 — Collection: pick the collection this design belongs to, create a new one, or choose “No collection”. If you tick “Publish the whole collection together”, every design filed in that collection goes live in one run at the last step.",
+          "Step 4 — Price & details: confirm the title, the category (the shelf it sits on, shown as a path), and the description. Then the price in order: (1) the supplier's captured cost with the date it was last checked, (2) the suggested price — the cost divided by (1 − your target margin) — and (3) your final price, which you can type yourself. Press “Use suggested price” if you want the suggestion as-is.",
+          "Step 5 — Destinations: shop only, shop + social, or social only. Social posting only offers accounts that are actually connected, with their names — pick the ones the post should go to and check the post's words.",
+          "Step 6 — Publish: read the summary once, then press Publish. The wizard publishes through the same path as the studio's own Publish button and ends on the live product page — open it and see exactly what your customers see.",
+        ],
+      },
+      {
+        title: "Understand “Price not captured yet”",
+        steps: [
+          "Supplier costs are captured ahead of time, on a schedule, from what each supplier actually charges — the wizard never guesses a price.",
+          "If no cost has been captured for this design's supplier, Step 4 says exactly that, and no suggested price appears. Type your final price yourself; it is saved exactly as typed.",
+          "As costs are captured, the cost line and the suggested price appear in Step 4 automatically.",
+        ],
+      },
+      {
+        title: "Fix a “collection locked” warning in Step 3",
+        steps: [
+          "A collection can only use one printer (supplier), so customers get one parcel. If the collection already holds designs from another supplier, Step 3 names both suppliers and stops.",
+          "Either pick a different collection, or create a new collection for this design's supplier right there in Step 3.",
+        ],
+      },
+      {
+        title: "Share to social media as you publish",
+        steps: [
+          "Connect your accounts first, under Integrations → Social accounts — you sign in on the network's own site, and your password never touches this admin.",
+          "In Step 5 choose “Storefront + social media”, tick the connected accounts, and edit the post's words.",
+          "Publish in Step 6. The product goes live first, then the post goes out with the product's picture and its live shop link. Step 6 tells you plainly whether the post went live.",
+          "“Social media only” works when the product page is already live (or the whole collection is being published in the same run) — a post has to link somewhere.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Step 2 will not let you continue? A print check failed. The failed check says what is wrong in plain words — the fix always happens in the studio, then save and reopen the wizard. Checks are never skippable, because the printer would get the same problem.",
+      "Publishing stopped with a review-check message in Step 6? That is the same safety check the studio runs, reading the design as saved. It names the exact problem (usually title, price, category, or artwork) — fix it in the step it belongs to and press Publish again.",
+      "You published a whole collection and it stopped partway? One design in the collection is missing its title or price. Designs already published in that run stay live; fix the one it named and publish the collection again — live designs are updated, not duplicated.",
+      "The social post did not go live but the product did? The product page is still your proof — Step 6 says why the post failed (usually an account was disconnected). Reconnect it under Integrations → Social accounts and share the product afterwards from Integrations → Share a product.",
+      "No print file yet? Step 6 shows whether one is on record. Print files are made from the canvas in the studio (“Export print files”) — publishing here does not create one, so export before orders come in.",
+    ],
+    keywords: "publish wizard steps collection price cost suggested margin destinations social storefront live product url dpi preflight publish a collection",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }

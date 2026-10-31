@@ -9,6 +9,24 @@ interface KeyStatus {
   lastFour: string | null;
 }
 
+/** Step 4 test answer from POST /api/admin/integrations/test-connection —
+ *  mirrors ConnectionTestResult in lib/integrations/test-connection.
+ *  Proof values only; never a key (last four at most). */
+interface TestResult {
+  serviceId: string;
+  serviceName: string;
+  status: "connected" | "failed" | "untestable";
+  proofLine: string | null;
+  detail: string;
+  fix: string | null;
+  verified: string[];
+  testedAt: string;
+}
+
+/** Same browser store the Connect wizard writes after a successful
+ *  test, so this page's card shows the same proof line. */
+const proofStorageKey = (serviceId: string) => `unsaid-connection-proof:${serviceId}`;
+
 export default function ConnectionsClient() {
   const [statuses, setStatuses] = useState<Record<string, KeyStatus>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -16,6 +34,68 @@ export default function ConnectionsClient() {
   const [notice, setNotice] = useState<string | null>(null);
   const [storeKey, setStoreKey] = useState<{ exists: boolean; updatedAt: string | null }>({ exists: false, updatedAt: null });
   const [newStoreKey, setNewStoreKey] = useState<string | null>(null);
+  /** Connection tests run from a card (or proved earlier by the
+   *  Connect wizard in this browser): serviceId → latest result, and
+   *  proof lines restored from the browser store on load. Additive —
+   *  the cards themselves are unchanged. */
+  const [testResults, setTestResults] = useState<Record<string, TestResult>>({});
+  const [testingId, setTestingId] = useState<string | null>(null);
+  const [storedProofs, setStoredProofs] = useState<Record<string, { proofLine: string; testedAt: string }>>({});
+
+  useEffect(() => {
+    const restored: Record<string, { proofLine: string; testedAt: string }> = {};
+    for (const svc of INTEGRATION_SERVICES) {
+      try {
+        const raw = window.localStorage.getItem(proofStorageKey(svc.id));
+        if (raw) {
+          const parsed = JSON.parse(raw) as { proofLine?: string; testedAt?: string };
+          if (parsed.proofLine) restored[svc.id] = { proofLine: parsed.proofLine, testedAt: parsed.testedAt ?? "" };
+        }
+      } catch {
+        // Storage unavailable — cards simply show no remembered proof.
+      }
+    }
+    setStoredProofs(restored);
+  }, []);
+
+  const testConnection = async (serviceId: string) => {
+    setTestingId(serviceId);
+    try {
+      const res = await fetch("/api/admin/integrations/test-connection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error ?? "test failed");
+      const result = d as TestResult;
+      setTestResults((prev) => ({ ...prev, [serviceId]: result }));
+      if (result.status === "connected" && result.proofLine) {
+        const proof = { proofLine: result.proofLine, testedAt: result.testedAt };
+        setStoredProofs((prev) => ({ ...prev, [serviceId]: proof }));
+        try {
+          window.localStorage.setItem(proofStorageKey(serviceId), JSON.stringify(proof));
+        } catch {
+          // The line still shows for this visit.
+        }
+      }
+    } catch {
+      setTestResults((prev) => ({
+        ...prev,
+        [serviceId]: {
+          serviceId,
+          serviceName: serviceId,
+          status: "failed",
+          proofLine: null,
+          detail: "The test itself could not be run just now — the shop's own test page did not answer. Your key is still saved.",
+          fix: "Press “Test connection” again in a moment.",
+          verified: [],
+          testedAt: new Date().toISOString(),
+        },
+      }));
+    }
+    setTestingId(null);
+  };
 
   const load = useCallback(async () => {
     const [keysRes, storeRes] = await Promise.all([
@@ -182,6 +262,58 @@ export default function ConnectionsClient() {
                       </div>
                     );
                   })}
+                </div>
+
+                {/* Additive (Connect wizard CP2): the same Step 4 test
+                    and proof line, on the card. Nothing above changed. */}
+                <div style={{ marginTop: 14, borderTop: "1px solid #eeeef2", paddingTop: 12 }}>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    disabled={testingId === svc.id}
+                    onClick={() => void testConnection(svc.id)}
+                    data-tip={`Test ${svc.name} for real: the shop connects with the saved key and reads something back from your account. The line it shows is the proof — saving a key alone never counts as connected.`}
+                  >
+                    {testingId === svc.id ? "Testing…" : "Test connection"}
+                  </button>
+                  {(() => {
+                    const r = testResults[svc.id];
+                    if (r?.status === "connected" && r.proofLine) {
+                      return (
+                        <p style={{ margin: "10px 0 0", fontSize: 13, fontWeight: 700, color: "#205c20", background: "#eef7ee", border: "1px solid #bfe3bf", borderRadius: 10, padding: "10px 12px" }}>
+                          {r.proofLine}
+                        </p>
+                      );
+                    }
+                    if (r?.status === "failed") {
+                      return (
+                        <div style={{ margin: "10px 0 0", fontSize: 13, color: "#8f1d18", background: "#fdecea", border: "1px solid #e5a49f", borderRadius: 10, padding: "10px 12px" }}>
+                          <p style={{ margin: 0 }}>{r.detail}</p>
+                          {r.fix && <p style={{ margin: "6px 0 0" }}>{r.fix}</p>}
+                        </div>
+                      );
+                    }
+                    if (r?.status === "untestable") {
+                      return (
+                        <div style={{ margin: "10px 0 0", fontSize: 13, color: "#202126", background: "#f4f2ff", border: "1px solid #d9d2fa", borderRadius: 10, padding: "10px 12px" }}>
+                          <p style={{ margin: 0 }}>{r.detail}</p>
+                          {r.verified.length > 0 && (
+                            <p style={{ margin: "6px 0 0" }}>Checked instead: {r.verified.join(" · ")}</p>
+                          )}
+                        </div>
+                      );
+                    }
+                    const proof = storedProofs[svc.id];
+                    if (proof) {
+                      return (
+                        <p style={{ margin: "10px 0 0", fontSize: 13, fontWeight: 700, color: "#205c20" }}
+                          data-tip="This line was read back from the service by the connection test (here or in the Connect a service guide) in this browser. Press Test connection to run it again fresh.">
+                          {proof.proofLine}
+                          {proof.testedAt ? ` (tested ${new Date(proof.testedAt).toLocaleString()})` : ""}
+                        </p>
+                      );
+                    }
+                    return null;
+                  })()}
                 </div>
               </section>
             ))}

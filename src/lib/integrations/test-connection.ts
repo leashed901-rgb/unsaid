@@ -1,0 +1,363 @@
+/**
+ * test-connection.ts — the Connect a Service wizard's Step 4 test
+ * (wizard #3 in notes/wizard-catalog.md: "We test it").
+ *
+ * Discipline:
+ *   • Keys resolve ONLY through getIntegrationKey() in
+ *     lib/integrations/keys (Connections-vault first, env fallback) —
+ *     the same resolution every live caller uses. No parallel key path.
+ *   • Reads reuse existing server-side integration code where it
+ *     exists: Printful goes through lib/suppliers/printful
+ *     (printfulFetch, with its spacing + provider errors); Stripe,
+ *     Gelato and Prodigi use the same base URLs and auth headers as
+ *     lib/stripe and lib/fulfillment/dispatch; Resend uses the same
+ *     api.resend.com base as lib/commerce/order-email.
+ *   • A service with NO testable read wired returns status
+ *     "untestable" and says so plainly — the caller shows what WAS
+ *     verified (key stored, last four) and nothing more. Account
+ *     names and counts are NEVER invented: every value in a proof
+ *     line came out of the service's own response.
+ *   • Secret values never leave this module: results carry last-four
+ *     only, and error text is built from the provider's status and
+ *     message (providers do not echo keys back).
+ */
+
+import { getIntegrationKey, listKeyStatuses } from "./keys";
+import { INTEGRATION_SERVICES, type IntegrationService } from "./catalog";
+
+export interface ConnectionTestResult {
+  serviceId: string;
+  serviceName: string;
+  /** connected = a real read succeeded; failed = a read was attempted
+   *  and the service refused/errored (or no key is saved); untestable
+   *  = no read endpoint is wired for this service in the shop. */
+  status: "connected" | "failed" | "untestable";
+  /** The proof line, built ONLY from values the test returned, e.g.
+   *  "Connected — Printful, account <name>, <N> products readable".
+   *  Present only when status is "connected". */
+  proofLine: string | null;
+  /** Plain words: what the test did and what came back. */
+  detail: string;
+  /** Plain words: what to fix. Present on failure. */
+  fix: string | null;
+  /** What was verified without a live read — e.g. "Secret key stored
+   *  here (ends in ab12)". Always last-four only. */
+  verified: string[];
+  testedAt: string;
+}
+
+const TIMEOUT = AbortSignal.timeout(20_000);
+
+class TestFailure extends Error {}
+
+/** Provider error → plain words + a fix, never the key. */
+function failure(service: IntegrationService, err: unknown): { detail: string; fix: string } {
+  const raw = err instanceof Error ? err.message : String(err);
+  // Strip anything that looks like a credential, defensively: provider
+  // messages should never contain one, but a proof surface is the
+  // wrong place to find out.
+  const msg = raw.replace(/Bearer\s+\S+/gi, "Bearer …").slice(0, 300);
+  const statusMatch = msg.match(/\b(401|403|404|429|5\d\d)\b/);
+  const code = statusMatch ? Number(statusMatch[1]) : null;
+  if (code === 401 || code === 403) {
+    return {
+      detail: `${service.name} answered, but it did not accept the saved key (${msg}). That almost always means the key was copied incompletely, belongs to a different account, or has been replaced on ${service.name}'s website.`,
+      fix: `Go back to Step 3 and paste the key again — copy it fresh from ${service.name} (Step 2 says exactly where it lives), with no spaces at the start or end. If you made a new key there, the old one stops working, so paste the newest one.`,
+    };
+  }
+  if (code === 404) {
+    return {
+      detail: `${service.name} answered, but what the test asked for was not found (${msg}). An ID saved alongside the key may belong to a different account.`,
+      fix: `Check the ID values on Step 3 against your ${service.name} account (Step 2 says where each one is shown), then test again.`,
+    };
+  }
+  if (code === 429) {
+    return {
+      detail: `${service.name} is rate-limiting right now (${msg}) — the key itself may be fine.`,
+      fix: "Wait a minute, then press “Test again”. If it keeps happening, check your plan limits on the service's own website.",
+    };
+  }
+  if (code !== null && code >= 500) {
+    return {
+      detail: `${service.name}'s own service had a problem answering (${msg}). This is on their side, not your key.`,
+      fix: "Wait a few minutes and press “Test again”. If it still fails, check the service's status page from its website.",
+    };
+  }
+  if (/timed?\s?out|abort/i.test(msg)) {
+    return {
+      detail: `The test could not reach ${service.name} in time (${msg}).`,
+      fix: "Press “Test again”. If it keeps happening, the service may be down — check its website.",
+    };
+  }
+  return {
+    detail: `The test did not pass: ${msg}`,
+    fix: `Go back to Step 3, check the pasted value against your ${service.name} account (Step 2 says where it lives), and test again.`,
+  };
+}
+
+/** fetch + JSON with the provider's own message surfaced on error. */
+async function readJson(
+  url: string,
+  headers: Record<string, string>,
+): Promise<any> {
+  const res = await fetch(url, { headers, signal: TIMEOUT });
+  const json: any = await res.json().catch(() => null);
+  if (!res.ok) {
+    const providerMsg =
+      json?.error?.message || json?.message || json?.error || `HTTP ${res.status}`;
+    throw new TestFailure(`${url.split("?")[0]}: ${providerMsg} (${res.status})`);
+  }
+  return json;
+}
+
+async function requireKey(service: IntegrationService, keyName: string, label: string): Promise<string> {
+  const value = await getIntegrationKey(keyName);
+  if (!value) {
+    throw new TestFailure(
+      `No ${label} is saved for ${service.name} yet — there is nothing to test with.`,
+    );
+  }
+  return value;
+}
+
+/* ---- Per-service real reads ------------------------------------ */
+
+async function testPrintful(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const { printfulStoreInfo, printfulStoreProducts } = await import("@/lib/suppliers/printful");
+  const store: any = await printfulStoreInfo();
+  const products: any = await printfulStoreProducts();
+  const accountName: string | null =
+    typeof store?.name === "string" && store.name.trim() ? store.name.trim() : null;
+  const count: number | null = Array.isArray(products) ? products.length : null;
+  if (!accountName && count === null) {
+    throw new TestFailure(
+      "Printful answered, but its reply did not include the store name or the product list, so there is nothing honest to show as proof.",
+    );
+  }
+  const parts = [`Connected — ${svc.name}`];
+  if (accountName) parts.push(`account ${accountName}`);
+  if (count !== null) parts.push(`${count} products readable`);
+  return {
+    proofLine: `${parts.join(", ")}.`,
+    detail:
+      `The test read your Printful store information and counted the products Printful can see in it` +
+      (accountName ? ` — the store is called “${accountName}”` : "") +
+      (count !== null ? `, with ${count} product(s) in the list it returned.` : "."),
+  };
+}
+
+async function testStripe(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "STRIPE_SECRET_KEY", "secret key");
+  const headers = { Authorization: `Bearer ${key}` };
+  const account: any = await readJson("https://api.stripe.com/v1/account", headers);
+  const products: any = await readJson("https://api.stripe.com/v1/products?limit=100", headers);
+  const accountName: string | null =
+    account?.business_profile?.name || account?.email || account?.id || null;
+  const list: any[] = Array.isArray(products?.data) ? products.data : [];
+  const count = list.length;
+  const atLeast = products?.has_more === true;
+  const parts = [`Connected — ${svc.name}`];
+  if (accountName) parts.push(`account ${accountName}`);
+  parts.push(`${atLeast ? "at least " : ""}${count} products readable`);
+  return {
+    proofLine: `${parts.join(", ")}.`,
+    detail:
+      "The test read your Stripe account and your Stripe product list with the saved secret key." +
+      (account?.charges_enabled === false
+        ? " Note: Stripe says this account cannot take payments yet — finish the setup steps inside Stripe (identity and bank details) before selling."
+        : ""),
+  };
+}
+
+async function testGelato(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "GELATO_API_KEY", "API key");
+  // Same base + auth header as lib/fulfillment/dispatch's Gelato endpoint.
+  const json: any = await readJson("https://order.gelatoapis.com/v3/orders?limit=1", {
+    "X-API-KEY": key,
+  });
+  const orders: any[] | null = Array.isArray(json)
+    ? json
+    : Array.isArray(json?.orders)
+      ? json.orders
+      : Array.isArray(json?.data)
+        ? json.data
+        : null;
+  if (!orders) {
+    // The key was accepted (HTTP 200) but the shape held no list —
+    // claim only that the read answered.
+    return {
+      proofLine: `Connected — ${svc.name}, your orders list answered the test read.`,
+      detail: "The test asked Gelato for your orders list with the saved key, and Gelato answered without an error.",
+    };
+  }
+  return {
+    proofLine: `Connected — ${svc.name}, ${orders.length} order(s) readable in the first page of your orders list.`,
+    detail: "The test read the first page of your Gelato orders list with the saved key — the same account your orders are sent to.",
+  };
+}
+
+async function testProdigi(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "PRODIGI_API_KEY", "API key");
+  // Same base + auth header as lib/fulfillment/dispatch's Prodigi endpoint.
+  const json: any = await readJson("https://api.prodigi.com/v4.0/Orders?top=1", {
+    "X-API-Key": key,
+  });
+  if (json?.outcome && String(json.outcome).toLowerCase() !== "ok") {
+    throw new TestFailure(`Prodigi answered with outcome “${json.outcome}”.`);
+  }
+  const orders: any[] | null = Array.isArray(json?.orders) ? json.orders : Array.isArray(json) ? json : null;
+  if (!orders) {
+    return {
+      proofLine: `Connected — ${svc.name}, your orders list answered the test read.`,
+      detail: "The test asked Prodigi for your orders with the saved key, and Prodigi answered without an error.",
+    };
+  }
+  return {
+    proofLine: `Connected — ${svc.name}, ${orders.length} order(s) readable in the first page of your orders list.`,
+    detail: "The test read the first page of your Prodigi orders list with the saved key — the same account your orders are sent to.",
+  };
+}
+
+async function testResend(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "RESEND_API_KEY", "API key");
+  const json: any = await readJson("https://api.resend.com/domains", {
+    Authorization: `Bearer ${key}`,
+  });
+  const domains: any[] = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+  const verifiedNames = domains
+    .filter((d) => d?.status === "verified" && typeof d?.name === "string")
+    .map((d) => d.name as string);
+  return {
+    proofLine: `Connected — ${svc.name}, ${domains.length} sending domain(s) readable${verifiedNames.length ? ` (${verifiedNames.join(", ")} verified)` : ""}.`,
+    detail:
+      "The test read the list of sending domains on your Resend account with the saved key." +
+      (domains.length === 0
+        ? " No domain is on the account yet — Resend cannot send the shop's emails until a domain is added and verified in Resend (that step is done on Resend's website, with whoever looks after the domain's settings)."
+        : ""),
+  };
+}
+
+async function testAlgolia(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const appId = await requireKey(svc, "ALGOLIA_APP_ID", "Application ID");
+  const writeKey = await getIntegrationKey("ALGOLIA_WRITE_API_KEY");
+  const searchKey = await getIntegrationKey("ALGOLIA_SEARCH_API_KEY");
+  const key = writeKey || searchKey;
+  if (!key) throw new TestFailure("No Algolia API key is saved yet — there is nothing to test with.");
+  const json: any = await readJson(`https://${appId}.algolia.net/1/indexes`, {
+    "X-Algolia-Application-Id": appId,
+    "X-Algolia-API-Key": key,
+  });
+  const items: any[] = Array.isArray(json?.items) ? json.items : [];
+  const names = items.map((i) => i?.name).filter((n): n is string => typeof n === "string");
+  return {
+    proofLine: `Connected — ${svc.name}, ${items.length} search index(es) readable${names.length ? ` (${names.slice(0, 5).join(", ")}${names.length > 5 ? ", …" : ""})` : ""}.`,
+    detail: `The test listed the search indexes on your Algolia application with the saved ${writeKey ? "admin/write" : "search"} key.`,
+  };
+}
+
+const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
+  printful: testPrintful,
+  stripe: testStripe,
+  gelato: testGelato,
+  prodigi: testProdigi,
+  resend: testResend,
+  algolia: testAlgolia,
+};
+
+/** Why a service has no live test — plain words, per service. Only
+ *  services with no entry in TESTERS land here. */
+function untestableReason(svc: IntegrationService): string {
+  switch (svc.id) {
+    case "ga4":
+      return "A Measurement ID is not a key the shop can sign in with — it is just the label Google uses for your visitor counts, so there is no account read to test. Google Analytics itself picks the ID up on your store pages once it is saved.";
+    case "posthog":
+      return "A PostHog project key can only send visitor events in — it cannot read anything back, by PostHog's own design. The shop starts sending your store's visits to PostHog as soon as the key is saved; you see the results in PostHog itself.";
+    case "metricool":
+      return "Your Metricool token is kept here for safekeeping — the store does not call Metricool's service yet (its card says the same), so there is no read to test.";
+    case "pollinations":
+      return "The shop has no account-read call wired for Pollinations — the key is used when the Design Studio generates a picture, and that generation is the real proof it works.";
+    case "vercel-ai-gateway":
+      return "The shop has no account-read call wired for the AI Gateway — the key is used when the shopping assistant answers a customer, and that answer is the real proof it works.";
+    default:
+      return `${svc.name} has no test read wired in the shop yet — orders are sent to it when a customer buys, but the shop cannot yet ask it to read anything back. That is a gap in the shop, not a problem with your key.`;
+  }
+}
+
+/** What can be verified without a live read: each field's stored state. */
+async function verifiedLines(svc: IntegrationService): Promise<string[]> {
+  const statuses = await listKeyStatuses();
+  const byName = new Map(statuses.map((s) => [s.keyName, s]));
+  const lines: string[] = [];
+  for (const f of svc.fields) {
+    const st = byName.get(f.keyName);
+    if (st?.source) {
+      lines.push(
+        `${f.label}: ${st.source === "saved" ? "saved on the Connections page" : "set on the server"} (ends in ${st.lastFour ?? "••••"})`,
+      );
+    } else {
+      lines.push(`${f.label}: nothing saved yet`);
+    }
+  }
+  return lines;
+}
+
+export async function testConnection(serviceId: string): Promise<ConnectionTestResult> {
+  const svc = INTEGRATION_SERVICES.find((s) => s.id === serviceId);
+  if (!svc) {
+    throw new Error(`Unknown service: ${serviceId}`);
+  }
+  const testedAt = new Date().toISOString();
+  const verified = await verifiedLines(svc);
+  const tester = TESTERS[svc.id];
+  if (!tester) {
+    return {
+      serviceId: svc.id,
+      serviceName: svc.name,
+      status: "untestable",
+      proofLine: null,
+      detail: untestableReason(svc),
+      fix: null,
+      verified,
+      testedAt,
+    };
+  }
+  try {
+    const { proofLine, detail } = await tester(svc);
+    return {
+      serviceId: svc.id,
+      serviceName: svc.name,
+      status: "connected",
+      proofLine,
+      detail,
+      fix: null,
+      verified,
+      testedAt,
+    };
+  } catch (err) {
+    if (err instanceof TestFailure && /nothing to test|No .* is saved/.test(err.message)) {
+      return {
+        serviceId: svc.id,
+        serviceName: svc.name,
+        status: "failed",
+        proofLine: null,
+        detail: err.message,
+        fix: "Go back to Step 3 and paste the key first — the test runs with the key saved there.",
+        verified,
+        testedAt,
+      };
+    }
+    // Printful's client surfaces its own errors ("Printful /store: …")
+    // — same treatment: provider words, plain fix.
+    const { detail, fix } = failure(svc, err);
+    return {
+      serviceId: svc.id,
+      serviceName: svc.name,
+      status: "failed",
+      proofLine: null,
+      detail,
+      fix,
+      verified,
+      testedAt,
+    };
+  }
+}

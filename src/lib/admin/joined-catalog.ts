@@ -23,6 +23,7 @@ import {
   type CatalogSort,
 } from "@/lib/supabase";
 import { fetchCategoryOverrides } from "@/lib/catalog-overrides";
+import { PLATFORM_TENANT_ID } from "@/lib/admin/gate";
 
 export type DesignStatus = "published" | "designed" | "none";
 
@@ -192,6 +193,69 @@ export async function fetchJoinedCatalogPage(
   });
 
   return { rows, total, page, perPage };
+}
+
+export type CatalogStock = { onHand: number; reserved: number };
+
+/**
+ * Tracked stock for a page of catalog rows, through the only bridge that
+ * exists between the catalog and the stock ledger: a catalog row IS a
+ * products row when it is a published mirror (same id), and a designed
+ * row points at the product it published as; stock itself is held per
+ * product variant (erp_inventory_balances.sku_id → product_variants.id →
+ * products.id). Rows with no published product, or products with no
+ * balance rows, are ABSENT from the returned map — the caller renders an
+ * honest "—", never an invented number.
+ */
+export async function fetchStockByCatalogRows(
+  rows: { id: string; published_product: { id: string } | null }[],
+): Promise<Map<string, CatalogStock>> {
+  const out = new Map<string, CatalogStock>();
+  const productToRows = new Map<string, string[]>();
+  const add = (productId: string, rowId: string) => {
+    const list = productToRows.get(productId) ?? [];
+    list.push(rowId);
+    productToRows.set(productId, list);
+  };
+  for (const r of rows) {
+    add(r.id, r.id); // published-mirror rows: the catalog id IS the product id
+    if (r.published_product && r.published_product.id !== r.id) {
+      add(r.published_product.id, r.id);
+    }
+  }
+  const productIds = [...productToRows.keys()];
+  if (!productIds.length) return out;
+
+  const db = createServerClient();
+  const { data: variants } = await db
+    .from("product_variants")
+    .select("id, product_id")
+    .in("product_id", productIds);
+  const variantToProduct = new Map(
+    (variants ?? []).map((v: any) => [v.id as string, v.product_id as string]),
+  );
+  const variantIds = [...variantToProduct.keys()];
+  if (!variantIds.length) return out;
+
+  const { data: balances } = await db
+    .from("erp_inventory_balances")
+    .select("sku_id, on_hand, reserved")
+    .eq("tenant_id", PLATFORM_TENANT_ID)
+    .in("sku_id", variantIds);
+
+  const perProduct = new Map<string, CatalogStock>();
+  for (const b of balances ?? []) {
+    const pid = variantToProduct.get((b as any).sku_id);
+    if (!pid) continue;
+    const cur = perProduct.get(pid) ?? { onHand: 0, reserved: 0 };
+    cur.onHand += Number((b as any).on_hand || 0);
+    cur.reserved += Number((b as any).reserved || 0);
+    perProduct.set(pid, cur);
+  }
+  for (const [pid, stock] of perProduct) {
+    for (const rowId of productToRows.get(pid) ?? []) out.set(rowId, stock);
+  }
+  return out;
 }
 
 export type AdminCategoryNode = {
