@@ -67,14 +67,11 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Orders", href: "/admin/orders" },
       { label: "Fulfillment", href: "/admin/fulfillment" },
       { label: "Returns & Issues", href: "/admin/returns" },
-      { label: "Inventory", href: "/admin/inventory" },
-      { label: "Product Catalog", href: "/admin/products" },
       { label: "Purchasing", href: "/admin/purchasing" },
       { label: "Shipping & Labels", href: "/admin/shipping" },
       { label: "Operations Reporting", href: "/admin/orders/reports" },
     ],
   },
-  { id: "inventory", label: "Inventory", icon: "Boxes", module: "inventory", href: "/admin/inventory" },
   {
     id: "accounting",
     label: "Accounting",
@@ -95,28 +92,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance" },
     ],
   },
-  {
-    id: "marketplace",
-    label: "Marketplace",
-    icon: "Store",
-    module: "catalog",
-    children: [
-      { label: "Marketplace Orders", href: "/admin/orders" },
-      { label: "Marketplace Listings", href: "/admin/products" },
-      { label: "Supplier Catalog", href: "/admin/catalog" },
-      { label: "Marketplace Fulfillment", href: "/admin/fulfillment" },
-      { label: "Marketplace Payments", href: "/admin/accounting/payments" },
-      { label: "Marketplace Returns", href: "/admin/returns" },
-      { label: "Marketplace Analytics", href: "/admin/analytics" },
-      { label: "Marketplace Settings", href: "/admin/ecommerce" },
-    ],
-  },
-  // Ad Center door (replication program, 2026-10-30). The card leads
-  // to /advertise — the advertiser sign-in door into the Ad Center
-  // portal (/ads), whose interior lands with the Ad Center transplant
-  // checkpoint. No `module`: there is no ads grant code in the
-  // permissions matrix yet, so like Dashboard and Help Center this
-  // section is visible to any admin.
+  // Ad Center door — the advertiser sign-in portal.
   { id: "ads", label: "Ad Center", icon: "Megaphone", href: "/advertise" },
   {
     id: "trust-safety",
@@ -124,7 +100,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "ShieldCheck",
     module: "trust_safety",
     children: [
-      { label: "Trust & Safety Overview", href: "/admin/trust" },
+      { label: "Overview", href: "/admin/trust" },
       { label: "Identity & Business Verification", href: "/admin/trust/verification" },
       { label: "Customer & Seller Risk", href: "/admin/trust/risk" },
       { label: "Disputes & Chargebacks", href: "/admin/trust/disputes" },
@@ -133,7 +109,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Compliance Documents", href: "/admin/trust/compliance" },
       { label: "Moderation", href: "/admin/trust/moderation" },
       { label: "Appeals", href: "/admin/trust/appeals" },
-      { label: "Trust & Safety Audit Log", href: "/admin/trust/audit" },
+      { label: "Audit Log", href: "/admin/trust/audit" },
     ],
   },
   {
@@ -176,17 +152,18 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   },
   {
     id: "ecommerce",
-    label: "Ecommerce",
+    label: "Ecommerce & Inventory",
     icon: "ShoppingBag",
     module: "ecommerce",
     children: [
       { label: "Overview", href: "/admin/ecommerce" },
+      { label: "Inventory", href: "/admin/inventory" },
+      { label: "Product Catalog", href: "/admin/products" },
       { label: "Product Collections", href: "/admin/ecommerce/collections" },
       { label: "Product Publishing", href: "/admin/ecommerce/publishing" },
-      { label: "Ecommerce Orders", href: "/admin/ecommerce/orders" },
       { label: "Shipping Settings", href: "/admin/ecommerce/shipping" },
-      { label: "Ecommerce Taxes", href: "/admin/ecommerce/taxes" },
-      { label: "Ecommerce Returns", href: "/admin/ecommerce/returns" },
+      { label: "Taxes", href: "/admin/ecommerce/taxes" },
+      { label: "Returns", href: "/admin/ecommerce/returns" },
     ],
   },
   {
@@ -202,36 +179,24 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   },
   {
     id: "admin-users",
-    label: "Admin Users",
+    label: "Admin Users & Settings",
     icon: "UserCog",
     module: "administration",
     children: [
       { label: "Users", href: "/admin/users" },
       { label: "Staff", href: "/admin/staff" },
       { label: "Roles & Permissions", href: "/admin/users/roles" },
-      { label: "Customer Portal Accounts", href: "/admin/users/portal-accounts" },
+      { label: "Portal Accounts", href: "/admin/users/portal-accounts" },
       { label: "Pending Invitations", href: "/admin/users/invitations" },
-    ],
-  },
-  {
-    id: "system",
-    label: "System",
-    icon: "Settings",
-    module: "administration",
-    children: [
-      { label: "System Overview", href: "/admin/system" },
       { label: "Organization", href: "/admin/system/organization" },
       { label: "Locations & Branches", href: "/admin/system/locations" },
       { label: "Brand & Identity", href: "/admin/system/brand" },
-      { label: "Users & Access", href: "/admin/users" },
       { label: "Operations Settings", href: "/admin/system/operations" },
-      { label: "Document Center", href: "/admin/system/documents" },
-      { label: "Location Management", href: "/admin/system/locations" },
       { label: "Financial Settings", href: "/admin/system/financial-settings" },
-      { label: "Integrations", href: "/admin/system/integrations" },
       { label: "System Health", href: "/admin/system/health" },
       { label: "Audit & Data Governance", href: "/admin/system/audit" },
       { label: "Security & 2FA", href: "/admin/system/security" },
+      { label: "Document Center", href: "/admin/system/documents" },
     ],
   },
   // No module code: the Help Center is visible to every signed-in

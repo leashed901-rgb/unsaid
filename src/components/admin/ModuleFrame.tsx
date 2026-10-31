@@ -19,11 +19,10 @@ import TrustShell from "@/components/admin/TrustShell";
 // mega menu is their only navigation.
 const FRAME_RULES: { prefixes: string[]; Shell: React.ComponentType<{ children: React.ReactNode }> }[] = [
   { prefixes: ["/admin/crm", "/admin/customers", "/admin/leads", "/admin/automation"], Shell: CrmShell },
-  { prefixes: ["/admin/orders", "/admin/fulfillment", "/admin/returns", "/admin/inventory", "/admin/purchasing", "/admin/shipping"], Shell: OrdersShell },
-  { prefixes: ["/admin/products", "/admin/catalog", "/admin/categories", "/admin/listings", "/admin/brands"], Shell: ProductsShell },
+  { prefixes: ["/admin/orders", "/admin/fulfillment", "/admin/returns", "/admin/purchasing", "/admin/shipping"], Shell: OrdersShell },
+  { prefixes: ["/admin/products", "/admin/catalog", "/admin/categories", "/admin/listings", "/admin/brands", "/admin/inventory", "/admin/ecommerce", "/admin/collections"], Shell: EcommerceShell },
   { prefixes: ["/admin/messages", "/admin/support"], Shell: SupportShell },
   { prefixes: ["/admin/integrations"], Shell: IntegrationsShell },
-  { prefixes: ["/admin/ecommerce"], Shell: EcommerceShell },
   { prefixes: ["/admin/website"], Shell: WebsiteShell },
   { prefixes: ["/admin/analytics", "/admin/reports"], Shell: AnalyticsShell },
   { prefixes: ["/admin/trust", "/admin/trust-safety"], Shell: TrustShell },

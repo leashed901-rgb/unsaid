@@ -164,13 +164,13 @@
 .f-tabstrip {
   flex: 0 0 auto; display: flex; align-items: flex-end; gap: 4px;
   padding: 6px 12px 0; background: #ececf1; border-bottom: 1px solid var(--f-line);
-  overflow-x: auto; min-height: 38px;
+  overflow: hidden; min-height: 38px;
 }
 .f-tab {
   display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
   padding: 8px 10px 8px 13px; border: 1px solid transparent; border-bottom: none;
   border-radius: 9px 9px 0 0; font-size: 12px; font-weight: 600; color: #6a6c78;
-  background: #e2e2ea; max-width: 190px; min-width: 104px; white-space: nowrap;
+  background: #e2e2ea; max-width: 200px; min-width: 48px; white-space: nowrap; flex: 0 1 auto;
 }
 .f-tab:hover { background: #eeeef4; color: var(--f-ink); }
 .f-tab.active { background: #f7f7fa; color: var(--f-ink); border-color: var(--f-line); }
