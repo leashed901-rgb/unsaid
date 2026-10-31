@@ -31,9 +31,12 @@ export async function POST(req: Request) {
   const client = await getPgWithRetry();
   try {
     await client.query("BEGIN");
+    // Licensee accounts are platform-managed (key auth, no Supabase
+    // user), so they satisfy ad_advertisers_identity_chk
+    // (is_system OR user_id IS NOT NULL) via is_system = true.
     const adv = await client.query<{ id: string }>(
-      `INSERT INTO public.ad_advertisers (display_name, status)
-       VALUES ($1, 'active') RETURNING id::text AS id`,
+      `INSERT INTO public.ad_advertisers (display_name, status, is_system)
+       VALUES ($1, 'active', true) RETURNING id::text AS id`,
       [displayName],
     );
     const adAdvertiserId = adv.rows[0].id;
