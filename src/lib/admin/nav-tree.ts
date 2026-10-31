@@ -76,6 +76,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Operations Reporting", href: "/admin/orders/reports" },
     ],
   },
+  { id: "inventory", label: "Inventory", icon: "Boxes", module: "inventory", href: "/admin/inventory" },
   {
     id: "accounting",
     label: "Accounting",
