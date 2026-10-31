@@ -28,7 +28,8 @@ function enrich(rawProducts: SupplierProduct[], pricing: Map<string, { minPrice:
       image: p.image_url || (p.images?.[0] ?? null),
       images: p.images,
       variantCount: pr?.variantCount ?? p.variant_count ?? 0,
-      minPrice: pr?.minPrice ?? null,
+      // Her set price for the listing wins over the supplier from-price.
+      minPrice: p.listing_price ?? pr?.minPrice ?? null,
       sizes: pr?.sizes ?? [],
       colors: pr?.colors ?? [],
     };
