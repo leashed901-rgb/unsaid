@@ -38,7 +38,7 @@ export function supportTicketReceivedHtml(d: SupportMailData): string {
     ],
     cta: { href: view(d), label: "View your support conversation" },
     note: "This is email, not live chat — replies land as our team works the queue. You'll get another email when we respond.",
-    reason: "You contacted All About Pawz support.",
+    reason: "You contacted UnSaid Memories support.",
   })
 }
 
@@ -56,7 +56,7 @@ export function supportAgentReplyHtml(d: SupportMailData & { replyText: string }
     ],
     rows: [{ label: "Ticket", value: d.ticketRef }],
     cta: { href: view(d), label: "Open your support conversation" },
-    reason: "You have an open support ticket with All About Pawz.",
+    reason: "You have an open support ticket with UnSaid Memories.",
   })
 }
 
@@ -73,7 +73,7 @@ export function supportReminderHtml(d: SupportMailData): string {
     rows: [{ label: "Ticket", value: d.ticketRef }],
     cta: { href: view(d), label: "Reply to your ticket" },
     note: "If everything's already sorted, just let us know in the thread and we'll close the ticket.",
-    reason: "You have an open support ticket with All About Pawz.",
+    reason: "You have an open support ticket with UnSaid Memories.",
   })
 }
 
@@ -90,15 +90,15 @@ export function supportResolvedHtml(d: SupportMailData & { outcome: "resolved" |
     ],
     rows: [{ label: "Ticket", value: d.ticketRef }],
     cta: { href: view(d), label: "View your support conversation" },
-    reason: "You had a support ticket with All About Pawz.",
+    reason: "You had a support ticket with UnSaid Memories.",
   })
 }
 
 export const SAMPLE_SUPPORT_MAIL: SupportMailData & { replyText: string; outcome: "resolved" } = {
   firstName: "Alex",
   ticketRef: "SUP-1042",
-  subject: "Question about my grooming appointment",
-  replyText: "Thanks for asking — we've moved your appointment to Saturday at 10am.",
+  subject: "Question about my order",
+  replyText: "Thanks for asking — we've shipped the replacement and it'll arrive Saturday.",
   outcome: "resolved",
 }
 
@@ -115,15 +115,15 @@ export function contactReceivedHtml(d: { firstName?: string; ticketRef?: string 
     heading: "We got your message",
     paragraphs: [
       d.firstName ? `Hi ${d.firstName},` : "Hi there,",
-      "Thanks for reaching out to All About Pawz. Your message has been received and is in our support queue — it opened a conversation with our team, and we'll reply to this email address, usually within one business day.",
+      "Thanks for reaching out to UnSaid Memories. Your message has been received and is in our support queue — it opened a conversation with our team, and we'll reply to this email address, usually within one business day.",
       ...(d.ticketRef
-        ? [`Your reference is <strong>${d.ticketRef}</strong> — quote it if you call or write in about this.`]
+        ? [`Your reference is <strong>${d.ticketRef}</strong> — quote it if you write in about this.`]
         : []),
-      "If it's urgent — a pet in distress, a same-day appointment — please call the salon instead of waiting on email.",
+      "If it's urgent — an urgent order issue — please contact us instead of waiting on email.",
     ],
     ...(d.ticketRef ? { rows: [{ label: "Reference", value: d.ticketRef }] } : {}),
     cta: { href: `${BRAND.url}/faq`, label: "Browse the FAQ" },
-    reason: "You sent a message through the All About Pawz contact form.",
+    reason: "You sent a message through the UnSaid Memories contact form.",
   })
 }
 
@@ -143,6 +143,6 @@ export function feedbackReceivedHtml(d: { firstName?: string; ticketRef?: string
         : []),
     ],
     ...(d.ticketRef ? { rows: [{ label: "Reference", value: d.ticketRef }] } : {}),
-    reason: "You shared feedback with All About Pawz.",
+    reason: "You shared feedback with UnSaid Memories.",
   })
 }

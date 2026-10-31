@@ -1,37 +1,38 @@
 // ---------------------------------------------------------------------------
-// UNSAID ADAPTER — transplant lane 2, 2026-10-30. This file REPLACES
-// AAPawZ's lib/pawz-auth.ts (1,591 lines); it is not a copy of it.
+// UnSaid Memories auth adapter — transplant lane 2, 2026-10-30. This file
+// REPLACES the legacy All-About-Pawz lib/pawz-auth.ts (1,591 lines); it is
+// not a copy of it.
 //
-// AAPawZ's pawz-auth is that platform's portal session system: HMAC
+// The legacy pawz-auth was that platform's portal session system: HMAC
 // session tokens (signSession / verifySessionToken), portal-user
-// resolution, and grant doors. Unsaid does not use that system —
+// resolution, and grant doors. UnSaid Memories does not use that system —
 // sessions are Supabase cookies and the one admin gate is
 // lib/admin/gate.ts (portal_users + SUPABASE_TENANT_ID env tenant).
 // Porting the session machinery would have created a second auth
-// system inside Unsaid, so only the small surface the transplanted
-// routes actually import is implemented here, on Unsaid's own stack:
+// system inside UnSaid Memories, so only the small surface the transplanted
+// routes actually import is implemented here, on UnSaid Memories's own stack:
 //
 //   getSupabaseAdmin / getSupabaseAnon / supabaseConfigured
-//     — generic Supabase client factories (AAPawZ implementations,
-//       which read the same env names Unsaid already uses).
-//   isSupabaseAdmin — admin check against Unsaid's stores
+//     — generic Supabase client factories (legacy implementations,
+//       which read the same env names UnSaid Memories already uses).
+//   isSupabaseAdmin — admin check against UnSaid Memories's stores
 //       (platform_admins, portal_users, tenant_memberships), fail-closed.
-//   findAuthUserByEmail — AAPawZ implementation (Supabase admin API).
+//   findAuthUserByEmail — legacy implementation (Supabase admin API).
 //   SESSION_COOKIE_NAME / SessionPayload / verifySessionToken
-//     — kept for contract compatibility. Unsaid never mints pawz
+//     — kept for contract compatibility. UnSaid Memories never mints pawz
 //       session tokens, so verifySessionToken fails closed (null) by
 //       design: the pawz-session legs of transplanted routes
 //       (impersonation/enter, onboarding/_shared, subscriptions/offers)
-//       stay inert until an Unsaid-native bridge replaces them; those
-//       routes' own requireAdminApi gates still apply.
+//       stay inert until an UnSaid Memories-native bridge replaces them;
+//       those routes' own requireAdminApi gates still apply.
 //   resolvePortalUser — THE BRIDGE LANDED 2026-10-30 (evening): resolves
-//       a Supabase auth user from Unsaid's own stores (platform_admins,
-//       portal_users, tenant_memberships, live identity_grants) into the
-//       ResolvedPortalUser shape the imported chrome consumes. This is
-//       what lets /api/session/bootstrap answer a real user for a
-//       Supabase sign-in; before it, every (portals) page hung on the
-//       shell's loading skeleton. Fail-closed is preserved: a user with
-//       no staff source still resolves to null.
+//       a Supabase auth user from UnSaid Memories's own stores
+//       (platform_admins, portal_users, tenant_memberships, live
+//       identity_grants) into the ResolvedPortalUser shape the imported
+//       chrome consumes. This is what lets /api/session/bootstrap answer
+//       a real user for a Supabase sign-in; before it, every (portals)
+//       page hung on the shell's loading skeleton. Fail-closed is
+//       preserved: a user with no staff source still resolves to null.
 // ---------------------------------------------------------------------------
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -61,7 +62,7 @@ const MEMBERSHIP_ADMIN_ROLES = ["owner", "admin", "manager"];
 const PORTAL_ADMIN_ROLES = ["owner", "admin", "platform_admin"];
 
 /**
- * True when Supabase marks this auth user as an admin in Unsaid's
+ * True when Supabase marks this auth user as an admin in UnSaid Memories's
  * stores: a platform_admins row, an active portal_users row with an
  * admin role, or an active owner/admin/manager tenant membership.
  * Fail-closed: any store that errors or is absent simply doesn't grant.
@@ -87,7 +88,7 @@ export async function isSupabaseAdmin(authUserId: string): Promise<boolean> {
 
 export async function findAuthUserByEmail(admin: SupabaseClient, email: string) {
   // Primary path: O(1) RPC against auth.users (migration 0008 in
-  // AAPawZ; present wherever that migration has been applied).
+  // the legacy platform; present wherever that migration has been applied).
   try {
     const { data, error } = await admin
       .rpc("get_auth_user_by_email", { p_email: email });
@@ -143,15 +144,23 @@ export interface SessionPayload {
 }
 
 export function verifySessionToken(_token: string | undefined | null): SessionPayload | null {
-  // Unsaid never mints pawz session tokens, so no presented token can
-  // verify. Fail closed; do not reintroduce the HMAC session system.
+  // UnSaid Memories never mints pawz session tokens, so no presented token
+  // can verify. Fail closed; do not reintroduce the HMAC session system.
   return null;
 }
 
 // --- Session-system surface the transplanted impersonation/tenants code
-// imports. Types are AAPawZ's (types carry no behavior); the functions
-// stay fail-closed per the header: Unsaid does not resolve pawz portal
-// users and never mints pawz session tokens.
+// imports. Types are the legacy platform's (types carry no behavior); the
+// functions stay fail-closed per the header: UnSaid Memories does not
+// resolve pawz portal users and never mints pawz session tokens.
+//
+// E-COMMERCE CLEANUP (deferred): the PortalRole union below still carries
+// "groomer" | "vet" | "pharmacy" because lib/admin/impersonation.ts (line
+// ~222) declares its own local role/scope union that includes those values
+// and assigns it into IdentityGrant/ResolvedPortalUser. Narrowing PortalRole
+// here without also narrowing that local type would fail TypeScript
+// compilation. Removing the legacy values is a follow-up that lands
+// alongside the impersonation surface being rewritten for e-commerce.
 export type PortalRole = "admin" | "groomer" | "customer" | "seller" | "vet" | "pharmacy" | "advertiser" | "affiliate";
 
 export interface ImpersonationClaim {
@@ -189,8 +198,8 @@ export interface ResolvedPortalUser {
   impersonation?: ImpersonationClaim;
 }
 
-/** Pure payload→user field mapping (AAPawZ implementation). Unreachable
- *  in practice: verifySessionToken never returns a payload in Unsaid. */
+/** Pure payload→user field mapping (legacy implementation). Unreachable
+ *  in practice: verifySessionToken never returns a payload in UnSaid Memories. */
 export function sessionFromPayload(p: SessionPayload): ResolvedPortalUser {
   return {
     authUserId: p.sub,
@@ -218,13 +227,13 @@ export function sessionCookieOptions(_reqHost?: string | null) {
   };
 }
 
-/** Unsaid-native bridge (2026-10-30): resolve a Supabase auth user into
+/** UnSaid Memories-native bridge (2026-10-30): resolve a Supabase auth user into
  *  the portal-user shape the imported chrome consumes (bootstrap,
  *  portal-session). Sources, strongest first: a platform_admins row
  *  (its user_id references portal_users.id — gate-verified), active
  *  portal_users staff rows, admin-family tenant_memberships; live
  *  identity_grants, when present, take over via refreshSessionGrants
- *  exactly as on the pawz-cookie path. Unsaid's portal_users are
+ *  exactly as on the pawz-cookie path. UnSaid Memories's portal_users are
  *  staff-only today (portal='admin'; role_type carries the staff role
  *  and is kept as membershipRole; module access stays the server
  *  gate's job). No source -> null: fail-closed for strangers. */
@@ -315,18 +324,21 @@ export async function resolvePortalUser(authUserId: string): Promise<ResolvedPor
   }
 }
 
-/** Minting pawz session tokens is not part of Unsaid. Throws so any
+/** Minting pawz session tokens is not part of UnSaid Memories. Throws so any
  *  caller fails loudly instead of issuing an unverifiable token. */
 export function signSession(_user: ResolvedPortalUser, _ttlSeconds?: number): string {
-  throw new Error("signSession is not available in Unsaid: pawz session tokens are not minted here.");
+  throw new Error("signSession is not available in UnSaid Memories: pawz session tokens are not minted here.");
 }
 
 // ---------------------------------------------------------------------------
-// Grant-door helpers (ported from AAPawZ lib/pawz-auth at the 2026-10-30
+// Grant-door helpers (ported from the legacy lib/pawz-auth at the 2026-10-30
 // wholesale import — /api/session/bootstrap imports these). Semantics are
-// AAPawZ's verbatim; ONE deviation: refreshSessionGrants does not adjoin an
-// affiliate grant (Affiliate is owner-excluded in Unsaid; the affiliate door
-// row stays in the meta map as data but no grant can ever carry it here).
+// the legacy platform's verbatim; ONE deviation: refreshSessionGrants does
+// not adjoin an affiliate grant (Affiliate is owner-excluded in UnSaid
+// Memories; the affiliate door row stays in the meta map as data but no
+// grant can ever carry it here). The vet/pharmacy doors below were DROPPED
+// in the e-commerce cleanup — the storefront has no telemedicine surface,
+// so a grant claiming those scopes has nowhere to land.
 // ---------------------------------------------------------------------------
 
 export interface GrantDoor {
@@ -341,8 +353,6 @@ const GRANT_DOOR_META: Record<string, { label: string; destination: string; door
   employee: { label: "Employee Portal", destination: "/employee/dashboard", door: "/employee" },
   customer: { label: "Customer Portal", destination: "/customer/dashboard", door: "/access-customer" },
   seller: { label: "Seller Center", destination: "/seller/dashboard", door: "/access-seller" },
-  vet: { label: "Vet Portal", destination: "/vet/dashboard", door: null },
-  pharmacy: { label: "Pharmacy Portal", destination: "/vet/pharmacy", door: null },
   ads: { label: "Ad Center", destination: "/ads", door: null },
   affiliate: { label: "Affiliate Portal", destination: "/affiliate/dashboard", door: "/affiliate/signin" },
 };

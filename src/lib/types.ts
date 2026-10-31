@@ -1,7 +1,14 @@
 // ---------------------------------------------------------------------------
-// DawgNavSection — the union of every admin/customer/groomer/seller sidebar
-// section id. Kept here (the shared types module) so every portal page +
-// component imports the same union. Adding a new admin route? add its id here.
+// DawgNavSection — the union of every admin/customer/seller sidebar section
+// id. Kept here (the shared types module) so every portal page + component
+// imports the same union. Adding a new admin route? add its id here.
+//
+// NOTE (e-commerce cleanup, deferred): the legacy booking/grooming section
+// ids "pets" | "appointments" | "grooming-records" are still members of this
+// union because Header/Sidebar/ModuleNav/DashboardView and ~10 other files
+// type their nav-item ids against DawgNavSection. Removing them here would
+// break those files; they will be removed in a follow-up that also drops the
+// nav items themselves.
 // ---------------------------------------------------------------------------
 export type DawgNavSection =
   | "dashboard"
@@ -341,7 +348,11 @@ export interface LocationItem {
   isDefault: boolean;
 }
 
-export type UserRole = 'admin' | 'groomer' | 'customer' | 'seller' | 'vet' | 'pharmacy';
+// UserRole is the e-commerce role vocabulary: the marketplace admin, the
+// buying customer, and the third-party seller. (Legacy groomer / vet /
+// pharmacy values were dropped when the platform moved off pet/grooming;
+// they are kept out of this union because no e-commerce flow grants them.)
+export type UserRole = 'admin' | 'customer' | 'seller';
 
 export interface AuthUser {
   id: string;

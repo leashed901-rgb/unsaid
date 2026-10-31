@@ -7,26 +7,29 @@
 //
 // ROLE VOCABULARY (DOCX §1 / Roles sheet — the defined vocabulary, and
 // the ONLY role words guards may use):
-//   salon admin, salon operator, platform admin, accountant, groomer,
-//   customer, learner, seller, vet, pharmacy, affiliate, advertiser.
+//   platform admin, accountant, customer, learner, seller, pharmacy,
+//   affiliate, advertiser.
 // No other role word may be introduced by a guard. (Standing rule:
 // contradictory role words may be renamed to the defined term; sellers
-// stay sellers. The front_desk seat and string are untouched — the
-// operator lens carries that work, per the open owner decision.)
+// stay sellers.)
 //
-// SALON ADMIN == SALON OPERATOR (one audience, two lens-hats). Both keys
-// point at the SAME array (SALON_CAPABILITIES, not a copy), so the two
-// hats can never diverge for the same human. The hats differ only in
-// the LENS (M2 projector: manager vs operator words/fields), never in
-// what the person may do.
+// E-COMMERCE CLEANUP: the salon-admin / salon-operator / groomer / vet
+// roles and the pet.* / appointments / staff_groomer_management
+// capability codes were DROPPED when the platform moved off pet
+// grooming, appointments, and telemedicine. The legacy code paths in
+// lib/capabilities/guards.ts still push these role strings at runtime
+// (definedRolesForWord maps "groomer" / "vet" / "owner" / "manager"
+// onto them); capabilitiesForRole now returns [] for those role
+// strings because they are no longer keys in ROLE_CAPABILITIES. A
+// follow-up will collapse definedRolesForWord onto the e-commerce
+// vocabulary; this file's role set is the contract, not that mapping.
 //
 // DERIVATION (auditable, not invented):
 //   · Base: the workbook's Actions sheet (296 rows → 87 object.verb
-//     cells), grouped by portal × audience: admin/owner → salon,
+//     cells), grouped by portal × audience: admin/owner → platform,
 //     affiliate/partner → affiliate, seller/partner → seller,
-//     customer/owner → customer, employee/provider + telemed/provider
-//     → groomer/vet, ads/partner → advertiser, admin/platform →
-//     platform admin.
+//     customer/owner → customer, ads/partner → advertiser,
+//     admin/platform → platform admin.
 //   · The 32 M1-only cells (in platform_capabilities but in no Actions
 //     row) are assigned here by object, so the map covers all 119 live
 //     capability rows, not just the 87 action cells.
@@ -38,24 +41,19 @@
 //     marketplace, and requireAdminApi previously passed platform
 //     admins everywhere — anything narrower would newly deny an admin
 //     flow M3 must preserve.
-//   · agent is a LENS, not a role (it is not in the 12-role
-//     vocabulary above), so it has no entry in ROLE_CAPABILITIES:
-//     what an agent may do is the agent COLUMN of the §3.3 matrix
-//     (transitions.ts), intersected with its principal's roles, and
-//     purpose policy is M6's job, not M3's. No agent actor exists
-//     live yet.
+//   · agent is a LENS, not a role (it is not in the role vocabulary
+//     above), so it has no entry in ROLE_CAPABILITIES: what an agent
+//     may do is the agent COLUMN of the §3.3 matrix (transitions.ts),
+//     intersected with its principal's roles, and purpose policy is
+//     M6's job, not M3's. No agent actor exists live yet.
 // ===========================================================================
 
 export const ROLE_VOCABULARY = [
-  "salon admin",
-  "salon operator",
   "platform admin",
   "accountant",
-  "groomer",
   "customer",
   "learner",
   "seller",
-  "vet",
   "pharmacy",
   "affiliate",
   "advertiser",
@@ -68,7 +66,6 @@ export type DefinedRole = (typeof ROLE_VOCABULARY)[number];
  *  platform_capabilities at runtime. */
 export const ALL_CAPABILITY_CODES = [
   "party.amend", "party.automate", "party.converse", "party.discover", "party.draft", "party.inspect", "party.measure",
-  "pet.amend", "pet.draft", "pet.inspect",
   "offering.amend", "offering.automate", "offering.converse", "offering.discover", "offering.draft", "offering.inspect", "offering.measure", "offering.publish", "offering.verify",
   "commitment.amend", "commitment.automate", "commitment.converse", "commitment.discover", "commitment.draft", "commitment.inspect", "commitment.measure", "commitment.settle", "commitment.transition",
   "order.amend", "order.automate", "order.converse", "order.discover", "order.draft", "order.enforce", "order.inspect", "order.measure", "order.publish", "order.settle", "order.transition", "order.verify",
@@ -98,17 +95,16 @@ export const ALL_CAPABILITY_CODES = [
   "platform.impersonate",
 ] as const;
 
-/** The salon set: everything a salon does (commitment, party, pet,
- *  fulfillment, order, offering, money, communication, org, insight,
- *  evidence, supply, workflow) EXCEPT the platform-only verbs: enforce
- *  (restrict/remove — a platform act), governance, agreement,
- *  ai_system, relationship (grants) and content publishing. Money
- *  enforce is excluded with order enforce: a salon operator settles
- *  and refunds (money.settle) but does not restrict/remove accounts. */
+/** The legacy salon set is retained here as DEAD CODE for backward
+ *  compatibility with any external reader that still imports it by name.
+ *  The "salon admin" / "salon operator" / "groomer" / "vet" roles that
+ *  pointed at it were dropped in the e-commerce cleanup, so nothing in
+ *  ROLE_CAPABILITIES below references it anymore. The pet.* capability
+ *  codes that used to live in it have been removed (the platform has no
+ *  pet/patient surface). */
 const SALON_CAPABILITIES: readonly string[] = [
   "commitment.amend", "commitment.automate", "commitment.converse", "commitment.discover", "commitment.draft", "commitment.inspect", "commitment.measure", "commitment.settle", "commitment.transition",
   "party.amend", "party.automate", "party.converse", "party.discover", "party.draft", "party.inspect", "party.measure",
-  "pet.amend", "pet.draft", "pet.inspect",
   "fulfillment.amend", "fulfillment.automate", "fulfillment.converse", "fulfillment.discover", "fulfillment.draft", "fulfillment.inspect", "fulfillment.measure", "fulfillment.publish", "fulfillment.transition", "fulfillment.verify",
   "order.amend", "order.automate", "order.converse", "order.discover", "order.draft", "order.inspect", "order.measure", "order.publish", "order.settle", "order.transition", "order.verify",
   "offering.amend", "offering.automate", "offering.converse", "offering.discover", "offering.draft", "offering.inspect", "offering.measure", "offering.publish", "offering.verify",
@@ -119,16 +115,10 @@ const SALON_CAPABILITIES: readonly string[] = [
   "evidence.amend", "evidence.discover", "evidence.draft", "evidence.inspect", "evidence.measure",
   "supply.draft", "supply.inspect", "supply.measure", "supply.publish",
   "workflow.amend", "workflow.transition", "workflow.verify",
-  // M5: both salon hats hold platform.impersonate (tenant-scoped) —
-  // the SAME array serves both hats, so the impersonation power can
-  // never diverge between them. Platform admin holds it via ALL.
   "platform.impersonate",
 ];
 
 export const ROLE_CAPABILITIES: Record<DefinedRole, readonly string[]> = {
-  // SAME array object for both hats — never two sets that could diverge.
-  "salon admin": SALON_CAPABILITIES,
-  "salon operator": SALON_CAPABILITIES,
   "platform admin": ALL_CAPABILITY_CODES,
   accountant: [
     "money.amend", "money.automate", "money.converse", "money.discover", "money.draft", "money.enforce", "money.inspect", "money.measure", "money.publish", "money.settle", "money.transition", "money.verify",
@@ -137,22 +127,12 @@ export const ROLE_CAPABILITIES: Record<DefinedRole, readonly string[]> = {
     "insight.discover", "insight.measure", "insight.publish",
     "party.inspect", "org.inspect",
   ],
-  groomer: [
-    "commitment.amend", "commitment.converse", "commitment.discover", "commitment.draft", "commitment.inspect", "commitment.transition",
-    "fulfillment.amend", "fulfillment.draft", "fulfillment.inspect", "fulfillment.transition",
-    "org.inspect",
-    "party.inspect",
-    "pet.amend", "pet.inspect",
-    "evidence.draft", "evidence.inspect",
-    "communication.converse", "communication.inspect",
-  ],
   customer: [
     "commitment.amend", "commitment.automate", "commitment.inspect", "commitment.transition",
     "fulfillment.transition",
     "money.discover", "money.draft", "money.settle",
     "order.inspect",
     "party.amend", "party.automate", "party.converse", "party.discover", "party.draft", "party.inspect",
-    "pet.amend", "pet.draft", "pet.inspect",
     "evidence.draft", "evidence.inspect",
     "communication.converse", "communication.inspect",
   ],
@@ -177,15 +157,6 @@ export const ROLE_CAPABILITIES: Record<DefinedRole, readonly string[]> = {
     "party.amend", "party.discover", "party.inspect",
     "supply.draft", "supply.inspect", "supply.measure", "supply.publish",
     "agreement.amend", "agreement.draft", "agreement.verify",
-  ],
-  vet: [
-    "commitment.amend", "commitment.converse", "commitment.discover", "commitment.inspect", "commitment.settle", "commitment.transition",
-    "pet.amend", "pet.draft", "pet.inspect",
-    "evidence.draft", "evidence.inspect", "evidence.verify",
-    "communication.converse", "communication.inspect",
-    "money.inspect", "money.settle",
-    "org.inspect", "party.inspect",
-    "content.draft", "content.inspect",
   ],
   pharmacy: [
     "offering.draft", "offering.inspect",
@@ -237,8 +208,7 @@ export function isDefinedRole(role: string): role is DefinedRole {
 // hold for the module leg to pass.
 // ---------------------------------------------------------------------------
 export const MODULE_CAPABILITIES: Record<string, readonly string[]> = {
-  appointments: ["commitment.amend", "commitment.converse", "commitment.discover", "commitment.draft", "commitment.inspect", "commitment.measure", "commitment.settle", "commitment.transition"],
-  customers: ["party.amend", "party.converse", "party.discover", "party.draft", "party.inspect", "party.measure", "pet.amend", "pet.draft", "pet.inspect"],
+  customers: ["party.amend", "party.converse", "party.discover", "party.draft", "party.inspect", "party.measure"],
   communications: ["communication.amend", "communication.automate", "communication.converse", "communication.discover", "communication.draft", "communication.inspect", "communication.measure", "communication.verify"],
   payments: ["money.draft", "money.inspect", "money.settle"],
   invoices: ["money.draft", "money.inspect"],
@@ -259,7 +229,6 @@ export const MODULE_CAPABILITIES: Record<string, readonly string[]> = {
   lms: ["content.draft", "content.inspect", "evidence.draft", "evidence.inspect"],
   policies: ["governance.automate", "governance.draft", "governance.inspect", "governance.measure", "governance.publish"],
   docs: ["evidence.amend", "evidence.discover", "evidence.draft", "evidence.inspect"],
-  staff_groomer_management: ["org.amend", "org.discover", "org.draft", "org.inspect", "relationship.draft"],
   administration: ["governance.automate", "governance.draft", "governance.inspect", "governance.measure", "governance.publish", "org.amend"],
   accounting: ["money.amend", "money.converse", "money.discover", "money.draft", "money.inspect", "money.measure", "money.publish", "money.settle", "money.transition", "money.verify"],
   ai_ops: ["ai_system.amend", "ai_system.draft", "ai_system.inspect"],
@@ -267,7 +236,7 @@ export const MODULE_CAPABILITIES: Record<string, readonly string[]> = {
   support: ["communication.converse", "communication.inspect", "evidence.inspect"],
   telemed: ["commitment.amend", "commitment.inspect", "commitment.transition", "evidence.verify"],
   social: ["content.amend", "content.converse", "content.draft", "content.inspect"],
-  vet: ["commitment.amend", "commitment.inspect", "pet.amend", "pet.inspect", "evidence.verify"],
+  vet: ["commitment.amend", "commitment.inspect", "evidence.verify"],
 };
 
 // ---------------------------------------------------------------------------
