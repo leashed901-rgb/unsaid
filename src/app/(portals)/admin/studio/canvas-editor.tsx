@@ -107,6 +107,7 @@ import type {
   StageMockupTemplate,
   StagePrintSpec,
 } from "@/lib/fabric/product-stage";
+import { nodeBounds } from "@/lib/fabric/preflight";
 
 export interface CanvasEditorHandle {
   /** Reset the view-only pan/zoom transform (wheel/space-drag) to 1:1. */
@@ -823,6 +824,46 @@ export function boxSpillsArea(
     box.x + box.w > area.x + area.width + SPILL_EPS ||
     box.y + box.h > area.y + area.height + SPILL_EPS
   );
+}
+
+/**
+ * A saved design node's box in stage design units — the pure,
+ * Konva-free equivalent of the live spill test's `stageBoxOfNode`
+ * (which converts a rendered node's Konva client rect into the same
+ * stage units). A saved design has no Konva nodes to measure, so the
+ * node's design-space bounds (nodeBounds, lib/fabric/preflight —
+ * the one shared bounds implementation) are mapped through the
+ * SAME affine the canvas renders through: StageArtworkGroups nests
+ * the frame group (x/y + uniform `frame.scale`) around the
+ * design-map group (x/y + `designMap.scaleX/scaleY`), so a
+ * design-space point p lands at
+ *   frame.pos + frame.scale × (designMap.pos + designMap.scale × p)
+ * in stage units. Consumers test the result with boxSpillsArea
+ * against `layout.areaStageRect` — exactly the rect and tolerance
+ * the live canvas spill warning uses, so a fit verdict computed
+ * from saved JSON (e.g. the Publish wizard's Step 2) is the canvas's
+ * own verdict, not a parallel one in different units.
+ */
+export function designNodeStageBox(
+  node: DesignNode,
+  layout: StageLayout,
+): StageBox {
+  const b = nodeBounds(node);
+  const { frame, designMap } = layout;
+  const px = (v: number) =>
+    frame.x + frame.scale * (designMap.x + designMap.scaleX * v);
+  const py = (v: number) =>
+    frame.y + frame.scale * (designMap.y + designMap.scaleY * v);
+  const x0 = px(b.x);
+  const x1 = px(b.x + b.w);
+  const y0 = py(b.y);
+  const y1 = py(b.y + b.h);
+  return {
+    x: Math.min(x0, x1),
+    y: Math.min(y0, y1),
+    w: Math.abs(x1 - x0),
+    h: Math.abs(y1 - y0),
+  };
 }
 
 /**

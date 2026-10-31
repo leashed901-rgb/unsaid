@@ -45,13 +45,27 @@
  *   - DPI: auditDesign() from lib/fabric/dpi (the production
  *     auditor), run per side against the CAPTURED spec exactly as
  *     design-studio.tsx's audit does (spec override on the template).
- *   - Print-area fit + stored-artwork readiness: runPreflight() from
+ *   - Print-area fit: the CANVAS's own computation, never a
+ *     parallel one (CP2a). Per designed side the wizard resolves
+ *     the canvas's stage layout — computeStageLayout() from
+ *     canvas-editor over the captured stage, with the same design
+ *     zone the editor uses (the catalog template's trim) — maps
+ *     each saved node's bounds into stage units with
+ *     designNodeStageBox(), and tests them with the canvas's
+ *     boxSpillsArea() against layout.areaStageRect, the exact rect
+ *     and tolerance the live spill warning uses. (CP1 instead ran
+ *     preflight's design-units trim test here: different units,
+ *     different rect, different tolerance than the canvas, so a
+ *     design that fit on the canvas failed this step.) Only where
+ *     a side has NO captured template layout — the canvas draws
+ *     its standard stage there and runs no spill test — does
+ *     runPreflight()'s trim verdict stand in for that side.
+ *   - Stored-artwork readiness: runPreflight() from
  *     lib/fabric/preflight against the saved design + the catalog
  *     template; Step 2 consumes its artwork/print issues only (its
  *     title/price/category issues belong to Steps 1/4 and are not
  *     double-gated here). The per-item bounds listed under the fit
- *     check come from preflight's own exported nodeBounds() — one
- *     bounds implementation.
+ *     check are measured by the same computation that gates it.
  *   - Spec presence: where no captured spec exists the check FAILS
  *     in plain words. Specs are captured ahead of time into Supabase
  *     (publish-wizard-spec data layer); a missing capture is never
@@ -60,7 +74,13 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { stageSpecForSide } from "../canvas-editor";
+import {
+  boxSpillsArea,
+  computeStageLayout,
+  designNodeStageBox,
+  stageSpecForSide,
+  type StageLayout,
+} from "../canvas-editor";
 import { auditDesign, TARGET_DPI } from "@/lib/fabric/dpi";
 import {
   asCanvasStateV2,
@@ -285,6 +305,28 @@ export default function PublishWizard() {
     ? sideSpecs.map((h) => h.spec.capturedAt).sort()[0]
     : null;
 
+  /* The canvas's stage layout per designed side (CP2a) — the same
+   * resolution the editor performs: computeStageLayout over the
+   * captured stage with the design zone the editor authors against
+   * (templateMeta.stage.trim in canvas-editor). Null for a side
+   * with no captured template (or no stage at all): the canvas
+   * draws its standard stage there and runs no spill test, so the
+   * fit gate falls back to preflight's trim verdict for that side
+   * only. One layout map feeds both the fit gate and the per-item
+   * bounds panel below, so they can never disagree. */
+  const layoutBySide = useMemo(() => {
+    const map = new Map<Surface, StageLayout | null>();
+    if (!template) return map;
+    for (const s of designedSides) {
+      map.set(
+        s,
+        stage ? computeStageLayout(stage, s, template.stage.trim) : null,
+      );
+    }
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, template, canvasState]);
+
   /* ---- Step 2 — the checks (existing logic only) ---- */
   const checks: PrintCheck[] = useMemo(() => {
     const out: PrintCheck[] = [];
@@ -314,7 +356,10 @@ export default function PublishWizard() {
     /* Preflight (lib/fabric/preflight) against the saved design +
      * the catalog template — the review route's own check. Step 2
      * consumes its artwork/print issues; title, price, category and
-     * product-binding issues belong to Steps 1 and 4. */
+     * product-binding issues belong to Steps 1 and 4. Its fit
+     * verdict gates only designed sides with no captured template
+     * layout — sides with a layout are gated by the canvas's own
+     * spill computation (check 3 below, CP2a). */
     const preflight = template
       ? runPreflight(
           {
@@ -452,19 +497,44 @@ export default function PublishWizard() {
         });
       }
 
-      /* 3 — Print-area fit, gated on preflight's verdict; the items
-       * listed in the panel below are measured with preflight's own
-       * nodeBounds against the same trim the preflight uses. */
-      const fitErrors = artworkErrors.filter((i) =>
-        i.message.includes("extends outside the print area"),
-      );
+      /* 3 — Print-area fit, gated on the CANVAS's own verdict
+       * (CP2a): each saved node's box in stage units
+       * (designNodeStageBox) tested with boxSpillsArea against the
+       * side's captured print-area rect (layout.areaStageRect) —
+       * the same rect, units and tolerance as the live spill
+       * warning on the canvas. Preflight's trim verdict stands in
+       * ONLY for a designed side with no captured template layout
+       * (the canvas runs no spill test there); its fit errors for
+       * sides WITH a layout are superseded, never double-counted. */
+      const fitMessages: string[] = [];
+      for (const s of designedSides) {
+        const layout = layoutBySide.get(s) ?? null;
+        if (!layout) continue;
+        for (const n of sides[s]) {
+          if (
+            boxSpillsArea(
+              designNodeStageBox(n, layout),
+              layout.areaStageRect,
+            )
+          ) {
+            fitMessages.push(
+              `“${n.name}” extends outside the print area on the ${s} — it would be clipped in production.`,
+            );
+          }
+        }
+      }
+      for (const i of artworkErrors) {
+        if (!i.message.includes("extends outside the print area")) continue;
+        if (i.surface && layoutBySide.get(i.surface)) continue;
+        fitMessages.push(i.message);
+      }
       out.push({
         id: "fit",
         title: "Artwork fits the print area",
-        status: fitErrors.length ? "fail" : "pass",
+        status: fitMessages.length ? "fail" : "pass",
         blocking: true,
-        detail: fitErrors.length
-          ? fitErrors.map((i) => i.message).join(" ")
+        detail: fitMessages.length
+          ? fitMessages.join(" ")
           : "Every item sits inside the print area — nothing will be clipped off in production.",
       });
 
@@ -499,18 +569,34 @@ export default function PublishWizard() {
 
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, designMissing, canvasState, template, stage, printFiles]);
+  }, [design, designMissing, canvasState, template, stage, printFiles, layoutBySide]);
 
   const step2Pass = checks.every((c) => !c.blocking || c.status === "pass");
 
-  /* Per-item bounds for the fit panel — nodeBounds (preflight's own
-   * exported geometry) against the template trim preflight checks. */
+  /* Per-item bounds for the fit panel — measured by the SAME
+   * computation that gates the fit check above (CP2a): with a
+   * captured layout, the node's stage-units box (designNodeStageBox)
+   * against the layout's print-area rect (boxSpillsArea); without
+   * one, preflight's nodeBounds against the template trim, matching
+   * the fallback gate for that side. */
   const boundsRows = useMemo(() => {
     if (!template) return [];
     const trim = template.stage.trim;
     const rows: { side: Surface; name: string; inside: boolean; text: string }[] = [];
     for (const s of designedSides) {
+      const layout = layoutBySide.get(s) ?? null;
       for (const n of sides[s]) {
+        if (layout) {
+          const box = designNodeStageBox(n, layout);
+          const area = layout.areaStageRect;
+          rows.push({
+            side: s,
+            name: n.name,
+            inside: !boxSpillsArea(box, area),
+            text: `${s}: “${n.name}” — ${Math.round(box.w)}×${Math.round(box.h)} of the ${Math.round(area.width)}×${Math.round(area.height)} print area`,
+          });
+          continue;
+        }
         const b = nodeBounds(n);
         const inside =
           b.x >= trim.x - 1 &&
@@ -527,7 +613,7 @@ export default function PublishWizard() {
     }
     return rows;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [template, canvasState]);
+  }, [template, canvasState, layoutBySide]);
 
   /* ---- Stepper header ---- */
   const stepState = (n: number): "done" | "current" | "todo" =>

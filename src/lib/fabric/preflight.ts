@@ -126,7 +126,16 @@ export function nodeBounds(n: DesignNode): { x: number; y: number; w: number; h:
   switch (n.kind) {
     case "text": {
       const sx = span(n.x, n.width, n.scaleX);
-      const sy = span(n.y, n.fontSize * 1.3, n.scaleY);
+      // Height = the canvas's own rendered height: TextNodeView
+      // (canvas-editor) renders Konva Text with
+      // lineHeight = node.lineHeight ?? 1.15, and Konva's text box
+      // is fontSize × lineHeight per line. The previous fixed 1.3
+      // factor overstated single-line text height, so text the
+      // canvas measured as fitting the print area failed this
+      // bounds check (Publish wizard CP2a root cause). One line is
+      // the model here, as before — glyph wrapping is not measured
+      // in this pure helper.
+      const sy = span(n.y, n.fontSize * (n.lineHeight ?? 1.15), n.scaleY);
       return { x: sx.start, y: sy.start, w: sx.size, h: sy.size };
     }
     case "rect":
