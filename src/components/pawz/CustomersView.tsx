@@ -245,7 +245,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   // Quick View Rail (Right side drawer) - Closed by default on entry
   const [selectedCustomerForRail, setSelectedCustomerForRail] = useState<ExtendedCustomerRecord | null>(null);
   const [isRailOpen, setIsRailOpen] = useState(false);
-  const [railActiveTab, setRailActiveTab] = useState<'overview' | 'pets' | 'appointments' | 'history' | 'payments'>('overview');
+  const [railActiveTab, setRailActiveTab] = useState<'overview' | 'appointments' | 'history' | 'payments'>('overview');
 
   // Unified Global Quick Actions Modal State
   const [isQuickActionsModalOpen, setIsQuickActionsModalOpen] = useState(false);
@@ -568,10 +568,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         email: newCustForm.email.trim(),
         phone: newCustForm.phone.trim() || '—',
         address: `${newCustForm.address.trim()}, ${newCustForm.city.trim()}, ${newCustForm.state.trim()} ${newCustForm.postalCode.trim()}`,
-        pets: [],
-        petCount: 0,
-        petPhotos: [],
-        petDetails: [],
         lastVisit: 'No visits yet',
         totalSpent: 0,
         lifetimeValue: 0,
@@ -615,8 +611,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     if (search.trim()) {
       const q = search.toLowerCase();
       const match = c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q)
-        || c.phone?.includes(q) || c.address?.toLowerCase().includes(q)
-        || c.pets?.some((pt) => pt.toLowerCase().includes(q));
+        || c.phone?.includes(q) || c.address?.toLowerCase().includes(q);
       if (!match) return false;
     }
     const cutoff30d = Date.now() - 30 * 24 * 3600 * 1000;
@@ -929,7 +924,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           ]}
           title="Customers"
           badge={`${metrics.total.toLocaleString()} Total`}
-          description="Manage client profiles, pet records, visit history, and outstanding balances across all locations."
+          description="Manage client profiles, visit history, and outstanding balances across all locations."
           actions={
             <>
               <button
@@ -1295,9 +1290,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                             >
                               <div className="font-semibold text-[12px] truncate">{cust.name}</div>
                               <div className="text-[10px] text-muted-foreground truncate">{cust.email}</div>
-                              <div className="text-[10px] text-muted-foreground">
-                                {cust.petCount || cust.pets.length} pets
-                              </div>
                               {opFlagBadge(cust)}
                               <div className="mt-1" onClick={(e) => e.stopPropagation()}>
                                 <select
@@ -1328,7 +1320,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 <thead className="bg-muted/40 text-muted-foreground font-semibold uppercase text-[11px] tracking-wider border-b border-border">
                   <tr>
                     <th className="py-3 px-4 font-semibold" scope="col">Customer</th>
-                    <th className="py-3 px-3 text-center font-semibold" scope="col">Pets</th>
                     <th className="py-3 px-4 font-semibold" scope="col">Lifecycle</th>
                     <th className="py-3 px-4 font-semibold" scope="col">Lead Source</th>
 
@@ -1395,11 +1386,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                               <div className="text-[10px] text-muted-foreground truncate">{cust.email}</div>
                             </div>
                           </div>
-                        </td>
-
-                        {/* Pets */}
-                        <td className="py-3 px-3 text-center font-semibold text-foreground tabular-nums">
-                          {cust.petCount || cust.pets.length}
                         </td>
 
                         {/* Lifecycle badge + dropdown */}
@@ -1676,30 +1662,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
               </div>
             </div>
 
-            {/* Registered Pets Quick Glance */}
-            <div className="pt-3 border-t border-border">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  🐾 Registered Pets ({activeCustomer.pets.length})
-                </span>
-              </div>
-              <div className="space-y-1.5">
-                {activeCustomer.pets.map((pet, idx) => {
-                  const petDisplay = typeof pet === 'string' ? pet : (pet as any)?.name || 'Pet';
-                  return (
-                    <div key={idx} className="flex items-center justify-between p-2 bg-card border border-border text-[13px]">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm">🐾</span>
-                        <span className="font-semibold text-foreground">{petDisplay}</span>
-                      </div>
-                      <span className="text-[10px] bg-card border border-border text-foreground font-semibold uppercase px-1.5 py-0.5">
-                        Active
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           {/* Account Snapshot Metrics */}
