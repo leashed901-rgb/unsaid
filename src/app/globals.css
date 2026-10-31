@@ -41,8 +41,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  /* Portal chrome utilities (imported AAPawZ admin, 2026-10-30) — values
-     resolve against the .pawz-theme scoped vars in (portals)/portals.css.
+  /* Portal chrome utilities (imported UnSaid admin, 2026-10-30) — values
+     resolve against the .portal-theme scoped vars in (portals)/portals.css.
      Merged here 2026-10-30 from the second @theme block at the end of
      this file: one @theme, portal mappings last so the cascade is
      unchanged. */
@@ -61,7 +61,7 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
 
-  /* Portal font utilities — resolve against the .pawz-theme scoped vars */
+  /* Portal font utilities — resolve against the .portal-theme scoped vars */
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-bar: var(--font-bar), var(--font-sans), ui-sans-serif, system-ui,
@@ -1110,7 +1110,7 @@ body, button, input, select, textarea {
 
 /* ─────────────────────────────────────────────────────────────
    PDP — the /product/[id] route, an EXACT port of the reference
-   standalone product page (allaboutpawz market.css §5, route form):
+   standalone product page (unsaidmemories market.css §5, route form):
    crumbs → .pdp grid (.gallery | .pdpinfo) → picks band →
    personalization band → questions & conversation → related rail.
    Tokens identical to the reference — ink #17191c · muted #667078 ·

@@ -1,5 +1,5 @@
 'use client';
-import { EstimatesView } from '@/components/pawz/financial/EstimatesView';
+import { EstimatesView } from '@/components/portal/financial/EstimatesView';
 export default function EstimatesPage() {
   return <EstimatesView />;
 }

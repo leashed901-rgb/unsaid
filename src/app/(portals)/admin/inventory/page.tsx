@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InventoryTabs } from '@/components/pawz/InventoryTabs';
-import { PartnerQuickActions } from '@/components/pawz/PartnerQuickActions';
-import ProductsPage from '@/components/pawz/AdminProductsPage';
+import { InventoryTabs } from '@/components/portal/InventoryTabs';
+import { PartnerQuickActions } from '@/components/portal/PartnerQuickActions';
+import ProductsPage from '@/components/portal/AdminProductsPage';
 import CategoriesPage from '@/app/(portals)/admin/categories/page';
 import BrandsPage from '@/app/(portals)/admin/brands/page';
 import FiltersPage from '@/app/(portals)/admin/filters/page';

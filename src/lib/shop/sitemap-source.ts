@@ -33,7 +33,7 @@ import { getProducts, getMerchCollections } from "@/lib/shop/catalog"
 import { libraryPolicies } from "@/lib/library/reading"
 import { pgQuery } from "@/lib/pg"
 import { SHOP_NAV_TAXONOMY, departmentPath, subcategoryPath } from "@/lib/shop-nav"
-// pawzsly-u/taxonomy-data removed (pet education SEO content — not e-commerce)
+// kinnect-u/taxonomy-data removed (pet education SEO content — not e-commerce)
 import { SHOP_SEO_COPY } from "@/lib/shop/seo-copy"
 import { flattenTaxonomyDb, resolveTaxPath } from "@/lib/shop/taxonomy-db"
 import { resolveTenantId } from "@/lib/tenant-id";
@@ -170,7 +170,7 @@ const COLLECTION_ROUTES: RouteDef[] = [
   { path: "/shop/collections/new/new-for-cats",               label: "New for Cats",                   pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/new/new-for-dogs",               label: "New for Dogs",                    pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/new/new-for-pet-parents",        label: "New for Pet Parents",              pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
-  { path: "/shop/collections/all-about-pawz-picks",          label: "UnSaid Memories Picks",           pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
+  { path: "/shop/collections/all-about-portal-picks",          label: "UnSaid Memories Picks",           pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/pride-for-pets",                 label: "Pride for Pets",                  pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/pride-for-pets/dog-pride",       label: "Dog Pride",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/spring",                          label: "Spring",                          pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
@@ -563,7 +563,7 @@ export async function buildSitemap(
     .map((r) => ({ ...r, loc: `${BASE}${r.path}`, lastModified: now }))
   // Category pages — parents and children straight from the live taxonomy.
   const categoryEntries = await dbCategoryEntries(now)
-  // Pet education guide entries removed (pawzsly-u library deleted — not e-commerce)
+  // Pet education guide entries removed (kinnect-u library deleted — not e-commerce)
   const guideEntries: SitemapEntry[] = []
 
   // Merge + dedupe by path + exclude known redirects.

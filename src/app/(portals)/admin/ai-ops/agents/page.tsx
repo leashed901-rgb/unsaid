@@ -131,7 +131,7 @@ export default function AiAgentsPage() {
         <div className="border-t border-border px-5 py-4">
           <h3 className="text-[13px] font-semibold mb-2">Register an agent</h3>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <label className="text-[12px] text-muted-foreground">Key<input className={inputCls} value={agentForm.key} onChange={(e) => setAgentForm({ ...agentForm, key: e.target.value })} placeholder="e.g. pawzsly" /></label>
+            <label className="text-[12px] text-muted-foreground">Key<input className={inputCls} value={agentForm.key} onChange={(e) => setAgentForm({ ...agentForm, key: e.target.value })} placeholder="e.g. kinnect" /></label>
             <label className="text-[12px] text-muted-foreground">Name<input className={inputCls} value={agentForm.name} onChange={(e) => setAgentForm({ ...agentForm, name: e.target.value })} /></label>
             <label className="text-[12px] text-muted-foreground md:col-span-2">Description<input className={inputCls} value={agentForm.description} onChange={(e) => setAgentForm({ ...agentForm, description: e.target.value })} /></label>
             <label className="text-[12px] text-muted-foreground md:col-span-2">Capabilities (comma-separated)<input className={inputCls} value={agentForm.capabilities} onChange={(e) => setAgentForm({ ...agentForm, capabilities: e.target.value })} placeholder="chat, product_search" /></label>

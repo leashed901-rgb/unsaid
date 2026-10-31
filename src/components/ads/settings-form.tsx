@@ -20,7 +20,7 @@ const inputCls =
 
 const DEFAULTS: Record<SettingsKind, Record<string, unknown>> = {
   targeting_defaults: { locations: [], languages: [], devices: [], age_range: "", gender: "" },
-  marketing: { default_objective: "traffic", default_cta: "Learn more", landing_domain: "", utm_source: "aapawz", utm_medium: "ads" },
+  marketing: { default_objective: "traffic", default_cta: "Learn more", landing_domain: "", utm_source: "unsaid", utm_medium: "ads" },
   branding: { brand_name: "", logo_url: "", primary_color: "#0E6D69", accent_color: "#F97316", suitability: "standard" },
   notifications: { billing: true, delivery_alerts: true, verification: true, weekly_summary: false },
   companion: { enabled: true, require_companion_for_audio: false, fallback_image_url: "" },

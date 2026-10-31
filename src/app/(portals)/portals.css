@@ -1,5 +1,5 @@
 /* ============================================================================
-   UNSAID — PORTALS DESIGN SYSTEM (imported from AAPawZ, re-themed 2026-10-30) (scoped under .pawz-theme)
+   UNSAID — PORTALS DESIGN SYSTEM (imported from UnSaid, re-themed 2026-10-30) (scoped under .portal-theme)
    Applies ONLY inside the (portals) route group (admin OS, groomer station,
    customer portal, and the five bifurcated auth pages). The public website's
    :root tokens above are never touched.
@@ -12,7 +12,7 @@
 /* Portal @theme utilities moved to src/app/globals.css at the import merge
    (Tailwind only generates utilities from @theme in the processed root sheet). */
 
-.pawz-theme {
+.portal-theme {
   /* Surfaces */
   --radius: 0.75rem;
   --background: #ffffff;
@@ -92,7 +92,7 @@
    Orange, Turquoise. (Blue removed 2026-10-26 under the design-conformity
    ruling: blue is not in the brand palette.) Applied ONCE at the shared
    shell: the (portals) layout's PortalThemeApplier stamps data-portal-theme
-   on the .pawz-theme root from the user's saved portal_user_preferences
+   on the .portal-theme root from the user's saved portal_user_preferences
    row (migration 20261048; /api/account/theme). Each theme overrides ONLY
    the --sidebar* / --topbar* tokens the one Sidebar and the one Header
    read — every portal under this layout inherits it; no per-portal
@@ -101,7 +101,7 @@
    (band vs its text, WCAG ratio): white #111827 on #ffffff (17.7:1),
    black #fbfcfd on #111111 (18.4:1), orange #ffffff on #c2410c (5.2:1),
    turquoise #ffffff on #0f766e (5.5:1) — all pass AA for normal text. */
-.pawz-theme[data-portal-theme="white"] {
+.portal-theme[data-portal-theme="white"] {
   --sidebar: #ffffff;
   --sidebar-foreground: #202126;
   --sidebar-primary: #7258e8;
@@ -113,7 +113,7 @@
   --topbar-foreground: #202126;
   --topbar-border: #e7e2f5;
 }
-.pawz-theme[data-portal-theme="black"] {
+.portal-theme[data-portal-theme="black"] {
   --sidebar: #111111;
   --sidebar-foreground: #fbfcfd;
   --sidebar-primary: #2b2b2b;
@@ -125,7 +125,7 @@
   --topbar-foreground: #fbfcfd;
   --topbar-border: #262626;
 }
-.pawz-theme[data-portal-theme="orange"] {
+.portal-theme[data-portal-theme="orange"] {
   --sidebar: #c2410c;
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #ea580c;
@@ -137,7 +137,7 @@
   --topbar-foreground: #ffffff;
   --topbar-border: #9a3412;
 }
-.pawz-theme[data-portal-theme="turquoise"] {
+.portal-theme[data-portal-theme="turquoise"] {
   --sidebar: #0f766e;
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #0d9488;
@@ -151,75 +151,75 @@
 }
 
 /* Portal base rules (scoped — never leak to the public site) */
-.pawz-theme *,
-.pawz-theme *::before,
-.pawz-theme *::after {
+.portal-theme *,
+.portal-theme *::before,
+.portal-theme *::after {
   border-color: var(--border);
 }
-.pawz-theme h1,
-.pawz-theme h2,
-.pawz-theme h3,
-.pawz-theme h4,
-.pawz-theme h5 {
+.portal-theme h1,
+.portal-theme h2,
+.portal-theme h3,
+.portal-theme h4,
+.portal-theme h5 {
   font-family: var(--font-display), "Questrial", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
-.pawz-theme .font-bar,
-.pawz-theme [data-slot="sidebar"],
-.pawz-theme header[class*="bg-topbar"],
-.pawz-theme aside[class*="bg-sidebar"] {
+.portal-theme .font-bar,
+.portal-theme [data-slot="sidebar"],
+.portal-theme header[class*="bg-topbar"],
+.portal-theme aside[class*="bg-sidebar"] {
   font-family: var(--font-bar), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Enterprise polish utilities (minimalist — per mockup) */
-.pawz-theme .shadow-card {
+.portal-theme .shadow-card {
   box-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 0 0 1px rgb(15 23 42 / 0.02);
 }
-.pawz-theme .shadow-card-md {
+.portal-theme .shadow-card-md {
   box-shadow: 0 4px 6px -1px rgb(15 23 42 / 0.07), 0 0 0 1px rgb(15 23 42 / 0.02);
 }
-.pawz-theme .shadow-popover {
+.portal-theme .shadow-popover {
   box-shadow:
     0 10px 15px -3px rgb(15 23 42 / 0.1),
     0 4px 6px -2px rgb(15 23 42 / 0.05),
     0 0 0 1px rgb(15 23 42 / 0.03);
 }
-.pawz-theme .focus-ring {
+.portal-theme .focus-ring {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-.pawz-theme .focus-ring:focus-visible {
+.portal-theme .focus-ring:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: calc(var(--radius) - 4px);
 }
 
 /* Portal placeholders + scrollbar */
-.pawz-theme input::placeholder,
-.pawz-theme textarea::placeholder {
+.portal-theme input::placeholder,
+.portal-theme textarea::placeholder {
   color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
   font-size: 0.875rem;
 }
-.pawz-theme ::-webkit-scrollbar {
+.portal-theme ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-.pawz-theme ::-webkit-scrollbar-track {
+.portal-theme ::-webkit-scrollbar-track {
   background: transparent;
 }
-.pawz-theme ::-webkit-scrollbar-thumb {
+.portal-theme ::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--muted-foreground) 25%, transparent);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-.pawz-theme ::-webkit-scrollbar-thumb:hover {
+.portal-theme ::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   background-clip: padding-box;
 }
 
 /* FullCalendar harmonized with the portal brand */
-.pawz-theme .fullcalendar-custom-wrapper .fc {
+.portal-theme .fullcalendar-custom-wrapper .fc {
   font-family: var(--font-sans), sans-serif;
   --fc-border-color: var(--border);
   --fc-button-bg-color: var(--primary);
@@ -230,17 +230,17 @@
   --fc-button-active-border-color: color-mix(in srgb, var(--primary) 85%, black);
   --fc-today-bg-color: color-mix(in srgb, var(--primary) 6%, white);
 }
-.pawz-theme .fullcalendar-custom-wrapper .fc-theme-standard td,
-.pawz-theme .fullcalendar-custom-wrapper .fc-theme-standard th {
+.portal-theme .fullcalendar-custom-wrapper .fc-theme-standard td,
+.portal-theme .fullcalendar-custom-wrapper .fc-theme-standard th {
   border-color: var(--border) !important;
 }
-.pawz-theme .fullcalendar-custom-wrapper .fc-toolbar-title {
+.portal-theme .fullcalendar-custom-wrapper .fc-toolbar-title {
   font-size: 1.125rem !important;
   font-weight: 600 !important;
   letter-spacing: -0.018em;
   color: var(--foreground) !important;
 }
-.pawz-theme .fullcalendar-custom-wrapper .fc-col-header-cell {
+.portal-theme .fullcalendar-custom-wrapper .fc-col-header-cell {
   background-color: var(--muted) !important;
   padding: 8px 0 !important;
   font-weight: 600 !important;
@@ -250,7 +250,7 @@
   color: var(--muted-foreground) !important;
 }
 
-@keyframes pawz-fade-in-up {
+@keyframes portal-fade-in-up {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -260,10 +260,10 @@
     transform: translateY(0);
   }
 }
-.pawz-theme .animate-fade-in-up {
-  animation: pawz-fade-in-up 0.2s ease-out both;
+.portal-theme .animate-fade-in-up {
+  animation: portal-fade-in-up 0.2s ease-out both;
 }
-.pawz-theme .brand-dot::before {
+.portal-theme .brand-dot::before {
   content: "";
   display: inline-block;
   width: 6px;
@@ -278,7 +278,7 @@
    Cookie consent overlay — entrance motion + dialog scrollbar.
    Scoped by class so nothing leaks into other surfaces.
 --------------------------------------------------------------------------- */
-@keyframes pawz-consent-rise {
+@keyframes portal-consent-rise {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.985);
@@ -289,7 +289,7 @@
   }
 }
 .consent-rise {
-  animation: pawz-consent-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: portal-consent-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .consent-rise {
@@ -360,7 +360,7 @@
 
 /* ---------------------------------------------------------------------------
    Pawzsly drawer push — Pawzsly is a drawer, not a tab/modal: when a
-   Pawzsly shell is open (pawzsly-chat.tsx toggles a class on <body>),
+   Pawzsly shell is open (kinnect-chat.tsx toggles a class on <body>),
    the page makes room for it — the body margin on the drawer's side
    equals the drawer width, so content reflows/shifts instead of being
    covered. The margin transition lives on body so the shift animates in
@@ -378,11 +378,11 @@ body {
     margin-right 350ms cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 @media (min-width: 768px) {
-  body.pawzsly-drawer-push {
+  body.kinnect-drawer-push {
     margin-left: 470px;
     overflow-x: clip;
   }
-  body.pawzsly-drawer-push-right {
+  body.kinnect-drawer-push-right {
     margin-right: 400px;
     overflow-x: clip;
   }
@@ -639,22 +639,22 @@ body {
 }
 
 /* ==========================================================================
-   PAWZSLY DRAWER — the AI drawer ported EXACTLY from the owner's reference
+   KINNECT DRAWER — the AI drawer ported EXACTLY from the owner's reference
    HTML (upload/all_about_pawz_marketplace_shop-landing (1).html): the
    <aside class="drawer"> markup and its stylesheet block. Class names carry
-   a `pawzsly-` prefix only because the drawer mounts in the ROOT layout,
-   outside the .pawz-landing scope where the landing tokens live — every
+   a `kinnect-` prefix only because the drawer mounts in the ROOT layout,
+   outside the .portal-landing scope where the landing tokens live — every
    value below is the reference's own, with its :root tokens resolved:
    --paper #ffffff, --ink #171916, --muted #6c726b, --line #dedfd7,
    --teal #126e68, --tealLight #dcebe6, --orange #f05a24,
    --serif Georgia, --mono SFMono/Consolas, --ease cubic-bezier(.2,.75,.2,1).
    ========================================================================== */
 
-body.pawzsly-lock {
+body.kinnect-lock {
   overflow: hidden;
 }
 
-.pawzsly-backdrop {
+.kinnect-backdrop {
   position: fixed;
   inset: 0;
   background: #111a18a8;
@@ -663,12 +663,12 @@ body.pawzsly-lock {
   pointer-events: none;
   transition: opacity 0.25s;
 }
-.pawzsly-backdrop.open {
+.kinnect-backdrop.open {
   opacity: 1;
   pointer-events: auto;
 }
 
-.pawzsly-drawer {
+.kinnect-drawer {
   position: fixed;
   z-index: 61;
   inset: 0 auto 0 0;
@@ -680,33 +680,33 @@ body.pawzsly-lock {
   flex-direction: column;
   box-shadow: 20px 0 60px #0002;
 }
-.pawzsly-drawer.open {
+.kinnect-drawer.open {
   transform: translateX(0);
 }
 
-.pawzsly-drawerhead {
+.kinnect-drawerhead {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
   border-bottom: 1px solid #dedfd7;
 }
-.pawzsly-drawertitle {
+.kinnect-drawertitle {
   font: 24px Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: -0.04em;
   color: #171916;
 }
-.pawzsly-drawertitle span {
+.kinnect-drawertitle span {
   color: #126e68;
 }
-.pawzsly-micro {
+.kinnect-micro {
   font-family: "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.075em;
   color: #126e68;
 }
-.pawzsly-close {
+.kinnect-close {
   width: 39px;
   height: 39px;
   border: 1px solid #dedfd7;
@@ -719,11 +719,11 @@ body.pawzsly-lock {
   padding: 0;
   flex: none;
 }
-.pawzsly-close:hover {
+.kinnect-close:hover {
   background: #dcebe6;
 }
 
-.pawzsly-tabs {
+.kinnect-tabs {
   display: grid;
   /* 4 entries (owner directive 2026-10-22: "add shop to the nav — that's
      where the shop suggestions show up, the same as before"): ASK /
@@ -732,7 +732,7 @@ body.pawzsly-lock {
   padding: 0 24px;
   border-bottom: 1px solid #dedfd7;
 }
-.pawzsly-tab {
+.kinnect-tab {
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -744,20 +744,20 @@ body.pawzsly-lock {
   color: #6c726b;
   cursor: pointer;
 }
-.pawzsly-tab[aria-selected="true"] {
+.kinnect-tab[aria-selected="true"] {
   color: #126e68;
   border-bottom-color: #f05a24;
 }
 
 /* SHOP PANEL — the suggestion cards (restored 2026-10-22, styled with the
    drawer's own tokens: white, hairlines #dedfd7, ink #171916, teal accents). */
-.pawzsly-picks {
+.kinnect-picks {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
 }
-.pawzsly-pick {
+.kinnect-pick {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -765,18 +765,18 @@ body.pawzsly-lock {
   background: #ffffff;
   border: 1px solid #dedfd7;
 }
-.pawzsly-pick img {
+.kinnect-pick img {
   width: 54px;
   height: 54px;
   object-fit: cover;
   background: #f5f5f5;
   flex: 0 0 54px;
 }
-.pawzsly-pickinfo {
+.kinnect-pickinfo {
   min-width: 0;
   flex: 1;
 }
-.pawzsly-pickinfo strong {
+.kinnect-pickinfo strong {
   display: block;
   font-size: 12px;
   color: #171916;
@@ -784,13 +784,13 @@ body.pawzsly-lock {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pawzsly-pickinfo span {
+.kinnect-pickinfo span {
   display: block;
   font-size: 10px;
   color: #6c726b;
   margin-top: 3px;
 }
-.pawzsly-pickinfo em {
+.kinnect-pickinfo em {
   display: block;
   font-style: normal;
   font-family: "SFMono-Regular", Consolas, monospace;
@@ -800,14 +800,14 @@ body.pawzsly-lock {
   color: #126e68;
   margin-top: 4px;
 }
-.pawzsly-stock {
+.kinnect-stock {
   display: block;
   font-size: 11px;
   font-weight: 600;
   color: #15803d;
   margin-top: 3px;
 }
-.pawzsly-pickadd {
+.kinnect-pickadd {
   flex: 0 0 auto;
   padding: 9px 14px;
   border: 0;
@@ -820,15 +820,15 @@ body.pawzsly-lock {
   cursor: pointer;
   transition: background 0.2s;
 }
-.pawzsly-pickadd:hover:not(:disabled) {
+.kinnect-pickadd:hover:not(:disabled) {
   background: #126e68;
 }
-.pawzsly-pickadd:disabled {
+.kinnect-pickadd:disabled {
   background: #f5f5f5;
   color: #6c726b;
   cursor: default;
 }
-.pawzsly-shopall {
+.kinnect-shopall {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -836,16 +836,16 @@ body.pawzsly-lock {
   color: #ffffff;
 }
 
-.pawzsly-drawerbody {
+.kinnect-drawerbody {
   padding: 24px;
   overflow: auto;
   flex: 1;
 }
-.pawzsly-panel[hidden] {
+.kinnect-panel[hidden] {
   display: none;
 }
-.pawzsly-drawerbody h2,
-.pawzsly-drawerbody .pawzsly-steptitle {
+.kinnect-drawerbody h2,
+.kinnect-drawerbody .kinnect-steptitle {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: clamp(33px, 7vw, 44px);
   line-height: 0.98;
@@ -854,12 +854,12 @@ body.pawzsly-lock {
   margin: 8px 0 14px;
   color: #171916;
 }
-.pawzsly-drawerbody p {
+.kinnect-drawerbody p {
   font-size: 12px;
   line-height: 1.7;
   color: #6c726b;
 }
-.pawzsly-eyebrow {
+.kinnect-eyebrow {
   font-family: "SFMono-Regular", Consolas, monospace;
   font-size: 11px;
   color: #126e68;
@@ -867,7 +867,7 @@ body.pawzsly-lock {
   text-transform: uppercase;
   letter-spacing: 0.075em;
 }
-.pawzsly-label {
+.kinnect-label {
   display: block;
   font-family: "SFMono-Regular", Consolas, monospace;
   font-size: 9px;
@@ -876,7 +876,7 @@ body.pawzsly-lock {
   margin: 19px 0 7px;
   color: #171916;
 }
-.pawzsly-field {
+.kinnect-field {
   width: 100%;
   padding: 12px 13px;
   border: 1px solid #dedfd7;
@@ -885,15 +885,15 @@ body.pawzsly-lock {
   color: #171916;
   font-size: 13px;
 }
-.pawzsly-field:focus {
+.kinnect-field:focus {
   outline: 2px solid #126e68;
   outline-offset: -1px;
 }
-textarea.pawzsly-field {
+textarea.kinnect-field {
   min-height: 95px;
   resize: vertical;
 }
-.pawzsly-submit {
+.kinnect-submit {
   width: 100%;
   margin-top: 17px;
   min-height: 51px;
@@ -915,10 +915,10 @@ textarea.pawzsly-field {
     background 0.2s,
     color 0.2s;
 }
-.pawzsly-submit:hover {
+.kinnect-submit:hover {
   transform: translateY(-2px);
 }
-.pawzsly-response {
+.kinnect-response {
   display: none;
   margin-top: 14px;
   padding: 14px;
@@ -928,19 +928,19 @@ textarea.pawzsly-field {
   line-height: 1.7;
   color: #171916;
 }
-.pawzsly-response.show {
+.kinnect-response.show {
   display: block;
-  animation: pawzsly-drop 0.2s cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: kinnect-drop 0.2s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 /* Live chat thread inside the drawer panels (wired to /api/pawzly/chat
    2026-10-22 — replaces the prototype canned responses). */
-.pawzsly-thread {
+.kinnect-thread {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 16px;
 }
-.pawzsly-msg {
+.kinnect-msg {
   max-width: 92%;
   padding: 11px 13px;
   font-size: 12.5px;
@@ -948,24 +948,24 @@ textarea.pawzsly-field {
   color: #171916;
   white-space: pre-wrap;
   word-break: break-word;
-  animation: pawzsly-drop 0.2s cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: kinnect-drop 0.2s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
-.pawzsly-msg.user {
+.kinnect-msg.user {
   align-self: flex-end;
   background: #171916;
   color: #ffffff;
 }
-.pawzsly-msg.ai {
+.kinnect-msg.ai {
   align-self: flex-start;
   background: #f4f6f3;
   border: 1px solid #dedfd7;
   border-left: 3px solid #126e68;
 }
-.pawzsly-msg.urgent {
+.kinnect-msg.urgent {
   border-left-color: #b3261e;
   background: #fdf1f0;
 }
-.pawzsly-msg.error {
+.kinnect-msg.error {
   align-self: stretch;
   max-width: 100%;
   background: #fdf1f0;
@@ -973,13 +973,13 @@ textarea.pawzsly-field {
   border-left: 3px solid #b3261e;
   color: #7a1f1a;
 }
-.pawzsly-chips {
+.kinnect-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
-.pawzsly-chip {
+.kinnect-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -992,19 +992,19 @@ textarea.pawzsly-field {
   cursor: pointer;
   text-decoration: none;
 }
-.pawzsly-chip:hover {
+.kinnect-chip:hover {
   background: #dcebe6;
 }
-.pawzsly-chatrow {
+.kinnect-chatrow {
   display: flex;
   gap: 8px;
   margin-top: 14px;
 }
-.pawzsly-chatrow .pawzsly-field {
+.kinnect-chatrow .kinnect-field {
   flex: 1;
   min-width: 0;
 }
-.pawzsly-send {
+.kinnect-send {
   flex: 0 0 auto;
   min-height: 46px;
   padding: 0 18px;
@@ -1017,21 +1017,21 @@ textarea.pawzsly-field {
   letter-spacing: 0.075em;
   cursor: pointer;
 }
-.pawzsly-send:disabled {
+.kinnect-send:disabled {
   opacity: 0.55;
   cursor: wait;
 }
-.pawzsly-note {
+.kinnect-note {
   font-size: 10px !important;
   color: #6c726b;
   line-height: 1.6;
   margin-top: 14px;
 }
-.pawzsly-note strong {
+.kinnect-note strong {
   color: #171916;
 }
 
-@keyframes pawzsly-drop {
+@keyframes kinnect-drop {
   from {
     opacity: 0;
     transform: translateY(-7px);
@@ -1044,16 +1044,16 @@ textarea.pawzsly-field {
 
 /* The reference's mobile drawer overrides (@media max-width:720px). */
 @media (max-width: 720px) {
-  .pawzsly-drawer {
+  .kinnect-drawer {
     width: 100%;
   }
-  .pawzsly-drawerhead {
+  .kinnect-drawerhead {
     padding: 16px 18px;
   }
-  .pawzsly-tabs {
+  .kinnect-tabs {
     padding: 0 18px;
   }
-  .pawzsly-drawerbody {
+  .kinnect-drawerbody {
     padding: 21px 18px;
   }
 }
@@ -1068,7 +1068,7 @@ textarea.pawzsly-field {
    .eyebrow) can resurrect them; markup underneath is untouched, so
    removing this block restores everything.
    OWNER RESTORATION (2026-10-28): the hero's teal needs band
-   (.pawz-landing .intro — "What brings you here today?", black band
+   (.portal-landing .intro — "What brings you here today?", black band
    since the 2026-10-23 directive) is back on the home page — only its
    selector is lifted from this block; eyebrows and announce strips
    stay out.
@@ -1094,10 +1094,10 @@ textarea.pawzsly-field {
    height, so viewport-sized workspaces (the design studio canvas above
    all) are never truncated by chrome.
    ========================================================================== */
-.pawz-theme main {
+.portal-theme main {
   overscroll-behavior: contain;
 }
-.pawz-theme main > header {
+.portal-theme main > header {
   position: sticky;
   top: 0;
   z-index: 30;

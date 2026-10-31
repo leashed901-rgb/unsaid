@@ -40,7 +40,7 @@ export function algoliaAppId(): string {
 }
 
 /** True when both Algolia env vars are present. Optional consumers
- *  (Pawzly product cards) check this and skip search entirely on an
+ *  (Kinnect AI product cards) check this and skip search entirely on an
  *  unconfigured deployment instead of throwing ALGOLIA_NOT_CONFIGURED
  *  into a 500 — the throw stays the contract for paths where search
  *  IS the product (the search route falls back to the database). */
@@ -195,7 +195,7 @@ export async function searchAlgoliaProducts(
 }
 
 // ---------------------------------------------------------------------------
-// Category index — record shape for aapawz_categories
+// Category index — record shape for unsaid_categories
 // ---------------------------------------------------------------------------
 
 export type AlgoliaCategoryRecord = {
@@ -211,7 +211,7 @@ export type AlgoliaCategoryRecord = {
   hero_image_url: string | null
 }
 
-/** Recommended index settings for aapawz_categories (applied by the sync script). */
+/** Recommended index settings for unsaid_categories (applied by the sync script). */
 export const CATEGORIES_INDEX_SETTINGS = {
   searchableAttributes: ["name", "display_name", "path", "slug"],
   attributesForFaceting: ["level", "parent_id", "path_slugs"],
@@ -220,7 +220,7 @@ export const CATEGORIES_INDEX_SETTINGS = {
   hitsPerPage: 20,
 }
 
-/** Recommended settings audit for aapawz_products (apply via dashboard or Admin key). */
+/** Recommended settings audit for unsaid_products (apply via dashboard or Admin key). */
 export const PRODUCTS_INDEX_SETTINGS_RECOMMENDATION = {
   // brand is currently NOT searchable — add it so "Bocce's" etc. match.
   searchableAttributes: ["name", "brand", "slug"],

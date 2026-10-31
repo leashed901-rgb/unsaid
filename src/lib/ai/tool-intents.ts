@@ -5,7 +5,7 @@
 // tool exercises — and so neither imports the other (no import cycle).
 //
 // The six rows below mirror the platform_tools seeds in migration
-// 20261189 AND the PAWZSLY_TOOLS definitions in lib/pawzly/tools.ts.
+// 20261189 AND the KINNECT_TOOLS definitions in lib/pawzly/tools.ts.
 // The database rows are the authority at runtime (the router reads them
 // on every intent); this map is the compile-time contract the executor
 // checks a presented token against. If a tool is added, all three places

@@ -111,16 +111,16 @@ function isUuid(s: string): boolean {
 }
 
 /**
- * Pull the actor user id from a Next.js Request — reads the pawz_session
+ * Pull the actor user id from a Next.js Request — reads the portal_session
  * cookie and returns the sub claim. null when no signed session.
  */
 export async function getActorIdFromRequest(req: Request): Promise<string | null> {
   try {
     const cookie = req.headers.get("cookie") || "";
-    const match = cookie.match(/pawz_session=([^;]+)/);
+    const match = cookie.match(/portal_session=([^;]+)/);
     if (!match) return null;
     // Import lazily to avoid circular dependency at module-load time.
-    const { verifySessionToken } = await import("@/lib/pawz-auth");
+    const { verifySessionToken } = await import("@/lib/portal-auth");
     const payload = verifySessionToken(match[1]);
     return payload?.sub || null;
   } catch {

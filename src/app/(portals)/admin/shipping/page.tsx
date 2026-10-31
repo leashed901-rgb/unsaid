@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { ShippingStationView } from '@/components/pawz/financial/ShippingStationView';
+import { ShippingStationView } from '@/components/portal/financial/ShippingStationView';
 import type { DawgNavSection } from '@/lib/types';
 export default function ShippingPage() {
   const router = useRouter();

@@ -24,7 +24,7 @@ export const tenantId = () => ADMIN_TENANT_ID()
 /**
  * True when the insert failed because the target table does not exist yet.
  * The partner-application tables are created by the SQL in
- * aapawz-docs/partner-applications-schema.sql; until they exist the routes
+ * unsaid-docs/partner-applications-schema.sql; until they exist the routes
  * answer 503 honestly instead of mocking a successful insert.
  */
 export function isMissingTable(e: unknown): boolean {

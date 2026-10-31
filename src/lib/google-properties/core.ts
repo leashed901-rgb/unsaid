@@ -339,7 +339,7 @@ export function parseGa4AccountSummaries(json: unknown): Ga4PropertyChoice[] {
 export function selectGa4Property(choices: Ga4PropertyChoice[]): Ga4PropertyChoice | null {
   if (choices.length === 0) return null
   if (choices.length === 1) return choices[0]
-  const branded = choices.find((c) => /pawz/i.test(c.displayName || ""))
+  const branded = choices.find((c) => /portal/i.test(c.displayName || ""))
   return branded ?? choices[0]
 }
 

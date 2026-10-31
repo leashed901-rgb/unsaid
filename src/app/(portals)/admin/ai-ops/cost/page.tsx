@@ -145,7 +145,7 @@ export default function AiCostPage() {
       {showForm && (
         <div className="bg-card border border-border rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input className={inputCls} placeholder="Feature (e.g. pawzsly_chat)" value={form.feature} onChange={e => setForm({ ...form, feature: e.target.value })} />
+            <input className={inputCls} placeholder="Feature (e.g. kinnect_chat)" value={form.feature} onChange={e => setForm({ ...form, feature: e.target.value })} />
             <select className={inputCls} value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
               <option value="success">success</option>
               <option value="error">error</option>

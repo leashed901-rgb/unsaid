@@ -1,5 +1,5 @@
 import { cookies } from "next/headers"
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/pawz-auth"
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/portal-auth"
 import { getCurrentUser } from "@/lib/auth/server"
 import { withPg, TENANT_ID } from "@/lib/crm/enterprise"
 

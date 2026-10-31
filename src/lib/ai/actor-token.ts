@@ -10,7 +10,7 @@
 // every presented scope (actor, grant, purpose, capability, object)
 // matches the minted scope. Replay outside that scope is refused.
 //
-// Format mirrors the portal session token (pawz-auth.ts): base64url
+// Format mirrors the portal session token (portal-auth.ts): base64url
 // payload + HMAC-SHA256, keyed by the same server secret
 // (SUPABASE_SERVICE_ROLE_KEY, never leaving the server). Stateless: no
 // token table exists to become a second permission store (§7.0), and
@@ -23,7 +23,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 
 export const ACTOR_TOKEN_TTL_SECONDS = 15 * 60;
-export const ACTOR_TOKEN_AGENT = "pawzsly";
+export const ACTOR_TOKEN_AGENT = "kinnect";
 
 export interface ActorTokenPayload {
   v: 1;

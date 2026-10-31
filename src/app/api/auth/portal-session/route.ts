@@ -9,7 +9,7 @@ import {
   verifySessionToken,
   resolvePortalUser,
   supabaseConfigured,
-} from "@/lib/pawz-auth";
+} from "@/lib/portal-auth";
 import { createServerSupabase } from "@/lib/auth/server";
 import { inFlightApplicationForUser } from "@/lib/onboarding/application-status";
 
@@ -25,9 +25,9 @@ import { inFlightApplicationForUser } from "@/lib/onboarding/application-status"
 //
 // Resolution mirrors /api/session/bootstrap section 1 EXACTLY (that
 // route's header names this contract — keep the two in sync):
-// signed pawz_session cookie first (inert in Unsaid — verifySessionToken
+// signed portal_session cookie first (inert in Unsaid — verifySessionToken
 // fails closed), Supabase SSR session second, resolved through
-// lib/pawz-auth's resolvePortalUser (the Unsaid-native bridge over
+// lib/portal-auth's resolvePortalUser (the Unsaid-native bridge over
 // platform_admins / portal_users / tenant_memberships / identity_grants).
 //
 // Always 200: { user } with user null for signed-out or unresolved

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // record 20261061; the data graph's J6 store: Seller + Customer + Telemed,
 // each sees own). Registry rows are PLATFORM records (tenant_id NULL): a
 // disclosure is authored once, per audience — tag is the feature tag the
-// surfaces key on (e.g. pawzsly-ai-tele-triage), body is the disclosure
+// surfaces key on (e.g. kinnect-ai-tele-triage), body is the disclosure
 // copy, version bumps on edit (the ai_prompts idiom), status
 // active/archived.
 //

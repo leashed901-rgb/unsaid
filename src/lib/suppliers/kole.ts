@@ -113,7 +113,7 @@ async function koleRequest<T>(
       Authorization: `Basic ${auth}`,
       Accept: media,
       ...(opts.body !== undefined ? { "Content-Type": media } : {}),
-      "User-Agent": "aapawz-kole-sync",
+      "User-Agent": "unsaid-kole-sync",
     },
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   })
@@ -252,7 +252,7 @@ export function getKoleTransaction(orderId: string): Promise<KoleTransaction> {
 export async function fetchKoleFeedXml(): Promise<string> {
   const cfg = koleConfig()
   if (!cfg.feedUrl) throw new KoleNotConfiguredError(["KOLE_FEED_URL"])
-  const res = await fetch(cfg.feedUrl, { headers: { "User-Agent": "aapawz-kole-sync" } })
+  const res = await fetch(cfg.feedUrl, { headers: { "User-Agent": "unsaid-kole-sync" } })
   const text = await res.text()
   if (!res.ok) throw new KoleApiError(res.status, text)
   return text

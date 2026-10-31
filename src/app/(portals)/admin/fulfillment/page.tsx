@@ -12,7 +12,7 @@ import {
   Mail, ExternalLink, Zap, MapPin, ShoppingBag,
 } from 'lucide-react';
 import type { DawgNavSection } from '@/lib/types';
-import ShippingLabelModal from '@/components/pawz/ShippingLabelModal';
+import ShippingLabelModal from '@/components/portal/ShippingLabelModal';
 
 type Order = {
   id: string;

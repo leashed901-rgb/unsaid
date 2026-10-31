@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { RefundsView } from '@/components/pawz/financial/RefundsView';
+import { RefundsView } from '@/components/portal/financial/RefundsView';
 import type { DawgNavSection } from '@/lib/types';
 export default function RefundsPage() {
   const router = useRouter();

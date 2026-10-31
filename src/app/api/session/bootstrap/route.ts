@@ -9,7 +9,7 @@ import {
   verifySessionToken,
   resolvePortalUser,
   supabaseConfigured,
-} from "@/lib/pawz-auth";
+} from "@/lib/portal-auth";
 import { createServerSupabase } from "@/lib/auth/server";
 import { inFlightApplicationForUser } from "@/lib/onboarding/application-status";
 import { resolveTenantId } from "@/lib/admin-api";
@@ -33,7 +33,7 @@ import { listFeatureFlags, type FlagAudience } from "@/lib/admin/feature-flags";
 //                   (id/name/email/role/stationName/avatarUrl/
 //                   membershipRole/scope/grants/application), or null.
 //                   Resolution mirrors that route exactly: signed
-//                   pawz_session cookie first, Supabase SSR session
+//                   portal_session cookie first, Supabase SSR session
 //                   fallback second. (Mirror — keep in sync with that
 //                   route; the two must never drift on the user shape.)
 //   audience/flags/details — GET /api/portal/flags' body. Flag ROWS come

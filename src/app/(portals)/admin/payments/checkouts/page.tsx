@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useAppStore } from '@/lib/pawz-store';
-import { PaymentsView } from '@/components/pawz/financial/PaymentsView';
+import { useAppStore } from '@/lib/portal-store';
+import { PaymentsView } from '@/components/portal/financial/PaymentsView';
 import type { DawgNavSection } from '@/lib/types';
 
 // /admin/payments/checkouts — §3.2 Checkouts as its own surface: the

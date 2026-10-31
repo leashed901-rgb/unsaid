@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAppStore } from '@/lib/pawz-store';
-import { Sidebar } from '@/components/pawz/Sidebar';
-import { Header } from '@/components/pawz/Header';
-import { QuickActionModals } from '@/components/pawz/Modals/QuickActionModals';
-import { PortalChildrenNav } from '@/components/pawz/_shared/PortalChildrenNav';
-import { PortalShellSkeleton } from '@/components/pawz/_shared/PortalShellSkeleton';
+import { useAppStore } from '@/lib/portal-store';
+import { Sidebar } from '@/components/portal/Sidebar';
+import { Header } from '@/components/portal/Header';
+import { QuickActionModals } from '@/components/portal/Modals/QuickActionModals';
+import { PortalChildrenNav } from '@/components/portal/_shared/PortalChildrenNav';
+import { PortalShellSkeleton } from '@/components/portal/_shared/PortalShellSkeleton';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
 import { QuickActionProvider } from '@/providers/QuickActionProvider';
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Auth gate — STALE-WHILE-REVALIDATE. The persisted user (localStorage)
   // paints the shell INSTANTLY; the server session (/api/auth/portal-session,
-  // pawz_session cookie) is the single source of truth and reconciles in the
+  // portal_session cookie) is the single source of truth and reconciles in the
   // background: a stale cached user is replaced by the server's answer, and
   // no server session at all sends the visitor to the Admin door — never the
   // public site. The shell NEVER waits on the network: only a first visit

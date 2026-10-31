@@ -15,7 +15,7 @@ import { revalidatePath } from "next/cache";
 import { resolveTenantId, ACTIVE_TENANT_COOKIE } from "@/lib/admin-api";
 import { requireModuleApi } from "@/lib/admin/gate";
 import { requireAdminApi } from "@/lib/admin/gate";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/pawz-auth";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/portal-auth";
 import { getCurrentUser } from "@/lib/auth/server";
 import { withPg } from "@/lib/crm/enterprise";
 

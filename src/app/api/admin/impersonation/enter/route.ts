@@ -17,7 +17,7 @@ import {
   verifySessionToken,
   type IdentityGrant,
   type ResolvedPortalUser,
-} from "@/lib/pawz-auth"
+} from "@/lib/portal-auth"
 
 // ---------------------------------------------------------------------------
 // GET /api/admin/impersonation/enter?sessionId= — K1 · the session leg's

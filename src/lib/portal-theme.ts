@@ -5,7 +5,7 @@
 // persisted on their account (public.portal_user_preferences, migration
 // 20261048), and applied ONCE at the shared shell: the (portals) layout
 // mounts PortalThemeApplier, which stamps data-portal-theme on the
-// .pawz-theme root; globals.css maps each value to the --sidebar* /
+// .portal-theme root; globals.css maps each value to the --sidebar* /
 // --topbar* custom properties the one Sidebar and the one Header read.
 // No value (NULL / no row / signed out) = the shell's default gray,
 // byte-for-byte what every user sees today.

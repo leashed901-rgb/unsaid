@@ -10,7 +10,7 @@ import {
   useCreatePurchaseOrder,
   useRestockInventory,
 } from '@/hooks/admin/useActions';
-import ShippingLabelModal from '@/components/pawz/ShippingLabelModal';
+import ShippingLabelModal from '@/components/portal/ShippingLabelModal';
 
 // SLA: unfulfilled orders are due 48h after creation (tree §2.1 Order Details → SLA)
 const SLA_HOURS = 48;

@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * The auth doors from Jaizon's aapawz-login.html / aapawz-create-account.html,
+ * The auth doors from Jaizon's unsaid-login.html / unsaid-create-account.html,
  * wired to the platform's REAL auth (nothing new invented):
  *   • Sign in      → POST /api/auth/login {email, password, portal:"customer"}
  *                    — the server resolves the person's roles from their
@@ -22,7 +22,7 @@
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { useAppStore } from "@/lib/pawz-store"
+import { useAppStore } from "@/lib/portal-store"
 import { createClient } from "@/lib/auth/client"
 import "./auth.css"
 

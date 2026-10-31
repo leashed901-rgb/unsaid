@@ -16,7 +16,7 @@
 import { withPg, TENANT_ID } from "@/lib/crm/enterprise";
 
 export interface AiInvocationEntry {
-  /** Stable per-site feature key, e.g. "professor_chat", "pawzsly_chat". */
+  /** Stable per-site feature key, e.g. "professor_chat", "kinnect_chat". */
   feature: string;
   /** Provider that served the call: "gemini" | "zai" | "vercel-ai-gateway". */
   provider?: string | null;

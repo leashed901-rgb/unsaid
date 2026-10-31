@@ -2,7 +2,7 @@
 
 /**
  * ProductDetail — the /product/[id] page body, rendered as an EXACT port of
- * allaboutpawz `ProductRouteView.tsx` (the owner-approved standalone product
+ * unsaidmemories `ProductRouteView.tsx` (the owner-approved standalone product
  * page spec). Same DOM, same class names, same section order, same copy
  * cadence, same breakpoints:
  *
@@ -22,7 +22,7 @@
  * a client component only because the buy box, thumbs, composer and review
  * form are interactive.
  *
- * UnSaid palette swap (the ONLY change from the reference): aapawz teal
+ * UnSaid palette swap (the ONLY change from the reference): unsaid teal
  * #087b72 → UnSaid lavender #7860a8 (hover dark #075f59 → #5d4a8f, pale
  * #edf7f5 → #f1ecf8, band #f3f8f6 → #f6f2fa). Ink #17191c, muted #667078,
  * line #e5e8ea, Inter — all identical to the reference page.

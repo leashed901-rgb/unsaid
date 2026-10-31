@@ -4,7 +4,7 @@ import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
   sessionFromPayload,
-} from "@/lib/pawz-auth"
+} from "@/lib/portal-auth"
 import { requireModuleApi } from "@/lib/admin/gate";
 import { resolveTenantId } from "@/lib/admin-api"
 import { withPg } from "@/lib/crm/enterprise"

@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DashboardView } from '@/components/pawz/DashboardView';
+import { DashboardView } from '@/components/portal/DashboardView';
 import type { DawgNavSection, KPIMetric } from '@/lib/types';
 
-// Matches AAPAWZ: renders <DashboardView> with KPI tiles.
+// Matches UnSaid: renders <DashboardView> with KPI tiles.
 // E-commerce KPIs replace the pet-salon ones (appointments, grooming,
 // booking funnel) — those sections render empty (no data to show).
 export default function DashboardPage() {

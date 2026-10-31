@@ -1,7 +1,7 @@
 /**
  * POST /api/admin/products/bulk
  *
- * Bulk actions over admin products — adapted from the allaboutpawz
+ * Bulk actions over admin products — adapted from the unsaidmemories
  * `inventory/actions` bulk-action pattern.
  *
  * Body: { action: "publish" | "unpublish" | "delete", ids: string[] }

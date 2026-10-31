@@ -22,7 +22,7 @@ import { resolveTenantId as resolveEnvTenantId } from "@/lib/tenant-id";
 
 // UNSAID ADAPTATION (transplant lane 2, 2026-10-30): UnSaid Memories's version of
 // this module resolved the tenant from the caller's session and cookies
-// (lib/admin/tenant-resolution, lib/pawz-auth) and carried a pg-native
+// (lib/admin/tenant-resolution, lib/portal-auth) and carried a pg-native
 // path for the lms schema. Unsaid has ONE tenant resolution path - the
 // environment (SUPABASE_TENANT_ID, the same variable Unsaid's admin gate
 // reads) - so resolveTenantId below ignores request state by design.
@@ -37,7 +37,7 @@ export const ADMIN_TENANT_ID = () => resolveEnvTenantId();
 
 /** Kept for contract compatibility with transplanted routes. Unsaid has
  *  no tenant switcher, so nothing reads or writes this cookie. */
-export const ACTIVE_TENANT_COOKIE = "pawz_active_tenant";
+export const ACTIVE_TENANT_COOKIE = "portal_active_tenant";
 
 /** The tenant for an admin API request: Unsaid's env tenant, always. */
 export function resolveTenantId(_req?: Request): string {

@@ -7801,7 +7801,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "department": "Cat Treats"
   },
   {
-    "path": "/shop/collections/all-about-pawz-picks",
+    "path": "/shop/collections/all-about-portal-picks",
     "type": "collection",
     "title": "UnSaid Memories Picks | UnSaid Memories – Memphis",
     "metaDescription": "Staff favorites from Memphis's UnSaid Memories: the toys, treats & essentials our groomers & team recommend most.",

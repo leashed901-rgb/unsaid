@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "document_not_found" }, { status: 404 });
   }
   const payload = {
-    format: "aapawz-devdoc/v1",
+    format: "unsaid-devdoc/v1",
     title: doc.title,
     slug: doc.slug,
     group: doc.group,

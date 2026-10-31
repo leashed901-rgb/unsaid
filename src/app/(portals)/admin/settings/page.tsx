@@ -1,6 +1,6 @@
 'use client';
-import { useAppStore } from '@/lib/pawz-store';
-import { SettingsView } from '@/components/pawz/SettingsView';
+import { useAppStore } from '@/lib/portal-store';
+import { SettingsView } from '@/components/portal/SettingsView';
 export default function SettingsPage() {
   const { locations, selectedLocation, setSelectedLocation, addLocation, deleteLocation, setActiveModal } = useAppStore();
   return (

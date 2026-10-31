@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { ReturnsView } from '@/components/pawz/financial/ReturnsView';
-import { ReturnsOversight } from '@/components/pawz/financial/ReturnsOversight';
+import { ReturnsView } from '@/components/portal/financial/ReturnsView';
+import { ReturnsOversight } from '@/components/portal/financial/ReturnsOversight';
 import type { DawgNavSection } from '@/lib/types';
 export default function ReturnsPage() {
   const router = useRouter();

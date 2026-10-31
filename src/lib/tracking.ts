@@ -85,7 +85,7 @@ async function trackUps(tn: string): Promise<LiveTracking | null> {
   const token = (await tokenRes.json())?.access_token
   if (!token) return base
   const res = await fetchWithTimeout(`https://wwwcie.ups.com/api/track/v1/details/${encodeURIComponent(tn)}`, {
-    headers: { Authorization: `Bearer ${token}`, transId: crypto.randomUUID(), transactionSrc: "aapawz" },
+    headers: { Authorization: `Bearer ${token}`, transId: crypto.randomUUID(), transactionSrc: "unsaid" },
   })
   if (!res.ok) return base
   const data: any = await res.json().catch(() => null)

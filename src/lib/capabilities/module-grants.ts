@@ -20,7 +20,7 @@
 // portal_users row (FK on (tenant_id, portal_user_id)), so writers
 // that target staff resolve-or-create one here: portal='employee',
 // role_type='staff'. 'staff' is deliberately NOT one of the role_types
-// pawz-auth switches on, so it falls through to tenant-membership
+// portal-auth switches on, so it falls through to tenant-membership
 // resolution exactly as today — creating the row changes no sign-in
 // outcome; it only gives the grant a place to live.
 // ===========================================================================

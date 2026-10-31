@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import AddCardForm, { stripeJsAvailable } from "@/components/pawz/AddCardForm";
+import AddCardForm, { stripeJsAvailable } from "@/components/portal/AddCardForm";
 
 // Add Payment Method (AB8) — the raw card inputs that used to sit here
 // collected numbers into the void. The real flow: POST

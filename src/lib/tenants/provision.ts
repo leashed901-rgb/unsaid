@@ -47,7 +47,7 @@ export const LEASHED_PRICE_SETTING_KEY = "leashed.stripe_price_id"
 /** Slugs that can never be issued to a tenant (platform hosts + services). */
 export const RESERVED_TENANT_SLUGS = new Set([
   "www", "learn", "api", "admin", "app", "support", "docs", "mail",
-  "all-about-pawz", "aapawz", "staging", "dev", "blog", "shop", "book",
+  "all-about-pawz", "unsaid", "staging", "dev", "blog", "shop", "book",
   "partners", "seller", "customer", "employee", "vet", "ads", "auth",
 ])
 

@@ -48,8 +48,8 @@ export const FACET_OPTIONS: Record<string, FacetOption[]> = {
   // ---- Brand (placeholder — published when brand data lands) ----
   brand: [
     { value: "all-about-pawz", label: "UnSaid Memories" },
-    { value: "pawz-signature", label: "Pawz Signature" },
-    { value: "pawz-pro", label: "Pawz Pro" },
+    { value: "portal-signature", label: "Pawz Signature" },
+    { value: "portal-pro", label: "Pawz Pro" },
   ],
 
   // ---- Food Form (full union — covers cat + dog food + treats pages) ----

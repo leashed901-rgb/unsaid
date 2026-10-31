@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { OrderDetailsView } from '@/components/pawz/financial/OrderDetailsView';
+import { OrderDetailsView } from '@/components/portal/financial/OrderDetailsView';
 import type { DawgNavSection } from '@/lib/types';
 export default function OrderDetailsPage() {
   const router = useRouter();

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
-import { isSupabaseAdmin } from "@/lib/pawz-auth"
+import { isSupabaseAdmin } from "@/lib/portal-auth"
 
 export async function createServerSupabase() {
   const cookieStore = await cookies()

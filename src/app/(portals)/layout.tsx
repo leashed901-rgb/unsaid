@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import "./portals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
-import { PortalThemeApplier } from "@/components/pawz/PortalThemeApplier";
+import { PortalThemeApplier } from "@/components/portal/PortalThemeApplier";
 
 // Prerender scope (owner doctrine, 2026-10-22): authenticated interiors
 // are never statically prerendered — the build generates the public
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 // ============================================================================
 // (portals) route-group layout — shared chrome for the Unsaid portals (imported from UnSaid Memories 2026-10-30, re-themed white + purple)
 // (admin OS, groomer station, customer portal) and the five bifurcated auth
-// pages. Loads the portal fonts and applies the scoped .pawz-theme token set
+// pages. Loads the portal fonts and applies the scoped .portal-theme token set
 // so the public website's root tokens are never touched.
 //
 // Fonts load via a SELF-HOSTED stylesheet <link> (/fonts/fonts.css,
@@ -51,7 +51,7 @@ export default function PortalsLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="pawz-theme" style={fontVars}>
+    <div className="portal-theme" style={fontVars}>
       <link rel="stylesheet" href={PORTAL_FONT_CSS} />
       {/* The ONE theme application point: stamps the signed-in user's saved
           band/sidebar color on this root for every portal under the group. */}

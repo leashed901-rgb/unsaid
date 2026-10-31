@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/gate";
 import { TENANT_ID, withPg } from "@/lib/crm/enterprise";
-import { getSupabaseAdmin } from "@/lib/pawz-auth";
+import { getSupabaseAdmin } from "@/lib/portal-auth";
 import { sendEmail } from "@/lib/email";
 import { esc, simpleEmail } from "@/lib/email/design";
 

@@ -1420,8 +1420,8 @@ export const LIBRARY_MANIFEST: LibraryManifestEntry[] = [
     ],
     "sellerPolicy": null,
     "origin": "rebuild",
-    "source": "2-legal-policies/2.1-everyone/2-1-24-pawzsly-ai-teletriage-terms.md",
-    "sourcePath": "2-legal-policies/2.1-everyone/2-1-24-pawzsly-ai-teletriage-terms.md",
+    "source": "2-legal-policies/2.1-everyone/2-1-24-kinnect-ai-teletriage-terms.md",
+    "sourcePath": "2-legal-policies/2.1-everyone/2-1-24-kinnect-ai-teletriage-terms.md",
     "sha256": "19039690e724e918b7ffaf7ab5be82cf91f4c4992b24cf1d83ee6dce165e4c91",
     "wordCount": 3185
   },
@@ -3263,7 +3263,7 @@ export const LIBRARY_MANIFEST: LibraryManifestEntry[] = [
   },
   {
     "number": "2.3.47",
-    "slug": "fulfillment-by-pawz-shop-program-terms",
+    "slug": "fulfillment-by-portal-shop-program-terms",
     "title": "Fulfillment by Pawz Shop — Program Terms",
     "audience": "seller",
     "template": "A",
@@ -3282,8 +3282,8 @@ export const LIBRARY_MANIFEST: LibraryManifestEntry[] = [
       "category": "Fulfillment"
     },
     "origin": "rebuild",
-    "source": "2-legal-policies/2.3-sellers/2-3-47-wfs-fulfillment-by-pawz-shop.md",
-    "sourcePath": "2-legal-policies/2.3-sellers/2-3-47-fulfillment-by-pawz-shop.md",
+    "source": "2-legal-policies/2.3-sellers/2-3-47-wfs-fulfillment-by-portal-shop.md",
+    "sourcePath": "2-legal-policies/2.3-sellers/2-3-47-fulfillment-by-portal-shop.md",
     "sha256": "4773a74d7712cccc0659f3bfc0a648d779408da584451d11770e189f82f58888",
     "wordCount": 3767
   },

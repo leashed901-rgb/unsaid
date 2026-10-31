@@ -13,7 +13,7 @@ import {
  * route). Adapted from UnSaid Memories src/lib/admin/gate.ts (branch 10-28-2026):
  * same contract — returns null when the caller may proceed, or a
  * ready-to-return NextResponse denial — with the session verifier
- * swapped from pawz-auth to Unsaid's Supabase Auth (SSR cookies via
+ * swapped from portal-auth to Unsaid's Supabase Auth (SSR cookies via
  * @supabase/ssr, see src/lib/supabase/server.ts).
  *
  * Access model:

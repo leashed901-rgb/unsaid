@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { BooksView } from '@/components/pawz/financial/BooksView';
+import { BooksView } from '@/components/portal/financial/BooksView';
 import type { DawgNavSection } from '@/lib/types';
 export default function BooksPage() {
   const router = useRouter();

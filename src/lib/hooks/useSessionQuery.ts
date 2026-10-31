@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAppStore } from '@/lib/pawz-store';
+import { useAppStore } from '@/lib/portal-store';
 import type { AuthUser } from '@/lib/types';
 
 // ============================================================================
@@ -10,7 +10,7 @@ import type { AuthUser } from '@/lib/types';
 //
 // The persisted Zustand user (localStorage) is the INSTANT cache: returning
 // visitors get it on first paint, so the shell never waits on the network.
-// The server session (/api/auth/portal-session, pawz_session cookie) is the
+// The server session (/api/auth/portal-session, portal_session cookie) is the
 // single source of truth: it revalidates in the background on mount, on
 // window focus, and on every route change this hook is mounted for — and the
 // reconcile callback corrects the store (and the route) to whatever the

@@ -7,7 +7,7 @@
 // this hook is the only writer of the shell's location list.
 //
 //   source 'admin'  → GET /api/admin/locations?tenant_id=active
-//                     (the pawz_active_tenant cookie scopes it; the
+//                     (the portal_active_tenant cookie scopes it; the
 //                     admin tenant switcher reloads the page, so a
 //                     switch re-runs this and loads the new tenant's
 //                     locations)
@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------------------
 
 import { useEffect } from "react";
-import { useAppStore } from "@/lib/pawz-store";
+import { useAppStore } from "@/lib/portal-store";
 import type { LocationItem } from "@/lib/types";
 
 interface TenantLocationRow {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { withPg, TENANT_ID } from "@/lib/crm/enterprise"
-import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/pawz-auth"
+import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/portal-auth"
 import { writeSellerAudit, requestIp } from "@/lib/sellers/audit"
 import { sellerSectionGuard } from "@/lib/sellers/api-context";
 

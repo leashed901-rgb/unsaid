@@ -1,8 +1,8 @@
 'use client';
-import { AnalyticsView } from '@/components/pawz/AnalyticsView';
-import { PlatformAnalyticsView } from '@/components/pawz/PlatformAnalyticsView';
+import { AnalyticsView } from '@/components/portal/AnalyticsView';
+import { PlatformAnalyticsView } from '@/components/portal/PlatformAnalyticsView';
 
-// Matches AAPAWZ: PlatformAnalyticsView (platform metrics) above
+// Matches UnSaid: PlatformAnalyticsView (platform metrics) above
 // AnalyticsView (the report runner). Both components self-fetch
 // their data from /api/admin/analytics.
 export default function AnalyticsPage() {

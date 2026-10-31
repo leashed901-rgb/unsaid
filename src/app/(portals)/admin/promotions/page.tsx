@@ -11,7 +11,7 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import { TargetPicker, type DealTarget } from '@/components/pawz/PromotionDealForm';
+import { TargetPicker, type DealTarget } from '@/components/portal/PromotionDealForm';
 
 // ============================================================================
 // Admin → Promotions

@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { BankingView } from '@/components/pawz/financial/BankingView';
+import { BankingView } from '@/components/portal/financial/BankingView';
 import type { DawgNavSection } from '@/lib/types';
 export default function BankingPage() {
   const router = useRouter();

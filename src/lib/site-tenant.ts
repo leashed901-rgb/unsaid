@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // Site tenant resolution — S5 keystone of the franchise authoring spec
-// (~/workspace/your_files/aapawz-docs/franchise-authoring-spec.md).
+// (~/workspace/your_files/unsaid-docs/franchise-authoring-spec.md).
 //
 // Until now the public site was single-tenant by construction: src/lib/repo.ts
 // binds one hardcoded TENANT_ID constant and nothing anywhere read the

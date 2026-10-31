@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { ReportsView } from '@/components/pawz/financial/ReportsView';
+import { ReportsView } from '@/components/portal/financial/ReportsView';
 import type { DawgNavSection } from '@/lib/types';
 export default function ReportsPage() {
   const router = useRouter();

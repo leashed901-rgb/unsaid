@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { KpiTiles } from '@/components/pawz/_shared/PageHeader';
+import { KpiTiles } from '@/components/portal/_shared/PageHeader';
 
 // /admin/accounting — Accounting Dashboard → Overview.
 // KPI tiles from /api/admin/accounting/summary only.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { PromotionDealForm, type DealTarget } from '@/components/pawz/PromotionDealForm';
+import { PromotionDealForm, type DealTarget } from '@/components/portal/PromotionDealForm';
 
 // ============================================================================
 // Admin → Categories — the CANONICAL category tree manager.

@@ -1,8 +1,8 @@
 "use client";
 
 import { UserCog } from "lucide-react";
-import { useAppStore } from "@/lib/pawz-store";
-import { PortalThemeSetting } from "@/components/pawz/settings/PortalThemeSetting";
+import { useAppStore } from "@/lib/portal-store";
+import { PortalThemeSetting } from "@/components/portal/settings/PortalThemeSetting";
 
 // ============================================================================
 // Personal Settings — the admin dashboard's OWN account settings page.
@@ -17,7 +17,7 @@ import { PortalThemeSetting } from "@/components/pawz/settings/PortalThemeSettin
 // under /admin/settings; they are not the account's, so they are not here.
 // The theme itself is stored per auth user (public.portal_user_preferences)
 // and follows the account across every portal shell — see
-// @/components/pawz/settings/PortalThemeSetting and @/lib/portal-theme.
+// @/components/portal/settings/PortalThemeSetting and @/lib/portal-theme.
 // ============================================================================
 
 export default function AdminProfilePage() {

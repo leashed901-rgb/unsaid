@@ -1,10 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { CustomersView } from '@/components/pawz/CustomersView';
+import { CustomersView } from '@/components/portal/CustomersView';
 import type { DawgNavSection } from '@/lib/types';
 
-// Matches AAPAWZ: renders <CustomersView>.
+// Matches UnSaid: renders <CustomersView>.
 // CustomersView self-fetches from /api/admin/crm/customers/directory.
 export default function CustomersPage() {
   const router = useRouter();

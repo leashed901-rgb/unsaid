@@ -262,7 +262,7 @@ export async function publishBatch(
   type: UrlNotificationType,
 ): Promise<{ outcomes: PublishOutcome[]; stopReason: string | null }> {
   const token = await getGoogleAccessToken(sa)
-  const boundary = `aapawz_indexing_${Date.now().toString(36)}`
+  const boundary = `unsaid_indexing_${Date.now().toString(36)}`
   const res = await fetch(GOOGLE_BATCH_URL, {
     method: "POST",
     headers: {

@@ -111,7 +111,7 @@ export default function AiDisclosuresPage() {
       {showForm && (
         <div className="bg-card border border-border rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input className={inputCls} placeholder="Tag (e.g. pawzsly-ai-tele-triage)" value={form.tag} onChange={(e) => setForm({ ...form, tag: e.target.value })} />
+            <input className={inputCls} placeholder="Tag (e.g. kinnect-ai-tele-triage)" value={form.tag} onChange={(e) => setForm({ ...form, tag: e.target.value })} />
             <select className={inputCls} value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value })}>
               <option value="seller">seller</option>
               <option value="customer">customer</option>
@@ -137,7 +137,7 @@ export default function AiDisclosuresPage() {
               <p className="text-[13px] text-muted-foreground mt-1 max-w-lg mx-auto">
                 The registry store (<span className="font-mono text-[12px]">ai_disclosures</span>) is live and
                 empty. Today the platform's one shipped AI disclosure — Pawzsly's, tagged
-                pawzsly-ai-tele-triage — renders as interface copy in the product, not from this registry;
+                kinnect-ai-tele-triage — renders as interface copy in the product, not from this registry;
                 authoring it here is what moves it under registry management.
               </p>
             </div>

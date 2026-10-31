@@ -10,7 +10,7 @@
 // provisioned that way can never sign in.
 //
 // Mandatory order here:
-//   1. Ensure the auth user exists — find by email (pawz-auth
+//   1. Ensure the auth user exists — find by email (portal-auth
 //      findAuthUserByEmail, the sellers/provisioning precedent) or
 //      inviteUserByEmail (the admin/users precedent).
 //   2. Write portal_users WITH user_id + role_type + is_active.
@@ -43,7 +43,7 @@
 
 import { pgQuery, pgQueryStrict } from "@/lib/pg";
 import { withPg, TENANT_ID } from "@/lib/crm/enterprise";
-import { getSupabaseAdmin, findAuthUserByEmail } from "@/lib/pawz-auth";
+import { getSupabaseAdmin, findAuthUserByEmail } from "@/lib/portal-auth";
 import { provisionSellerGrants } from "@/lib/sellers/provisioning";
 import { sendEmail } from "@/lib/email";
 import { esc, simpleEmail } from "@/lib/email/design";

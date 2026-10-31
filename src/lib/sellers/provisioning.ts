@@ -30,7 +30,7 @@
 
 import { withPg } from "@/lib/crm/enterprise";
 import { writeSellerAudit } from "@/lib/sellers/audit";
-import { getSupabaseAdmin, findAuthUserByEmail } from "@/lib/pawz-auth";
+import { getSupabaseAdmin, findAuthUserByEmail } from "@/lib/portal-auth";
 
 // The withPg client shape (mirrors lib/sellers/audit's local type —
 // the query result is cast at each call site, as the audit lib does).

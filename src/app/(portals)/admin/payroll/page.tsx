@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { PayrollView } from '@/components/pawz/financial/PayrollView';
+import { PayrollView } from '@/components/portal/financial/PayrollView';
 import type { DawgNavSection } from '@/lib/types';
 export default function PayrollPage() {
   const router = useRouter();

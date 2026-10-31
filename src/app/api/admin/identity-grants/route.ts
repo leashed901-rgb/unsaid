@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { pgQueryStrict } from "@/lib/pg";
 import { withPgStrict } from "@/lib/crm/enterprise";
 import { requireModuleApi } from "@/lib/admin/gate";
-import { findAuthUserByEmail, getSupabaseAdmin } from "@/lib/pawz-auth";
+import { findAuthUserByEmail, getSupabaseAdmin } from "@/lib/portal-auth";
 
 // ============================================================================
 // /api/admin/identity-grants — X1 · the identity-grant console API.
 //
 // Store: public.identity_grants — the SAME rows the grants-first resolver
-// (lib/pawz-auth resolvePortalUser) reads: scope / role / membership_role /
+// (lib/portal-auth resolvePortalUser) reads: scope / role / membership_role /
 // tenant_id / display_name / station_name / source WHERE user_id = the
 // identity's AUTH user id AND status = 'active'. POST writes exactly the
 // row shape issueIdentityGrant writes in

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // Website template registry — S6 of the franchise authoring spec
-// (~/workspace/your_files/aapawz-docs/franchise-authoring-spec.md §1.5 / S6).
+// (~/workspace/your_files/unsaid-docs/franchise-authoring-spec.md §1.5 / S6).
 //
 // Templates are CODE, not data. A template is a registered set of layout
 // compositions (storefront home, shop landing, booking landing) that

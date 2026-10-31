@@ -17,7 +17,7 @@
 
 import { cookies } from "next/headers";
 import { pgQuery, pgExec } from "@/lib/pg";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/pawz-auth";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/portal-auth";
 import { getCurrentUser } from "@/lib/auth/server";
 import {
   POLICY,

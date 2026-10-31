@@ -92,7 +92,7 @@ export default function AiPromptsPage() {
         <div className="bg-card border border-border rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input className={inputCls} placeholder="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
-            <input className={inputCls} placeholder="Feature (e.g. pawzsly_chat)" value={form.feature} onChange={e => setForm({ ...form, feature: e.target.value })} />
+            <input className={inputCls} placeholder="Feature (e.g. kinnect_chat)" value={form.feature} onChange={e => setForm({ ...form, feature: e.target.value })} />
           </div>
           <textarea className={inputCls} rows={4} placeholder="Prompt text" value={form.prompt_text} onChange={e => setForm({ ...form, prompt_text: e.target.value })} />
           <div className="flex items-center gap-3">

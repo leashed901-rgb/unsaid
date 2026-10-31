@@ -19,18 +19,18 @@
 type Entry = { value: unknown; expiresAt: number }
 
 const globalStore = globalThis as unknown as {
-  __aapawzTtlCache?: Map<string, Entry>
-  __aapawzInflight?: Map<string, Promise<unknown>>
+  __unsaidTtlCache?: Map<string, Entry>
+  __unsaidInflight?: Map<string, Promise<unknown>>
 }
 
 function store(): Map<string, Entry> {
-  if (!globalStore.__aapawzTtlCache) globalStore.__aapawzTtlCache = new Map()
-  return globalStore.__aapawzTtlCache
+  if (!globalStore.__unsaidTtlCache) globalStore.__unsaidTtlCache = new Map()
+  return globalStore.__unsaidTtlCache
 }
 
 function inflight(): Map<string, Promise<unknown>> {
-  if (!globalStore.__aapawzInflight) globalStore.__aapawzInflight = new Map()
-  return globalStore.__aapawzInflight
+  if (!globalStore.__unsaidInflight) globalStore.__unsaidInflight = new Map()
+  return globalStore.__unsaidInflight
 }
 
 // 1500 (was 500): the key space is crawler-shaped — PLP grids key per

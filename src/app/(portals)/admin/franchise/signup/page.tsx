@@ -131,7 +131,7 @@ export default function FranchiseSignupPage() {
             </div>
             <div>
               <label className={label}>URL slug (auto from name)</label>
-              <input value={form.slug} onChange={(e) => set('slug', e.target.value)} placeholder="pawz-grooming-austin" className={input} />
+              <input value={form.slug} onChange={(e) => set('slug', e.target.value)} placeholder="portal-grooming-austin" className={input} />
             </div>
             <div>
               <label className={label}>Royalty rate %</label>

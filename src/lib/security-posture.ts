@@ -5,7 +5,7 @@
 //   LIVE     — read at request time by GET /api/admin/security-posture
 //              from the Postgres catalogs through src/lib/pg.ts.
 //   SNAPSHOT — the audited counts from the hardening census
-//              (~/workspace/aapawz-tree-census/db-hardening.md and
+//              (~/workspace/unsaid-tree-census/db-hardening.md and
 //              clinical-hardening.md, audit dates 2026-10-15 / 2026-10-16).
 //              The screen labels every snapshot value with its audit
 //              date. A snapshot value is NEVER presented as live.

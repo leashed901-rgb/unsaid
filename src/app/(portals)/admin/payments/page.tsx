@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Scale } from 'lucide-react';
-import { useAppStore } from '@/lib/pawz-store';
-import { PaymentsView } from '@/components/pawz/financial/PaymentsView';
+import { useAppStore } from '@/lib/portal-store';
+import { PaymentsView } from '@/components/portal/financial/PaymentsView';
 import type { DawgNavSection } from '@/lib/types';
 export default function PaymentsPage() {
   const router = useRouter();

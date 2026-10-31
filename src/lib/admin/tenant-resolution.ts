@@ -16,7 +16,7 @@ import { resolveTenantId } from "@/lib/tenant-id";
 
 /** Kept for contract compatibility; Unsaid has no tenant switcher, so
  *  nothing reads or writes this cookie. */
-export const ACTIVE_TENANT_COOKIE = "pawz_active_tenant";
+export const ACTIVE_TENANT_COOKIE = "portal_active_tenant";
 
 /** The caller's active tenant in Unsaid is always the env tenant. */
 export async function resolveActiveTenantId(_client?: unknown, _req?: unknown): Promise<string> {

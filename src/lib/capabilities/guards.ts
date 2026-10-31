@@ -53,7 +53,7 @@
 
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE_NAME, verifySessionToken, sessionFromPayload, isSupabaseAdmin } from "@/lib/pawz-auth";
+import { SESSION_COOKIE_NAME, verifySessionToken, sessionFromPayload, isSupabaseAdmin } from "@/lib/portal-auth";
 import { getCurrentUser } from "@/lib/auth/server";
 import { pgQuery } from "@/lib/pg";
 import { TENANT_ID, withPg } from "@/lib/crm/enterprise";

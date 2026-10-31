@@ -426,7 +426,7 @@ export async function runTenantBackup(tenantId: string, opts: RunBackupOptions =
 
     const completedAt = new Date();
     const archive = {
-      format: "aapawz-tenant-backup",
+      format: "unsaid-tenant-backup",
       version: 1,
       backup_id: record.id,
       tenant_id: tenantId,

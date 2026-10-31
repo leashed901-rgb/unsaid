@@ -1,13 +1,13 @@
 /* ============================================================================
    UNSAID ADMIN OS — DESIGN SYSTEM (the one system every admin page uses)
-   Tokens copied exactly from AAPAWZ's portal design system (.pawz-theme,
+   Tokens copied exactly from UnSaid's portal design system (.portal-theme,
    branch 10-28-2026): canvas #FFFFFF, bars #FFFFFF, ink #171717,
    radius 0.75rem, primary teal #007C7D, terracotta brand mark #AA3F15,
    DM Sans canvas + Questrial display. Legacy .fabric-* rules for the
    pre-existing studio pages are preserved at the bottom of this file;
    new work uses the .adm-* kit below, never one-off styles.
    ============================================================================ */
-.pawz-theme {
+.portal-theme {
   --radius: 0.75rem;
   --background: #ffffff;
   --foreground: #171717;
@@ -177,8 +177,8 @@
 .adm-matrix { border-collapse: collapse; width: 100%; font-size: 13px; }
 .adm-matrix th, .adm-matrix td { border: 1px solid var(--border); padding: 7px 9px; text-align: center; }
 .adm-matrix th:first-child, .adm-matrix td:first-child { text-align: left; }
-.pawz-theme a { color: inherit; }
-.pawz-theme h1, .pawz-theme h2 { font-family: var(--font-display); }
+.portal-theme a { color: inherit; }
+.portal-theme h1, .portal-theme h2 { font-family: var(--font-display); }
 
 /* ── Legacy .fabric-* rules (pre-existing studio/catalog pages) ─────── */
 /* Fabric Design Studio admin tokens — adapted from fabric-admin.html */

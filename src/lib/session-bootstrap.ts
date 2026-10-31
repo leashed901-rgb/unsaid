@@ -2,7 +2,7 @@
 // session-bootstrap — the ONE per-pageview session call (Slice 2).
 //
 // Every always-mounted chrome component used to fetch
-// /api/auth/portal-session on mount (and again on pawz:session-changed),
+// /api/auth/portal-session on mount (and again on portal:session-changed),
 // the root layout fetched /api/portal/flags, and the impersonation
 // banner fetched /api/impersonation/session — 4–6 separate requests per
 // pageview for what is one visitor's session. They all now share this
@@ -18,7 +18,7 @@
 // caller retries) and resolves to the same empty shape the old callers
 // used as their failure fallback — never a throw, so a session-endpoint
 // outage can never break chrome rendering.
-// Call refreshSessionBootstrap() on pawz:session-changed, exactly where
+// Call refreshSessionBootstrap() on portal:session-changed, exactly where
 // callers used to re-fetch portal-session.
 // ---------------------------------------------------------------------------
 
@@ -65,7 +65,7 @@ export function loadSessionBootstrap(): Promise<SessionBootstrap> {
   return bootstrapPromise;
 }
 
-/** Drop the memoized answer and re-fetch — for pawz:session-changed. */
+/** Drop the memoized answer and re-fetch — for portal:session-changed. */
 export function refreshSessionBootstrap(): Promise<SessionBootstrap> {
   bootstrapPromise = null;
   return loadSessionBootstrap();

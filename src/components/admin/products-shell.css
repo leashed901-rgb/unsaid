@@ -8,7 +8,7 @@
  *
  * The frame also re-scopes the portal design tokens to the
  * (portals) Orders/Accounting values (src/app/(portals)/portals.css
- * .pawz-theme: white canvas, ink #202126, primary purple #7258e8),
+ * .portal-theme: white canvas, ink #202126, primary purple #7258e8),
  * so the module's pages can use the same Tailwind token utilities
  * (bg-primary, border-border, bg-muted, font-display …) as the
  * (portals) pages and resolve to the same colors and type here.

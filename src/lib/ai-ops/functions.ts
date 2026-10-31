@@ -165,7 +165,7 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
     subjects: ["chat_session"],
     subjectRequired: false,
     gate: "Pawzsly replies are generated live by the gateway/router provider path; this registry is the function's record. Support-chat drafts ride the Support function.",
-    blurb: "The Pawzsly chat-reply function: vercel-ai-gateway (pawzsly_chat, pawzsly_product_pick, pawzsly_grounding) and the lib/ai router for the classroom.",
+    blurb: "The Pawzsly chat-reply function: vercel-ai-gateway (kinnect_chat, kinnect_product_pick, kinnect_grounding) and the lib/ai router for the classroom.",
   },
   {
     key: "product_description",

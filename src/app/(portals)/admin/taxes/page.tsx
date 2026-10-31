@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { TaxesView } from '@/components/pawz/financial/TaxesView';
+import { TaxesView } from '@/components/portal/financial/TaxesView';
 import type { DawgNavSection } from '@/lib/types';
 export default function TaxesPage() {
   const router = useRouter();

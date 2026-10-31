@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { DepositsView } from '@/components/pawz/financial/DepositsView';
+import { DepositsView } from '@/components/portal/financial/DepositsView';
 import type { DawgNavSection } from '@/lib/types';
 export default function DepositsPage() {
   const router = useRouter();
