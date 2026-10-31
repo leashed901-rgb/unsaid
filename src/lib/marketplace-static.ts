@@ -2639,10 +2639,10 @@ export function flatTaxonomy(nodes: typeof taxonomy, out: typeof taxonomy = []):
 
 // Find category by walking the slug path
 export function findCategoryByPath(slugs: string[]) {
-  let nodes = taxonomy;
-  let found = null;
+  let nodes: typeof taxonomy = taxonomy;
+  let found: typeof taxonomy[number] | null = null;
   for (const slug of slugs) {
-    found = nodes.find(n => n.slug === slug);
+    found = nodes.find(n => n.slug === slug) ?? null;
     if (!found) return null;
     nodes = found.children || [];
   }

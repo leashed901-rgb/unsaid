@@ -608,7 +608,7 @@ export function findCategoryByPath(slugs: string[]): { node: TaxonomyNode; ances
   let found: TaxonomyNode | null = null;
   const ancestors: TaxonomyNode[] = [];
   for (const slug of slugs) {
-    found = nodes.find(n => n.slug === slug);
+    found = nodes.find(n => n.slug === slug) ?? null;
     if (!found) return null;
     ancestors.push(found);
     nodes = found.children;

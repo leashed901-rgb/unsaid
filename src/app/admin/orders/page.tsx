@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { createServerClient } from "@/lib/supabase";
+import { tryCreateServerClient } from "@/lib/supabase";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Orders — Admin" };
@@ -15,16 +15,26 @@ export default async function AdminOrdersPage({
   const page = Math.max(1, parseInt(params.page || "1", 10));
   const perPage = 48;
 
-  const db = createServerClient();
-  let query = db
-    .from("orders")
-    .select("id, customer_email, total, status, payment_status, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * perPage, page * perPage - 1);
-
-  if (status) query = query.eq("status", status);
-  const { data: orders, count } = await query;
-  const totalPages = Math.ceil((count || 0) / perPage);
+  const db = tryCreateServerClient();
+  let orders: any[] = [];
+  let count = 0;
+  let dbError: string | null = null;
+  if (db) {
+    try {
+      let query = db
+        .from("orders")
+        .select("id, customer_email, total, status, payment_status, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range((page - 1) * perPage, page * perPage - 1);
+      if (status) query = query.eq("status", status);
+      const res = await query;
+      orders = res.data || [];
+      count = res.count || 0;
+    } catch (err) {
+      dbError = err instanceof Error ? err.message : String(err);
+    }
+  }
+  const totalPages = Math.ceil(count / perPage);
 
   const FILTERS = ["", "pending", "paid", "fulfilled", "cancelled", "refunded"];
 
@@ -32,9 +42,28 @@ export default async function AdminOrdersPage({
     <div>
       <div className="fabric-page-head">
         <h1>Orders</h1>
-        <p>{(count || 0).toLocaleString()} orders</p>
+        <p>{db ? `${count.toLocaleString()} orders` : "Admin OS — connect your database to load orders"}</p>
       </div>
 
+      {!db && (
+        <div className="fabric-card" style={{ borderColor: "#f0b429" }}>
+          <h2>Database not connected</h2>
+          <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>
+            Set <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in <code>.env</code> to load orders.
+          </p>
+          <Link href="/admin" className="fabric-btn fabric-btn-sm">← Dashboard</Link>
+        </div>
+      )}
+
+      {db && dbError && (
+        <div className="fabric-card" style={{ borderColor: "#f0b429" }}>
+          <h2>Couldn’t load orders</h2>
+          <p style={{ color: "var(--muted)", fontSize: 13 }}><code>{dbError}</code></p>
+        </div>
+      )}
+
+      {db && !dbError && (
+        <>
       <div className="fabric-toolbar">
         {FILTERS.map((f) => (
           <Link
@@ -99,6 +128,8 @@ export default async function AdminOrdersPage({
             </Link>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

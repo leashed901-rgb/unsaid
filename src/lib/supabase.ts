@@ -17,6 +17,25 @@ export function createServerClient() {
 }
 
 /**
+ * Safe variant of createServerClient — returns null instead of
+ * throwing when SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set.
+ * Use this in admin pages that should degrade to a "connect your
+ * database" card instead of 500-ing when the env is not configured.
+ * (createServerClient above still throws for routes that genuinely
+ * require the DB to function — auth callbacks, webhooks, etc.)
+ */
+export function tryCreateServerClient() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  try {
+    return createClient(url, key, { auth: { persistSession: false } });
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Public Supabase client using the anon key.
  * Safe to use in client components — respects RLS.
  */

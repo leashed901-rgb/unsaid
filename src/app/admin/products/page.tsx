@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { createServerClient } from "@/lib/supabase";
+import { tryCreateServerClient } from "@/lib/supabase";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Products — Admin" };
@@ -15,24 +15,55 @@ export default async function AdminProductsPage({
   const page = Math.max(1, parseInt(params.page || "1", 10));
   const perPage = 48;
 
-  const db = createServerClient();
-  let query = db
-    .from("products")
-    .select("id, name, slug, status, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * perPage, page * perPage - 1);
-
-  if (q) query = query.ilike("name", `%${q}%`);
-  const { data: products, count } = await query;
-  const totalPages = Math.ceil((count || 0) / perPage);
+  const db = tryCreateServerClient();
+  let products: any[] = [];
+  let count = 0;
+  let dbError: string | null = null;
+  if (db) {
+    try {
+      let query = db
+        .from("products")
+        .select("id, name, slug, status, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range((page - 1) * perPage, page * perPage - 1);
+      if (q) query = query.ilike("name", `%${q}%`);
+      const res = await query;
+      products = res.data || [];
+      count = res.count || 0;
+    } catch (err) {
+      dbError = err instanceof Error ? err.message : String(err);
+    }
+  }
+  const totalPages = Math.ceil(count / perPage);
 
   return (
     <div>
       <div className="fabric-page-head">
         <h1>Products</h1>
-        <p>{(count || 0).toLocaleString()} products — click Design to open in the studio</p>
+        <p>
+          {db ? `${count.toLocaleString()} products — click Design to open in the studio` : "Admin OS — connect your database to load products"}
+        </p>
       </div>
 
+      {!db && (
+        <div className="fabric-card" style={{ borderColor: "#f0b429" }}>
+          <h2>Database not connected</h2>
+          <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 12px" }}>
+            Set <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in <code>.env</code> to load the product catalog.
+          </p>
+          <Link href="/admin/studio" className="fabric-btn fabric-btn-sm">Open Design Studio →</Link>
+        </div>
+      )}
+
+      {db && dbError && (
+        <div className="fabric-card" style={{ borderColor: "#f0b429" }}>
+          <h2>Couldn’t load products</h2>
+          <p style={{ color: "var(--muted)", fontSize: 13 }}><code>{dbError}</code></p>
+        </div>
+      )}
+
+      {db && !dbError && (
+        <>
       <div className="fabric-toolbar">
         <form method="GET" style={{ display: "flex", gap: 8 }}>
           <input
@@ -117,6 +148,8 @@ export default async function AdminProductsPage({
             </Link>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -7,9 +7,9 @@ const isVercel = !!process.env.VERCEL;
 
 const nextConfig: NextConfig = {
   ...(isVercel ? {} : { output: "standalone" }),
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  // typescript.ignoreBuildErrors is OFF — tsc --noEmit passes clean
+  // (0 errors). Type errors now fail the build instead of being
+  // silently shipped. Do not re-enable without fixing the errors.
   reactStrictMode: false,
   allowedDevOrigins: ["external", "localhost", "127.0.0.1"],
   // pg is a CJS package with an optional native addon (pg-native) that the

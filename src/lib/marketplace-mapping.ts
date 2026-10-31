@@ -1,5 +1,26 @@
 import type { SupplierProduct } from "@/lib/supabase";
-import type { MarketplaceCardData } from "@/components/marketplace-card";
+
+/**
+ * MarketplaceCardData — the card-ready view of a supplier product.
+ * (Originally imported from @/components/marketplace-card; that
+ * component was removed during the portal simplification, but this
+ * mapper is kept as a pure-data helper so the type is defined inline
+ * here rather than dropped.)
+ */
+export type MarketplaceCardData = {
+  id: string;
+  name: string;
+  brandName: string;
+  image: string;
+  images: string[];
+  price: number;
+  supplierCost: number | null;
+  color: string;
+  colors: string[];
+  sizes: string[];
+  variantCount: number;
+  desc: string;
+};
 
 export const RETAIL_MARKUP = 1.4; // supplier cost × 1.4 = retail price
 export const PER_PAGE = 24;
