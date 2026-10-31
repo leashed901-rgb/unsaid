@@ -1,14 +1,14 @@
 // ---------------------------------------------------------------------------
 // /api/admin/search/route.ts
 //
-// Global admin search — queries across customers, pets, appointments,
+// Global admin search — queries across customers, appointments,
 // invoices, payments, messages, documents, orders, products, and sellers.
 // Orders/products/sellers complete the §2.4 search contract (search by
 // seller, SKU, product name, or buyer): buyers resolve through customers
 // and through commerce_orders.customer_email; products and sellers are
 // searchable here and in depth on the Inventory surface.
 //
-// GET ?q=query&type=customers|pets|appointments|invoices|payments|messages|documents|orders|products|sellers|all
+// GET ?q=query&type=customers|appointments|invoices|payments|messages|documents|orders|products|sellers|all
 // Returns: { data: [...], type, total }
 //
 // Uses adminList from @/lib/admin-api — missing tables return honest empty.
@@ -28,11 +28,6 @@ const SEARCH_CONFIG: Record<
   customers: {
     table: "crm_customers",
     searchCols: ["first_name", "last_name", "email", "phone"],
-    order: "created_at.desc",
-  },
-  pets: {
-    table: "crm_pets",
-    searchCols: ["name", "breed"],
     order: "created_at.desc",
   },
   // Column names verified against the live schema. The previous config

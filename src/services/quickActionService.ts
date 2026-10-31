@@ -24,7 +24,7 @@ export const quickActionService = {
     if (!res.ok) throw new Error('Global search failed');
     const j = await res.json();
     const singular: Record<string, string> = {
-      customers: 'customer', pets: 'pet', appointments: 'appointment',
+      customers: 'customer', appointments: 'appointment',
       invoices: 'invoice', payments: 'payment', messages: 'message',
       documents: 'document', orders: 'order', products: 'product',
       sellers: 'seller',
@@ -32,7 +32,6 @@ export const quickActionService = {
     const label = (type: string, h: any): string => {
       switch (type) {
         case 'customers': return `${h.first_name || ''} ${h.last_name || ''}`.trim() || h.email || 'Customer';
-        case 'pets': return h.name || 'Pet';
         case 'appointments': return h.appointment_number ? `Appointment ${h.appointment_number}` : 'Appointment';
         case 'invoices': return h.number || 'Invoice';
         case 'payments': return `${h.payment_number || 'Payment'} — $${h.amount ?? '?'}`;
@@ -47,7 +46,6 @@ export const quickActionService = {
     const sub = (type: string, h: any): string => {
       switch (type) {
         case 'customers': return h.email || '';
-        case 'pets': return h.breed || '';
         case 'appointments': return h.status || '';
         case 'invoices': return [h.status, h.total != null ? `$${h.total}` : ''].filter(Boolean).join(' · ');
         case 'payments': return h.status || '';
@@ -67,9 +65,9 @@ export const quickActionService = {
           id: hit.id,
           label: label(group.type, hit),
           sub: sub(group.type, hit),
-          // Owning customer, when the hit row carries one (pets →
-          // primary_customer_id; messages/documents → customer_id) so a
-          // click can land on that customer's profile, not just a section.
+          // Owning customer, when the hit row carries one (messages/documents
+          // → customer_id) so a click can land on that customer's profile, not
+          // just a section.
           customerId: hit.primary_customer_id || hit.customer_id || null,
         });
       }

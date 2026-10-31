@@ -138,7 +138,6 @@ export const Header: React.FC<HeaderProps> = ({
     switch (section) {
       case 'dashboard':
       case 'customers':
-      case 'pets':
       case 'appointments':
       case 'grooming-records':
       case 'calendar':
@@ -194,7 +193,6 @@ export const Header: React.FC<HeaderProps> = ({
     CRM: [
       { id: 'dashboard', label: 'Dashboard' },
       { id: 'customers', label: 'Customers' },
-      { id: 'pets', label: 'Pets & Patients' },
       { id: 'appointments', label: 'Appointments' },
       { id: 'grooming-records', label: 'Grooming Records' },
       { id: 'calendar', label: 'Calendar' },

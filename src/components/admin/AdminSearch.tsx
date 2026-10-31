@@ -15,7 +15,6 @@ interface TypeResult {
 
 const TYPE_LABELS: Record<string, string> = {
   customers: 'Customers',
-  pets: 'Pets',
   appointments: 'Appointments',
   invoices: 'Invoices',
   payments: 'Payments',
@@ -30,8 +29,6 @@ function hitTitle(type: string, hit: SearchHit): string {
   switch (type) {
     case 'customers':
       return `${hit.first_name || ''} ${hit.last_name || ''}`.trim() || hit.email || hit.id;
-    case 'pets':
-      return hit.name || hit.id;
     case 'appointments':
       return hit.appointment_number ? `Appointment ${hit.appointment_number}` : `Appointment ${String(hit.id).slice(0, 8)}`;
     case 'invoices':
@@ -51,8 +48,6 @@ function hitSubtitle(type: string, hit: SearchHit): string {
   switch (type) {
     case 'customers':
       return [hit.email, hit.phone].filter(Boolean).join(' · ');
-    case 'pets':
-      return hit.breed || '';
     case 'appointments':
       return [hit.status, hit.starts_at ? new Date(hit.starts_at).toLocaleDateString() : ''].filter(Boolean).join(' · ');
     case 'invoices':
