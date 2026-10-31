@@ -121,7 +121,7 @@ export default async function CatalogAdminPage({
       <Link
         href={href({ sort: key, dir: key === "newest" ? undefined : nextDir, page: 1 })}
         data-tip={tip}
-        style={{ color: "#202126", textDecoration: "none", fontWeight: active ? 700 : undefined }}
+        className={`text-foreground no-underline${active ? " font-bold" : ""}`}
       >
         {label}
         {active ? (key === "newest" ? " ↓" : params.dir === "desc" ? " ↓" : " ↑") : ""}
@@ -130,20 +130,19 @@ export default async function CatalogAdminPage({
   };
 
   const TreeNodes = ({ nodes, depth }: { nodes: AdminCategoryNode[]; depth: number }) => (
-    <ul>
+    <ul className="m-0 list-none pl-3.5">
       {nodes.map((n) => (
-        <li key={n.id}>
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "baseline", flexWrap: "wrap" }}>
+        <li key={n.id} className="text-[13px] leading-7">
+          <span className="inline-flex flex-wrap items-baseline gap-1.5">
             <Link
               href={href({ categoryId: n.id, page: 1 })}
-              className={params.categoryId === n.id ? "active" : ""}
+              className={params.categoryId === n.id ? "font-bold text-[#6851cf] no-underline" : "no-underline"}
               data-tip={`Show the products on “${n.name}” and every shelf under it — the same shelves shoppers see.`}
-              style={n.is_active ? undefined : { opacity: 0.65 }}
             >
               {n.name}
             </Link>
-            <span style={{ fontSize: 12, color: "#55565e" }}>{n.subtree_count.toLocaleString()}</span>
-            {!n.is_active && <span className="fabric-pill gray">Off</span>}
+            <span className="text-xs text-muted-foreground">{n.subtree_count.toLocaleString()}</span>
+            {!n.is_active && <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-semibold">Off</span>}
           </span>
           <CategoryEditor
             category={{
@@ -162,45 +161,57 @@ export default async function CatalogAdminPage({
     </ul>
   );
 
+  // The (portals) Orders/Accounting band + table pattern (owner's one
+  // design system, 2026-10-30): search and filters live in the band
+  // directly above the table inside the same bordered frame; the
+  // table is w-full text-sm, header row bg-muted, cells p-3, rows
+  // divided by border-t with a muted hover.
+  const bandInput = "w-64 rounded border border-border bg-card p-1.5 text-xs";
+  const bandSelect = "rounded border border-border bg-card p-1.5 text-xs";
+  const bandBtn = "rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted";
+  const primaryBtn = "rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground";
+  const rowBtn = "rounded border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-muted";
+  const chip = "inline-block rounded px-2 py-1 text-xs font-semibold";
+
   return (
     <div>
-      <div className="fabric-page-head">
-        <h1>Product Catalog</h1>
-        <p>
+      <div className="prd-page-head">
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Product Catalog</h1>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           {result.total.toLocaleString()} products — every item on your shop, on the same shelves
           shoppers see{activeCategory ? <> · shelf: <strong>{activeCategory.name}</strong></> : ""}
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 16, alignItems: "start" }}>
-        <div className="fabric-card fabric-sidebar-tree">
-          <div style={{ fontWeight: 700, marginBottom: 6 }}>Categories</div>
-          <ul>
-            <li>
-              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "active" : ""} data-tip="Show every product, whatever shelf it sits on.">
+      <div className="grid grid-cols-[260px_1fr] items-start gap-4">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="font-display mb-1.5 text-[15px] font-bold">Categories</div>
+          <ul className="m-0 list-none pl-3.5">
+            <li className="text-[13px] leading-7">
+              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "font-bold text-[#6851cf] no-underline" : "no-underline"} data-tip="Show every product, whatever shelf it sits on.">
                 All products
               </Link>
             </li>
           </ul>
           <TreeNodes nodes={tree.nodes} depth={0} />
-          <div style={{ marginTop: 14 }}>
-            <div style={{ fontWeight: 700, marginBottom: 6 }}>Create category</div>
+          <div className="mt-3.5">
+            <div className="font-display mb-1.5 text-[15px] font-bold">Create category</div>
             <CreateCategoryForm parents={categoryOptions} />
           </div>
         </div>
 
-        <div className="fabric-card" style={{ padding: 0, overflow: "hidden" }}>
-          <form method="get" className="fabric-toolbar" style={{ flexWrap: "wrap", borderBottom: "1px solid #e6e6ee", margin: 0 }}>
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <form method="get" className="flex flex-wrap items-center gap-2 border-b border-border p-3">
             {params.categoryId && <input type="hidden" name="categoryId" value={params.categoryId} />}
             <input
-              className="fabric-input fabric-search"
+              className={bandInput}
               name="q"
               defaultValue={params.q || ""}
               placeholder="Search products…"
               data-tip="Type part of a product's name — yours or the supplier's — then press Search."
             />
             <select
-              className="fabric-select"
+              className={bandSelect}
               name="supplierId"
               defaultValue={supplierId || ""}
               data-tip="Show only one printing supplier's products — the company that makes and ships them."
@@ -212,7 +223,7 @@ export default async function CatalogAdminPage({
               ))}
             </select>
             <select
-              className="fabric-select"
+              className={bandSelect}
               name="design"
               defaultValue={design || ""}
               data-tip="Designed means you have made a design on the blank. Not designed means it is still a plain blank waiting for one."
@@ -223,7 +234,7 @@ export default async function CatalogAdminPage({
               <option value="not-designed">Not designed</option>
             </select>
             <select
-              className="fabric-select"
+              className={bandSelect}
               name="sort"
               defaultValue={params.sort || ""}
               data-tip="Change the order of the list."
@@ -234,57 +245,57 @@ export default async function CatalogAdminPage({
               <option value="variants">Most variants</option>
               <option value="newest">Newest</option>
             </select>
-            <button className="fabric-btn fabric-btn-sm" type="submit" data-tip="Show the list with these choices.">
+            <button className={bandBtn} type="submit" data-tip="Show the list with these choices.">
               Search
             </button>
             {(params.q || supplierId || design || params.sort) && (
-              <Link href={href({ q: "", supplierId: "", design: "", sort: "", dir: "", page: 1 })} className="fabric-btn fabric-btn-sm" data-tip="Clear the search and filters and show the whole shelf again.">
+              <Link href={href({ q: "", supplierId: "", design: "", sort: "", dir: "", page: 1 })} className="text-xs text-muted-foreground underline" data-tip="Clear the search and filters and show the whole shelf again.">
                 Clear
               </Link>
             )}
           </form>
 
-          <table className="fabric-table">
-            <thead>
+          <table className="w-full text-sm">
+            <thead className="bg-muted">
               <tr>
-                <th></th>
-                <th>{sortHeader("Product", "name", "Put the list in name order.")}</th>
-                <th>Category</th>
-                <th>Supplier</th>
-                <th>Price</th>
-                <th>{sortHeader("Variants", "variants", "Put the list in order of how many sizes and colors each product has.")}</th>
-                <th>Design status</th>
-                <th>Actions</th>
+                <th className="p-3 text-left"></th>
+                <th className="p-3 text-left">{sortHeader("Product", "name", "Put the list in name order.")}</th>
+                <th className="p-3 text-left">Category</th>
+                <th className="p-3 text-left">Supplier</th>
+                <th className="p-3 text-left">Price</th>
+                <th className="p-3 text-left">{sortHeader("Variants", "variants", "Put the list in order of how many sizes and colors each product has.")}</th>
+                <th className="p-3 text-left">Design status</th>
+                <th className="p-3 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
               {result.rows.map((p) => (
-                <tr key={p.id}>
-                  <td>
+                <tr key={p.id} className="border-t border-border hover:bg-muted/50">
+                  <td className="p-3">
                     {p.image_url ? (
-                      <img src={p.image_url} alt="" width={40} height={40} style={{ objectFit: "cover", borderRadius: 8 }} />
+                      <img src={p.image_url} alt="" width={40} height={40} className="rounded object-cover" />
                     ) : (
                       "—"
                     )}
                   </td>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{p.name}</div>
+                  <td className="p-3">
+                    <div className="font-medium">{p.name}</div>
                     {p.originalName && (
-                      <div style={{ fontSize: 12, color: "#55565e" }}>Supplier calls it: {p.originalName}</div>
+                      <div className="text-xs text-muted-foreground">Supplier calls it: {p.originalName}</div>
                     )}
-                    {p.edited && <span className="fabric-pill purple">Edited by you</span>}
-                    {p.is_hidden && <span className="fabric-pill gray">Hidden from shop</span>}
+                    {p.edited && <span className={`${chip} bg-[#eeeaff] text-[#6851cf]`}>Edited by you</span>}
+                    {p.is_hidden && <span className={`${chip} bg-muted`}>Hidden from shop</span>}
                     {p.description && (
-                      <div style={{ fontSize: 12, color: "#55565e", maxWidth: 340 }}>{p.description.slice(0, 140)}</div>
+                      <div className="max-w-[340px] text-xs text-muted-foreground">{p.description.slice(0, 140)}</div>
                     )}
                   </td>
-                  <td style={{ fontSize: 13 }}>{p.category_path.join(" › ") || "—"}</td>
-                  <td style={{ fontSize: 13 }}>{p.supplier_name || "—"}</td>
-                  <td style={{ whiteSpace: "nowrap" }}>
+                  <td className="p-3 text-[13px]">{p.category_path.join(" › ") || "—"}</td>
+                  <td className="p-3 text-[13px]">{p.supplier_name || "—"}</td>
+                  <td className="whitespace-nowrap p-3">
                     {p.listing_price != null ? (
                       <>
-                        <div style={{ fontWeight: 600 }}>${p.listing_price.toFixed(2)}</div>
-                        <div style={{ fontSize: 12, color: "#55565e" }}>
+                        <div className="font-semibold">${p.listing_price.toFixed(2)}</div>
+                        <div className="text-xs text-muted-foreground">
                           your price{p.min_price != null ? ` · supplier from $${p.min_price.toFixed(2)}` : ""}
                         </div>
                       </>
@@ -294,28 +305,28 @@ export default async function CatalogAdminPage({
                       "—"
                     )}
                   </td>
-                  <td>{p.variant_count} variants</td>
-                  <td>
+                  <td className="p-3">{p.variant_count} variants</td>
+                  <td className="p-3">
                     {p.design_status === "published" ? (
-                      <span className="fabric-pill green">Designed · Published</span>
+                      <span className={`${chip} bg-green-100 text-green-700`}>Designed · Published</span>
                     ) : p.design_status === "designed" ? (
-                      <span className="fabric-pill amber">Designed</span>
+                      <span className={`${chip} bg-amber-100 text-amber-700`}>Designed</span>
                     ) : (
-                      <span className="fabric-pill gray">Not designed</span>
+                      <span className={`${chip} bg-muted`}>Not designed</span>
                     )}
                     {p.published_product && (
-                      <div style={{ fontSize: 12, marginTop: 4 }}>
+                      <div className="mt-1 text-xs">
                         Sells as{" "}
-                        <Link href={`/product/${p.published_product.id}`} data-tip="See the product page shoppers buy from.">
+                        <Link href={`/product/${p.published_product.id}`} className="underline decoration-dotted underline-offset-4" data-tip="See the product page shoppers buy from.">
                           {p.published_product.name}
                         </Link>
                       </div>
                     )}
                   </td>
-                  <td>
-                    <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
+                  <td className="p-3">
+                    <div className="flex flex-wrap gap-1.5">
                       <Link
-                        className="fabric-btn fabric-btn-sm fabric-btn-primary"
+                        className={primaryBtn}
                         data-tip="Open this product in the Design Studio with it already picked, ready to design on."
                         href={`/admin/studio?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       >
@@ -331,31 +342,31 @@ export default async function CatalogAdminPage({
                         categories={categoryOptions}
                         edited={p.edited}
                       />
-                      <Link className="fabric-btn fabric-btn-sm" href={`/product/${p.id}`} data-tip="See this product's page the way shoppers see it.">
+                      <Link className={rowBtn} href={`/product/${p.id}`} data-tip="See this product's page the way shoppers see it.">
                         View
                       </Link>
                       <CatalogStatusToggle productId={p.id} status={p.is_hidden ? "draft" : "published"} />
                       <CatalogCollectionAssign productId={p.id} collections={collections} assigned={memberships.get(p.id) ?? []} />
-                    </span>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {result.rows.length === 0 && <div className="fabric-empty">No products in this view.</div>}
+          {result.rows.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No products in this view.</div>}
 
           {totalPages > 1 && (
-            <div style={{ display: "flex", gap: 8, justifyContent: "center", padding: 16 }}>
+            <div className="flex items-center justify-center gap-2 border-t border-border p-3">
               {page > 1 && (
-                <Link href={href({ page: page - 1 })} className="fabric-btn fabric-btn-sm" data-tip="Go back one page in the catalog.">
+                <Link href={href({ page: page - 1 })} className={rowBtn} data-tip="Go back one page in the catalog.">
                   ← Prev
                 </Link>
               )}
-              <span style={{ padding: "7px 12px", fontSize: 13, color: "#55565e" }}>
+              <span className="px-2 text-xs text-muted-foreground">
                 Page {page} of {totalPages}
               </span>
               {page < totalPages && (
-                <Link href={href({ page: page + 1 })} className="fabric-btn fabric-btn-sm" data-tip="Go forward one page in the catalog.">
+                <Link href={href({ page: page + 1 })} className={rowBtn} data-tip="Go forward one page in the catalog.">
                   Next →
                 </Link>
               )}
