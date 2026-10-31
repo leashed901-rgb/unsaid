@@ -7,12 +7,17 @@
  */
 import {
   BarChart3, Bell, Box, Calendar, Circle, CircleHelp, ClipboardList, CreditCard,
-  FileText, Gift, Globe, Landmark, LayoutGrid, LifeBuoy, Link2, Megaphone,
+  FileText, Gift, Globe, Landmark, LayoutGrid, LifeBuoy, Link2, Megaphone, Share2, SquarePen, Activity, Images, Send,
   Package, Palette, PackagePlus, RotateCcw, Scale, Search, Settings,
   ShieldCheck, ShoppingBag, Truck, UserCog, Users, type LucideIcon,
 } from "lucide-react";
 
 const RULES: Array<[RegExp, LucideIcon]> = [
+  [/create post|compose/i, SquarePen],
+  [/publishing queue/i, Send],
+  [/content library/i, Images],
+  [/performance/i, BarChart3],
+  [/oversight/i, Activity],
   [/invoice|statement|order detail|payslip|document/i, FileText],
   [/payment|register|checkout|wallet/i, CreditCard],
   [/banking|bank/i, Landmark],
@@ -56,6 +61,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   Package,
   Landmark,
   Megaphone,
+  Share2,
   ShieldCheck,
   LifeBuoy,
   Globe,

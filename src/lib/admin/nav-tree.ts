@@ -137,6 +137,22 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     ],
   },
   {
+    id: "social",
+    label: "Social",
+    icon: "Share2",
+    module: "social",
+    children: [
+      { label: "Publishing Studio", href: "/admin/social" },
+      { label: "Create Post", href: "/admin/social?view=create" },
+      { label: "Content Calendar", href: "/admin/social?view=calendar" },
+      { label: "Content Library", href: "/admin/social?view=library" },
+      { label: "Publishing Queue", href: "/admin/social?view=queue" },
+      { label: "Connected Channels", href: "/admin/social?view=channels" },
+      { label: "Performance", href: "/admin/social?view=performance" },
+      { label: "Oversight", href: "/admin/social/oversight" },
+    ],
+  },
+  {
     id: "support",
     label: "Support Desk",
     icon: "LifeBuoy",
