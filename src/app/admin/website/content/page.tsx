@@ -14,20 +14,24 @@ export default async function WebsiteContentPage() {
   const ctx = await getAdminContext();
   if (!ctx) return <StaffDenied />;
   const pool = getPayloadPool();
-  const [pages, headerNav, footerNav, redirects, forms, media] = await Promise.all([
-    pool.query(`SELECT id, title, slug, _status, updated_at FROM payload.pages ORDER BY updated_at DESC LIMIT 200`),
-    pool.query(`SELECT id, link_label, link_url FROM payload.header_nav_items ORDER BY _order LIMIT 200`),
-    pool.query(`SELECT id, link_label, link_url FROM payload.footer_nav_items ORDER BY _order LIMIT 200`),
-    pool.query(`SELECT id, "from", to_url, updated_at FROM payload.redirects ORDER BY updated_at DESC LIMIT 200`),
-    pool.query(`SELECT id, title, submit_button_label, updated_at FROM payload.forms ORDER BY updated_at DESC LIMIT 200`),
-    pool.query(`SELECT id, filename, url, alt, created_at FROM payload.media ORDER BY created_at DESC LIMIT 100`),
+  let loadFailed = false;
+  const safe = async (sql: string) => {
+    try {
+      const r = await pool.query(sql);
+      return r.rows as Record<string, unknown>[];
+    } catch {
+      loadFailed = true;
+      return [];
+    }
+  };
+  const [pagesData, headerNavData, footerNavData, redirectsData, formsData, mediaData] = await Promise.all([
+    safe(`SELECT id, title, slug, _status, updated_at FROM payload.pages ORDER BY updated_at DESC LIMIT 200`),
+    safe(`SELECT id, link_label, link_url FROM payload.header_nav_items ORDER BY _order LIMIT 200`),
+    safe(`SELECT id, link_label, link_url FROM payload.footer_nav_items ORDER BY _order LIMIT 200`),
+    safe(`SELECT id, "from", to_url, updated_at FROM payload.redirects ORDER BY updated_at DESC LIMIT 200`),
+    safe(`SELECT id, title, submit_button_label, updated_at FROM payload.forms ORDER BY updated_at DESC LIMIT 200`),
+    safe(`SELECT id, filename, url, alt, created_at FROM payload.media ORDER BY created_at DESC LIMIT 100`),
   ]);
-  const pagesData = pages.rows as Record<string, unknown>[];
-  const headerNavData = headerNav.rows as Record<string, unknown>[];
-  const footerNavData = footerNav.rows as Record<string, unknown>[];
-  const redirectsData = redirects.rows as Record<string, unknown>[];
-  const formsData = forms.rows as Record<string, unknown>[];
-  const mediaData = media.rows as Record<string, unknown>[];
   const table = (rows: Record<string, unknown>[], cols: [string, string][]) => (
     <table className="adm-table">
       <thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead>
@@ -50,6 +54,7 @@ export default async function WebsiteContentPage() {
   return (
     <div>
       <PageHead title="Content" sub="Pages, menus, redirects, forms and media from Payload — read live. Redirects and menu items are editable here." />
+      {loadFailed && <div className="adm-card"><p className="adm-help">Some sections could not be loaded from the database right now — empty tables below may mean the database was unreachable, not that the content is missing.</p></div>}
       <div style={{ display: "grid", gap: 16, marginBottom: 16 }}>
         <ContentAddForms />
       </div>

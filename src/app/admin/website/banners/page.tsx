@@ -12,12 +12,20 @@ export const dynamic = "force-dynamic";
 export default async function WebsiteBannersPage() {
   const ctx = await getAdminContext();
   if (!ctx) return <StaffDenied />;
-  const { rows } = await getPayloadPool().query(`SELECT * FROM payload.banners ORDER BY updated_at DESC LIMIT 500`);
+  let rows: BannerRow[] = [];
+  let loadError = "";
+  try {
+    const res = await getPayloadPool().query(`SELECT * FROM payload.banners ORDER BY updated_at DESC LIMIT 500`);
+    rows = res.rows as BannerRow[];
+  } catch (e) {
+    loadError = e instanceof Error ? e.message : "Could not load banners.";
+  }
   const placements = await listPlacements();
   return (
     <div>
       <PageHead title="Banners" sub="A banner lives on exactly one page, in the page's own top strip — never boxed, never stacked on the global strip." />
-      <WebsiteItemManager kind="banner" items={rows as BannerRow[]} placements={placements} />
+      {loadError && <div className="adm-card"><p className="adm-help">Banners could not be loaded right now ({loadError}). The form below still saves through the API when the database is reachable.</p></div>}
+      <WebsiteItemManager kind="banner" items={rows} placements={placements} />
     </div>
   );
 }
