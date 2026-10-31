@@ -837,10 +837,11 @@ export function boxSpillsArea(
 }
 
 /**
- * A saved design node's box in stage design units — the pure,
- * Konva-free equivalent of the live spill test's `stageBoxOfNode`
- * (which converts a rendered node's Konva client rect into the same
- * stage units). A saved design has no Konva nodes to measure, so the
+ * A design node's box in stage design units — the one shared
+ * computation behind BOTH the Publish wizard's Step 2 fit check and
+ * the live canvas spill test (`stageBoxOfNode` below routes the
+ * rendered node's model + live transform through this same function).
+ * A saved design has no Konva nodes to measure, so the
  * node's design-space bounds (nodeBounds, lib/fabric/preflight —
  * the one shared bounds implementation) are mapped through the
  * SAME affine the canvas renders through: StageArtworkGroups nests
@@ -2069,6 +2070,11 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // re-binding on every placement switch.
     const stageLayoutRef = useRef<StageLayout | null>(null);
     stageLayoutRef.current = stageLayout;
+    // Ref mirror of the node model for the spill test's imperative
+    // handlers, which must resolve a rendered Konva node back to its
+    // DesignNode without re-binding on every model change.
+    const nodesRef = useRef<DesignNode[]>(nodes);
+    nodesRef.current = nodes;
     // Flattened mapping for the inline text editor overlay.
     const stageTextMap = useMemo<StageTextMap | null>(
       () =>
@@ -2150,22 +2156,31 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
     // captured stage there is no test and no warning — the legacy
     // template zones already draw their own bleed/trim/safe guides.
     const [spill, setSpill] = useState(false);
-    // A node's rendered box in stage design units — the exact
-    // conversion the snap handler performs (client rect minus the
-    // stage's own pan/zoom), so the spill test reads the same
-    // geometry the composite renders and the clip cuts.
+    // A node's box in stage design units, from the SHARED geometry
+    // the Publish wizard's Step 2 fit check uses: the node's model
+    // bounds (nodeBounds, lib/fabric/preflight — for text, the
+    // rendered GLYPH extent, never the stored frame width) mapped
+    // through the layout's frame + design-map affine
+    // (designNodeStageBox). The Konva client rect is NOT used here:
+    // for a text node it reports the frame box, so a layer whose
+    // letters sit inside the print area inside a wider frame fired
+    // this warning while the wizard (correctly) passed it. The
+    // Konva node's LIVE transform is overlaid on the model first,
+    // because mid-drag / mid-transform the model still holds the
+    // pre-gesture position and scale.
     const stageBoxOfNode = useCallback(
-      (target: Konva.Node): StageBox | null => {
-        const stage = stageRef.current;
-        if (!stage) return null;
-        const s = stage.scaleX() || 1;
-        const rect = target.getClientRect();
-        return {
-          x: (rect.x - stage.x()) / s,
-          y: (rect.y - stage.y()) / s,
-          w: rect.width / s,
-          h: rect.height / s,
+      (target: Konva.Node, layout: StageLayout): StageBox | null => {
+        const model = nodesRef.current.find((n) => n.id === target.id());
+        if (!model) return null;
+        const live: DesignNode = {
+          ...model,
+          x: target.x(),
+          y: target.y(),
+          scaleX: target.scaleX(),
+          scaleY: target.scaleY(),
+          rotation: target.rotation(),
         };
+        return designNodeStageBox(live, layout);
       },
       [],
     );
@@ -2177,7 +2192,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       if (!layout) return;
       const node = transformerRef.current?.nodes()[0];
       if (!node) return;
-      const box = stageBoxOfNode(node);
+      const box = stageBoxOfNode(node, layout);
       if (box) setSpill(boxSpillsArea(box, layout.areaStageRect));
     }, [stageBoxOfNode]);
     // Settled state: after any committed change (drop, transform
@@ -2192,7 +2207,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       let any = false;
       nodeRefs.current.forEach((kn) => {
         if (any || !kn || !kn.visible()) return;
-        const box = stageBoxOfNode(kn);
+        const box = stageBoxOfNode(kn, stageLayout);
         if (box && boxSpillsArea(box, stageLayout.areaStageRect)) any = true;
       });
       setSpill(any);
@@ -2270,9 +2285,6 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 height: blankPage.height,
               }
             : getProductTemplate(productType).printArea);
-        // CP2.1 spill test on this same box, against the captured
-        // print-area rect — the rect the artwork clip cuts against.
-        if (layout) setSpill(boxSpillsArea(box, layout.areaStageRect));
         const vTargets: number[] = [
           0,
           STAGE_WIDTH / 2,
@@ -2324,6 +2336,17 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         const ky = layout ? layout.frame.scale * layout.designMap.scaleY : 1;
         if (vSnap) target.x(target.x() + vSnap.delta / kx);
         if (hSnap) target.y(target.y() + hSnap.delta / ky);
+        // CP2.1 spill test, against the captured print-area rect —
+        // the rect the artwork clip cuts against. Runs AFTER the snap
+        // nudge above so the verdict reads the node's final live
+        // position for this move, and NOT on `box` above (the Konva
+        // client rect, kept for snapping only): the spill verdict
+        // reads the shared designNodeStageBox geometry, so a text
+        // layer is judged by its rendered glyphs, not its frame.
+        if (layout) {
+          const spillBox = stageBoxOfNode(target, layout);
+          if (spillBox) setSpill(boxSpillsArea(spillBox, layout.areaStageRect));
+        }
         const next = {
           v: vSnap ? [vSnap.line] : [],
           h: hSnap ? [hSnap.line] : [],
@@ -2334,7 +2357,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
             : next,
         );
       },
-      [tool, templateMeta, productType, blankPage],
+      [tool, templateMeta, productType, blankPage, stageBoxOfNode],
     );
     const clearSnapGuides = useCallback(
       () => setSnapGuides({ v: [], h: [] }),
