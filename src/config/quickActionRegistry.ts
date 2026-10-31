@@ -34,38 +34,22 @@ export interface QuickActionItem {
 
 export const QUICK_ACTIONS: QuickActionItem[] = [
   // 1. CRM
-  { id: 'crm-new-appointment', domain: 'crm', label: 'New Appointment', icon: 'Calendar', actionType: 'route', targetPath: '/admin/appointments' },
   { id: 'crm-add-customer', domain: 'crm', label: 'Add Customer', icon: 'UserPlus', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [
     { name: 'first_name', label: 'First Name', type: 'text', required: true, placeholder: 'Jane' },
     { name: 'last_name', label: 'Last Name', type: 'text', required: true, placeholder: 'Doe' },
     { name: 'email', label: 'Email', type: 'email', placeholder: 'jane@example.com' },
     { name: 'phone', label: 'Phone', type: 'text', placeholder: '555-123-4567' },
   ] },
-  { id: 'crm-add-pet', domain: 'crm', label: 'Add Pet', icon: 'PawPrint', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [
-    { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
-    { name: 'name', label: 'Pet Name', type: 'text', required: true, placeholder: 'Buddy' },
-    { name: 'species', label: 'Species', type: 'text', defaultValue: 'Dog' },
-    { name: 'breed', label: 'Breed', type: 'text', placeholder: 'Labrador' },
-    { name: 'sex', label: 'Sex', type: 'select', options: ['male', 'female', 'unknown'], defaultValue: 'unknown' },
-    { name: 'weight', label: 'Weight (lbs)', type: 'number', placeholder: '25.5' },
-  ] },
   { id: 'crm-send-message', domain: 'crm', label: 'Send Message', icon: 'MessageSquare', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'body', label: 'Message', type: 'textarea', required: true, placeholder: 'Message text' } ] },
   { id: 'crm-add-note', domain: 'crm', label: 'Add Note', icon: 'StickyNote', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'body', label: 'Note', type: 'textarea', required: true, placeholder: 'Note text' } ] },
-  { id: 'crm-intake-form', domain: 'crm', label: 'Intake Form', icon: 'ClipboardCheck', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'pet_id', label: 'Pet ID', type: 'uuid', placeholder: '00000000-0000-...' }, { name: 'name', label: 'Form Name', type: 'text', placeholder: 'Customer Intake Form' } ] },
+  { id: 'crm-intake-form', domain: 'crm', label: 'Intake Form', icon: 'ClipboardCheck', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'name', label: 'Form Name', type: 'text', placeholder: 'Customer Intake Form' } ] },
   // 2. Customer
-  { id: 'cust-take-payment', domain: 'customer', label: 'Take Payment', icon: 'CreditCard', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [
-    { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
-    { name: 'amount', label: 'Amount (USD)', type: 'number', required: true, placeholder: '50.00' },
-    { name: 'reference', label: 'Reference (optional)', type: 'text', placeholder: 'Stripe PI ID' },
-  ] },
   { id: 'cust-create-invoice', domain: 'customer', label: 'Create Invoice', icon: 'FileText', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [
     { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
     { name: 'due_date', label: 'Due Date', type: 'date' },
     { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Invoice notes' },
   ] },
   { id: 'cust-checkout', domain: 'customer', label: 'Checkout', icon: 'ShoppingCart', actionType: 'route', targetPath: '/admin/pos' },
-  { id: 'cust-book-next', domain: 'customer', label: 'Book Next Visit', icon: 'Calendar', actionType: 'route', targetPath: '/admin/appointments' },
-  { id: 'cust-rebooking-link', domain: 'customer', label: 'Send Rebooking Link', icon: 'Link2', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' } ] },
   { id: 'cust-magic-link', domain: 'customer', label: 'Send Magic Link', icon: 'Link', actionType: 'mutation', mutationKey: 'system:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'customer@example.com' } ] },
   { id: 'cust-merge', domain: 'customer', label: 'Merge Customer', icon: 'GitMerge', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [ { name: 'source_id', label: 'Source Customer ID (merged away)', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'target_id', label: 'Target Customer ID (kept)', type: 'uuid', required: true, placeholder: '00000000-0000-...' } ] },
   { id: 'cust-merge-household', domain: 'customer', label: 'Merge Household', icon: 'Users', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [
@@ -95,7 +79,6 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
   { id: 'cust-print-history', domain: 'customer', label: 'Print History', icon: 'Printer', actionType: 'mutation', mutationKey: 'crm:actions', requiresPayload: true, payloadFields: [
     { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' },
   ] },
-  { id: 'cust-grooming-history', domain: 'customer', label: 'View Grooming History', icon: 'History', actionType: 'route', targetPath: '/admin/grooming-records' },
   { id: 'cust-payment-history', domain: 'customer', label: 'View Payment History', icon: 'Receipt', actionType: 'route', targetPath: '/admin/payments' },
   // 3. Appointment
   { id: 'apt-check-in', domain: 'appointment', label: 'Check In', icon: 'LogIn', actionType: 'mutation', mutationKey: 'appointment:actions', requiresPayload: true, payloadFields: [
@@ -147,9 +130,8 @@ export const QUICK_ACTIONS: QuickActionItem[] = [
     { name: 'preferred_date', label: 'Preferred Date/Time', type: 'date' },
   ] },
   { id: 'apt-issue-refund', domain: 'appointment', label: 'Issue Refund', icon: 'RotateCcw', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [ { name: 'order_id', label: 'Order ID', type: 'text', required: true, placeholder: 'order-abc123' }, { name: 'amount', label: 'Amount (USD)', type: 'number', required: true, placeholder: '25.00' }, { name: 'reason', label: 'Reason', type: 'select', options: ['customer_request', 'service_issue', 'overcharge', 'other'], defaultValue: 'customer_request' } ] },
-  { id: 'apt-view-customer', domain: 'appointment', label: 'View Customer', icon: 'Eye', actionType: 'route', targetPath: '/admin/crm' },
+  { id: 'apt-view-customer', domain: 'appointment', label: 'View Customer', icon: 'Eye', actionType: 'route', targetPath: '/admin/customers' },
   { id: 'apt-send-magic-link', domain: 'appointment', label: 'Send Magic Link', icon: 'Link', actionType: 'mutation', mutationKey: 'system:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'customer@example.com' } ] },
-  { id: 'apt-take-payment', domain: 'appointment', label: 'Take Payment', icon: 'CreditCard', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'amount', label: 'Amount (USD)', type: 'number', required: true, placeholder: '50.00' }, { name: 'reference', label: 'Reference (optional)', type: 'text', placeholder: 'Stripe PI ID' } ] },
   { id: 'apt-create-invoice', domain: 'appointment', label: 'Create Invoice', icon: 'FileText', actionType: 'mutation', mutationKey: 'finance:actions', requiresPayload: true, payloadFields: [ { name: 'customer_id', label: 'Customer ID', type: 'uuid', required: true, placeholder: '00000000-0000-...' }, { name: 'due_date', label: 'Due Date', type: 'date' }, { name: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Invoice notes' } ] },
   // 4. Orders & Inventory
   { id: 'order-create', domain: 'orders', label: 'Create Order', icon: 'Plus', actionType: 'mutation', mutationKey: 'commerce:actions', requiresPayload: true },

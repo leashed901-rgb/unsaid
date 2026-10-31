@@ -345,32 +345,6 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          {/* Kinnect AI — the top bar's persistent AI entry, in every
-              portal shell (owner ruling 2026-10-15: the AI lives in the
-              top bar everywhere). It replaces the static pillar label that
-              sat in this slot, which only repeated the breadcrumb below.
-              Opens the ONE Pawzsly drawer mounted in the root layout via
-              its "pawzsly:open" event — no second chat. The admin OS also
-              hands the drawer the Manage context (the operations context
-              the island already accepts) so Pawzsly opens scoped to this
-              surface; other shells open in the conversation's context. */}
-          <button
-            type="button"
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent('pawzsly:open', {
-                  detail: { context: showPillars ? 'manage' : undefined },
-                })
-              )
-            }
-            aria-label="Open Kinnect AI"
-            className={cn(iconButtonClass, 'gap-2 px-2.5 ml-1')}
-          >
-            <Sparkles className="size-4" />
-            <span className="hidden text-[13px] font-medium sm:inline">
-              Kinnect AI
-            </span>
-          </button>
         </div>
 
         {/* Right: search, date, user */}
@@ -424,6 +398,34 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </PopoverContent>
           </Popover>
+
+          {/* Kinnect AI — the top bar's persistent AI entry, in every
+              portal shell (owner ruling 2026-10-15: the AI lives in the
+              top bar everywhere). Placement: the top bar's RIGHT utility
+              cluster, beside the Help position (owner order 2026-10-31 —
+              moved out of the left cluster by the collapse toggle).
+              Opens the ONE Pawzsly drawer mounted in the root layout via
+              its "pawzsly:open" event — no second chat. The admin OS also
+              hands the drawer the Manage context (the operations context
+              the island already accepts) so Pawzsly opens scoped to this
+              surface; other shells open in the conversation's context. */}
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent('pawzsly:open', {
+                  detail: { context: showPillars ? 'manage' : undefined },
+                })
+              )
+            }
+            aria-label="Open Kinnect AI"
+            className={cn(iconButtonClass, 'gap-2 px-2.5 ml-1')}
+          >
+            <Sparkles className="size-4" />
+            <span className="hidden text-[13px] font-medium sm:inline">
+              Kinnect AI
+            </span>
+          </button>
 
           <Separator orientation="vertical" className="h-6 hidden sm:block" />
 

@@ -10,17 +10,16 @@ import { PortalChildrenNav } from '@/components/pawz/_shared/PortalChildrenNav';
 import { PortalShellSkeleton } from '@/components/pawz/_shared/PortalShellSkeleton';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
-import { QuickActionProvider, useQuickActionPalette } from '@/providers/QuickActionProvider';
+import { QuickActionProvider } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
-import { GlobalCommandPalette } from '@/components/common/GlobalCommandPalette';
 import { cn } from '@/lib/utils';
 
-// The Header's Search / ⌘K trigger opens the GLOBAL quick-action palette
-// (the registry palette: every quick action + global search). It must live
-// inside QuickActionProvider to reach the palette's open().
+// The Header's Search / ⌘K trigger routes to the Fabric search page
+// (owner ruling 2026-10-31: the imported pop-out palette is retired —
+// the Fabric search is the one search).
 function PaletteHeader(props: Omit<React.ComponentProps<typeof Header>, 'onOpenSearch'>) {
-  const { open } = useQuickActionPalette();
-  return <Header {...props} onOpenSearch={open} />;
+  const router = useRouter();
+  return <Header {...props} onOpenSearch={() => router.push('/admin/crm/search')} />;
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -293,9 +292,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onNavigateSection={navigate}
       />
 
-      {/* Global quick actions — persistent across the whole admin portal:
-          ⌘K or the Header's Search trigger opens the registry palette. */}
-      <GlobalCommandPalette />
+      {/* The imported GlobalCommandPalette pop-out was mounted here until
+          2026-10-31 — retired by owner ruling; the Header Search trigger
+          and ⌘K now route to the Fabric search page (/admin/crm/search).
+          The palette component stays on disk, unmounted (preservation). */}
     </div>
     </QuickActionProvider>
   );

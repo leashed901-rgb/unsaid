@@ -53,10 +53,8 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     module: "crm",
     children: [
       { label: "Customers", href: "/admin/customers" },
-      { label: "Customer Segments", href: "/admin/crm/segments" },
-      { label: "Leads", href: "/admin/crm/leads" },
-      { label: "Automations", href: "/admin/crm/automations" },
-      { label: "Customer Data Management", href: "/admin/crm/dedupe" },
+      { label: "Leads", href: "/admin/leads" },
+      { label: "Automations", href: "/admin/automation" },
       { label: "Global Search", href: "/admin/crm/search" },
     ],
   },
@@ -209,6 +207,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     module: "administration",
     children: [
       { label: "Users", href: "/admin/users" },
+      { label: "Staff", href: "/admin/staff" },
       { label: "Roles & Permissions", href: "/admin/users/roles" },
       { label: "Customer Portal Accounts", href: "/admin/users/portal-accounts" },
       { label: "Pending Invitations", href: "/admin/users/invitations" },

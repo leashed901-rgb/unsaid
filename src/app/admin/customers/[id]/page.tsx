@@ -3,9 +3,16 @@ import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 
 /**
- * The customer profile moved home to the CRM (tree 1.3):
- * /admin/crm/customers/[id]. This old URL keeps working — it redirects
- * (307) to the profile's CRM home carrying the same tab/filters.
+ * CRM route reversal R1 (owner ruling 2026-10-31 05:52 CDT): this old
+ * profile URL now lands on the SURVIVING CRM design — the imported
+ * customers face, where a profile is addressed by the CustomersView
+ * deep link. (CP2 had pointed this redirect at the native profile,
+ * /admin/crm/customers/[id]; the ruling reverses the direction, and
+ * the native profile route itself now redirects to the same place.)
+ *
+ *   /admin/customers/[id] → /admin/customers?customer_id=[id]
+ *
+ * Any other query params are forwarded untouched.
  */
 export default async function CustomerProfileRedirect({
   params,
@@ -17,10 +24,11 @@ export default async function CustomerProfileRedirect({
   const { id } = await params;
   const sp = await searchParams;
   const u = new URLSearchParams();
+  u.set("customer_id", id);
   for (const [k, v] of Object.entries(sp)) {
-    if (typeof v === "string" && v) u.set(k, v);
-    else if (Array.isArray(v) && v[0]) u.set(k, v[0]);
+    if (k === "customer_id") continue;
+    if (Array.isArray(v)) v.forEach((x) => u.append(k, x));
+    else if (v !== undefined) u.set(k, v);
   }
-  const qs = u.toString();
-  redirect(qs ? `/admin/crm/customers/${id}?${qs}` : `/admin/crm/customers/${id}`);
+  redirect(`/admin/customers?${u.toString()}`);
 }

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   LifeBuoy, RefreshCw, Search, Send, StickyNote, BellRing, ChevronLeft, ChevronRight,
   Inbox, UserX, User, Hourglass, Scale, CheckCheck, Filter, Paperclip, Download, Link2,
-  ShieldCheck, KeyRound,
+  ShieldCheck, KeyRound, Settings,
 } from 'lucide-react';
 import SupportNotificationsPanel from './notifications-panel';
 
@@ -420,6 +420,11 @@ export default function SupportDeskPage() {
   const [showReport, setShowReport] = useState(false);
   const [ops, setOps] = useState<OpsData | null>(null);
   const [showOps, setShowOps] = useState(false);
+  // Desk settings group (saved views, scope, reporting/operations toggles,
+  // configuration, approvals, my notifications) — housed behind the filter
+  // bar's Settings toggle, default closed (owner order 2026-10-31: the
+  // rail blocks were scrunched; the queue owns the width).
+  const [deskSettingsOpen, setDeskSettingsOpen] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const qs = useMemo(() => {
@@ -1145,7 +1150,7 @@ export default function SupportDeskPage() {
 
   return (
     <div className="flex h-full min-h-0">
-      {/* Saved views rail */}
+      {/* Queue views rail */}
       <aside className="hidden w-52 shrink-0 border-r border-neutral-200 bg-white p-3 lg:block">
         <div className="mb-2 flex items-center gap-2 px-1">
           <LifeBuoy className="h-4 w-4 text-orange-600" />
@@ -1166,6 +1171,72 @@ export default function SupportDeskPage() {
             </button>
           ))}
         </nav>
+      </aside>
+
+      {/* Queue + detail */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Filter bar */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') setParam({ q: searchDraft }); }}
+              onBlur={() => { if (searchDraft !== filters.q) setParam({ q: searchDraft }); }}
+              placeholder="Search ref, subject, name, email…"
+              className="w-64 rounded-lg border border-neutral-200 py-1.5 pl-8 pr-2 text-[13px]"
+            />
+          </div>
+          <Filter className="h-4 w-4 text-neutral-400" />
+          <select value={filters.status} onChange={(e) => setParam({ status: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="">Any status</option>
+            <option value="open">Open</option><option value="pending">Pending</option>
+            <option value="resolved">Resolved</option><option value="closed">Closed</option>
+          </select>
+          <select value={filters.type} onChange={(e) => setParam({ type: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="">All user types</option>
+            {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select value={filters.category} onChange={(e) => setParam({ category: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="">All departments</option>
+            {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select value={filters.priority} onChange={(e) => setParam({ priority: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="">Any priority</option>
+            <option value="urgent">Urgent</option><option value="high">High</option>
+            <option value="normal">Normal</option><option value="low">Low</option>
+          </select>
+          <select value={filters.assignee} onChange={(e) => setParam({ assignee: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="">Anyone</option>
+            <option value="me">Mine</option>
+            <option value="unassigned">Unassigned</option>
+            {(data?.assignees || []).map((a) => <option key={a.id} value={a.id}>{a.display_name}</option>)}
+          </select>
+          <select value={filters.sort} onChange={(e) => setParam({ sort: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
+            <option value="recent">Recent activity</option>
+            <option value="oldest">Oldest activity</option>
+            <option value="priority">Priority first</option>
+            <option value="sla">SLA due first</option>
+            <option value="created_desc">Newest first</option>
+            <option value="created_asc">Oldest first</option>
+          </select>
+          <button onClick={() => loadQueue()} className="ml-auto inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px] text-neutral-600 hover:bg-neutral-50">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+          <button onClick={() => setDeskSettingsOpen((v) => !v)} aria-expanded={deskSettingsOpen} className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px] text-neutral-600 hover:bg-neutral-50">
+            <Settings className="h-3.5 w-3.5" /> Settings
+          </button>
+        </div>
+
+        {/* Desk settings — saved views, scope, the reporting and
+            operations toggles, configuration, action approvals and my
+            notifications, housed together behind the filter bar's
+            Settings toggle (owner order 2026-10-31: not scrunched in
+            the rail). Block contents unchanged — re-housed verbatim. */}
+        {deskSettingsOpen && (
+          <div className="border-b border-neutral-200 bg-white px-4 py-3">
+            <div className="grid gap-x-6 md:grid-cols-2 xl:grid-cols-3">
         {/* §10 saved views — real rows from support_queues; clicking
             one applies its stored filter set to the desk. */}
         <div className="mt-4 border-t border-neutral-100 pt-3 px-1">
@@ -1271,60 +1342,9 @@ export default function SupportDeskPage() {
           </p>
         </div>
         <SupportNotificationsPanel />
-      </aside>
-
-      {/* Queue + detail */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Filter bar */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-white px-4 py-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <input
-              value={searchDraft}
-              onChange={(e) => setSearchDraft(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') setParam({ q: searchDraft }); }}
-              onBlur={() => { if (searchDraft !== filters.q) setParam({ q: searchDraft }); }}
-              placeholder="Search ref, subject, name, email…"
-              className="w-64 rounded-lg border border-neutral-200 py-1.5 pl-8 pr-2 text-[13px]"
-            />
+            </div>
           </div>
-          <Filter className="h-4 w-4 text-neutral-400" />
-          <select value={filters.status} onChange={(e) => setParam({ status: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="">Any status</option>
-            <option value="open">Open</option><option value="pending">Pending</option>
-            <option value="resolved">Resolved</option><option value="closed">Closed</option>
-          </select>
-          <select value={filters.type} onChange={(e) => setParam({ type: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="">All user types</option>
-            {Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <select value={filters.category} onChange={(e) => setParam({ category: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="">All departments</option>
-            {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <select value={filters.priority} onChange={(e) => setParam({ priority: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="">Any priority</option>
-            <option value="urgent">Urgent</option><option value="high">High</option>
-            <option value="normal">Normal</option><option value="low">Low</option>
-          </select>
-          <select value={filters.assignee} onChange={(e) => setParam({ assignee: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="">Anyone</option>
-            <option value="me">Mine</option>
-            <option value="unassigned">Unassigned</option>
-            {(data?.assignees || []).map((a) => <option key={a.id} value={a.id}>{a.display_name}</option>)}
-          </select>
-          <select value={filters.sort} onChange={(e) => setParam({ sort: e.target.value })} className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px]">
-            <option value="recent">Recent activity</option>
-            <option value="oldest">Oldest activity</option>
-            <option value="priority">Priority first</option>
-            <option value="sla">SLA due first</option>
-            <option value="created_desc">Newest first</option>
-            <option value="created_asc">Oldest first</option>
-          </select>
-          <button onClick={() => loadQueue()} className="ml-auto inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px] text-neutral-600 hover:bg-neutral-50">
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </button>
-        </div>
+        )}
 
         {notice && <div className="border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-[13px] text-emerald-800">{notice}</div>}
         {error && <div className="border-b border-red-100 bg-red-50 px-4 py-2 text-[13px] text-red-700">{error}</div>}

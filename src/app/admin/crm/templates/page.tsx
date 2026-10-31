@@ -1,68 +1,30 @@
-import type { Metadata } from "next";
-import { TemplateForm, DeleteTemplateButton } from "@/components/crm/TemplateTools";
-import { getDb, getTenantId, fmtDate } from "@/lib/crm/data";
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: "Message Templates — CRM" };
-export const dynamic = "force-dynamic";
-
-type Template = {
-  id: string; name: string; channel: string;
-  segment_definition: { subject?: string; body?: string } | null; created_at: string;
-};
-
-export default async function TemplatesPage({
+/**
+ * CRM route reversal R1 (owner ruling 2026-10-31 05:52 CDT): the native
+ * Fabric CRM routes are deprecated — the imported customers face
+ * (/admin/customers) is the surviving CRM design.
+ *
+ *   /admin/crm/templates → /admin/customers
+ *
+ * GAP (documented in CRM-REVERSAL.md, not faked): the surviving face
+ * has no templates route — message templates live inside the profile's
+ * communication tooling (CustomerDetailsView loads them via
+ * /api/admin/crm/templates). This redirect lands on the directory.
+ * The native page stays in git history; its components remain on disk
+ * untouched (preservation law).
+ */
+export default async function CrmTemplatesRedirect({
   searchParams,
 }: {
-  searchParams: Promise<{ channel?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const db = getDb();
-  const tenantId = await getTenantId(db);
-  let query = db
-    .from("crm_campaigns")
-    .select("*")
-    .eq("tenant_id", tenantId)
-    .eq("campaign_type", "message_template")
-    .order("name");
-  if (sp.channel) query = query.eq("channel", sp.channel);
-  const { data } = await query;
-  const templates = (data || []) as unknown as Template[];
-
-  return (
-    <div>
-      <div className="crm-head">
-        <div>
-          <h1>Message templates</h1>
-          <p>Reusable email and SMS copy for the profile composer, automations, and campaigns. The tree (1.3) files templates inside each customer profile&apos;s Communication section — they live there too; this page remains as the all-templates manager. Filter by channel below.</p>
-        </div>
-        <TemplateForm />
-      </div>
-
-      <div className="crm-toolbar">
-        <a className={`crm-chip${!sp.channel ? " crm-on" : ""}`} href="/admin/crm/templates">All channels</a>
-        <a className={`crm-chip${sp.channel === "email" ? " crm-on" : ""}`} href="/admin/crm/templates?channel=email">Email</a>
-        <a className={`crm-chip${sp.channel === "sms" ? " crm-on" : ""}`} href="/admin/crm/templates?channel=sms">SMS</a>
-      </div>
-
-      <div className="crm-grid2">
-        {templates.map((t) => (
-          <div className="crm-card" key={t.id}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-              <h3 style={{ margin: 0 }}>{t.name}</h3>
-              <span className="crm-pill">{t.channel}</span>
-            </div>
-            {t.segment_definition?.subject && <div style={{ fontWeight: 600, marginTop: 8 }}>{t.segment_definition.subject}</div>}
-            <p className="crm-small" style={{ whiteSpace: "pre-wrap" }}>{t.segment_definition?.body || ""}</p>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span className="crm-muted crm-small">Created {fmtDate(t.created_at)}</span>
-              <DeleteTemplateButton id={t.id} />
-            </div>
-          </div>
-        ))}
-        {templates.length === 0 && (
-          <div className="crm-card crm-empty">No templates for this channel yet.</div>
-        )}
-      </div>
-    </div>
-  );
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) {
+    if (Array.isArray(v)) v.forEach((x) => u.append(k, x));
+    else if (v !== undefined) u.set(k, v);
+  }
+  const qs = u.toString();
+  redirect(qs ? `/admin/customers?${qs}` : '/admin/customers');
 }
