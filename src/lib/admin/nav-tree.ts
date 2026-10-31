@@ -52,7 +52,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Users",
     module: "crm",
     children: [
-      { label: "Customers", href: "/admin/crm" },
+      { label: "Customers", href: "/admin/customers" },
       { label: "Customer Segments", href: "/admin/crm/segments" },
       { label: "Leads", href: "/admin/crm/leads" },
       { label: "Automations", href: "/admin/crm/automations" },

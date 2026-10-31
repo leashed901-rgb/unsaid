@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/faq", destination: "/help/faq", permanent: true },
+      // Deprecated fabric CRM routes — the mega menu and sidebar now serve
+      // the portals customers page; old fabric customers URLs land there.
+      { source: "/admin/crm", destination: "/admin/customers", permanent: true },
+      { source: "/admin/crm/customers/:id", destination: "/admin/customers", permanent: true },
+      { source: "/admin/customers/:id", destination: "/admin/customers", permanent: true },
     ];
   },
   images: {
