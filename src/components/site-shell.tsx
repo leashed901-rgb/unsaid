@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Truck, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Truck, User, X, Instagram, Youtube, Mail,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
@@ -283,12 +283,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Search size={20} />
           </button>
           <button
-            className="account-link"
-            style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }}
+            className="icon-btn"
+            aria-label="Account"
             aria-haspopup="dialog"
             onClick={() => setAccountOpen(true)}
           >
-            Account
+            <User size={20} />
           </button>
           <Link
             className="bag-btn"
