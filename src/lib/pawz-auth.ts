@@ -24,6 +24,14 @@
 //       (impersonation/enter, onboarding/_shared, subscriptions/offers)
 //       stay inert until an Unsaid-native bridge replaces them; those
 //       routes' own requireAdminApi gates still apply.
+//   resolvePortalUser — THE BRIDGE LANDED 2026-10-30 (evening): resolves
+//       a Supabase auth user from Unsaid's own stores (platform_admins,
+//       portal_users, tenant_memberships, live identity_grants) into the
+//       ResolvedPortalUser shape the imported chrome consumes. This is
+//       what lets /api/session/bootstrap answer a real user for a
+//       Supabase sign-in; before it, every (portals) page hung on the
+//       shell's loading skeleton. Fail-closed is preserved: a user with
+//       no staff source still resolves to null.
 // ---------------------------------------------------------------------------
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -210,11 +218,101 @@ export function sessionCookieOptions(_reqHost?: string | null) {
   };
 }
 
-/** AAPawZ resolves a full portal user from its identity cascade.
- *  Unsaid has no pawz portal-user resolution — returns null so callers
- *  refuse (fail-closed) until an Unsaid-native bridge exists. */
-export async function resolvePortalUser(_authUserId: string): Promise<ResolvedPortalUser | null> {
-  return null;
+/** Unsaid-native bridge (2026-10-30): resolve a Supabase auth user into
+ *  the portal-user shape the imported chrome consumes (bootstrap,
+ *  portal-session). Sources, strongest first: a platform_admins row
+ *  (its user_id references portal_users.id — gate-verified), active
+ *  portal_users staff rows, admin-family tenant_memberships; live
+ *  identity_grants, when present, take over via refreshSessionGrants
+ *  exactly as on the pawz-cookie path. Unsaid's portal_users are
+ *  staff-only today (portal='admin'; role_type carries the staff role
+ *  and is kept as membershipRole; module access stays the server
+ *  gate's job). No source -> null: fail-closed for strangers. */
+export async function resolvePortalUser(authUserId: string): Promise<ResolvedPortalUser | null> {
+  const admin = getSupabaseAdmin();
+  if (!admin || !authUserId) return null;
+  try {
+    let email = "";
+    let metaName = "";
+    try {
+      const { data } = await admin.auth.admin.getUserById(authUserId);
+      email = data?.user?.email ?? "";
+      const md = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
+      metaName = String(md.full_name || md.name || "");
+    } catch { /* email/name fall back to the portal_users row */ }
+
+    const { data: puData } = await admin
+      .from("portal_users")
+      .select("id, tenant_id, role_type, portal, display_name, email, is_owner, is_active")
+      .eq("user_id", authUserId);
+    const puRows = ((puData ?? []) as Array<Record<string, any>>).filter((r) => r.is_active !== false);
+
+    let isPlatformAdmin = false;
+    if (puRows.length > 0) {
+      const { data: pa } = await admin
+        .from("platform_admins")
+        .select("user_id")
+        .in("user_id", puRows.map((r) => r.id));
+      isPlatformAdmin = (pa ?? []).length > 0;
+    }
+
+    const { data: msData } = await admin
+      .from("tenant_memberships")
+      .select("tenant_id, role, status")
+      .eq("user_id", authUserId);
+    const memberships = ((msData ?? []) as Array<Record<string, any>>).filter(
+      (m) => m.status !== "suspended" && MEMBERSHIP_ADMIN_ROLES.includes(String(m.role || "").toLowerCase())
+    );
+
+    const grants: IdentityGrant[] = [];
+    if (isPlatformAdmin) {
+      grants.push({ scope: "admin", role: "admin", source: "platform_admins" });
+    }
+    for (const r of puRows) {
+      grants.push({
+        scope: "admin",
+        role: "admin",
+        membershipRole: r.role_type ? String(r.role_type) : undefined,
+        tenantId: r.tenant_id ? String(r.tenant_id) : null,
+        displayName: r.display_name ? String(r.display_name) : null,
+        source: "portal_users",
+      });
+    }
+    for (const m of memberships) {
+      grants.push({
+        scope: "admin",
+        role: "admin",
+        membershipRole: String(m.role),
+        tenantId: m.tenant_id ? String(m.tenant_id) : null,
+        source: "tenant_memberships",
+      });
+    }
+    if (grants.length === 0) return null;
+
+    const primary = grants[0];
+    const firstPu = puRows[0] as Record<string, any> | undefined;
+    const envTenant = process.env.SUPABASE_TENANT_ID ?? process.env.UNSAID_TENANT_ID ?? undefined;
+    const resolved: ResolvedPortalUser = {
+      authUserId,
+      email: (firstPu?.email as string) || email,
+      name:
+        (firstPu?.display_name as string) ||
+        metaName ||
+        ((firstPu?.email as string) || email).split("@")[0] ||
+        "User",
+      role: "admin",
+      tenantId: primary.tenantId ?? envTenant ?? null,
+      displayName: (firstPu?.display_name as string) || undefined,
+      scope: "admin",
+      membershipRole: primary.membershipRole,
+      homeTenantId: envTenant ?? (primary.tenantId ?? undefined),
+      grants,
+    };
+    const refreshed = await refreshSessionGrants(resolved).catch(() => null);
+    return refreshed ?? resolved;
+  } catch {
+    return null;
+  }
 }
 
 /** Minting pawz session tokens is not part of Unsaid. Throws so any
