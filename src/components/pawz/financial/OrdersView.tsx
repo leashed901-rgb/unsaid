@@ -69,7 +69,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     time: string;
     dateText: string;
     customer: string;
-    pets: string;
     items: string;
     bins: string;
     total: number;
@@ -119,7 +118,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         const methodType: 'pickup' | 'shipping' = methodRaw.toLowerCase().includes('ship') ? 'shipping' : 'pickup';
         const payment = (o.paymentStatus || '').toUpperCase() === 'PAID' ? 'PAID (ONLINE)' : (o.paymentStatus || 'UNPAID').toUpperCase();
         const total = parseMoney(o.totalAmount ?? o.subtotal);
-        const petNames = (o.pets || []).map((p: any) => p.name).filter(Boolean).join(', ');
         // SLA (§2.1.2b): state + due stamp computed by the orders API
         // from the standing 48h fulfillment convention.
         const slaState = (o.slaState ?? null) as OrderRow['slaState'];
@@ -141,7 +139,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           time,
           dateText,
           customer: o.customerName || o.email || 'Guest',
-          pets: petNames || '—',
           items: itemsText,
           bins: binsText,
           total,
@@ -288,7 +285,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       const match =
         ord.id.toLowerCase().includes(q) ||
         ord.customer.toLowerCase().includes(q) ||
-        ord.pets.toLowerCase().includes(q) ||
         ord.items.toLowerCase().includes(q);
       if (!match) return false;
     }
@@ -481,7 +477,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search order #, SKU, customer, or pet..."
+              placeholder="Search order #, SKU, or customer..."
               className="w-full h-8 pl-8 pr-3 text-[13px] bg-card border border-border text-foreground placeholder-neutral-400 focus:outline-none"
             />
           </div>
@@ -556,7 +552,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 <th className="py-2.5 px-3 w-10 text-center border-r border-border">#</th>
                 <th className="py-2.5 px-3 border-r border-border">Order # &amp; SLA</th>
                 <th className="py-2.5 px-3 border-r border-border">Date &amp; Age</th>
-                <th className="py-2.5 px-3 border-r border-border">Customer &amp; Pet</th>
+                <th className="py-2.5 px-3 border-r border-border">Customer</th>
                 <th className="py-2.5 px-3 border-r border-border">Items &amp; Bin Location</th>
                 <th className="py-2.5 px-3 border-r border-border text-right">Total</th>
                 <th className="py-2.5 px-3 border-r border-border">Method</th>
@@ -612,7 +608,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     </td>
                     <td className="py-3 px-3 border-r border-border font-sans">
                       <p className="font-semibold text-foreground uppercase">{ord.customer}</p>
-                      <p className="text-[10px] text-muted-foreground">{ord.pets}</p>
                     </td>
                     <td className="py-3 px-3 border-r border-border font-sans max-w-xs">
                       <p className="font-medium text-foreground truncate">{ord.items}</p>

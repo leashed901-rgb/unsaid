@@ -16,13 +16,12 @@ import ShippingLabelModal from '@/components/pawz/ShippingLabelModal';
 const SLA_HOURS = 48;
 
 type OrderItem = { id: string; name: string; quantity: number; unitPrice: string; warehouses: string | null; designSnapshot?: unknown };
-type Pet = { id: string; name: string; breed: string | null };
 type Order = {
   id: string; email: string; customerId: string | null; customerName: string | null;
   status: string; paymentStatus: string; fulfillmentStatus: string; fulfillmentMethod: string | null;
   subtotal: string; totalAmount: string; shippingAddress: string | null; notes: string | null;
   trackingNumber: string | null; carrier: string | null; trackingStatus: string | null;
-  createdAt: string; itemCount: number; items: OrderItem[]; pets: Pet[];
+  createdAt: string; itemCount: number; items: OrderItem[];
   // W6 merged ledger: 'erp' = ERP ledger of truth (detail: /admin/orders/[id]),
   // 'commerce' = manual retail rows (existing commerce sub-routes),
   // 'storefront' = checkout order with no ERP twin yet.
@@ -534,15 +533,11 @@ export default function OrdersPage() {
           <tbody>
             {visibleOrders.map(o => {
               const sla = slaInfo(o);
-              const petLabel = o.pets.length === 0 ? null
-                : o.pets.length === 1 ? `${o.pets[0].name}${o.pets[0].breed ? ` (${o.pets[0].breed})` : ''}`
-                : `${o.pets.length} pets`;
               return (
                 <tr key={o.id} className="border-t border-border hover:bg-muted/50">
                   <td className="p-3 font-mono text-xs"><a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="underline decoration-dotted underline-offset-4 hover:text-foreground" title="View order details">{o.orderNumber || o.id.slice(0, 8)}</a><div className="text-[10px] text-muted-foreground">{o.source === 'erp' ? 'ERP ledger' : o.source === 'storefront' ? 'Storefront · no ERP twin yet' : o.source === 'commerce' ? 'Manual retail' : ''}</div></td>
                   <td className="p-3">
                     <div className="font-medium">{o.customerName || o.email || '—'}</div>
-                    {petLabel && <div className="text-xs text-muted-foreground">{petLabel}</div>}
                   </td>
                   <td className="p-3 text-xs">
                     {o.items.length === 0 ? '—' : (

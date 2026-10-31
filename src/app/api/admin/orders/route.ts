@@ -40,7 +40,7 @@ import { withPg } from "@/lib/crm/enterprise"
 //                       subtotal, totalAmount, deliveryMethod, shippingAddress,
 //                       trackingNumber, carrier, trackingStatus, notes,
 //                       displayStatus, slaDueAt, slaState,
-//                       createdAt, items: [{... warehouses}], pets: [{name, breed}] }],
+//                       createdAt, items: [{... warehouses}] }],
 //            facets: { all, sla_breach, late, stuck },   (tenant-wide counts)
 //            counts: { all, unfulfilled, ready, pickup, shipped, delivered } }
 // ============================================================================
@@ -220,22 +220,6 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Pets per order via the ordering customer (dogs.customerId = commerce_orders.customer_id)
-    const petsByCustomer = new Map<string, any[]>()
-    const customerIds = [...new Set(listRes.rows.map((r: any) => r.customer_id).filter(Boolean))]
-    if (customerIds.length > 0) {
-      const petsRes = await client.query(
-        `SELECT id::text AS id, "customerId"::text AS customer_id, name, breed
-           FROM public.dogs
-          WHERE "customerId"::text = ANY($1::text[])`,
-        [customerIds],
-      )
-      for (const p of petsRes.rows) {
-        const arr = petsByCustomer.get(p.customer_id) || []
-        arr.push({ id: p.id, name: p.name, breed: p.breed })
-        petsByCustomer.set(p.customer_id, arr)
-      }
-    }
 
     return listRes.rows.map((r: any) => ({
       id: r.id,
@@ -265,7 +249,6 @@ export async function GET(req: NextRequest) {
       slaState: r.sla_state,
       itemCount: r.item_count || 0,
       items: itemsByOrder.get(r.id) || [],
-      pets: petsByCustomer.get(r.customer_id) || [],
     }))
   })
 
@@ -413,7 +396,6 @@ export async function GET(req: NextRequest) {
         slaState,
         itemCount: r.item_count || 0,
         items: linesByOrder.get(r.id) || [],
-        pets: [],
       }
     })
   }).catch(() => [] as any[]) ?? []
@@ -491,7 +473,6 @@ export async function GET(req: NextRequest) {
         slaState: null,
         itemCount: r.item_count || 0,
         items: itemsByOrder.get(r.id) || [],
-        pets: [],
       }
     })
   }).catch(() => [] as any[]) ?? []
