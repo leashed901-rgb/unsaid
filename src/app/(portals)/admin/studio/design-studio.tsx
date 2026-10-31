@@ -1959,6 +1959,29 @@ export default function DesignStudio() {
     }
   }, [ensureDesign, toast]);
 
+  /* ---- Publish wizard launch (additive) ----
+   * The Review tab remains the status/gates summary; this handler is
+   * its one new exit into the stepped Publish wizard (Wizard #2,
+   * notes/publish-wizard-spec.md). When a product is bound, the
+   * current design is saved first — the same save the lifecycle
+   * buttons run through ensureDesign — so the wizard's Steps 1–2
+   * check the artwork exactly as it stands on the canvas now, read
+   * back through the studio's own design/catalog/product-stage
+   * endpoints. With nothing bound, the wizard opens unbound and its
+   * Step 1 says so plainly. */
+  const launchPublishWizard = useCallback(async () => {
+    const catalogId = catalogDetail?.product.id ?? null;
+    const q = new URLSearchParams();
+    if (catalogId) {
+      const id = await saveDesign();
+      if (id) q.set("designId", id);
+      q.set("catalogProduct", catalogId);
+    } else if (designId) {
+      q.set("designId", designId);
+    }
+    window.location.href = `/admin/studio/publish${q.toString() ? `?${q.toString()}` : ""}`;
+  }, [catalogDetail, designId, saveDesign]);
+
   const lifecycle = useCallback(
     async (action: "submit" | "approve" | "publish" | "unpublish" | "archive") => {
       if (action === "publish" && publishBlocked) {
@@ -3398,6 +3421,15 @@ export default function DesignStudio() {
                   ))}
                 </div>
               )}
+              <div className="divider"></div>
+              <button className="btn btn-primary" style={{ width: "100%" }} onClick={() => void launchPublishWizard()} data-tip="Open the Publish wizard: step 1 confirms the product, step 2 runs the artwork and print checks (including the DPI sharpness gate) against the supplier's captured spec — then collection, price, destinations, and publish, one step at a time. Your current design is saved first, so the checks see the artwork exactly as it stands.">
+                Publish wizard — step by step ↗
+              </button>
+              <p className="small-muted" style={{ marginTop: 6 }}>
+                The guided way to publish: product first, then the print
+                checks. The buttons below remain the direct lifecycle for
+                this tab.
+              </p>
               <div className="divider"></div>
               <div className="action-stack">
                 <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "draft" && designStatus !== "publish_failed"} onClick={() => lifecycle("submit")} data-tip="Send this design for a review — the step where it gets a careful check before it can go on sale.">
