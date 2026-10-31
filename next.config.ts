@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   // requires it from node_modules instead (used by /api/admin/ensure-indexes
   // and /api/product-questions for pooled DDL).
   serverExternalPackages: ["pg"],
+  // Audit fix (T126 / claim #73): the FAQ lives at /help/faq; /faq 404'd.
+  // Permanent redirect so every published /faq link lands on the real page.
+  async redirects() {
+    return [
+      { source: "/faq", destination: "/help/faq", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {
