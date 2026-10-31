@@ -15,7 +15,7 @@ import ShippingLabelModal from '@/components/pawz/ShippingLabelModal';
 // SLA: unfulfilled orders are due 48h after creation (tree §2.1 Order Details → SLA)
 const SLA_HOURS = 48;
 
-type OrderItem = { id: string; name: string; quantity: number; unitPrice: string; warehouses: string | null };
+type OrderItem = { id: string; name: string; quantity: number; unitPrice: string; warehouses: string | null; designSnapshot?: unknown };
 type Pet = { id: string; name: string; breed: string | null };
 type Order = {
   id: string; email: string; customerId: string | null; customerName: string | null;
@@ -552,6 +552,15 @@ export default function OrdersPage() {
                         {o.items.some(i => i.warehouses) && (
                           <div className="text-muted-foreground">{[...new Set(o.items.map(i => i.warehouses).filter(Boolean))].join(', ')}</div>
                         )}
+                        {/* W3e/W6 read-only: frozen studio canvas JSON, for
+                            observability / reprint recovery only. Suppliers
+                            print from the design FILES, never this JSON. */}
+                        {o.items.some(i => i.designSnapshot != null) && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-brand-teal">Design snapshot{o.items.filter(i => i.designSnapshot != null).length > 1 ? `s (${o.items.filter(i => i.designSnapshot != null).length})` : ''} on file (read-only)</summary>
+                            <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 text-[10px] text-muted-foreground">{(() => { try { const s = JSON.stringify(o.items.find(i => i.designSnapshot != null)?.designSnapshot, null, 2) || ''; return s.length > 2000 ? s.slice(0, 2000) + '… (truncated)' : s; } catch { return 'Unrenderable snapshot.'; } })()}</pre>
+                          </details>
+                        )}
                       </div>
                     )}
                   </td>
@@ -599,7 +608,7 @@ export default function OrdersPage() {
                         <button onClick={() => updateOrder(o.id)} className="text-green-600 hover:underline text-xs">Save</button>
                         <button onClick={() => setEditingId(null)} className="text-muted-foreground text-xs">Cancel</button>
                       </div>
-                    ) : (
+                    ) : (<>
                       {/* W6: commerce sub-routes (edit/cancel/reroute/label/slip/
                           refund/handoff/escalate/alert) read commerce_orders
                           only — they must never receive an ERP or storefront
@@ -635,6 +644,7 @@ export default function OrdersPage() {
                         )}
                       </div>
                       )}
+                      </>
                     )}
                   </td>
                 </tr>

@@ -14,6 +14,12 @@ import { withPg } from "@/lib/crm/enterprise"
 // twin). Previously this route read ONLY commerce_orders, so the tab
 // rendered empty while real orders existed. See the W6 merge block in
 // GET below for the mapping and the dedupe rule.
+// W3e/W6: ERP + storefront items also select design_snapshot — the
+// frozen studio canvas JSON (checkout freezes it on order_items, the
+// twin copies it to erp_order_lines). It renders READ-ONLY on the tab
+// for observability / reprint recovery; suppliers consume the print
+// FILES, never this JSON, so it is not part of fulfillment correctness.
+// Commerce items carry no design column (designSnapshot: null).
 //
 // Query params:
 //   ?status=pending|processing|shipped|delivered|cancelled  (fulfillment_status)
@@ -202,6 +208,10 @@ export async function GET(req: NextRequest) {
           quantity: Number(it.quantity) || 1,
           unitPrice: it.unit_price,
           warehouses: it.warehouses || null,
+          // Commerce items carry no design column (the frozen canvas
+          // lives on storefront order_items / erp_order_lines) — null
+          // keeps the item shape uniform across the merged ledgers.
+          designSnapshot: null,
         })
         itemsByOrder.set(it.order_id, arr)
       }
@@ -316,13 +326,13 @@ export async function GET(req: NextRequest) {
     const shipByOrder = new Map<string, any>()
     if (ids.length > 0) {
       const linesRes = await client.query(
-        `SELECT l.order_id::text AS order_id, l.description, l.quantity, l.unit_price
+        `SELECT l.order_id::text AS order_id, l.description, l.quantity, l.unit_price, l.design_snapshot
            FROM public.erp_order_lines l WHERE l.order_id = ANY($1::uuid[]) ORDER BY l.created_at`,
         [ids],
       ).catch(() => ({ rows: [] as any[] }))
       for (const l of linesRes.rows) {
         const arr = linesByOrder.get(l.order_id) || []
-        arr.push({ id: null, productId: null, name: l.description || "Item", quantity: Number(l.quantity) || 1, unitPrice: moneyFmt(l.unit_price), warehouses: null })
+        arr.push({ id: null, productId: null, name: l.description || "Item", quantity: Number(l.quantity) || 1, unitPrice: moneyFmt(l.unit_price), warehouses: null, designSnapshot: l.design_snapshot ?? null })
         linesByOrder.set(l.order_id, arr)
       }
       const shipRes = await client.query(
@@ -390,7 +400,7 @@ export async function GET(req: NextRequest) {
         pets: [],
       }
     })
-  }).catch(() => [] as any[])
+  }).catch(() => [] as any[]) ?? []
 
   // Storefront orphans: `orders` rows with no ERP twin. Skipped under a
   // facet filter (orphans carry no ERP facet state) and under a commerce
@@ -416,13 +426,13 @@ export async function GET(req: NextRequest) {
     const itemsByOrder = new Map<string, any[]>()
     if (ids.length > 0) {
       const itemsRes = await client.query(
-        `SELECT oi.order_id::text AS order_id, oi.name, oi.quantity, oi.unit_price
+        `SELECT oi.order_id::text AS order_id, oi.name, oi.quantity, oi.unit_price, oi.design_snapshot
            FROM public.order_items oi WHERE oi.order_id = ANY($1::uuid[]) ORDER BY oi.created_at`,
         [ids],
       ).catch(() => ({ rows: [] as any[] }))
       for (const it of itemsRes.rows) {
         const arr = itemsByOrder.get(it.order_id) || []
-        arr.push({ id: null, productId: null, name: it.name || "Item", quantity: Number(it.quantity) || 1, unitPrice: moneyFmt(it.unit_price), warehouses: null })
+        arr.push({ id: null, productId: null, name: it.name || "Item", quantity: Number(it.quantity) || 1, unitPrice: moneyFmt(it.unit_price), warehouses: null, designSnapshot: it.design_snapshot ?? null })
         itemsByOrder.set(it.order_id, arr)
       }
     }
@@ -468,7 +478,7 @@ export async function GET(req: NextRequest) {
         pets: [],
       }
     })
-  }).catch(() => [] as any[])
+  }).catch(() => [] as any[]) ?? []
 
   const commerceRows = (rows || []).map((r: any) => ({ ...r, source: "commerce", orderNumber: null, detailHref: `/admin/order-details?id=${r.id}` }))
   const allRows = [...erpRows, ...commerceRows, ...orphanRows]
@@ -494,7 +504,7 @@ export async function GET(req: NextRequest) {
       late: row.late ?? 0,
       stuck: row.stuck ?? 0,
     }
-  })
+  }) ?? { all: 0, sla_breach: 0, late: 0, stuck: 0 }
   // W6: facet counts are merged across BOTH ledgers so the oversight
   // pills match the merged rows above (commerce facets + ERP facets;
   // storefront orphans carry no facet state and are excluded here, as
@@ -516,7 +526,7 @@ export async function GET(req: NextRequest) {
       late: row.late ?? 0,
       stuck: row.stuck ?? 0,
     }
-  }).catch(() => ({ all: 0, sla_breach: 0, late: 0, stuck: 0 }))
+  }).catch(() => ({ all: 0, sla_breach: 0, late: 0, stuck: 0 })) ?? { all: 0, sla_breach: 0, late: 0, stuck: 0 }
   const mergedFacets = {
     all: facets.all + erpFacets.all,
     sla_breach: facets.sla_breach + erpFacets.sla_breach,
