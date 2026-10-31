@@ -443,6 +443,12 @@ export default function DesignStudio() {
   const [dragLayerId, setDragLayerId] = useState<string | null>(null);
   const [preflight, setPreflight] = useState<{ ok: boolean; errors: any[]; warnings: any[] } | null>(null);
   const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  /* Publish wizard launch state (Defect B fix): a launch that cannot
+   * happen must say why, in plain words that STAY on screen next to
+   * the launch buttons — never a silently inert button, and not only
+   * a toast that disappears in seconds. */
+  const [publishLaunchBusy, setPublishLaunchBusy] = useState(false);
+  const [publishLaunchError, setPublishLaunchError] = useState<string | null>(null);
   const [showOpen, setShowOpen] = useState(false);
   const [designList, setDesignList] = useState<DesignListItem[]>([]);
   const [showPost, setShowPost] = useState(false);
@@ -2033,18 +2039,58 @@ export default function DesignStudio() {
    * check the artwork exactly as it stands on the canvas now, read
    * back through the studio's own design/catalog/product-stage
    * endpoints. With nothing bound, the wizard opens unbound and its
-   * Step 1 says so plainly. */
+   * Step 1 says so plainly.
+   *
+   * Defect B fix: this handler is THE launch path for every Publish
+   * launch point — the header "Review & publish ↗" button and the
+   * Review panel's Publish buttons all call it. Before, the header
+   * button only switched the right-rail tab (a no-op, with no
+   * message, when the Review tab was already showing — the state a
+   * design reopened through Open project is left in, because
+   * loadDesign never resets rightTab), and the Review panel's
+   * "Publish to storefront" button was wired to the direct
+   * lifecycle instead and disabled for every draft, so clicking
+   * either did nothing at all. */
   const launchPublishWizard = useCallback(async () => {
-    const catalogId = catalogDetail?.product.id ?? null;
-    const q = new URLSearchParams();
-    if (catalogId) {
-      const id = await saveDesign();
-      if (id) q.set("designId", id);
-      q.set("catalogProduct", catalogId);
-    } else if (designId) {
-      q.set("designId", designId);
+    setPublishLaunchError(null);
+    setPublishLaunchBusy(true);
+    try {
+      const catalogId = catalogDetail?.product.id ?? null;
+      const q = new URLSearchParams();
+      if (catalogId) {
+        const id = await saveDesign();
+        if (!id) {
+          /* Defect B fix: saveDesign reports its failure only as a
+           * toast that vanishes in seconds, and the old launch then
+           * carried on WITHOUT a designId (or, from the buttons that
+           * never called this handler, did nothing at all) — a
+           * silently broken launch. A design whose latest changes
+           * could not be saved must NOT open the wizard on stale
+           * artwork: stop here and say why, in plain words that stay
+           * on screen next to the launch buttons. */
+          setPublishLaunchError(
+            "The Publish wizard was not opened, because this design could not be saved just now — the wizard must check the design exactly as it stands, and it cannot do that from an unsaved copy. Check your connection, press “Save design”, then press Publish again.",
+          );
+          return;
+        }
+        q.set("designId", id);
+        q.set("catalogProduct", catalogId);
+      } else if (designId) {
+        /* A saved design with no product bound in this session yet
+         * (e.g. reopened through Open project, whose catalog binding
+         * loads separately): the wizard loads the design itself and
+         * derives the product from its saved row, so the launch
+         * still opens it — designId alone is enough. */
+        q.set("designId", designId);
+      }
+      window.location.href = `/admin/studio/publish${q.toString() ? `?${q.toString()}` : ""}`;
+    } catch (e: any) {
+      setPublishLaunchError(
+        `The Publish wizard was not opened: ${e?.message ?? "something went wrong while saving this design."} Nothing was published. Press “Save design”, then press Publish again.`,
+      );
+    } finally {
+      setPublishLaunchBusy(false);
     }
-    window.location.href = `/admin/studio/publish${q.toString() ? `?${q.toString()}` : ""}`;
   }, [catalogDetail, designId, saveDesign]);
 
   const lifecycle = useCallback(
@@ -2391,7 +2437,7 @@ export default function DesignStudio() {
         <button className="btn btn-ghost btn-sm" onClick={newDesign} data-tip="Start a fresh, empty design. The one you're looking at stays saved.">＋ New</button>
         <button className="btn btn-ghost btn-sm" onClick={openDesignList} data-tip="Open one of your saved designs and carry on where you left off.">↥ <span>Open project</span></button>
         <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()} data-tip="Save this design exactly as it looks now, so you can leave and come back to it at any time.">↧ <span>Save design</span></button>
-        <button className="btn btn-primary btn-sm" onClick={() => setRightTab("review")} data-tip="Go to the final checks and publish this design to your shop. Nothing goes on sale until you press Publish there.">Review & publish ↗</button>
+        <button className="btn btn-primary btn-sm" disabled={publishLaunchBusy} onClick={() => { setRightTab("review"); void launchPublishWizard(); }} data-tip="Open the Publish wizard — the final checks and publishing for this design, one step at a time. Your current design is saved first. Nothing goes on sale until the wizard's last step.">Review & publish ↗</button>
       </header>
 
       {/* The internal global-nav strip no longer renders — it duplicated the
@@ -3487,14 +3533,19 @@ export default function DesignStudio() {
                 </div>
               )}
               <div className="divider"></div>
-              <button className="btn btn-primary" style={{ width: "100%" }} onClick={() => void launchPublishWizard()} data-tip="Open the Publish wizard: step 1 confirms the product, step 2 runs the artwork and print checks (including the DPI sharpness gate) against the supplier's captured spec — then collection, price, destinations, and publish, one step at a time. Your current design is saved first, so the checks see the artwork exactly as it stands.">
-                Publish wizard — step by step ↗
+              <button className="btn btn-primary" style={{ width: "100%" }} disabled={publishLaunchBusy} onClick={() => void launchPublishWizard()} data-tip="Open the Publish wizard: step 1 confirms the product, step 2 runs the artwork and print checks (including the DPI sharpness gate) against the supplier's captured spec — then collection, price, destinations, and publish, one step at a time. Your current design is saved first, so the checks see the artwork exactly as it stands.">
+                {publishLaunchBusy ? "Saving & opening…" : "Publish wizard — step by step ↗"}
               </button>
               <p className="small-muted" style={{ marginTop: 6 }}>
                 The guided way to publish: product first, then the print
                 checks. The buttons below remain the direct lifecycle for
                 this tab.
               </p>
+              {publishLaunchError && (
+                <p className="small-muted" role="alert" style={{ color: "#b3372f", marginTop: 6 }}>
+                  {publishLaunchError}
+                </p>
+              )}
               <div className="divider"></div>
               <div className="action-stack">
                 <button className="btn btn-primary" disabled={lifecycleBusy || designStatus !== "draft" && designStatus !== "publish_failed"} onClick={() => lifecycle("submit")} data-tip="Send this design for a review — the step where it gets a careful check before it can go on sale.">
@@ -3504,12 +3555,10 @@ export default function DesignStudio() {
                   Approve — ready to publish
                 </button>
                 <span style={{ display: "block" }} data-tip={publishBlocked
-                  ? `Not yet — the production gate is holding this back: ${gateReasons[0] ?? "a check hasn't passed"}. DPI means how sharp your picture is: printers need 300 DPI. If a picture is too small for the space it's stretched over, it prints blurry — so publishing stays locked until the artwork is sharp enough, and until the whole collection uses one supplier. The gate box above this button names the exact reason.`
-                  : designStatus === "ready_to_publish"
-                    ? "Put this design on sale in your shop, right now. Customers will be able to buy it. The sharp print files are exported at the same time."
-                    : "Publishing comes last: first Submit for review, then Approve. Then this button unlocks and the design goes on sale."}>
-                  <button className="btn btn-primary" style={{ width: "100%" }} disabled={lifecycleBusy || designStatus !== "ready_to_publish" || publishBlocked} onClick={() => lifecycle("publish")}>
-                    {lifecycleBusy ? "Working…" : publishBlocked ? "🔒 Publish locked" : "Publish to storefront ↗"}
+                  ? `The production gate is holding this back right now: ${gateReasons[0] ?? "a check hasn't passed"}. This button still opens the Publish wizard — its Step 2 runs this same gate in plain words and shows exactly what to fix. DPI means how sharp your picture is: printers need 300 DPI. If a picture is too small for the space it's stretched over, it prints blurry — so nothing can go on sale until the artwork is sharp enough, and until the whole collection uses one supplier.`
+                  : "Open the Publish wizard, which publishes this design to your shop: it runs the final checks, then collection, price and destinations, and the last step puts it on sale. Your current design is saved first."}>
+                  <button className="btn btn-primary" style={{ width: "100%" }} disabled={publishLaunchBusy} onClick={() => void launchPublishWizard()}>
+                    {publishLaunchBusy ? "Saving & opening…" : "Publish to storefront ↗"}
                   </button>
                 </span>
                 <button className="btn btn-ghost" disabled={lifecycleBusy || designStatus !== "published"} onClick={() => lifecycle("unpublish")} data-tip="Take this design off sale. It disappears from the shop, but the design itself stays saved — you can publish it again any time.">
