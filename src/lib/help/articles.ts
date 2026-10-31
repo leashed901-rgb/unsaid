@@ -709,6 +709,51 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "connect-a-service-wizard",
+    title: "Connect a service, step by step — the guided way",
+    summary: "Four short steps that connect one service and then prove it works, by reading something real back from your account.",
+    what: [
+      "“Connect a service — step by step” is the guided way to plug a service into your shop — Stripe, a printer like Printful, your email sender, and the rest. It does exactly the same saving as the Connections & Keys page (the same locked store, the same cards), just one decision at a time, with each step explained. You will find it at the top of Integrations → Connections & Keys.",
+      "The important part is the last step. Saving a key only proves the key was typed in — it does not prove the key works. So Step 4 tests it: the shop connects to the service with your key and reads something real back — your account's name, how many products it can see — and shows that to you as the proof line, like “Connected — Printful, account …, 12 products readable.” Only words the service itself sent back ever appear in that line.",
+    ],
+    doHere: [
+      "Connect one service at a time, in four steps: pick it, see what it does, paste its key, watch the test.",
+      "See the proof line when the test passes — and find the same line on the service's Connections & Keys card.",
+      "When a test fails, read the exact reason and what to fix, then go back to Step 3 and try again.",
+      "Learn which services cannot be test-read, and what was checked for them instead (the key is saved, and its last four characters).",
+    ],
+    tasks: [
+      {
+        title: "Connect a service, step by step",
+        steps: [
+          "Step 1 — Pick the service: services are grouped in plain words (Suppliers, Money, Social, Store tools). One that is already connected says so — you can still pick it to replace its key.",
+          "Step 2 — What it does: one short paragraph about the service, exactly what you will need (usually its API key), and a button that opens the service's own website, where the key lives.",
+          "Step 3 — Paste the key: paste it into the box and press “Save & test it”. The key is stored locked (encrypted) and is never shown again — only its last four characters. A sentence on this step reminds you that the test comes next.",
+          "Step 4 — We test it: the test runs by itself. If it passes, you see the proof line with your account's real name and counts. If it fails, you see the reason in plain words and what to fix, with a button straight back to Step 3.",
+        ],
+      },
+      {
+        title: "Test a service again from its card",
+        steps: [
+          "Go to Integrations → Connections & Keys and find the service's card.",
+          "Click “Test connection” at the bottom of the card.",
+          "The result shows right there on the card: the proof line when it passes, the reason and the fix when it does not.",
+          "A proof line from an earlier test (here or in the guide) stays on the card in this browser, with the date and time it was tested. Press “Test connection” any time to run it fresh.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "The test says the key was not accepted? Copy it again, fresh, from the service's own website — keys are long, and one missing character or a stray space at either end is the usual cause. If you made a new key on their website, the old one stops working, so paste the newest.",
+      "The test says a service “cannot be test-read yet”? That is the shop being honest, not your key failing. Some services give no way to read an account back (a Google Analytics Measurement ID is just a label; a PostHog project key can only send information in). For those, the step shows what WAS checked instead: that your key is saved, and its last four characters.",
+      "Resend connects but no emails arrive? The test reads your sending domains. Resend can only send once a domain is added and verified over on Resend's website — that part is done with whoever looks after your domain's settings, and the test will name the verified domain once it exists.",
+      "Stripe connects but says the account cannot take payments yet? Stripe still needs its own setup finished inside Stripe (identity and bank details). The key is fine — the account setup is the remaining step, and it is done on Stripe's website.",
+    ],
+    keywords: "connect a service wizard guided steps test proof connected printful stripe gelato prodigi resend algolia api key connections test connection",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }
