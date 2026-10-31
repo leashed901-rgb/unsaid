@@ -89,7 +89,7 @@ const STATIC_ROUTES: RouteDef[] = [
   { path: "/veterinary-partners", label: "Veterinary Partners", pageType: "static", changeFrequency: "monthly", priority: 0.5 },
   { path: "/shop/brands", label: "Shop by Brand", pageType: "static", changeFrequency: "weekly", priority: 0.6 },
   { path: "/seller",     label: "Seller Program",     pageType: "seller",        changeFrequency: "monthly", priority: 0.5 },
-  // Pawzsly U — the unified article library home (articles follow as guide entries).
+  // Kinnect U — the unified article library home (articles follow as guide entries).
   { path: "/pet-education",  label: "Pet Education", pageType: "guide", changeFrequency: "monthly", priority: 0.7 },
   // The unified 7-category marketplace hubs (owner directive 2026-10-21 —
   // the same taxonomy as the Pet Education blog; every route is live).
@@ -147,7 +147,7 @@ const COLLECTION_ROUTES: RouteDef[] = [
   { path: "/shop/collections/easter",                         label: "Easter",                          pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/easter/cat-easter",              label: "Cat Easter",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/easter/dog-easter",              label: "Dog Easter",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/shop/collections/exclusively-by-all-about-pawz",  label: "Exclusively by UnSaid Memories",  pageType: "collection", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/shop/collections/exclusively-by-all-about-portal",  label: "Exclusively by UnSaid Memories",  pageType: "collection", changeFrequency: "monthly", priority: 0.5 },
   { path: "/shop/collections/fall",                           label: "Fall",                            pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/fall/cozy-beds-furniture-more",  label: "Cozy Beds, Furniture & More",     pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/fall/fall-flavors",              label: "Fall Flavors",                    pageType: "collection", changeFrequency: "monthly", priority: 0.4 },

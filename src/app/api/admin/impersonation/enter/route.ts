@@ -39,7 +39,7 @@ import {
 //   · the minted token is MARKED (SessionPayload.impersonation carries
 //     the record id + the admin's email + the target), lives ONE HOUR,
 //     and the admin's own session cookie is stashed in
-//     pawz_admin_session so ending restores it exactly.
+//     portal_admin_session so ending restores it exactly.
 //
 // The response is a redirect to the target portal's home with both
 // cookies set. The banner (root layout) renders from the mark; ending

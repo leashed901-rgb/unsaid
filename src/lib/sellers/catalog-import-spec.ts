@@ -11,7 +11,7 @@
 // The model (dossier Q7 — CATALOG_IMPORT_RESEARCH.md):
 //   - One row per variant (SKU); rows sharing parent_key form one
 //     product (the SPU). Shopify's handle model / Amazon's parent-child
-//     model, with Pawz names.
+//     model, with Portal names.
 //   - Prices are DOLLARS in the file, in commerce_prices, and in
 //     erp_product_skus.unit_price. Cents exist only at the single-
 //     listing form's API edge, never here.

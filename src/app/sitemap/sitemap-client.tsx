@@ -47,7 +47,7 @@ const PAGE_LINKS: { label: string; href: string }[] = [
   ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
 ];
 
-// Sitemap explorer — 3-column card grid (Pawz-style), UnSaid palette.
+// Sitemap explorer — 3-column card grid (Portal-style), UnSaid palette.
 // Each card = a department with its sub-tree of links. A search filter
 // prunes the tree across all levels.
 

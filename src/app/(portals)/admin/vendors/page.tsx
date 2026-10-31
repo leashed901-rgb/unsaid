@@ -146,7 +146,7 @@ export default function VendorsPage() {
             <div className="space-y-3">
               <input type="text" placeholder="Vendor name" value={form.name} onChange={e => setForm({...form, name: e.target.value})}
                 className="w-full border border-border rounded-lg px-3 py-2 text-[13px]" />
-              <input type="text" placeholder="Code (e.g. PAWZBOT)" value={form.code} onChange={e => setForm({...form, code: e.target.value.toUpperCase()})}
+              <input type="text" placeholder="Code (e.g. PORTALBOT)" value={form.code} onChange={e => setForm({...form, code: e.target.value.toUpperCase()})}
                 className="w-full border border-border rounded-lg px-3 py-2 text-[13px]" />
               <input type="email" placeholder="Email" value={form.email} onChange={e => setForm({...form, email: e.target.value})}
                 className="w-full border border-border rounded-lg px-3 py-2 text-[13px]" />

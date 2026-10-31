@@ -597,7 +597,7 @@ export const CustomerPortalScreen: React.FC<ScreenProps> = ({
                   <div className="border border-primary p-2 bg-muted/30">
                     <span className="text-[9px] text-muted-foreground uppercase block">NEXT BOOKING</span>
                     <span className="font-semibold text-primary uppercase text-sm">Tomorrow 10:30 AM</span>
-                    <span className="text-[10px] block text-muted-foreground mt-0.5">Milo • Full Pawz Spa</span>
+                    <span className="text-[10px] block text-muted-foreground mt-0.5">Milo • Full Portal Spa</span>
                   </div>
                   <div className="border border-primary p-2 bg-muted/30">
                     <span className="text-[9px] text-muted-foreground uppercase block">LIVE STATUS</span>

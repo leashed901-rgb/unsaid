@@ -1008,7 +1008,7 @@ body, button, input, select, textarea {
 .shop-tree .tree-children{border-left:1px solid #e9e2ee;margin-left:16px}
 
 
-/* ── Sitemap (Pawz-style 3-column card grid, UnSaid palette) ── */
+/* ── Sitemap (Portal-style 3-column card grid, UnSaid palette) ── */
 .sitemap-main{max-width:1280px;margin:0 auto;padding:0 5.2% 80px}
 .sitemap-head{padding:42px 0 2px}
 .sitemap-head h1{font-family:var(--serif);font-size:clamp(34px,4.5vw,52px);line-height:1.05;font-weight:400;letter-spacing:-.055em;margin:0;color:var(--ink)}

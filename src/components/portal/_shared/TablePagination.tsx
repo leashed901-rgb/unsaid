@@ -4,7 +4,7 @@ import * as React from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
- * TablePagination — REAL client-side pagination for pawz data tables.
+ * TablePagination — REAL client-side pagination for portal data tables.
  *
  * The math follows the app's established working pattern
  * (financial/DepositsView): pageCount from the REAL filtered total,

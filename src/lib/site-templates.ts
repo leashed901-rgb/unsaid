@@ -200,7 +200,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     key: "house",
     name: "House",
     description:
-      "The current master design: split hero with the photo filling the right column, black services band, Pawzitive Difference split, shop bento, and the three-part closing band on the home page; promo hero, category orbit, and top sellers on the shop landing; interleaved step bands and entry cards on the booking landing.",
+      "The current master design: split hero with the photo filling the right column, black services band, Portalitive Difference split, shop bento, and the three-part closing band on the home page; promo hero, category orbit, and top sellers on the shop landing; interleaved step bands and entry cards on the booking landing.",
     surfaces: ["home", "shop", "book"],
     source: "code",
   },
@@ -208,7 +208,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     key: "salon",
     name: "Salon",
     description:
-      "A complete alternate arrangement of the same islands and the same data: a centered, brand-tinted hero with a full-width photo strip on the home and booking landings, shop and Pawzsly sections ahead of the services band at home, shop-by-pet ahead of the promo hero in the shop, and both booking entry cards together ahead of the step bands. Styled from the tenant's brand columns (primary color, brand font, business name) with the house palette as the built-in fallback.",
+      "A complete alternate arrangement of the same islands and the same data: a centered, brand-tinted hero with a full-width photo strip on the home and booking landings, shop and Kinnect sections ahead of the services band at home, shop-by-pet ahead of the promo hero in the shop, and both booking entry cards together ahead of the step bands. Styled from the tenant's brand columns (primary color, brand font, business name) with the house palette as the built-in fallback.",
     surfaces: ["home", "shop", "book"],
     source: "code",
   },

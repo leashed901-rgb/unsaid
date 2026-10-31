@@ -1,11 +1,11 @@
 // ===========================================================================
-// lib/ai/tool-intents.ts — M6: the ONE map from a Pawzsly tool name to the
+// lib/ai/tool-intents.ts — M6: the ONE map from a Kinnect tool name to the
 // intent it must carry. Shared by the router (intent-router.ts) and the
-// executor (pawzly/tools.ts) so the two can never disagree about what a
+// executor (kinnect/tools.ts) so the two can never disagree about what a
 // tool exercises — and so neither imports the other (no import cycle).
 //
 // The six rows below mirror the platform_tools seeds in migration
-// 20261189 AND the KINNECT_TOOLS definitions in lib/pawzly/tools.ts.
+// 20261189 AND the KINNECT_TOOLS definitions in lib/kinnect/tools.ts.
 // The database rows are the authority at runtime (the router reads them
 // on every intent); this map is the compile-time contract the executor
 // checks a presented token against. If a tool is added, all three places
@@ -20,7 +20,7 @@ export interface ToolIntent {
   objectType: string;
   /** The purpose code this tool serves (ai_purposes). */
   purpose: string;
-  /** Governor key (pawzly/governor) for the user's Manage controls. */
+  /** Governor key (kinnect/governor) for the user's Manage controls. */
   governorCapability: string;
 }
 

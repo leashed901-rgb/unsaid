@@ -264,7 +264,7 @@ export const CmsWizardThemeScreen: React.FC<ScreenProps> = ({
                   🐾
                 </div>
                 <div className="font-sans font-semibold uppercase tracking-tight text-sm text-foreground">
-                  ALL ABOUT PAWZ
+                  UNSAID MEMORIES
                 </div>
                 <div className="text-[9px] text-muted-foreground uppercase mt-0.5 tracking-wider">
                   CANINE SPA &amp; BOUTIQUE

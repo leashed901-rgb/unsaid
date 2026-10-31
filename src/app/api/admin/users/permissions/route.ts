@@ -303,7 +303,7 @@ export async function PUT(req: NextRequest) {
         const bizName = (franchise.businessName || "").trim();
         const slug = (franchise.slug || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
         if (!bizName || !slug) return { error: "Business name and slug are required for a new franchise." };
-        const master = await client.query(`SELECT id FROM public.tenants WHERE slug='all-about-pawz' LIMIT 1`);
+        const master = await client.query(`SELECT id FROM public.tenants WHERE slug='all-about-portal' LIMIT 1`);
         const masterId = master.rows[0]?.id || resolveTenantId(req);
         const t = await client.query(
           `INSERT INTO public.tenants (parent_tenant_id, tenant_type, name, slug, status)

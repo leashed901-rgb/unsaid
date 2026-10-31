@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // UnSaid Memories auth adapter — transplant lane 2, 2026-10-30. This file
-// REPLACES the legacy All-About-Pawz lib/portal-auth.ts (1,591 lines); it is
+// REPLACES the legacy All-About-Portal lib/portal-auth.ts (1,591 lines); it is
 // not a copy of it.
 //
 // The legacy portal-auth was that platform's portal session system: HMAC
@@ -19,7 +19,7 @@
 //       (platform_admins, portal_users, tenant_memberships), fail-closed.
 //   findAuthUserByEmail — legacy implementation (Supabase admin API).
 //   SESSION_COOKIE_NAME / SessionPayload / verifySessionToken
-//     — kept for contract compatibility. UnSaid Memories never mints pawz
+//     — kept for contract compatibility. UnSaid Memories never mints portal
 //       session tokens, so verifySessionToken fails closed (null) by
 //       design: the portal-session legs of transplanted routes
 //       (impersonation/enter, onboarding/_shared, subscriptions/offers)
@@ -124,7 +124,7 @@ export async function findAuthUserByEmail(admin: SupabaseClient, email: string) 
   }
 }
 
-// --- Pawz session tokens: contract surface only, fail-closed (see header).
+// --- Portal session tokens: contract surface only, fail-closed (see header).
 export const SESSION_COOKIE_NAME = "portal_session";
 
 export interface SessionPayload {
@@ -144,7 +144,7 @@ export interface SessionPayload {
 }
 
 export function verifySessionToken(_token: string | undefined | null): SessionPayload | null {
-  // UnSaid Memories never mints pawz session tokens, so no presented token
+  // UnSaid Memories never mints portal session tokens, so no presented token
   // can verify. Fail closed; do not reintroduce the HMAC session system.
   return null;
 }
@@ -152,7 +152,7 @@ export function verifySessionToken(_token: string | undefined | null): SessionPa
 // --- Session-system surface the transplanted impersonation/tenants code
 // imports. Types are the legacy platform's (types carry no behavior); the
 // functions stay fail-closed per the header: UnSaid Memories does not
-// resolve pawz portal users and never mints pawz session tokens.
+// resolve portal portal users and never mints portal session tokens.
 //
 // PortalRole was narrowed to the e-commerce vocabulary when the
 // impersonation surface was rewritten to drop the pet-salon groomer/vet
@@ -322,10 +322,10 @@ export async function resolvePortalUser(authUserId: string): Promise<ResolvedPor
   }
 }
 
-/** Minting pawz session tokens is not part of UnSaid Memories. Throws so any
+/** Minting portal session tokens is not part of UnSaid Memories. Throws so any
  *  caller fails loudly instead of issuing an unverifiable token. */
 export function signSession(_user: ResolvedPortalUser, _ttlSeconds?: number): string {
-  throw new Error("signSession is not available in UnSaid Memories: pawz session tokens are not minted here.");
+  throw new Error("signSession is not available in UnSaid Memories: portal session tokens are not minted here.");
 }
 
 // ---------------------------------------------------------------------------

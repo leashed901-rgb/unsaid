@@ -127,7 +127,7 @@ export default function FranchiseSignupPage() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <label className={label}>Business name *</label>
-              <input value={form.businessName} onChange={(e) => set('businessName', e.target.value)} placeholder="Pawz Grooming — Austin" className={input} />
+              <input value={form.businessName} onChange={(e) => set('businessName', e.target.value)} placeholder="Portal Grooming — Austin" className={input} />
             </div>
             <div>
               <label className={label}>URL slug (auto from name)</label>
@@ -139,7 +139,7 @@ export default function FranchiseSignupPage() {
             </div>
             <div className="col-span-2">
               <label className={label}>WordPress / storefront URL</label>
-              <input value={form.wordpress_url} onChange={(e) => set('wordpress_url', e.target.value)} placeholder="https://pawzaustin.com" className={input} />
+              <input value={form.wordpress_url} onChange={(e) => set('wordpress_url', e.target.value)} placeholder="https://austinprints.com" className={input} />
             </div>
             <div className="col-span-2">
               <label className={label}>Website domain (optional)</label>

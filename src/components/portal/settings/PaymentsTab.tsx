@@ -58,7 +58,7 @@ export const PaymentsTab: React.FC = () => {
             </span>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Account ID: <span className="tabular-nums text-primary/70">acct_1Pawz901Live</span> · Next payout: Tomorrow ($1,840.00)
+            Account ID: <span className="tabular-nums text-primary/70">acct_1Portal901Live</span> · Next payout: Tomorrow ($1,840.00)
           </p>
         </div>
 

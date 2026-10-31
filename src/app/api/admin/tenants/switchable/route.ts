@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       const ctx = await callerTenantContext(client, req);
       const tenants = ctx.tenantRows.map((t: any) => ({
         ...t,
-        is_master: t.slug === "all-about-pawz" || t.id === ctx.masterTenantId,
+        is_master: t.slug === "all-about-portal" || t.id === ctx.masterTenantId,
       }));
 
       // Active tenant: this caller's identity-bound selection when it

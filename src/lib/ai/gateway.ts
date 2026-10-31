@@ -1,6 +1,6 @@
 // Shared AI gateway — the one transport every AI surface calls through.
 //
-// Mirrors the Pawzsly chat gateway exactly (same provider, same model
+// Mirrors the Kinnect chat gateway exactly (same provider, same model
 // order, same per-call audit logging) so new AI surfaces — the Learning
 // Center tutor first — ride the proven path instead of growing a second
 // one. Transport: Vercel AI Gateway chat completions, keyed by

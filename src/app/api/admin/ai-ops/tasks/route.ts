@@ -83,10 +83,10 @@ async function subjectLabels(c: any, tenant: string, tasks: Row[]): Promise<Map<
       fill(rows, (r) => `${r.rating ?? "—"}★ review${r.item_name ? ` on ${r.item_name}` : ""}${r.title ? ` — ${r.title}` : ""}`);
     } else if (type === "chat_session") {
       const { rows } = await c.query(
-        `SELECT id, title FROM public.pawzly_chat_sessions WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+        `SELECT id, title FROM public.kinnect_chat_sessions WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
         [tenant, ids],
       ).catch((e: any) => {
-        // pawzly_chat_sessions may not be applied yet (42P01) — labels are
+        // kinnect_chat_sessions may not be applied yet (42P01) — labels are
         // enrichment; real query failures surface instead of empty labels.
         if (e?.code === "42P01") return { rows: [] as Row[] };
         throw e;

@@ -212,7 +212,7 @@ export const OrgBrandIdentityScreen: React.FC<ScreenProps> = ({
                   ) : (
                     <div className="w-20 h-20 bg-primary text-primary-foreground flex flex-col items-center justify-center font-semibold text-2xl tracking-tighter">
                       <span className="text-2xl">🐾</span>
-                      <span className="text-[9px] tabular-nums tracking-wider mt-0.5">PAWZ</span>
+                      <span className="text-[9px] tabular-nums tracking-wider mt-0.5">PORTAL</span>
                     </div>
                   )}
                 </div>
@@ -250,7 +250,7 @@ export const OrgBrandIdentityScreen: React.FC<ScreenProps> = ({
                   <span className="border border-border bg-card text-[10px] tabular-nums px-1.5 py-0.2 uppercase font-semibold">PROD APPROVED</span>
                 </div>
                 <div className={`border border-border p-4 flex flex-col items-center justify-center space-y-2 ${darkPreview ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground'}`}>
-                  <div className="text-lg font-semibold tracking-tight tabular-nums uppercase border-b border-border pb-1">{(systemSettings?.org_business_name || 'ALL ABOUT PAWZ').toUpperCase()}</div>
+                  <div className="text-lg font-semibold tracking-tight tabular-nums uppercase border-b border-border pb-1">{(systemSettings?.org_business_name || 'UNSAID MEMORIES').toUpperCase()}</div>
                   <div className={`text-[10px] tabular-nums tracking-wider ${darkPreview ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>{tagline || 'BRAND TAGLINE APPEARS HERE'}</div>
                 </div>
                 <div className="space-y-1 text-[13px] tabular-nums">
@@ -460,7 +460,7 @@ export const OrgBrandIdentityScreen: React.FC<ScreenProps> = ({
                     <span className="bg-primary text-primary-foreground text-[9px] px-1 py-0.2 font-semibold">PREVIEW</span>
                   </div>
                   <div className="border border-border bg-card p-2 text-center text-[13px] font-semibold tracking-wider uppercase">
-                    🐾 ALL ABOUT PAWZ // CONFIRMATION NOTICE
+                    🐾 UNSAID MEMORIES // CONFIRMATION NOTICE
                   </div>
                   <div className="text-[10px] text-muted-foreground">CUSTOM SENDER SIGNATURE: Concierge Team @ UnSaid Memories</div>
                 </div>

@@ -6,9 +6,9 @@
 // §1.4 of the DOCX describes: 1,255 handlers gating themselves).
 // Identity primitives stay where they are: getCurrentUser
 // (lib/auth/server, Supabase session) and rxSessionUser
-// (lib/telemedicine/prescriptions, pawz session) remain the two
+// (lib/telemedicine/prescriptions, portal session) remain the two
 // session readers; this module is the one place that COMBINES them
-// into a capability actor, in the same order the old gates did (pawz
+// into a capability actor, in the same order the old gates did (portal
 // session first, Supabase session as fallback — modules.ts parity).
 //
 // ACTOR → ROLES (defined vocabulary only, roles.ts):

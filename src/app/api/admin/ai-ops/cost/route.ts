@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 //     scoped-settings idiom); the alert state is COMPUTED here from the
 //     recorded 30-day spend against that limit (within / over / not set).
 //     No notification is fabricated: the alert is this face's state.
-//   · COST COVERAGE — totals sum RECORDED cost only. The Pawzsly gateway
+//   · COST COVERAGE — totals sum RECORDED cost only. The Kinnect gateway
 //     and the lib/ai router log cost as NULL today, so the response
 //     carries how many of the period's invocations recorded a cost; a
 //     total built on partial coverage says so instead of reading as $0.

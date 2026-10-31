@@ -12,7 +12,7 @@ export const FinancialSettingsView: React.FC<FinancialSettingsViewProps> = ({ on
   const [activeSettingsTab, setActiveSettingsTab] = useState<'company' | 'sales-payments' | 'customer-portal'>('company');
 
   // State for Company info
-  const [companyName, setCompanyName] = useState('ALL ABOUT PAWZ LTD');
+  const [companyName, setCompanyName] = useState('UNSAID MEMORIES');
   const [baseCurrency, setBaseCurrency] = useState('USD');
   const [fiscalYearEnd, setFiscalYearEnd] = useState('DECEMBER_31');
 

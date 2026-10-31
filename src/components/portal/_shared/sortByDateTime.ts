@@ -1,5 +1,5 @@
 /**
- * sortByDateTime — stable date/time ordering for pawz list tables.
+ * sortByDateTime — stable date/time ordering for portal list tables.
  *
  * Pure + exported (same pattern as paginateRows in TablePagination) so
  * the ordering can be exercised directly under bun against live-shaped

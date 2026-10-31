@@ -20,7 +20,7 @@
 // bundle these non-public vars are undefined and comparisons fail
 // closed (""), exactly as a foreign UUID would.
 export const MASTER_TENANT_ID = process.env.SUPABASE_TENANT_ID ?? process.env.UNSAID_TENANT_ID ?? "";
-export const MASTER_TENANT_SLUG = "unsaid"; // UNSAID ADAPTATION: was "all-about-pawz"
+export const MASTER_TENANT_SLUG = "unsaid"; // UNSAID ADAPTATION: was "all-about-portal"
 
 export type SiteTenant = {
   id: string

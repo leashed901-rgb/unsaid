@@ -178,7 +178,7 @@ export const RevenueStripeGatewayScreen: React.FC<ScreenProps> = ({
                     <span className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0.2 font-semibold">STRIPE READER M2</span>
                     <span className="font-semibold text-[13px]">Mobile Van Unit #1 Bluetooth</span>
                   </div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">BT: PAWZ-VAN-M2 // SN: STR9023418</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">BT: PORTAL-VAN-M2 // SN: STR9023418</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="border border-border bg-card px-2 py-0.5 text-[9px] font-semibold">STANDBY</span>
@@ -250,10 +250,10 @@ export const RevenueStripeGatewayScreen: React.FC<ScreenProps> = ({
 
           <div className="space-y-2">
             {[
-              { id: 'po_1OaX90Pawz01', date: '2025-02-23', amount: '$4,120.00', status: 'PAID' },
-              { id: 'po_1OaX89Pawz02', date: '2025-02-22', amount: '$3,890.50', status: 'PAID' },
-              { id: 'po_1OaX72Pawz03', date: '2025-02-21', amount: '$5,210.00', status: 'PAID' },
-              { id: 'po_1OaX61Pawz04', date: '2025-02-20', amount: '$4,650.00', status: 'PAID' },
+              { id: 'po_1OaX90Portal01', date: '2025-02-23', amount: '$4,120.00', status: 'PAID' },
+              { id: 'po_1OaX89Portal02', date: '2025-02-22', amount: '$3,890.50', status: 'PAID' },
+              { id: 'po_1OaX72Portal03', date: '2025-02-21', amount: '$5,210.00', status: 'PAID' },
+              { id: 'po_1OaX61Portal04', date: '2025-02-20', amount: '$4,650.00', status: 'PAID' },
             ].map((p) => (
               <div key={p.id} className="p-3 border border-border bg-card flex items-center justify-between">
                 <div>

@@ -173,7 +173,7 @@ export const SystemHealthTelemetryScreen: React.FC<ScreenProps> = ({
 
   const handleDownloadDiagnostic = () => {
     const lines = [
-      'ALL ABOUT PAWZ — SYSTEM DIAGNOSTIC DUMP',
+      'UNSAID MEMORIES — SYSTEM DIAGNOSTIC DUMP',
       `Generated: ${new Date().toISOString()}`,
       'Source: platform audit log (GET /api/admin/audit-logs)',
       '',

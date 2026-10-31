@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 // registry held the model (model_id NULL) therefore still attribute.
 // Cost honesty: cost_per_1k is NULL unless at least one attributed
 // invocation actually RECORDED a cost — an unrecorded cost is not a $0 cost
-// (the Pawzsly gateway and the lib/ai router log cost as NULL today).
+// (the Kinnect gateway and the lib/ai router log cost as NULL today).
 
 const MODEL_COLS = `m.id, m.name, m.provider, m.model_ref, m.version, m.status,
   m.config, m.created_at, m.updated_at,

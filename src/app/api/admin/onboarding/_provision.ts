@@ -397,7 +397,7 @@ export async function provisionActivation(
       // WITH user_id on portal_users + crm_staff.
       const businessName = c.business_name || displayName;
       const master = await client.query(
-        `SELECT id::text AS id FROM public.tenants WHERE slug='all-about-pawz' LIMIT 1`,
+        `SELECT id::text AS id FROM public.tenants WHERE slug='all-about-portal' LIMIT 1`,
       );
       const masterId: string = master.rows[0]?.id || masterTenant;
       let slug = slugify(businessName) || "franchise";

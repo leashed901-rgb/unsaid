@@ -182,7 +182,7 @@ export default function AiCostPage() {
             </p>
             <p className="text-[12px] text-muted-foreground mt-1">
               Cost is recorded on {data.costedInvocations30d} of {data.invocations30d} invocations in this
-              period — the total sums recorded cost only. The AI call paths (Pawzsly gateway, classroom
+              period — the total sums recorded cost only. The AI call paths (Kinnect gateway, classroom
               router) log tokens and latency today, not price.
             </p>
           </div>

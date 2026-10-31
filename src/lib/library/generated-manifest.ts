@@ -3264,7 +3264,7 @@ export const LIBRARY_MANIFEST: LibraryManifestEntry[] = [
   {
     "number": "2.3.47",
     "slug": "fulfillment-by-portal-shop-program-terms",
-    "title": "Fulfillment by Pawz Shop — Program Terms",
+    "title": "Fulfillment by Portal Shop — Program Terms",
     "audience": "seller",
     "template": "A",
     "contentType": "policy",
@@ -5330,8 +5330,8 @@ export const LIBRARY_MANIFEST: LibraryManifestEntry[] = [
     ],
     "sellerPolicy": null,
     "origin": "rebuild",
-    "source": "2-legal-policies/2.5-vet-pharmacy/2-5-24-pawzly-ai-disclosure.md",
-    "sourcePath": "2-legal-policies/2.5-vet-pharmacy/2-5-24-pawzly-ai-disclosure.md",
+    "source": "2-legal-policies/2.5-vet-pharmacy/2-5-24-kinnect-ai-disclosure.md",
+    "sourcePath": "2-legal-policies/2.5-vet-pharmacy/2-5-24-kinnect-ai-disclosure.md",
     "sha256": "ed4af94e9f841069d5cda879f62da47ed29d99792fb5cc3a304ef79b69ae98f5",
     "wordCount": 2863
   },

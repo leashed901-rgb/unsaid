@@ -7989,7 +7989,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "parent": "easter"
   },
   {
-    "path": "/shop/collections/exclusively-by-all-about-pawz",
+    "path": "/shop/collections/exclusively-by-all-about-portal",
     "type": "collection",
     "title": "Exclusively by UnSaid Memories | UnSaid Memories – Memphis",
     "metaDescription": "Only at UnSaid Memories Memphis: exclusive toys, treats & gear you won't find anywhere else. Our signature edit.",
@@ -8391,7 +8391,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "metaDescription": "Mother's Day gifts for pet moms: keepsakes, pampering picks & treats for the dog moms & cat moms of Memphis.",
     "h1": "Mother's Day",
     "copyParagraphs": [
-      "Dog moms and cat moms run on love, coffee, and a truly heroic tolerance for fur on everything they own. Our Mother's Day collection honors them properly: paw-print keepsakes and photo gifts, pampering picks for the human (because she deserves the spa day too), cozy apparel that announces her allegiance, and treats for the four-legged ones who made her a mom in the first place. The gift that wins every year, according to our regulars: a salon gift card tucked into a keepsake frame — pampering for her, pampering for the pup, one very good day. Memphis pet moms are the heart of our customer family, and this edit is our love letter to them. Order early for May delivery; the good daughters and sons always do. The ultimate Mother's Day bundle: a keepsake from this collection plus a salon gift card — because the best gifts pamper both the mom and her baby."
+      "Dog moms and cat moms run on love, coffee, and a truly heroic tolerance for fur on everything they own. Our Mother's Day collection honors them properly: leaf-mark keepsakes and photo gifts, pampering picks for the human (because she deserves the spa day too), cozy apparel that announces her allegiance, and treats for the four-legged ones who made her a mom in the first place. The gift that wins every year, according to our regulars: a salon gift card tucked into a keepsake frame — pampering for her, pampering for the pup, one very good day. Memphis pet moms are the heart of our customer family, and this edit is our love letter to them. Order early for May delivery; the good daughters and sons always do. The ultimate Mother's Day bundle: a keepsake from this collection plus a salon gift card — because the best gifts pamper both the mom and her baby."
     ],
     "links": [],
     "imageAlt": "Smiling woman in a \"Dog Mom\" sweatshirt hugging her two dogs on a sunlit Memphis porch, Mother's Day gift bag beside, warm morning light, tender celebratory mood",
@@ -8410,7 +8410,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Proof that the best gifts don't need a big budget — just a deep understanding of the pet-obsessed. This evergreen bargain edit gathers our favorite human-facing finds at ten dollars and under: witty mugs, graphic tees, keychains, stickers, and small keepsakes that land like they cost three times more. It's the stocking-stuffer headquarters, the \"just because\" gift aisle, and the secret weapon for party favors at pet birthdays. Memphis pet people are generous gifters, and this collection lets that generosity stretch — grab five, spend fifty, look like a hero five times over. Prices this low move fast and restock often, so the assortment is always a little different and always a little delightful. Small price, big tail wags — from the humans, this time. Buying for a crowd? These under-$10 favorites pair perfectly with a gift card — small gift, big gesture, one very happy pet person. Small price, big tail wags — from the humans this time."
     ],
     "links": [],
-    "imageAlt": "Cheerful flat-lay of pet-themed mugs, keychains, stickers and a mini tee arranged on kraft paper with paw-print confetti, bright clean light, fun giftable mood",
+    "imageAlt": "Cheerful flat-lay of pet-themed mugs, keychains, stickers and a mini tee arranged on kraft paper with leaf-mark confetti, bright clean light, fun giftable mood",
     "relatedSearches": [],
     "relatedGuides": [
       "/guides/training-treats-guide"
@@ -8760,10 +8760,10 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/shop/collections/st-patricks-day/st-patricks-day-my-human",
     "type": "collection",
     "title": "St. Patrick's Day My Human | UnSaid Memories – Memphis",
-    "metaDescription": "St. Patrick's gifts for the pet-obsessed human: lucky tees, mugs & keepsakes with a paw-print twist, from Memphis's UnSaid Memories.",
+    "metaDescription": "St. Patrick's gifts for the pet-obsessed human: lucky tees, mugs & keepsakes with a leaf-mark twist, from Memphis's UnSaid Memories.",
     "h1": "St. Patrick's Day My Human",
     "copyParagraphs": [
-      "The dog gets a bandana — the human gets a tee. This edit is the human half of our St. Patrick's Day celebration: shamrock graphic tees and hoodies that proudly announce where your allegiance lies (with the four-legged one), mugs for the morning-after coffee, and keepsakes that put your pet's paw print front and center. It's a natural gift guide for the pet parent in your life who wears their heart — and their dog's hair — on their sleeve. Memphis celebrates St. Patrick's Day with genuine enthusiasm, and these are the pieces that carry the theme past March 17: everyday-wearable, genuinely comfortable, and just cheeky enough to start conversations at the dog park. Buy the tee, grab a matching bandana from the main collection, and you've got the holiday's best couple's costume. And if you're shopping for the pet parent who insists they \"don't need anything,\" trust us — the paw-print keepsake wins every time. It's the gift that says you get it, without a single word."
+      "The dog gets a bandana — the human gets a tee. This edit is the human half of our St. Patrick's Day celebration: shamrock graphic tees and hoodies that proudly announce where your allegiance lies (with the four-legged one), mugs for the morning-after coffee, and keepsakes that put your pet's paw print front and center. It's a natural gift guide for the pet parent in your life who wears their heart — and their dog's hair — on their sleeve. Memphis celebrates St. Patrick's Day with genuine enthusiasm, and these are the pieces that carry the theme past March 17: everyday-wearable, genuinely comfortable, and just cheeky enough to start conversations at the dog park. Buy the tee, grab a matching bandana from the main collection, and you've got the holiday's best couple's costume. And if you're shopping for the pet parent who insists they \"don't need anything,\" trust us — the leaf-mark keepsake wins every time. It's the gift that says you get it, without a single word."
     ],
     "links": [],
     "imageAlt": "Woman laughing in a green \"Lucky Dog Mom\" tee, hugging a golden doodle wearing a matching shamrock bandana, warm afternoon park light, fun festive mood",
@@ -8899,10 +8899,10 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "metaDescription": "Valentine's gifts from your pet's point of view: mugs, tees, frames & keepsakes for Memphis pet parents who deserve the love back.",
     "h1": "My Human Valentine's Day",
     "copyParagraphs": [
-      "Flip the script this February: this corner of the Valentine's collection is curated entirely for the humans. If your dog or cat could order you a Valentine, this is what they'd pick — a paw-print keepsake frame for the mantle, a mug that announces \"Dog Mom\" or \"Cat Dad\" without apology, cozy graphic tees, and photo gifts made for the pet parent whose camera roll is 90% one animal. It's the gift guide for spouses buying for the family dog lover, for kids picking out something for Grandma's lap cat, and for the pet parent who absolutely buys their own treats and calls it self-care. Memphis pet people are sentimental — our grooming regulars have told us so — and these are the gifts that land: practical enough to use daily, sweet enough to keep. Pair a keepsake with a gift card for a salon appointment at our Waring Road location and you've covered both species in one order."
+      "Flip the script this February: this corner of the Valentine's collection is curated entirely for the humans. If your dog or cat could order you a Valentine, this is what they'd pick — a leaf-mark keepsake frame for the mantle, a mug that announces \"Dog Mom\" or \"Cat Dad\" without apology, cozy graphic tees, and photo gifts made for the pet parent whose camera roll is 90% one animal. It's the gift guide for spouses buying for the family dog lover, for kids picking out something for Grandma's lap cat, and for the pet parent who absolutely buys their own treats and calls it self-care. Memphis pet people are sentimental — our grooming regulars have told us so — and these are the gifts that land: practical enough to use daily, sweet enough to keep. Pair a keepsake with a gift card for a salon appointment at our Waring Road location and you've covered both species in one order."
     ],
     "links": [],
-    "imageAlt": "Ceramic mug reading \"Best Dog Mom Ever\" beside a framed paw-print photo of a smiling pit bull, soft morning kitchen light, cozy sentimental mood",
+    "imageAlt": "Ceramic mug reading \"Best Dog Mom Ever\" beside a framed leaf-mark photo of a smiling pit bull, soft morning kitchen light, cozy sentimental mood",
     "relatedSearches": [],
     "relatedGuides": [
       "/guides/treats-by-life-stage"

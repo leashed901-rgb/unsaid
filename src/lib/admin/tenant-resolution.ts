@@ -26,7 +26,7 @@ export async function resolveActiveTenantId(_client?: unknown, _req?: unknown): 
 // --- Switcher surface the transplanted tenants routes import. In a
 // one-tenant Unsaid these are inert by design: no cookie selection is
 // ever honored (decode* return null), identity keys are empty (there is
-// no pawz session to bind to), and the caller context is the env tenant.
+// no portal session to bind to), and the caller context is the env tenant.
 export function readCookieValue(cookieHeader: string, name: string): string | null {
   try {
     for (const part of cookieHeader.split(";")) {

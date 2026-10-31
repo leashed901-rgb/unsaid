@@ -136,7 +136,7 @@ export default function AiDisclosuresPage() {
               <p className="text-[14px] font-medium text-foreground mt-3">No disclosures authored yet.</p>
               <p className="text-[13px] text-muted-foreground mt-1 max-w-lg mx-auto">
                 The registry store (<span className="font-mono text-[12px]">ai_disclosures</span>) is live and
-                empty. Today the platform's one shipped AI disclosure — Pawzsly's, tagged
+                empty. Today the platform's one shipped AI disclosure — Kinnect's, tagged
                 kinnect-ai-tele-triage — renders as interface copy in the product, not from this registry;
                 authoring it here is what moves it under registry management.
               </p>

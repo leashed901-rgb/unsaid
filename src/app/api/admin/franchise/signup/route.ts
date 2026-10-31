@@ -14,7 +14,7 @@ import { esc, simpleEmail } from "@/lib/email/design";
  * }
  *
  * Creates:
- *   1. tenants row (tenant_type='franchise', parent = all-about-pawz master;
+ *   1. tenants row (tenant_type='franchise', parent = all-about-portal master;
  *      custom_domain set when `domain` is provided)
  *   1b. Starter website assignment: tenants.template_key = 'house' (the
  *       default site template) — guarded on migration 20261099's column
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
 
       // Master tenant.
       const master = await client.query(
-        `SELECT id::text AS id FROM public.tenants WHERE slug='all-about-pawz' LIMIT 1`,
+        `SELECT id::text AS id FROM public.tenants WHERE slug='all-about-portal' LIMIT 1`,
       );
       const masterId: string = master.rows[0]?.id || TENANT_ID();
 

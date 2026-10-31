@@ -94,7 +94,7 @@ export default function AiModelsPage() {
       {showForm && (
         <div className="bg-card border border-border rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input className={inputCls} placeholder="Name (e.g. Pawzsly Assistant)" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+            <input className={inputCls} placeholder="Name (e.g. Kinnect Assistant)" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
             <input className={inputCls} placeholder="Provider (e.g. OpenAI)" value={form.provider} onChange={e => setForm({ ...form, provider: e.target.value })} />
             <input className={inputCls} placeholder="Model ref (e.g. gpt-4o)" value={form.model_ref} onChange={e => setForm({ ...form, model_ref: e.target.value })} />
             <input className={inputCls} placeholder="Version (optional)" value={form.version} onChange={e => setForm({ ...form, version: e.target.value })} />

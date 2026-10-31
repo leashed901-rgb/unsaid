@@ -43,7 +43,7 @@ export async function masterTenantId(
   // value, so a failure must surface as an error, never as "not the master
   // tenant" (null here means only that the row genuinely does not exist).
   const { rows } = await client.query(
-    `SELECT id::text AS id FROM public.tenants WHERE slug = 'all-about-pawz' LIMIT 1`,
+    `SELECT id::text AS id FROM public.tenants WHERE slug = 'all-about-portal' LIMIT 1`,
   );
   return rows[0]?.id ?? null;
 }

@@ -904,7 +904,7 @@ export type TaxProduct = {
   inStock: boolean
   ratingAvg: number | null
   ratingCount: number
-  /** Who sells this item — a seller's shop or Pawz Shop (platform stock).
+  /** Who sells this item — a seller's shop or Portal Shop (platform stock).
    *  Resolved in bulk per grid page by lib/sellers/sold-by. */
   soldBy: SoldByAttribution
   /** The product's ASSIGNED taxonomy category — the deepest node linked
@@ -1531,7 +1531,7 @@ export type MiniRec = {
    *  supplier has not reported). Gates add-to-bag in recommendation
    *  cards: explicit false = Sold Out. */
   inStock: boolean
-  /** Who sells this item (seller's shop or Pawz Shop). Stamped by the
+  /** Who sells this item (seller's shop or Portal Shop). Stamped by the
    *  PDP loader for enterprise-sourced recs. */
   soldBy?: SoldByAttribution
 }

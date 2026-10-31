@@ -993,7 +993,7 @@ function CouponForm({
 
   function generateCode() {
     const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
-    const code = `PAWZ-${rand}`;
+    const code = `PORTAL-${rand}`;
     setForm({ ...form, code });
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);

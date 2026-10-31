@@ -59,7 +59,7 @@ export const CustomerPortalView: React.FC<CustomerPortalViewProps> = ({
             </div>
             <span className="font-extrabold text-xl leading-tight tracking-tight text-brand-teal">
               All About<br />
-              <span className="font-semibold text-foreground text-lg tracking-normal">Pawz</span>
+              <span className="font-semibold text-foreground text-lg tracking-normal">Portal</span>
             </span>
           </div>
 

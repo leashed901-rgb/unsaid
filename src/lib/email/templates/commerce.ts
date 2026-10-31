@@ -258,7 +258,7 @@ export const SAMPLE_ORDER: OrderData = {
   items: [
     { name: "Oatmeal & Honey Shampoo — 16oz", qty: 1, price: "$18.00" },
     { name: "Slicker Brush — Medium", qty: 1, price: "$24.00" },
-    { name: "Blushing Pawz Bandana", qty: 2, price: "$12.00" },
+    { name: "Blushing Portal Bandana", qty: 2, price: "$12.00" },
   ],
   subtotal: "$66.00",
   shipping: "$6.50",

@@ -171,7 +171,7 @@ async function resolveUncached(host: string): Promise<SiteTenant> {
  * swallowed by a fail-soft catch — Next converts a swallowed bailout
  * into the fatal app-static-to-dynamic error, which 500s the whole
  * route (observed live on /(site)/[slug] for every unmatched slug,
- * Sentry ALLABOUTPAWZ-9). Rethrowing lets Next convert the request to
+ * Sentry ALLABOUTPORTAL-9). Rethrowing lets Next convert the request to
  * dynamic rendering, where headers() is legal. */
 export function isDynamicBailout(err: unknown): boolean {
   return (

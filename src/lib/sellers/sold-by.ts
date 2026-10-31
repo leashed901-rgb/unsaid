@@ -16,7 +16,7 @@ import "server-only"
 //      not withdrawn (metadata status rejected/suppressed).
 //
 // An item with no attributable seller is platform stock — the platform is
-// the dropshipper for the house catalog — and renders "Sold by Pawz Shop"
+// the dropshipper for the house catalog — and renders "Sold by Portal Shop"
 // (soldByAttribution's house default). Items absent from the returned map
 // are house items; callers stamp `map.get(id) ?? soldByAttribution([])`.
 //
@@ -58,7 +58,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** "Sold by" attribution for a set of catalog items, keyed by item id.
  *  Only seller-sold items appear in the map — absence means the house
- *  shop (Pawz Shop) sells the item. */
+ *  shop (Portal Shop) sells the item. */
 export async function loadSoldByForItems(
   itemIds: string[],
 ): Promise<Map<string, SoldByAttribution>> {

@@ -15,7 +15,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  PawPrint,
+  Sparkles,
   Phone,
   Plus,
   Search,
@@ -349,10 +349,10 @@ export const Header: React.FC<HeaderProps> = ({
               portal shell (owner ruling 2026-10-15: the AI lives in the
               top bar everywhere). It replaces the static pillar label that
               sat in this slot, which only repeated the breadcrumb below.
-              Opens the ONE Pawzsly drawer mounted in the root layout via
+              Opens the ONE Kinnect drawer mounted in the root layout via
               its "kinnect:open" event — no second chat. The admin OS also
               hands the drawer the Manage context (the operations context
-              the island already accepts) so Pawzsly opens scoped to this
+              the island already accepts) so Kinnect opens scoped to this
               surface; other shells open in the conversation's context. */}
           <button
             type="button"
@@ -621,11 +621,11 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <SheetHeader className="border-b border-gold/25 bg-white px-6 pb-4 pt-6 text-left">
               <SheetTitle className="flex items-center gap-2 font-display text-[15px] tracking-[0.1em] text-ink">
-                <PawPrint className="h-4 w-4 text-gold-deep" aria-hidden="true" />
-                ALL ABOUT PAWZ
+                <Sparkles className="h-4 w-4 text-gold-deep" aria-hidden="true" />
+                UNSAID MEMORIES
               </SheetTitle>
               <SheetDescription className="text-[11px] text-ink-soft">
-                The main site — book a groom, shop, and explore.
+                The main site — shop, design, and explore.
               </SheetDescription>
               <Link
                 href="/book/appointment"

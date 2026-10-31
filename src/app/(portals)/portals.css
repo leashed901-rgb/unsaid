@@ -359,8 +359,8 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Pawzsly drawer push — Pawzsly is a drawer, not a tab/modal: when a
-   Pawzsly shell is open (kinnect-chat.tsx toggles a class on <body>),
+   Kinnect drawer push — Kinnect is a drawer, not a tab/modal: when a
+   Kinnect shell is open (kinnect-chat.tsx toggles a class on <body>),
    the page makes room for it — the body margin on the drawer's side
    equals the drawer width, so content reflows/shifts instead of being
    covered. The margin transition lives on body so the shift animates in
@@ -390,7 +390,7 @@ body {
 
 /* ---------------------------------------------------------------------------
    Help Center scoped design system (owner ruling 2026-10-20: "Exact means
-   exact"). The Help Center / Education Center / Pawzsly U surfaces speak the
+   exact"). The Help Center / Education Center / Kinnect U surfaces speak the
    SAME design language as the global chrome (landing.css / market.css):
    white ground, ink #17191c, muted grays, teal #087b72 accents, Georgia
    serif display + Inter sans body. Everything lives under .hc-scope so the
@@ -640,7 +640,7 @@ body {
 
 /* ==========================================================================
    KINNECT DRAWER — the AI drawer ported EXACTLY from the owner's reference
-   HTML (upload/all_about_pawz_marketplace_shop-landing (1).html): the
+   HTML (upload/all_about_portal_marketplace_shop-landing (1).html): the
    <aside class="drawer"> markup and its stylesheet block. Class names carry
    a `kinnect-` prefix only because the drawer mounts in the ROOT layout,
    outside the .portal-landing scope where the landing tokens live — every
@@ -932,7 +932,7 @@ textarea.kinnect-field {
   display: block;
   animation: kinnect-drop 0.2s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
-/* Live chat thread inside the drawer panels (wired to /api/pawzly/chat
+/* Live chat thread inside the drawer panels (wired to /api/kinnect/chat
    2026-10-22 — replaces the prototype canned responses). */
 .kinnect-thread {
   display: flex;

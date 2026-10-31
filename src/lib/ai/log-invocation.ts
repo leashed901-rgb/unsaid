@@ -1,6 +1,6 @@
 // Shared AI invocation logger — the write path behind B.11's outcome
 // ("every AI call is auditable and costed"). Every real AI call site in the
-// app (the lib/ai router and the Pawzsly gateway) reports through here into
+// app (the lib/ai router and the Kinnect gateway) reports through here into
 // public.ai_invocations.
 //
 // FAIL-SOFT BY CONTRACT: this function never throws and never rejects. A

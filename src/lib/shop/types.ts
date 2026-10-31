@@ -13,16 +13,16 @@ export type Rating = { avg: number; count: number }
 // sold by exactly one party: an attributable approved seller (their shop,
 // linked to their storefront) or the house itself — the platform is the
 // dropshipper for the whole CJ-sourced catalog, so platform stock reads
-// "Sold by Pawz Shop". Resolution lives server-side in
+// "Sold by Portal Shop". Resolution lives server-side in
 // src/lib/sellers/sold-by.ts; this type + the pure mapper are client-safe
 // so card components can import them.
 // ---------------------------------------------------------------------------
 
 /** The house shop's customer-facing name. Every product in the database is
- *  currently sold by ALL About Pawz (owner directive 2026-10-20); when
+ *  currently sold by ALL About Portal (owner directive 2026-10-20); when
  *  sellers onboard, soldByAttribution resolves each item to the seller's
  *  own designation — this default is not a hardcode of the seller line. */
-export const HOUSE_SHOP_NAME = "ALL About Pawz"
+export const HOUSE_SHOP_NAME = "ALL About Portal"
 
 export type SoldByAttribution = {
   /** Shop name the customer sees after "Sold by". */
@@ -156,6 +156,6 @@ export type MerchCollection = { key: string; displayName: string; path: string; 
 export type MerchKey = "new-arrivals" | "sale"
 
 export const MERCH_META: Record<MerchKey, { displayName: string; blurb: string }> = {
-  "new-arrivals": { displayName: "New Arrivals", blurb: "The latest additions to the Pawz collection." },
+  "new-arrivals": { displayName: "New Arrivals", blurb: "The latest additions to the Portal collection." },
   sale: { displayName: "Sale", blurb: "Marked-down favorites while they last." },
 }

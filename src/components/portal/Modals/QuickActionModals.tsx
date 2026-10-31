@@ -630,7 +630,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                   required
                   value={custEmail}
                   onChange={(e) => setCustEmail(e.target.value)}
-                  placeholder="rachel@pawzmail.com"
+                  placeholder="rachel@portalmail.com"
                   className="w-full px-2.5 py-1.5 border border-border bg-card focus:outline-none text-foreground"
                 />
               </div>

@@ -90,7 +90,7 @@ export const getProducts = cache(async (): Promise<ShopProduct[]> => {
     (p) => p.visible && p.slug,
   )
   // Sold-by for the whole visible set in one bulk read (lib/sellers/sold-by);
-  // items with no attributable seller are Pawz Shop platform stock.
+  // items with no attributable seller are Portal Shop platform stock.
   const soldByMap = await loadSoldByForItems(visible.map((p) => p.id))
   return visible
     .map((p) => {

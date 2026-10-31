@@ -7,7 +7,7 @@ import { getActorIdFromRequest } from "@/lib/quick-actions/audit";
 export const dynamic = "force-dynamic";
 
 // J6 · AI agent registry + MCP connection registry (migration 20261110).
-// Agents are platform records (tenant_id NULL) or tenant-scoped; Pawzsly
+// Agents are platform records (tenant_id NULL) or tenant-scoped; Kinnect
 // is the first-class entry. MCP connections are a REGISTRY: a row's status
 // is 'registered' until the check action performs a real HTTP probe of the
 // endpoint and records the outcome (ok/latency/error) — the status only

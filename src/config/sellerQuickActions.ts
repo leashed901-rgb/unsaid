@@ -132,7 +132,7 @@ export const SELLER_QUICK_ACTIONS: SellerQuickAction[] = [
   { code: "N.4", family: "N", familyLabel: "Advertising", surface: "advertising", label: "Set up SEM campaign", href: "/seller/advertising/sem" },
   { code: "N.5", family: "N", familyLabel: "Advertising", surface: "advertising", label: "Manage SEM campaign", href: "/seller/advertising/sem" },
   { code: "N.6", family: "N", familyLabel: "Advertising", surface: "advertising", label: "Generate referral link", href: "/seller/advertising/rewards" },
-  { code: "N.7", family: "N", familyLabel: "Advertising", surface: "advertising", label: "Enroll in Pawz Shop Business", href: "/seller/advertising/business" },
+  { code: "N.7", family: "N", familyLabel: "Advertising", surface: "advertising", label: "Enroll in Portal Shop Business", href: "/seller/advertising/business" },
   { code: "N.8", family: "N", familyLabel: "Advertising", surface: "advertising", label: "View advertising performance", href: "/seller/advertising/business" },
   { code: "O.1", family: "O", familyLabel: "API & Integrations", surface: "account", label: "Generate API key", href: "/seller/settings/api-access" },
   { code: "O.2", family: "O", familyLabel: "API & Integrations", surface: "account", label: "Rotate API key", href: "/seller/settings/api-access" },

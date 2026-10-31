@@ -780,7 +780,7 @@ export async function POST(req: NextRequest) {
              (id, tenant_id, customer_id, channel, direction, status, to_address,
               subject, body, provider, sent_at, created_at)
            VALUES (gen_random_uuid(), $1, $2::uuid, 'email', 'outbound', $3, $4,
-                   'Your magic link to AllAboutPawz',
+                   'Your magic link to UnSaidMemories',
                    $5, 'resend', now(), now())`,
           [tenantId, customerId, sent.ok ? "sent" : "failed", email, `Sign-in link sent by email (expires ${expiresAt}).`],
         );

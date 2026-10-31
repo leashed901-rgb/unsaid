@@ -5,8 +5,8 @@
 // taxonomy-first):
 //
 //   PUBLIC Help Center (/docs)
-//     How-to guides: Shopping & Orders, Selling on Pawz, Brands &
-//     Manufacturers, Franchise Owners, Groomer Services, Pawzsly U
+//     How-to guides: Shopping & Orders, Selling on Portal, Brands &
+//     Manufacturers, Franchise Owners, Groomer Services, Kinnect U
 //     Learning. Legal: General Terms, Buyer Terms, Seller Terms, Brand &
 //     Franchise Terms, Vet & Pharmacy Terms, Groomer Terms, Regulatory.
 //
@@ -81,11 +81,11 @@ export const HC_DOMAIN_BY_SLUG = new Map(HC_DOMAINS.map((d) => [d.slug, d]));
 
 const SECTION_TITLES: Record<string, string> = {
   "help/public-website": "Shopping & Orders",
-  "help/seller-center": "Selling on Pawz",
+  "help/seller-center": "Selling on Portal",
   "help/brand-manufacturer-franchise": "Brands & Manufacturers",
   "help/franchise-portal": "Franchise Owners",
   "help/groomer-services": "Groomer Services",
-  "help/learning-portal": "Pawzsly U Learning",
+  "help/learning-portal": "Kinnect U Learning",
   "help/employee-portal": "Employee Portal",
   "help/corporate-legal": "Corporate & Legal",
   "help/customer-portal": "Portal Guides",
@@ -296,7 +296,7 @@ export function hcSectionMode(domainSlug: string, sectionSlug: string): HCMode |
   if (!arts.length) return null;
   const modes = new Set(arts.map((a) => articleMode(a.audience)));
   if (modes.size === 1) return [...modes][0];
-  // Mixed sections (public + staff scoped docs, e.g. Pawzsly U Learning)
+  // Mixed sections (public + staff scoped docs, e.g. Kinnect U Learning)
   // render in the public center; the staff center filters to its own docs
   // inside the same section.
   return "public";

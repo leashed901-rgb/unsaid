@@ -26,7 +26,7 @@ import { useAppStore } from "@/lib/portal-store"
 import { createClient } from "@/lib/auth/client"
 import "./auth.css"
 
-const LOGO = "/AaPAWZFOOGTERLOGOTRANAPARENT.png"
+const LOGO = "/AaPORTALFOOGTERLOGOTRANAPARENT.png"
 
 function BrandSide() {
   return (

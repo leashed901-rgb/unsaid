@@ -84,7 +84,7 @@ export function AuthShell({ badge, title, subtitle, children }: AuthShellProps) 
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] tracking-wide">
           <div className="flex items-center gap-2 text-muted-foreground/70">
             <span className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
-              ALL ABOUT PAWZ
+              UNSAID MEMORIES
             </span>
             <span>·</span>
             <span>© {new Date().getFullYear()}</span>

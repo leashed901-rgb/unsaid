@@ -16,7 +16,7 @@
 // consequential act always belongs to a human at the function's desk —
 // the gate statement on each entry is the rule the surfaces print.
 //
-// Pawzsly's six contexts (Shop · Book · Tele-triage · Telemedicine ·
+// Kinnect's six contexts (Shop · Book · Tele-triage · Telemedicine ·
 // Learn · Manage) are the surface taxonomy for the conversational
 // functions; the desk functions name their desks. Where a surface's AI
 // presence is genuinely absent or lives on another lineage, the entry's
@@ -44,25 +44,25 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
   {
     key: "front_door",
     label: "Front door",
-    surface: "Pawzsly · Shop",
+    surface: "Kinnect · Shop",
     subjects: ["chat_session"],
     subjectRequired: false,
-    gate: "The shop front door: Pawzsly opens with real product picks from the live catalog. It suggests; the shopper's own actions (cart, checkout) are theirs alone.",
-    blurb: "Pawzsly on open at the shop's front door — greeting + real product picks (the drawer-open path in /api/pawzly/chat), then Shop-context conversation.",
+    gate: "The shop front door: Kinnect opens with real product picks from the live catalog. It suggests; the shopper's own actions (cart, checkout) are theirs alone.",
+    blurb: "Kinnect on open at the shop's front door — greeting + real product picks (the drawer-open path in /api/kinnect/chat), then Shop-context conversation.",
   },
   {
     key: "booking_assist",
     label: "Booking",
-    surface: "Pawzsly · Book",
+    surface: "Kinnect · Book",
     subjects: ["chat_session"],
     subjectRequired: false,
     gate: "Booking itself is the funnel's own flow (the wizard's steps and the tenant's deposit rules). The AI assists in conversation; it never books, charges, or changes an appointment itself.",
-    blurb: "Booking assistance in Pawzsly's Book context. No AI call exists inside the booking funnel's own code — the presence is the conversational layer over it.",
+    blurb: "Booking assistance in Kinnect's Book context. No AI call exists inside the booking funnel's own code — the presence is the conversational layer over it.",
   },
   {
     key: "tele_triage",
     label: "Tele-triage",
-    surface: "Pawzsly · Tele-triage",
+    surface: "Kinnect · Tele-triage",
     subjects: ["triage_session"],
     subjectRequired: true,
     gate: "Triage hands off, it does not diagnose: EMERGENCY routes to finding an emergency vet near the owner, lower urgency to Book a Dr (crisis routing Phase 1). The recorded urgency is the AI's proposal; the handoff rules govern what happens next.",
@@ -71,7 +71,7 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
   {
     key: "telemedicine_assist",
     label: "Telemedicine",
-    surface: "Pawzsly · Telemedicine",
+    surface: "Kinnect · Telemedicine",
     subjects: ["chat_session"],
     subjectRequired: false,
     gate: "Consults, prescriptions, and VCPR acts belong to licensed veterinarians in the telemedicine portal. The AI assists and records; it does not practice veterinary medicine.",
@@ -89,7 +89,7 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
   {
     key: "classroom",
     label: "Teaching / learning",
-    surface: "Pawzsly · Learn — the shared classroom canvas",
+    surface: "Kinnect · Learn — the shared classroom canvas",
     subjects: [],
     subjectRequired: false,
     gate: "The classroom AI teaches and assists inside the one shared canvas (customers electing courses, employees on mandated training — the same surface). Course publishing and progress decisions stay with the LMS's human flows.",
@@ -116,11 +116,11 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
   {
     key: "manage_assist",
     label: "Manage",
-    surface: "Pawzsly · Manage",
+    surface: "Kinnect · Manage",
     subjects: ["chat_session"],
     subjectRequired: false,
     gate: "Account assistance happens in conversation; changes to an account, records, or pets happen through the portal's own flows, never by the AI directly.",
-    blurb: "Pawzsly's Manage context — assistance over the customer's own account and records.",
+    blurb: "Kinnect's Manage context — assistance over the customer's own account and records.",
   },
   {
     key: "support_reply",
@@ -161,11 +161,11 @@ export const AI_FUNCTIONS: AiFunctionDef[] = [
   {
     key: "chat_reply",
     label: "Chat replies",
-    surface: "Pawzsly chat + support chat",
+    surface: "Kinnect chat + support chat",
     subjects: ["chat_session"],
     subjectRequired: false,
-    gate: "Pawzsly replies are generated live by the gateway/router provider path; this registry is the function's record. Support-chat drafts ride the Support function.",
-    blurb: "The Pawzsly chat-reply function: vercel-ai-gateway (kinnect_chat, kinnect_product_pick, kinnect_grounding) and the lib/ai router for the classroom.",
+    gate: "Kinnect replies are generated live by the gateway/router provider path; this registry is the function's record. Support-chat drafts ride the Support function.",
+    blurb: "The Kinnect chat-reply function: vercel-ai-gateway (kinnect_chat, kinnect_product_pick, kinnect_grounding) and the lib/ai router for the classroom.",
   },
   {
     key: "product_description",
