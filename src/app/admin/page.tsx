@@ -12,7 +12,10 @@ async function getKPIs() {
   const db = createServerClient();
   const [orders, products, customers, designs] = await Promise.all([
     db.from("orders").select("id, total, created_at, status", { count: "exact" }),
-    db.from("products").select("id", { count: "exact", head: true }),
+    // Products card reads the joined catalog the store serves
+    // (supplier_catalog_products, visible rows) — not the legacy
+    // 36-row products table. Same source as /api/store/v1/products.
+    db.from("supplier_catalog_products").select("id", { count: "exact", head: true }).eq("is_hidden", false),
     db.from("crm_customers").select("id", { count: "exact", head: true }),
     db.from("designs").select("id", { count: "exact", head: true }),
   ]);
@@ -56,7 +59,7 @@ export default async function AdminDashboard() {
           </div>
           <div className="fabric-kpi-foot">Gross order volume</div>
         </div>
-        <div className="fabric-kpi" data-tip="How many products exist in your shop's catalog, published and draft together.">
+        <div className="fabric-kpi" data-tip="How many products are live in your shop's catalog.">
           <div className="fabric-kpi-label">Products</div>
           <div className="fabric-kpi-value">{kpis.productCount.toLocaleString()}</div>
           <div className="fabric-kpi-foot">In catalog</div>
