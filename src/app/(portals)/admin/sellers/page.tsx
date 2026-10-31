@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Banknote, ClipboardList, FileText, Inbox, Percent, Search, ShieldCheck, Store, Wallet } from 'lucide-react';
+import { PageHead } from '@/components/admin/ui';
 
 type Seller = {
   id: string;
@@ -32,11 +33,8 @@ type Application = {
 
 type Counts = { all: number; applied: number; approved: number; suspended: number; closed: number; applications: number; reactivations: number };
 
-// The sellers.status lifecycle — 'applied' is an application awaiting a
-// decision; rejection lives on the application record, never here.
 const STATUSES = ['all', 'applied', 'approved', 'suspended', 'closed'] as const;
 
-// Sunny's seller types (Tree A, Step 4) an application can be approved under.
 const TYPE_OPTIONS = [
   { value: 'manufacturer_brand', label: 'Manufacturer brand' },
   { value: 'supplier', label: 'Supplier' },
@@ -44,21 +42,33 @@ const TYPE_OPTIONS = [
   { value: 'drop_shipper', label: 'Drop shipper' },
 ];
 
-export function SellerStatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    approved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-    applied: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-    new: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-    submitted: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-    suspended: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-    closed: 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-    rejected: 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-  };
-  return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${styles[status] || styles.closed}`}>
-      {status}
-    </span>
-  );
+const STATUS_BADGE: Record<string, string> = {
+  approved: 'adm-badge-green',
+  applied: 'adm-badge-amber',
+  new: 'adm-badge-amber',
+  submitted: 'adm-badge-amber',
+  suspended: 'adm-badge-red',
+  closed: '',
+  rejected: '',
+};
+
+function SellerStatusBadge({ status }: { status: string }) {
+  return <span className={`adm-badge ${STATUS_BADGE[status] ?? ''}`}>{status}</span>;
+}
+
+const AVATAR_BG = ['#dbeafe', '#e0f2f2', '#ede9fe', '#fdf0e0', '#e6f4ea', '#fde8e8'];
+const AVATAR_FG = ['#2563eb', '#00595a', '#5b48c9', '#b45309', '#15803d', '#b91c1c'];
+function avatarTint(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  const i = h % AVATAR_BG.length;
+  return { bg: AVATAR_BG[i], fg: AVATAR_FG[i] };
+}
+function initials(name: string): string {
+  const p = name.trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '?';
+  if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
+  return (p[0][0] + p[p.length - 1][0]).toUpperCase();
 }
 
 export default function SellersPage() {
@@ -81,8 +91,6 @@ export default function SellersPage() {
     setLoading(true);
     const params = new URLSearchParams();
     if (search.trim()) params.set('q', search.trim());
-    // A1 · Reactivations is a VIEW (suspended/closed with prior approved
-    // history), selected by its own button below — not a status value.
     if (status === 'reactivations') params.set('view', 'reactivations');
     else if (status !== 'all') params.set('status', status);
     if (stype !== 'all') params.set('type', stype);
@@ -105,10 +113,7 @@ export default function SellersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, stype]);
 
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    load();
-  };
+  const onSearch = (e: React.FormEvent) => { e.preventDefault(); load(); };
 
   const decide = async (applicationId: string, action: 'approve_application' | 'reject_application') => {
     setActing(true);
@@ -139,66 +144,49 @@ export default function SellersPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-          <Store className="size-6" /> Seller Management
-        </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">Review marketplace seller applications and manage seller accounts.</p>
-        <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
-          <Link href="/admin/sellers/review-queue" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <Inbox className="size-4" /> Seller Review Queue — applications, verification &amp; listings in one place
-          </Link>
-          <Link href="/admin/sellers/reinstatements" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <ShieldCheck className="size-4" /> Reinstatements — requests &amp; decisions
-          </Link>
-          <Link href="/admin/sellers/verification" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <ShieldCheck className="size-4" /> Verification desk — KYC filings &amp; brand authorizations
-          </Link>
-          <Link href="/admin/sellers/payments" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <Wallet className="size-4" /> Seller Payments — standing, holds &amp; reserves
-          </Link>
-          <Link href="/admin/payouts" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <Banknote className="size-4" /> Payout Management — schedule, final settlement, failed
-          </Link>
-          <Link href="/admin/fees" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <Percent className="size-4" /> Fee schedules
-          </Link>
-          <Link href="/admin/sellers/tax" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <FileText className="size-4" /> Tax Oversight — W-9 collection &amp; 1099-K records
-          </Link>
-          <Link href="/admin/sellers/remediation" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-            <ClipboardList className="size-4" /> Remediation plans — KPI/violation plans, deadlines &amp; completion (A4)
-          </Link>
+    <div>
+      <PageHead title="Seller Management" sub="Review marketplace seller applications and manage seller accounts.">
+        <button className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => router.push('/admin/sellers/feed')}>Seller Feed</button>
+      </PageHead>
+
+      {/* Quick links to the seller workflows */}
+      <div className="adm-card" style={{ marginBottom: 16, padding: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', fontSize: 13 }}>
+          <Link href="/admin/sellers/review-queue" className="adm-link-row"><Inbox size={14} /> Review Queue</Link>
+          <Link href="/admin/sellers/reinstatements" className="adm-link-row"><ShieldCheck size={14} /> Reinstatements</Link>
+          <Link href="/admin/sellers/verification" className="adm-link-row"><ShieldCheck size={14} /> Verification desk</Link>
+          <Link href="/admin/sellers/payments" className="adm-link-row"><Wallet size={14} /> Seller Payments</Link>
+          <Link href="/admin/payouts" className="adm-link-row"><Banknote size={14} /> Payout Management</Link>
+          <Link href="/admin/fees" className="adm-link-row"><Percent size={14} /> Fee schedules</Link>
+          <Link href="/admin/sellers/tax" className="adm-link-row"><FileText size={14} /> Tax Oversight</Link>
+          <Link href="/admin/sellers/remediation" className="adm-link-row"><ClipboardList size={14} /> Remediation plans</Link>
         </div>
       </div>
 
-      {/* A1 · Seller Queue — applications awaiting a decision */}
-      <section className="bg-card border border-border rounded-xl">
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
-          <Inbox className="size-4 text-muted-foreground" />
-          <h2 className="text-[14px] font-semibold">Application Queue</h2>
-          <span className="text-[12px] text-muted-foreground">
-            {counts.applications} awaiting a decision
-          </span>
+      {/* Application Queue */}
+      <div className="adm-card" style={{ marginBottom: 16, padding: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
+          <Inbox size={16} style={{ color: 'var(--muted-foreground)' }} />
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Application Queue</h2>
+          <span style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>{counts.applications} awaiting a decision</span>
         </div>
-        {error && <div className="px-5 pt-3 text-[13px] text-red-600">{error}</div>}
+        {error && <div className="adm-alert adm-alert-error" style={{ margin: 12 }}>{error}</div>}
         {loading ? (
-          <div className="px-5 py-6 text-muted-foreground text-[13px]">Loading…</div>
+          <div style={{ padding: '16px', color: 'var(--muted-foreground)', fontSize: 13 }}>Loading…</div>
         ) : applications.length === 0 ? (
-          <p className="px-5 py-6 text-[13px] text-muted-foreground">
+          <p style={{ padding: 16, fontSize: 13, color: 'var(--muted-foreground)', margin: 0 }}>
             No applications are waiting. New seller applications filed on the site or at onboarding Step 4 appear here.
           </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             {applications.map(a => {
               const chosen = appTypes[a.id] ?? a.filed_type ?? '';
               return (
-                <li key={a.id} className="px-5 py-4 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                <div key={a.id} style={{ padding: 16, borderBottom: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
                     <div>
-                      <div className="text-[14px] font-medium">{a.business_name}</div>
-                      <div className="text-[12px] text-muted-foreground">
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>{a.business_name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>
                         {a.contact_name} · {a.email}{a.phone ? ` · ${a.phone}` : ''} · filed{' '}
                         {a.created_at ? new Date(a.created_at).toLocaleDateString() : '—'}
                       </div>
@@ -206,161 +194,158 @@ export default function SellersPage() {
                     <SellerStatusBadge status={a.status} />
                   </div>
                   {a.notes && (
-                    <p className="text-[12px] text-muted-foreground whitespace-pre-line bg-muted/50 rounded-lg px-3 py-2">
+                    <p style={{ fontSize: 12, color: 'var(--muted-foreground)', whiteSpace: 'pre-line', background: 'var(--muted)', borderRadius: 8, padding: '8px 10px', margin: '8px 0' }}>
                       {a.notes}
                     </p>
                   )}
                   {rejecting === a.id ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
                       <input
                         value={reason}
                         onChange={e => setReason(e.target.value)}
                         placeholder="Reason for rejection (recorded on the application)"
-                        className="flex-1 min-w-[240px] border border-border rounded-lg px-3 py-2 text-[13px] bg-card"
+                        className="adm-input"
+                        style={{ flex: 1, minWidth: 240 }}
                       />
-                      <button disabled={acting} onClick={() => decide(a.id, 'reject_application')}
-                        className="px-3.5 py-2 bg-red-600 text-white rounded-lg text-[13px] font-semibold hover:bg-red-700 cursor-pointer disabled:opacity-50">
+                      <button disabled={acting} onClick={() => decide(a.id, 'reject_application')} className="adm-btn adm-btn-danger adm-btn-sm">
                         Confirm rejection
                       </button>
-                      <button disabled={acting} onClick={() => { setRejecting(null); setReason(''); }}
-                        className="px-3.5 py-2 border border-border rounded-lg text-[13px] font-semibold hover:bg-muted cursor-pointer disabled:opacity-50">
+                      <button disabled={acting} onClick={() => { setRejecting(null); setReason(''); }} className="adm-btn adm-btn-ghost adm-btn-sm">
                         Cancel
                       </button>
                     </div>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
                       <select
                         value={chosen}
                         disabled={acting}
                         onChange={e => setAppTypes(t => ({ ...t, [a.id]: e.target.value }))}
-                        className="border border-border rounded-lg px-2 py-2 text-[13px] bg-card"
+                        className="adm-select"
+                        style={{ width: 'auto', maxWidth: 200 }}
                         title="Seller type to approve under"
                       >
                         <option value="">Seller type…</option>
-                        {TYPE_OPTIONS.map(o => (
-                          <option key={o.value} value={o.value}>{o.label}</option>
-                        ))}
+                        {TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </select>
-                      <button disabled={acting || !chosen} onClick={() => decide(a.id, 'approve_application')}
-                        className="px-3.5 py-2 bg-emerald-600 text-white rounded-lg text-[13px] font-semibold hover:bg-emerald-700 cursor-pointer disabled:opacity-50">
+                      <button disabled={acting || !chosen} onClick={() => decide(a.id, 'approve_application')} className="adm-btn adm-btn-sm">
                         Approve
                       </button>
-                      <button disabled={acting} onClick={() => setRejecting(a.id)}
-                        className="px-3.5 py-2 border border-border rounded-lg text-[13px] font-semibold hover:bg-muted cursor-pointer disabled:opacity-50">
+                      <button disabled={acting} onClick={() => setRejecting(a.id)} className="adm-btn adm-btn-ghost adm-btn-sm">
                         Reject
                       </button>
                       {a.filed_type && (
-                        <span className="text-[12px] text-muted-foreground">
+                        <span style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>
                           Filed as {a.filed_type.replace(/_/g, ' ')}
                         </span>
                       )}
                     </div>
                   )}
-                </li>
+                </div>
               );
             })}
-          </ul>
+          </div>
         )}
-      </section>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <form onSubmit={onSearch} className="relative flex-1 min-w-[220px] max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search sellers by name, email, slug…"
-            className="w-full border border-border rounded-lg pl-9 pr-3 py-2 text-[13px] bg-card"
-          />
-        </form>
-        <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-card">
-          {STATUSES.map(s => (
-            <button
-              key={s}
-              onClick={() => setStatus(s)}
-              className={`px-3 py-1.5 rounded-lg text-[12px] font-medium capitalize cursor-pointer ${
-                status === s ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {s}{s !== 'all' && counts[s as keyof Counts] > 0 ? ` (${counts[s as keyof Counts]})` : ''}
-            </button>
-          ))}
-          {/* A1 · Reactivations — suspended/closed sellers with prior approved history */}
-          <button
-            onClick={() => setStatus('reactivations')}
-            className={`px-3 py-1.5 rounded-lg text-[12px] font-medium cursor-pointer ${
-              status === 'reactivations' ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground'
-            }`}
-            title="Suspended or closed sellers who were previously approved — the reactivation population"
-          >
-            Reactivations{counts.reactivations > 0 ? ` (${counts.reactivations})` : ''}
-          </button>
-        </div>
-        <select
-          value={stype}
-          onChange={e => setStype(e.target.value)}
-          className="border border-border rounded-lg px-3 py-2 text-[13px] bg-card"
-          title="Filter by partner type"
-        >
+      {/* Filter toolbar */}
+      <form onSubmit={onSearch} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+        <input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search sellers by name, email, slug…"
+          className="adm-input"
+          style={{ maxWidth: 320 }}
+        />
+        <select value={stype} onChange={e => setStype(e.target.value)} className="adm-select" style={{ width: 'auto' }} title="Filter by partner type">
           <option value="all">All types</option>
-          {types.map(t => (
-            <option key={t} value={t} className="capitalize">
-              {t.replace(/_/g, ' ')}
-            </option>
-          ))}
+          {types.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
         </select>
+      </form>
+
+      {/* Status tabs */}
+      <div className="adm-tabs" style={{ marginBottom: 14 }}>
+        {STATUSES.map(s => (
+          <button
+            key={s}
+            onClick={() => setStatus(s)}
+            className={`adm-tab${status === s ? ' active' : ''}`}
+            style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }}
+          >
+            <span style={{ textTransform: 'capitalize' }}>{s}</span>{s !== 'all' && counts[s as keyof Counts] > 0 ? ` (${counts[s as keyof Counts]})` : ''}
+          </button>
+        ))}
         <button
-          onClick={() => router.push('/admin/sellers/feed')}
-          className="px-3.5 py-2 border border-border rounded-lg text-[13px] font-semibold hover:bg-muted cursor-pointer"
+          onClick={() => setStatus('reactivations')}
+          className={`adm-tab${status === 'reactivations' ? ' active' : ''}`}
+          style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }}
+          title="Suspended or closed sellers who were previously approved — the reactivation population"
         >
-          Seller Feed
+          Reactivations{counts.reactivations > 0 ? ` (${counts.reactivations})` : ''}
         </button>
       </div>
 
+      {/* Seller directory */}
       {loading ? (
-        <div className="text-muted-foreground text-[13px]">Loading…</div>
+        <div style={{ color: 'var(--muted-foreground)', fontSize: 13 }}>Loading…</div>
       ) : sellers.length === 0 ? (
-        <div className="bg-card border border-border rounded-xl p-12 text-center">
-          <Store className="size-10 mx-auto text-muted-foreground/40" />
-          <p className="text-[14px] font-medium text-foreground mt-3">No sellers found</p>
-          <p className="text-[13px] text-muted-foreground mt-1">
+        <div className="adm-empty">
+          <Store size={36} style={{ margin: '0 auto 6px', color: 'var(--muted-foreground)', opacity: 0.4 }} />
+          <strong>No sellers found</strong>
+          <div style={{ marginTop: 4 }}>
             {search || status !== 'all' ? 'Try a different search or status filter.' : 'Approved seller applications land here as seller accounts.'}
-          </p>
+          </div>
         </div>
       ) : (
-        <div className="border border-border rounded-lg overflow-hidden bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted">
+        <div className="adm-table-wrap">
+          <table className="adm-table">
+            <thead>
               <tr>
-                <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Seller</th>
-                <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Type</th>
-                <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Email</th>
-                <th className="p-3 text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Commission</th>
-                <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
-                <th className="p-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Created</th>
+                <th>Seller</th>
+                <th>Type</th>
+                <th>Email</th>
+                <th style={{ textAlign: 'right' }}>Commission</th>
+                <th>Status</th>
+                <th>Created</th>
               </tr>
             </thead>
             <tbody>
-              {sellers.map(s => (
-                <tr key={s.id} onClick={() => router.push(`/admin/sellers/${s.id}`)}
-                  className="border-t border-border hover:bg-muted/50 cursor-pointer">
-                  <td className="p-3">
-                    <div className="font-medium">{s.display_name}</div>
-                    {s.legal_name && s.legal_name !== s.display_name && (
-                      <div className="text-[12px] text-muted-foreground">{s.legal_name}</div>
-                    )}
-                  </td>
-                  <td className="p-3 text-muted-foreground capitalize">{s.seller_type?.replace(/_/g, ' ') || '—'}</td>
-                  <td className="p-3 text-muted-foreground">{s.email || '—'}</td>
-                  <td className="p-3 text-right text-muted-foreground">
-                    {s.commission_rate != null ? `${Number(s.commission_rate).toFixed(2)}%` : '—'}
-                  </td>
-                  <td className="p-3"><SellerStatusBadge status={s.status} /></td>
-                  <td className="p-3 text-muted-foreground text-[12px]">
-                    {s.created_at ? new Date(s.created_at).toLocaleDateString() : '—'}
-                  </td>
-                </tr>
-              ))}
+              {sellers.map(s => {
+                const tint = avatarTint(s.display_name || s.email || '?');
+                return (
+                  <tr key={s.id} onClick={() => router.push(`/admin/sellers/${s.id}`)} style={{ cursor: 'pointer' }}>
+                    <td>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 32, height: 32, borderRadius: '50%', flex: '0 0 32px',
+                            display: 'grid', placeItems: 'center',
+                            background: tint.bg, color: tint.fg,
+                            font: '600 12px var(--font-display, "DM Sans")',
+                          }}
+                        >
+                          {initials(s.display_name || s.email || '?')}
+                        </span>
+                        <span style={{ display: 'inline-flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                          <span style={{ fontWeight: 600 }}>{s.display_name}</span>
+                          {s.legal_name && s.legal_name !== s.display_name && (
+                            <span style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>{s.legal_name}</span>
+                          )}
+                        </span>
+                      </span>
+                    </td>
+                    <td style={{ color: 'var(--muted-foreground)', textTransform: 'capitalize' }}>{s.seller_type?.replace(/_/g, ' ') || '—'}</td>
+                    <td style={{ color: 'var(--muted-foreground)' }}>{s.email || '—'}</td>
+                    <td style={{ textAlign: 'right', color: 'var(--muted-foreground)' }}>
+                      {s.commission_rate != null ? `${Number(s.commission_rate).toFixed(2)}%` : '—'}
+                    </td>
+                    <td><SellerStatusBadge status={s.status} /></td>
+                    <td style={{ color: 'var(--muted-foreground)', fontSize: 12 }}>
+                      {s.created_at ? new Date(s.created_at).toLocaleDateString() : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

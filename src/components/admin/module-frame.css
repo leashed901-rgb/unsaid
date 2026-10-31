@@ -153,6 +153,20 @@
 .adm-role-select:hover { border-color: var(--primary); color: var(--primary); }
 .adm-role-select > span { color: var(--muted-foreground); font-size: 11px; }
 
+/* Quick-link row — icon + label, inline, used in module toolbars. */
+.adm-link-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+.adm-link-row:hover { color: var(--primary); text-decoration: underline; }
+.adm-link-row svg { color: var(--muted-foreground); flex: 0 0 auto; }
+.adm-link-row:hover svg { color: var(--primary); }
+
 /* Mobile: the sidebar docks on top as a wrapped chip row. */
 @media (max-width: 900px) {
   .mframe-side {
