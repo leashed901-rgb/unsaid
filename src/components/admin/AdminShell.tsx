@@ -1,26 +1,22 @@
 "use client";
 
 /**
- * AdminShell — the ONE admin chrome (built new to the owner's spec,
- * 2026-10-31). There is NO sidebar and NO brand logo anywhere in this
- * chrome — the old left rail and the "UnSaid / Admin OS" image+icon
- * block are deleted, not restyled.
+ * AdminShell — the ONE admin chrome, rebuilt on the admin's OWN teal
+ * design system (.portal-theme / .adm-* in admin.css), 2026-10-31.
  *
- *   • The HAMBURGER is the first element of the topbar — it sits
- *     EXACTLY where the UnSaid image and icon sat (top-left corner).
- *     It opens the 14-panel flyout (NavFlyout), and the routes the
- *     deleted sidebar carried are the flyout's buttons now.
- *   • Workspace tabs: every module you open gets a browser-style tab
- *     (persisted to localStorage, max 8). No Marketplace / POS / Learn
- *     pills — tabs are derived ONLY from the static nav tree.
- *   • Module pages frame themselves (ModuleFrame): a module page shows
- *     that module's name and ONLY that module's children on its
- *     on-page navigation — "only orders", "only account".
- *   • The studio route keeps the full viewport (its own chrome).
+ * The earlier purple .fabric-admin / .uns-* / .mframe-* chrome was a
+ * second system laid over the teal one the pages already use — it is
+ * retired. This chrome now carries the SAME teal #007c7d tokens the
+ * module pages style against, so the topbar, the flyout cards, and the
+ * ModuleFrame sidebar all read as one system with the tables.
  *
- * Everything else you see (search slot, date, user chip, sign out)
- * lives in the topbar; the content wrapper classes (.f-view/.f-wrap)
- * are what the module pages already style against.
+ *   • Topbar (.adm-topbar, 56px, teal accent): the HAMBURGER is the
+ *     first element — it sits where the UnSaid image/icon sat (both
+ *     deleted) and opens the 14-panel flyout (NavFlyout). Breadcrumb
+ *     Module › Page, search slot, date, user chip, sign out.
+ *   • Workspace tabs (.f-tabstrip): browser-style, persisted, max 8.
+ *   • ModuleFrame renders the 240px teal .adm-sidebar (the module's
+ *     children) + .adm-main content. Studio keeps the full viewport.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -94,9 +90,7 @@ export default function AdminShell({
     [pathname, activeSection],
   );
 
-  // Workspace tabs — persisted, max 8. The module you're in is always
-  // a tab; opening a new module appends it (dropping the oldest
-  // non-active tab when full).
+  // Workspace tabs — persisted, max 8.
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(TABS_KEY);
@@ -117,8 +111,7 @@ export default function AdminShell({
     });
   }, [activeSection]);
 
-  // The date chip renders client-side only (locale strings differ
-  // between server and client — avoid a hydration mismatch).
+  // Date chip renders client-side only (avoids hydration mismatch).
   useEffect(() => {
     setToday(
       new Date().toLocaleDateString("en-US", {
@@ -155,8 +148,8 @@ export default function AdminShell({
   const studioBare = pathname === "/admin/studio" || pathname.startsWith("/admin/studio/");
 
   return (
-    <div className="fabric-admin">
-      <header className="uns-topbar">
+    <div className="portal-theme uns-root">
+      <header className="adm-topbar uns-topbar">
         {/* The hamburger — EXACTLY where the UnSaid image/icon sat. */}
         <button
           type="button"
@@ -258,16 +251,12 @@ export default function AdminShell({
         })}
       </div>
 
-      {/* Content — module pages frame themselves inside ModuleFrame */}
-      <main className={`f-view${studioBare ? " f-studio-bare" : ""}`}>
-        {studioBare ? (
-          children
-        ) : (
-          <div className="f-wrap">
-            <ModuleFrame allowedModules={allowedModules}>{children}</ModuleFrame>
-          </div>
-        )}
-      </main>
+      {/* ModuleFrame renders the teal sidebar + content; studio is bare. */}
+      {studioBare ? (
+        <>{children}</>
+      ) : (
+        <ModuleFrame allowedModules={allowedModules}>{children}</ModuleFrame>
+      )}
 
       <NavFlyout open={flyoutOpen} onClose={() => setFlyoutOpen(false)} allowedModules={allowedModules} />
       <TooltipHost />

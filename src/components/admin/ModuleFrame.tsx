@@ -1,32 +1,27 @@
 "use client";
 
 /**
- * ModuleFrame — the SINGLE per-module framer (unified rebuild,
- * 2026-10-31). The ten per-module shell components this used to route
- * between are retired: ONE data-driven frame now reads the static nav
- * tree (lib/admin/nav-tree.ts) directly.
+ * ModuleFrame — the on-page module sidebar, rebuilt on the admin's OWN
+ * teal design system (.adm-* in admin.css), 2026-10-31.
  *
- * What it does — the owner's on-page sidebar navigation spec: landing
- * on a module page shows that module's name and ONLY that module's
- * children as its on-page navigation (the owner's two reference
- * screenshots: the ORDERS page shows only the orders children, the
- * ACCOUNTING page shows only the accounting children). Routes outside
- * any module (the dashboard, the studio) render bare — the 14-panel
- * flyout is their navigation.
+ * The owner's standard (reference images): every admin page carries a
+ * 240px WHITE interior sidebar fixed to the left rail, with the module's
+ * name as an uppercase section header and ONLY that module's children
+ * as nav leaves. The active leaf is the teal-tinted .adm-nav-leaf.active
+ * (#007c7d system) — NOT the purple .mframe-* rail this used to be.
  *
- * Exceptions, on purpose:
- *   • /admin/accounting/* self-frames via its own directory layout
- *     (accounting/layout.tsx renders .acct-shell with the accounting
- *     nav) — no frame here, or accounting would show two sidebars.
- *   • /admin/studio/* is excluded — the studio owns the whole viewport
- *     with its own chrome (and AdminShell already renders it bare).
+ * Content sits in .adm-main > .adm-content beside the rail and runs the
+ * full width of that column (no 1400px cap) so module tables keep their
+ * real dimensions. Routes outside any module (dashboard, studio,
+ * accounting) render bare — the flyout is their navigation; accounting
+ * self-frames via its own directory layout.
  */
 
 import Link from "next/link";
 import { createElement } from "react";
 import { usePathname } from "next/navigation";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
-import { navChildIcon, sectionIcon } from "./nav-icons";
+import { navChildIcon } from "./nav-icons";
 import type { ModuleCode } from "@/lib/admin/modules";
 import "./module-frame.css";
 
@@ -64,36 +59,44 @@ export function ModuleFrame({
   const pathname = usePathname() ?? "";
   const match = resolve(pathname, allowedModules);
 
-  if (!match) return <>{children}</>;
+  if (!match) {
+    // No owning section (dashboard root, ad center, help) — bare content.
+    return (
+      <main className="adm-main">
+        <div className="adm-content adm-content-flush">{children}</div>
+      </main>
+    );
+  }
 
-  const { section, activeHref } = match;
+  const { section } = match;
 
   return (
-    <div className="mframe">
-      <aside className="mframe-side" aria-label={`${section.label} pages`}>
-        <div className="mframe-title">
-          {createElement(sectionIcon(section.icon), { size: 14, strokeWidth: 1.9, "aria-hidden": true })}
-          {section.label}
-        </div>
-        <nav className="mframe-nav">
-          {section.children?.map((child) => {
-            const active =
-              pathname === child.href || pathname.startsWith(child.href + "/");
-            return (
-              <Link
-                key={child.href + child.label}
-                href={child.href}
-                className={`mframe-item${active ? " active" : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                {createElement(navChildIcon(child.label), { size: 15, strokeWidth: 1.8, "aria-hidden": true })}
-                {child.label}
-              </Link>
-            );
-          })}
+    <div className="adm-shell mframe-shell">
+      <aside className="adm-sidebar mframe-side" aria-label={`${section.label} pages`}>
+        <div className="mframe-section-head">{section.label}</div>
+        <nav className="adm-nav mframe-nav">
+          <div className="adm-nav-section">
+            {section.children?.map((child) => {
+              const active =
+                pathname === child.href || pathname.startsWith(child.href + "/");
+              return (
+                <Link
+                  key={child.href + child.label}
+                  href={child.href}
+                  className={`adm-nav-leaf${active ? " active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
+                  <span>{child.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </aside>
-      <div className="mframe-body">{children}</div>
+      <main className="adm-main mframe-main">
+        <div className="adm-content adm-content-flush">{children}</div>
+      </main>
     </div>
   );
 }
