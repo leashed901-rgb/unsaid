@@ -1,24 +1,81 @@
-import { NextResponse } from "next/server";
-import { requireAdmin, isError } from "@/lib/admin/gate";
-import { db, T, logEvent } from "@/lib/trust/support";
+import { NextRequest, NextResponse } from "next/server"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { withPg } from "@/lib/crm/enterprise"
+import { getTicketById } from "@/lib/support/tickets"
+import { resolveActingStaff } from "@/lib/support/actor"
+import {
+  RelationsError, createRelation, listRelations,
+} from "@/lib/support/relations"
 
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (!body.related_ticket_id || !body.relation_type) return NextResponse.json({ error: "related_ticket_id and relation_type are required" }, { status: 400 });
-  const sb = db();
-  const { data: rel, error } = await sb.from("support_ticket_relations").insert({
-    tenant_id: T(), ticket_id: id, related_ticket_id: body.related_ticket_id, relation_type: body.relation_type,
-  }).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  // Problem/incident structure is stored on the ticket itself too.
-  if (body.relation_type === "problem") await sb.from("support_tickets").update({ problem_ticket_id: body.related_ticket_id }).eq("id", id);
-  if (body.relation_type === "child") await sb.from("support_tickets").update({ parent_ticket_id: id }).eq("id", body.related_ticket_id);
-  if (body.relation_type === "duplicate_of") await sb.from("support_tickets").update({ merged_into_id: body.related_ticket_id }).eq("id", id);
-  await logEvent(id, "relation_added", { summary: `Relation ${body.relation_type} → ticket ${body.related_ticket_id}`, relation_id: rel.id }, { staffId: gate.portalUserId, label: gate.displayName || gate.email });
-  return NextResponse.json({ relation: rel }, { status: 201 });
+// ============================================================================
+// /api/admin/support/tickets/[id]/relations — §8 ticket relations.
+//   GET  → every relation touching the ticket, both directions, with
+//          the other ticket's ref / subject / status.
+//   POST → { relatedTicketId | relatedTicketRef, relationType } —
+//          relation types are the tree's vocabulary, which is the
+//          live CHECK's (duplicate_of | related | child |
+//          problem_incident). A relation may point at another
+//          tenant's ticket (the related end is a plain FK by
+//          design); a ref resolves within this tenant, cross-tenant
+//          targets go by id. A repeat create returns the existing
+//          relation (created: false).
+// ============================================================================
+
+function fail(e: unknown) {
+  if (e instanceof RelationsError) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: e.status })
+  }
+  const msg = e instanceof Error ? e.message : String(e)
+  console.error("[support-relations desk] failed:", msg)
+  return NextResponse.json({ ok: false, error: "Relation request failed" }, { status: 500 })
+}
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("support", "read")
+  if (gate) return gate
+  const { id } = await ctx.params
+  try {
+    const out = await withPg(async (c) => {
+      const tenant = resolveTenantId(req)
+      const ticket = await getTicketById(c, tenant, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const relations = await listRelations(c, tenant, ticket.id)
+      return NextResponse.json({ relations })
+    })
+    return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 })
+  } catch (e) {
+    return fail(e)
+  }
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("support", "write")
+  if (gate) return gate
+  const { id } = await ctx.params
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ ok: false, error: "Invalid body" }, { status: 400 })
+  }
+  try {
+    const out = await withPg(async (c) => {
+      const tenant = resolveTenantId(req)
+      const ticket = await getTicketById(c, tenant, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const staff = await resolveActingStaff()
+      const actor = { staffId: staff?.staffId ?? null, name: staff?.name ?? null }
+      const { relation, created } = await createRelation(c, tenant, ticket.id, {
+        relatedTicketId: (body as any).relatedTicketId,
+        relatedTicketRef: (body as any).relatedTicketRef,
+        relationType: (body as any).relationType,
+      }, actor)
+      return NextResponse.json({ ok: true, relation, created })
+    })
+    return out ?? NextResponse.json({ ok: false, error: "Database unavailable" }, { status: 500 })
+  } catch (e) {
+    return fail(e)
+  }
 }

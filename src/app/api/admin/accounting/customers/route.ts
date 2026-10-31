@@ -1,42 +1,66 @@
-import { guard, ctx, ok, fail, body } from "../_shared";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveTenantId } from "@/lib/admin-api";
+import { requireModuleApi } from "@/lib/admin/gate";
+import { pgQuery } from "@/lib/pg";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Customer accounts for accounting live in crm_customers — acct_ar_invoices,
- * receipts, refunds and disputes all FK to it. acct_customers is not the
- * customer of record in this schema.
- */
-export async function POST(req: Request) {
-  const blocked = await guard(); if (blocked) return blocked;
+// GET /api/admin/accounting/customers
+//
+// §3.2 Accounting → Customers: the AR customer ledger as its own
+// surface. One row per acct_customers record (the AR twin that
+// ensureAcctCustomer maintains for every invoiced CRM customer), with
+// the customer's live receivables position aggregated from
+// acct_ar_invoices: open balance, open invoice count, lifetime
+// invoiced, and last invoice date. Balance arithmetic matches the
+// invoices list: total − amount_paid − amount_credited − deposit_paid.
+
+export async function GET(req: NextRequest) {
+  const gate = await requireModuleApi("accounting", "read");
+  if (gate) return gate;
   try {
-    const { db, tenant } = await ctx();
-    const b = await body(req);
-    if (b.action === "toggle_active") {
-      const { error } = await db.from("crm_customers").update({ is_active: !!b.is_active }).eq("id", b.id).eq("tenant_id", tenant);
-      if (error) throw new Error(error.message);
-      return ok();
-    }
-    const name = String(b.legal_name || "").trim();
-    if (!name) throw new Error("Customer name is required");
-    const isCompany = /\b(LLC|Inc|Co|Company|Collective|Events|Farms|Gifts|Studio|Group)\b/i.test(name);
-    const { data, error } = await db.from("crm_customers").insert({
-      tenant_id: tenant,
-      customer_type: isCompany ? "Business" : "Retail",
-      lifecycle_stage: "new", lifecycle_status: "active",
-      first_name: isCompany ? null : name.split(" ")[0],
-      last_name: isCompany ? null : name.split(" ").slice(1).join(" ") || null,
-      company_name: isCompany ? name : null,
-      email: b.email || null, phone: b.phone || null, country: "US",
-      customer_since: new Date().toISOString().slice(0, 10),
-      total_visits: 0, lifetime_value: 0, average_ticket: 0, no_show_rate: 0,
-      cancellation_rate: 0, rebook_rate: 0, outstanding_balance: 0,
-      total_spend_30d: 0, total_spend_365d: 0,
-      marketing_email_opt_in: true, marketing_sms_opt_in: false,
-      transactional_email_opt_in: true, transactional_sms_opt_in: false,
-      do_not_call: false, do_not_contact: false, is_active: true,
-    }).select("id").single();
-    if (error) throw new Error(error.message);
-    return ok({ id: data.id });
-  } catch (e) { return fail(e); }
+    const tenant = resolveTenantId(req);
+    const rows = await pgQuery<{
+      id: string; customer_number: string; legal_name: string | null; email: string | null;
+      currency: string; payment_terms_days: number | null; external_customer_id: string | null;
+      open_balance: string; open_invoices: number; total_invoiced: string; last_invoice_date: string | null;
+    }>(
+      `SELECT c.id::text AS id, c.customer_number, c.legal_name, c.email,
+              c.currency, c.payment_terms_days, c.external_customer_id,
+              COALESCE(SUM(i.total - i.amount_paid - i.amount_credited - i.deposit_paid)
+                FILTER (WHERE i.status IN ('posted','partially_paid','approved')
+                          AND (i.total - i.amount_paid - i.amount_credited - i.deposit_paid) > 0), 0)::text AS open_balance,
+              COUNT(i.id) FILTER (WHERE i.status IN ('posted','partially_paid','approved')
+                          AND (i.total - i.amount_paid - i.amount_credited - i.deposit_paid) > 0)::int AS open_invoices,
+              COALESCE(SUM(i.total) FILTER (WHERE i.status <> 'void'), 0)::text AS total_invoiced,
+              MAX(i.invoice_date)::text AS last_invoice_date
+         FROM public.acct_customers c
+         LEFT JOIN public.acct_ar_invoices i
+           ON i.customer_id = c.id AND i.tenant_id = c.tenant_id
+        WHERE c.tenant_id = $1
+        GROUP BY c.id
+        ORDER BY open_balance DESC, c.legal_name ASC`,
+      [tenant],
+    );
+    return NextResponse.json({
+      customers: rows.map((r) => ({
+        id: r.id,
+        customerNumber: r.customer_number,
+        name: r.legal_name || "Customer",
+        email: r.email,
+        currency: r.currency || "USD",
+        paymentTermsDays: r.payment_terms_days,
+        sourceCustomerId: r.external_customer_id,
+        openBalance: Number(r.open_balance || 0),
+        openInvoices: Number(r.open_invoices || 0),
+        totalInvoiced: Number(r.total_invoiced || 0),
+        lastInvoiceDate: r.last_invoice_date,
+      })),
+      total: rows.length,
+    });
+  } catch (e: any) {
+    console.error("[GET /api/admin/accounting/customers]", e);
+    return NextResponse.json({ error: e?.message || "Failed to load AR customers" }, { status: 500 });
+  }
 }

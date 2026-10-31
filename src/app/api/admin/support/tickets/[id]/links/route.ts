@@ -1,54 +1,78 @@
-import { NextResponse } from "next/server";
-import { requireAdmin, isError } from "@/lib/admin/gate";
-import { db, T, logEvent } from "@/lib/trust/support";
+import { NextRequest, NextResponse } from "next/server"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { withPg } from "@/lib/crm/enterprise"
+import { getTicketById } from "@/lib/support/tickets"
+import { resolveActingStaff } from "@/lib/support/actor"
+import {
+  RelationsError, createLink, listLinks,
+} from "@/lib/support/relations"
 
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
-// Links point at this tenant's own orders, payments, listings, customers —
-// the target must exist. Stored on ticket.metadata.links (relations to other
-// tickets use support_ticket_relations instead).
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (!body.type || !body.ref) return NextResponse.json({ error: "type and ref are required" }, { status: 400 });
-  const sb = db();
-  const { data: ticket } = await sb.from("support_tickets").select("metadata").eq("id", id).eq("tenant_id", T()).single();
-  if (!ticket) return NextResponse.json({ error: "ticket not found" }, { status: 404 });
-  let label: string | null = null;
-  if (body.type === "order") {
-    const { data } = await sb.from("orders").select("id, total, status").eq("tenant_id", T()).or(`id.eq.${body.ref}`).limit(1);
-    const erp = data?.length ? data : (await sb.from("erp_orders").select("id, order_number, total, status").eq("tenant_id", T()).or(`order_number.eq.${body.ref},source_order_id.eq.${body.ref}`).limit(1)).data;
-    if (!erp?.length) return NextResponse.json({ error: "no such order in this tenant" }, { status: 422 });
-    label = `order ${body.ref} — $${Number((erp[0] as any).total ?? 0).toFixed(2)} (${(erp[0] as any).status})`;
-  } else if (body.type === "listing") {
-    const { data } = await sb.from("products").select("id, name").eq("tenant_id", T()).or(`id.eq.${body.ref},slug.eq.${body.ref}`).limit(1);
-    if (!data?.length) return NextResponse.json({ error: "no such listing in this tenant" }, { status: 422 });
-    label = (data[0] as any).name;
-  } else if (body.type === "customer") {
-    const { data } = await sb.from("crm_customers").select("id").eq("tenant_id", T()).eq("id", body.ref).limit(1);
-    if (!data?.length) return NextResponse.json({ error: "no such customer in this tenant" }, { status: 422 });
-    label = `customer ${body.ref}`;
+// ============================================================================
+// /api/admin/support/tickets/[id]/links — §8 typed links, desk side.
+//   GET  → every link on the ticket (order | payment | listing |
+//          seller | appointment | prescription), its target's label
+//          resolved live from the target row itself.
+//   POST → { linkType, targetId } links the ticket to a platform
+//          object. The target must exist in the ticket's own tenant;
+//          a repeat create returns the existing link (created: false)
+//          — a link lands exactly once. staff-side only (§16): no
+//          requester surface reads links.
+// ============================================================================
+
+function fail(e: unknown) {
+  if (e instanceof RelationsError) {
+    return NextResponse.json({ ok: false, error: e.message }, { status: e.status })
   }
-  const links = [...(((ticket.metadata as any)?.links as any[]) ?? []), { type: body.type, ref: body.ref, label, added_by: gate.displayName || gate.email, at: new Date().toISOString() }];
-  const { error } = await sb.from("support_tickets").update({ metadata: { ...(ticket.metadata as object), links }, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  await logEvent(id, "link_added", { summary: `Linked ${body.type} ${body.ref}`, link: { type: body.type, ref: body.ref } }, { staffId: gate.portalUserId, label: gate.displayName || gate.email });
-  return NextResponse.json({ links }, { status: 201 });
+  const msg = e instanceof Error ? e.message : String(e)
+  console.error("[support-links desk] failed:", msg)
+  return NextResponse.json({ ok: false, error: "Link request failed" }, { status: 500 })
 }
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  const sb = db();
-  const { data: ticket } = await sb.from("support_tickets").select("metadata").eq("id", id).eq("tenant_id", T()).single();
-  if (!ticket) return NextResponse.json({ error: "ticket not found" }, { status: 404 });
-  const links = [...(((ticket.metadata as any)?.links as any[]) ?? [])];
-  const [removed] = links.splice(Number(body.index), 1);
-  await sb.from("support_tickets").update({ metadata: { ...(ticket.metadata as object), links }, updated_at: new Date().toISOString() }).eq("id", id);
-  await logEvent(id, "link_removed", { summary: `Unlinked ${removed?.type} ${removed?.ref}` }, { staffId: gate.portalUserId, label: gate.displayName || gate.email });
-  return NextResponse.json({ links });
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("support", "read")
+  if (gate) return gate
+  const { id } = await ctx.params
+  try {
+    const out = await withPg(async (c) => {
+      const tenant = resolveTenantId(req)
+      const ticket = await getTicketById(c, tenant, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const links = await listLinks(c, tenant, ticket.id)
+      return NextResponse.json({ links })
+    })
+    return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 })
+  } catch (e) {
+    return fail(e)
+  }
+}
+
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const gate = await requireModuleApi("support", "write")
+  if (gate) return gate
+  const { id } = await ctx.params
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ ok: false, error: "Invalid body" }, { status: 400 })
+  }
+  try {
+    const out = await withPg(async (c) => {
+      const tenant = resolveTenantId(req)
+      const ticket = await getTicketById(c, tenant, id)
+      if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 })
+      const staff = await resolveActingStaff()
+      const actor = { staffId: staff?.staffId ?? null, name: staff?.name ?? null }
+      const { link, created } = await createLink(c, tenant, ticket.id, {
+        linkType: (body as any).linkType,
+        targetId: (body as any).targetId,
+      }, actor)
+      return NextResponse.json({ ok: true, link, created })
+    })
+    return out ?? NextResponse.json({ ok: false, error: "Database unavailable" }, { status: 500 })
+  } catch (e) {
+    return fail(e)
+  }
 }

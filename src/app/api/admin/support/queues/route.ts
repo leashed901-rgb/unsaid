@@ -1,29 +1,78 @@
-import { NextResponse } from "next/server";
-import { requireAdmin, isError } from "@/lib/admin/gate";
-import { createServerClient } from "@/lib/supabase";
-import { tenantId } from "@/lib/trust/constants";
+import { NextRequest, NextResponse } from "next/server"
+import { resolveTenantId } from "@/lib/admin-api"
+import { requireModuleApi } from "@/lib/admin/gate";
+import { withPg } from "@/lib/crm/enterprise"
+import {
+  canWriteQueue, createQueue, listQueuesForStaff, QueueError,
+  type SupportQueueView,
+} from "@/lib/support/queues"
+import { resolveActingStaff } from "@/lib/support/actor"
 
-export const dynamic = "force-dynamic";
+export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
 
-export async function GET(req: Request) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const { data, error } = await createServerClient().from("support_queues")
-    .select("*").or(`tenant_id.eq.${tenantId()},scope.eq.master`).order("sort_order");
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ queues: data ?? [] });
+// ============================================================================
+// /api/admin/support/queues — §10 SAVED VIEWS over the desk queue.
+//   GET  → the views this staffer can see (master globals, tenant
+//          globals, their teams', their own), each with canWrite so
+//          the desk rail renders edit affordances only where real.
+//   POST → create a tenant view { name, filter, ownerType,
+//          ownerTeamId?, isShared?, sortOrder? }. The filter is
+//          validated against the desk's own filter vocabulary in the
+//          lib — a view can never carry a filter the desk can't apply.
+// ============================================================================
+
+export async function GET(req: NextRequest) {
+  const gate = await requireModuleApi("support", "read")
+  if (gate) return gate
+  const staff = await resolveActingStaff()
+  const out = await withPg(async (c) => {
+    const tenant = resolveTenantId(req)
+    const views = await listQueuesForStaff(c, tenant, staff?.staffId ?? null)
+    const withRights: (SupportQueueView & { canWrite: boolean })[] = []
+    for (const v of views) {
+      withRights.push({
+        ...v,
+        canWrite: staff ? await canWriteQueue(c, tenant, staff.staffId, v) : false,
+      })
+    }
+    return NextResponse.json({ views: withRights })
+  })
+  return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 })
 }
 
-export async function POST(req: Request) {
-  const gate = await requireAdmin(req);
-  if (isError(gate)) return gate;
-  const body = await req.json().catch(() => ({}));
-  if (!body.name?.trim()) return NextResponse.json({ error: "name is required" }, { status: 400 });
-  const { data, error } = await createServerClient().from("support_queues").insert({
-    tenant_id: tenantId(), scope: "tenant", locked_by_master: false,
-    name: body.name, owner_type: "staff", owner_staff_id: gate.portalUserId,
-    filter: body.filter ?? {}, is_shared: body.is_shared !== false, sort_order: 100,
-  }).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ queue: data }, { status: 201 });
+export async function POST(req: NextRequest) {
+  const gate = await requireModuleApi("support", "write")
+  if (gate) return gate
+  const payload = await req.json().catch(() => null)
+  if (!payload) return NextResponse.json({ ok: false, error: "Invalid body" }, { status: 400 })
+  const staff = await resolveActingStaff()
+  const ownerType = payload.ownerType === "team" || payload.ownerType === "global"
+    ? payload.ownerType : "personal"
+  if (ownerType === "personal" && !staff) {
+    return NextResponse.json(
+      { ok: false, error: "A personal view needs a signed-in staff identity" },
+      { status: 400 },
+    )
+  }
+  const out = await withPg(async (c) => {
+    const tenant = resolveTenantId(req)
+    try {
+      const view = await createQueue(c, tenant, staff?.staffId ?? "", {
+        name: String(payload.name || ""),
+        filter: payload.filter ?? {},
+        ownerType,
+        ownerTeamId: payload.ownerTeamId ?? null,
+        isShared: payload.isShared === true,
+        sortOrder: typeof payload.sortOrder === "number" ? payload.sortOrder : undefined,
+      })
+      return NextResponse.json({ ok: true, view })
+    } catch (e: any) {
+      if (e instanceof QueueError) {
+        return NextResponse.json({ ok: false, error: e.message }, { status: e.status })
+      }
+      throw e
+    }
+  })
+  return out ?? NextResponse.json({ ok: false, error: "Database unavailable" }, { status: 500 })
 }
