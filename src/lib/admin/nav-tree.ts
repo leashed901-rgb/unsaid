@@ -92,8 +92,28 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance" },
     ],
   },
-  // Ad Center door — the advertiser sign-in portal.
-  { id: "ads", label: "Ad Center", icon: "Megaphone", href: "/advertise" },
+  // Ad Center — the advertiser portal (/ads). Brought into the admin
+  // sidebar as a module with its key surfaces as children, so it is
+  // navigable from the admin chrome like every other module (not an
+  // isolated leaf that bounces out to a standalone portal).
+  {
+    id: "ads",
+    label: "Ad Center",
+    icon: "Megaphone",
+    href: "/ads/dashboard",
+    children: [
+      { label: "Dashboard", href: "/ads/dashboard" },
+      { label: "Campaigns", href: "/ads/ads-manager/campaigns" },
+      { label: "Ad Groups", href: "/ads/ads-manager/ad-groups" },
+      { label: "Ads", href: "/ads/ads-manager/ads" },
+      { label: "Audiences", href: "/ads/audiences" },
+      { label: "Creatives", href: "/ads/creatives/library" },
+      { label: "Analytics", href: "/ads/analytics" },
+      { label: "Catalog Manager", href: "/ads/catalog" },
+      { label: "Billing", href: "/ads/billing" },
+      { label: "Account", href: "/ads/account" },
+    ],
+  },
   {
     id: "trust-safety",
     label: "Marketplace & Trust",
