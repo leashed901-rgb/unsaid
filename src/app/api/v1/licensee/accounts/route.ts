@@ -31,12 +31,17 @@ export async function POST(req: Request) {
   const client = await getPgWithRetry();
   try {
     await client.query("BEGIN");
-    // Licensee accounts are platform-managed (key auth, no Supabase
-    // user), so they satisfy ad_advertisers_identity_chk
-    // (is_system OR user_id IS NOT NULL) via is_system = true.
+    // Licensee accounts authenticate by API key, not by a Supabase
+    // session — but the OLTP schema requires every non-system
+    // advertiser to carry a UNIQUE user_id (identity check:
+    // is_system OR user_id IS NOT NULL; one-system uniqueness forbids
+    // sharing the single system row, and user_id itself is unique).
+    // There is no FK from user_id to auth.users, so the anchor is a
+    // fresh uuid per account: the account's real credential remains
+    // its licensee API key, and the anchor is never used for login.
     const adv = await client.query<{ id: string }>(
-      `INSERT INTO public.ad_advertisers (display_name, status, is_system)
-       VALUES ($1, 'active', true) RETURNING id::text AS id`,
+      `INSERT INTO public.ad_advertisers (display_name, status, is_system, user_id)
+       VALUES ($1, 'active', false, gen_random_uuid()) RETURNING id::text AS id`,
       [displayName],
     );
     const adAdvertiserId = adv.rows[0].id;
