@@ -455,6 +455,13 @@ export default function FabricShell({
           <span className="f-dot" /> All changes saved
         </span>
         <Link
+          href="/kinnectai"
+          className="f-btn f-btn-ghost f-btn-sm"
+          data-tip="KinnectAI — the family UnSaid Memories belongs to. This K is the same mark your customers see in the shop's header."
+        >
+          <img src="/kinnect-logo.png" alt="Kinnect AI" width={18} height={18} style={{ borderRadius: 4 }} /> KinnectAI
+        </Link>
+        <Link
           href="/admin/help"
           className="f-btn f-btn-ghost f-btn-sm"
           data-tip="Open the Help Center — plain-language guides for every part of this admin."
