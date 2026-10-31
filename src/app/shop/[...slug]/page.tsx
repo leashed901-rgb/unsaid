@@ -22,6 +22,7 @@
  */
 
 import ShopApp from "../shop-app";
+import { LicenseeAdSlot } from "@/components/ads/licensee-ad-slot";
 import { findCategoryByPath, flattenTaxonomy } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
 import { notFound } from "next/navigation";
@@ -58,13 +59,18 @@ export default async function ShopCategoryPage({
     : { products: [], total: 0 };
 
   return (
-    <ShopApp
-      key={path}
-      slugs={slug}
-      initialProducts={products}
-      initialTotal={total}
-      perPage={PER_PAGE}
-    />
+    <>
+      {/* Licensee ad slots (W5): render nothing when no ad serves. */}
+      <LicenseeAdSlot placement="plp_in_grid" />
+      <ShopApp
+        key={path}
+        slugs={slug}
+        initialProducts={products}
+        initialTotal={total}
+        perPage={PER_PAGE}
+      />
+      <LicenseeAdSlot placement="plp_below_grid" />
+    </>
   );
 }
 

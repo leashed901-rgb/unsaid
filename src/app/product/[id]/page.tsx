@@ -64,6 +64,7 @@ import {
 import { resolveTemplate } from "@/lib/fabric/templates";
 import { parseProductId, productSlug } from "@/lib/product-slug";
 import { displayTitle } from "@/lib/pdp-display";
+import { LicenseeAdSlot } from "@/components/ads/licensee-ad-slot";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://unsaid-leashed.vercel.app";
 
@@ -832,6 +833,8 @@ export default async function ProductPage({
   return (
     <>
       <ProductDetail record={record} />
+      {/* Licensee ad slot (W5): renders nothing when no ad serves. */}
+      <LicenseeAdSlot placement="pdp_below_gallery" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
