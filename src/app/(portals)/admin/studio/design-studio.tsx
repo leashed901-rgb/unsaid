@@ -87,7 +87,7 @@ const AI_PRESETS = [
   "Minimal line art",
   "Vintage tee",
   "Sticker style",
-  "Pet portrait",
+  "Portrait",
   "Mug graphic",
   "Embroidery concept",
 ];
