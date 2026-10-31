@@ -12,7 +12,7 @@ export default function SocialOversightPage() {
   const [data, setData] = useState<Data | null>(null)
   useEffect(() => { fetch("/api/admin/social/overview").then((r) => r.json()).then(setData).catch(() => setData(null)) }, [])
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header>
         <h1 className="flex items-center gap-2 font-display text-2xl font-semibold"><Activity className="h-6 w-6" /> Social oversight</h1>
         <p className="text-sm text-muted-foreground">Every seller&apos;s social connections and publishing health in one place.</p>

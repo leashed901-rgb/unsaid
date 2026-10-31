@@ -50,7 +50,7 @@ export default function NewsletterPage() {
   }, [rows, q]);
 
   return (
-    <div className="p-6">
+    <div className="">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">

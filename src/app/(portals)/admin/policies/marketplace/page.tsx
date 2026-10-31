@@ -178,11 +178,11 @@ export default function AdminMarketplacePoliciesPage() {
   );
 
   if (loading) {
-    return <div className="p-6 text-sm text-neutral-500">Loading marketplace policies…</div>;
+    return <div className="text-sm text-neutral-500">Loading marketplace policies…</div>;
   }
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto max-w-7xl">
       <Link
         href="/admin/policies"
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900"
@@ -213,7 +213,7 @@ export default function AdminMarketplacePoliciesPage() {
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section className="rounded-xl border border-neutral-200 bg-white">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <div className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
@@ -283,7 +283,7 @@ export default function AdminMarketplacePoliciesPage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section className="rounded-xl border border-neutral-200 bg-white">
             <div className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               H1 · Review Queue &amp; Legal Sign-off
             </div>
@@ -356,7 +356,7 @@ export default function AdminMarketplacePoliciesPage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section className="rounded-xl border border-neutral-200 bg-white">
             <div className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               F4 · Precedence Matrix
             </div>
@@ -468,7 +468,7 @@ export default function AdminMarketplacePoliciesPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section className="rounded-xl border border-neutral-200 bg-white">
             <div className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               H3 · Acceptance Tracking
             </div>
@@ -498,7 +498,7 @@ export default function AdminMarketplacePoliciesPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section className="rounded-xl border border-neutral-200 bg-white">
             <div className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
               H1 · Policy Authoring — Document Center
             </div>

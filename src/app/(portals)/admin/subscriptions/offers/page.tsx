@@ -156,7 +156,7 @@ export default function AdminSubscriptionOffersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       <div>
         <h1 className="text-2xl font-semibold">Subscription Offers</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -210,7 +210,7 @@ export default function AdminSubscriptionOffersPage() {
         )}
       </section>
 
-      <section className="rounded-lg border p-4">
+      <section className="rounded-lg border">
         <h2 className="text-lg font-semibold">{editingId ? 'Edit offer' : 'New offer'}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>

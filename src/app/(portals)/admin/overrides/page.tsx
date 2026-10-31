@@ -133,7 +133,7 @@ export default function OverridesPage() {
   const seller = sellers.find((s) => s.id === sellerId);
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <SlidersHorizontal className="w-5 h-5" /> Manual Overrides
@@ -161,7 +161,7 @@ export default function OverridesPage() {
       {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
-      <div className="border rounded p-4 mb-6">
+      <div className="border rounded mb-6">
         <div className="flex gap-1.5 mb-4 flex-wrap">
           {TYPES.map((t) => (
             <button
@@ -347,7 +347,7 @@ export default function OverridesPage() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : overrides.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded p-4">No manual overrides have been recorded for this tenant.</p>
+        <p className="text-sm text-muted-foreground border rounded">No manual overrides have been recorded for this tenant.</p>
       ) : (
         <div className="adm-table-wrap"><table className="adm-table">
           <thead>

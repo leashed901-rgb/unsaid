@@ -148,14 +148,14 @@ export default function AdminDocsEditor({ params }: { params: Promise<{ id: stri
     }
   };
 
-  if (loading) return <div className="p-6 text-[13px] text-muted-foreground">Loading editor…</div>;
-  if (error || !article) return <div className="p-6"><p className="text-[13px] text-red-700">{error || 'Not found.'}</p></div>;
+  if (loading) return <div className="text-[13px] text-muted-foreground">Loading editor…</div>;
+  if (error || !article) return <div className=""><p className="text-[13px] text-red-700">{error || 'Not found.'}</p></div>;
 
   const liveUrl = article.status === 'published' && article.domain_slug && article.section_slug
     ? `/docs/${article.domain_slug}/${article.section_slug}/${article.slug}` : null;
 
   return (
-    <div className="p-6 space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href={article.domain_slug && article.section_slug ? `/admin/docs/${article.domain_slug}/${article.section_slug}` : '/admin/docs'}
@@ -262,7 +262,7 @@ export default function AdminDocsEditor({ params }: { params: Promise<{ id: stri
             </button>
           </div>
           {preview ? (
-            <div className="mt-1 min-h-[320px] rounded-lg border border-border bg-white p-4">
+            <div className="mt-1 min-h-[320px] rounded-lg border border-border bg-white">
               {form.body ? <ReactMarkdown components={md}>{form.body}</ReactMarkdown>
                 : <p className="text-[13px] italic text-muted-foreground">Nothing to preview.</p>}
             </div>

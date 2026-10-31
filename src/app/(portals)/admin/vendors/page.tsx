@@ -86,7 +86,7 @@ export default function VendorsPage() {
   const filtered = vendors.filter(v => !search || v.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -140,8 +140,8 @@ export default function VendorsPage() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/90 p-4">
-          <div className="w-full max-w-md bg-card rounded-2xl border border-border p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/90">
+          <div className="w-full max-w-md bg-card rounded-2xl border border-border space-y-4">
             <h3 className="text-[16px] font-semibold">{editing ? 'Edit Vendor' : 'Add Vendor'}</h3>
             <div className="space-y-3">
               <input type="text" placeholder="Vendor name" value={form.name} onChange={e => setForm({...form, name: e.target.value})}

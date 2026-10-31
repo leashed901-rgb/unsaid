@@ -188,10 +188,10 @@ export default function ShippingSettingsPage() {
     setSaving(false);
   };
 
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading shipping settings…</div>;
+  if (loading) return <div className="text-sm text-muted-foreground">Loading shipping settings…</div>;
 
   return (
-    <div className="p-8 max-w-2xl">
+    <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-1">Shipping Settings</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Carrier credentials for the shipping label flow. Stored in the app_settings table —
@@ -217,9 +217,7 @@ export default function ShippingSettingsPage() {
           {(['shippo', 'usps'] as const).map((p) => (
             <button
               key={p} onClick={() => setDefaultProvider(p)}
-              className={`px-3 py-2 text-sm font-medium rounded border ${
-                defaultProvider === p ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:bg-muted'
-              }`}
+              className={`px-3 py-2 text-sm font-medium rounded border ${ defaultProvider === p ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:bg-muted' }`}
             >
               {p === 'shippo' ? 'Shippo' : 'USPS (direct)'}
             </button>

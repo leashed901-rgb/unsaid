@@ -1725,10 +1725,10 @@ export default function SupportDeskPage() {
         {detailId && (
           <div className="max-h-[55%] min-h-[280px] overflow-auto border-t-2 border-neutral-200 bg-white">
             {!detail ? (
-              <p className="p-4 text-[13px] text-neutral-400">Loading ticket…</p>
+              <p className="text-[13px] text-neutral-400">Loading ticket…</p>
             ) : (
               <div className="grid gap-0 lg:grid-cols-[1fr_300px]">
-                <div className="p-4">
+                <div className="">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-neutral-400">{detail.ticket.ticketRef}</span>
                     <h2 className="text-[15px] font-semibold text-neutral-800">{detail.ticket.subject}</h2>
@@ -2069,7 +2069,7 @@ export default function SupportDeskPage() {
                     ticket is recorded on support_actions, gated by the
                     tenant's approval line, and executes only on
                     approval. The record below is the full trail. */}
-                <div className="border-t border-neutral-100 p-4">
+                <div className="border-t border-neutral-100">
                   <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                     <Scale className="h-3.5 w-3.5" />
                     Actions &amp; approvals{ticketActions.length > 0 ? ` (${ticketActions.length})` : ''}
@@ -2204,7 +2204,7 @@ export default function SupportDeskPage() {
                     target row; every removal lands on the event
                     trail. Relations are navigational — they can also
                     point across tenants when a case spans them. */}
-                <div className="border-t border-neutral-100 p-4">
+                <div className="border-t border-neutral-100">
                   <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                     <Link2 className="h-3.5 w-3.5" />
                     Links &amp; relations{(ticketLinks.length + ticketRelations.length) > 0 ? ` (${ticketLinks.length + ticketRelations.length})` : ''}
@@ -2332,7 +2332,7 @@ export default function SupportDeskPage() {
                 </div>
 
                 {/* Meta rail */}
-                <div className="space-y-3 border-l border-neutral-100 p-4 text-[13px]">
+                <div className="space-y-3 border-l border-neutral-100 text-[13px]">
                   <div>
                     <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Requester</h3>
                     <p className="font-medium text-neutral-700">{detail.ticket.requesterName || '—'}</p>

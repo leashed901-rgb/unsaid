@@ -98,7 +98,7 @@ export default function MediaLibraryPage() {
   const crumbs = prefix ? prefix.split('/') : [];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">

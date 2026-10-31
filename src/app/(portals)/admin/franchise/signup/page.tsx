@@ -83,8 +83,8 @@ export default function FranchiseSignupPage() {
 
   if (done) {
     return (
-      <div className="p-6 max-w-2xl mx-auto">
-        <div className="border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950 rounded-xl p-6">
+      <div className="max-w-2xl mx-auto">
+        <div className="border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950 rounded-xl">
           <h1 className="text-xl font-bold text-green-900 dark:text-green-100">Franchise created</h1>
           <p className="text-sm text-green-800 dark:text-green-200 mt-1">
             {form.businessName || 'The new shop'} is live as a franchise tenant.
@@ -110,7 +110,7 @@ export default function FranchiseSignupPage() {
   }
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold">Franchise Signup</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-6">
         Onboard a new franchise shop. This creates their tenant, business record, agreement,
@@ -122,7 +122,7 @@ export default function FranchiseSignupPage() {
       )}
 
       <div className="space-y-4">
-        <div className="border border-border rounded-xl p-4 space-y-3">
+        <div className="border border-border rounded-xl space-y-3">
           <h2 className="text-sm font-bold">Business</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
@@ -149,7 +149,7 @@ export default function FranchiseSignupPage() {
           </div>
         </div>
 
-        <div className="border border-border rounded-xl p-4 space-y-3">
+        <div className="border border-border rounded-xl space-y-3">
           <h2 className="text-sm font-bold">Owner</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -167,7 +167,7 @@ export default function FranchiseSignupPage() {
           </div>
         </div>
 
-        <div className="border border-border rounded-xl p-4 space-y-3">
+        <div className="border border-border rounded-xl space-y-3">
           <h2 className="text-sm font-bold">Primary location</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">

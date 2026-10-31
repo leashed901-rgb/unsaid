@@ -94,10 +94,10 @@ export default function BackupsSettingsPage() {
     setDownloadingId(null);
   };
 
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading backups…</div>;
+  if (loading) return <div className="text-sm text-muted-foreground">Loading backups…</div>;
 
   return (
-    <div className="p-8 max-w-3xl">
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-bold mb-1">Backups</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Nightly snapshots of this shop's data — customers, pets, appointments, orders, invoices,
@@ -108,7 +108,7 @@ export default function BackupsSettingsPage() {
       {msg && <p className="text-sm mb-4 p-2 border border-border rounded bg-muted">{msg}</p>}
 
       {state && !state.entitled && (
-        <section className="mb-8 border border-amber-300 rounded bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200 p-4">
+        <section className="mb-8 border border-amber-300 rounded bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           <h2 className="text-lg font-semibold mb-2">Backup &amp; storage is a paid add-on</h2>
           <p className="text-sm mb-2">
             This shop does not have the backup add-on yet. With it, your data is backed up

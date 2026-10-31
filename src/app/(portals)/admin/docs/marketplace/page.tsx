@@ -105,7 +105,7 @@ function MarketplaceMode() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/docs" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
           <ArrowLeft className="size-4" /> Document Center
@@ -244,7 +244,7 @@ function MarketplaceMode() {
 
 export default function MarketplacePolicyModePage() {
   return (
-    <Suspense fallback={<div className="p-6 text-[13px] text-muted-foreground">Loading…</div>}>
+    <Suspense fallback={<div className="text-[13px] text-muted-foreground">Loading…</div>}>
       <MarketplaceMode />
     </Suspense>
   );

@@ -97,7 +97,7 @@ export default function PayoutDelayPage() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/trust-safety" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" /> Trust & Safety
@@ -310,11 +310,7 @@ export default function PayoutDelayPage() {
                   <span className="font-medium text-foreground">{cs.seller_name}</span>
                   <span className="text-muted-foreground">{cs.dispute_type || 'case'}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
-                      frozen
-                        ? 'bg-destructive/10 text-destructive'
-                        : 'bg-muted text-muted-foreground'
-                    }`}
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider ${ frozen ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground' }`}
                   >
                     {cs.status || 'open'}
                   </span>

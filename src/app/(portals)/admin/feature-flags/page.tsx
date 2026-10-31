@@ -72,7 +72,7 @@ export default function FeatureFlagsPage() {
   const shown = flags.filter((f) => f.audience === audience);
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <Flag className="w-5 h-5" /> Feature Flags
@@ -105,9 +105,7 @@ export default function FeatureFlagsPage() {
           <button
             key={a}
             onClick={() => setAudience(a)}
-            className={`px-3 py-1.5 rounded border text-sm capitalize ${
-              audience === a ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
-            }`}
+            className={`px-3 py-1.5 rounded border text-sm capitalize ${ audience === a ? 'bg-primary text-primary-foreground' : 'hover:bg-muted' }`}
           >
             {a} features
             <span className="ml-1.5 text-xs opacity-70">
@@ -120,7 +118,7 @@ export default function FeatureFlagsPage() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading flags…</p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded p-4">
+        <p className="text-sm text-muted-foreground border rounded">
           No {audience} flags are recorded for this tenant. Every {audience} feature read for this tenant currently
           resolves OFF unless a global flag covers the key.
         </p>
@@ -149,9 +147,7 @@ export default function FeatureFlagsPage() {
                         `Flag ${f.key} is now ${!f.enabled ? 'ON' : 'OFF'} for the ${f.audience} audience.`,
                       )
                     }
-                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                      f.enabled ? 'adm-badge adm-badge-green' : 'bg-neutral-200 text-neutral-700'
-                    }`}
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${ f.enabled ? 'adm-badge adm-badge-green' : 'bg-neutral-200 text-neutral-700' }`}
                   >
                     {f.enabled ? 'ON' : 'OFF'}
                   </button>
@@ -181,7 +177,7 @@ export default function FeatureFlagsPage() {
         </table></div>
       )}
 
-      <div className="border rounded p-4 mt-6">
+      <div className="border rounded mt-6">
         <h2 className="font-semibold mb-3 flex items-center gap-2">
           <Plus className="w-4 h-4" /> Record a flag ({audience})
         </h2>

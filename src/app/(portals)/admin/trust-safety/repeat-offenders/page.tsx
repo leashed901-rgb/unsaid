@@ -35,7 +35,7 @@ export default function RepeatOffendersPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/trust-safety" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground mb-2">
           <ArrowLeft className="size-3.5" /> Trust & Safety

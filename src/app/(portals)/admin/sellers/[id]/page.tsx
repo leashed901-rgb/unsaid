@@ -51,7 +51,7 @@ function ActivitySection({ icon: Icon, title, count, emptyMessage, children }: {
   icon: React.ElementType; title: string; count: number; emptyMessage: string; children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-6">
+    <div className="bg-card border border-border rounded-xl">
       <h3 className="text-[14px] font-semibold flex items-center gap-2">
         <Icon className="size-4 text-muted-foreground" /> {title}
         {count > 0 && <span className="ml-auto text-[12px] font-normal text-muted-foreground">{count} total · latest {Math.min(count, 5)}</span>}
@@ -188,7 +188,7 @@ export default function SellerDetailPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <button onClick={() => router.push('/admin/sellers')}
         className="flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer">
         <ArrowLeft className="size-4" /> Back to sellers
@@ -254,7 +254,7 @@ export default function SellerDetailPage() {
           {error && <div className="text-[13px] text-red-600">{error}</div>}
 
           {/* Profile card */}
-          <div className="bg-card border border-border rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl">
             <h3 className="text-[14px] font-semibold mb-4">Seller Profile</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Field label="Display name" value={seller.display_name} />
@@ -286,7 +286,7 @@ export default function SellerDetailPage() {
           </div>
 
           {/* Verification status */}
-          <div className="bg-card border border-border rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl">
             <h3 className="text-[14px] font-semibold flex items-center gap-2 mb-4">
               <ShieldCheck className="size-4 text-muted-foreground" /> Verification
             </h3>
@@ -322,7 +322,7 @@ export default function SellerDetailPage() {
                   right={p.paid_at ? `Paid ${new Date(p.paid_at).toLocaleDateString()}` : p.scheduled_at ? `Scheduled ${new Date(p.scheduled_at).toLocaleDateString()}` : new Date(p.created_at).toLocaleDateString()} />
               ))}
             </ActivitySection>
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card border border-border rounded-xl">
               <h3 className="text-[14px] font-semibold flex items-center gap-2">
                 <AlertTriangle className="size-4 text-muted-foreground" /> Violations
               </h3>
@@ -337,12 +337,7 @@ export default function SellerDetailPage() {
                     <li key={v.id} className="border border-border rounded-lg p-3 text-[13px]">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold capitalize">{v.violation_type.replace(/_/g, ' ')}</span>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize ${
-                          v.severity === 'critical' ? 'adm-badge adm-badge-red' :
-                          v.severity === 'high' ? 'bg-orange-100 text-orange-800' :
-                          v.severity === 'low' ? 'bg-neutral-100 text-neutral-700' :
-                          'adm-badge adm-badge-amber'
-                        }`}>{v.severity}</span>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize ${ v.severity === 'critical' ? 'adm-badge adm-badge-red' : v.severity === 'high' ? 'bg-orange-100 text-orange-800' : v.severity === 'low' ? 'bg-neutral-100 text-neutral-700' : 'adm-badge adm-badge-amber' }`}>{v.severity}</span>
                       </div>
                       {v.description && <p className="text-muted-foreground mt-1">{v.description}</p>}
                       <p className="text-[11px] text-muted-foreground mt-1">
@@ -357,8 +352,8 @@ export default function SellerDetailPage() {
 
           {/* Flag-violation modal (Trust Center quick action) */}
           {showViolationModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-              <div className="bg-white dark:bg-card rounded-xl max-w-md w-full p-6 space-y-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+              <div className="bg-white dark:bg-card rounded-xl max-w-md w-full space-y-4">
                 <h2 className="text-lg font-bold flex items-center gap-2">
                   <AlertTriangle className="size-5 text-red-600" /> Flag Violation
                 </h2>

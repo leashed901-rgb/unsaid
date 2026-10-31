@@ -378,10 +378,10 @@ export default function OrdersPage() {
   const visibleOrders = useMemo(() => orders.filter(o => matchesFilter(o, filter)), [orders, filter]);
   const countFor = (f: string) => f === 'all' ? orders.length : orders.filter(o => matchesFilter(o, f)).length;
 
-  if (loading) return <div className="p-6">Loading orders...</div>;
+  if (loading) return <div className="">Loading orders...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
         <p className="text-sm text-muted-foreground mt-1">{orders.length} orders — ERP ledger (authoritative){sourceCounts ? ` · ${sourceCounts.erp} ERP + ${sourceCounts.commerce} manual retail + ${sourceCounts.storefront} storefront awaiting an ERP twin` : ''}. Every paid order still needs its manual push in the Orders module — nothing here submits to a supplier on its own.</p>
@@ -400,8 +400,8 @@ export default function OrdersPage() {
 
       {/* Create Retail Order Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowCreateModal(false)}>
-          <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowCreateModal(false)}>
+          <div className="w-full max-w-lg rounded-lg bg-white shadow-xl" onClick={e => e.stopPropagation()}>
             <h2 className="text-lg font-semibold mb-4">Create Retail Order</h2>
             <div className="space-y-3">
               <div>
@@ -648,7 +648,7 @@ export default function OrdersPage() {
           </tbody>
         </table></div>
         {visibleOrders.length === 0 && (
-          <p className="p-8 text-center text-sm text-muted-foreground">No orders in this view.</p>
+          <p className="text-center text-sm text-muted-foreground">No orders in this view.</p>
         )}
       </div>
 
@@ -662,7 +662,7 @@ export default function OrdersPage() {
       )}
 
       {rerouteOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" role="dialog" aria-modal="true">
           <div className="w-full max-w-lg rounded-lg bg-white p-5 shadow-xl">
             <h2 className="text-base font-semibold">Reroute shipment — order {rerouteOrder.label}</h2>
             <p className="text-xs text-muted-foreground mt-1">

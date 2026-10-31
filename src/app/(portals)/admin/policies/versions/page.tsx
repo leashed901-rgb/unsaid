@@ -67,7 +67,7 @@ export default function PolicyVersionsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -84,7 +84,7 @@ export default function PolicyVersionsPage() {
       {loading ? (
         <div className="text-muted-foreground text-[13px]">Loading…</div>
       ) : error ? (
-        <div className="bg-card border border-border rounded-xl p-8 text-center">
+        <div className="bg-card border border-border rounded-xl text-center">
           <p className="text-[14px] font-medium text-foreground">Couldn't load policy versions</p>
           <p className="text-[13px] text-muted-foreground mt-1">{error}</p>
         </div>
@@ -94,7 +94,7 @@ export default function PolicyVersionsPage() {
           <div className="space-y-3">
             <h2 className="text-[15px] font-semibold text-foreground">Marketplace policies</h2>
             {marketplacePolicies.length === 0 ? (
-              <div className="bg-card border border-border rounded-xl p-8 text-center">
+              <div className="bg-card border border-border rounded-xl text-center">
                 <History className="size-8 mx-auto text-muted-foreground/40" />
                 <p className="text-[14px] font-medium text-foreground mt-3">No marketplace policies yet</p>
                 <p className="text-[13px] text-muted-foreground mt-1">
@@ -169,7 +169,7 @@ export default function PolicyVersionsPage() {
               Document Center (History link per policy).
             </p>
             {sitePolicies.length === 0 ? (
-              <div className="bg-card border border-border rounded-xl p-8 text-center">
+              <div className="bg-card border border-border rounded-xl text-center">
                 <p className="text-[14px] font-medium text-foreground">No site policies</p>
                 <p className="text-[13px] text-muted-foreground mt-1">Create a policy first — it will appear here with its last-edited time.</p>
                 <Link href="/admin/docs"

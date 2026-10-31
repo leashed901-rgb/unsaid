@@ -114,7 +114,7 @@ export default function ImpersonationPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <UserSearch className="w-5 h-5" /> Impersonation
@@ -142,7 +142,7 @@ export default function ImpersonationPage() {
       {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
-      <div className="border rounded p-4 mb-6">
+      <div className="border rounded mb-6">
         <h2 className="font-semibold mb-3">Start a session</h2>
         <div className="flex gap-1.5 mb-3 flex-wrap">
           {TYPES.map((t) => (
@@ -203,7 +203,7 @@ export default function ImpersonationPage() {
       {loading ? (
         <p className="text-sm text-muted-foreground mb-6">Loading…</p>
       ) : active.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded p-4 mb-6">No impersonation sessions are active.</p>
+        <p className="text-sm text-muted-foreground border rounded mb-6">No impersonation sessions are active.</p>
       ) : (
         <div className="adm-table-wrap"><table className="adm-table">
           <thead>
@@ -246,7 +246,7 @@ export default function ImpersonationPage() {
 
       <h2 className="font-semibold mb-2">Recent sessions</h2>
       {recent.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded p-4 flex items-start gap-2">
+        <p className="text-sm text-muted-foreground border rounded flex items-start gap-2">
           <Info className="w-4 h-4 mt-0.5" /> No impersonation has ever been recorded for this tenant.
         </p>
       ) : (

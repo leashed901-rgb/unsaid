@@ -255,10 +255,10 @@ export default function FiltersPage() {
   const categoryName = (id: string | null) =>
     id === null ? '—' : data.categories.find((c) => c.id === id)?.name || id;
 
-  if (loading) return <div className="p-6">Loading filters...</div>;
+  if (loading) return <div className="">Loading filters...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Filters</h1>
@@ -280,7 +280,7 @@ export default function FiltersPage() {
         </div>
       )}
 
-      <div className="border border-border rounded-lg p-4 bg-muted/30 text-sm space-y-1">
+      <div className="border border-border rounded-lg bg-muted/30 text-sm space-y-1">
         <p className="font-semibold">This editor writes to the live taxonomy.</p>
         <p className="text-muted-foreground">
           Groups are attributes, values are attribute values, and mappings are assignments on the
@@ -293,7 +293,7 @@ export default function FiltersPage() {
       </div>
 
       {showNewForm && (
-        <div className="border border-border rounded-lg p-4 bg-muted/30 grid grid-cols-3 gap-4">
+        <div className="border border-border rounded-lg bg-muted/30 grid grid-cols-3 gap-4">
           <div className="col-span-2">
             <label className="text-xs font-bold uppercase text-muted-foreground">Name</label>
             <input
@@ -325,7 +325,7 @@ export default function FiltersPage() {
               mappingsForFilter.map((m) => m.category_id).filter((x): x is string => !!x),
             );
             return (
-              <div key={f.id} className="border border-border rounded-lg p-4 space-y-3">
+              <div key={f.id} className="border border-border rounded-lg space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div className="sm:col-span-3">
                     <label className="text-[10px] font-bold uppercase text-muted-foreground">
@@ -414,11 +414,7 @@ export default function FiltersPage() {
                           key={c.id}
                           onClick={() => (selected ? null : mapCategory(f, c.id))}
                           disabled={busy || selected}
-                          className={`px-2 py-1 rounded text-xs border ${
-                            selected
-                              ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40'
-                              : 'bg-white border-border text-foreground hover:bg-muted'
-                          }`}
+                          className={`px-2 py-1 rounded text-xs border ${ selected ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40' : 'bg-white border-border text-foreground hover:bg-muted' }`}
                         >
                           {c.name}
                         </button>
@@ -430,7 +426,7 @@ export default function FiltersPage() {
             );
           })}
           {data.filters.length === 0 && (
-            <div className="border border-border rounded-lg p-6 text-center text-muted-foreground text-sm">
+            <div className="border border-border rounded-lg text-center text-muted-foreground text-sm">
               No filter groups yet. Click “+ Add Filter Group” to create one.
             </div>
           )}
@@ -438,7 +434,7 @@ export default function FiltersPage() {
 
         {/* RIGHT: flat mapping audit */}
         <div className="space-y-3">
-          <div className="border border-border rounded-lg p-4 bg-muted/30">
+          <div className="border border-border rounded-lg bg-muted/30">
             <div className="text-xs font-bold uppercase text-muted-foreground mb-2">
               All mappings ({data.mappings.length})
             </div>

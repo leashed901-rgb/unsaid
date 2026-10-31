@@ -119,7 +119,7 @@ export default function SellerFeedPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <button onClick={() => router.push('/admin/sellers')}
         className="flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer">
         <ArrowLeft className="size-4" /> Back to sellers
@@ -144,9 +144,7 @@ export default function SellerFeedPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer ${
-              tab === t.id ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className={`px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer ${ tab === t.id ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground' }`}
           >
             <t.icon className="size-4" /> {t.label}
           </button>
@@ -170,9 +168,7 @@ export default function SellerFeedPage() {
                 <button
                   key={s}
                   onClick={() => setStatus(s)}
-                  className={`px-3 py-1.5 rounded-lg text-[12px] font-medium capitalize cursor-pointer ${
-                    status === s ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-[12px] font-medium capitalize cursor-pointer ${ status === s ? 'bg-brand-teal/10 text-brand-teal' : 'text-muted-foreground hover:text-foreground' }`}
                 >
                   {s}
                   {s !== 'all' && counts[s as keyof Counts] > 0 ? ` (${counts[s as keyof Counts]})` : ''}

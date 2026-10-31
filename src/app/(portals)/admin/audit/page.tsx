@@ -80,7 +80,7 @@ export default function AuditPage() {
   }, [autoRefresh, load]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -110,11 +110,7 @@ export default function AuditPage() {
                   setStoreKey('');
                   setExpanded(null);
                 }}
-                className={`px-3 py-2 text-[13px] cursor-pointer ${
-                  !storeKey && lens === value
-                    ? 'bg-muted font-semibold text-foreground'
-                    : 'bg-card text-muted-foreground hover:bg-muted/50'
-                }`}
+                className={`px-3 py-2 text-[13px] cursor-pointer ${ !storeKey && lens === value ? 'bg-muted font-semibold text-foreground' : 'bg-card text-muted-foreground hover:bg-muted/50' }`}
               >
                 {label}
               </button>

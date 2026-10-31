@@ -67,7 +67,7 @@ export default function PhotoModerationPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/trust-safety/moderation" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground mb-2">
           <ArrowLeft className="size-3.5" /> Content Moderation
@@ -88,11 +88,7 @@ export default function PhotoModerationPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold border transition-colors cursor-pointer ${
-              tab === t.id
-                ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40'
-                : 'border-border text-muted-foreground hover:text-foreground'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold border transition-colors cursor-pointer ${ tab === t.id ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40' : 'border-border text-muted-foreground hover:text-foreground' }`}
           >
             {t.label} ({t.id === 'all' ? counts.total : counts[t.id as keyof Counts]})
           </button>
@@ -117,7 +113,7 @@ export default function PhotoModerationPage() {
             <div key={p.id} className="bg-card border border-border rounded-xl overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt={p.alt_text || p.listing_title || 'Listing photo'} className="w-full h-44 object-cover bg-muted" />
-              <div className="p-4 space-y-2">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[13px] font-semibold text-foreground truncate">
                     {p.listing_title || 'Unknown listing'}

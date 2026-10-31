@@ -38,7 +38,7 @@ export default function DashboardPage() {
     router.push(`/admin/${section === 'dashboard' ? 'dashboard' : section}`);
   };
 
-  if (loading) return <div className="p-8">Loading dashboard...</div>;
+  if (loading) return <div className="">Loading dashboard...</div>;
 
   return (
     <DashboardView

@@ -158,7 +158,7 @@ export default function AdminOnboardingCasePage() {
       {notice && <div className="mt-4 rounded-lg border bg-muted/40 px-4 py-3 text-sm">{notice}</div>}
 
       {/* Review actions */}
-      <section className="mt-6 rounded-lg border p-4">
+      <section className="mt-6 rounded-lg border">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <ShieldCheck className="size-5" style={{ color: "oklch(0.64 0.088 66)" }} aria-hidden="true" /> Review actions (G13 / G14)
         </h2>
@@ -218,7 +218,7 @@ export default function AdminOnboardingCasePage() {
       </section>
 
       {/* Gates */}
-      <section className="mt-6 rounded-lg border p-4">
+      <section className="mt-6 rounded-lg border">
         <h2 className="text-base font-semibold">Gates</h2>
         {insurance?.checked && (
           <p className={`mt-2 rounded-lg px-3 py-2 text-sm ${insurance.belowFloor ? "adm-badge adm-badge-red" : "adm-badge adm-badge-green"}`}>
@@ -291,7 +291,7 @@ export default function AdminOnboardingCasePage() {
       </section>
 
       {/* Capabilities */}
-      <section className="mt-6 rounded-lg border p-4">
+      <section className="mt-6 rounded-lg border">
         <h2 className="text-base font-semibold">Capabilities{c.type === "veterinarian" ? " — per state" : ""}</h2>
         {caps.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No capability records on this case.</p>
@@ -328,7 +328,7 @@ export default function AdminOnboardingCasePage() {
 
       {/* V31 determination — vet only */}
       {c.type === "veterinarian" && (
-        <section className="mt-6 rounded-lg border p-4">
+        <section className="mt-6 rounded-lg border">
           <h2 className="text-base font-semibold">Employment classification determination (V31)</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Classification comes from the facts of the relationship — the platform records its
@@ -368,13 +368,13 @@ export default function AdminOnboardingCasePage() {
       )}
 
       {/* Case answers */}
-      <section className="mt-6 rounded-lg border p-4">
+      <section className="mt-6 rounded-lg border">
         <h2 className="text-base font-semibold">Case answers</h2>
         <div className="mt-2"><DataBlock data={c.answers} /></div>
       </section>
 
       {/* Events timeline */}
-      <section className="mt-6 rounded-lg border p-4">
+      <section className="mt-6 rounded-lg border">
         <h2 className="text-base font-semibold">Events (append-only)</h2>
         {events.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No events recorded yet.</p>

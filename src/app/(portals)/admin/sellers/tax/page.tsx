@@ -259,7 +259,7 @@ export default function SellerTaxPage() {
   const btn = 'rounded-lg border px-2 py-1 text-[12px] font-medium hover:bg-muted';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/sellers" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
           <ArrowLeft className="size-4" /> Seller Management

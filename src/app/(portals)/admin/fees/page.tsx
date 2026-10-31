@@ -101,7 +101,7 @@ export default function FeesPage() {
   const labelCls = 'block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -135,7 +135,7 @@ export default function FeesPage() {
       )}
 
       {showForm && (
-        <div className="bg-card border border-border rounded-xl p-6">
+        <div className="bg-card border border-border rounded-xl">
           <h2 className="text-[15px] font-semibold text-foreground">New fee schedule</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             <div>

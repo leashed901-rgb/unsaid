@@ -183,7 +183,7 @@ export default function CategoriesPage() {
   const dealPreset: DealTarget[] = dealNode ? [{ kind: 'taxonomy', id: dealNode.id, label: dealNode.name }] : [];
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Categories</h1>

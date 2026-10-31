@@ -43,7 +43,7 @@ export default function PoliciesPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -85,7 +85,7 @@ export default function PoliciesPage() {
       {loading ? (
         <div className="text-muted-foreground text-[13px]">Loading…</div>
       ) : error ? (
-        <div className="bg-card border border-border rounded-xl p-8 text-center">
+        <div className="bg-card border border-border rounded-xl text-center">
           <p className="text-[14px] font-medium text-foreground">Couldn't load policies</p>
           <p className="text-[13px] text-muted-foreground mt-1">{error}</p>
         </div>

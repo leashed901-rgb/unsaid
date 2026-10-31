@@ -24,7 +24,7 @@ export default function AdminProfilePage() {
   const currentUser = useAppStore((s) => s.currentUser);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <UserCog className="size-5" />
@@ -36,7 +36,7 @@ export default function AdminProfilePage() {
         </p>
       </div>
 
-      <section className="rounded-lg border bg-card p-6">
+      <section className="rounded-lg border bg-card">
         <h2 className="mb-4 text-lg font-semibold">Account</h2>
         {currentUser ? (
           <dl className="grid gap-3 text-sm">

@@ -173,7 +173,7 @@ export default function SellerVerificationPage() {
     );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/sellers" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-3.5" /> Seller Management

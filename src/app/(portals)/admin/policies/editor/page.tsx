@@ -176,7 +176,7 @@ export default function PolicyEditorPage() {
   const selected = policies.find((p) => p.id === selectedId) || null;
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-6xl">
       <Link href="/admin/policies" className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
         <ArrowLeft className="h-4 w-4" /> Policies
       </Link>
@@ -198,9 +198,7 @@ export default function PolicyEditorPage() {
         <div className="rounded-xl border border-neutral-200 bg-white p-3">
           <button
             onClick={() => select('new')}
-            className={`mb-2 w-full rounded-lg px-3 py-2 text-left text-sm font-medium ${
-              selectedId === 'new' ? 'bg-brand-teal/10 text-brand-teal' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200'
-            }`}
+            className={`mb-2 w-full rounded-lg px-3 py-2 text-left text-sm font-medium ${ selectedId === 'new' ? 'bg-brand-teal/10 text-brand-teal' : 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200' }`}
           >
             + New draft policy
           </button>
@@ -212,9 +210,7 @@ export default function PolicyEditorPage() {
                 <li key={p.id}>
                   <button
                     onClick={() => select(p.id)}
-                    className={`w-full rounded-lg px-3 py-2 text-left ${
-                      selectedId === p.id ? 'bg-neutral-100' : 'hover:bg-neutral-50'
-                    }`}
+                    className={`w-full rounded-lg px-3 py-2 text-left ${ selectedId === p.id ? 'bg-neutral-100' : 'hover:bg-neutral-50' }`}
                   >
                     <span className="block text-sm font-medium text-neutral-900">{p.title}</span>
                     <span className="block text-xs text-neutral-500">

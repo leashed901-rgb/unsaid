@@ -171,7 +171,7 @@ export default function IdentityGrantsPage() {
   const inputCls = 'w-full border rounded px-2 py-1.5 text-sm';
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <KeyRound className="w-5 h-5" /> Identity Grants
@@ -203,16 +203,14 @@ export default function IdentityGrantsPage() {
       )}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
-      <div className="border rounded p-4 mb-6">
+      <div className="border rounded mb-6">
         <h2 className="font-semibold mb-3">Grant a portal</h2>
         <div className="flex gap-1.5 mb-3 flex-wrap">
           {SCOPES.map((s) => (
             <button
               key={s}
               onClick={() => pickScope(s)}
-              className={`px-3 py-1.5 rounded border text-sm capitalize ${
-                scope === s ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
-              }`}
+              className={`px-3 py-1.5 rounded border text-sm capitalize ${ scope === s ? 'bg-primary text-primary-foreground' : 'hover:bg-muted' }`}
             >
               {s}
             </button>
@@ -312,11 +310,7 @@ export default function IdentityGrantsPage() {
               <span className="text-xs text-muted-foreground">via {g.source || '—'}</span>
               <span className="text-xs text-muted-foreground">{when(g.createdAt)}</span>
               <span
-                className={`ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                  g.status === 'active'
-                    ? 'adm-badge adm-badge-green'
-                    : 'adm-badge adm-badge-red'
-                }`}
+                className={`ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${ g.status === 'active' ? 'adm-badge adm-badge-green' : 'adm-badge adm-badge-red' }`}
               >
                 {g.status}
               </span>

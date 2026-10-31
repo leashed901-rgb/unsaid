@@ -71,7 +71,7 @@ export default function Generated1099KPage({ params }: { params: Promise<{ id: s
       ) : error ? (
         <p className="text-[13px] text-red-600">{error}</p>
       ) : gen ? (
-        <div className="rounded-xl border border-border bg-card p-6 print:border-black">
+        <div className="rounded-xl border border-border bg-card print:border-black">
           <div className="flex items-start justify-between border-b border-border pb-4">
             <div>
               <h1 className="text-[18px] font-bold">Form 1099-K</h1>
@@ -84,12 +84,12 @@ export default function Generated1099KPage({ params }: { params: Promise<{ id: s
           </div>
 
           <div className="grid grid-cols-1 gap-4 py-4 md:grid-cols-2">
-            <div className="rounded-lg border border-border p-4">
+            <div className="rounded-lg border border-border">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Payer</p>
               <p className="mt-1 text-[14px] font-medium">UnSaid Memories (platform)</p>
               <p className="text-[12px] text-muted-foreground">Third-party settlement organization</p>
             </div>
-            <div className="rounded-lg border border-border p-4">
+            <div className="rounded-lg border border-border">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Payee</p>
               <p className="mt-1 text-[14px] font-medium">{gen.seller_name}</p>
               <p className="text-[12px] text-muted-foreground">

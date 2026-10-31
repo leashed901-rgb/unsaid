@@ -91,10 +91,10 @@ export default function AdminDocsVersions({ params }: { params: Promise<{ id: st
     }
   };
 
-  if (loading) return <div className="p-6 text-[13px] text-muted-foreground">Loading versions…</div>;
+  if (loading) return <div className="text-[13px] text-muted-foreground">Loading versions…</div>;
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl">
       <div>
         <Link href={`/admin/docs/article/${id}`} className="inline-flex items-center gap-1 text-[12px] font-semibold text-orange-600 hover:text-orange-700">
           <ChevronLeft className="size-3.5" /> Back to editor
@@ -124,7 +124,7 @@ export default function AdminDocsVersions({ params }: { params: Promise<{ id: st
             const diff = showing ? diffLines(prev?.body || '', v.body || '') : [];
             const changed = diff.filter((d) => d.kind !== 'same').length;
             return (
-              <div key={v.id} className="border border-border rounded-xl p-4 bg-card">
+              <div key={v.id} className="border border-border rounded-xl bg-card">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] font-bold">v{v.version_number}</span>
                   <span className="text-[13px] font-semibold">{v.title}</span>
@@ -150,9 +150,7 @@ export default function AdminDocsVersions({ params }: { params: Promise<{ id: st
                     </p>
                     <div className="max-h-96 overflow-y-auto font-mono text-[12px] leading-relaxed">
                       {diff.map((d, i) => (
-                        <div key={i} className={`px-3 py-0.5 whitespace-pre-wrap break-words ${
-                          d.kind === 'add' ? 'bg-green-50 text-green-900' : d.kind === 'del' ? 'adm-badge adm-badge-red' : 'text-muted-foreground'
-                        }`}>
+                        <div key={i} className={`px-3 py-0.5 whitespace-pre-wrap break-words ${ d.kind === 'add' ? 'bg-green-50 text-green-900' : d.kind === 'del' ? 'adm-badge adm-badge-red' : 'text-muted-foreground' }`}>
                           <span className="mr-2 select-none opacity-60">{d.kind === 'add' ? '+' : d.kind === 'del' ? '−' : ' '}</span>
                           {d.text || ' '}
                         </div>

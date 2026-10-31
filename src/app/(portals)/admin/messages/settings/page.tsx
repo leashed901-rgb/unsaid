@@ -607,7 +607,7 @@ export default function SupportConfigPage() {
   const active = TABS.find((t) => t.key === tab) ?? TABS[0];
 
   return (
-    <div className="mx-auto max-w-6xl p-4 lg:p-6">
+    <div className="mx-auto max-w-6xl lg:">
       <div className="mb-4 flex items-center gap-3">
         <Link href="/admin/messages" className="flex items-center gap-1 text-[13px] text-neutral-500 hover:text-neutral-700">
           <ArrowLeft className="h-4 w-4" /> Support Desk

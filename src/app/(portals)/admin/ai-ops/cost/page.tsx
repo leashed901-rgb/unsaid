@@ -125,7 +125,7 @@ export default function AiCostPage() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -174,7 +174,7 @@ export default function AiCostPage() {
         <div className="text-muted-foreground text-[13px]">Loading…</div>
       ) : data ? (
         <>
-          <div className="bg-card border border-border rounded-xl p-6">
+          <div className="bg-card border border-border rounded-xl">
             <p className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">Total spend (30d)</p>
             <p className="text-3xl font-semibold tracking-tight text-foreground mt-2">{fmt(data.total30d)}</p>
             <p className="text-[12px] text-muted-foreground mt-1">
@@ -188,7 +188,7 @@ export default function AiCostPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card border border-border rounded-xl">
               <h2 className="text-[14px] font-semibold text-foreground">Monthly budget</h2>
               {data.budget.state === 'not_set' ? (
                 <p className="text-[13px] text-muted-foreground mt-2">
@@ -229,7 +229,7 @@ export default function AiCostPage() {
             </div>
 
             {data.byTenant !== null && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card border border-border rounded-xl">
                 <h2 className="text-[14px] font-semibold text-foreground">Per-tenant cost (30d)</h2>
                 <p className="text-[12px] text-muted-foreground mt-1">
                   Platform view — every tenant's recorded AI usage. Shown only on the platform tenant's seat.
@@ -249,7 +249,7 @@ export default function AiCostPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card border border-border rounded-xl">
               <h2 className="text-[14px] font-semibold text-foreground flex items-center gap-2">
                 <Cpu className="size-4" /> By model
               </h2>
@@ -262,7 +262,7 @@ export default function AiCostPage() {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card border border-border rounded-xl">
               <h2 className="text-[14px] font-semibold text-foreground flex items-center gap-2">
                 <Layers className="size-4" /> By feature
               </h2>
@@ -307,7 +307,7 @@ export default function AiCostPage() {
         </>
       ) : null}
 
-      <div className="bg-muted/50 border border-border rounded-xl p-4">
+      <div className="bg-muted/50 border border-border rounded-xl">
         <p className="text-[13px] text-muted-foreground">
           Cost is computed from rows in <span className="font-mono text-[12px]">ai_invocations</span>. Log a call
           with the button above or POST to <span className="font-mono text-[12px]">/api/admin/ai-ops/invocations</span> so

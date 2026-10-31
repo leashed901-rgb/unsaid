@@ -83,7 +83,7 @@ export default function AiFunctionsPage() {
     s === 'applied' ? 'default' : s === 'dismissed' ? 'destructive' : s === 'recorded' ? 'secondary' : 'outline';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Bot className="size-6" /> AI Functions
@@ -161,7 +161,7 @@ export default function AiFunctionsPage() {
           ) : (
             <div className="space-y-3">
               {fnTasks.map((t) => (
-                <div key={t.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
+                <div key={t.id} className="bg-card border border-border rounded-xl space-y-2">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <p className="text-[13px] font-medium text-foreground">
                       {t.subject_label ?? (t.subject_type ? `${t.subject_type} ${t.subject_id ?? ''}` : 'No subject')}

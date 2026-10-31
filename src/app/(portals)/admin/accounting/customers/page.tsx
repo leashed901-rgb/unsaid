@@ -47,7 +47,7 @@ export default function AccountingCustomersPage() {
 
   return (
     <div className="flex flex-col w-full bg-background text-foreground">
-      <div className="p-6 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Accounting — Customers</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
@@ -62,7 +62,7 @@ export default function AccountingCustomersPage() {
           type="text"
         />
       </div>
-      <div className="p-6">
+      <div className="">
         {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mb-4">{error}</div>}
         <div className="border border-border rounded-xl overflow-x-auto bg-card">
           <div className="adm-table-wrap"><table className="adm-table">
@@ -80,9 +80,9 @@ export default function AccountingCustomersPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr><td colSpan={8} className="p-8 text-center text-muted-foreground">Loading AR customers…</td></tr>
+                <tr><td colSpan={8} className="text-center text-muted-foreground">Loading AR customers…</td></tr>
               ) : shown.length === 0 ? (
-                <tr><td colSpan={8} className="p-8 text-center text-muted-foreground">No AR customers match.</td></tr>
+                <tr><td colSpan={8} className="text-center text-muted-foreground">No AR customers match.</td></tr>
               ) : shown.map((c) => (
                 <tr key={c.id} className="hover:bg-accent/50">
                   <td className="p-3 border-r border-border font-semibold tabular-nums">{c.customerNumber}</td>

@@ -461,7 +461,7 @@ export default function PromotionsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 flex items-center gap-2 text-muted-foreground">
+      <div className="flex items-center gap-2 text-muted-foreground">
         <Loader2 className="size-4 animate-spin" />
         Loading promotions...
       </div>
@@ -469,7 +469,7 @@ export default function PromotionsPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="sm: space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -515,9 +515,7 @@ export default function PromotionsPage() {
             {promotions.map((p) => (
               <tr
                 key={p.id}
-                className={`border-t border-border hover:bg-muted/50 ${
-                  selectedPromoId === p.id ? 'bg-muted/40' : ''
-                }`}
+                className={`border-t border-border hover:bg-muted/50 ${ selectedPromoId === p.id ? 'bg-muted/40' : '' }`}
               >
                 <td className="p-3">
                   <button
@@ -546,11 +544,7 @@ export default function PromotionsPage() {
                   <button
                     onClick={() => togglePromoActive(p)}
                     disabled={busy}
-                    className={`px-2 py-1 rounded text-xs font-semibold ${
-                      p.active
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-muted text-muted-foreground'
-                    }`}
+                    className={`px-2 py-1 rounded text-xs font-semibold ${ p.active ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground' }`}
                   >
                     {p.active ? 'Active' : 'Inactive'}
                   </button>
@@ -592,7 +586,7 @@ export default function PromotionsPage() {
             ))}
             {promotions.length === 0 && (
               <tr>
-                <td colSpan={11} className="p-6 text-center text-muted-foreground">
+                <td colSpan={11} className="text-center text-muted-foreground">
                   No promotions yet. Click <span className="font-semibold">+ Add Promotion</span>{' '}
                   to create your first.
                 </td>
@@ -671,11 +665,7 @@ export default function PromotionsPage() {
                   </td>
                   <td className="p-3">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${
-                        c.status === 'active'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${ c.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground' }`}
                     >
                       {c.status}
                     </span>
@@ -711,7 +701,7 @@ export default function PromotionsPage() {
               ))}
               {coupons.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                  <td colSpan={6} className="text-center text-muted-foreground">
                     No coupons yet. Click <span className="font-semibold">+ Add Coupon</span> to
                     create your first.
                   </td>
@@ -778,8 +768,8 @@ function PromotionForm({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">
             {editing ? 'Edit Promotion' : 'New Promotion'}
@@ -1000,8 +990,8 @@ function CouponForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold">{editing ? 'Edit Coupon' : 'New Coupon'}</h2>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground">

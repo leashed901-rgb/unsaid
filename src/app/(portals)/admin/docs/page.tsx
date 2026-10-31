@@ -119,11 +119,11 @@ export default function AdminDocsIndex() {
 
   const audienceLabel = (slug: string) => audiences.find((x) => x.slug === slug)?.label || slug;
 
-  if (loading) return <div className="p-6 text-[13px] text-muted-foreground">Loading Document Center…</div>;
+  if (loading) return <div className="text-[13px] text-muted-foreground">Loading Document Center…</div>;
 
   if (missing) {
     return (
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><BookOpen className="size-6" /> Document Center</h1>
         <div className="bg-card border border-border rounded-xl p-10 text-center max-w-xl">
           <BookOpen className="size-10 mx-auto text-muted-foreground/40" />
@@ -135,7 +135,7 @@ export default function AdminDocsIndex() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
@@ -162,7 +162,7 @@ export default function AdminDocsIndex() {
         </div>
       </div>
 
-      {error && <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-[13px] text-red-800">{error}</div>}
+      {error && <div className="bg-red-50 border border-red-200 rounded-xl text-[13px] text-red-800">{error}</div>}
 
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

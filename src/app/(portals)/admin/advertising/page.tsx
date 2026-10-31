@@ -244,23 +244,23 @@ export default function AdvertisingConsolePage() {
 
       {overview && (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border p-4">
+          <div className="rounded-xl border">
             <div className="text-2xl font-semibold">{overview.review_queue.preflight}</div>
             <div className="text-xs text-muted-foreground">
               Campaigns in review{overview.review_queue.special > 0 ? ` · ${overview.review_queue.special} with a special-category declaration` : ''}
             </div>
           </div>
-          <div className="rounded-xl border p-4">
+          <div className="rounded-xl border">
             <div className="text-2xl font-semibold">{overview.review_queue.creatives}</div>
             <div className="text-xs text-muted-foreground">Creatives awaiting approval</div>
           </div>
-          <div className="rounded-xl border p-4">
+          <div className="rounded-xl border">
             <div className="text-2xl font-semibold">{Number(overview.today.impressions).toLocaleString('en-US')}</div>
             <div className="text-xs text-muted-foreground">
               Impressions today · {money(Number(overview.today.spend_cents))} spent
             </div>
           </div>
-          <div className="rounded-xl border p-4">
+          <div className="rounded-xl border">
             <div className="text-2xl font-semibold">
               {overview.house.active}/{overview.house.campaigns}
             </div>
@@ -294,7 +294,7 @@ export default function AdvertisingConsolePage() {
             {queue?.campaigns.length === 0 && <p className="mt-3 text-sm">Nothing is waiting. </p>}
             <div className="mt-3 space-y-3">
               {queue?.campaigns.map((c) => (
-                <div key={c.id} className="rounded-xl border p-4">
+                <div key={c.id} className="rounded-xl border">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{c.name}</span>
                     <span className="rounded-full border px-2 py-0.5 text-xs">{c.tier_code}</span>
@@ -345,7 +345,7 @@ export default function AdvertisingConsolePage() {
             {queue?.creatives.length === 0 && <p className="mt-3 text-sm">Nothing is waiting.</p>}
             <div className="mt-3 space-y-3">
               {queue?.creatives.map((c) => (
-                <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-4">
+                <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border">
                   {c.asset_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={c.asset_url} alt="" className="h-12 w-12 rounded-lg object-cover" />
@@ -400,7 +400,7 @@ export default function AdvertisingConsolePage() {
           </label>
           <div className="mt-3 space-y-3">
             {campaigns?.map((c) => (
-              <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-xl border p-4">
+              <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-xl border">
                 <span className="font-medium">{c.name}</span>
                 <span className="rounded-full border px-2 py-0.5 text-xs">{c.status}</span>
                 <span className="rounded-full border px-2 py-0.5 text-xs">{c.tier_code}</span>
@@ -454,7 +454,7 @@ export default function AdvertisingConsolePage() {
             nothing is deleted, and reactivation restores them.
           </p>
           {advertisers?.map((a) => (
-            <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border p-4">
+            <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-xl border">
               <span className="font-medium">{a.display_name ?? 'Advertiser'}</span>
               {a.is_system && <span className="rounded-full border px-2 py-0.5 text-xs">House</span>}
               <span className="rounded-full border px-2 py-0.5 text-xs">{a.status}</span>
@@ -483,7 +483,7 @@ export default function AdvertisingConsolePage() {
       {tab === 'Creatives' && (
         <div className="mt-6 space-y-3">
           {creatives?.map((c) => (
-            <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-4">
+            <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border">
               {c.asset_url && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.asset_url} alt="" className="h-12 w-12 rounded-lg object-cover" />
@@ -571,7 +571,7 @@ export default function AdvertisingConsolePage() {
             placement renders on one page.
           </p>
           {placements?.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-xl border p-4">
+            <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-xl border">
               <span className="font-medium">{p.name}</span>
               <span className="rounded-full border px-2 py-0.5 text-xs">{p.code}</span>
               <span className="rounded-full border px-2 py-0.5 text-xs">{p.active ? 'active' : 'inactive'}</span>
@@ -603,7 +603,7 @@ export default function AdvertisingConsolePage() {
             page never renders an empty slot. House campaigns are priced at 0 and never billed.
           </p>
           {house?.campaigns.map((c) => (
-            <div key={c.id} className="rounded-xl border p-4">
+            <div key={c.id} className="rounded-xl border">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{c.name}</span>
                 <span className="rounded-full border px-2 py-0.5 text-xs">{c.status}</span>

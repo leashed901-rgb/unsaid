@@ -64,7 +64,7 @@ export default function MessageFlagsPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/trust-safety/moderation" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground mb-2">
           <ArrowLeft className="size-3.5" /> Content Moderation
@@ -138,7 +138,7 @@ export default function MessageFlagsPage() {
 
       <Link
         href="/admin/trust-safety/moderation/ai-review"
-        className="block bg-card border border-border rounded-xl p-6 hover:border-foreground/30 transition-colors group"
+        className="block bg-card border border-border rounded-xl hover:border-foreground/30 transition-colors group"
       >
         <div className="flex items-center justify-between">
           <Bot className="size-5 text-muted-foreground" />

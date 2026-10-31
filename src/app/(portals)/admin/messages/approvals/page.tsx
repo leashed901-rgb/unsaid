@@ -150,7 +150,7 @@ export default function SupportApprovalsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl">
       <Link href="/admin/messages" className="inline-flex items-center gap-1 text-[13px] text-neutral-500 hover:text-neutral-800">
         <ChevronLeft className="h-4 w-4" /> Support desk
       </Link>

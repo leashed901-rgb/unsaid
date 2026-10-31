@@ -161,13 +161,13 @@ export default function FranchiseDetailPage() {
     }
   };
 
-  if (loading) return <div className="p-6"><p className="text-[13px] text-muted-foreground">Loading franchise…</p></div>;
+  if (loading) return <div className=""><p className="text-[13px] text-muted-foreground">Loading franchise…</p></div>;
   if (error && !data) throw new Error(error);
   if (!data) return null;
   const t = data.tenant;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/franchise" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-3.5" /> All franchises
@@ -184,7 +184,7 @@ export default function FranchiseDetailPage() {
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">{error}</div>}
       {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-700">{notice}</div>}
 
-      <section className="rounded-xl border border-border bg-card p-4 space-y-4">
+      <section className="rounded-xl border border-border bg-card space-y-4">
         <h2 className="text-sm font-semibold text-foreground">Identity, domain &amp; branding</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <div><label className={labelCls}>Name</label><input className={inputCls} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -221,7 +221,7 @@ export default function FranchiseDetailPage() {
         </button>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <section className="rounded-xl border border-border bg-card space-y-3">
         <h2 className="text-sm font-semibold text-foreground">Owner</h2>
         {data.owner ? (
           <div className="text-[13px] text-muted-foreground space-y-1">
@@ -238,7 +238,7 @@ export default function FranchiseDetailPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <section className="rounded-xl border border-border bg-card space-y-3">
         <h2 className="text-sm font-semibold text-foreground">Website</h2>
         <div className="text-[13px] text-muted-foreground space-y-1">
           <p>
@@ -261,7 +261,7 @@ export default function FranchiseDetailPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4 space-y-4">
+      <section className="rounded-xl border border-border bg-card space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Module entitlements</h2>
           <p className="text-[12px] text-muted-foreground mt-1">
@@ -300,7 +300,7 @@ export default function FranchiseDetailPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <section className="rounded-xl border border-border bg-card space-y-3">
         <h2 className="text-sm font-semibold text-foreground">Locations ({data.locations.length})</h2>
         {data.locations.length === 0 ? (
           <p className="text-[13px] text-muted-foreground">No locations recorded.</p>

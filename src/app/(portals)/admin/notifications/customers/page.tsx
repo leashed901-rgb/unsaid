@@ -83,7 +83,7 @@ export default function CustomerBroadcastPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-xl font-semibold flex items-center gap-2">
           <Megaphone className="w-5 h-5" /> Broadcast to Customers
@@ -109,7 +109,7 @@ export default function CustomerBroadcastPage() {
       {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
       {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
 
-      <div className="border rounded p-4 mb-6">
+      <div className="border rounded mb-6">
         <div className="grid gap-3">
           <label className="block">
             <span className="text-xs uppercase text-muted-foreground">Title (required)</span>
@@ -163,7 +163,7 @@ export default function CustomerBroadcastPage() {
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : broadcasts.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded p-4">No customer broadcasts have been sent for this tenant.</p>
+        <p className="text-sm text-muted-foreground border rounded">No customer broadcasts have been sent for this tenant.</p>
       ) : (
         <div className="adm-table-wrap"><table className="adm-table">
           <thead>

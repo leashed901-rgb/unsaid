@@ -74,7 +74,7 @@ export default function SellerAdvertisingQueuePage() {
   const pending = rows?.filter((r) => r.status === 'pending').length ?? 0;
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto max-w-5xl">
       <div className="mb-6 flex items-start justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-neutral-900">
@@ -101,7 +101,7 @@ export default function SellerAdvertisingQueuePage() {
       {rows === null && !error && <p className="text-sm text-neutral-500">Loading the queue…</p>}
 
       {rows !== null && rows.length === 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
+        <div className="rounded-xl border border-neutral-200 bg-white text-sm text-neutral-500">
           No seller has enrolled for advertising yet. Enrollments appear here the moment a
           seller submits one from their Advertising page.
         </div>
@@ -129,13 +129,7 @@ export default function SellerAdvertisingQueuePage() {
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
-                    row.status === 'approved'
-                      ? 'adm-badge adm-badge-green'
-                      : row.status === 'declined'
-                        ? 'adm-badge adm-badge-red'
-                        : 'bg-amber-50 text-amber-700'
-                  }`}
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${ row.status === 'approved' ? 'adm-badge adm-badge-green' : row.status === 'declined' ? 'adm-badge adm-badge-red' : 'bg-amber-50 text-amber-700' }`}
                 >
                   {row.status}
                 </span>

@@ -100,7 +100,7 @@ export default function PolicyPrecedencePage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto max-w-5xl">
       <Link href="/admin/policies" className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
         <ArrowLeft className="h-4 w-4" /> Policies
       </Link>

@@ -48,7 +48,7 @@ export default function FranchiseListPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -73,7 +73,7 @@ export default function FranchiseListPage() {
       {loading ? (
         <p className="text-[13px] text-muted-foreground">Loading franchises…</p>
       ) : rows.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-6">
+        <div className="rounded-xl border border-border bg-card">
           <p className="text-[13px] text-muted-foreground">
             No franchise tenants yet. Use <span className="font-medium text-foreground">New franchise</span> to
             provision the first one — it creates the tenant, its owner, its module entitlements,

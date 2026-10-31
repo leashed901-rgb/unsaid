@@ -134,7 +134,7 @@ export default function RemediationPlansPage() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       <Link href="/admin/sellers" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:underline">
         <ArrowLeft className="w-3.5 h-3.5" /> Seller Management
       </Link>
@@ -157,7 +157,7 @@ export default function RemediationPlansPage() {
       {msg && <p className="text-xs mt-3 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />{msg}</p>}
 
       {showForm && (
-        <section className="border mt-4 p-4 space-y-3 bg-card">
+        <section className="border mt-4 space-y-3 bg-card">
           <h2 className="text-sm font-semibold">Put a seller on a remediation plan</h2>
           <div className="grid sm:grid-cols-2 gap-3 text-xs">
             <label className="flex flex-col gap-1">
@@ -235,9 +235,9 @@ export default function RemediationPlansPage() {
             </tr>
           </thead>
           <tbody>
-            {loading && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Loading…</td></tr>}
+            {loading && <tr><td colSpan={6} className="text-center text-muted-foreground">Loading…</td></tr>}
             {!loading && shown.length === 0 && (
-              <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">
+              <tr><td colSpan={6} className="text-center text-muted-foreground">
                 No remediation plans {statusFilter !== 'all' ? `with status “${statusFilter}” ` : ''}recorded. Plans opened from this desk appear here.
               </td></tr>
             )}

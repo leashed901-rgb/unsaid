@@ -125,7 +125,7 @@ export default function AiOpsOperatorPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -209,7 +209,7 @@ export default function AiOpsOperatorPage() {
               </span>
             </h2>
             {data.detections.length === 0 ? (
-              <div className="bg-card border border-border rounded-xl p-8 text-center text-[13px] text-muted-foreground">
+              <div className="bg-card border border-border rounded-xl text-center text-[13px] text-muted-foreground">
                 No open detections. The scanner finds what the recorded facts support — an empty list here means
                 the current facts raise no signal, not that the scanner is off.
               </div>

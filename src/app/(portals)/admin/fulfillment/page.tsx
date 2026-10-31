@@ -182,7 +182,7 @@ export default function FulfillmentPage() {
   const navigate = (s: DawgNavSection) => router.push(`/admin/${s === 'dashboard' ? 'dashboard' : s}`);
   const viewOrder = (id: string) => { window.location.assign(`/admin/order-details?id=${id}`); };
 
-  if (loading) return <div className="p-6 text-muted-foreground">Loading fulfillment queue…</div>;
+  if (loading) return <div className="text-muted-foreground">Loading fulfillment queue…</div>;
 
   const activeOrders = stageOrders(activeStage);
   const queueCurrentOrder = labelQueue ? orders.find((x) => x.id === labelQueue.ids[labelQueue.index]) : undefined;
@@ -246,7 +246,7 @@ export default function FulfillmentPage() {
       </div>
 
       {/* Queue body */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className="flex-1 overflow-y-auto sm:">
         {activeOrders.length === 0 ? (
           <div className="text-center py-12">
             <CheckCircle2 className="size-10 mx-auto text-muted-foreground/30" />
@@ -260,7 +260,7 @@ export default function FulfillmentPage() {
               const age = order.createdAt ? Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 3600000) : 0;
               const isRush = age > 24;
               return (
-                <div key={order.id} className="border border-border bg-card rounded-lg p-4 hover:shadow-sm transition-shadow">
+                <div key={order.id} className="border border-border bg-card rounded-lg hover:shadow-sm transition-shadow">
                   <div className="flex items-start justify-between gap-4">
                     {/* Left: order info */}
                     <div className="flex-1 min-w-0">

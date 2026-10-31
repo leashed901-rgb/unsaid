@@ -316,7 +316,7 @@ export default function BrandRegistryPage() {
         <strong>Brand opt-out list: established.</strong> {optOutNote}
       </div>
 
-      <div className="mb-6 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+      <div className="mb-6 rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
         <h2 className="mb-1 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
           Opt-out claims queue
           {claimCounts && (
@@ -412,7 +412,7 @@ export default function BrandRegistryPage() {
         )}
       </div>
 
-      <div className="mb-6 rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+      <div className="mb-6 rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
         <h2 className="mb-1 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
           Trademark verification — recorded review
           {tmData && (

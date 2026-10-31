@@ -184,7 +184,7 @@ export default async function CatalogAdminPage({
       </div>
 
       <div className="grid grid-cols-[260px_1fr] items-start gap-4">
-        <div className="rounded-lg border border-border bg-card p-4">
+        <div className="rounded-lg border border-border bg-card">
           <div className="font-display mb-1.5 text-[15px] font-bold">Categories</div>
           <ul className="m-0 list-none pl-3.5">
             <li className="text-[13px] leading-7">
@@ -353,7 +353,7 @@ export default async function CatalogAdminPage({
               ))}
             </tbody>
           </table></div>
-          {result.rows.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No products in this view.</div>}
+          {result.rows.length === 0 && <div className="text-center text-sm text-muted-foreground">No products in this view.</div>}
 
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 border-t border-border p-3">

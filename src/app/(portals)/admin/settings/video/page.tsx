@@ -196,10 +196,10 @@ export default function VideoSettingsPage() {
     setClearing(false);
   };
 
-  if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading video settings…</div>;
+  if (loading) return <div className="text-sm text-muted-foreground">Loading video settings…</div>;
 
   return (
-    <div className="p-8 max-w-2xl">
+    <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-1">Telemedicine Video Settings</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Plug in the video provider this tenant uses for telemedicine visits. Credentials are
@@ -231,7 +231,7 @@ export default function VideoSettingsPage() {
         </div>
       )}
 
-      <div className="border border-border rounded p-4 mb-6">
+      <div className="border border-border rounded mb-6">
         <h2 className="text-sm font-semibold mb-3">Provider</h2>
         <div className="space-y-2 mb-5">
           <label className="flex items-center gap-2 text-sm">
@@ -328,7 +328,7 @@ export default function VideoSettingsPage() {
         )}
       </div>
 
-      <div className="border border-border rounded p-4 mb-6">
+      <div className="border border-border rounded mb-6">
         <h2 className="text-sm font-semibold mb-1">Consult pricing</h2>
         <p className="text-xs text-muted-foreground mb-4">
           The fee a pet owner is quoted for a telemedicine consult. You set the price; it is

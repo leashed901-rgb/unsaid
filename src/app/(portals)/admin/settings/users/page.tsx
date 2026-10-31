@@ -492,7 +492,7 @@ export default function UsersPermissionsPage() {
   const selected = roster.find((r) => r.id === selectedId);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Users & Permissions</h1>
@@ -520,9 +520,9 @@ export default function UsersPermissionsPage() {
             </select>
           </div>
           <div className="max-h-[70vh] overflow-y-auto">
-            {loading && <div className="p-4 text-sm text-muted-foreground">Loading…</div>}
+            {loading && <div className="text-sm text-muted-foreground">Loading…</div>}
             {!loading && filteredRoster.length === 0 && (
-              <div className="p-4 text-sm text-muted-foreground">No users found.</div>
+              <div className="text-sm text-muted-foreground">No users found.</div>
             )}
             {filteredRoster.map((r) => (
               <button key={r.id}
@@ -548,7 +548,7 @@ export default function UsersPermissionsPage() {
         </div>
 
         {/* Editor */}
-        <div className="lg:col-span-2 border border-border rounded-lg p-4">
+        <div className="lg:col-span-2 border border-border rounded-lg">
           {!editing && (
             <div className="text-sm text-muted-foreground py-12 text-center">
               Select a user, or create a new one.

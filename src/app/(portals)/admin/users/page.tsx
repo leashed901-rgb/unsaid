@@ -132,13 +132,7 @@ export default async function AdminUsersPage() {
                   </td>
                   <td>
                     <span
-                      className={`adm-badge ${
-                        status === "Active"
-                          ? "adm-badge-green"
-                          : status === "Invited"
-                            ? "adm-badge-amber"
-                            : "adm-badge-red"
-                      }`}
+                      className={`adm-badge ${ status === "Active" ? "adm-badge-green" : status === "Invited" ? "adm-badge-amber" : "adm-badge-red" }`}
                     >
                       {status}
                     </span>

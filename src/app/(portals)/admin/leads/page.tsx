@@ -159,7 +159,7 @@ export default function LeadsPage() {
 
   if (missing) {
     return (
-      <div className="p-8">
+      <div className="">
         <h1 className="text-xl font-bold">Leads</h1>
         <p className="mt-2 text-sm text-neutral-500">
           The <code>crm_leads</code> table has not been created yet. Run the SQL from the 2.4 gaps package in the Supabase SQL Editor.
@@ -169,7 +169,7 @@ export default function LeadsPage() {
   }
 
   return (
-    <div className="p-6">
+    <div className="">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
@@ -194,11 +194,7 @@ export default function LeadsPage() {
           <button
             key={s}
             onClick={() => setStatus(s)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-              status === s
-                ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal'
-                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
-            }`}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${ status === s ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300' }`}
           >
             {s.replace('_', ' ')} ({counts[s] ?? 0})
           </button>
@@ -257,8 +253,8 @@ export default function LeadsPage() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setSelected(null)}>
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold">{selected.contact_name}</h2>
             <p className="text-sm text-neutral-500">{selected.email}{selected.phone ? ` · ${selected.phone}` : ''}</p>
             {selected.notes && <p className="mt-3 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-800">{selected.notes}</p>}
@@ -271,11 +267,7 @@ export default function LeadsPage() {
                     key={s}
                     onClick={() => save({ status: s })}
                     disabled={saving}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-                      selected.status === s
-                        ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal'
-                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
-                    }`}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${ selected.status === s ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300' }`}
                   >
                     {s.replace('_', ' ')}
                   </button>
@@ -321,11 +313,7 @@ export default function LeadsPage() {
                     key={o.value}
                     onClick={() => save({ booking_outcome: o.value, ...(o.value === 'lost' ? {} : { lost_reason: null }) } as Partial<Lead>)}
                     disabled={saving}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                      selected.booking_outcome === o.value
-                        ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal'
-                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
-                    }`}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${ selected.booking_outcome === o.value ? 'bg-brand-teal/10 text-brand-teal dark:bg-brand-teal/20 dark:text-brand-teal' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300' }`}
                   >
                     {o.label}
                   </button>
@@ -340,11 +328,7 @@ export default function LeadsPage() {
                         key={r.value}
                         onClick={() => save({ booking_outcome: 'lost', lost_reason: r.value } as Partial<Lead>)}
                         disabled={saving}
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                          selected.lost_reason === r.value
-                            ? 'bg-red-600 text-white'
-                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'
-                        }`}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${ selected.lost_reason === r.value ? 'bg-red-600 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300' }`}
                       >
                         {r.label}
                       </button>

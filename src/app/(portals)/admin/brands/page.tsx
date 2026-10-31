@@ -223,10 +223,10 @@ export default function BrandsPage() {
     }
   }
 
-  if (loading) return <div className="p-6">Loading brands...</div>;
+  if (loading) return <div className="">Loading brands...</div>;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Brands</h1>
@@ -287,11 +287,7 @@ export default function BrandsPage() {
                   <button
                     onClick={() => toggleActive(b)}
                     disabled={busy}
-                    className={`px-2 py-1 rounded text-xs font-semibold ${
-                      b.is_active
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-muted text-muted-foreground'
-                    }`}
+                    className={`px-2 py-1 rounded text-xs font-semibold ${ b.is_active ? 'bg-green-100 text-green-700' : 'bg-muted text-muted-foreground' }`}
                   >
                     {b.is_active ? 'Active' : 'Inactive'}
                   </button>
@@ -316,7 +312,7 @@ export default function BrandsPage() {
             ))}
             {brands.length === 0 && (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                <td colSpan={7} className="text-center text-muted-foreground">
                   No brands yet.
                 </td>
               </tr>
@@ -326,8 +322,8 @@ export default function BrandsPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">{editBrand ? 'Edit Brand' : 'New Brand'}</h2>
               <button

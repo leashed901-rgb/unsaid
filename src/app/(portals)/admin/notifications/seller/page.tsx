@@ -120,7 +120,7 @@ export default function AdminSellerNotificationsPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
@@ -141,7 +141,7 @@ export default function AdminSellerNotificationsPage() {
       </div>
 
       {loadError ? (
-        <div className="bg-card border border-border rounded-lg p-4 flex items-start gap-2 text-[13px] text-foreground">
+        <div className="bg-card border border-border rounded-lg flex items-start gap-2 text-[13px] text-foreground">
           <AlertCircle className="size-4 mt-0.5 shrink-0" />
           <span>{loadError}</span>
         </div>
@@ -201,11 +201,7 @@ export default function AdminSellerNotificationsPage() {
                 role="tab"
                 aria-selected={audience === value}
                 onClick={() => { setAudience(value); setConfirming(false); }}
-                className={`px-3 py-2 text-[13px] cursor-pointer ${
-                  audience === value
-                    ? 'bg-muted font-semibold text-foreground'
-                    : 'bg-card text-muted-foreground hover:bg-muted/50'
-                }`}
+                className={`px-3 py-2 text-[13px] cursor-pointer ${ audience === value ? 'bg-muted font-semibold text-foreground' : 'bg-card text-muted-foreground hover:bg-muted/50' }`}
               >
                 {label}
               </button>

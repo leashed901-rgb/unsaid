@@ -286,7 +286,7 @@ export default async function AdminProductsPage({
             ))}
           </tbody>
         </table></div>
-        {result.rows.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No products found.</div>}
+        {result.rows.length === 0 && <div className="text-center text-sm text-muted-foreground">No products found.</div>}
 
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-2 border-t border-border p-3">

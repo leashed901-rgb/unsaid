@@ -68,7 +68,7 @@ export default function ReviewModerationPage() {
     r.is_published ? 'Visible' : r.status === 'rejected' ? 'Rejected' : 'Pending';
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/admin/trust-safety" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground mb-2">
           <ArrowLeft className="size-3.5" /> Trust & Safety
@@ -109,11 +109,7 @@ export default function ReviewModerationPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold border transition-colors cursor-pointer ${
-              tab === t.id
-                ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40'
-                : 'border-border text-muted-foreground hover:text-foreground'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold border transition-colors cursor-pointer ${ tab === t.id ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40' : 'border-border text-muted-foreground hover:text-foreground' }`}
           >
             {t.label} ({t.id === 'all' ? counts.total : counts[t.id as keyof Counts]})
           </button>
@@ -145,13 +141,7 @@ export default function ReviewModerationPage() {
                       <Star className="size-3.5" /> {r.rating}/5
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                        derivedState(r) === 'Visible'
-                          ? 'bg-green-100 text-green-700'
-                          : derivedState(r) === 'Rejected'
-                            ? 'adm-badge adm-badge-red'
-                            : 'adm-badge adm-badge-amber'
-                      }`}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${ derivedState(r) === 'Visible' ? 'bg-green-100 text-green-700' : derivedState(r) === 'Rejected' ? 'adm-badge adm-badge-red' : 'adm-badge adm-badge-amber' }`}
                     >
                       {derivedState(r)}
                     </span>

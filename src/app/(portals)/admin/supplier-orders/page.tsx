@@ -54,7 +54,7 @@ export default function SupplierOrdersPage() {
   const setF = (id: string, k: string, v: string) => setFields((s) => ({ ...s, [`${id}:${k}`]: v }));
 
   return (
-    <div className="p-4 sm:p-6 space-y-4">
+    <div className="sm: space-y-4">
       <div className="flex items-center gap-2">
         <Truck className="size-5 text-muted-foreground" />
         <h1 className="text-2xl font-semibold tracking-tight">Supplier Orders</h1>
@@ -75,7 +75,7 @@ export default function SupplierOrdersPage() {
       {msg && <div className="text-sm text-destructive">{msg}</div>}
       {rows.length === 0 && <div className="text-sm text-muted-foreground py-8">Nothing here.</div>}
       {rows.map((o) => (
-        <div key={o.id} className="rounded-lg border bg-card p-4 space-y-3">
+        <div key={o.id} className="rounded-lg border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-semibold">{o.supplier_name || o.supplier_id}</div>
