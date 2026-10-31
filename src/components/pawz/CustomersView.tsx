@@ -5,9 +5,9 @@ import Image from 'next/image';
 import { Customer, CustomerFullProfile } from '@/lib/types';
 import { CustomerDetailsView } from './CustomerDetailsView';
 import { QuickActionsModal, UnifiedQuickActionType } from './QuickActionsModal';
-import { QuickActionTakePaymentView, QuickActionNewAppointmentView, QuickActionAddPetView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
+import { QuickActionTakePaymentView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
 import { DataManagementPanel } from './customer/DataManagementPanel';
-import { Users, Search, Plus, Phone, Mail, MapPin, Dog, Calendar, DollarSign, ChevronDown, X, CreditCard, MessageSquare, FileText, FileCheck, CalendarPlus, Scissors, ArrowRight, Filter, Check, MoreHorizontal, Pencil, AlertTriangle, Clock, PawPrint, ChevronRight, SlidersHorizontal, Bookmark, Zap, CheckCircle2, ShieldCheck, Activity, AlertCircle, RotateCw, User, MoreVertical } from 'lucide-react';
+import { Users, Search, Plus, Phone, Mail, MapPin, Calendar, DollarSign, ChevronDown, X, CreditCard, MessageSquare, FileText, FileCheck, Scissors, ArrowRight, Filter, Check, MoreHorizontal, Pencil, AlertTriangle, Clock, ChevronRight, SlidersHorizontal, Bookmark, Zap, CheckCircle2, ShieldCheck, Activity, AlertCircle, RotateCw, User, MoreVertical } from 'lucide-react';
 import { PageHeader, PageTabs, PageToolbar, FilterSelect } from './_shared/PageHeader';
 import { TablePagination, useTablePagination } from './_shared/TablePagination';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,6 @@ interface CustomersViewProps {
   customers: Customer[];
   onAddCustomer: () => void;
   onOpenNewAppointment?: () => void;
-  onOpenAddPet?: () => void;
   onOpenTakePayment?: () => void;
   onOpenIntake?: () => void;
 }
@@ -236,7 +235,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   customers,
   onAddCustomer,
   onOpenNewAppointment,
-  onOpenAddPet,
   onOpenTakePayment,
   onOpenIntake,
 }) => {
@@ -252,7 +250,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   // Unified Global Quick Actions Modal State
   const [isQuickActionsModalOpen, setIsQuickActionsModalOpen] = useState(false);
   const [activeQuickActionSubView, setActiveQuickActionSubView] = useState<
-    'new-appointment' | 'add-pet' | 'take-payment' | 'send-message' | 'add-note' | 'update-documents' | null
+    'take-payment' | 'send-message' | 'add-note' | 'update-documents' | null
   >(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -274,11 +272,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     city: 'Memphis',
     state: 'TN',
     postalCode: '38141',
-    petName: '',
-    petBreed: 'Yorkshire Terrier',
-    petWeight: '12 lbs',
-    petGender: 'Male',
-    petNotes: '',
   });
 
   const fetchLiveCustomers = () => {
@@ -568,25 +561,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       const data = await res.json();
       const custId = data?.customer?.id || `cust-db-${Date.now()}`;
 
-      // If pet name was entered, persist to /api/dogs
-      let dogPhoto = '';
-      if (newCustForm.petName.trim()) {
-        const dogRes = await fetch('/api/dogs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerId: custId,
-            name: newCustForm.petName.trim(),
-            breed: newCustForm.petBreed.trim() || 'Mixed Breed',
-            weight: newCustForm.petWeight,
-            sex: newCustForm.petGender,
-            notes: newCustForm.petNotes,
-          }),
-        });
-        const dogData = await dogRes.json();
-        if (dogData?.photoUrl) dogPhoto = dogData.photoUrl;
-      }
-
       const createdRecord: ExtendedCustomerRecord = {
         id: custId,
         name: `${newCustForm.firstName} ${newCustForm.lastName}`.trim(),
@@ -594,18 +568,10 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         email: newCustForm.email.trim(),
         phone: newCustForm.phone.trim() || '—',
         address: `${newCustForm.address.trim()}, ${newCustForm.city.trim()}, ${newCustForm.state.trim()} ${newCustForm.postalCode.trim()}`,
-        pets: newCustForm.petName.trim() ? [`${newCustForm.petName.trim()} (${newCustForm.petBreed.trim() || 'Dog'})`] : ['No pets registered'],
-        petCount: newCustForm.petName.trim() ? 1 : 0,
-        petPhotos: [dogPhoto],
-        petDetails: newCustForm.petName.trim() ? [{
-          id: `dog-${Date.now()}`,
-          name: newCustForm.petName.trim(),
-          breed: newCustForm.petBreed.trim(),
-          weight: newCustForm.petWeight,
-          sex: newCustForm.petGender,
-          photoUrl: dogPhoto,
-          specialHandling: newCustForm.petNotes,
-        }] : [],
+        pets: [],
+        petCount: 0,
+        petPhotos: [],
+        petDetails: [],
         lastVisit: 'No visits yet',
         totalSpent: 0,
         lifetimeValue: 0,
@@ -622,7 +588,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       setSelectedCustomerForRail(createdRecord);
       setIsRailOpen(true);
       setIsNewCustomerModalOpen(false);
-      showToast(`✓ Customer ${createdRecord.name} & pet saved to Supabase!`);
+      showToast(`✓ Customer ${createdRecord.name} saved to Supabase!`);
       setNewCustForm({
         firstName: '',
         lastName: '',
@@ -632,11 +598,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         city: 'Memphis',
         state: 'TN',
         postalCode: '38141',
-        petName: '',
-        petBreed: 'Yorkshire Terrier',
-        petWeight: '12 lbs',
-        petGender: 'Male',
-        petNotes: '',
       });
     } catch (err: any) {
       showToast(`Error saving customer: ${err.message}`);
@@ -773,11 +734,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   // branch does something real or says honestly why it can't.
   const handleUnifiedQuickAction = (action: UnifiedQuickActionType) => {
     setIsQuickActionsModalOpen(false);
-    if (action === 'new-appointment') {
-      setActiveQuickActionSubView('new-appointment');
-    } else if (action === 'add-pet') {
-      setActiveQuickActionSubView('add-pet');
-    } else if (action === 'take-payment') {
+    if (action === 'take-payment') {
       setActiveQuickActionSubView('take-payment');
     } else if (action === 'send-message') {
       setActiveQuickActionSubView('send-message');
@@ -875,28 +832,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
           />
         )}
 
-        {activeQuickActionSubView === 'new-appointment' && (
-          <QuickActionNewAppointmentView
-            customer={activeCustProfile}
-            onCancel={() => setActiveQuickActionSubView(null)}
-            onSuccess={(msg) => {
-              setActiveQuickActionSubView(null);
-              showToast(msg);
-            }}
-          />
-        )}
-
-        {activeQuickActionSubView === 'add-pet' && (
-          <QuickActionAddPetView
-            customer={activeCustProfile}
-            onCancel={() => setActiveQuickActionSubView(null)}
-            onSuccess={(msg) => {
-              setActiveQuickActionSubView(null);
-              showToast(msg);
-            }}
-          />
-        )}
-
         {activeQuickActionSubView === 'send-message' && (
           <QuickActionSendMessageView
             customer={activeCustProfile}
@@ -954,8 +889,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         <CustomerDetailsView
           customerProfile={selectedProfile}
           onBackToDirectory={() => setViewMode('directory')}
-          onOpenNewAppointment={() => setActiveQuickActionSubView('new-appointment')}
-          onOpenAddPet={() => setActiveQuickActionSubView('add-pet')}
           onOpenTakePayment={() => setActiveQuickActionSubView('take-payment')}
           onOpenIntake={onOpenIntake}
         />
@@ -1018,20 +951,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
               >
                 <Zap className="size-3.5 text-quick" />
                 <span>Quick Actions</span>
-              </button>
-              <button
-                onClick={() => {
-                  if (onOpenNewAppointment) {
-                    onOpenNewAppointment();
-                  } else {
-                    setActiveQuickActionSubView('new-appointment');
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 text-[12px] font-medium text-foreground transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                type="button"
-              >
-                <CalendarPlus className="size-3.5" />
-                <span>Book Appointment</span>
               </button>
               <button
                 onClick={() => setIsNewCustomerModalOpen(true)}
@@ -1763,14 +1682,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                   🐾 Registered Pets ({activeCustomer.pets.length})
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveQuickActionSubView('add-pet')}
-                  className="text-[11px] font-semibold text-foreground uppercase hover:underline cursor-pointer flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" />
-                  Add Pet
-                </button>
               </div>
               <div className="space-y-1.5">
                 {activeCustomer.pets.map((pet, idx) => {
@@ -1848,26 +1759,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {/* 1. New Appointment */}
-              <button
-                type="button"
-                onClick={() => setActiveQuickActionSubView('new-appointment')}
-                className="flex items-center gap-2 p-2 border border-border text-[13px] font-medium uppercase tracking-wider text-muted-foreground hover:border-brand-teal/60 hover:bg-brand-teal/5 hover:text-brand-teal transition-colors text-left cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 shrink-0" />
-                <span>Book Appt</span>
-              </button>
-
-              {/* 2. Add Pet */}
-              <button
-                type="button"
-                onClick={() => setActiveQuickActionSubView('add-pet')}
-                className="flex items-center gap-2 p-2 border border-border text-[13px] font-medium uppercase tracking-wider text-muted-foreground hover:border-brand-teal/60 hover:bg-brand-teal/5 hover:text-brand-teal transition-colors text-left cursor-pointer"
-              >
-                <PawPrint className="w-3.5 h-3.5 shrink-0" />
-                <span>Add Pet</span>
-              </button>
-
               {/* 3. Take Payment */}
               <button
                 type="button"
@@ -1924,7 +1815,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         </aside>
       )}
 
-      {/* ================= NEW CUSTOMER & PET CREATION MODAL ================= */}
+      {/* ================= NEW CUSTOMER CREATION MODAL ================= */}
       {isNewCustomerModalOpen && (
         <div className="fixed inset-0 bg-foreground/[0-9]0 z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
           <div className="bg-card max-w-xl w-full border-2 border-border overflow-hidden my-8 shadow-2xl">
@@ -2028,72 +1919,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 </div>
               </div>
 
-              {/* Pet Details Section */}
-              <div className="p-4 bg-card border border-border space-y-3 mt-3">
-                <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wider text-foreground text-[13px]">
-                  <PawPrint className="w-4 h-4 text-foreground" />
-                  <span>Pet Information (Optional)</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Pet Name</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petName}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petName: e.target.value })}
-                      placeholder="e.g. Randy"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Breed</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petBreed}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petBreed: e.target.value })}
-                      placeholder="e.g. Yorkshire Terrier"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Weight</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petWeight}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petWeight: e.target.value })}
-                      placeholder="e.g. 12 lbs"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Gender</label>
-                    <select
-                      value={newCustForm.petGender}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petGender: e.target.value })}
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground font-semibold uppercase tracking-wider"
-                    >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Grooming Notes & Special Handling</label>
-                  <textarea
-                    rows={2}
-                    value={newCustForm.petNotes}
-                    onChange={(e) => setNewCustForm({ ...newCustForm, petNotes: e.target.value })}
-                    placeholder="Sensitive skin, gentle on paws, favorite treats..."
-                    className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground placeholder-neutral-400"
-                  />
-                </div>
-              </div>
-
               {/* Submit Buttons */}
               <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
                 <button
@@ -2116,7 +1941,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                   ) : (
                     <>
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Save Customer &amp; Pet</span>
+                      <span>Save Customer</span>
                     </>
                   )}
                 </button>

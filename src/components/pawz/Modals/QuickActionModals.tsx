@@ -5,7 +5,6 @@ import {
   X, 
   Calendar, 
   User, 
-  PawPrint, 
   DollarSign, 
   Receipt, 
   FileText, 
@@ -14,7 +13,7 @@ import {
   CheckCircle2,
   Clock
 } from 'lucide-react';
-import { AppointmentItem, Customer, PetRecord, DawgNavSection } from '@/lib/types';
+import { AppointmentItem, Customer, DawgNavSection } from '@/lib/types';
 import { AdminSearch } from '@/components/admin/AdminSearch';
 import StripeCardForm from '@/components/pawz/StripeCardForm';
 import { CreditCard, Link2, Copy, Mail } from 'lucide-react';
@@ -24,16 +23,14 @@ interface QuickActionModalsProps {
   onClose: () => void;
   onSaveAppointment: (appt: Partial<AppointmentItem>) => void;
   onSaveCustomer: (cust: Partial<Customer>) => void;
-  onSavePet: (pet: Partial<PetRecord>) => void;
   onNavigateSection: (sec: DawgNavSection) => void;
 }
 
 // ── Real-data pickers ──────────────────────────────────────────────────────
-// Every quick-action form below works off REAL records: customers, pets,
+// Every quick-action form below works off REAL records: customers,
 // services and staff are fetched from the CRM APIs and the chosen rows'
 // IDs are what get submitted. Free-text names are never saved as data.
 type PickerCustomer = { id: string; name: string; email: string };
-type PickerPet = { id: string; name: string; breed: string };
 type PickerService = { id: string; name: string; price: number; durationMinutes: number };
 type PickerStaff = { id: string; name: string };
 
@@ -46,14 +43,6 @@ async function searchCustomers(q: string): Promise<PickerCustomer[]> {
     name: `${r.first_name || ''} ${r.last_name || ''}`.trim() || r.email || 'Customer',
     email: r.email || '',
   }));
-}
-
-async function fetchCustomerPets(customerId: string): Promise<PickerPet[]> {
-  const res = await fetch(`/api/admin/crm/pets?primary_customer_id=${customerId}&limit=100`);
-  if (!res.ok) throw new Error(`Pets request failed (${res.status})`);
-  const j = await res.json().catch(() => ({}));
-  const rows: any[] = j.data || j.pets || [];
-  return rows.map((r) => ({ id: String(r.id), name: r.name || 'Pet', breed: r.breed || '' }));
 }
 
 const CustomerPicker: React.FC<{
@@ -167,13 +156,10 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
   onClose,
   onSaveAppointment,
   onSaveCustomer,
-  onSavePet,
   onNavigateSection
 }) => {
   // Appointment Form State — ID-backed pickers only (real CRM records)
   const [apptCustomer, setApptCustomer] = useState<PickerCustomer | null>(null);
-  const [apptPets, setApptPets] = useState<PickerPet[]>([]);
-  const [apptPetId, setApptPetId] = useState('');
   const [services, setServices] = useState<PickerService[]>([]);
   const [apptServiceId, setApptServiceId] = useState('');
   const [staffList, setStaffList] = useState<PickerStaff[]>([]);
@@ -190,20 +176,11 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
   const [custName, setCustName] = useState('');
   const [custEmail, setCustEmail] = useState('');
   const [custPhone, setCustPhone] = useState('');
-  const [custPet, setCustPet] = useState('');
-
-  // Pet Form State
-  const [newPetName, setNewPetName] = useState('');
-  const [newPetBreed, setNewPetBreed] = useState('');
-  const [newPetOwner, setNewPetOwner] = useState('');
-  const [newPetAge, setNewPetAge] = useState('3 yrs');
-  const [newPetWeight, setNewPetWeight] = useState('45 lbs');
-  const [newPetNotes, setNewPetNotes] = useState('');
 
   // Payment Form State — manual tender recording (no card terminal exists)
   const [payCustomer, setPayCustomer] = useState<PickerCustomer | null>(null);
   const [payAmount, setPayAmount] = useState('');
-  const [payMethod, setPayMethod] = useState('Cash');
+  const [payMethod, setPayMethod] = useState('Check');
   const [payReference, setPayReference] = useState('');
   const [paySubmitting, setPaySubmitting] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
@@ -256,65 +233,10 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
   const [invError, setInvError] = useState<string | null>(null);
   const [createdInvoice, setCreatedInvoice] = useState<{ number: string; total: number } | null>(null);
 
-  // Intake Form State — real customer (+ optional pet), attestations start UNCHECKED
-  const [intakeCustomer, setIntakeCustomer] = useState<PickerCustomer | null>(null);
-  const [intakePets, setIntakePets] = useState<PickerPet[]>([]);
-  const [intakePetId, setIntakePetId] = useState('');
-  const [attestVaccines, setAttestVaccines] = useState(false);
-  const [attestDematting, setAttestDematting] = useState(false);
-  const [intakeSubmitting, setIntakeSubmitting] = useState(false);
-  const [intakeError, setIntakeError] = useState<string | null>(null);
-  const [intakeFiled, setIntakeFiled] = useState(false);
-
   // Search State
   const [searchTerm, setSearchTerm] = useState('');
 
   // (Appointment-modal data loading removed with the severed modal, 2026-10-30.)
-
-  // Load the picked customer's real pets for the appointment + intake forms.
-  useEffect(() => {
-    if (!apptCustomer) {
-      setApptPets([]);
-      setApptPetId('');
-      return;
-    }
-    let cancelled = false;
-    fetchCustomerPets(apptCustomer.id)
-      .then((pets) => {
-        if (cancelled) return;
-        setApptPets(pets);
-        setApptPetId(pets[0]?.id || '');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setApptError('Could not load this customer\'s pets. Please try again.');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [apptCustomer]);
-
-  useEffect(() => {
-    if (!intakeCustomer) {
-      setIntakePets([]);
-      setIntakePetId('');
-      return;
-    }
-    let cancelled = false;
-    fetchCustomerPets(intakeCustomer.id)
-      .then((pets) => {
-        if (cancelled) return;
-        setIntakePets(pets);
-        setIntakePetId('');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setIntakeError('Could not load this customer\'s pets. Please try again.');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [intakeCustomer]);
 
   if (!activeModal) return null;
 
@@ -330,11 +252,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
       setApptError('Pick a service.');
       return;
     }
-    if (apptPets.length > 0 && !apptPetId) {
-      setApptError('Pick the pet this appointment is for.');
-      return;
-    }
-    const pet = apptPets.find((p) => p.id === apptPetId) || null;
     const staff = staffList.find((s) => s.id === apptStaffId) || null;
     const priceNum = parseFloat(apptPrice) || 0;
     const starts = new Date(`${apptDate}T${apptTime}`);
@@ -347,15 +264,14 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
     try {
       // Real write: POST /api/admin/crm/appointments inserts the
       // crm_appointments row with the picked customer + groomer IDs, plus
-      // crm_appointment_pets / crm_appointment_services join rows from
-      // pet_id / service_id (the joins are what list views read names
-      // from). internal_notes keeps a human-readable summary as well.
+      // crm_appointment_services join rows from service_id (the joins
+      // are what list views read names from). internal_notes keeps a
+      // human-readable summary as well.
       const res = await fetch('/api/admin/crm/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_id: apptCustomer.id,
-          pet_id: pet?.id || undefined,
           service_id: service.id,
           assigned_groomer_id: staff?.id || undefined,
           starts_at: starts.toISOString(),
@@ -367,7 +283,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
           source_channel: 'admin_quick_action',
           customer_notes: apptNotes.trim() || undefined,
           internal_notes:
-            `Booked via quick action — Pet: ${pet ? pet.name : '—'}; Service: ${service.name}`,
+            `Booked via quick action — Service: ${service.name}`,
         }),
       });
       const j = await res.json().catch(() => ({}));
@@ -376,9 +292,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
         return;
       }
       onSaveAppointment({
-        petName: pet?.name || '—',
         customerName: apptCustomer.name,
-        breed: pet?.breed || '',
         serviceName: service.name,
         staffName: staff?.name || 'Unassigned',
         date: apptDate,
@@ -431,67 +345,8 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
       name: custName.trim(),
       email: custEmail.trim(),
       phone: custPhone.trim(),
-      pets: custPet ? [custPet] : [],
       totalSpent: 0,
       lastVisit: 'Today',
-    });
-    onClose();
-  };
-
-  const handleCreatePet = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newPetName.trim() || !newPetOwner.trim()) {
-      alert('Enter the pet name and the owner name.');
-      return;
-    }
-    // Real write: crm add_pet needs the owner's customer_id. Resolve the
-    // owner by exact full-name match against the live customer list; if
-    // there isn't exactly one match, refuse honestly instead of guessing.
-    let customerId: string | null = null;
-    try {
-      const res = await fetch(`/api/admin/crm/customers?search=${encodeURIComponent(newPetOwner.trim())}&limit=10`);
-      const j = await res.json().catch(() => ({}));
-      const rows: any[] = j.data || j.customers || [];
-      const wanted = newPetOwner.trim().toLowerCase();
-      const matches = rows.filter((r) => `${r.first_name || ''} ${r.last_name || ''}`.trim().toLowerCase() === wanted);
-      if (matches.length === 1) customerId = matches[0].id;
-    } catch { /* fall through to the honest refusal below */ }
-    if (!customerId) {
-      alert(`Could not find exactly one customer named "${newPetOwner}". Add the pet from the customer's profile instead.`);
-      return;
-    }
-    const weightNum = parseFloat(newPetWeight);
-    try {
-      const res = await fetch('/api/admin/crm/actions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'crm_add_pet',
-          customer_id: customerId,
-          name: newPetName.trim(),
-          species: 'Dog',
-          breed: newPetBreed.trim() || undefined,
-          weight: Number.isFinite(weightNum) ? weightNum : undefined,
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) {
-        alert(j.error || 'Pet could not be saved. Please try again.');
-        return;
-      }
-    } catch {
-      alert('Pet could not be saved — network error.');
-      return;
-    }
-    onSavePet({
-      name: newPetName,
-      breed: newPetBreed || 'Mixed',
-      ownerName: newPetOwner,
-      age: newPetAge,
-      weight: newPetWeight,
-      emoji: '🐕',
-      vaccinationStatus: 'Up to date',
-      specialNotes: newPetNotes,
     });
     onClose();
   };
@@ -699,45 +554,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
     }
   };
 
-  const handleFileIntake = async () => {
-    setIntakeError(null);
-    if (!intakeCustomer) {
-      setIntakeError('Pick the customer this waiver belongs to.');
-      return;
-    }
-    if (!attestVaccines || !attestDematting) {
-      setIntakeError('Both attestations must be confirmed by the client before filing.');
-      return;
-    }
-    setIntakeSubmitting(true);
-    try {
-      // Real write: crm intake_form files a crm_documents row against the
-      // picked customer (and pet, when one is picked) — it appears in the
-      // customer's documents immediately.
-      const res = await fetch('/api/admin/crm/actions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'crm_intake_form',
-          customer_id: intakeCustomer.id,
-          pet_id: intakePetId || undefined,
-          name: 'Rabies & Bordetella Digital Waiver',
-          status: 'signed',
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) {
-        setIntakeError(j.error || 'Waiver could not be filed. Please try again.');
-        return;
-      }
-      setIntakeFiled(true);
-    } catch {
-      setIntakeError('Waiver could not be filed — network error.');
-    } finally {
-      setIntakeSubmitting(false);
-    }
-  };
-
   const invTotal = invItems.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
 
   return (
@@ -787,7 +603,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
           </button>
         </div>
 
-        {/* Appointments / Pets / Intake modals SEVERED 2026-10-30:
+        {/* Appointments modals SEVERED 2026-10-30:
             the Appointments module is excluded from the Unsaid import.
             Their form handlers remain below as dead code (unreachable:
             the modal types were removed from the store union). */}
@@ -829,16 +645,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                   className="w-full px-2.5 py-1.5 border border-border bg-card focus:outline-none text-foreground"
                 />
               </div>
-            </div>
-            <div>
-              <label className="block font-semibold uppercase text-[10px] text-foreground mb-1">Primary Pet(s)</label>
-              <input
-                type="text"
-                value={custPet}
-                onChange={(e) => setCustPet(e.target.value)}
-                placeholder="e.g. Chloe (Shih Tzu)"
-                className="w-full px-2.5 py-1.5 border border-border bg-card focus:outline-none text-foreground font-semibold"
-              />
             </div>
             <div className="pt-2 border-t border-border flex items-center justify-end gap-2">
               <button
@@ -901,7 +707,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                   <div className="p-3 bg-warning/10 border border-warning/30 space-y-1">
                     <p className="font-semibold text-foreground uppercase text-[11px]">Manual record — no card is charged</p>
                     <p className="text-[11px] text-muted-foreground">
-                      Record a payment taken at the counter: cash, check, or a card payment completed another way.
+                      Record a payment taken at the counter: check, or a card payment completed another way.
                       It lands in the payments ledger as a manual tender. To charge a card for real, switch to
                       “Charge a card” above.
                     </p>
@@ -932,7 +738,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                         onChange={(e) => setPayMethod(e.target.value)}
                         className="w-full px-2 py-1.5 border border-border bg-card focus:outline-none text-foreground font-semibold cursor-pointer"
                       >
-                        <option>Cash</option>
                         <option>Check</option>
                         <option>Card (recorded manually)</option>
                         <option>Store Credit</option>
@@ -1203,7 +1008,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search commands, orders, clients, pets, or navigate..."
+                placeholder="Search commands, orders, clients, or navigate..."
                 className="w-full pl-9 pr-3 h-9 bg-background border border-input rounded-lg text-[13px] text-foreground font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring transition-colors"
               />
               <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hidden sm:inline">
@@ -1216,7 +1021,7 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                 query={searchTerm}
                 onNavigate={(type, id, hit) => {
                   // Land on the RECORD where the target view supports a
-                  // deep link: customers (and pets/messages/documents via
+                  // deep link: customers (and messages/documents via
                   // their owning customer) open the profile through the
                   // CustomersView ?customer_id= deep link; appointments
                   // open their detail through ?appointment_id=. Other
@@ -1227,8 +1032,8 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                     onClose();
                     return;
                   }
-                  if ((type === 'pets' || type === 'messages' || type === 'documents') && ownerId) {
-                    window.location.assign(`/admin/crm/customers/${ownerId}`);
+                  if ((type === 'messages' || type === 'documents') && ownerId) {
+                    window.location.assign(`/admin/customers?customer_id=${ownerId}`);
                     onClose();
                     return;
                   }
@@ -1238,7 +1043,6 @@ export const QuickActionModals: React.FC<QuickActionModalsProps> = ({
                     return;
                   }
                   const sectionMap: Record<string, string> = {
-                    pets: 'customers',
                     invoices: 'invoices',
                     payments: 'payments',
                     messages: 'messages',

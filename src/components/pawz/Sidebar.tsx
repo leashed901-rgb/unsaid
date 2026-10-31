@@ -251,12 +251,6 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
           { id: 'listings', label: 'Listings Review', icon: Package },
           { id: 'catalog-review', label: 'Catalog Review', icon: ClipboardCheck },
           { id: 'fees', label: 'Fees', icon: Coins },
-        ],
-      },
-      {
-        category: 'TRUST & SAFETY',
-        categoryDefaultSection: 'trust-safety',
-        items: [
           { id: 'trust-safety', label: 'Trust & Safety', icon: ShieldCheck },
           { id: 'policies', label: 'Policies', icon: FileText },
         ],

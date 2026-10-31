@@ -1,17 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/pawz-store';
 import { Sidebar } from '@/components/pawz/Sidebar';
 import { Header } from '@/components/pawz/Header';
 import { QuickActionModals } from '@/components/pawz/Modals/QuickActionModals';
-import { ModuleNav } from '@/components/pawz/_shared/ModuleNav';
 import { PortalChildrenNav } from '@/components/pawz/_shared/PortalChildrenNav';
 import { PortalShellSkeleton } from '@/components/pawz/_shared/PortalShellSkeleton';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
-import { allowedSectionIds } from '@/lib/admin/portal-nav';
 import { QuickActionProvider, useQuickActionPalette } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
 import { GlobalCommandPalette } from '@/components/common/GlobalCommandPalette';
@@ -207,19 +205,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.user?.id, currentUser?.id]);
 
-  const allowedSections = useMemo(
-    () => allowedSectionIds(allowedModules, isOwner, isMasterTenant),
-    [allowedModules, isOwner, isMasterTenant],
-  );
-
   if (!hasHydrated || !currentUser || currentUser.role !== 'admin') {
     return <PortalShellSkeleton />;
   }
 
   // Appointment creation is a REAL write inside QuickActionModals
-  // itself (it resolves the customer/pet/service/groomer against the
+  // itself (it resolves the customer/service/groomer against the
   // live lists, then POSTs to /api/admin/crm/appointments, which inserts
-  // the crm_appointments row plus its pet/service join rows). Every
+  // the crm_appointments row plus its service join rows). Every
   // surface that paints appointments re-fetches that API — AppointmentsView
   // and the admin Calendar both load via fetchEnrichedAppointments — so
   // there is no local echo to update here; this seam only satisfies the
@@ -235,14 +228,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // no local echo to update here; this seam only satisfies the modal's
   // callback contract.
   const handleAddCustomer = (_newCust: Partial<Customer>) => {};
-
-  // Pet creation is a REAL write inside QuickActionModals itself (it
-  // resolves the owner against the live customer list, then posts
-  // action 'crm_add_pet' to /api/admin/crm/actions). The store no
-  // longer holds a pets slice — /admin/pets fetches
-  // /api/admin/crm/pets/profiles — so there is no local echo to update
-  // here; this seam only satisfies the modal's callback contract.
-  const handleAddPet = (_newPet: Partial<PetRecord>) => {};
 
   return (
     <QuickActionProvider>
@@ -294,9 +279,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           tenantName={activeTenantName}
         />
 
-        <div className="bg-background">
-          {/* Module icon navigation */}
-          <ModuleNav activeSection={activeSection} onNavigate={navigate} allowedSections={allowedSections} />
+        <div className="flex-1 overflow-y-auto custom-scrollbar bg-background">
           <PortalChildrenNav />
           {children}
         </div>
@@ -307,7 +290,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onClose={() => setActiveModal(null)}
         onSaveAppointment={handleAddAppointment}
         onSaveCustomer={handleAddCustomer}
-        onSavePet={handleAddPet}
         onNavigateSection={navigate}
       />
 
@@ -320,4 +302,4 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 }
 
 // Type imports for handlers
-import type { AppointmentItem, Customer, PetRecord, DawgNavSection } from '@/lib/types';
+import type { AppointmentItem, Customer, DawgNavSection } from '@/lib/types';

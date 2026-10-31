@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { CustomerFullProfile, CustomerPetDetail, CustomerAppointmentItem } from '@/lib/types';
-import { ChevronRight, MoreHorizontal, Pencil, Plus, ChevronDown, Phone, Mail, MapPin, Wallet, BadgeDollarSign, DollarSign, Star, Calendar, CheckCircle, ShieldCheck, AlertCircle, CalendarPlus, PawPrint, CreditCard, MessageSquare, FileEdit, FileCheck, ArrowRight, Scissors, X, Send, Upload, Check, Search, FileText, Dog, Camera, Pin, History, Tag, UserCheck, Clock, BellRing, RotateCcw, RefreshCw, Eye, Printer, CheckCheck } from 'lucide-react';
+import { CustomerFullProfile, CustomerAppointmentItem } from '@/lib/types';
+import { ChevronRight, MoreHorizontal, Pencil, Plus, ChevronDown, Phone, Mail, MapPin, Wallet, BadgeDollarSign, DollarSign, Star, Calendar, CheckCircle, ShieldCheck, AlertCircle, CalendarPlus, CreditCard, MessageSquare, FileEdit, FileCheck, ArrowRight, Scissors, X, Send, Upload, Check, Search, FileText, Camera, Pin, History, Tag, UserCheck, Clock, BellRing, RotateCcw, RefreshCw, Eye, Printer, CheckCheck } from 'lucide-react';
 import Image from 'next/image';
-import { EditPetModal, ManageVaccinesModal, RescheduleModal, AddonServiceModal, AppointmentDetailsModal, ViewGroomingRecordModal, ViewPhotosModal, RecommendNextVisitModal, InvoiceModal, RefundModal, AuditLogModal, CampaignModal, OptInOutModal } from './customer/CustomerModals';
-import { QuickActionTakePaymentView, QuickActionNewAppointmentView, QuickActionAddPetView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
+import { RescheduleModal, AddonServiceModal, AppointmentDetailsModal, ViewGroomingRecordModal, ViewPhotosModal, RecommendNextVisitModal, InvoiceModal, RefundModal, AuditLogModal, CampaignModal, OptInOutModal } from './customer/CustomerModals';
+import { QuickActionTakePaymentView, QuickActionNewAppointmentView, QuickActionSendMessageView, QuickActionUpdateDocumentsView, QuickActionAddNoteView } from './customer/CustomerQuickActionsViews';
 import { openPrintDocument, escapeHtmlClient as escHtml } from '@/lib/printing/client';
 import {
   useEditCustomer,
@@ -26,7 +26,6 @@ interface CustomerDetailsViewProps {
   customerProfile: CustomerFullProfile;
   onBackToDirectory?: () => void;
   onOpenNewAppointment?: () => void;
-  onOpenAddPet?: () => void;
   onOpenTakePayment?: () => void;
   onOpenIntake?: () => void;
 }
@@ -76,7 +75,7 @@ function ServiceProfileTab({ customerId }: { customerId: string }) {
 // Customer Settings — everything the customer can set in their own
 // portal, read back from the SAME stores the customer writes (GET
 // /api/admin/crm/customers/[id]/settings): communication opt-ins,
-// booking + pet-service preferences (groomer, days, time window,
+// booking preferences (groomer, days, time window,
 // shampoo, cut, special handling), preferred payment method, saved
 // cards, and the address book. Sunny's ruling (2026-10-14): a setting
 // the customer writes that staff cannot see is a broken contract.
@@ -131,7 +130,7 @@ function CustomerSettingsPanel({ customerId }: { customerId: string }) {
       ],
     },
     {
-      title: 'Booking & Pet Service Preferences',
+      title: 'Booking Preferences',
       rows: [
         ['Preferred Groomer', data.booking.preferredGroomerName || '—'],
         ['Preferred Days', data.booking.preferredDays?.length ? data.booking.preferredDays.map(dayLabel).join(', ') : '—'],
@@ -437,81 +436,6 @@ function CustomerIntelligencePanel({ crmId }: { crmId: string }) {
   );
 }
 
-// Pet tags row (1.13) — badges + add/remove, wired to /api/admin/crm/pets/[id]/tags
-function PetTagRow({ petId }: { petId: string }) {
-  const [tags, setTags] = useState<{ id: string; name: string; color: string }[]>([]);
-  const [available, setAvailable] = useState<{ id: string; name: string; color: string }[]>([]);
-  const [open, setOpen] = useState(false);
-
-  const load = () => {
-    if (!petId) return;
-    fetch(`/api/admin/crm/pets/${petId}/tags`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        setTags(d.assigned || []);
-        setAvailable(d.available || []);
-      })
-      .catch(() => {});
-  };
-  React.useEffect(() => { load(); }, [petId]);
-
-  const assign = async (tagId: string) => {
-    const res = await fetch(`/api/admin/crm/pets/${petId}/tags`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tag_id: tagId }),
-    });
-    if (res.ok) load();
-    setOpen(false);
-  };
-  const remove = async (tagId: string) => {
-    const res = await fetch(`/api/admin/crm/pets/${petId}/tags?tag_id=${tagId}`, { method: 'DELETE' });
-    if (res.ok) load();
-  };
-
-  return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-      <Tag className="w-3 h-3 text-muted-foreground" />
-      {tags.map((t) => (
-        <span
-          key={t.id}
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold rounded-full border"
-          style={{ borderColor: t.color || '#6B7280', color: t.color || '#6B7280', backgroundColor: `${t.color || '#6B7280'}14` }}
-        >
-          {t.name}
-          <button onClick={() => remove(t.id)} className="hover:opacity-70 cursor-pointer" aria-label={`Remove ${t.name}`}>
-            <X className="w-2.5 h-2.5" />
-          </button>
-        </span>
-      ))}
-      <div className="relative">
-        <button
-          onClick={() => setOpen(!open)}
-          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded-full border border-dashed border-border text-muted-foreground hover:text-foreground cursor-pointer"
-        >
-          <Plus className="w-2.5 h-2.5" /> Tag
-        </button>
-        {open && (
-          <div className="absolute z-50 mt-1 w-40 bg-background border border-border rounded-lg shadow-lg py-1 max-h-48 overflow-y-auto">
-            {available.length === 0 && <div className="px-3 py-1.5 text-[11px] text-muted-foreground">No tags available</div>}
-            {available.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => assign(t.id)}
-                className="w-full text-left px-3 py-1.5 text-[12px] hover:bg-accent flex items-center gap-2 cursor-pointer"
-              >
-                <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: t.color || '#6B7280' }} />
-                {t.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ---- Customer appointment rows: real crm_appointments data (enriched list
 // API) mapped into the display shape the appointments tab renders. ----
 interface CustomerApptRow {
@@ -519,7 +443,6 @@ interface CustomerApptRow {
   date: string;
   time: string;
   duration: string;
-  pet: string;
   service: string;
   groomer: string;
   status: string;
@@ -589,7 +512,6 @@ function mapCrmAppointmentRow(a: any): CustomerApptRow {
     date: start ? start.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', year: 'numeric' }) : '',
     time: start ? start.toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }) : '',
     duration: formatApptDuration(a.starts_at, a.ends_at),
-    pet: a.pet_names || a.pet_name || '',
     service: a.service_names || a.service_name || 'Grooming',
     groomer: a.groomer_name || '',
     status: APPT_STATUS_LABELS[statusKey] || (a.status || ''),
@@ -618,7 +540,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   customerProfile: initialProfile,
   onBackToDirectory,
   onOpenNewAppointment,
-  onOpenAddPet,
   onOpenTakePayment,
   onOpenIntake,
 }) => {
@@ -626,7 +547,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const [activeTab, setActiveTab] = useState<string>('Overview');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeQuickAction, setActiveQuickAction] = useState<
-    'take_payment' | 'new_appointment' | 'add_pet' | 'send_message' | 'update_documents' | 'add_note' | null
+    'take_payment' | 'new_appointment' | 'send_message' | 'update_documents' | 'add_note' | null
   >(null);
 
   // Common Modals
@@ -645,13 +566,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   // Upload Document modal form state (real file upload).
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadName, setUploadName] = useState('');
-  const [uploadPetId, setUploadPetId] = useState('');
   const [uploadSaving, setUploadSaving] = useState(false);
-
-  // Pet Modals State
-  const [selectedPetDetail, setSelectedPetDetail] = useState<CustomerPetDetail | null>(null);
-  const [petToEdit, setPetToEdit] = useState<CustomerPetDetail | null>(null);
-  const [petToManageVaccines, setPetToManageVaccines] = useState<CustomerPetDetail | null>(null);
 
   // Real API hooks (wired to /api/admin/*/actions)
   const editCustomer = useEditCustomer();
@@ -672,7 +587,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const [checkoutAmount, setCheckoutAmount] = useState('');
   const [checkoutMethod, setCheckoutMethod] = useState('cash');
   const [checkoutApptId, setCheckoutApptId] = useState('');
-  const [checkoutAppts, setCheckoutAppts] = useState<Array<{id: string; date: string; service: string; pet: string; status: string}>>([]);
+  const [checkoutAppts, setCheckoutAppts] = useState<Array<{id: string; date: string; service: string; status: string}>>([]);
   const checkout = useCheckout();
   const { bookNextVisit } = useBookNextVisit();
 
@@ -689,13 +604,13 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       const list = Array.isArray(j.appointments) ? j.appointments : Array.isArray(j.data) ? j.data : [];
       setCheckoutAppts(list.filter((a: any) => ['scheduled', 'confirmed', 'in_service', 'checked_in'].includes(String(a.status || '').toLowerCase())).map((a: any) => ({
         id: String(a.id), date: String(a.date || a.starts_at || ''), service: String(a.service || a.service_name || 'Service'),
-        pet: String(a.pet || a.pet_name || ''), status: String(a.status || ''),
+        status: String(a.status || ''),
       })));
     } catch { setCheckoutAppts([]); }
   };
 
   // Appointment Modals & Data State — the customer's real appointments from
-  // the CRM API (enriched with pet / service / groomer / location names).
+  // the CRM API (enriched with service / groomer / location names).
   const [appointmentsList, setAppointmentsList] = useState<CustomerApptRow[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
 
@@ -771,7 +686,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     // The grooming-records route keys rows by the CRM customer id
     // (crm_grooming_records.customer_id → crm_customers.id) and reads
     // the `customerId` param; it returns { records } with presented
-    // field names (petName / serviceName / cutDetails / duration /
+    // field names (serviceName / cutDetails / duration /
     // photos), mapped here to the field names this tab renders.
     const crmCustomerId = (initialProfile as any)?.crmCustomerId;
     if (!crmCustomerId) return;
@@ -779,7 +694,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       .then(r => r.ok ? r.json() : { records: [] })
       .then(d => setGroomingRecords((d.records || []).map((rec: any) => ({
         ...rec,
-        pet: rec.petName ?? '',
         service: rec.servicesSummary || rec.serviceName || '',
         notes: rec.cutDetails ?? '',
       }))))
@@ -805,7 +719,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     // The documents route keys rows by the CRM customer id
     // (crm_documents.customer_id → crm_customers.id) and reads the
     // `customerId` param; it returns { documents } with presented field
-    // names (petName / typeName / uploadedAt / expiresAt / storagePath),
+    // names (typeName / uploadedAt / expiresAt / storagePath),
     // mapped here to the field names this tab renders. Type shows the
     // document type's name when the row carries one, else its MIME type;
     // status is the stored crm_documents status, shown as-is.
@@ -816,7 +730,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       .then(d => setDocumentsList((d.documents || []).map((doc: any) => ({
         ...doc,
         type: doc.typeName || doc.mimeType || '—',
-        pet: doc.petName || '—',
         uploaded: doc.uploadedAt ? String(doc.uploadedAt).slice(0, 10) : '—',
         expires: doc.expiresAt || '',
       }))))
@@ -929,7 +842,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     return (b.ts || 0) - (a.ts || 0);
   });
   const [noteContent, setNoteContent] = useState('');
-  const [notePetSelection, setNotePetSelection] = useState('');
   const [noteTypeSelection, setNoteTypeSelection] = useState('internal');
   const [noteSaving, setNoteSaving] = useState(false);
   const [activityFilter, setActivityFilter] = useState<'All' | 'internal' | 'customer_visible' | 'appointment' | 'pet_handling' | 'system'>('All');
@@ -967,8 +879,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   // Upload Document (Documents tab) — real multipart POST to the
   // documents route (private bucket customer-documents + crm_documents
-  // row), keyed by the CRM customer id; the pet link resolves from the
-  // profile pet to its CRM pet id when one exists.
+  // row), keyed by the CRM customer id.
   const handleUploadDocument = async () => {
     if (!uploadFile) {
       showToast('Choose a file to upload first.');
@@ -980,12 +891,9 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     }
     setUploadSaving(true);
     try {
-      const selectedPet = (profile.pets || []).find((p: any) => p.id === uploadPetId);
-      const crmPetId = selectedPet ? await resolveCrmPetId(selectedPet) : null;
       const fd = new FormData();
       fd.append('file', uploadFile);
       fd.append('customer_id', crmId);
-      if (crmPetId) fd.append('pet_id', crmPetId);
       if (uploadName.trim()) fd.append('name', uploadName.trim());
       const res = await fetch('/api/admin/crm/documents', { method: 'POST', body: fd });
       const j = await res.json().catch(() => ({}));
@@ -996,7 +904,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       setIsUploadDocOpen(false);
       setUploadFile(null);
       setUploadName('');
-      setUploadPetId('');
       showToast('Document uploaded and saved to the customer record.');
       loadDocuments();
     } catch {
@@ -1030,17 +937,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   // route. lead_owner_id is an FK to crm_staff; the old free-text input
   // could only write values the FK rejects.
   const [staffOptions, setStaffOptions] = useState<{ id: string; name: string }[]>([]);
-  // Permanent alerts for this customer (1.18 pet handling) — real rows
-  // from /api/admin/crm/permanent_alerts, grouped per pet in the pet cards.
-  const [petAlerts, setPetAlerts] = useState<any[]>([]);
-
-  const loadPetAlerts = () => {
-    if (!crmId) return;
-    fetch(`/api/admin/crm/permanent_alerts?customerId=${crmId}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setPetAlerts((d?.alerts || []).filter((a: any) => a.is_active)))
-      .catch(() => {});
-  };
 
   const loadCustomerTags = () => {
     if (!crmId) return;
@@ -1056,7 +952,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   useEffect(() => {
     loadCustomerTags();
-    loadPetAlerts();
     fetch('/api/admin/crm/lead-sources')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setLeadSources(d?.data || []))
@@ -1226,7 +1121,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
           method: r.method || 'Unspecified',
           invoiceNumber: r.invoiceNumber || null,
           reference: r.reference || null,
-          petName: r.petName || null,
         })),
       );
     } catch {
@@ -1261,9 +1155,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   // Filters for Appointments and Grooming
   const [apptStatusFilter, setApptStatusFilter] = useState<'Upcoming' | 'Past' | 'All'>('Upcoming');
-  const [apptPetFilter, setApptPetFilter] = useState<string>('All Pets');
   const [apptTypeFilter, setApptTypeFilter] = useState<string>('All Statuses');
-  const [groomingPetFilter, setGroomingPetFilter] = useState<string>('All Pets');
   const [groomingServiceFilter, setGroomingServiceFilter] = useState<string>('All Services');
   const [groomingGroomerFilter, setGroomingGroomerFilter] = useState<string>('All Groomers');
 
@@ -1283,17 +1175,15 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       if (apptStatusFilter === 'Past') return terminal || (Number.isFinite(starts) && starts < Date.now());
       return !terminal && (!Number.isFinite(starts) || starts >= Date.now());
     })
-    .filter((a) => (apptPetFilter === 'All Pets' ? true : a.pet === apptPetFilter))
     .filter((a) => (apptTypeFilter === 'All Statuses' ? true : a.status === apptTypeFilter));
   const apptDetailPager = useTablePagination(filteredApptRows, {
-    resetDeps: [pagerCustomerKey, apptStatusFilter, apptPetFilter, apptTypeFilter],
+    resetDeps: [pagerCustomerKey, apptStatusFilter, apptTypeFilter],
   });
   const filteredGroomingRows = groomingRecords
-    .filter((r) => (groomingPetFilter === 'All Pets' ? true : r.pet === groomingPetFilter))
     .filter((r) => (groomingServiceFilter === 'All Services' ? true : r.service === groomingServiceFilter))
     .filter((r) => (groomingGroomerFilter === 'All Groomers' ? true : r.groomer === groomingGroomerFilter));
   const groomingPager = useTablePagination(filteredGroomingRows, {
-    resetDeps: [pagerCustomerKey, groomingPetFilter, groomingServiceFilter, groomingGroomerFilter],
+    resetDeps: [pagerCustomerKey, groomingServiceFilter, groomingGroomerFilter],
   });
   const docsPager = useTablePagination(documentsList, {
     resetDeps: [pagerCustomerKey],
@@ -1395,97 +1285,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     }
   };
 
-  /* ------------------- ACTIONS: 2. PETS ------------------- */
-  // Profile pets carry shop dog ids (or, for pets added this session, CRM
-  // pet ids). crm_pets rows link back to the shop dog via source_pet_id,
-  // so resolve the CRM pet id before any CRM write: try the id itself,
-  // then the source_pet_id link. Returns null when no CRM pet matches —
-  // callers then refuse honestly instead of writing to the wrong record.
-  const resolveCrmPetId = async (pet: any): Promise<string | null> => {
-    const rawId = String(pet?.id || '');
-    const isUuidShape = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawId);
-    if (!isUuidShape) return null;
-    try {
-      const byId = await fetch(`/api/admin/crm/pets?id=${rawId}&limit=1`, { cache: 'no-store' });
-      const bj = byId.ok ? await byId.json().catch(() => ({})) : {};
-      if (Array.isArray(bj.data) && bj.data.length > 0) return String(bj.data[0].id);
-      const bySource = await fetch(`/api/admin/crm/pets?source_pet_id=${rawId}&limit=1`, { cache: 'no-store' });
-      const sj = bySource.ok ? await bySource.json().catch(() => ({})) : {};
-      if (Array.isArray(sj.data) && sj.data.length > 0) return String(sj.data[0].id);
-    } catch { /* unresolved — caller refuses honestly */ }
-    return null;
-  };
-
-  // Set Primary persists via PATCH /api/admin/crm/pets/[id] { isPrimary }
-  // (the route demotes the customer's other primary pets and writes the
-  // crm_customer_pets link). Local state changes only on a confirmed 2xx.
-  const handleSetPrimaryPet = async (petId: string) => {
-    const targetPet = (profile.pets || []).find(p => p.id === petId);
-    const crmPetId = await resolveCrmPetId(targetPet);
-    if (!crmPetId) {
-      showToast('This pet has no CRM record yet — it cannot be marked primary.');
-      return;
-    }
-    try {
-      const res = await fetch(`/api/admin/crm/pets/${crmPetId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isPrimary: true }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || j?.error) {
-        showToast(j?.error || 'Primary pet could not be saved.');
-        return;
-      }
-      setProfile(prev => ({
-        ...prev,
-        pets: (prev.pets || []).map(p => ({ ...p, isPrimary: p.id === petId })),
-      }));
-      showToast(`Marked ${targetPet?.name || 'Pet'} as primary/default for booking.`);
-    } catch {
-      showToast('Primary pet could not be saved — network error.');
-    }
-  };
-
-  // Edit Pet persists via PATCH /api/admin/crm/pets/[id] (name / breed /
-  // sex / weight / date_of_birth / medical_notes). vaccinationsStatus is
-  // derived from crm_pet_vaccinations, not a pet column, so it is managed
-  // in the Vaccines modal, not written here.
-  const handleSavePetEdit = async (updatedPet: CustomerPetDetail) => {
-    const crmPetId = await resolveCrmPetId(updatedPet);
-    if (!crmPetId) {
-      showToast('This pet has no CRM record yet — its changes cannot be saved.');
-      return;
-    }
-    const weightNum = parseFloat(String(updatedPet.weight || '').replace(/[^0-9.]/g, ''));
-    try {
-      const res = await fetch(`/api/admin/crm/pets/${crmPetId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: updatedPet.name,
-          breed: updatedPet.breed || null,
-          sex: String(updatedPet.gender || '').toLowerCase() || undefined,
-          weight: Number.isFinite(weightNum) && weightNum > 0 ? weightNum : undefined,
-          dateOfBirth: updatedPet.birthDate || undefined,
-          medicalNotes: updatedPet.medicalAlert || undefined,
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || j?.error) {
-        showToast(j?.error || 'Pet could not be saved — nothing was changed.');
-        return;
-      }
-      setProfile(prev => ({
-        ...prev,
-        pets: (prev.pets || []).map(p => (p.id === updatedPet.id ? updatedPet : p)),
-      }));
-      showToast(`Updated ${updatedPet.name}'s profile and health information.`);
-    } catch {
-      showToast('Pet could not be saved — network error.');
-    }
-  };
-
   /* ------------------- ACTIONS: 3. APPOINTMENTS ------------------- */
   // All appointment actions post to the real appointments actions API
   // (status transitions + history rows + audit are written server-side)
@@ -1518,7 +1317,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     }
     try {
       await postApptAction(action, { appointment_id: apptId });
-      showToast(`Marked ${appt.pet}'s appointment as advanced.`);
+      showToast(`Marked the appointment as advanced.`);
       loadAppointments();
     } catch (err) {
       showToast(`Status could not be updated: ${(err as Error).message}`);
@@ -1529,7 +1328,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     const target = appointmentsList.find(a => a.id === apptId);
     try {
       await postApptAction('apt_cancel', { appointment_id: apptId });
-      showToast(`Appointment for ${target?.pet || 'pet'} has been cancelled.`);
+      showToast(`Appointment has been cancelled.`);
       loadAppointments();
     } catch (err) {
       showToast(`Appointment could not be cancelled: ${(err as Error).message}`);
@@ -1541,7 +1340,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const handleSendApptReminder = async (appt: any) => {
     try {
       const j = await postApptAction('apt_send_reminder', { appointment_id: appt.id });
-      showToast(j?.reminderSent ? `Reminder email sent for ${appt.pet}'s session on ${appt.date}.` : 'Reminder logged — no email address on file for this customer.');
+      showToast(j?.reminderSent ? `Reminder email sent for the session on ${appt.date}.` : 'Reminder logged — no email address on file for this customer.');
     } catch (err) {
       showToast(`Reminder could not be sent: ${(err as Error).message}`);
     }
@@ -1565,7 +1364,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   const handleRescheduleAppointment = async (appt: any, startsAtIso: string) => {
     try {
       await postApptAction('apt_reschedule', { appointment_id: appt.id, new_starts_at: startsAtIso });
-      showToast(`Rescheduled ${appt.pet}'s appointment.`);
+      showToast(`Rescheduled the appointment.`);
       loadAppointments();
     } catch (err) {
       showToast(`Reschedule failed: ${(err as Error).message}`);
@@ -1586,7 +1385,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         const j = await res.json().catch(() => ({}));
         if (!res.ok || j?.error) throw new Error(j?.error || 'Service could not be added');
       }
-      showToast(`Added ${serviceIds.length} service${serviceIds.length === 1 ? '' : 's'} to ${appt.pet}'s appointment.`);
+      showToast(`Added ${serviceIds.length} service${serviceIds.length === 1 ? '' : 's'} to the appointment.`);
       loadAppointments();
     } catch (err) {
       showToast(`Services could not be updated: ${(err as Error).message}`);
@@ -1631,11 +1430,11 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   // the whole admin page with window.print().
   const handlePrintGroomingHistory = async () => {
     const esc = (s: unknown) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const rows = groomingRecords.map((r: any) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.date)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.pet)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.service)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.groomer)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.duration || '—')}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.notes)}</td></tr>`).join('');
+    const rows = groomingRecords.map((r: any) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.date)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.service)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.groomer)}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.duration || '—')}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${esc(r.notes)}</td></tr>`).join('');
     const ok = await openPrintDocument({
       docType: 'document',
       title: `Grooming History — ${profile.name}`,
-      bodyHtml: `<h2 style="margin:0 0 8px;">All About Pawz — Grooming History</h2><p><strong>${esc(profile.name)}</strong>${profile.email ? ` · ${esc(profile.email)}` : ''}</p><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:4px 8px">Date</th><th style="text-align:left;padding:4px 8px">Pet</th><th style="text-align:left;padding:4px 8px">Service</th><th style="text-align:left;padding:4px 8px">Groomer</th><th style="text-align:left;padding:4px 8px">Duration</th><th style="text-align:left;padding:4px 8px">Notes</th></tr></thead><tbody>${rows || '<tr><td colspan="6" style="padding:8px">No grooming records on file.</td></tr>'}</tbody></table><p style="color:#666;font-size:12px;margin-top:16px">699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p>`,
+      bodyHtml: `<h2 style="margin:0 0 8px;">All About Pawz — Grooming History</h2><p><strong>${esc(profile.name)}</strong>${profile.email ? ` · ${esc(profile.email)}` : ''}</p><table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:4px 8px">Date</th><th style="text-align:left;padding:4px 8px">Service</th><th style="text-align:left;padding:4px 8px">Groomer</th><th style="text-align:left;padding:4px 8px">Duration</th><th style="text-align:left;padding:4px 8px">Notes</th></tr></thead><tbody>${rows || '<tr><td colspan="5" style="padding:8px">No grooming records on file.</td></tr>'}</tbody></table><p style="color:#666;font-size:12px;margin-top:16px">699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p>`,
     });
     if (!ok) {
       showToast('History compiled — allow pop-ups to print it.');
@@ -1654,7 +1453,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pet_id: record?.petId || undefined,
           recommended_date: recommendedDate,
           reason: `Grooming history recommendation (${intervalLabel})`,
         }),
@@ -1664,7 +1462,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         showToast(j?.error || 'Recommendation could not be saved.');
         return;
       }
-      showToast(`Next visit for ${record?.pet || 'pet'} recommended on ${recommendedDate}.`);
+      showToast(`Next visit recommended on ${recommendedDate}.`);
     } catch {
       showToast('Recommendation could not be saved — network error.');
     }
@@ -1748,9 +1546,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
   /* ------------------- ACTIONS: 7. NOTES & ACTIVITY ------------------- */
   // Add Note (1.18) — REAL write to crm_notes via POST /api/admin/crm/notes
   // with the stored note_type. (The old handler only prepended a local
-  // object — the note vanished on reload.) Pet-handling notes also create
-  // a permanent alert on the pet, which is how they surface on the pet
-  // card and stay visible across appointments.
+  // object — the note vanished on reload.)
   const handleAddNoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteContent.trim() || noteSaving) return;
@@ -1760,17 +1556,11 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     }
     setNoteSaving(true);
     try {
-      // The pet picker carries profile (shop dog) ids — resolve to the
-      // CRM pet id, since crm_notes.pet_id FKs to crm_pets. Unresolved
-      // pets attach no pet link rather than failing the whole note.
-      const selectedPet = profile.pets.find((p) => p.id === notePetSelection);
-      const petId = selectedPet ? await resolveCrmPetId(selectedPet) : null;
       const res = await fetch('/api/admin/crm/notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_id: crmId,
-          pet_id: petId,
           note_type: noteTypeSelection,
           body: noteContent.trim(),
         }),
@@ -1780,24 +1570,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         showToast(j?.error || 'Note could not be saved — nothing was added.');
         return;
       }
-      if (noteTypeSelection === 'pet_handling') {
-        const pet = profile.pets.find((p) => p.id === petId);
-        const alertRes = await fetch('/api/admin/crm/permanent_alerts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customer_id: crmId,
-            pet_id: petId,
-            severity: 'warning',
-            title: `Pet handling${pet ? ` — ${pet.name}` : ''}`,
-            body: noteContent.trim(),
-          }),
-        }).catch(() => null);
-        if (alertRes && alertRes.ok) loadPetAlerts();
-        else showToast('Note saved, but the permanent pet alert could not be created.');
-      }
       setNoteContent('');
-      setNotePetSelection('');
       loadNotes();
       showToast('Note saved to client timeline.');
     } catch {
@@ -1900,7 +1673,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   const tabsList = [
     'Overview',
-    `Pets (${profile.pets.length})`,
     'Appointments',
     'Grooming History',
     'Service Profile',
@@ -1947,39 +1719,10 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         <QuickActionNewAppointmentView
           customer={profile}
           onCancel={() => setActiveQuickAction(null)}
-          onOpenAddPetModal={() => setActiveQuickAction('add_pet')}
           onSuccess={(msg) => {
             // The appointment was created server-side — reload the real
             // list instead of fabricating a row with a fake id.
             loadAppointments();
-            showToast(msg);
-            setActiveQuickAction(null);
-          }}
-        />
-      </main>
-    );
-  }
-
-  if (activeQuickAction === 'add_pet') {
-    return (
-      <main className="min-w-0 flex-1 overflow-y-auto bg-[#f8fafc] antialiased font-sans text-[13px] sm:text-sm text-foreground flex flex-col min-h-screen">
-        {toastMessage && (
-          <div className="fixed top-5 right-5 z-50 bg-card text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-[13px] font-medium border border-border animate-in fade-in slide-in-from-top-2 duration-200">
-            <Check className="w-4 h-4 text-success" />
-            <span>{toastMessage}</span>
-          </div>
-        )}
-        <QuickActionAddPetView
-          customer={profile}
-          onCancel={() => setActiveQuickAction(null)}
-          onOpenManageVaccines={(pet) => setPetToManageVaccines(pet)}
-          onSuccess={(msg, res) => {
-            if (res?.pet) {
-              setProfile(prev => ({
-                ...prev,
-                pets: [...prev.pets, res.pet],
-              }));
-            }
             showToast(msg);
             setActiveQuickAction(null);
           }}
@@ -2170,24 +1913,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                     <span>Overview &amp; Stats</span>
                   </div>
                 </button>
-                <button
-                  onClick={() => setActiveTab('Pets')}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-[13px] font-semibold transition-colors text-left cursor-pointer ${
-                    activeTab === 'Pets'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <PawPrint className="w-4 h-4" />
-                    <span>Pets &amp; Household</span>
-                  </div>
-                  <span className={`text-[10px] tabular-nums px-1.5 py-0.5 ${
-                    activeTab === 'Pets' ? 'bg-muted text-white' : 'bg-muted text-foreground'
-                  }`}>
-                    {profile.pets.length}
-                  </span>
-                </button>
               </div>
             </div>
 
@@ -2371,13 +2096,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
               >
                 <FileEdit className="w-3 h-3" />
                 <span>Add Note</span>
-              </button>
-              <button
-                onClick={() => setActiveQuickAction('add_pet')}
-                className="w-full py-1.5 px-2.5 border border-border hover:border-border bg-card hover:bg-muted/40 text-[11px] tabular-nums font-semibold uppercase text-foreground flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3 h-3" />
-                <span>Add New Pet</span>
               </button>
             </div>
           </div>
@@ -2615,99 +2333,8 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             </div>
           </section>
 
-          {/* Middle Grid Section: Pets, Account & Payment, Quick Actions */}
-          <section className="grid grid-cols-12 gap-5" data-purpose="pets-and-quick-actions-row">
-            {/* Pets Grid Container (Col span 7) */}
-            <div className="col-span-12 lg:col-span-7 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-foreground">Pets ({profile.pets.length})</h2>
-                <button
-                  onClick={onOpenAddPet}
-                  className="text-[13px] font-semibold text-primary hover:text-primary flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Pet</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {profile.pets.map((pet) => (
-                  <div
-                    key={pet.id}
-                    className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-2xs"
-                  >
-                    <div>
-                      <div className="flex gap-3.5 items-start">
-                        <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-muted/40 shrink-0">
-                          <Image
-                            src={pet.imageUrl}
-                            alt={pet.name}
-                            fill
-                            className="object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-foreground text-sm">{pet.name}</span>
-                            {pet.isPrimary && (
-                              <span className="text-[10px] bg-primary/5 text-primary px-1.5 py-0.5 rounded font-medium border border-primary/20">
-                                Primary
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[13px] text-muted-foreground">{pet.breed} • {pet.gender}</div>
-                          <div className="text-[11px] text-muted-foreground/70">Born: {pet.birthDate} • {pet.age}</div>
-                          <div className="text-[11px] text-muted-foreground font-medium">Weight: {pet.weight}</div>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 space-y-1.5 pt-3 border-t border-border">
-                        <div className="flex items-center gap-1.5 text-[13px] text-foreground">
-                          <CheckCircle className="w-3.5 h-3.5 text-success" />
-                          <span><strong>Vaccinations</strong> {pet.vaccinationsStatus}</span>
-                        </div>
-                        {pet.medicalAlert && (
-                          <div className="flex items-center gap-1.5 text-[13px] text-warning">
-                            <AlertCircle className="w-3.5 h-3.5 text-warning" />
-                            <span>{pet.medicalAlert}</span>
-                          </div>
-                        )}
-                        {/* Permanent handling alerts (1.18) — real rows from
-                            crm_permanent_alerts for this pet. */}
-                        {petAlerts.filter((a) => a.pet_id === pet.id).map((a) => (
-                          <div key={a.id} className={`flex items-start gap-1.5 text-[13px] ${a.severity === 'critical' ? 'text-destructive' : 'text-warning'}`}>
-                            <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                            <span><strong>{a.title}:</strong> {a.body}</span>
-                          </div>
-                        ))}
-                        <PetTagRow petId={pet.id} />
-                      </div>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-border">
-                      <div className="grid grid-cols-2 text-[11px] mb-3">
-                        <div>
-                          <span className="text-muted-foreground/70 block">Last Groom</span>
-                          <span className="font-semibold text-foreground">{pet.lastGroomDate}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground/70 block">Next Appt</span>
-                          <span className="font-semibold text-foreground">{pet.nextApptDate}</span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setSelectedPetDetail(pet)}
-                        className="w-full py-2 bg-muted/40 hover:bg-muted/40 text-primary text-[13px] font-semibold rounded-lg transition border border-border/60 cursor-pointer"
-                      >
-                        View Pet Profile
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+          {/* Middle Grid Section: Account & Payment, Quick Actions */}
+          <section className="grid grid-cols-12 gap-5" data-purpose="account-and-quick-actions-row">
             {/* Account & Payment Widget (Col span 3) */}
             <div className="col-span-12 lg:col-span-3 space-y-3">
               <h2 className="text-sm font-semibold text-foreground">Account &amp; Payment</h2>
@@ -2769,14 +2396,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                 >
                   <CalendarPlus className="w-4 h-4 text-primary" />
                   <span>New Appointment</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveQuickAction('add_pet')}
-                  className="w-full text-left px-3 py-2 text-[13px] font-medium text-foreground hover:bg-muted/40 rounded-lg flex items-center gap-2.5 border border-transparent hover:border-border transition cursor-pointer"
-                >
-                  <PawPrint className="w-4 h-4 text-primary" />
-                  <span>Add Pet</span>
                 </button>
 
                 <button
@@ -3035,7 +2654,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   {appointmentsList.slice(0, 3).map((appt) => (
                     <div key={appt.id} className="flex items-center justify-between text-[13px]">
                       <div>
-                        <div className="font-semibold text-foreground">{appt.pet} • {appt.service}</div>
+                        <div className="font-semibold text-foreground">{appt.service}</div>
                         <div className="text-muted-foreground/70 text-[11px]">{appt.date} at {appt.time} ({appt.groomer})</div>
                       </div>
                       <span className="px-2 py-0.5 rounded text-[10px] bg-primary/5 text-primary font-medium border border-primary/20">
@@ -3130,179 +2749,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       )}
 
       {/* -------------------------------------------------------------
-       * TAB 2: PETS (All Primary Actions Included)
-       * ----------------------------------------------------------- */}
-      {activeTab === 'Pets' && (
-        <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto" data-purpose="customer-pets-tab">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Pets Belonging to {profile.name}</h2>
-            <button
-              onClick={onOpenAddPet}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-primary/20 text-[13px] font-semibold rounded-lg text-primary bg-primary/5 hover:bg-primary/10 transition shadow-2xs cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Pet</span>
-            </button>
-          </div>
-
-          {/* Pet Profile Cards Grid with Action Buttons */}
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-6" data-purpose="pet-profile-cards">
-            {profile.pets.map((pet) => (
-              <div
-                key={pet.id}
-                className="bg-card rounded-xl border border-border shadow-2xs overflow-hidden flex flex-col justify-between"
-              >
-                <div className="p-5 flex gap-4">
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden ring-1 ring-neutral-200 shrink-0">
-                    <Image
-                      src={pet.imageUrl}
-                      alt={pet.name}
-                      fill
-                      className="object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-base font-semibold text-foreground leading-none">{pet.name}</h3>
-                        {pet.isPrimary ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/5 text-primary border border-primary/20">
-                            Primary Pet
-                          </span>
-                        ) : (
-                          <button
-                            onClick={() => handleSetPrimaryPet(pet.id)}
-                            className="text-[10px] text-muted-foreground/70 hover:text-primary font-medium underline cursor-pointer"
-                          >
-                            Set as Primary
-                          </button>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => setPetToEdit(pet)}
-                        className="text-[13px] font-semibold text-muted-foreground hover:text-primary flex items-center gap-1 p-1 hover:bg-muted/40 rounded cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>Edit Pet</span>
-                      </button>
-                    </div>
-
-                    <p className="text-[13px] text-muted-foreground mt-1.5 font-medium">{pet.breed} • {pet.gender}</p>
-                    <p className="text-[13px] text-muted-foreground mt-0.5">
-                      Born: {pet.birthDate} ({pet.age}) • {pet.weight}
-                    </p>
-
-                    <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
-                      <button
-                        onClick={() => setPetToManageVaccines(pet)}
-                        className="inline-flex items-center text-success bg-success/10 px-2 py-0.5 rounded border border-success/20 font-semibold hover:bg-success/10 transition cursor-pointer"
-                      >
-                        <CheckCircle className="w-3.5 h-3.5 mr-1 text-success" />
-                        Manage Vaccines ({pet.vaccinationsStatus})
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Action Row with View Pet Profile, Documents, History, Appointments */}
-                <div className="px-5 py-2.5 bg-muted/40/80 border-t border-border flex flex-wrap items-center justify-between text-[13px] text-muted-foreground font-medium">
-                  <button
-                    onClick={() => setSelectedPetDetail(pet)}
-                    className="inline-flex items-center gap-1.5 hover:text-primary transition cursor-pointer"
-                  >
-                    <PawPrint className="w-3.5 h-3.5 text-muted-foreground/70" />
-                    <span>View Pet Profile</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setGroomingPetFilter(pet.name);
-                      setActiveTab('Grooming History');
-                    }}
-                    className="inline-flex items-center gap-1.5 hover:text-primary transition cursor-pointer"
-                  >
-                    <Scissors className="w-3.5 h-3.5 text-muted-foreground/70" />
-                    <span>View Grooming History</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setApptPetFilter(pet.name);
-                      setActiveTab('Appointments');
-                    }}
-                    className="inline-flex items-center gap-1.5 hover:text-primary transition cursor-pointer"
-                  >
-                    <Calendar className="w-3.5 h-3.5 text-muted-foreground/70" />
-                    <span>View Appointments</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </section>
-
-          {/* Household Summary Table */}
-          <section className="bg-card rounded-xl border border-border shadow-2xs overflow-hidden mt-6">
-            <div className="px-6 py-4 border-b border-border">
-              <h2 className="text-sm font-semibold text-foreground">All Pets in Household</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-[13px]">
-                <thead>
-                  <tr className="border-b border-border bg-muted/40/75 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    <th className="py-3 px-6">Pet Name</th>
-                    <th className="py-3 px-4">Breed</th>
-                    <th className="py-3 px-4">Gender</th>
-                    <th className="py-3 px-4">Born</th>
-                    <th className="py-3 px-4">Weight</th>
-                    <th className="py-3 px-4">Last Groom</th>
-                    <th className="py-3 px-4">Next Appointment</th>
-                    <th className="py-3 px-6 text-right">Quick Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border font-medium text-foreground">
-                  {profile.pets.map((pet) => (
-                    <tr key={pet.id} className="hover:bg-muted/40/60 transition-colors">
-                      <td className="py-3.5 px-6 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground">{pet.name}</span>
-                          {pet.isPrimary && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/5 text-primary border border-primary/20">
-                              Primary
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.breed}</td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.gender}</td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.birthDate}</td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.weight}</td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.lastGroomDate}</td>
-                      <td className="py-3.5 px-4 text-muted-foreground">{pet.nextApptDate}</td>
-                      <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                        <button
-                          onClick={() => setPetToEdit(pet)}
-                          className="px-2 py-1 text-[11px] font-semibold text-primary hover:bg-primary/5 rounded cursor-pointer mr-2"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => setPetToManageVaccines(pet)}
-                          className="px-2 py-1 text-[11px] font-semibold text-success hover:bg-success/10 rounded cursor-pointer"
-                        >
-                          Vaccines
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* -------------------------------------------------------------
        * TAB 3: APPOINTMENTS (All Primary Actions Included)
        * ----------------------------------------------------------- */}
       {activeTab === 'Appointments' && (
@@ -3324,20 +2770,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                     {filterOpt}
                   </button>
                 ))}
-              </div>
-
-              <div className="relative">
-                <select
-                  value={apptPetFilter}
-                  onChange={(e) => setApptPetFilter(e.target.value)}
-                  className="appearance-none bg-card border border-border rounded-lg pl-3 pr-8 py-1.5 text-[13px] text-foreground font-medium hover:bg-muted/40 cursor-pointer shadow-2xs focus:outline-none focus:border-primary"
-                >
-                  <option>All Pets</option>
-                  {(profile.pets || []).map((p: any) => (
-                    <option key={p.id || p.name} value={p.name}>{p.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="relative">
@@ -3383,7 +2815,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
               <thead className="bg-muted/40/75 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="py-3 px-6">Date &amp; Time</th>
-                  <th className="py-3 px-6">Pet</th>
                   <th className="py-3 px-6">Service</th>
                   <th className="py-3 px-6">Groomer</th>
                   <th className="py-3 px-6">Status (Click to Advance)</th>
@@ -3397,14 +2828,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                       <td className="py-3.5 px-6 font-medium text-foreground whitespace-nowrap">
                         <div className="font-semibold text-foreground">{appt.date}</div>
                         <div className="text-[11px] text-muted-foreground/70">{appt.time} ({appt.duration})</div>
-                      </td>
-                      <td className="py-3.5 px-6 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-warning/10 border border-warning/20 flex items-center justify-center text-warning font-semibold overflow-hidden shrink-0">
-                            <Dog className="w-4 h-4" />
-                          </div>
-                          <span className="font-medium text-foreground">{appt.pet}</span>
-                        </div>
                       </td>
                       <td className="py-3.5 px-6 whitespace-nowrap font-medium text-foreground">
                         {appt.service}
@@ -3456,7 +2879,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                             className="p-1.5 text-muted-foreground hover:text-warning hover:bg-muted/40 rounded-lg cursor-pointer"
                             title="Add-on / Service Update"
                           >
-                            <PawPrint className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleSendApptReminder(appt)}
@@ -3505,20 +2928,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         <div className="p-6 sm:p-8 space-y-4 max-w-7xl mx-auto" data-purpose="customer-grooming-history-view">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="relative">
-                <select
-                  value={groomingPetFilter}
-                  onChange={(e) => setGroomingPetFilter(e.target.value)}
-                  className="appearance-none bg-card border border-border rounded-lg pl-3.5 pr-8 py-1.5 text-[13px] text-foreground font-medium hover:border-border focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs"
-                >
-                  <option>All Pets</option>
-                  {Array.from(new Set(groomingRecords.map((r: any) => r.pet).filter(Boolean))).map((name: any) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
               <div className="relative">
                 <select
                   value={groomingServiceFilter}
@@ -3580,7 +2989,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                 <thead>
                   <tr className="bg-muted/40 border-b border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     <th className="py-3.5 px-4 font-semibold">Date</th>
-                    <th className="py-3.5 px-4 font-semibold">Pet</th>
                     <th className="py-3.5 px-4 font-semibold">Service</th>
                     <th className="py-3.5 px-4 font-semibold">Groomer</th>
                     <th className="py-3.5 px-4 font-semibold">Duration</th>
@@ -3594,12 +3002,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                       <tr key={item.id} className="hover:bg-muted/40/70 transition-colors group">
                         <td className="py-4 px-4 font-medium text-foreground whitespace-nowrap">
                           {item.date}
-                        </td>
-                        <td className="py-4 px-4 font-medium text-foreground whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-primary/60" />
-                            {item.pet}
-                          </span>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap font-medium text-foreground">
                           {item.service}
@@ -3727,7 +3129,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                     <th className="py-3 px-6">Date</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-6">Description</th>
-                    <th className="py-3 px-4">Pet</th>
                     <th className="py-3 px-4">Invoice #</th>
                     <th className="py-3 px-4">Amount</th>
                     <th className="py-3 px-4">Status</th>
@@ -3740,9 +3141,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                         <td className="py-3.5 px-6 text-foreground font-medium whitespace-nowrap">{item.date}</td>
                         <td className="py-3.5 px-4 text-muted-foreground whitespace-nowrap">{item.type}</td>
                         <td className="py-3.5 px-6 text-foreground font-medium whitespace-nowrap">{item.description}</td>
-                        <td className="py-3.5 px-4 text-muted-foreground whitespace-nowrap">
-                          {item.petName || '—'}
-                        </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {item.invoiceNumber ? (
                             <button
@@ -3856,7 +3254,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <tr className="border-b border-border bg-muted/40/75 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     <th className="py-3.5 pl-6 pr-4">Document Name</th>
                     <th className="py-3.5 px-4">Type</th>
-                    <th className="py-3.5 px-4">Pet</th>
                     <th className="py-3.5 px-4">Uploaded</th>
                     <th className="py-3.5 px-4">Expires</th>
                     <th className="py-3.5 px-4">Status</th>
@@ -3877,7 +3274,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                         </div>
                       </td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.type}</td>
-                      <td className="py-4 px-4 font-medium text-foreground">{doc.pet}</td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.uploaded}</td>
                       <td className="py-4 px-4 text-muted-foreground">{doc.expires || '—'}</td>
                       <td className="py-4 px-4">
@@ -3995,7 +3391,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                       <option value="internal">Internal (staff only)</option>
                       <option value="customer_visible">Customer Note</option>
                       <option value="appointment">Appointment Note</option>
-                      <option value="pet_handling">Pet Handling (permanent alert)</option>
+                      
                     </select>
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -4009,21 +3405,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                     placeholder="Type client or grooming notes here..."
                     className="w-full text-[13px] rounded-lg border border-border placeholder-neutral-400 focus:border-primary focus:ring-1 focus:ring-primary resize-none p-3"
                   />
-                </div>
-                <div>
-                  <div className="relative">
-                    <select
-                      value={notePetSelection}
-                      onChange={(e) => setNotePetSelection(e.target.value)}
-                      className="w-full text-[13px] rounded-lg border border-border text-foreground focus:border-primary focus:ring-1 focus:ring-primary appearance-none bg-card py-2 pl-3 pr-8"
-                    >
-                      <option value="">Select Pet (optional)</option>
-                      {profile.pets.map((pet) => (
-                        <option key={pet.id} value={pet.id}>{pet.name}{pet.breed ? ` (${pet.breed})` : ''}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
                 </div>
                 <div>
                   <button
@@ -4601,19 +3982,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-foreground font-semibold mb-1">Associated Pet</label>
-                <select
-                  value={uploadPetId}
-                  onChange={(e) => setUploadPetId(e.target.value)}
-                  className="w-full px-3 py-2 bg-muted/40 border border-border rounded-xl"
-                >
-                  <option value="">Household (All Pets)</option>
-                  {(profile.pets || []).map((p: any) => (
-                    <option key={p.id} value={p.id}>{p.name}{p.breed ? ` (${p.breed})` : ''}</option>
-                  ))}
-                </select>
-              </div>
 
               <div>
                 <label className="block text-foreground font-semibold mb-1">File</label>
@@ -4644,100 +4012,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         </div>
       )}
 
-      {/* Selected Pet Detail Modal */}
-      {selectedPetDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-card/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-card rounded-2xl border border-border shadow-2xl max-w-lg w-full overflow-hidden">
-            <div className="p-5 border-b border-border flex items-center justify-between bg-muted/40">
-              <div className="flex items-center gap-2">
-                <PawPrint className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-foreground text-sm">
-                  {selectedPetDetail.name} &bull; Pet Record
-                </h3>
-              </div>
-              <button onClick={() => setSelectedPetDetail(null)} className="text-muted-foreground/70 hover:text-muted-foreground p-1 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4 text-[13px]">
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-muted/40 shrink-0 border border-border">
-                  <Image
-                    src={selectedPetDetail.imageUrl || selectedPetDetail.photoUrl || 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400&q=80'}
-                    alt={selectedPetDetail.name}
-                    fill
-                    className="object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="font-semibold text-base text-foreground">{selectedPetDetail.name}</h4>
-                  <p className="text-muted-foreground font-medium">{selectedPetDetail.breed} &bull; {selectedPetDetail.gender}</p>
-                  <p className="text-muted-foreground/70">Age: {selectedPetDetail.age} (Born {selectedPetDetail.birthDate})</p>
-                  <p className="text-muted-foreground font-semibold">Weight: {selectedPetDetail.weight}</p>
-                </div>
-              </div>
-
-              <div className="p-3.5 bg-muted/40 rounded-xl border border-border space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-foreground">Vaccination Status:</span>
-                  <span className="font-semibold text-success bg-success/10 px-2 py-0.5 rounded border border-success/20">
-                    {selectedPetDetail.vaccinationsStatus}
-                  </span>
-                </div>
-                {selectedPetDetail.medicalAlert && (
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-foreground">Special Medical / Coat Care:</span>
-                    <span className="font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded border border-warning/20">
-                      {selectedPetDetail.medicalAlert}
-                    </span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between text-muted-foreground">
-                  <span>Last Service:</span>
-                  <span className="font-semibold">{selectedPetDetail.lastGroomDate}</span>
-                </div>
-                <div className="flex items-center justify-between text-muted-foreground">
-                  <span>Upcoming Appointment:</span>
-                  <span className="font-semibold">{selectedPetDetail.nextApptDate} ({selectedPetDetail.nextApptType})</span>
-                </div>
-              </div>
-
-              <div className="pt-2 flex justify-end">
-                <button
-                  onClick={() => setSelectedPetDetail(null)}
-                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Other Modular Modals from CustomerModals */}
-      {petToEdit && (
-        <EditPetModal
-          pet={petToEdit}
-          isOpen={true}
-          onClose={() => setPetToEdit(null)}
-          onSave={handleSavePetEdit}
-        />
-      )}
-
-      {petToManageVaccines && (
-        <ManageVaccinesModal
-          pet={petToManageVaccines}
-          isOpen={true}
-          onClose={() => setPetToManageVaccines(null)}
-          onSave={(records) => {
-            showToast(`Updated ${records.length} vaccine records for ${petToManageVaccines.name}.`);
-          }}
-        />
-      )}
-
       {apptToReschedule && (
         <RescheduleModal
           appointment={apptToReschedule}
@@ -4782,7 +4057,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
       {photosRecord && (
         <ViewPhotosModal
-          petName={photosRecord.pet || 'Pet'}
           photos={photosRecord.photos || []}
           recordDate={photosRecord.date || ''}
           isOpen={true}
@@ -4792,7 +4066,6 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
       {recommendRecord && (
         <RecommendNextVisitModal
-          petName={recommendRecord.pet || 'Pet'}
           isOpen={true}
           onClose={() => setRecommendRecord(null)}
           onSave={(intervalLabel, dateIso) => {
@@ -4907,7 +4180,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             <div className="p-6 space-y-4 text-[13px]">
               <p className="text-muted-foreground">
                 Merge <strong className="text-foreground">{profile.name}</strong> into another customer record.
-                Pets, appointments, and documents will be reassigned.
+                Appointments and documents will be reassigned.
               </p>
               <div>
                 <label className="block text-foreground font-semibold mb-1">Target Customer ID</label>
@@ -4971,7 +4244,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             </div>
             <div className="p-6 space-y-4 text-[13px]">
               <p className="text-muted-foreground">
-                Link <strong className="text-foreground">{profile.name}</strong> and another customer into one shared household. Both customers and their pets are linked to the household.
+                Link <strong className="text-foreground">{profile.name}</strong> and another customer into one shared household. Both customers are linked to the household.
               </p>
               <div>
                 <label className="block text-foreground font-semibold mb-1">Other Customer ID</label>
@@ -5042,7 +4315,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <option value="">No appointment — walk-in / manual charge</option>
                   {checkoutAppts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.date} — {a.service}{a.pet ? ` (${a.pet})` : ''} [{a.status}]
+                      {a.date} — {a.service} [{a.status}]
                     </option>
                   ))}
                 </select>
@@ -5133,7 +4406,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                   <option value="">No appointment — walk-in / manual charge</option>
                   {checkoutAppts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.date} — {a.service}{a.pet ? ` (${a.pet})` : ''} [{a.status}]
+                      {a.date} — {a.service} [{a.status}]
                     </option>
                   ))}
                 </select>
