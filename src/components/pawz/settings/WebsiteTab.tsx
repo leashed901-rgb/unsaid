@@ -6,7 +6,7 @@ import { Globe, PawPrint, ExternalLink, Image as ImageIcon, CheckCircle2, Megaph
 export const WebsiteTab: React.FC = () => {
   const [bannerActive, setBannerActive] = useState(true);
   const [bannerText, setBannerText] = useState('Spring Spa Special: $15 Off All Full Grooms Booked for Tuesdays & Wednesdays!');
-  const [seoTitle, setSeoTitle] = useState('UnSaid Memories - Premier Pet Grooming & Spa in Frisco, TX');
+  const [seoTitle, setSeoTitle] = useState('All About Pawz - Premier Pet Grooming & Spa in Frisco, TX');
   const [seoDesc, setSeoDesc] = useState('Luxury dog styling, blueberry facials, gentle de-shedding, and breed cuts with cage-free care.');
   const [saved, setSaved] = useState(false);
 
@@ -32,7 +32,7 @@ export const WebsiteTab: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <a
-            href="https://www.unsaidmemories.com"
+            href="https://www.allaboutpawz.com"
             target="_blank"
             rel="noreferrer"
             className="px-3.5 py-2 bg-muted/40 hover:bg-muted text-foreground font-semibold rounded-xl flex items-center gap-1.5 transition-colors"

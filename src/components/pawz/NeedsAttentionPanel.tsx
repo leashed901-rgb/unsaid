@@ -75,7 +75,7 @@ export const NeedsAttentionPanel: React.FC = () => {
                 <tr
                   key={`${row.appointment_id}-${row.issue}-${i}`}
                   className="hover:bg-accent/50 transition-colors cursor-pointer"
-                  onClick={() => { window.location.href = `/admin/crm/customers/${row.customer_id}`; }}
+                  onClick={() => { window.location.href = `/admin/customers?customer_id=${row.customer_id}`; }}
                   title="Open customer record"
                 >
                   <td className="py-2.5 px-4 whitespace-nowrap">

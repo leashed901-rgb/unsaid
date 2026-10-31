@@ -24,7 +24,7 @@ export default function Step1Page() {
     <OnboardingShell
       step={1}
       title="Overview"
-      description="Selling on UnSaid Memories, in plain numbers — the referral fees on your categories, what new sellers save at launch, and the ten short steps between here and your first sale."
+      description="Selling on All About Pawz, in plain numbers — the referral fees on your categories, what new sellers save at launch, and the ten short steps between here and your first sale."
       submitLabel="Start the application"
     >
       <div className="space-y-3">

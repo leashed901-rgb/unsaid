@@ -352,7 +352,7 @@ export const UsersStaffRolesScreen: React.FC<ScreenProps> = ({
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="jane@unsaidmemories.com"
+                  placeholder="jane@allaboutpawz.com"
                   className="w-full pl-9 pr-3 h-9 bg-background border border-input rounded-lg text-[13px] text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>

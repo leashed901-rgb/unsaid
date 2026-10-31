@@ -21,7 +21,7 @@ export const CustomerPortalScreen: React.FC<ScreenProps> = ({
   const [cutoff, setCutoff] = useState('24');
   const [reschedLimit, setReschedLimit] = useState('2');
   const [forfeiturePrompt, setForfeiturePrompt] = useState(true);
-  const [portalGreeting, setPortalGreeting] = useState('Welcome to your UnSaid Memories Pet Care Portal');
+  const [portalGreeting, setPortalGreeting] = useState('Welcome to your All About Pawz Pet Care Portal');
 
   /* eslint-disable react-hooks/set-state-in-effect */
   React.useEffect(() => {
@@ -111,7 +111,7 @@ export const CustomerPortalScreen: React.FC<ScreenProps> = ({
     setCutoff('24');
     setReschedLimit('2');
     setForfeiturePrompt(true);
-    setPortalGreeting('Welcome to your UnSaid Memories Pet Care Portal');
+    setPortalGreeting('Welcome to your All About Pawz Pet Care Portal');
     showToast('All policies restored to standard defaults');
   };
 

@@ -391,7 +391,7 @@ function NotificationsPanel() {
                     type="email"
                     value={emailDraft}
                     onChange={(e) => { setEmailDraft(e.target.value); setSaveFeedback(null) }}
-                    placeholder="booking@unsaidmemories.com"
+                    placeholder="booking@aapawz.com"
                     aria-label="Alert destination email"
                     className="h-8 min-w-0 flex-1 border border-border bg-card px-2.5 text-[12px] text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   />

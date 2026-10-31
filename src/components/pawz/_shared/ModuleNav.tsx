@@ -15,6 +15,8 @@ const moduleGroups: Record<string, { id: DawgNavSection; label: string; icon: Re
   CRM: [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
     { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'appointments', label: 'Appointments', icon: Calendar },
+    { id: 'grooming-records', label: 'Grooming', icon: FileText },
     { id: 'calendar', label: 'Calendar', icon: CalendarRange },
     { id: 'services', label: 'Services', icon: Tag },
     { id: 'staff', label: 'Staff', icon: Users },
@@ -57,7 +59,8 @@ const moduleGroups: Record<string, { id: DawgNavSection; label: string; icon: Re
     { id: 'fees', label: 'Fees', icon: DollarSign },
     { id: 'trust-safety', label: 'Trust & Safety', icon: ShieldCheck },
   ],
-  BILLING: [
+  POS: [
+    { id: 'pos', label: 'Register', icon: CreditCard },
     { id: 'subscriptions', label: 'Subs', icon: Repeat },
   ],
 };

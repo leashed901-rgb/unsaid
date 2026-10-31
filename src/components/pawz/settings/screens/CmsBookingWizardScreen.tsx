@@ -423,7 +423,7 @@ export const CmsBookingWizardScreen: React.FC<ScreenProps> = ({ systemSettings, 
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><label className={labelCls}>Page Slug (blank = site default)</label><input type="text" value={seoSlug} onChange={(e) => setSeoSlug(e.target.value)} placeholder="home" className={inputCls} /></div>
-          <div><label className={labelCls}>Canonical URL</label><input type="text" value={seoCanonical} onChange={(e) => setSeoCanonical(e.target.value)} placeholder="https://unsaidmemories.com/" className={inputCls} /></div>
+          <div><label className={labelCls}>Canonical URL</label><input type="text" value={seoCanonical} onChange={(e) => setSeoCanonical(e.target.value)} placeholder="https://aapawz.com/" className={inputCls} /></div>
           <div><label className={labelCls}>Meta Title</label><input type="text" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className={inputCls} /></div>
           <div><label className={labelCls}>OG Title</label><input type="text" value={seoOgTitle} onChange={(e) => setSeoOgTitle(e.target.value)} className={inputCls} /></div>
           <div className="md:col-span-2"><label className={labelCls}>Meta Description</label><textarea value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} rows={2} className="w-full bg-background border border-input rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-ring" /></div>

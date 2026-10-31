@@ -23,11 +23,11 @@ export const OrganizationTab: React.FC<OrganizationTabProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // Business Profile Form State
-  const [businessName, setBusinessName] = useState('UnSaid Memories');
+  const [businessName, setBusinessName] = useState('All About Pawz');
   const [tagline, setTagline] = useState('Luxury pet grooming with love and care.');
   const [phone, setPhone] = useState('(901) 722-1114');
-  const [email, setEmail] = useState('info@unsaidmemories.com');
-  const [website, setWebsite] = useState('https://www.unsaidmemories.com');
+  const [email, setEmail] = useState('info@allaboutpawz.com');
+  const [website, setWebsite] = useState('https://www.allaboutpawz.com');
   const [address, setAddress] = useState('699 Waring Rd, Memphis, TN');
   const [taxEin, setTaxEin] = useState('XX-XXXX789');
   const [timezone, setTimezone] = useState('America/Chicago (Central Time)');
@@ -54,12 +54,12 @@ export const OrganizationTab: React.FC<OrganizationTabProps> = ({
     if (!newLocName.trim()) return;
 
     onAddLocation({
-      name: newLocName.startsWith('UnSaid Memories') ? newLocName : `UnSaid Memories – ${newLocName}`,
+      name: newLocName.startsWith('All About Pawz') ? newLocName : `All About Pawz – ${newLocName}`,
       type: newLocType,
       address: newLocAddress || '100 Main St',
       cityStateZip: newLocCity,
       phone: newLocPhone,
-      email: 'contact@unsaidmemories.com',
+      email: 'contact@allaboutpawz.com',
       manager: newLocManager,
       stationCount: Number(newLocStations) || 4,
       operatingHours: newLocHours,

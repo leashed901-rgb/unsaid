@@ -7,6 +7,7 @@ import { DawgNavSection, LocationItem } from '@/lib/types';
 import { MASTER_ONLY_SECTION_IDS } from '@/lib/admin/portal-nav';
 import { SELLER_NAV_CHILDREN } from '@/lib/sellers/nav';
 import {
+  PawPrint,
   LayoutGrid,
   Users,
   Calendar,
@@ -36,6 +37,7 @@ import {
   CalendarRange,
   MessageSquare,
   Share2,
+  Scissors,
   ClipboardCheck,
   Phone,
   GraduationCap,
@@ -202,7 +204,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
         category: 'ORDERS',
         categoryDefaultSection: 'orders',
         items: [
-          { id: 'orders', label: 'Orders', icon: Receipt },
+          { id: 'orders', label: 'Orders & POS', icon: Receipt },
           { id: 'order-details', label: 'Order Details', icon: FileSearch },
           { id: 'inventory', label: 'Products & Inventory', icon: Package },
           { id: 'shipping', label: 'Shipping Station', icon: Truck },
@@ -218,7 +220,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
           // P0-4: Hidden — no backend (was mock/fiction). Re-enable when wired.
           // { id: 'books', label: 'Books & Records', icon: BookOpen },
           { id: 'invoices', label: 'Invoices & Sales', icon: FileText },
-          { id: 'payments', label: 'Payments', icon: CreditCard },
+          { id: 'payments', label: 'Payments & Register', icon: CreditCard },
           { id: 'bills', label: 'Bills & Purchases', icon: Receipt },
           { id: 'banking', label: 'Banking', icon: Landmark },
           { id: 'deposits', label: 'Deposits & Escrow', icon: Coins },
@@ -232,6 +234,14 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
         ],
       },
       {
+        category: 'POS',
+        categoryDefaultSection: 'pos',
+        items: [
+          { id: 'pos', label: 'Cloud Register', icon: CreditCard },
+          { id: 'subscriptions', label: 'Subscriptions', icon: Repeat },
+        ],
+      },
+      {
         category: 'MARKETPLACE',
         categoryDefaultSection: 'sellers',
         items: [
@@ -241,6 +251,12 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
           { id: 'listings', label: 'Listings Review', icon: Package },
           { id: 'catalog-review', label: 'Catalog Review', icon: ClipboardCheck },
           { id: 'fees', label: 'Fees', icon: Coins },
+        ],
+      },
+      {
+        category: 'TRUST & SAFETY',
+        categoryDefaultSection: 'trust-safety',
+        items: [
           { id: 'trust-safety', label: 'Trust & Safety', icon: ShieldCheck },
           { id: 'policies', label: 'Policies', icon: FileText },
         ],
@@ -272,7 +288,7 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
   customer: {
     // The customer rail is the owner's exact My Account tree, rendered as
     // <Link> rows (route-driven) — see CUSTOMER_NAV. No section-id groups.
-    subtitle: 'Customer Portal',
+    subtitle: 'Pet Parent Portal',
   },
 
   groomer: {
@@ -283,9 +299,12 @@ const VARIANT_CONFIG: Record<SidebarVariant, VariantConfig> = {
         categoryDefaultSection: 'dashboard',
         items: [
           { id: 'dashboard', label: 'Station Dashboard', icon: LayoutGrid },
+          { id: 'appointments', label: 'Assigned Appointments', icon: Calendar },
           { id: 'schedule', label: 'My Shifts', icon: CalendarClock },
           { id: 'pay', label: 'My Pay', icon: Wallet },
           { id: 'hr', label: 'HR & Profile', icon: ClipboardCheck },
+          { id: 'grooming-records', label: 'Handling Notes', icon: FileText },
+          { id: 'pets', label: 'Style Records', icon: Scissors },
           { id: 'messages', label: 'Support', icon: LifeBuoy },
         ],
       },
@@ -401,11 +420,12 @@ interface CustomerNavBlock {
 }
 
 const CUSTOMER_NAV: CustomerNavBlock[] = [
-  // The portal owes every signed-in visitor a way BACK to the public
-  // site (shop) — pinned at the very top of the rail, above everything
-  // else.
+  // The two tenets the portal owes every signed-in visitor: a way BACK to
+  // the public site (shop/services) and a way to start the NEXT booking —
+  // both pinned at the very top of the rail, above everything else.
   {
     items: [
+      { label: 'Book a New Appointment', icon: CalendarPlus, href: '/book/appointment' },
       { label: 'Back to the Shop', icon: Store, href: '/shop' },
     ],
   },
@@ -427,13 +447,36 @@ const CUSTOMER_NAV: CustomerNavBlock[] = [
     ],
   },
   {
+    category: 'My Appointments',
+    items: [
+      { label: 'Grooming Appointments', icon: Calendar, href: '/customer/appointments' },
+      { label: 'Vet Appointments', icon: Stethoscope, href: '/customer/appointments/vet' },
+    ],
+  },
+  {
+    category: 'My Pet Health',
+    items: [
+      { label: 'Records', icon: FileText, href: '/customer/health/records' },
+      { label: 'My Prescriptions', icon: Pill, href: '/customer/health/prescriptions' },
+      { label: 'My Vet', icon: Building2, href: '/customer/health/my-vet' },
+      { label: 'Insurance', icon: ShieldCheck, href: '/customer/health/insurance' },
+      { label: 'Telemedicine', icon: Video, href: '/customer/health/telemedicine' },
+      { label: 'Book a Vet Visit', icon: CalendarPlus, href: '/customer/health/telemedicine/book' },
+      { label: 'Vet Directory', icon: Users, href: '/customer/health/telemedicine/directory' },
+      { label: 'Symptom Triage', icon: ClipboardList, href: '/customer/health/telemedicine/triage' },
+      { label: 'Health File Cabinet', icon: FolderOpen, href: '/customer/health/telemedicine/cabinet' },
+    ],
+  },
+  {
     category: 'My Profile',
     items: [
+      { label: 'My Pets', icon: PawPrint, href: '/customer/pets' },
       { label: 'Payment Methods', icon: CreditCard, href: '/customer/profile/payment-methods' },
       { label: 'Address Book', icon: House, href: '/customer/profile/address-book' },
       { label: 'Communication Preferences', icon: Bell, href: '/customer/profile/communication-preferences' },
       { label: 'Pawzsly & AI', icon: Bot, href: '/customer/profile/ai-preferences' },
       { label: 'Documents', icon: FileText, href: '/customer/documents' },
+      { label: 'Pet Gallery', icon: PawPrint, href: '/customer/pets/gallery' },
     ],
   },
   {

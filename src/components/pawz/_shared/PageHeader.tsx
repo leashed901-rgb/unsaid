@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * PageHeader — standardized enterprise page header for UnSaid Memories OS.
+ * PageHeader — standardized enterprise page header for All About Pawz OS.
  *
  * Renders a polished status strip + title row matching the pattern
  * established in BooksView / DashboardView. Uses ONLY the brand palette

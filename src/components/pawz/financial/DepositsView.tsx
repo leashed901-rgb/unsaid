@@ -820,7 +820,7 @@ export const DepositsView: React.FC<DepositsViewProps> = ({ onNavigateSection })
                     docType: 'receipt',
                     title: `Deposit Receipt ${receiptData.depositNumber}`,
                     bodyHtml: `
-                      <h1 style="font-size:16px;margin:0 0 4px;">UnSaid Memories</h1>
+                      <h1 style="font-size:16px;margin:0 0 4px;">All About Pawz</h1>
                       <p style="margin:0 0 10px;color:#666;font-size:11px;">Deposit Receipt</p>
                       ${row('Deposit #', esc(receiptData.depositNumber))}
                       ${row('Amount', `$${Number(receiptData.amount || 0).toFixed(2)}`)}

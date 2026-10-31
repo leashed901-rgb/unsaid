@@ -215,7 +215,7 @@ export const LMSTab: React.FC<{ systemSettings?: any; saveSettingsToDb?: (update
   const [newCourseCategory, setNewCourseCategory] = useState<Course['category']>('Safety & Handling');
   const [newCourseLevel, setNewCourseLevel] = useState<Course['level']>('Beginner');
   const [newCourseDuration, setNewCourseDuration] = useState('3.0 hrs');
-  const [newCourseInstructor, setNewCourseInstructor] = useState('UnSaid Memories Academy');
+  const [newCourseInstructor, setNewCourseInstructor] = useState('All About Pawz Academy');
   const [newCourseDescription, setNewCourseDescription] = useState('');
 
   const handleCreateCourse = (e: React.FormEvent) => {
@@ -642,7 +642,7 @@ export const LMSTab: React.FC<{ systemSettings?: any; saveSettingsToDb?: (update
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
                 <h3 className="font-semibold text-sm text-foreground uppercase">Mandatory Staff Compliance Audit</h3>
-                <p className="text-[13px] text-muted-foreground tabular-nums">UnSaid Memories - Frisco &amp; Plano Salons</p>
+                <p className="text-[13px] text-muted-foreground tabular-nums">All About Pawz - Frisco &amp; Plano Salons</p>
               </div>
               <span className="px-2.5 py-1 text-[13px] tabular-nums font-semibold uppercase bg-success/10 text-success border border-success/20">
                 100% Audit Ready
