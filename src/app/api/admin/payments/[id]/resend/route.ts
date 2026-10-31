@@ -10,7 +10,7 @@ function getStripe(): Stripe {
   return _stripe;
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://aapawz.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://unsaidmemories.com";
 
 // ---------------------------------------------------------------------------
 // POST /api/admin/payments/[id]/resend
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   let currency = "usd";
   let customerEmail: string | null = null;
   let customerName: string | null = null;
-  let description = "Payment retry — All About Pawz";
+  let description = "Payment retry — UnSaid Memories";
 
   try {
     if (id.startsWith("internal-")) {
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         currency = (row.currency || "usd").toLowerCase();
         customerEmail = row.email || null;
         customerName = [row.first_name, row.last_name].filter(Boolean).join(" ") || null;
-        description = `Payment retry — ${row.payment_number || "All About Pawz"}`;
+        description = `Payment retry — ${row.payment_number || "UnSaid Memories"}`;
       });
     } else if (id.startsWith("stripe-")) {
       const piId = id.replace("stripe-", "");
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           if (!c.deleted) { customerEmail = c.email || customerEmail; customerName = c.name || customerName; }
         } catch { /* best-effort */ }
       }
-      description = `Payment retry — All About Pawz`;
+      description = `Payment retry — UnSaid Memories`;
     } else {
       return NextResponse.json({ error: "Invalid payment id" }, { status: 400 });
     }

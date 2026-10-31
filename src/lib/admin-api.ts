@@ -20,15 +20,15 @@ import { NextResponse } from "next/server";
 import { requireAdminApi, getAdminIdentity } from "@/lib/admin/gate";
 import { resolveTenantId as resolveEnvTenantId } from "@/lib/tenant-id";
 
-// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): AAPawZ's version of
+// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): UnSaid Memories's version of
 // this module resolved the tenant from the caller's session and cookies
 // (lib/admin/tenant-resolution, lib/pawz-auth) and carried a pg-native
 // path for the lms schema. Unsaid has ONE tenant resolution path - the
 // environment (SUPABASE_TENANT_ID, the same variable Unsaid's admin gate
 // reads) - so resolveTenantId below ignores request state by design.
 // The lms path is dropped with the excluded Learn module. The generic
-// helpers keep AAPawZ's exact response contract over Supabase REST,
-// pointed at Unsaid's own project (no AAPawZ fallback host).
+// helpers keep UnSaid Memories's exact response contract over Supabase REST,
+// pointed at Unsaid's own project (no UnSaid Memories fallback host).
 
 const SB_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";

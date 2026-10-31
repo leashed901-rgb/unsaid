@@ -33,7 +33,7 @@ export function isMissingTable(e: unknown): boolean {
   return code === "42P01" || (/doc_\w+/i.test(msg) && /does not exist/i.test(msg));
 }
 
-/** The master tenant ('All About Pawz'), by its canonical slug — the
+/** The master tenant ('UnSaid Memories'), by its canonical slug — the
  *  same identification lib/admin/tenant-resolution uses. Null only when
  *  no such row exists; a failed read throws to the caller's error path. */
 export async function masterTenantId(

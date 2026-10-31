@@ -86,7 +86,7 @@ export default function Generated1099KPage({ params }: { params: Promise<{ id: s
           <div className="grid grid-cols-1 gap-4 py-4 md:grid-cols-2">
             <div className="rounded-lg border border-border p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Payer</p>
-              <p className="mt-1 text-[14px] font-medium">All About Pawz (platform)</p>
+              <p className="mt-1 text-[14px] font-medium">UnSaid Memories (platform)</p>
               <p className="text-[12px] text-muted-foreground">Third-party settlement organization</p>
             </div>
             <div className="rounded-lg border border-border p-4">

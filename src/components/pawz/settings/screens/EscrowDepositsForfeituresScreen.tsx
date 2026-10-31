@@ -313,7 +313,7 @@ export const EscrowDepositsForfeituresScreen: React.FC<ScreenProps> = ({
               <span>PCI-DSS &amp; STRIPE ESCROW COMPLIANCE</span>
             </div>
             <p className="text-muted-foreground font-sans leading-tight">
-              Pre-booking escrow transactions are routed via Stripe Connected Express Accounts. All About Pawz does not store raw credit card credentials. Vault tokens are secured under standard industry high-security protocols.
+              Pre-booking escrow transactions are routed via Stripe Connected Express Accounts. UnSaid Memories does not store raw credit card credentials. Vault tokens are secured under standard industry high-security protocols.
             </p>
           </div>
         </div>

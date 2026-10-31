@@ -54,29 +54,29 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/",
     "type": "landing",
-    "title": "All About Pawz — Grooming & Pet Supplies in Memphis, TN",
+    "title": "UnSaid Memories — Grooming & Pet Supplies in Memphis, TN",
     "metaDescription": "Memphis' full-service grooming salon and pet supply shop. Book grooming, shop dog & cat supplies, and explore the PAWfection Bath Club.",
     "h1": "Full-Service Grooming & Pet Supplies in Memphis, TN",
     "copyParagraphs": [
-      "If your dog comes home smelling like the park and your cat won't sit still for a brush, you've found your place. All About Pawz is Memphis' full-service grooming salon and pet supply shop — one address at 699 Waring Rd where you can book a bath, pick up food and treats, and talk to people who actually know the difference between a teddy bear cut and a puppy cut. No juggling three different stores, no guessing about product quality. Grooming, shopping, and honest advice, all under one roof.",
+      "If your dog comes home smelling like the park and your cat won't sit still for a brush, you've found your place. UnSaid Memories is Memphis' full-service grooming salon and pet supply shop — one address at 699 Waring Rd where you can book a bath, pick up food and treats, and talk to people who actually know the difference between a teddy bear cut and a puppy cut. No juggling three different stores, no guessing about product quality. Grooming, shopping, and honest advice, all under one roof.",
       "A grooming appointment here starts with a real conversation: what your pet's coat does between visits, how they act around dryers, what you want the finished cut to look like. Baths start at $45, baths with haircuts start at $75, and every service includes nail trims, ear cleaning, and a groomer who reads body language before picking up the clippers. Add-ons run $10–$12 each; premium treatments like Oatmeal Soothe and our Deshed service go deeper for itchy, oily, or shedding coats. Most appointments take two to three hours, and you'll get a text when your pet is ready for pickup.",
       "Our boutique shelves carry the dog and cat supplies people actually ask for: quality foods, treats worth training for, toys that survive enthusiastic chewers, collars, leashes, harnesses, bedding, and everyday wellness picks. Everything in the shop is stocked by people who groom for a living — if it's on our shelf, we've seen it work on real pets. Browse the full catalog online and order for pickup or delivery, or stop in while your pet is on the table and shop in person.",
       "The pets who look their best all year aren't the ones who visit twice a year — they're the regulars. The PAWfection Bath Club is our monthly grooming membership: $129, $159, or $199 per month depending on your pet's size, with prepay-for-12 pricing that drops the cost to ten months' worth, plus 10% off each additional pet in the same household. Members get scheduled recurring appointments, priority booking during busy weeks, and a coat that never has time to mat. It's the easiest way to keep grooming off your to-do list.",
       "We're easy to find at 699 Waring Rd, Memphis, TN 38122 — serving Memphis, Bartlett, Arlington, Collierville, Millington, and all of Shelby County. Walk in to browse the shop, book online for grooming, or book a free consultation if you're not sure where to start. New here? Bring current rabies vaccination proof (given at least 24 hours before the appointment) and we'll handle the rest."
     ],
     "links": [],
-    "imageAlt": "Warm interior photo of the All About Pawz salon — bright white space, grooming tables, and the boutique shop shelves visible in the background. Alt: \"Inside All About Pawz grooming salon and pet supply shop in Memphis, TN.\" | Close-up of a freshly groomed Bichon Frise with a fluffy white coat sitting on a grooming table. Alt: \"Freshly groomed Bichon Frise at All About Pawz Memphis.\" | Shop shelf close-up showing dog treats, shampoos, and toys arranged in neat white shelving. Alt: \"Dog treats and grooming supplies on shelves at All About Pawz pet shop Memphis.\"",
+    "imageAlt": "Warm interior photo of the UnSaid Memories salon — bright white space, grooming tables, and the boutique shop shelves visible in the background. Alt: \"Inside UnSaid Memories grooming salon and pet supply shop in Memphis, TN.\" | Close-up of a freshly groomed Bichon Frise with a fluffy white coat sitting on a grooming table. Alt: \"Freshly groomed Bichon Frise at UnSaid Memories Memphis.\" | Shop shelf close-up showing dog treats, shampoos, and toys arranged in neat white shelving. Alt: \"Dog treats and grooming supplies on shelves at UnSaid Memories pet shop Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/about",
     "type": "landing",
-    "title": "About Our Memphis Grooming Salon & Pet Shop | All About Pawz",
-    "metaDescription": "Meet the Memphis grooming team behind All About Pawz — full-service grooming, boutique supplies, and the PAWfection Bath Club.",
-    "h1": "About All About Pawz",
+    "title": "About Our Memphis Grooming Salon & Pet Shop | UnSaid Memories",
+    "metaDescription": "Meet the Memphis grooming team behind UnSaid Memories — full-service grooming, boutique supplies, and the PAWfection Bath Club.",
+    "h1": "About UnSaid Memories",
     "copyParagraphs": [
-      "All About Pawz started with a simple observation: pet parents in Memphis were piecing together care from three or four different places — a groomer across town, a big-box store for food, an online shop for the good treats. We built the shop we wanted to walk into: a full-service grooming salon and a curated pet supply boutique in one place, run by people who treat every dog and cat like their own. Today, at 699 Waring Rd in Memphis, that's exactly what we are — grooming tables up front, quality dog and cat supplies on the shelves, and a team that knows your pet by name.",
+      "UnSaid Memories started with a simple observation: pet parents in Memphis were piecing together care from three or four different places — a groomer across town, a big-box store for food, an online shop for the good treats. We built the shop we wanted to walk into: a full-service grooming salon and a curated pet supply boutique in one place, run by people who treat every dog and cat like their own. Today, at 699 Waring Rd in Memphis, that's exactly what we are — grooming tables up front, quality dog and cat supplies on the shelves, and a team that knows your pet by name.",
       "Good grooming is health care with a side of good looks. A proper bath, a careful nail trim, ears cleaned the right way — these are the small things that keep a pet comfortable for months. We don't rush appointments to fit more of them in. We don't upsell treatments a coat doesn't need. We do explain what we're doing and why, in plain language, so you can keep the results going at home. That's the whole philosophy: do the unglamorous things excellently, and the pretty part takes care of itself.",
       "Our groomers are career professionals, not seasonal hires. Every groomer on the floor is trained in coat-type assessment, safe handling for anxious pets, and breed-standard as well as pet-style cuts — because most family dogs don't need a show cut, they need a cut that works for how they actually live. Behind the register, our shop staff are the same people: they know which chew survives a power chewer, which shampoo helps an itchy coat, and when a question is really a groomer question. When you book, you're booking people, not a time slot.",
       "<a id=\"ethics\"></a>We hold ourselves to a written standard, and we publish it because we think you should be able to check our work against it. Every pet in our care is handled with patience and positive methods — never force, never intimidation, never a rushed dryer on a frightened animal. We stop a service before we hurt a pet, even if it means an unfinished cut; we'll always tell you what happened and why. We keep honest records: if we find a lump, a hot spot, or a skin issue, you hear about it the same day. We charge what we quote — the price we agree at booking is the price at pickup, unless you approve a change first. And we keep learning: our groomers train continuously, because better hands make calmer pets.",
@@ -84,14 +84,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "The best way to know if we're your groomer is to visit. Walk through the shop, meet the team, watch how we handle the pets on the tables. If you're new to professional grooming, book a free consultation and we'll recommend the right service for your pet's coat and temperament — no charge, no pressure."
     ],
     "links": [],
-    "imageAlt": "Team photo of All About Pawz groomers smiling in the salon, aprons on, with a dog on a nearby table. Alt: \"The All About Pawz grooming team in Memphis, TN.\" | Storefront or signage photo of the salon at 699 Waring Rd. Alt: \"All About Pawz storefront at 699 Waring Rd, Memphis, TN.\" | Groomer gently handling a small dog during a bath, showing calm handling. Alt: \"Gentle bath handling at All About Pawz Memphis grooming salon.\"",
+    "imageAlt": "Team photo of UnSaid Memories groomers smiling in the salon, aprons on, with a dog on a nearby table. Alt: \"The UnSaid Memories grooming team in Memphis, TN.\" | Storefront or signage photo of the salon at 699 Waring Rd. Alt: \"UnSaid Memories storefront at 699 Waring Rd, Memphis, TN.\" | Groomer gently handling a small dog during a bath, showing calm handling. Alt: \"Gentle bath handling at UnSaid Memories Memphis grooming salon.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/book",
     "type": "landing",
-    "title": "Book a Grooming Appointment — Memphis, TN | All About Pawz",
+    "title": "Book a Grooming Appointment — Memphis, TN | UnSaid Memories",
     "metaDescription": "Book your dog or cat's grooming appointment online. Choose a service, pick a time, check in in minutes.",
     "h1": "Book Grooming in Memphis, TN",
     "copyParagraphs": [
@@ -101,14 +101,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "- Current rabies vaccination proof required for every appointment (≥24 hours post-vaccine). - Baths take about two hours; bath and haircut two to three. - You'll get a text the moment your pet is ready for pickup. - The price confirmed at booking is the price at pickup."
     ],
     "links": [],
-    "imageAlt": "Person booking on a phone with a dog beside them, bright and simple. Alt: \"Booking a grooming appointment online at All About Pawz Memphis.\" | Groomer welcoming a dog at the salon door. Alt: \"Welcome to your grooming appointment at All About Pawz Memphis.\"",
+    "imageAlt": "Person booking on a phone with a dog beside them, bright and simple. Alt: \"Booking a grooming appointment online at UnSaid Memories Memphis.\" | Groomer welcoming a dog at the salon door. Alt: \"Welcome to your grooming appointment at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/book/appointment",
     "type": "landing",
-    "title": "Book Appointment | All About Pawz",
+    "title": "Book Appointment | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Book Your Appointment",
     "copyParagraphs": [
@@ -122,7 +122,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/book/consultation",
     "type": "landing",
-    "title": "Free Grooming Consultation — Memphis, TN | All About Pawz",
+    "title": "Free Grooming Consultation — Memphis, TN | UnSaid Memories",
     "metaDescription": "Not sure what your pet needs? Book a free consultation and our Memphis groomers will recommend the right service.",
     "h1": "Free Grooming Consultation",
     "copyParagraphs": [
@@ -133,36 +133,36 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "You'll have a written recommendation and an exact quote in your account. Book whenever you're ready — your pet's notes are saved, so the groomer who does the appointment already knows the plan."
     ],
     "links": [],
-    "imageAlt": "Groomer gently examining a dog's coat while talking with the owner. Alt: \"Free grooming consultation: coat assessment at All About Pawz Memphis.\"",
+    "imageAlt": "Groomer gently examining a dog's coat while talking with the owner. Alt: \"Free grooming consultation: coat assessment at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/contact",
     "type": "landing",
-    "title": "Contact All About Pawz — Memphis, TN | Address, Hours & Phone",
+    "title": "Contact UnSaid Memories — Memphis, TN | Address, Hours & Phone",
     "metaDescription": "Visit us at 699 Waring Rd, Memphis, TN 38122. Hours, phone, and contact form for grooming bookings and questions.",
     "h1": "Contact Our Memphis Salon",
     "copyParagraphs": [
-      "All About Pawz 699 Waring Rd Memphis, TN 38122",
+      "UnSaid Memories 699 Waring Rd Memphis, TN 38122",
       "We're easy to reach from anywhere in Shelby County — minutes from East Memphis, and a straightforward drive from Bartlett, Arlington, Collierville, and Millington. Free parking right outside the door.",
       "- Monday – Friday: 9:00 AM – 6:00 PM - Saturday: 9:00 AM – 4:00 PM - Sunday: Closed",
       "Grooming appointments are booked online; the boutique shop welcomes walk-ins during all open hours. Holiday hours are posted in the shop and on this page each season.",
       "Questions about a service, a product, or an upcoming appointment? Use the form below and we'll get back to you within one business day. (For anything time-sensitive about a same-day appointment, please book or manage it through your online account.)",
       "[FORM PLACEHOLDER: Contact form — fields: Name, Email, Topic (Grooming / Shop order / Bath Club / Other), Message. Submits to the salon inbox.]",
-      "[MAP PLACEHOLDER: Embedded map centered on 699 Waring Rd, Memphis, TN 38122, with a pin labeled \"All About Pawz — Grooming & Pet Supplies.\"]",
+      "[MAP PLACEHOLDER: Embedded map centered on 699 Waring Rd, Memphis, TN 38122, with a pin labeled \"UnSaid Memories — Grooming & Pet Supplies.\"]",
       "The fastest way to get on the schedule is to book online: choose your service, pick a time, and check in digitally before you arrive. New to us? Book a free consultation first and a groomer will recommend the right service for your pet."
     ],
     "links": [],
-    "imageAlt": "Exterior or welcoming entry photo of the salon. Alt: \"Entrance to All About Pawz at 699 Waring Rd, Memphis, TN.\" | Interior shot of the boutique shop aisles. Alt: \"Inside the All About Pawz pet supply boutique in Memphis.\"",
+    "imageAlt": "Exterior or welcoming entry photo of the salon. Alt: \"Entrance to UnSaid Memories at 699 Waring Rd, Memphis, TN.\" | Interior shot of the boutique shop aisles. Alt: \"Inside the UnSaid Memories pet supply boutique in Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/faq",
     "type": "landing",
-    "title": "Grooming & Shop FAQs | All About Pawz Memphis",
-    "metaDescription": "Answers about grooming appointments, vaccinations, pricing, shipping, and returns at All About Pawz Memphis.",
+    "title": "Grooming & Shop FAQs | UnSaid Memories Memphis",
+    "metaDescription": "Answers about grooming appointments, vaccinations, pricing, shipping, and returns at UnSaid Memories Memphis.",
     "h1": "Frequently Asked Questions",
     "copyParagraphs": [
       "How do I book? Online — choose a service at /book, pick a time, and complete pre-check-in. You'll need an account (one account covers booking, shopping, and the Bath Club). How long does an appointment take? About two hours for a bath; two to three for bath and haircut, depending on size and coat. We text you at pickup. What should I bring? Current rabies vaccination proof — the vaccine must have been given at least 24 hours before the appointment. We provide everything else. Can I stay and watch? Pets settle better without their owners in the grooming area, so we do drop-off appointments. Browse the shop while you wait — we'll text you. Do you groom anxious, senior, or special-needs pets? Yes. Note it at booking and we'll allow extra time and the calmest handling. We stop a service before ever pushing a pet past their comfort.",
@@ -173,20 +173,20 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Do you ship? Yes — online orders ship to U.S. addresses; local pickup is available at 699 Waring Rd, Memphis. Details at /policies/shipping-delivery. What's your return policy? Unopened products in original condition can be returned within 30 days with receipt. Full terms at /policies/refunds-returns."
     ],
     "links": [],
-    "imageAlt": "Friendly groomer answering questions at the front desk with a dog nearby. Alt: \"All About Pawz staff answering grooming questions in Memphis.\"",
+    "imageAlt": "Friendly groomer answering questions at the front desk with a dog nearby. Alt: \"UnSaid Memories staff answering grooming questions in Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/gallery",
     "type": "landing",
-    "title": "Before & After Grooming Gallery | All About Pawz Memphis",
+    "title": "Before & After Grooming Gallery | UnSaid Memories Memphis",
     "metaDescription": "See real grooms from our Memphis salon — baths, breed cuts, and transformations.",
     "h1": "Grooming Gallery — Memphis, TN",
     "copyParagraphs": [
       "No stock photos, no borrowed transformations — every photo in this gallery is a real pet groomed at our Memphis salon. Browse baths, breed cuts, puppy cuts, and full makeovers to get a feel for our work, then book your pet's own before-and-after.",
       "Twelve featured grooms from the salon floor (photos load in a scrolling grid — click any image to enlarge):",
-      "1. [IMAGE: Before-and-after of a shaggy Goldendoodle — left: overgrown wavy coat; right: neat teddy bear cut with rounded face. Alt: \"Goldendoodle before and after teddy bear cut at All About Pawz Memphis.\"] 2. [IMAGE: Freshly bathed Labrador Retriever with a gleaming short coat, sitting proudly. Alt: \"Labrador Retriever after bath service at All About Pawz Memphis.\"] 3. [IMAGE: Shih Tzu with a classic puppy cut, round face, bows in ears. Alt: \"Shih Tzu puppy cut at All About Pawz Memphis grooming salon.\"] 4. [IMAGE: Dramatic transformation of a matted rescue mix — before: tangled coat; after: humane short clip, happy dog. Alt: \"Rescue dog transformation: humane shave-down of matted coat at All About Pawz.\"] 5. [IMAGE: Standard Poodle in a continental-style pet trim, elegant stance. Alt: \"Standard Poodle breed cut at All About Pawz Memphis.\"] 6. [IMAGE: Cat mid-groom — long-haired tabby being gently combed, calm and relaxed. Alt: \"Long-haired cat grooming at All About Pawz Memphis.\"] 7. [IMAGE: Pomeranian with a fluffy scissored finish, fox-like face. Alt: \"Pomeranian scissor finish haircut at All About Pawz Memphis.\"] 8. [IMAGE: Beagle after a Deshed treatment, noticeably sleek coat. Alt: \"Beagle after Deshed undercoat treatment at All About Pawz.\"] 9. [IMAGE: Schnauzer with a crisp breed-standard cut — skirt, beard, and eyebrows shaped. Alt: \"Miniature Schnauzer breed-standard cut at All About Pawz Memphis.\"] 10. [IMAGE: Bichon Frise with a rounded head and fluffy body, fresh from the table. Alt: \"Bichon Frise groomed at All About Pawz Memphis, TN.\"] 11. [IMAGE: Senior Cocker Spaniel looking comfortable and handsome post-groom. Alt: \"Senior Cocker Spaniel grooming at All About Pawz Memphis.\"] 12. [IMAGE: Two kittens after their first bath, fluffy and wide-eyed. Alt: \"Kittens after first bath at All About Pawz Memphis pet salon.\"]",
+      "1. [IMAGE: Before-and-after of a shaggy Goldendoodle — left: overgrown wavy coat; right: neat teddy bear cut with rounded face. Alt: \"Goldendoodle before and after teddy bear cut at UnSaid Memories Memphis.\"] 2. [IMAGE: Freshly bathed Labrador Retriever with a gleaming short coat, sitting proudly. Alt: \"Labrador Retriever after bath service at UnSaid Memories Memphis.\"] 3. [IMAGE: Shih Tzu with a classic puppy cut, round face, bows in ears. Alt: \"Shih Tzu puppy cut at UnSaid Memories Memphis grooming salon.\"] 4. [IMAGE: Dramatic transformation of a matted rescue mix — before: tangled coat; after: humane short clip, happy dog. Alt: \"Rescue dog transformation: humane shave-down of matted coat at UnSaid Memories.\"] 5. [IMAGE: Standard Poodle in a continental-style pet trim, elegant stance. Alt: \"Standard Poodle breed cut at UnSaid Memories Memphis.\"] 6. [IMAGE: Cat mid-groom — long-haired tabby being gently combed, calm and relaxed. Alt: \"Long-haired cat grooming at UnSaid Memories Memphis.\"] 7. [IMAGE: Pomeranian with a fluffy scissored finish, fox-like face. Alt: \"Pomeranian scissor finish haircut at UnSaid Memories Memphis.\"] 8. [IMAGE: Beagle after a Deshed treatment, noticeably sleek coat. Alt: \"Beagle after Deshed undercoat treatment at UnSaid Memories.\"] 9. [IMAGE: Schnauzer with a crisp breed-standard cut — skirt, beard, and eyebrows shaped. Alt: \"Miniature Schnauzer breed-standard cut at UnSaid Memories Memphis.\"] 10. [IMAGE: Bichon Frise with a rounded head and fluffy body, fresh from the table. Alt: \"Bichon Frise groomed at UnSaid Memories Memphis, TN.\"] 11. [IMAGE: Senior Cocker Spaniel looking comfortable and handsome post-groom. Alt: \"Senior Cocker Spaniel grooming at UnSaid Memories Memphis.\"] 12. [IMAGE: Two kittens after their first bath, fluffy and wide-eyed. Alt: \"Kittens after first bath at UnSaid Memories Memphis pet salon.\"]",
       "Every groom in this gallery started with a booking and a conversation. Tell us what you like — bring a photo from the gallery to your appointment and we'll match the style to your pet's coat."
     ],
     "links": [],
@@ -197,114 +197,114 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/grooming/arlington-tn",
     "type": "landing",
-    "title": "Grooming in Arlington, TN | All About Pawz",
-    "metaDescription": "Arlington's nearby full-service grooming salon — baths, haircuts, premium treatments at All About Pawz Memphis.",
+    "title": "Grooming in Arlington, TN | UnSaid Memories",
+    "metaDescription": "Arlington's nearby full-service grooming salon — baths, haircuts, premium treatments at UnSaid Memories Memphis.",
     "h1": "Dog & Cat Grooming in Arlington, TN",
     "copyParagraphs": [
-      "Arlington keeps growing — new neighborhoods, new families, new dogs. What it doesn't have yet is a full-service grooming salon with a real boutique attached. That's the gap All About Pawz fills: our Memphis salon at 699 Waring Rd is a comfortable drive from Arlington, with every service under one roof and none of the \"we don't do cats\" or \"we're booked six weeks out\" runaround.",
+      "Arlington keeps growing — new neighborhoods, new families, new dogs. What it doesn't have yet is a full-service grooming salon with a real boutique attached. That's the gap UnSaid Memories fills: our Memphis salon at 699 Waring Rd is a comfortable drive from Arlington, with every service under one roof and none of the \"we don't do cats\" or \"we're booked six weeks out\" runaround.",
       "Between school runs and commutes, nobody in Arlington has time for grooming that requires three phone calls. Book online in minutes, pre-check-in from your phone, drop off, get a text at pickup. Bath Club members skip the scheduling entirely — recurring appointments at $129/$159/$199 per month by size, priority booking, and prepay-12-for-10 pricing for the planners.",
       "Suburban Arlington means big yards, active dogs, and coats that collect everything. Our Deshed treatment (+$20/$30/$40 by size) is the seasonal hero for shedding breeds. Baths from $45 keep short-coated dogs reset; bath and haircut from $75 handles the doodles, poodles, and terriers. Cats welcome too — feline grooming by trained staff, because Arlington's cats deserve better than a stressful vet-visit clip.",
       "Arlington doesn't have a specialty pet boutique either. Our shelves carry the foods, treats, toys, and supplies our groomers actually recommend — shop in person during your pet's appointment or order online for pickup. One drive, groomed pet, stocked shelves.",
       "New to professional grooming, or new to the area? The free consultation is fifteen minutes with a groomer: coat assessment, honest recommendation, exact quote. No pressure, no upsell — just a straight answer about what your pet needs.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. Current rabies proof required (vaccine ≥24 hours prior). The price we quote is the price you pay."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. Current rabies proof required (vaccine ≥24 hours prior). The price we quote is the price you pay."
     ],
     "links": [],
-    "imageAlt": "Active dog in a suburban yard, then clean after grooming — lifestyle pairing. Alt: \"From muddy yard to fresh groom: All About Pawz serves Arlington, TN pet parents.\" | Boutique shelves with premium treats and toys. Alt: \"Specialty pet boutique at All About Pawz near Arlington, TN.\"",
+    "imageAlt": "Active dog in a suburban yard, then clean after grooming — lifestyle pairing. Alt: \"From muddy yard to fresh groom: UnSaid Memories serves Arlington, TN pet parents.\" | Boutique shelves with premium treats and toys. Alt: \"Specialty pet boutique at UnSaid Memories near Arlington, TN.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/grooming/bartlett-tn",
     "type": "landing",
-    "title": "Grooming in Bartlett, TN | All About Pawz",
-    "metaDescription": "Bartlett pet parents: full-service grooming minutes away in Memphis — baths, cuts, and treatments. Book at All About Pawz.",
+    "title": "Grooming in Bartlett, TN | UnSaid Memories",
+    "metaDescription": "Bartlett pet parents: full-service grooming minutes away in Memphis — baths, cuts, and treatments. Book at UnSaid Memories.",
     "h1": "Dog & Cat Grooming in Bartlett, TN",
     "copyParagraphs": [
-      "Bartlett families are used to driving a few minutes for the good version of things — the better pediatrician, the better pizza. Add groomer to that list. All About Pawz at 699 Waring Rd in Memphis is a straight, easy drive from Bartlett: no downtown traffic, no maze of side streets, free parking at the door. Plenty of our regulars make the trip from Bartlett every 4–6 weeks and plan it around errands.",
+      "Bartlett families are used to driving a few minutes for the good version of things — the better pediatrician, the better pizza. Add groomer to that list. UnSaid Memories at 699 Waring Rd in Memphis is a straight, easy drive from Bartlett: no downtown traffic, no maze of side streets, free parking at the door. Plenty of our regulars make the trip from Bartlett every 4–6 weeks and plan it around errands.",
       "Here's how Bartlett regulars do it: book the groom online, drop off in the morning, and use the two-to-three-hour appointment window for everything else — groceries, the hardware store, lunch. Browse our boutique while you're here for food, treats, and supplies, or order online and grab it at pickup. One trip, groomed dog, stocked pantry.",
       "Most Bartlett clients land in one of three routines: the maintenance bath (from $45) every few weeks for short-coated dogs; the bath and haircut (from $75) every 6–8 weeks for doodles, Shih Tzus, and other coat breeds; or Bath Club membership ($129/$159/$199 per month by size) for the set-it-and-forget-it crowd. Add the Deshed treatment (+$20/$30/$40) seasonally if your house is losing the war against fur.",
       "New to us? Book a free consultation — fifteen minutes with a groomer, a coat assessment, an exact quote. Especially useful if your current groomer never quite nailed the cut, or if you've got a rescue whose coat history is a mystery.",
       "Current rabies vaccination proof required (vaccine given at least 24 hours before the appointment). You'll get a text when your pet is ready. The price confirmed at booking is the price at pickup.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. Worth the short drive from Bartlett."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. Worth the short drive from Bartlett."
     ],
     "links": [],
-    "imageAlt": "Car pulling up to easy suburban parking outside the salon. Alt: \"Easy parking and quick access at All About Pawz, a short drive from Bartlett, TN.\" | Family dog freshly groomed, ready for the ride home. Alt: \"Freshly groomed dog ready for the drive home to Bartlett, TN.\"",
+    "imageAlt": "Car pulling up to easy suburban parking outside the salon. Alt: \"Easy parking and quick access at UnSaid Memories, a short drive from Bartlett, TN.\" | Family dog freshly groomed, ready for the ride home. Alt: \"Freshly groomed dog ready for the drive home to Bartlett, TN.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/grooming/collierville-tn",
     "type": "landing",
-    "title": "Grooming in Collierville, TN | All About Pawz",
-    "metaDescription": "Collierville pet parents: premium grooming a short drive away — All About Pawz Memphis. Book online.",
+    "title": "Grooming in Collierville, TN | UnSaid Memories",
+    "metaDescription": "Collierville pet parents: premium grooming a short drive away — UnSaid Memories Memphis. Book online.",
     "h1": "Dog & Cat Grooming in Collierville, TN",
     "copyParagraphs": [
-      "Collierville pet parents tend to hold grooming to a higher standard — and so do we. All About Pawz delivers the detail work that justifies the drive from Collierville to 699 Waring Rd in Memphis: hand-scissored finishes, coat-specific premium treatments, groomers who consult before they cut. This is the salon for the owner who notices when the ears aren't blended.",
+      "Collierville pet parents tend to hold grooming to a higher standard — and so do we. UnSaid Memories delivers the detail work that justifies the drive from Collierville to 699 Waring Rd in Memphis: hand-scissored finishes, coat-specific premium treatments, groomers who consult before they cut. This is the salon for the owner who notices when the ears aren't blended.",
       "Breed-standard cuts done properly. Teddy bear cuts with actual roundness, not a rushed approximation. Our premium treatments are where precision meets coat science: Oatmeal Soothe (+$12/$15/$18) for sensitive skin, Benzoyl Peroxide Clarifying (+$15/$18/$22) for oily coats, and the Deshed service (+$20/$30/$40) for undercoat management that actually lasts. Add-ons — nail grinding, teeth brushing, blueberry facials — run $10–$12 each and finish the groom the way a good detailer finishes a car.",
       "Check-in includes a real consultation: we confirm the cut, the length, the face, and the exact price before your pet goes on the table. You'll get a text at pickup and an honest report — coat condition, skin notes, what we'd do differently next time. Current rabies vaccination proof required (vaccine given at least 24 hours prior). Baths from $45; bath and haircut from $75; packages add $20–$35.",
       "The clients who care most about consistency join the PAWfection Bath Club: $129/$159/$199 per month by size, prepay 12 months for the price of 10, 10% off each additional pet in the same household. Recurring appointments with the same groomer, priority booking in peak weeks, and a coat that never drifts between visits. It's how a great cut stays great.",
       "Our shop shelves reflect the same standard: quality foods, treats worth the price, toys that last, and grooming products our own groomers use on the table. Shop while your pet is being groomed, or order online for pickup.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. A short drive from Collierville for grooming done right."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. A short drive from Collierville for grooming done right."
     ],
     "links": [],
-    "imageAlt": "Close-up of precise scissor finishing on a poodle's topknot. Alt: \"Precision hand-scissored finish at All About Pawz — premium grooming near Collierville, TN.\" | Elegant boutique display of premium pet products. Alt: \"Curated premium pet products at the All About Pawz boutique.\"",
+    "imageAlt": "Close-up of precise scissor finishing on a poodle's topknot. Alt: \"Precision hand-scissored finish at UnSaid Memories — premium grooming near Collierville, TN.\" | Elegant boutique display of premium pet products. Alt: \"Curated premium pet products at the UnSaid Memories boutique.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/grooming/memphis-tn",
     "type": "landing",
-    "title": "Grooming in Memphis, TN | All About Pawz",
-    "metaDescription": "Full-service dog and cat grooming in Memphis, TN — baths, haircuts, and premium treatments at All About Pawz. Book online.",
+    "title": "Grooming in Memphis, TN | UnSaid Memories",
+    "metaDescription": "Full-service dog and cat grooming in Memphis, TN — baths, haircuts, and premium treatments at UnSaid Memories. Book online.",
     "h1": "Dog & Cat Grooming in Memphis, TN",
     "copyParagraphs": [
-      "All About Pawz isn't a chain location or a franchise outpost — we're a Memphis grooming salon, full stop. Our flagship at 699 Waring Rd is where every service we offer happens: baths from $45, bath and haircut from $75, premium treatments, add-ons, and the PAWfection Bath Club. If you live in Memphis, this is your neighborhood groomer — close enough to become a routine, good enough that you won't want to go anywhere else.",
+      "UnSaid Memories isn't a chain location or a franchise outpost — we're a Memphis grooming salon, full stop. Our flagship at 699 Waring Rd is where every service we offer happens: baths from $45, bath and haircut from $75, premium treatments, add-ons, and the PAWfection Bath Club. If you live in Memphis, this is your neighborhood groomer — close enough to become a routine, good enough that you won't want to go anywhere else.",
       "Everything happens under one roof. Drop your dog off for a bath and haircut, and while they're on the table, shop our boutique for food, treats, toys, collars, and supplies — or order online and pick up at pickup time. One account covers your bookings, your orders, and your Bath Club membership. No driving across town between the groomer and the pet store; it's all here.",
       "Baths are the everyday workhorse — Labs after the Shelby Farms mud, doodles between full cuts, short-haired dogs who just need the nail-and-ear reset. Bath-and-haircut appointments are where our groomers shine: teddy bear cuts on doodles, clean puppy cuts on Shih Tzus, breed-standard work on Schnauzers and Poodles, and practical summer cuts when the Memphis humidity hits. Heavy shedders do well with our Deshed treatment (+$20/$30/$40 by size); itchy-skin dogs get real relief from the Oatmeal Soothe soak (+$12/$15/$18).",
       "Check-in starts with a hands-on assessment — coat, skin, nails, ears, temperament — and a confirmed price before anything starts. Appointments run about two hours for baths, two to three for cut appointments. You'll get a text at pickup plus a quick report on anything we noticed. Bring current rabies vaccination proof (vaccine given at least 24 hours before the visit); everything else is on us.",
       "Memphis has no shortage of grooming options. Ours keep coming back for three reasons: the price quoted is the price charged, the groomers remember their pets, and the shop means one trip does it all. Bath Club members ($129/$159/$199 per month by size, prepay 12 for the price of 10, 10% off additional pets) turn it into a standing routine with priority booking.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. Walk in to browse the boutique, book online for grooming, or start with a free consultation if you're new to professional grooming. Serving all of Memphis and Shelby County."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. Walk in to browse the boutique, book online for grooming, or start with a free consultation if you're new to professional grooming. Serving all of Memphis and Shelby County."
     ],
     "links": [],
-    "imageAlt": "Flagship salon interior with grooming stations and boutique shelving. Alt: \"Flagship All About Pawz salon at 699 Waring Rd, Memphis, TN.\" | Groomer finishing a doodle's teddy bear cut. Alt: \"Teddy bear cut in progress at All About Pawz Memphis flagship.\"",
+    "imageAlt": "Flagship salon interior with grooming stations and boutique shelving. Alt: \"Flagship UnSaid Memories salon at 699 Waring Rd, Memphis, TN.\" | Groomer finishing a doodle's teddy bear cut. Alt: \"Teddy bear cut in progress at UnSaid Memories Memphis flagship.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/grooming/millington-tn",
     "type": "landing",
-    "title": "Grooming in Millington, TN | All About Pawz",
-    "metaDescription": "Millington's full-service grooming option nearby — baths, cuts, treatments at All About Pawz Memphis.",
+    "title": "Grooming in Millington, TN | UnSaid Memories",
+    "metaDescription": "Millington's full-service grooming option nearby — baths, cuts, treatments at UnSaid Memories Memphis.",
     "h1": "Dog & Cat Grooming in Millington, TN",
     "copyParagraphs": [
-      "Nobody in Millington wants to overpay for a dog bath — and nobody wants a cheap groom that looks it. All About Pawz hits the middle that actually matters: baths from $45, bath and haircut from $75, every price quoted before we start and honored at pickup. Our Memphis salon at 699 Waring Rd is a reasonable drive from Millington, with free parking and no-surprise pricing that respects your budget.",
+      "Nobody in Millington wants to overpay for a dog bath — and nobody wants a cheap groom that looks it. UnSaid Memories hits the middle that actually matters: baths from $45, bath and haircut from $75, every price quoted before we start and honored at pickup. Our Memphis salon at 699 Waring Rd is a reasonable drive from Millington, with free parking and no-surprise pricing that respects your budget.",
       "The starts-at prices are real, not teasers. A $45 bath includes the shampoo matched to your pet's coat, fluff dry, brush-out, nail trim, ear cleaning, and finishing spritz — not a rinse and a towel. A $75 bath and haircut includes the full cut consultation. Add-ons are $10–$12 each, clearly priced. If a matted coat or XL size changes the number, we tell you at check-in and get your approval first. That's the whole pricing philosophy: no gotchas.",
       "If your pet needs grooming every month anyway, the PAWfection Bath Club is simple math: $129/$159/$199 per month by size, prepay 12 months and pay for 10, plus 10% off each additional pet in the same household. Regular grooming also prevents the matting and overgrown nails that turn into expensive fixes later. Prevention is cheaper than repair — in grooming like everything else.",
       "Book online in minutes — no phone tag. Pre-check-in from your phone. Drop off, run your errands, get a text at pickup. The boutique covers food, treats, and supplies in the same trip, and online ordering with local pickup means you can stock up without an extra drive. Current rabies vaccination proof required (vaccine given at least 24 hours before the appointment).",
       "Two dogs and a cat? One account, one trip. We groom both, and multi-pet households get the Bath Club's 10%-off additional-pet discount.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. Good grooming, fair prices, no surprises — worth the drive from Millington."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. Good grooming, fair prices, no surprises — worth the drive from Millington."
     ],
     "links": [],
-    "imageAlt": "Happy medium-size dog with a fresh, practical trim. Alt: \"Fresh practical groom at fair prices — All About Pawz near Millington, TN.\" | Price transparency: groomer discussing the quote with an owner at check-in. Alt: \"Honest upfront pricing discussion at All About Pawz Memphis.\"",
+    "imageAlt": "Happy medium-size dog with a fresh, practical trim. Alt: \"Fresh practical groom at fair prices — UnSaid Memories near Millington, TN.\" | Price transparency: groomer discussing the quote with an owner at check-in. Alt: \"Honest upfront pricing discussion at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/grooming/shelby-county",
     "type": "landing",
-    "title": "Shelby County Grooming — Memphis & Beyond | All About Pawz",
-    "metaDescription": "Serving Shelby County: Memphis, Bartlett, Arlington, Collierville, and Millington — full-service grooming at All About Pawz.",
+    "title": "Shelby County Grooming — Memphis & Beyond | UnSaid Memories",
+    "metaDescription": "Serving Shelby County: Memphis, Bartlett, Arlington, Collierville, and Millington — full-service grooming at UnSaid Memories.",
     "h1": "Grooming Across Shelby County, TN",
     "copyParagraphs": [
-      "All About Pawz at 699 Waring Rd, Memphis, is the full-service grooming salon for all of Shelby County. Whether you're in Memphis proper or driving in from the suburbs, you get the same thing: baths from $45, bath and haircut from $75, premium treatments, a curated supply boutique, and groomers who treat your pet like a regular from visit one.",
+      "UnSaid Memories at 699 Waring Rd, Memphis, is the full-service grooming salon for all of Shelby County. Whether you're in Memphis proper or driving in from the suburbs, you get the same thing: baths from $45, bath and haircut from $75, premium treatments, a curated supply boutique, and groomers who treat your pet like a regular from visit one.",
       "Every part of Shelby County has its own rhythm — and its own page with the details that matter locally:",
       "- Memphis — Our home base and flagship salon. Full-service grooming plus the boutique, all at 699 Waring Rd. → /grooming/memphis-tn - Bartlett — A short, easy drive; plan the groom around your errands and make it one trip. → /grooming/bartlett-tn - Arlington — The growing community's nearby full-service option, built for busy schedules. → /grooming/arlington-tn - Collierville — Premium detail work for pet parents who hold grooming to a higher standard. → /grooming/collierville-tn - Millington — Honest grooming at honest prices, a reasonable drive away. → /grooming/millington-tn",
       "One account for booking, shopping, and the PAWfection Bath Club ($129/$159/$199 per month by size; prepay 12 for 10; 10% off additional pets). Online booking with real-time availability. Pre-check-in that writes to your pet's permanent record. A text at pickup and an honest report every visit. Current rabies vaccination proof required (vaccine given at least 24 hours prior) — county-wide, no exceptions.",
       "Grooming is a relationship business: the same groomer, the same notes, the same standards, visit after visit. A single flagship serving the whole county means deeper expertise in one place — career groomers, not a rotating cast across five strip-mall locations. You drive a little; your pet gets a lot.",
-      "All About Pawz — 699 Waring Rd, Memphis, TN 38122. Serving Memphis, Bartlett, Arlington, Collierville, Millington, and everywhere in between."
+      "UnSaid Memories — 699 Waring Rd, Memphis, TN 38122. Serving Memphis, Bartlett, Arlington, Collierville, Millington, and everywhere in between."
     ],
     "links": [],
-    "imageAlt": "Map-style graphic showing Shelby County with the five served cities marked around the Memphis salon. Alt: \"All About Pawz serves all of Shelby County: Memphis, Bartlett, Arlington, Collierville, Millington.\" | Groomer with a happy dog, county-wide welcome. Alt: \"Welcome to All About Pawz — grooming for all of Shelby County, TN.\"",
+    "imageAlt": "Map-style graphic showing Shelby County with the five served cities marked around the Memphis salon. Alt: \"UnSaid Memories serves all of Shelby County: Memphis, Bartlett, Arlington, Collierville, Millington.\" | Groomer with a happy dog, county-wide welcome. Alt: \"Welcome to UnSaid Memories — grooming for all of Shelby County, TN.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
@@ -312,7 +312,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/7-day-food-transition-guide",
     "type": "guide",
     "title": "The 7-Day Food Transition Guide for Dogs & Cats",
-    "metaDescription": "How to switch pet food without stomach upset — the 7-day transition schedule, troubleshooting, and tips. From All About Pawz Memphis.",
+    "metaDescription": "How to switch pet food without stomach upset — the 7-day transition schedule, troubleshooting, and tips. From UnSaid Memories Memphis.",
     "h1": "The 7-Day Food Transition Guide: Switching Foods Without the Drama",
     "copyParagraphs": [
       "Dogs and cats are creatures of digestive habit — their gut flora adapts to what they eat every day, and sudden change reads as a crisis. Most \"my dog can't tolerate this food\" stories are really \"I switched too fast\" stories. The 7-day transition is the simple, proven method for moving between foods smoothly, and this guide gives you the schedule, the troubleshooting, and the exceptions.",
@@ -331,7 +331,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/adult-cat-diet-finder",
     "type": "guide",
     "title": "Adult Cat Diet Finder: Best Food for Adult Cats",
-    "metaDescription": "How to choose adult cat food — protein needs, wet vs dry, weight control, and label basics for cats 1–7 years. From All About Pawz Memphis.",
+    "metaDescription": "How to choose adult cat food — protein needs, wet vs dry, weight control, and label basics for cats 1–7 years. From UnSaid Memories Memphis.",
     "h1": "Adult Cat Diet Finder: Keeping Your Cat Thriving From 1 to 7",
     "copyParagraphs": [
       "The adult years — roughly ages one through seven — are the maintenance phase, and maintenance is where most feeding mistakes quietly compound. Indoor cats need fewer calories than their appetites suggest, protein quality matters more than protein marketing, and hydration deserves as much attention as the food itself. This guide helps you build a steady, balanced adult diet that keeps weight in check and energy up.",
@@ -349,7 +349,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/adult-rescues-first",
     "type": "guide",
-    "title": "An Adult Rescue's First Groom: Patience First | All About Pawz",
+    "title": "An Adult Rescue's First Groom: Patience First | UnSaid Memories",
     "metaDescription": "Bringing a rescue dog or cat to the groomer for the first time? Memphis guide to trauma-aware grooming, matting, and building trust.",
     "h1": "Your Rescue's First Groom: Trust Before Scissors",
     "copyParagraphs": [
@@ -368,7 +368,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/anxious-and-senior-pet-grooming",
     "type": "guide",
-    "title": "Anxious & Senior Pet Grooming in Memphis | All About Pawz",
+    "title": "Anxious & Senior Pet Grooming in Memphis | UnSaid Memories",
     "metaDescription": "Fear-free grooming for anxious dogs & cats and gentle care for seniors: what Memphis groomers do differently, and how to prepare.",
     "h1": "Gentle Grooming for Anxious and Senior Pets",
     "copyParagraphs": [
@@ -387,11 +387,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/australian-shepherd-grooming",
     "type": "guide",
-    "title": "Australian Shepherd Grooming Guide | All About Pawz",
+    "title": "Australian Shepherd Grooming Guide | UnSaid Memories",
     "metaDescription": "Australian Shepherd grooming: brushing the double coat, feathering care, bath schedule, wiggle-butt trims. Memphis groomer guide.",
     "h1": "Australian Shepherd Grooming Guide",
     "copyParagraphs": [
-      "Australian Shepherds are Velcro herders with glorious coats and endless opinions about everything — including, usually, grooming. That medium double coat with its feathering and mane needs consistent brushing but no haircuts, and the dogs themselves need a groomer with patience and treats. Here's the Aussie routine our Memphis groomers swear by at All About Pawz.",
+      "Australian Shepherds are Velcro herders with glorious coats and endless opinions about everything — including, usually, grooming. That medium double coat with its feathering and mane needs consistent brushing but no haircuts, and the dogs themselves need a groomer with patience and treats. Here's the Aussie routine our Memphis groomers swear by at UnSaid Memories.",
       "Aussies wear a medium-length double coat — weather-resistant outer, dense undercoat — with a magnificent mane around the neck and feathering on the legs, chest, and rear. They shed moderately year-round with heavy seasonal blowouts. Merle, black, red, and tan Aussies all groom identically; color changes nothing about the routine. Never shave an Australian Shepherd — the coat regulates temperature and protects the skin, and the breed's beautiful coat texture is easily damaged by clippers. The mane and britches are the mat hotspots.",
       "Two to three times a week with a slicker and undercoat rake; daily during blowout season. Line-brush the feathering and mane — part the hair and work thin sections down to the skin, because Aussie mats form underneath the glorious top layer. Focus on the friction zones: behind the ears, under the collar, armpits, and the britches. A steel comb is your verifier: if it glides through the mane and feathering, you're good. Aussies are wigglers — the famous wigglebutt doesn't pause for grooming — so keep sessions upbeat, treat-rewarded, and short enough to end on a win.",
       "Every six to eight weeks, or when your adventure buddy has been adventuring. Wet thoroughly — the weather-resistant coat sheds water impressively — shampoo, and rinse much longer than feels necessary; trapped soap under a double coat causes the itching owners often blame on allergies. Condition the feathering and mane lightly to prevent tangles. Dry completely with a high-velocity or stand dryer; a damp Aussie undercoat takes hours to air-dry and smells like a wet sheepdog. Many Aussies are suspicious of dryers — introduce gradually with treats and keep the energy calm.",
@@ -408,7 +408,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/beagle-grooming",
     "type": "guide",
-    "title": "Beagle Grooming Guide | All About Pawz",
+    "title": "Beagle Grooming Guide | UnSaid Memories",
     "metaDescription": "Beagle grooming: easy coat care, ear infection prevention, bath schedule, nail tips. Memphis groomer advice for Beagle parents.",
     "h1": "Beagle Grooming Guide",
     "copyParagraphs": [
@@ -439,7 +439,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Here's where Bengals surprise people: many love water. Bengals that enjoy water can be bathed every 6–8 weeks without drama — some will happily stand under a gentle spray. Even water-indifferent Bengals only need baths a few times a year, when the coat feels less silky or after outdoor adventures. Use warm water and a cat-safe shampoo, rinse thoroughly, and towel-dry. The dense pelt holds water, so dry well, especially in cooler months. Never force a water-fearful Bengal into frequent baths — the coat doesn't need it.",
       "Bengals are athletes — climbers, jumpers, sprinters — so their claws take a beating. Trim nails every 3–4 weeks and provide tall, sturdy scratching surfaces. Check ears weekly; the breed isn't especially wax-prone, but active outdoor-supervised Bengals pick up dust and debris. Wipe the visible outer ear with a damp cotton round. Brush teeth several times a week — Bengals can be prone to dental issues, and their powerful jaws mean chew toys and dental treats earn their keep alongside brushing.",
       "- Weekly: mitt or soft-brush session (2x during spring shed) - Weekly: ear check, paw check after active play - Every 3–4 weeks: nail trim - Every 6–8 weeks: bath (or a few times a year for water-shy Bengals) - Every 6–12 months: professional groom for bath, nails, and full check-over",
-      "Bengal owners book pro grooming for the deep-clean bath and dry — getting that dense pelt fully dry at home takes a while — and for nail trims on strong, athletic cats that resist home clipping. A professional deshedding in spring also keeps the glittered coat at its showiest. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
+      "Bengal owners book pro grooming for the deep-clean bath and dry — getting that dense pelt fully dry at home takes a while — and for nail trims on strong, athletic cats that resist home clipping. A professional deshedding in spring also keeps the glittered coat at its showiest. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
     ],
     "links": [],
     "imageAlt": "A rosetted brown Bengal cat standing alert on a white grooming table, its glittered pelt catching the light, while a groomer runs a rubber grooming mitt along its spotted flank; bright clean salon.",
@@ -449,11 +449,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/bernese-mountain-dog-grooming",
     "type": "guide",
-    "title": "Bernese Mountain Dog Grooming Guide | All About Pawz",
+    "title": "Bernese Mountain Dog Grooming Guide | UnSaid Memories",
     "metaDescription": "Bernese Mountain Dog grooming: managing the heavy shed, brushing routine, bath schedule, giant-breed tips. Memphis groomer guide.",
     "h1": "Bernese Mountain Dog Grooming Guide",
     "copyParagraphs": [
-      "Bernese Mountain Dogs are gentle giants wrapped in one of the most beautiful — and most shedding — coats in the dog world. That thick tricolor double coat is glorious and relentless, and grooming a Berner is a commitment measured in pounds of undercoat. Here's how our Memphis groomers keep these sweet giants comfortable and handsome at All About Pawz.",
+      "Bernese Mountain Dogs are gentle giants wrapped in one of the most beautiful — and most shedding — coats in the dog world. That thick tricolor double coat is glorious and relentless, and grooming a Berner is a commitment measured in pounds of undercoat. Here's how our Memphis groomers keep these sweet giants comfortable and handsome at UnSaid Memories.",
       "Berners wear a long, thick double coat — silky outer, dense undercoat — in the breed's striking black, rust, and white. They shed moderately year-round and heavily in spring and fall, when the undercoat releases in quantities that surprise even experienced owners. Never shave a Bernese Mountain Dog: the double coat regulates temperature, protects the skin, and the breed is already heat-sensitive — shaving makes overheating worse, not better, while risking sunburn and coat damage. The feathering on the legs, chest, and tail is the tangle zone.",
       "Three to four times a week with a slicker and undercoat rake; daily during blowout season. Line-brush the feathering — part the hair and work thin sections to the skin, because Berner mats form underneath the beautiful topcoat. Focus on the friction zones: behind the ears, under the collar, armpits, and the britches. A steel comb verifies your work. Keep sessions calm and treat-rewarded; Berners are sensitive souls who shut down under frustration but bloom with gentle consistency. Most learn to love brushing as bonding time — lean into that.",
       "Every six to eight weeks — and plan for it, because bathing a 100-pound dog with a dense double coat is an event. Wet thoroughly (the coat resists water impressively), shampoo, and rinse far longer than you expect; trapped soap under all that coat causes itching. Dry completely — this is critical and time-consuming. A damp Berner undercoat takes hours to air-dry and smells like a wet mountain. A professional high-velocity dryer is transformative: it blasts out loose undercoat by the pound while drying. This is a breed where the salon bath earns its price.",
@@ -470,11 +470,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/bichon-frise-grooming",
     "type": "guide",
-    "title": "Bichon Frise Grooming Guide | All About Pawz",
+    "title": "Bichon Frise Grooming Guide | UnSaid Memories",
     "metaDescription": "Bichon Frise grooming: brushing the curly white coat, 4-6 week trims, tear stains, the round head cut. Memphis groomer guide.",
     "h1": "Bichon Frise Grooming Guide",
     "copyParagraphs": [
-      "The Bichon Frise is a little white powder puff with a big, cheerful personality — and a coat that demands the Poodle-level commitment most owners don't expect. That curly, non-shedding coat mats fast, the white shows everything, and the famous round head doesn't happen by accident. Here's how our Memphis groomers keep Bichons fluffy, white, and happy at All About Pawz.",
+      "The Bichon Frise is a little white powder puff with a big, cheerful personality — and a coat that demands the Poodle-level commitment most owners don't expect. That curly, non-shedding coat mats fast, the white shows everything, and the famous round head doesn't happen by accident. Here's how our Memphis groomers keep Bichons fluffy, white, and happy at UnSaid Memories.",
       "Bichons wear a double coat with a soft, dense undercoat and a curly, corkscrew outer coat — plush rather than wiry, which gives the breed its powder-puff look. It grows continuously and sheds minimally; loose hair stays trapped in the curls, which is why it mats instead of landing on your sofa. White is the only acceptable color, which means tear stains, beard staining, and paw licking all show. The coat's texture is softer than a Poodle's, which mats even faster — Bichons are genuinely one of the highest-maintenance small breeds.",
       "Daily brushing with a slicker — yes, daily. The soft, dense curls felt at the root within days if skipped. Use line brushing: part the coat to the skin and work thin sections, because Bichon mats start underneath the fluffy exterior. Follow with a steel comb — the rule is absolute for this breed: if the comb doesn't glide, there's a mat. Focus on the friction zones: behind the ears, under the collar and harness, armpits, and the belly. A light detangling spray makes daily sessions gentler. Ten minutes a day beats a shave-down every time.",
       "Every two to three weeks with a gentle whitening or brightening dog shampoo — white coats show everything, and a clean Bichon coat resists matting far better than a dirty one. Always brush out completely before the bath; water tightens mats into felt. Shampoo twice, condition lightly, and rinse until the water runs clear — residue dulls white coats to gray. Blow-dry on warm while brushing with the slicker (fluff-drying), which straightens the curls and creates the plush, powder-puff texture. Air-drying produces tight curls that tangle overnight. Never clip a dirty Bichon — the cut comes out uneven and the blades suffer.",
@@ -491,11 +491,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/border-collie-grooming",
     "type": "guide",
-    "title": "Border Collie Grooming Guide | All About Pawz",
+    "title": "Border Collie Grooming Guide | UnSaid Memories",
     "metaDescription": "Border Collie grooming: double-coat brushing, feathering care, bath schedule, never shave. Memphis groomer guide for Collie parents.",
     "h1": "Border Collie Grooming Guide",
     "copyParagraphs": [
-      "Border Collies are the smartest dogs in the room and often the most anxious about grooming — a combination that rewards calm routine and punishes chaos. The coat itself is moderate-maintenance: a medium double coat with feathering that needs regular brushing but no haircuts. Here's how our Memphis groomers keep these brilliant, sensitive dogs comfortable on the table at All About Pawz.",
+      "Border Collies are the smartest dogs in the room and often the most anxious about grooming — a combination that rewards calm routine and punishes chaos. The coat itself is moderate-maintenance: a medium double coat with feathering that needs regular brushing but no haircuts. Here's how our Memphis groomers keep these brilliant, sensitive dogs comfortable on the table at UnSaid Memories.",
       "Border Collies wear a medium-length double coat — dense undercoat, straight to slightly wavy outer coat — with feathering on the legs, chest, and tail. They shed moderately year-round with heavier seasonal blowouts. Rough-coated Collies carry the full feathered look; smooth-coated Collies have the same double coat in a shorter package and need less brushing. Either way: never shave a Border Collie. The coat insulates, protects from sun, and shaving a working breed's coat is all downside. The feathering is the tangle zone — everything else is straightforward.",
       "Two to three times a week with a slicker and undercoat rake; daily during seasonal blowouts. Use line brushing on the feathering — part the hair and work thin sections down to the skin, because Collie mats start underneath where you can't see them. Hit the friction zones: behind the ears, armpits, the belly, and where the collar sits. A steel comb finishes the job — if it glides, you're mat-free. Keep sessions calm and predictable; Border Collies memorize routines instantly, and a consistent brushing ritual becomes something they accept the way they accept everything: completely, once they understand the rules.",
       "Every six to eight weeks, or when the farm dog has been farming. Wet the dense coat thoroughly — it resists water — shampoo, and rinse far longer than you expect; trapped soap under a double coat itches, and an itchy Border Collie will tell you about it at length. Condition the feathering lightly to prevent tangles. Dry completely: a damp undercoat dries slowly and smells, and Collies dislike the sensation of being damp almost as much as they dislike the dryer. Introduce the dryer gradually with treats — many Collies are sound-sensitive, and a high-velocity dryer at full blast on day one is how you create a dryer-phobic dog.",
@@ -512,11 +512,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/boxer-grooming",
     "type": "guide",
-    "title": "Boxer Grooming Guide | All About Pawz",
+    "title": "Boxer Grooming Guide | UnSaid Memories",
     "metaDescription": "Boxer grooming: easy short-coat care, bath schedule, nail tips, sensitive skin notes. Memphis groomer guide for Boxer parents.",
     "h1": "Boxer Grooming Guide",
     "copyParagraphs": [
-      "Boxers are the athletes of the dog world — all muscle, all heart, and blessedly simple to groom. That short, sleek coat needs minutes a week, which is good, because a Boxer would rather be playing than standing still for spa treatments. Here's the quick, practical Boxer routine our Memphis groomers recommend at All About Pawz.",
+      "Boxers are the athletes of the dog world — all muscle, all heart, and blessedly simple to groom. That short, sleek coat needs minutes a week, which is good, because a Boxer would rather be playing than standing still for spa treatments. Here's the quick, practical Boxer routine our Memphis groomers recommend at UnSaid Memories.",
       "A Boxer wears a short, smooth, tight-fitting single coat that sheds lightly to moderately year-round. There's no undercoat to blow, no feathering to mat, no haircut to maintain. The coat's job is to show off the muscle underneath, and it does. White Boxers — and Boxers with a lot of white — need a sun note: pink skin sunburns, so limit midday sun in Memphis summers and ask your vet about pet-safe sun protection for exposed areas. Otherwise, this is one of the lowest-maintenance coats in the dog world.",
       "Weekly with a rubber curry brush or grooming mitt — five minutes to remove loose hair and bring up the shine. Boxers love the massage; most lean into it like it's a personal service, which it is. During spring and fall shedding upticks, go twice a week. A rubber curry during bath time doubles as a deep clean. That's the whole program. If your Boxer could talk, it would tell you to spend the saved grooming time on fetch.",
       "Monthly, or every four to six weeks — plus the inevitable as-needed bath, because Boxers play hard and find mud with radar precision. Use a gentle dog shampoo; Boxers can have sensitive skin, so skip heavily fragranced products and rinse thoroughly. Towel dry — short coats air-dry in minutes. Boxers are famously wiggly in the tub, so a non-slip mat and a calm, upbeat approach (plus treats) turn bath time from rodeo to routine. Keep it fun and quick; a Boxer has places to be.",
@@ -543,7 +543,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Most British Shorthairs need a bath only a few times a year — every 3–4 months, or when the coat feels greasy or looks dull. Their dense coat repels water stubbornly, so wetting takes patience; work warm water down to the skin before applying a cat-safe shampoo. Rinse very thoroughly — trapped soap in a dense undercoat causes flaking — and dry completely with towels and a cool dryer. A proper bath-and-dry actually improves the coat's crisp texture for weeks afterward, which is why many owners hand this one to a professional.",
       "Trim nails every 3–4 weeks; British Shorthairs' sturdy claws grow steadily and benefit from a good scratching post between trims. Check ears weekly — this breed isn't especially wax-prone, but a quick wipe of the visible outer ear during brushing keeps things clean. Brush teeth several times a week; British Shorthairs can be prone to dental issues, so oral care is worth the habit. Their round faces mean a quick wipe of the eye corners during grooming sessions keeps everything tidy.",
       "- Weekly: full brush-out with mitt or slicker (2–3x during spring shedding) - Weekly: ear check, quick face wipe - Every 3–4 weeks: nail trim - Every 3–4 months: bath - Every 4–6 months: professional groom for deshedding, bath, and full dry-out",
-      "Book during spring shedding for a professional deshedding treatment — it's the single most impactful service for this breed and resets the coat for weeks. Book anytime for the bath-and-dry if you'd rather skip wrestling a water-resistant coat in your bathroom, or for nail trims if your dignified Brit objects to the clippers. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
+      "Book during spring shedding for a professional deshedding treatment — it's the single most impactful service for this breed and resets the coat for weeks. Book anytime for the bath-and-dry if you'd rather skip wrestling a water-resistant coat in your bathroom, or for nail trims if your dignified Brit objects to the clippers. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
     ],
     "links": [],
     "imageAlt": "A round-faced blue British Shorthair sitting upright on a white grooming table while a groomer runs a rubber grooming mitt over its dense plush coat; loose fur lifting away, bright clean salon.",
@@ -553,11 +553,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/bulldog-grooming",
     "type": "guide",
-    "title": "Bulldog Grooming Guide | All About Pawz",
+    "title": "Bulldog Grooming Guide | UnSaid Memories",
     "metaDescription": "Bulldog grooming: wrinkle & fold cleaning, tail pocket care, bath schedule, breathing-safe grooming. Memphis groomer guide for Bulldog parents.",
     "h1": "Bulldog Grooming Guide",
     "copyParagraphs": [
-      "Bulldogs are low-maintenance the way a classic car is low-maintenance: the engine is simple, but the detailing is constant. The coat itself needs almost nothing. The wrinkles, the tail pocket, the tear stains, the nose — that's where Bulldog grooming lives. Here's the daily-detail routine our Memphis groomers teach every Bulldog parent at All About Pawz.",
+      "Bulldogs are low-maintenance the way a classic car is low-maintenance: the engine is simple, but the detailing is constant. The coat itself needs almost nothing. The wrinkles, the tail pocket, the tear stains, the nose — that's where Bulldog grooming lives. Here's the daily-detail routine our Memphis groomers teach every Bulldog parent at UnSaid Memories.",
       "A Bulldog wears a short, smooth, fine single coat that sheds lightly to moderately year-round. Brushing is a two-minute job. But the coat is the least interesting thing about Bulldog grooming — the skin folds are the main event. Those adorable wrinkles trap moisture, food, and debris, creating the perfect environment for yeast and bacterial infections if neglected. Bulldog grooming is 80% skin-fold management and 20% everything else.",
       "Clean the facial folds daily with a damp cloth or a pet-safe wrinkle wipe, getting into each fold, then dry each fold thoroughly — moisture left sitting in a fold is what causes the redness and yeasty smell. Don't forget the nose rope (the fold over the nose) and the tail pocket: many Bulldogs have a small inverted pocket under the tail that collects debris and needs gentle daily cleaning. It sounds fussy; it takes two minutes once it's habit. Check folds for redness or odor every day — at the first sign of persistent irritation, ask your vet, because fold infections need medical treatment, not just wiping.",
       "Brush weekly with a rubber curry or soft bristle brush to remove loose hair and keep the coat gleaming — that's all it takes. Bathe monthly with a gentle, soap-free dog shampoo, and rinse meticulously: shampoo trapped in folds causes irritation. Dry every fold completely after the bath — this is non-negotiable. Bulldogs and heat are a dangerous combination, so bathe in a cool room, keep water lukewarm, and never leave a Bulldog in a warm tub or heated dryer. Short, calm grooming sessions are a safety matter for this brachycephalic breed, not just a preference.",
@@ -574,11 +574,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/chihuahua-grooming",
     "type": "guide",
-    "title": "Chihuahua Grooming Guide | All About Pawz",
+    "title": "Chihuahua Grooming Guide | UnSaid Memories",
     "metaDescription": "Chihuahua grooming: smooth & longcoat care, dental priorities, nail tips, tear stains. Memphis groomer guide for Chihuahua parents.",
     "h1": "Chihuahua Grooming Guide",
     "copyParagraphs": [
-      "Chihuahuas are tiny dogs with enormous personalities and refreshingly simple grooming — with two exceptions that matter more for this breed than almost any other: teeth and nails. The coat is the easy part. Here's the small-dog routine our Memphis groomers recommend at All About Pawz, including how to handle a dog that considers the nail trim a personal insult.",
+      "Chihuahuas are tiny dogs with enormous personalities and refreshingly simple grooming — with two exceptions that matter more for this breed than almost any other: teeth and nails. The coat is the easy part. Here's the small-dog routine our Memphis groomers recommend at UnSaid Memories, including how to handle a dog that considers the nail trim a personal insult.",
       "Chihuahuas come in two varieties. Smooth coats are short, sleek, and nearly wash-and-wear — weekly brushing with a soft brush or mitt, done. Longcoats carry a soft, flat-to-slightly-wavy medium coat with feathering on the ears, legs, and tail that needs brushing two to three times a week with a slicker and comb to prevent tangles. Neither variety mats badly, neither needs haircuts, and both shed lightly to moderately. Know which you have; the longcoat needs triple the brushing of the smooth.",
       "Smooth: weekly once-over, plus a wipe-down between baths. Longcoat: two to three brushings a week, focusing on the feathering behind the ears and on the legs where tangles start. Bathe monthly — small indoor dogs pick up household oils and dust, and Chihuahuas can develop a slightly oily coat if bathed too rarely. Use lukewarm water and a gentle shampoo, rinse well, and dry warm: Chihuahuas chill fast, and a shivering wet Chihuahua is miserable. Towel thoroughly, then a warm (not hot) dryer at a distance, or a warm room and a blanket. Never leave a damp Chihuahua in a draft.",
       "Every two to three weeks, without fail. Chihuahua nails grow fast, the dogs are too light to wear them down, and overgrown nails on tiny feet affect the gait quickly — curled nails can even grow into the pads. Many Chihuahuas are famously dramatic about nail trims; the breed's feistiness is real. Keep sessions short, reward bravely, and handle feet gently but confidently — tentative handling actually makes nervous dogs more anxious. If home trims are a rodeo, a pro does it in two minutes. This is the grooming task most Chihuahua owners should simply outsource.",
@@ -595,11 +595,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/cocker-spaniel-grooming",
     "type": "guide",
-    "title": "Cocker Spaniel Grooming Guide | All About Pawz",
+    "title": "Cocker Spaniel Grooming Guide | UnSaid Memories",
     "metaDescription": "Cocker Spaniel grooming: brushing silky coats, ear infection prevention, clip styles, bath schedule. Memphis groomer guide.",
     "h1": "Cocker Spaniel Grooming Guide",
     "copyParagraphs": [
-      "Cocker Spaniels are merry little dogs with a glamorous, high-maintenance coat: silky, feathered, and always one skipped brushing away from a mat. The breed's long ears are as famous as its coat — and they're the number-one grooming health concern. Here's the full Cocker routine our Memphis groomers teach at All About Pawz.",
+      "Cocker Spaniels are merry little dogs with a glamorous, high-maintenance coat: silky, feathered, and always one skipped brushing away from a mat. The breed's long ears are as famous as its coat — and they're the number-one grooming health concern. Here's the full Cocker routine our Memphis groomers teach at UnSaid Memories.",
       "Cockers wear a medium-length, silky single-to-light-double coat with profuse feathering on the ears, chest, legs, and belly. The texture is fine and soft — beautiful and tangle-prone. They shed lightly to moderately; the issue isn't shedding, it's matting. The feathering felts fast, especially where the ears hang, under the collar, and on the belly. This is a breed where brushing frequency genuinely determines whether the dog keeps its coat or loses it to the clippers.",
       "Three to four times a week with a slicker and steel comb — more than most breeds on this list, because silky feathering waits for no one. Work in sections down to the skin, and pay special attention to the ears themselves: the long, heavy ear leather drags through food and water, and the feathering on the ears mats relentlessly. A snood (an ear cover) at mealtimes keeps the ears out of the food bowl — it looks silly and works brilliantly. Comb through after every slicker session; on this coat, the comb is the truth-teller.",
       "Every three to four weeks. Cockers are active, outdoorsy dogs whose feathering collects everything, and the ears need washing almost as often as the body. Shampoo gently, condition always — conditioner is what keeps silky feathering from turning into felt — and rinse thoroughly. Dry completely while brushing; air-dried Cocker feathering waves and tangles overnight. Keep the ears out of the bathwater as much as possible and dry them carefully afterward — wet ears are infection's favorite starting point.",
@@ -617,11 +617,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/corgi-grooming",
     "type": "guide",
-    "title": "Corgi Grooming Guide | All About Pawz",
+    "title": "Corgi Grooming Guide | UnSaid Memories",
     "metaDescription": "Corgi grooming: surviving the shed, brushing routine, bath schedule, sploot-trim tips. Memphis groomer guide for Corgi parents.",
     "h1": "Corgi Grooming Guide",
     "copyParagraphs": [
-      "Corgis are herding dogs in a loaf-of-bread body, and they shed like it — owners call it \"corgi glitter,\" and it gets into everything. The good news: the grooming routine is simple and the dogs are usually cooperative, if opinionated. Here's how our Memphis groomers keep Corgis neat, comfortable, and slightly less glittery at All About Pawz.",
+      "Corgis are herding dogs in a loaf-of-bread body, and they shed like it — owners call it \"corgi glitter,\" and it gets into everything. The good news: the grooming routine is simple and the dogs are usually cooperative, if opinionated. Here's how our Memphis groomers keep Corgis neat, comfortable, and slightly less glittery at UnSaid Memories.",
       "Corgis — both Pembroke and Cardigan — wear a medium-length double coat: dense, weather-resistant, and shed-happy. They shed moderately year-round and blow coat heavily in spring and fall, producing drifts of undercoat that belie the dog's modest size. The coat is wash-and-wear in texture but relentless in output. Rule one: never shave a Corgi. The double coat regulates temperature and protects the skin; shaving invites sunburn and coat damage while doing nothing about shedding — shaved hair still sheds, just shorter and pricklier.",
       "Three times a week with an undercoat rake and slicker, daily during blowout season. Work against the undercoat first to lift the loose fluff, then smooth it all back down. The britches (those fluffy back legs), the neck ruff, and the belly collect the most undercoat. Corgis are low to the ground, so the belly and legs pick up dust and debris — a quick brush after walks keeps the coat cleaner between baths. Most Corgis tolerate brushing well if you keep sessions upbeat and treat-rewarded; they're food-motivated herders who learn routines fast.",
       "Monthly, or every four to six weeks. Corgis are sturdy little dogs that love a good mud puddle, so as-needed baths happen. Wet the dense coat thoroughly — it resists water — shampoo, and rinse far longer than you expect; trapped soap under a double coat causes itching. Dry completely: a damp Corgi undercoat dries slowly and smells like wet dog for days. A high-velocity dryer at the salon blasts out loose undercoat while drying, which is why a professional bath during blowout season feels transformative.",
@@ -638,7 +638,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/curly-hypoallergenic-coat-grooming",
     "type": "guide",
-    "title": "Curly & Hypoallergenic Coat Grooming Guide | All About Pawz",
+    "title": "Curly & Hypoallergenic Coat Grooming Guide | UnSaid Memories",
     "metaDescription": "Poodles, Doodles & Bichons: Memphis guide to curly coat care, matting prevention, brushing technique, and grooming schedules.",
     "h1": "Curly Coat Grooming: The High-Maintenance Truth",
     "copyParagraphs": [
@@ -657,11 +657,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/dachshund-grooming",
     "type": "guide",
-    "title": "Dachshund Grooming Guide | All About Pawz",
+    "title": "Dachshund Grooming Guide | UnSaid Memories",
     "metaDescription": "Dachshund grooming: smooth, longhair & wirehair coat care, hand-stripping, nail care for back health. Memphis groomer guide.",
     "h1": "Dachshund Grooming Guide",
     "copyParagraphs": [
-      "Dachshunds come in three coats — smooth, longhair, and wirehair — which means three completely different grooming routines under one long, stubborn, hilarious breed. The coat type you have determines almost everything. Here's the coat-by-coat guide our Memphis groomers give Dachshund parents at All About Pawz, plus the nail-care rule that matters more for this breed than any other.",
+      "Dachshunds come in three coats — smooth, longhair, and wirehair — which means three completely different grooming routines under one long, stubborn, hilarious breed. The coat type you have determines almost everything. Here's the coat-by-coat guide our Memphis groomers give Dachshund parents at UnSaid Memories, plus the nail-care rule that matters more for this breed than any other.",
       "Smooth Dachshunds wear a short, sleek single coat — the wash-and-wear option. Longhairs carry a soft, slightly wavy medium coat with feathering on the ears, chest, legs, and tail that tangles and mats. Wirehairs have a harsh, wiry double coat with the breed's signature beard and eyebrows — and the most specialized care: the traditional method is hand-stripping, pulling dead topcoat by hand or with a stripping knife a couple of times a year to preserve the harsh texture. Clipping a wirehair softens the coat permanently, so it's a real decision. Identify your coat type before doing anything else — the routines diverge completely from here.",
       "Smooth: weekly once-over with a rubber curry or hound glove; two minutes, mostly for shine and loose hair. Longhair: two to three times a week with a slicker and steel comb, focusing on the feathering behind the ears, the chest, and under the belly — longhair mats form in the friction zones. Wirehair: weekly brushing with a slicker to remove dead hair, plus hand-stripping sessions two to three times a year (learn from a pro or book it — bad stripping hurts and damages the coat). Never shave a wirehair Dachshund; it ruins the wiry texture the breed is known for.",
       "Smooth: every four to six weeks, or when the little hunter has been somewhere fragrant. Longhair: every three to four weeks, always brushing out tangles first. Wirehair: every six to eight weeks — overwashing softens the harsh coat texture; when you do bathe, use a shampoo made for wiry coats and rinse well. All three: lukewarm water, thorough rinse, towel dry. Dachshunds get cold easily after baths, so dry them warm and keep them out of drafts — a chilled Dachshund burrows under your blankets for an hour, which is adorable but avoidable.",
@@ -679,7 +679,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/dental-treats-guide",
     "type": "guide",
     "title": "Dental Treats Guide: Best Dental Chews for Dogs & Cats",
-    "metaDescription": "Dental treats and chews for dogs and cats — how they work, VOHC seal, sizing, and building a dental routine. From All About Pawz Memphis.",
+    "metaDescription": "Dental treats and chews for dogs and cats — how they work, VOHC seal, sizing, and building a dental routine. From UnSaid Memories Memphis.",
     "h1": "Dental Treats Guide: Chews That Actually Help Teeth",
     "copyParagraphs": [
       "Four out of five dogs and most cats show signs of dental disease by age three — and dental disease isn't just about bad breath. Bacteria from inflamed gums can affect the whole body, and tooth pain silently ruins appetites. Dental treats and chews are one accessible layer of home defense. This guide explains how they work, which ones are worth buying, and how they fit into a complete dental routine.",
@@ -697,7 +697,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/deshedding-blowing-coat-seasons",
     "type": "guide",
-    "title": "Deshedding & Blowing Coat Seasons in Memphis | All About Pawz",
+    "title": "Deshedding & Blowing Coat Seasons in Memphis | UnSaid Memories",
     "metaDescription": "Surviving coat-blowing season in the MidSouth: when double-coated breeds shed, what a professional deshed includes, and home tools that work.",
     "h1": "Deshedding & Blowing Coat Seasons",
     "copyParagraphs": [
@@ -716,11 +716,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/doberman-grooming",
     "type": "guide",
-    "title": "Doberman Grooming Guide | All About Pawz",
+    "title": "Doberman Grooming Guide | UnSaid Memories",
     "metaDescription": "Doberman grooming: sleek coat care, bath schedule, ear care (cropped & natural), nail tips. Memphis groomer guide for Doberman parents.",
     "h1": "Doberman Grooming Guide",
     "copyParagraphs": [
-      "The Doberman is the supermodel of the dog world — a sleek, single, gleaming coat over an athletic frame, and one of the easiest grooming routines you'll find. No undercoat, no mats, no haircuts. But that thin, elegant coat comes with its own needs: chill sensitivity, skin care, and ear attention. Here's the Doberman routine our Memphis groomers recommend at All About Pawz.",
+      "The Doberman is the supermodel of the dog world — a sleek, single, gleaming coat over an athletic frame, and one of the easiest grooming routines you'll find. No undercoat, no mats, no haircuts. But that thin, elegant coat comes with its own needs: chill sensitivity, skin care, and ear attention. Here's the Doberman routine our Memphis groomers recommend at UnSaid Memories.",
       "A Doberman wears a short, smooth, single coat with no undercoat — fine, close-lying, and glossy when healthy. Shedding is light year-round; you'll find short hairs on dark clothing, but nothing like a double-coated breed's output. The thinness is the tradeoff: less insulation means Dobermans feel the cold, and thin skin means they're more prone to nicks, scrapes, and dryness. In Memphis, the coat handles heat well but offers little protection against winter chill — which is a wardrobe note (sweaters exist for a reason) as much as a grooming one.",
       "Weekly with a rubber curry, grooming mitt, or soft bristle brush — five minutes to remove loose hair and polish the coat to that famous Doberman gleam. Brushing also distributes skin oils, which matters more on a thin single coat. That's genuinely it. A grooming mitt wipedown between baths keeps the coat fresh. Dobermans usually enjoy the attention; they're velcro dogs who consider any focused handling a compliment.",
       "Monthly, or every four to six weeks. Use a gentle, moisturizing dog shampoo — thin coats and thin skin dry out easily, especially in winter when indoor heating runs. Rinse thoroughly and towel dry; short coats air-dry fast, but here's the Doberman-specific step: keep them warm afterward. A Doberman fresh from a bath in a cool room will shiver, so dry in a warm space and consider a light sweater in winter until the coat's oils redistribute. Lukewarm water, never hot — thin skin is sensitive skin.",
@@ -747,7 +747,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Most DSH cats need baths only a few times a year — when the coat feels greasy, looks dull, or after an adventure (or a litter-box mishap). The routine is simple: warm water, cat-safe shampoo, thorough rinse, complete towel dry. Cats that go on supervised outdoor time or live with dogs may need baths a bit more often. Between baths, a wipe-down with a damp cloth or unscented pet wipe keeps things fresh. As with all cats, never use dog shampoo or human shampoo — feline skin has a different pH.",
       "Trim nails every 3–4 weeks — this is the grooming task DSH owners skip most, and overgrown claws snag, split, and scratch furniture (and people). Provide a sturdy scratching post; it maintains claws between trims but doesn't replace them. Check ears weekly and wipe the visible outer ear with a damp cotton round. Brush teeth several times a week with enzymatic cat toothpaste — dental disease is the most common health issue in adult cats regardless of breed, and home brushing is the best prevention. Wipe eye corners as needed during grooming.",
       "- Weekly: brush-out matched to coat density (2x in spring shedding) - Weekly: ear check, quick face wipe - Every 3–4 weeks: nail trim - A few times a year: bath (as needed) - Every 6–12 months: professional groom for deshedding, bath, and nail service",
-      "DSH owners book pro grooming for spring deshedding (the highest-impact visit of the year for a heavy shedder), for nail trims on cats that won't tolerate home clipping, and for the occasional deep-clean bath and dry. It's also the easiest way to get a full check-over — ears, nails, coat condition — in one appointment. At All About Pawz in Memphis, Bath Only starts at $45, and a quick nail trim is our fastest appointment."
+      "DSH owners book pro grooming for spring deshedding (the highest-impact visit of the year for a heavy shedder), for nail trims on cats that won't tolerate home clipping, and for the occasional deep-clean bath and dry. It's also the easiest way to get a full check-over — ears, nails, coat condition — in one appointment. At UnSaid Memories in Memphis, Bath Only starts at $45, and a quick nail trim is our fastest appointment."
     ],
     "links": [],
     "imageAlt": "A classic brown tabby Domestic Shorthair cat sitting relaxed on a white grooming table while a groomer brushes its short coat with a rubber grooming mitt, a small pile of loose fur beside it; bright clean salon.",
@@ -757,7 +757,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/doodle-grooming",
     "type": "guide",
-    "title": "Doodle Grooming Guide | All About Pawz",
+    "title": "Doodle Grooming Guide | UnSaid Memories",
     "metaDescription": "Doodle grooming is all about beating the mats: line brushing, comb checks, 6-8 week haircuts. Memphis groomer guide for Goldendoodles & Labradoodles.",
     "h1": "Doodle (Goldendoodle & Labradoodle) Grooming Guide",
     "copyParagraphs": [
@@ -778,7 +778,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/double-coat-grooming",
     "type": "guide",
-    "title": "Double Coat Grooming Guide: Never Shave | All About Pawz",
+    "title": "Double Coat Grooming Guide: Never Shave | UnSaid Memories",
     "metaDescription": "Double-coated breeds — Huskies, Goldens, Shepherds — need special grooming. Memphis guide to undercoat care, deshedding, and why shaving ruins the coat.",
     "h1": "Double Coat Grooming: Work With the Coat, Not Against It",
     "copyParagraphs": [
@@ -797,7 +797,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/ears-eyes-teeth-cleaning-by-breed",
     "type": "guide",
-    "title": "Ears, Eyes & Teeth Cleaning by Breed | All About Pawz",
+    "title": "Ears, Eyes & Teeth Cleaning by Breed | UnSaid Memories",
     "metaDescription": "Breed-by-breed guide to ear cleaning, eye care, and teeth brushing for Memphis pets: floppy ears, tear stains, wrinkles, and dental basics.",
     "h1": "Ears, Eyes & Teeth: The Detail Work",
     "copyParagraphs": [
@@ -816,11 +816,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/french-bulldog-grooming",
     "type": "guide",
-    "title": "French Bulldog Grooming Guide | All About Pawz",
+    "title": "French Bulldog Grooming Guide | UnSaid Memories",
     "metaDescription": "French Bulldog grooming: wrinkle & tail pocket care, breathing-safe baths, shedding control. Memphis groomer guide for Frenchie parents.",
     "h1": "French Bulldog Grooming Guide",
     "copyParagraphs": [
-      "French Bulldogs are the clowns in bat ears — compact, charming, and deceptively maintenance-heavy for a short-coated breed. The coat is easy; the wrinkles, tail pocket, and breathing need the real attention. Here's the Frenchie routine our Memphis groomers teach at All About Pawz, with the brachycephalic safety rules built in.",
+      "French Bulldogs are the clowns in bat ears — compact, charming, and deceptively maintenance-heavy for a short-coated breed. The coat is easy; the wrinkles, tail pocket, and breathing need the real attention. Here's the Frenchie routine our Memphis groomers teach at UnSaid Memories, with the brachycephalic safety rules built in.",
       "Frenchies wear a short, smooth, fine single coat that sheds moderately year-round — more than the sleek look suggests. Weekly brushing keeps it under control; there's no undercoat blowout, just a steady supply of short hairs on everything you own. Never shave a Frenchie — there's nothing to gain and sunburn to lose on that thin coat. Fawn, brindle, pied, and blue Frenchies all groom identically. The coat is the easy 10% of Frenchie grooming; everything below is the other 90%.",
       "Weekly with a rubber curry or grooming mitt — five minutes to lift loose hair and polish the coat. During seasonal upticks, go twice a week. Frenchies generally enjoy the massage; most consider grooming attention their birthright. A rubber curry at bath time doubles as the deep clean. Keep it gentle around the thin-skinned belly and inner legs. That's the coat program — now for the parts that actually define Frenchie care.",
       "Clean the facial folds and the nose rope daily with a damp cloth or pet-safe wipe, then dry each fold thoroughly — moisture trapped in Frenchie wrinkles breeds the yeast infections behind red, smelly skin. Check for redness or odor every day; persistent irritation needs a vet, because fold infections require medical treatment. Don't forget the tail pocket: many Frenchies have a tight screw tail with a pocket underneath that collects debris — clean it gently and dry it daily. It takes two minutes once it's habit, and skipping it is how Frenchies end up miserable.",
@@ -837,11 +837,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/german-shepherd-grooming",
     "type": "guide",
-    "title": "German Shepherd Grooming Guide | All About Pawz",
+    "title": "German Shepherd Grooming Guide | UnSaid Memories",
     "metaDescription": "German Shepherd grooming: managing constant shedding, deshed routine, bath schedule, nails. Memphis groomer tips for Shepherd parents.",
     "h1": "German Shepherd Grooming Guide",
     "copyParagraphs": [
-      "German Shepherds don't blow their coat twice a year like Huskies — they shed every single day of it. Owners call them \"German Shedders\" for a reason. But beneath all that hair is a straightforward grooming routine: consistent brushing, regular deshedding, and a confident approach to a breed that's often nervous with strangers. Here's the Shepherd playbook from our Memphis groomers at All About Pawz.",
+      "German Shepherds don't blow their coat twice a year like Huskies — they shed every single day of it. Owners call them \"German Shedders\" for a reason. But beneath all that hair is a straightforward grooming routine: consistent brushing, regular deshedding, and a confident approach to a breed that's often nervous with strangers. Here's the Shepherd playbook from our Memphis groomers at UnSaid Memories.",
       "Shepherds wear a medium-length double coat — dense undercoat, straight harsh outer coat — that sheds constantly and heavily in spring and fall. Unlike a Lab's short coat, Shepherd hair is long enough to weave itself into upholstery and short enough to evade the lint roller. Working-line Shepherds often carry a denser coat than show lines, but every Shepherd sheds. The rule stands: never shave a German Shepherd. The double coat regulates temperature and protects the skin, and shaved Shepherds are prone to sunburn and coat damage.",
       "Two to three times a week with an undercoat rake and slicker is the maintenance dose; daily during the spring and fall blowouts. Work in sections against the lay of the undercoat first, then smooth everything back down — this lifts out the loose fluff instead of packing it deeper. The neck ruff, britches, and tail hold the most undercoat. A deshedding tool used gently once a week during heavy shed seasons helps, but keep sessions short enough that your Shepherd doesn't get bored and wander off mid-groom. Consistency beats marathon sessions with this breed.",
       "Every six to eight weeks, or when dirty. Shepherd coats resist water impressively, so wet thoroughly before shampooing and rinse far longer than feels necessary — trapped shampoo under a dense double coat causes itching that owners often mistake for allergies. A deshedding shampoo during blowout season loosens undercoat nicely. Dry completely with a high-velocity dryer if you have access to one; a damp Shepherd undercoat dries slowly and smells like it. Many Shepherds are suspicious of dryers at first, so introduce the noise and airflow gradually with treats.",
@@ -859,7 +859,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/giant-breed-diet-finder",
     "type": "guide",
     "title": "Giant Breed Diet Finder: Nutrition for Gentle Giants",
-    "metaDescription": "Feeding giant breed dogs (100+ lb) — extended growth, joint protection, cardiac-aware nutrition, and meal planning. From All About Pawz Memphis.",
+    "metaDescription": "Feeding giant breed dogs (100+ lb) — extended growth, joint protection, cardiac-aware nutrition, and meal planning. From UnSaid Memories Memphis.",
     "h1": "Giant Breed Diet Finder: Nutrition for Dogs Over 100 Pounds",
     "copyParagraphs": [
       "Giant breeds live their whole lives at a scale most dogs never approach — and their nutrition has to respect that scale from the first month to the last. Extended growth periods, enormous skeletal loads, shorter average lifespans, and breed-specific cardiac concerns all shape what goes in the bowl. This guide is for Great Dane, Mastiff, Newfoundland, and other giant-breed families who want to get feeding right.",
@@ -877,11 +877,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/golden-retriever-grooming",
     "type": "guide",
-    "title": "Golden Retriever Grooming Guide | All About Pawz",
+    "title": "Golden Retriever Grooming Guide | UnSaid Memories",
     "metaDescription": "Golden Retriever grooming: brushing feathering, surviving blowout season, bath schedule, trim options. Memphis groomer advice for Golden parents.",
     "h1": "Golden Retriever Grooming Guide",
     "copyParagraphs": [
-      "A Golden Retriever in full coat is one of the prettiest sights in the dog world — and one of the sheddiest. That glorious long double coat with its feathering demands more upkeep than a Lab's, but the routine is straightforward once you know it. Here's the Golden grooming playbook our Memphis groomers give every new Golden parent at All About Pawz.",
+      "A Golden Retriever in full coat is one of the prettiest sights in the dog world — and one of the sheddiest. That glorious long double coat with its feathering demands more upkeep than a Lab's, but the routine is straightforward once you know it. Here's the Golden grooming playbook our Memphis groomers give every new Golden parent at UnSaid Memories.",
       "Goldens wear a long, dense double coat with signature feathering — longer hair on the chest, backs of the legs, belly, and that famously plumed tail. The coat is water-repellent and insulating, and it sheds year-round with two heavy blowouts in spring and fall. Feathering is the high-maintenance zone: it tangles and mats faster than the body coat, especially behind the ears and where the legs meet the body. And the golden rule of Golden grooming: never shave one. Shaving destroys the coat's texture and temperature regulation, and it can grow back woolly, patchy, or permanently altered.",
       "Three to four brushing sessions a week is the Golden standard — a slicker brush for the body and feathering, plus an undercoat rake to work through the dense underlayer. Use a technique called line brushing on the feathering: part the hair and brush one thin layer at a time so you actually reach the skin instead of skating over the top. Pay special attention behind the ears, under the collar, and in the \"armpits\" where mats love to start. During blowout season, go daily — ten minutes a day beats an hour-long dematting session nobody enjoys.",
       "Every four to six weeks keeps a Golden clean without stripping the coat's natural oils. Wet the coat thoroughly — dense double coats resist water — work in a quality dog shampoo, and rinse until the water runs completely clear; leftover soap under all that hair causes itching. A light conditioner on the feathering helps prevent tangles between baths. Dry completely with a high-velocity or stand dryer: a damp Golden undercoat is a hot-spot factory, and air-drying a full Golden coat can take half a day. In Memphis humidity, thorough drying isn't optional.",
@@ -899,7 +899,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/grain-free-vs-grain-inclusive",
     "type": "guide",
     "title": "Grain-Free vs Grain-Inclusive Dog Food: The Facts",
-    "metaDescription": "Grain-free vs grain-inclusive pet food — what the evidence says, when grain-free makes sense, and how to choose. From All About Pawz Memphis.",
+    "metaDescription": "Grain-free vs grain-inclusive pet food — what the evidence says, when grain-free makes sense, and how to choose. From UnSaid Memories Memphis.",
     "h1": "Grain-Free vs Grain-Inclusive: What the Evidence Actually Says",
     "copyParagraphs": [
       "Few pet-food debates generate more heat and less light than grains. Marketing turned \"grain-free\" into shorthand for premium, while veterinarians and nutritionists kept pointing at the actual evidence — which is more nuanced than either slogan. This guide lays out what grains do in pet food, when avoiding them makes sense, and how to choose without the noise.",
@@ -917,11 +917,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/great-dane-grooming",
     "type": "guide",
-    "title": "Great Dane Grooming Guide | All About Pawz",
+    "title": "Great Dane Grooming Guide | UnSaid Memories",
     "metaDescription": "Great Dane grooming: bathing a giant, short-coat care, nail grinding, drool management. Memphis groomer guide for Dane parents.",
     "h1": "Great Dane Grooming Guide",
     "copyParagraphs": [
-      "Grooming a Great Dane is less about technique and more about logistics. The coat itself is the easiest part — short, sleek, done in minutes. The challenge is bathing 140 pounds of gentle giant, trimming nails the thickness of Sharpies, and managing the drool. Here's how our Memphis groomers handle the breed often called the Apollo of dogs at All About Pawz.",
+      "Grooming a Great Dane is less about technique and more about logistics. The coat itself is the easiest part — short, sleek, done in minutes. The challenge is bathing 140 pounds of gentle giant, trimming nails the thickness of Sharpies, and managing the drool. Here's how our Memphis groomers handle the breed often called the Apollo of dogs at UnSaid Memories.",
       "A Dane wears a short, thick, sleek single coat that sheds lightly to moderately year-round. No undercoat drama, no mats, no haircuts — brushing is a ten-minute job even at this scale. The coat shows condition beautifully: a well-fed, healthy Dane gleams. Harlequin and merle Danes have the same coat care as fawns and brindles; color doesn't change the routine. The main coat note is sun: dark Danes absorb Memphis summer heat, so provide shade and water — the short coat offers minimal insulation either way.",
       "Weekly with a rubber curry or grooming mitt, working in long strokes over those vast expanses of dog. It's genuinely quick — there's a lot of dog, but the coat gives up its loose hair easily. During spring and fall, bump to twice a week. Most Danes lean into brushing like it's their due, which, to be fair, it is. A rubber curry during bath time doubles as the deep clean. This is the simplest part of giant-breed ownership; savor it.",
       "Monthly-ish, and let's be honest about what that means with a Great Dane. Most home tubs are a non-starter; a walk-in shower, the backyard with a hose in summer, or a professional grooming salon with a giant tub are the realistic options. Use lukewarm water and a gentle dog shampoo, rinse thoroughly, and towel dry — short coats air-dry fast. The professional route exists for exactly this breed: a salon bath with a high-velocity dryer gets a Dane cleaner, faster, with zero back strain for you and zero flooded bathroom. There's no shame in outsourcing the giant.",
@@ -938,11 +938,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/greyhound-grooming",
     "type": "guide",
-    "title": "Greyhound Grooming Guide | All About Pawz",
+    "title": "Greyhound Grooming Guide | UnSaid Memories",
     "metaDescription": "Greyhound grooming: thin-coat care, sensitive skin, nail grinding, dental priorities. Memphis groomer guide for Greyhound parents.",
     "h1": "Greyhound Grooming Guide",
     "copyParagraphs": [
-      "Greyhounds are the supermodels of the dog world — impossibly elegant, hilariously lazy, and blessed with one of the simplest grooming routines of any breed. A thin single coat, almost no shedding, no mats, no haircuts. But that same thinness makes them delicate: paper-thin skin, chill sensitivity, and teeth that need real attention. Here's the Greyhound routine our Memphis groomers recommend at All About Pawz.",
+      "Greyhounds are the supermodels of the dog world — impossibly elegant, hilariously lazy, and blessed with one of the simplest grooming routines of any breed. A thin single coat, almost no shedding, no mats, no haircuts. But that same thinness makes them delicate: paper-thin skin, chill sensitivity, and teeth that need real attention. Here's the Greyhound routine our Memphis groomers recommend at UnSaid Memories.",
       "A Greyhound wears a short, fine, single coat with virtually no undercoat — sleek, minimal, and low-shedding. There's almost nothing to maintain: no brushing program, no blowouts, no mats. The tradeoff is protection: thin skin tears easily, thin coat insulates poorly, and the breed sunburns on exposed pink skin. Greyhounds are built for sprinting in moderate weather, not for Memphis January or August extremes — which makes coat care (the sweater kind) as relevant as coat care (the grooming kind).",
       "Brush weekly with a soft bristle brush or grooming mitt — two minutes to remove loose hair and polish the coat. That's the entire brushing program; enjoy telling your doodle-owning friends. Bathe monthly, or every four to six weeks, with a gentle moisturizing shampoo — thin skin dries out easily, so skip harsh products and rinse well. Towel dry thoroughly and keep them warm afterward: Greyhounds chill fast with no insulation, so a warm room (and a sweater in winter) after the bath isn't pampering, it's necessity. Lukewarm water only — thin skin is sensitive skin.",
       "This is the Greyhound-specific grooming rule: the skin tears easily. Use only soft tools — no stiff slickers, no aggressive curry brushes, no scraping. Be gentle around the bony prominences (elbows, hocks) where skin is thinnest. Check the skin regularly during your weekly brush: Greyhounds are prone to minor cuts and scrapes from everyday life, and thin skin means small nicks need attention before they become problems. Keep nails smooth (see below) so the dog doesn't scratch itself. Report any lump promptly to your vet — Greyhounds' thin skin makes lumps easy to feel, which is actually an early-detection advantage.",
@@ -959,7 +959,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/hairless-cat-grooming",
     "type": "guide",
-    "title": "Hairless Cat Grooming: Sphynx Care Guide | All About Pawz",
+    "title": "Hairless Cat Grooming: Sphynx Care Guide | UnSaid Memories",
     "metaDescription": "Sphynx & hairless cats need MORE grooming, not less. Memphis guide to bathing, ear wax, nail sheaths, and skin care for hairless breeds.",
     "h1": "Hairless Cats: The Highest-Maintenance \"Low-Maintenance\" Pet",
     "copyParagraphs": [
@@ -978,7 +978,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/how-often-to-bathe-groom-by-breed-coat-lifestyle",
     "type": "guide",
-    "title": "How Often to Bathe & Groom Your Pet | All About Pawz",
+    "title": "How Often to Bathe & Groom Your Pet | UnSaid Memories",
     "metaDescription": "The honest grooming schedule by breed, coat type, and lifestyle. Memphis groomers break down bath frequency, haircuts, nails, and more.",
     "h1": "How Often Should You Really Groom Your Pet?",
     "copyParagraphs": [
@@ -998,7 +998,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/kitten-diet-finder",
     "type": "guide",
     "title": "Kitten Diet Finder: Pick the Best Kitten Food",
-    "metaDescription": "Choosing kitten food by age and need — protein, taurine, wet vs dry, and feeding schedules for growing kittens. Guidance from All About Pawz Memphis.",
+    "metaDescription": "Choosing kitten food by age and need — protein, taurine, wet vs dry, and feeding schedules for growing kittens. Guidance from UnSaid Memories Memphis.",
     "h1": "Kitten Diet Finder: Feeding Your Kitten Right From the Start",
     "copyParagraphs": [
       "Kittens grow astonishingly fast — a newborn can multiply its birth weight many times over in the first year. That sprint demands food built specifically for growth: dense in animal protein, rich in the nutrients cats can't make themselves, and portioned for tiny stomachs. This finder helps you choose a kitten diet by age and lifestyle, decode what matters on the label, and build a feeding rhythm that carries your kitten to a healthy first birthday.",
@@ -1016,7 +1016,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/kittens-first-groom",
     "type": "guide",
-    "title": "Kitten's First Groom: Gentle Introduction | All About Pawz",
+    "title": "Kitten's First Groom: Gentle Introduction | UnSaid Memories",
     "metaDescription": "Your kitten's first grooming visit in Memphis: what to expect, how cats differ from dogs, and how to make it stress-free.",
     "h1": "A Calm First Groom for Your Kitten",
     "copyParagraphs": [
@@ -1035,11 +1035,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/labrador-retriever-grooming",
     "type": "guide",
-    "title": "Labrador Retriever Grooming Guide | All About Pawz",
+    "title": "Labrador Retriever Grooming Guide | UnSaid Memories",
     "metaDescription": "Labrador shedding? Weekly brushing, baths every 4-6 weeks, never shave that double coat. Memphis groomer tips for Labs, plus pro deshed booking.",
     "h1": "Labrador Retriever Grooming Guide",
     "copyParagraphs": [
-      "Labs are the classic wash-and-wear dog — with one catch. That dense double coat sheds year-round and \"blows\" hard every spring and fall, which is why so many Memphis Lab parents feel like they're living in a fur snow globe. The good news: a Lab's grooming routine is simple, quick, and mostly about managing shed, not styling. Here's how our groomers at All About Pawz keep Labs healthy, clean, and a little less furry.",
+      "Labs are the classic wash-and-wear dog — with one catch. That dense double coat sheds year-round and \"blows\" hard every spring and fall, which is why so many Memphis Lab parents feel like they're living in a fur snow globe. The good news: a Lab's grooming routine is simple, quick, and mostly about managing shed, not styling. Here's how our groomers at UnSaid Memories keep Labs healthy, clean, and a little less furry.",
       "A Labrador wears a short, dense double coat built for icy water retrieves: a weather-resistant outer layer over a soft, insulating undercoat. It's the undercoat that causes the trouble — it loosens constantly and releases in dramatic waves twice a year. Labs shed moderately all year and heavily during spring and fall blowouts. One rule matters more than any other: never shave a Labrador. That coat regulates body temperature in both directions and protects against sunburn; shaving it off invites overheating in a Memphis summer, sun damage, and a coat that can grow back patchy or coarse.",
       "Weekly brushing is the baseline for a Lab — a rubber curry brush or a slicker, worked with the grain of the coat in short sessions your dog actually enjoys. During blowout season, step it up to daily and add an undercoat rake to pull the loose fluff before it lands on your couch. Don't skip the underside of that famous otter tail or the feathering behind the thighs, where loose hair packs in. A quick once-over after muddy romps at Shelby Farms keeps dirt from grinding into the undercoat. Five minutes with the right brush beats twenty minutes of lint-rolling your black pants.",
       "Every four to six weeks is the sweet spot for most Labs, plus as-needed baths after swims, mud, or that unmistakable pond smell. Use lukewarm water and a dog-specific shampoo — human products throw off their skin pH — and rinse twice, because that dense coat holds onto soap like a sponge. The critical step most home bathers skip is drying: a damp undercoat against the skin is an invitation for hot spots, so towel well and finish with a dryer on a cool or warm setting. Labs are water dogs, so most genuinely enjoy the tub; the drying is where patience pays off.",
@@ -1057,7 +1057,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/large-breed-diet-finder",
     "type": "guide",
     "title": "Large Breed Diet Finder: Best Food for Large Dogs",
-    "metaDescription": "Choosing food for large breed dogs (50–100 lb) — joint support, controlled growth, bloat-aware feeding, and portions. From All About Pawz Memphis.",
+    "metaDescription": "Choosing food for large breed dogs (50–100 lb) — joint support, controlled growth, bloat-aware feeding, and portions. From UnSaid Memories Memphis.",
     "h1": "Large Breed Diet Finder: Feeding Big Dogs for Long, Healthy Lives",
     "copyParagraphs": [
       "Large dogs — 50 to 100 pounds of enthusiasm — ask more of their skeletons than any other size class, and nutrition is where you protect that frame. From the controlled growth of puppyhood through the joint-conscious feeding of the adult years, big dogs benefit from formulas and habits designed around their scale. This guide covers what large-breed nutrition gets right and the feeding practices that keep big dogs comfortable for years.",
@@ -1076,7 +1076,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/large-breed-puppy-nutrition",
     "type": "guide",
     "title": "Large Breed Puppy Nutrition: Growth Done Right",
-    "metaDescription": "Feeding large breed puppies — controlled growth, calcium balance, feeding charts, and avoiding orthopedic problems. From All About Pawz Memphis.",
+    "metaDescription": "Feeding large breed puppies — controlled growth, calcium balance, feeding charts, and avoiding orthopedic problems. From UnSaid Memories Memphis.",
     "h1": "Large Breed Puppy Nutrition: Growing Big, Growing Right",
     "copyParagraphs": [
       "A large-breed puppy is the highest-stakes feeding project in dog nutrition. In 12–18 months, your puppy will build a skeleton meant to carry 60, 80, 100+ pounds for a decade — and the speed and mineral balance of that construction determines how those joints hold up. This guide focuses on the growth window specifically: what to feed, how much, and the mistakes that cause lasting harm.",
@@ -1096,7 +1096,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/limited-ingredient-allergy-diets",
     "type": "guide",
     "title": "Limited-Ingredient & Allergy Diets for Pets",
-    "metaDescription": "Limited-ingredient diets for dogs and cats — food allergies vs sensitivities, elimination diets, and choosing hypoallergenic food. From All About Pawz Memphis.",
+    "metaDescription": "Limited-ingredient diets for dogs and cats — food allergies vs sensitivities, elimination diets, and choosing hypoallergenic food. From UnSaid Memories Memphis.",
     "h1": "Limited-Ingredient & Allergy Diets: Finding Food Your Pet Tolerates",
     "copyParagraphs": [
       "When itching, ear infections, or chronic digestive upset won't resolve, food becomes a suspect — and limited-ingredient diets become the diagnostic tool. These formulas strip the ingredient list to essentials so you and your vet can identify triggers. This guide explains how food allergies actually work, how elimination diets find answers, and how to choose a limited-ingredient food wisely.",
@@ -1114,7 +1114,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/long-silky-coat-grooming",
     "type": "guide",
-    "title": "Long Silky Coat Grooming: Yorkies, Maltese & More | All About Pawz",
+    "title": "Long Silky Coat Grooming: Yorkies, Maltese & More | UnSaid Memories",
     "metaDescription": "Memphis guide to long silky coat care — Yorkies, Maltese, Shih Tzus: brushing, topknots, tear stains, and keeping that silk tangle-free.",
     "h1": "Long Silky Coats: Keeping the Silk Silky",
     "copyParagraphs": [
@@ -1144,7 +1144,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Most Maine Coons need baths only a few times a year — every 2–3 months is plenty — because their coat's natural oils do the protective work. That said, their size makes bathtime an event: clear the schedule, have towels ready, and brush thoroughly first. Use warm water and a cat-safe shampoo, rinsing extremely well since the thick coat holds soap residue. A full dry with a high-velocity dryer on cool is mandatory; a half-damp Maine Coon can take hours to air-dry and the damp undercoat can mat. In Memphis's humid months, make sure the dry is complete.",
       "Maine Coons have large, tufted paws — trim nails every 3–4 weeks, and check between the toes for packed litter or debris caught in the tufts. Their ear tufts (the \"lynx tips\") are natural and should never be trimmed; just wipe the visible outer ear weekly to manage wax. Like all cats, they benefit from regular tooth brushing — start young if you can, since Maine Coons can be prone to gum issues. Their size also means a larger scratching surface matters for nail maintenance between trims.",
       "- 2–3x per week: full comb-out (daily during seasonal shedding) - Weekly: ear wipe, paw and toe-tuft check - Every 3–4 weeks: nail trim - Every 2–3 months: bath - Every 3–4 months: professional groom for deshedding, sanitary trim, and mat check",
-      "Bring your Maine Coon in during spring and fall shedding for a professional deshedding treatment — it's the highest-value service of the year for this breed. Book anytime mats form in the britches or armpits that won't comb out, for a sanitary trim, or before summer if you want the belly clipped shorter for comfort. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75 — our groomers handle big, shaggy cats regularly."
+      "Bring your Maine Coon in during spring and fall shedding for a professional deshedding treatment — it's the highest-value service of the year for this breed. Book anytime mats form in the britches or armpits that won't comb out, for a sanitary trim, or before summer if you want the belly clipped shorter for comfort. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75 — our groomers handle big, shaggy cats regularly."
     ],
     "links": [],
     "imageAlt": "A large brown tabby Maine Coon standing on a white grooming table with its bushy tail extended while a groomer combs through the neck ruff with a stainless steel comb; clean bright salon setting.",
@@ -1154,11 +1154,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/maltese-grooming",
     "type": "guide",
-    "title": "Maltese Grooming Guide | All About Pawz",
+    "title": "Maltese Grooming Guide | UnSaid Memories",
     "metaDescription": "Maltese grooming: white silky coat care, tear stain management, puppy cut schedule. Memphis groomer guide for Maltese parents.",
     "h1": "Maltese Grooming Guide",
     "copyParagraphs": [
-      "The Maltese has been a pampered companion for thousands of years, and the coat expects to be treated accordingly: long, silky, pure white, and utterly committed to tangling. White coats show everything — every tear stain, every speck of dirt, every skipped brushing. Here's how our Memphis groomers keep Maltese looking like the little clouds they're supposed to be at All About Pawz.",
+      "The Maltese has been a pampered companion for thousands of years, and the coat expects to be treated accordingly: long, silky, pure white, and utterly committed to tangling. White coats show everything — every tear stain, every speck of dirt, every skipped brushing. Here's how our Memphis groomers keep Maltese looking like the little clouds they're supposed to be at UnSaid Memories.",
       "A Maltese wears a single, long, silky white coat with no undercoat. It grows continuously, sheds minimally, and tangles readily — fine, soft hair plus no undercoat means mats form as flat, tight tangles rather than fluffy ones. The white color is both the glory and the burden: tear staining, beard staining from food and water, and paw staining from licking all show vividly. A show-length Maltese coat is a daily devotion; the puppy cut is what most pet Maltese wear, and it keeps the dog just as beautiful with a fraction of the work.",
       "Daily brushing for long coats with a pin brush or small slicker, working gently in sections down to the skin — Maltese skin is thin and sensitive, so no scratching with the brush. Every other day suffices for puppy cuts. Always use a detangling spray; brushing a dry, fine white coat causes breakage that shows as frizz. The topknot isn't optional for longer coats — it keeps hair out of the eyes, reducing tearing and the staining that follows. Finish with a steel comb: on white silk, the comb reveals every tangle your brush missed.",
       "Every one to two weeks — white coats simply show dirt faster, and a clean Maltese coat resists tangling far better than a dirty one. Use a gentle whitening or brightening shampoo made for dogs; never use human bluing products. Shampoo twice on a white coat — the first wash rarely gets it truly clean — and always condition to keep the silk slippery. Rinse until the water is completely clear; residue dulls white coats to gray. Blow-dry on warm while brushing; air-drying leaves a wavy, tangle-prone finish and a chilled little dog.",
@@ -1175,7 +1175,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/matted-coats-prevention-dematting-vs-shave-down",
     "type": "guide",
-    "title": "Matted Coats: Prevention & Shave-Down Guide | All About Pawz",
+    "title": "Matted Coats: Prevention & Shave-Down Guide | UnSaid Memories",
     "metaDescription": "Matted dog or cat? Memphis groomers explain what mats are, how to prevent them, when dematting works, and when a shave-down is the kind choice.",
     "h1": "Matted Coats: The Honest Guide",
     "copyParagraphs": [
@@ -1195,7 +1195,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/medium-breed-diet-finder",
     "type": "guide",
     "title": "Medium Breed Diet Finder: Food for Mid-Size Dogs",
-    "metaDescription": "Choosing food for medium breed dogs (20–50 lb) — balanced nutrition, activity-based portions, and life-stage feeding. From All About Pawz Memphis.",
+    "metaDescription": "Choosing food for medium breed dogs (20–50 lb) — balanced nutrition, activity-based portions, and life-stage feeding. From UnSaid Memories Memphis.",
     "h1": "Medium Breed Diet Finder: Right-Sized Nutrition for Mid-Size Dogs",
     "copyParagraphs": [
       "Medium breeds — the 20-to-50-pound crowd — sit in nutrition's sweet spot: no extreme metabolic quirks, no special skeletal growth concerns, just straightforward balanced feeding. That simplicity is deceptive, though, because activity level swings wildly across this group, from couch-loving bulldogs to border collies that never stop moving. This guide shows how to anchor a medium dog's diet in solid basics and adjust for the individual in front of you.",
@@ -1213,7 +1213,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/nail-trimming-grinder-vs-clipper-black-nail-guide",
     "type": "guide",
-    "title": "Nail Trimming: Grinder vs Clipper & Black Nails | All About Pawz",
+    "title": "Nail Trimming: Grinder vs Clipper & Black Nails | UnSaid Memories",
     "metaDescription": "The complete Memphis guide to dog & cat nail trimming: grinder vs clipper, how to handle black nails, the quick, and how often to trim.",
     "h1": "Nail Trimming, Demystified",
     "copyParagraphs": [
@@ -1232,11 +1232,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/newfoundland-grooming",
     "type": "guide",
-    "title": "Newfoundland Grooming Guide | All About Pawz",
+    "title": "Newfoundland Grooming Guide | UnSaid Memories",
     "metaDescription": "Newfoundland grooming: the water-resistant double coat, drool management, bath logistics, brushing routine. Memphis groomer guide.",
     "h1": "Newfoundland Grooming Guide",
     "copyParagraphs": [
-      "The Newfoundland is the gentle giant of giants — a water-rescue breed with an oily, water-resistant double coat, legendary drool, and a heart as big as its frame. Grooming a Newfie is a part-time job measured in towels. Here's how our Memphis groomers handle the breed's magnificent coat, epic drool, and bath-day logistics at All About Pawz.",
+      "The Newfoundland is the gentle giant of giants — a water-rescue breed with an oily, water-resistant double coat, legendary drool, and a heart as big as its frame. Grooming a Newfie is a part-time job measured in towels. Here's how our Memphis groomers handle the breed's magnificent coat, epic drool, and bath-day logistics at UnSaid Memories.",
       "Newfoundlands wear a dense, water-resistant double coat — the outer coat is coarse and slightly oily (that oil is the waterproofing), the undercoat thick and soft. It sheds moderately year-round with heavy seasonal blowouts, and the oily texture means dirt sits on the surface rather than grinding in — a genuine advantage. Never shave a Newfoundland: the coat insulates in water and regulates temperature on land, and shaving destroys the water-resistant texture. Landseer (white and black) and solid black, brown, or gray Newfies all groom identically.",
       "Three to four times a week with a slicker and undercoat rake; daily during blowout season. The oily coat needs a firm hand — work in sections down to the skin, because Newfie mats form underneath the dense topcoat, especially behind the ears, under the collar, in the armpits, and in the britches. A steel comb verifies. The feathering on the legs and tail needs line brushing. Keep sessions relaxed and treat-heavy; Newfoundlands are famously sweet and patient, and most accept grooming as calm bonding time. A bored Newfie will simply lie down mid-session — plan accordingly and keep it positive.",
       "Every six to eight weeks, and this is a production. The water-resistant coat actively repels water — you'll work to get it truly wet — and the oil means you'll shampoo twice to get it clean. Rinse exhaustively; residue in an oily double coat causes itching and dullness. Drying is the marathon: a Newfoundland's undercoat holds an astonishing amount of water, and incomplete drying means days of damp-dog smell. A professional high-velocity dryer is not a luxury for this breed, it's the tool that makes the job possible — it blasts water and loose undercoat out together. Most Newfie owners eventually outsource baths entirely, and nobody blames them.",
@@ -1264,7 +1264,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Persians benefit from baths every 4–6 weeks, more often than most cats, because their long coat collects dust, litter, and skin oils that brushing alone can't lift. A thorough pre-bath brushing is essential — water tightens mats, so remove every tangle first. Use warm (not hot) water and a cat-safe shampoo, rinsing completely; residue left in a dense double coat causes flaking. Dry thoroughly with a high-velocity dryer on a cool setting or multiple towel rounds — a damp Persian coat mats fast and can chill the cat. Never bathe a matted Persian at home; get the mats out professionally first.",
       "Trim nails every 2–3 weeks using cat nail clippers, taking only the sharp tip. Persian nails can grow into the paw if neglected, so check them during brushing sessions. Daily or near-daily tooth brushing is ideal for Persians, who are prone to dental issues — a finger brush with enzymatic cat toothpaste works well. Many Memphis Persian owners opt for a professional \"lion cut\" (shaved body, full mane, tail, and feet) in summer or when coat upkeep slips — it eliminates matting entirely and grows back fully. Lion cuts are always groomer work, never a DIY job.",
       "- Daily: full-body comb and brush (10–15 min), eye and face wipe - Weekly: ear check and outer-ear wipe, nail check, paw pad check for litter stuck between toes - Every 2–3 weeks: nail trim - Every 4–6 weeks: bath - Every 6–8 weeks: professional groom for sanitary trim, mat check, and full dry-out",
-      "Book a pro when mats have tightened against the skin, when the coat is too long between your own sessions, for seasonal lion cuts, or for sanitary trims around the rear. Persians are one of the highest-maintenance breeds at home, so regular professional sessions — roughly every 6–8 weeks — genuinely make daily life easier. At All About Pawz in Memphis, our groomers work with Persian coats every week: Bath Only starts at $45, and Bath & Haircut from $75 covers the full lion-cut service."
+      "Book a pro when mats have tightened against the skin, when the coat is too long between your own sessions, for seasonal lion cuts, or for sanitary trims around the rear. Persians are one of the highest-maintenance breeds at home, so regular professional sessions — roughly every 6–8 weeks — genuinely make daily life easier. At UnSaid Memories in Memphis, our groomers work with Persian coats every week: Bath Only starts at $45, and Bath & Haircut from $75 covers the full lion-cut service."
     ],
     "links": [],
     "imageAlt": "A copper-eyed Persian cat sitting calmly on a white grooming table while a groomer's hands work a wide-tooth metal comb through its long cream coat; loose brushed fur collected nearby, bright clean salon background.",
@@ -1274,11 +1274,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/pomeranian-grooming",
     "type": "guide",
-    "title": "Pomeranian Grooming Guide | All About Pawz",
+    "title": "Pomeranian Grooming Guide | UnSaid Memories",
     "metaDescription": "Pomeranian grooming: brushing the double coat, why never to shave, trim styles, tear stains. Memphis groomer guide for Pom parents.",
     "h1": "Pomeranian Grooming Guide",
     "copyParagraphs": [
-      "A Pomeranian is a big dog's coat on a tiny dog's frame — a spectacular stand-off double coat with a glorious ruff, and opinions to match. Poms are one of the most over-shaved breeds in America, and one of the breeds most damaged by it. Here's the real Pom routine our Memphis groomers teach at All About Pawz: brush smart, trim tastefully, and never, ever shave.",
+      "A Pomeranian is a big dog's coat on a tiny dog's frame — a spectacular stand-off double coat with a glorious ruff, and opinions to match. Poms are one of the most over-shaved breeds in America, and one of the breeds most damaged by it. Here's the real Pom routine our Memphis groomers teach at UnSaid Memories: brush smart, trim tastefully, and never, ever shave.",
       "Poms wear a thick double coat with a soft, dense undercoat and long, harsh guard hairs that stand off from the body — that halo effect is the breed's signature. The ruff around the neck and the plumed tail curving over the back are the glamour zones. The coat sheds moderately year-round with heavier seasonal shedding. Critical fact: Pomeranians are prone to post-clipping alopecia — coat that doesn't grow back properly after shaving. Never shave a Pom. A shaved Pomeranian risks permanent bald patches, and no summer haircut is worth that gamble.",
       "Two to three times a week with a pin brush and a steel comb — slickers can break the guard hairs that give the coat its stand-off texture. Work in layers: part the coat and brush from the skin outward, section by section, because Pom mats hide under that fluffy exterior. The ruff, behind the ears, and the britches mat first. A light mist of detangling spray prevents breakage. During seasonal shedding, add an undercoat rake session weekly to pull the loose fluff. Never brush a dry, dirty coat aggressively — that's how you snap the guard hairs and lose the halo.",
       "Monthly, or every three to four weeks. Always brush out thoroughly before the bath — water tightens tangles. Shampoo twice and condition well; a moisturized coat holds its texture and resists matting far longer. Rinse obsessively — residue in a dense double coat causes itching and dulls the coat. Blow-dry on warm while brushing with the pin brush, directing airflow to lift the coat outward for that classic stand-off look. Air-drying a Pom produces a flat, limp coat that tangles overnight; the dryer is what makes a Pom look like a Pom.",
@@ -1295,11 +1295,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/poodle-grooming",
     "type": "guide",
-    "title": "Poodle Grooming Guide | All About Pawz",
+    "title": "Poodle Grooming Guide | UnSaid Memories",
     "metaDescription": "Poodle grooming: brushing curly coats, haircut schedule, clip styles, ear and nail care. Memphis groomer expertise for Toy, Miniature & Standard Poodles.",
     "h1": "Poodle Grooming Guide",
     "copyParagraphs": [
-      "Poodles don't shed — they mat. That curly, dense, continuously growing coat is hypoallergenic and gorgeous, but it demands the most committed grooming routine of any breed on this list. The payoff is a dog that's always clean, always sharp, and welcome on every couch in Memphis. Here's how our groomers keep Poodles in show-ready shape at All About Pawz.",
+      "Poodles don't shed — they mat. That curly, dense, continuously growing coat is hypoallergenic and gorgeous, but it demands the most committed grooming routine of any breed on this list. The payoff is a dog that's always clean, always sharp, and welcome on every couch in Memphis. Here's how our groomers keep Poodles in show-ready shape at UnSaid Memories.",
       "A Poodle's coat is hair, not fur: a single, curly, dense layer that grows continuously and barely sheds. Instead of dropping hair around your house, loose hair gets trapped in the curls — which is exactly why mats form so fast. Left unbrushed, a Poodle's coat felts into solid mats within weeks. The coat comes in every size package — Toy, Miniature, and Standard — but the texture and the rules are the same: brush constantly, clip regularly, never let it go.",
       "Every other day at minimum, daily if the coat is kept long. Use a slicker brush with a technique called line brushing: part the coat down to the skin and brush one thin section at a time, because Poodle mats start at the root where you can't see them. Follow every session with a steel comb — the groomer's golden rule is \"if the comb doesn't glide, there's a mat.\" Focus on friction zones: behind the ears, under the collar, armpits, and where legs meet the body. A detangling spray makes the work gentler on the coat.",
       "Every three to four weeks. A clean Poodle coat is dramatically easier to brush and clip, and dirty hair mats faster. Shampoo twice — the first wash lifts, the second cleans — and always follow with conditioner; Poodle hair drinks up moisture and conditioner prevents the dryness that leads to tangling. Rinse thoroughly and blow-dry while brushing with the slicker (fluff-drying), which straightens the curls and reveals the true length for an even clip. Never clip a dirty Poodle: grit dulls blades and the cut comes out choppy.",
@@ -1316,11 +1316,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/pug-grooming",
     "type": "guide",
-    "title": "Pug Grooming Guide | All About Pawz",
+    "title": "Pug Grooming Guide | UnSaid Memories",
     "metaDescription": "Pug grooming: wrinkle cleaning, shedding control, breathing-safe baths, nail care. Memphis groomer guide for Pug parents.",
     "h1": "Pug Grooming Guide",
     "copyParagraphs": [
-      "Pugs are the clowns of the dog world wrapped in a deceptively high-maintenance package. That short coat sheds like a much bigger dog, the wrinkles need daily attention, and the breathing needs respect during every grooming session. Here's the honest Pug routine our Memphis groomers teach at All About Pawz — equal parts coat care, fold care, and keeping your cool (literally).",
+      "Pugs are the clowns of the dog world wrapped in a deceptively high-maintenance package. That short coat sheds like a much bigger dog, the wrinkles need daily attention, and the breathing needs respect during every grooming session. Here's the honest Pug routine our Memphis groomers teach at UnSaid Memories — equal parts coat care, fold care, and keeping your cool (literally).",
       "Surprise: Pugs have a short double coat — dense undercoat beneath the smooth outer layer — and they shed heavily year-round. New Pug parents are always stunned by the volume of hair from such a small dog. The coat itself is easy to brush; it's the quantity of loose hair that's the story. Never shave a Pug — the double coat still regulates temperature and protects the skin, and shaved Pug hair sheds anyway, just shorter and pricklier. Fawn Pugs show every dark hair on light furniture; black Pugs show every light hair on dark furniture. There is no winning. There is only brushing.",
       "Three to four times a week with a rubber curry or bristle brush — Pugs shed too much for weekly brushing to keep up. Work with the grain; the short coat gives up loose hair readily. A rubber curry during bath time pulls an impressive amount of undercoat. During seasonal upticks, go daily. Keep sessions short and cheerful with treats — Pugs are food-motivated to a legendary degree, which makes them excellent grooming students as long as snacks are involved. Five minutes of brushing beats twenty minutes of vacuuming.",
       "The facial wrinkles — especially the deep nose roll — need daily cleaning with a damp cloth or pet-safe wipe, then thorough drying. Moisture trapped in Pug folds breeds the yeast infections that cause that distinctive yeasty smell and red, irritated skin. Check for redness or odor every day; at the first sign of persistent irritation, see your vet, because fold infections need medical treatment. This two-minute habit is the difference between a comfortable Pug and a miserable one. Don't skip it, and don't just wipe without drying — the drying is the treatment.",
@@ -1338,7 +1338,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/puppy-diet-finder",
     "type": "guide",
     "title": "Puppy Diet Finder: Choose the Right Puppy Food",
-    "metaDescription": "How to choose the best puppy food by age, size, and need — protein, fat, feeding schedules, and what to avoid. A practical diet finder from All About Pawz Memphis.",
+    "metaDescription": "How to choose the best puppy food by age, size, and need — protein, fat, feeding schedules, and what to avoid. A practical diet finder from UnSaid Memories Memphis.",
     "h1": "Puppy Diet Finder: Choosing the Right Food for Your Puppy",
     "copyParagraphs": [
       "The first year sets the trajectory for your dog's whole life, and food is the single biggest lever you control. Puppy formulas exist for a reason — growing bodies need more calories, more protein, and precisely balanced minerals than adult food provides. This guide walks you through how to match a diet to your puppy's size, age, and energy level, what the label should tell you, and the feeding rhythm that keeps growth steady.",
@@ -1357,7 +1357,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/puppys-first-groom",
     "type": "guide",
-    "title": "Puppy's First Groom: What to Expect in Memphis | All About Pawz",
+    "title": "Puppy's First Groom: What to Expect in Memphis | UnSaid Memories",
     "metaDescription": "Everything Memphis pet parents need for a puppy's first groom: timing, what happens, how to prepare, and how we make it calm and positive.",
     "h1": "Your Puppy's First Groom, Done Right",
     "copyParagraphs": [
@@ -1388,7 +1388,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Ragdolls need baths only occasionally — every 2–3 months, or when the coat looks dingy or feels greasy. Their low-maintenance coat responds well to a simple routine: thorough pre-bath comb-out, warm water, cat-safe shampoo, and a complete rinse. Dry fully with towels and a cool dryer; the plush coat holds water. Because Ragdolls are so trusting, most accept bathing calmly — but never force a cat that's panicking. A professional groomer can handle the bath-and-dry for owners who'd rather skip the splash zone.",
       "Trim nails every 3–4 weeks — Ragdolls' light-colored nails make the quick easy to see and avoid. Check ears weekly and wipe the outer ear with a damp cotton round; Ragdolls aren't especially wax-prone, but the check takes seconds during brushing. Brush teeth several times a week with enzymatic cat toothpaste; their sweet temperament usually means they accept a finger brush with minimal protest. Wipe tear areas as needed — Ragdolls tear less than Persians, but light-colored faces show any staining.",
       "- 2x per week: full comb-out and brush (3–4x during shedding season) - Weekly: ear check, paw check, face wipe as needed - Every 3–4 weeks: nail trim - Every 2–3 months: bath - Every 3–4 months: professional groom for deshedding, sanitary trim, and full dry-out",
-      "Book during spring and fall for a deshedding treatment — it resets the coat and cuts home shedding for weeks. Come in anytime mats form in the armpits or britches that won't comb out, for a sanitary trim, or if you simply want the full bath-and-fluff without the bathroom chaos. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75, and our groomers love working with cooperative Ragdolls."
+      "Book during spring and fall for a deshedding treatment — it resets the coat and cuts home shedding for weeks. Come in anytime mats form in the armpits or britches that won't comb out, for a sanitary trim, or if you simply want the full bath-and-fluff without the bathroom chaos. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75, and our groomers love working with cooperative Ragdolls."
     ],
     "links": [],
     "imageAlt": "A blue-eyed seal-point Ragdoll lying relaxed on its side on a white grooming table while a groomer gently combs its plush cream coat with a stainless steel comb; soft bright salon lighting.",
@@ -1399,7 +1399,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/reading-a-pet-food-label",
     "type": "guide",
     "title": "How to Read a Pet Food Label Like a Pro",
-    "metaDescription": "Decode pet food labels — ingredient lists, guaranteed analysis, AAFCO statements, and marketing terms explained. From All About Pawz Memphis.",
+    "metaDescription": "Decode pet food labels — ingredient lists, guaranteed analysis, AAFCO statements, and marketing terms explained. From UnSaid Memories Memphis.",
     "h1": "Reading a Pet Food Label: What Actually Matters",
     "copyParagraphs": [
       "Pet food labels are legal documents wearing marketing costumes. The bag's front promises the world; the back panel tells the truth — if you know where to look. This guide teaches you to read the five parts of the label that matter, translate the jargon, and see through the claims designed to impress rather than inform.",
@@ -1417,11 +1417,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/rottweiler-grooming",
     "type": "guide",
-    "title": "Rottweiler Grooming Guide | All About Pawz",
+    "title": "Rottweiler Grooming Guide | UnSaid Memories",
     "metaDescription": "Rottweiler grooming: double-coat shedding care, bath schedule, big-dog nail tips. Memphis groomer guide for Rottweiler parents.",
     "h1": "Rottweiler Grooming Guide",
     "copyParagraphs": [
-      "Rottweilers look like they were carved from granite, and their grooming is refreshingly straightforward for such a powerful dog: a short double coat, moderate shedding, and a routine any owner can handle. The real grooming skill with a Rottie isn't technique — it's trust. Here's how our Memphis groomers keep Rottweilers handsome and cooperative at All About Pawz.",
+      "Rottweilers look like they were carved from granite, and their grooming is refreshingly straightforward for such a powerful dog: a short double coat, moderate shedding, and a routine any owner can handle. The real grooming skill with a Rottie isn't technique — it's trust. Here's how our Memphis groomers keep Rottweilers handsome and cooperative at UnSaid Memories.",
       "A Rottweiler wears a short, dense double coat — straight, coarse outer hair over a softer undercoat — that sheds moderately year-round with heavier seasonal turnover. It's more coat than it looks: the undercoat is what ends up on your furniture. Never shave a Rottweiler; the double coat regulates temperature and protects the skin, and the breed's black coat absorbs serious Memphis sun. The classic black-and-tan markings look sharpest on a well-brushed, clean coat — this is a breed where basic maintenance pays visible dividends.",
       "Two to three times a week with a rubber curry or slicker, plus an undercoat rake during spring and fall when the undercoat turns over. Work with the grain in firm strokes — Rottweilers are sturdy dogs that appreciate a confident hand, not tentative pats. The neck, chest, and britches hold the most undercoat. A rubber curry during bath time doubles as a deshed session. Keep sessions matter-of-fact and treat-rewarded; Rottweilers respect routine and calm consistency.",
       "Every six to eight weeks, or when dirty. Rottweilers are clean dogs by nature, and overbathing strips the coat's natural weather resistance. Wet thoroughly — the dense coat resists water — shampoo, and rinse longer than you think necessary; trapped soap under a double coat causes itching. Dry completely, especially in the skin folds of the neck where moisture hides. Rottweilers can be suspicious of new experiences, so introduce the tub and dryer gradually with a dog that's new to professional grooming — calm confidence from the handler does most of the work.",
@@ -1448,7 +1448,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Baths are rarely needed — every 3–4 months, or when the coat loses its luster. The dense double coat resists water, so wetting takes patience; work warm water down to the skin before applying a small amount of cat-safe shampoo. Rinse thoroughly — residue trapped in the undercoat dulls the silver — and dry completely. A proper bath-and-blow-dry actually restores the coat's signature shimmer, which is why many owners let a professional handle this one a couple of times a year.",
       "Trim nails every 3–4 weeks; Russian Blues are graceful, moderate-energy cats whose claws still need regular maintenance and a good scratching post. Check ears weekly — the breed isn't wax-prone, but a quick wipe of the visible outer ear during brushing is easy upkeep. Brush teeth several times a week with enzymatic cat toothpaste; like many purebreds, Russian Blues benefit from consistent dental care. Their vivid green eyes can water slightly — wipe the corners gently during grooming sessions.",
       "- Weekly: gentle brush-out and polish (2x during spring shedding) - Weekly: ear check, eye-corner wipe - Every 3–4 weeks: nail trim - Every 3–4 months: bath - Every 4–6 months: professional groom for deshedding, bath, and coat polish",
-      "Book in spring for a deshedding treatment that pulls the seasonal undercoat in one session, and a couple of times a year for the bath-and-blow-dry that restores the silver shimmer. Nail trims for a shy cat that hides the clippers are also a classic pro-groomer job. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75 — our groomers are patient with reserved breeds."
+      "Book in spring for a deshedding treatment that pulls the seasonal undercoat in one session, and a couple of times a year for the bath-and-blow-dry that restores the silver shimmer. Nail trims for a shy cat that hides the clippers are also a classic pro-groomer job. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75 — our groomers are patient with reserved breeds."
     ],
     "links": [],
     "imageAlt": "An elegant Russian Blue cat with vivid green eyes standing on a white grooming table, its silvery blue-gray double coat gleaming, while a groomer gently brushes its side with a soft slicker brush; bright clean salon.",
@@ -1458,11 +1458,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/schnauzer-grooming",
     "type": "guide",
-    "title": "Schnauzer Grooming Guide | All About Pawz",
+    "title": "Schnauzer Grooming Guide | UnSaid Memories",
     "metaDescription": "Schnauzer grooming: hand-stripping vs clipping, beard care, brow styling, 6-8 week trims. Memphis groomer guide for Mini, Standard & Giant.",
     "h1": "Schnauzer Grooming Guide",
     "copyParagraphs": [
-      "The Schnauzer is the distinguished gentleman of the dog world — wiry coat, magnificent beard, eyebrows with opinions — and the grooming comes with a genuine fork in the road: hand-strip or clip. That one decision shapes the coat for years. Here's the complete Schnauzer guide our Memphis groomers give Mini, Standard, and Giant owners at All About Pawz.",
+      "The Schnauzer is the distinguished gentleman of the dog world — wiry coat, magnificent beard, eyebrows with opinions — and the grooming comes with a genuine fork in the road: hand-strip or clip. That one decision shapes the coat for years. Here's the complete Schnauzer guide our Memphis groomers give Mini, Standard, and Giant owners at UnSaid Memories.",
       "Schnauzers wear a wiry double coat: harsh, wiry topcoat over a soft undercoat. The traditional care is hand-stripping — pulling the dead topcoat by hand or with a stripping knife a few times a year — which preserves the harsh texture and rich color the breed is known for. Clipping is the practical alternative: faster, cheaper, painless, but it softens the coat permanently and fades the color over time. There's no wrong answer for a pet dog, but it's a real tradeoff: stripping keeps the classic wire look and takes skill (and money); clipping is easy maintenance with a softer, lighter-colored coat. Decide once, because switching back takes many months of regrowth.",
       "Weekly with a slicker to remove dead hair and prevent tangles in the furnishings — the longer hair on the legs, chest, and belly. The beard is the daily job: Schnauzer beards collect food, water, and outdoor debris with impressive efficiency. Wipe or wash the beard after meals — a quick rinse keeps it from developing that sour-beard smell — and comb it out a few times a week. The eyebrows need combing too; matted brows are uncomfortable and obscure the breed's famous expression. A metal comb through beard and brows every few days prevents the felting that turns into a shave-off.",
       "Monthly, or every four to six weeks. Always brush out and comb the beard before the bath. Use a shampoo suited to wiry coats if you're hand-stripping (harsh-coat shampoos preserve texture); regular gentle dog shampoo is fine for clipped coats. Rinse thoroughly and dry completely — the dense undercoat holds moisture. Pay special attention to drying the beard and furnishings; damp furnishings mat overnight. Schnauzers are sturdy, no-drama bathers as a rule — the breed's working-dog practicality extends to the tub.",
@@ -1490,7 +1490,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Shorthair Folds need baths only a few times a year, when the coat feels greasy or looks dull. Longhair Folds benefit from a bath every 2–3 months to keep the silky coat from going limp. Either way: thorough pre-bath brushing (critical for longhairs — water tightens tangles), warm water, cat-safe shampoo, complete rinse, and full drying. The dense shorthair coat resists wetting, so work water down to the skin patiently. Folds are typically calm bathers, which makes the whole process easier than with more dramatic breeds.",
       "Trim nails every 3–4 weeks; Folds' round paws and sturdy claws need regular maintenance and a good scratching post. Brush teeth several times a week with enzymatic cat toothpaste. One Fold-specific note: during grooming, run your hands along the tail — the breed can develop tail stiffness, and a gentle tail check during brushing sessions helps you notice changes early. If the tail ever seems painful or inflexible, mention it to your vet at the next visit.",
       "- Shorthair: weekly brush-out (2x in spring shed) | Longhair: 2–3x weekly comb-out - Weekly: folded-ear check and wipe, paw check - Every 3–4 weeks: nail trim - Shorthair: bath a few times a year | Longhair: bath every 2–3 months - Every 4–6 months: professional groom for deshedding, bath, and ear detail",
-      "Book during spring shedding for a deshedding treatment (both coat types), for longhair mat checks and sanitary trims, and for the bath-and-dry if you'd rather skip it at home. A professional ear detail during the groom keeps the folded ears in top shape. At All About Pawz in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
+      "Book during spring shedding for a deshedding treatment (both coat types), for longhair mat checks and sanitary trims, and for the bath-and-dry if you'd rather skip it at home. A professional ear detail during the groom keeps the folded ears in top shape. At UnSaid Memories in Memphis, Bath Only starts at $45 and Bath & Haircut from $75."
     ],
     "links": [],
     "imageAlt": "A round-faced Scottish Fold with folded ears sitting calmly on a white grooming table while a groomer gently lifts one folded ear to check it, a soft brush resting nearby; bright clean salon.",
@@ -1500,7 +1500,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/seasonal-summer-cuts-winter-paw-care-allergy-skin",
     "type": "guide",
-    "title": "Seasonal Pet Care: Summer, Winter & Allergies | All About Pawz",
+    "title": "Seasonal Pet Care: Summer, Winter & Allergies | UnSaid Memories",
     "metaDescription": "Memphis seasonal grooming guide: summer cuts & heat safety, winter paw care, and allergy-season skin relief for dogs and cats.",
     "h1": "Seasonal Care Through a Memphis Year",
     "copyParagraphs": [
@@ -1520,7 +1520,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/senior-pet-diet-finder",
     "type": "guide",
     "title": "Senior Pet Diet Finder: Nutrition for Aging Dogs & Cats",
-    "metaDescription": "Choosing senior dog and cat food — protein for muscle, joint support, kidney-friendly nutrition, and feeding aging pets. From All About Pawz Memphis.",
+    "metaDescription": "Choosing senior dog and cat food — protein for muscle, joint support, kidney-friendly nutrition, and feeding aging pets. From UnSaid Memories Memphis.",
     "h1": "Senior Pet Diet Finder: Feeding Dogs and Cats in Their Golden Years",
     "copyParagraphs": [
       "Senior pets don't need less nutrition — they need smarter nutrition. Aging changes how dogs and cats process protein, maintain muscle, and handle minerals, and the right senior diet accounts for all of it. Whether your companion is a gray-muzzled retriever or a dignified fifteen-year-old cat, this guide covers what changes with age, what to look for in a senior formula, and how feeding routines should evolve.",
@@ -1539,7 +1539,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/senior-small-breed-nutrition",
     "type": "guide",
     "title": "Senior Small Breed Nutrition: Feeding Aging Little Dogs",
-    "metaDescription": "Nutrition for senior small breed dogs — dental-friendly textures, weight control, protein for muscle, and feeding older toy breeds. From All About Pawz Memphis.",
+    "metaDescription": "Nutrition for senior small breed dogs — dental-friendly textures, weight control, protein for muscle, and feeding older toy breeds. From UnSaid Memories Memphis.",
     "h1": "Senior Small Breed Nutrition: Caring for Aging Little Dogs",
     "copyParagraphs": [
       "Small dogs age on a different clock — a twelve-year-old Chihuahua is a senior, but often a sprightly one, with potentially four more years ahead. Senior small-breed nutrition sits at the intersection of two rulebooks: the small-dog playbook (calorie density, tiny portions, dental vigilance) and the senior playbook (muscle preservation, joint support, kidney awareness). This guide puts them together.",
@@ -1557,11 +1557,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/shiba-inu-grooming",
     "type": "guide",
-    "title": "Shiba Inu Grooming Guide | All About Pawz",
+    "title": "Shiba Inu Grooming Guide | UnSaid Memories",
     "metaDescription": "Shiba Inu grooming: surviving the epic coat blow, brushing routine, bath schedule, handling the drama. Memphis groomer guide.",
     "h1": "Shiba Inu Grooming Guide",
     "copyParagraphs": [
-      "Shiba Inus are cat-like, fastidiously clean dogs — until twice a year, when they explode. The Shiba coat blow is legendary: tufts of undercoat drifting off the dog like dandelion fluff, for weeks. Between blows, they're one of the easiest breeds to groom. Here's how our Memphis groomers survive Shiba season at All About Pawz, and how to groom a dog with strong opinions about being groomed.",
+      "Shiba Inus are cat-like, fastidiously clean dogs — until twice a year, when they explode. The Shiba coat blow is legendary: tufts of undercoat drifting off the dog like dandelion fluff, for weeks. Between blows, they're one of the easiest breeds to groom. Here's how our Memphis groomers survive Shiba season at UnSaid Memories, and how to groom a dog with strong opinions about being groomed.",
       "Shibas wear a dense double coat — stiff, straight outer guard hairs over a soft, thick undercoat — in red, black and tan, or cream. It's a self-cleaning, cat-like coat: dirt falls out as it dries, and Shibas famously groom themselves. Shedding is moderate most of the year and absolutely epic during the twice-yearly coat blow, when the entire undercoat releases in clumps and tufts. Never shave a Shiba Inu — the double coat regulates temperature and protects the skin, and the harsh outer texture is easily damaged. The coat blow looks alarming; it's completely normal.",
       "Weekly brushing with an undercoat rake and slicker is plenty most of the year — the self-cleaning coat does half the work. When the blow starts, shift to daily: work the undercoat rake through in sections, pulling the loose fluff before it migrates to your furniture, then finish with the slicker. The tufts along the back and britches come out in satisfying clumps. Brush outside during peak blow — your home will thank you. A deshedding tool used gently once a week during the blow speeds things along, but don't rake aggressively; the goal is loose undercoat, not broken guard hairs.",
       "Every two to three months — yes, really. Shibas are naturally clean and low-odor, and overbathing strips the coat's self-cleaning oils. When you do bathe, the dense coat resists water impressively: work the shampoo in thoroughly and rinse far longer than you expect. Dry completely — a damp Shiba undercoat dries slowly and loses its self-cleaning magic. The professional advantage is the high-velocity dryer: it blasts out staggering amounts of loose undercoat during blowout season, which is why one salon deshed can end a coat blow weeks early.",
@@ -1578,11 +1578,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/shih-tzu-grooming",
     "type": "guide",
-    "title": "Shih Tzu Grooming Guide | All About Pawz",
+    "title": "Shih Tzu Grooming Guide | UnSaid Memories",
     "metaDescription": "Shih Tzu grooming: daily brushing vs puppy cut, tear stains, topknots, 4-6 week trims. Memphis groomer guide for Shih Tzu parents.",
     "h1": "Shih Tzu Grooming Guide",
     "copyParagraphs": [
-      "The Shih Tzu was bred to sit on laps in palaces, and the coat shows it: long, silky, flowing — and completely committed to tangling the moment you look away. You have two honest paths with this breed: maintain the glorious long coat with daily brushing, or keep a cute puppy cut with professional trims. Here's how our Memphis groomers guide Shih Tzu parents through the choice at All About Pawz.",
+      "The Shih Tzu was bred to sit on laps in palaces, and the coat shows it: long, silky, flowing — and completely committed to tangling the moment you look away. You have two honest paths with this breed: maintain the glorious long coat with daily brushing, or keep a cute puppy cut with professional trims. Here's how our Memphis groomers guide Shih Tzu parents through the choice at UnSaid Memories.",
       "Shih Tzus wear a long, dense, silky double coat that grows continuously and sheds minimally — the loose hair stays in the coat, which is why it mats instead of landing on your furniture. The texture is fine and soft, which tangles faster than a coarser coat would. There is no low-maintenance version of a long Shih Tzu coat; there is only the daily-brushing version and the puppy-cut version. Both are valid. What's not valid is leaving the coat alone for weeks and hoping for the best.",
       "If you keep the coat long: brush daily with a pin brush or slicker, working in sections down to the skin, and finish with a steel comb. Focus on the mat hotspots — behind the ears, under the collar, armpits, and the belly where the legs meet the body. A light detangling spray prevents breakage of that fine hair. The topknot isn't just cute: tying the hair above the eyes keeps it out of the eyes and reduces tear staining and eye irritation. If you choose the puppy cut: brushing drops to every other day, since shorter hair tangles far less — this is why most pet Shih Tzus wear the puppy cut.",
       "Every two to three weeks for long coats, every three to four for puppy cuts. Always brush out tangles before the bath — water tightens mats. Shampoo gently, condition always (conditioner is what keeps silky coats from turning into cotton candy), and rinse thoroughly. Blow-dry while brushing with a pin brush; air-drying a Shih Tzu invites tangles. Keep the dryer on warm, not hot, and hold it moving — fine coats scorch easily. A clean, conditioned Shih Tzu coat stays tangle-free noticeably longer than a dirty one.",
@@ -1599,7 +1599,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/short-smooth-coat-grooming",
     "type": "guide",
-    "title": "Short Smooth Coat Grooming Guide | All About Pawz",
+    "title": "Short Smooth Coat Grooming Guide | UnSaid Memories",
     "metaDescription": "Think short-haired dogs don't need grooming? Memphis guide to smooth-coat care: shedding, bathing, nails, and skin health for Labs, Beagles & more.",
     "h1": "Short Coats Need Grooming Too",
     "copyParagraphs": [
@@ -1628,7 +1628,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Siamese rarely need baths — once or twice a year is plenty, or when they get into something. Their coat stays clean on its own, and over-bathing strips the oils that give it shine. When a bath is needed, it's quick: warm water, a small amount of cat-safe shampoo, thorough rinse, towel dry. Siamese are vocal about their opinions, so expect commentary. Between baths, a wipe-down with a damp cloth or unscented pet wipe handles dust and keeps the coat fresh.",
       "Trim nails every 3–4 weeks — Siamese are active, athletic cats whose claws see heavy use on scratching posts, but trims keep them from getting needle-sharp. Check ears weekly and wipe the visible outer ear; Siamese ears are large and can collect a bit of wax and dust. Dental care matters more than coat care for this breed: brush teeth several times a week with enzymatic cat toothpaste, since Siamese can be prone to dental issues. Their wedge-shaped faces mean food debris can collect around the muzzle — a quick wipe during grooming handles it.",
       "- Weekly: 5-minute brush or mitt session, ear check - Every 3–4 weeks: nail trim - Several times per week: tooth brushing - 1–2x per year: bath (or as needed) - Every 6–12 months: professional groom for nail service, bath, and full check-over",
-      "Siamese owners book professional grooming mostly for convenience: nail trims (those needle claws), the occasional deep-clean bath, and a full once-over. If your Siamese objects to nail trims at home — many do, loudly — a quick professional nail service solves it in minutes. At All About Pawz in Memphis, Bath Only starts at $45, and a standalone nail trim is the quickest appointment we offer."
+      "Siamese owners book professional grooming mostly for convenience: nail trims (those needle claws), the occasional deep-clean bath, and a full once-over. If your Siamese objects to nail trims at home — many do, loudly — a quick professional nail service solves it in minutes. At UnSaid Memories in Memphis, Bath Only starts at $45, and a standalone nail trim is the quickest appointment we offer."
     ],
     "links": [],
     "imageAlt": "A sleek seal-point Siamese cat with striking blue eyes sitting alert on a white grooming table while a groomer polishes its short glossy coat with a soft bristle brush; bright clean salon, minimal loose fur.",
@@ -1638,11 +1638,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/siberian-husky-grooming",
     "type": "guide",
-    "title": "Siberian Husky Grooming Guide | All About Pawz",
+    "title": "Siberian Husky Grooming Guide | UnSaid Memories",
     "metaDescription": "Husky grooming: surviving coat blowouts, why never to shave, brushing routine, bath schedule. Memphis groomer tips for Siberian Husky parents.",
     "h1": "Siberian Husky Grooming Guide",
     "copyParagraphs": [
-      "Huskies are famously clean dogs with famously dramatic coats. Most of the year, a Husky is genuinely low-maintenance — then spring arrives and your house fills with enough undercoat to build a second dog. Twice a year, Huskies \"blow\" their entire undercoat, and surviving it gracefully is the whole game. Here's how our Memphis groomers handle Husky coat season at All About Pawz.",
+      "Huskies are famously clean dogs with famously dramatic coats. Most of the year, a Husky is genuinely low-maintenance — then spring arrives and your house fills with enough undercoat to build a second dog. Twice a year, Huskies \"blow\" their entire undercoat, and surviving it gracefully is the whole game. Here's how our Memphis groomers handle Husky coat season at UnSaid Memories.",
       "A Husky wears one of the densest double coats in the dog world: a soft, insulating undercoat beneath a straight, weather-resistant outer coat. It's self-cleaning to a remarkable degree — dirt falls out as the coat dries, and Huskies have notably little doggy odor. But that undercoat releases in explosive seasonal blowouts, typically spring and fall, when clumps of fluff literally drift off the dog. The iron rule of Husky grooming: never shave a Husky. The coat insulates against heat too, and shaving risks sunburn, overheating, and a damaged coat that may never grow back right — a serious concern in Memphis summers.",
       "Weekly brushing with an undercoat rake and slicker is plenty most of the year — Huskies are refreshingly undemanding between blowouts. When coat-blowing starts, shift to daily sessions: work the undercoat rake through in sections, then finish with the slicker. Brush outside if you value your home; during peak blowout, the amount of undercoat released is genuinely astonishing. A de-shedding tool used gently once a week during blowout season speeds things along, but don't overdo it — aggressive raking can break the guard hairs. The tail and britches (the fluffy back legs) hold the most undercoat, so give them extra passes.",
       "Every six to eight weeks, or when genuinely dirty — Huskies need fewer baths than most breeds because the coat cleans itself. When you do bathe, the challenge is getting water through that dense coat: work the shampoo in thoroughly, rinse far longer than you think necessary, and consider a second rinse for good measure. Dry completely. A damp Husky undercoat takes forever to air-dry and can develop that musty wet-dog smell this breed usually avoids. This is where a professional high-velocity dryer earns its keep — it blasts loose undercoat out by the pound while drying, which is why a salon deshed during blowout season feels like magic.",
@@ -1660,7 +1660,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/small-breed-diet-finder",
     "type": "guide",
     "title": "Small Breed Diet Finder: Best Food for Small Dogs",
-    "metaDescription": "Choosing food for small and toy breed dogs — calorie density, kibble size, dental health, and feeding schedules. From All About Pawz Memphis.",
+    "metaDescription": "Choosing food for small and toy breed dogs — calorie density, kibble size, dental health, and feeding schedules. From UnSaid Memories Memphis.",
     "h1": "Small Breed Diet Finder: Big Nutrition for Little Dogs",
     "copyParagraphs": [
       "Small dogs burn energy like furnaces and eat like birds — a combination that makes their nutrition surprisingly specific. Toy and small breeds need calorie-dense food in bite-sized pieces, fed on a schedule that keeps their fast metabolisms fueled without tipping into extra pounds. This guide covers what makes small-breed nutrition different and how to choose a formula built for dogs under 20 pounds.",
@@ -1688,7 +1688,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Sphynx ears produce heavy wax buildup — dark, oily wax that needs cleaning weekly. Gently wipe the visible outer ear and the folds with a damp cotton round or a vet-approved ear wipe; never insert anything into the canal. Nails need trimming every 1–2 weeks, and the nail beds themselves need wiping — oily gunk accumulates where the nail meets the skin, and dirty nail beds can get irritated. Eyes should be wiped regularly since Sphynx cats have no eyelashes to deflect dust; use a soft damp cloth on any discharge.",
       "Between weekly baths, wipe down oil-prone areas — the neck folds, armpits, and belly — with a warm damp cloth or unscented pet wipes a couple of times a week. This keeps residue from building up and extends the freshness of each bath. Watch for dry patches or flaking: if the skin looks dry, you're bathing too often or using too harsh a product; if it's persistently greasy within a day or two, the routine needs adjusting. Sphynx cats also need sun protection awareness — they can sunburn through windows in sunny Memphis homes, so keep lounging spots shaded.",
       "- Weekly: full bath with gentle cat-safe cleanser - Weekly: ear cleaning (outer ear only), nail-bed wipe-down - 1–2x per week: wipe-down of oily folds with damp cloth or pet wipes - Every 1–2 weeks: nail trim - As needed: eye wipe, skin check for dryness, irritation, or scrapes",
-      "Sphynx owners book professional grooming for the deep-clean bath and nail service — a pro can do in 45 minutes what takes an hour at home, with a thorough dry and ear detail that resets the whole routine. Book if the oil buildup is outpacing your home routine, before any skin irritation develops, or simply to keep the weekly grind sustainable. At All About Pawz in Memphis, Bath Only starts at $45 — an easy way to keep your Sphynx's skin in expert condition."
+      "Sphynx owners book professional grooming for the deep-clean bath and nail service — a pro can do in 45 minutes what takes an hour at home, with a thorough dry and ear detail that resets the whole routine. Book if the oil buildup is outpacing your home routine, before any skin irritation develops, or simply to keep the weekly grind sustainable. At UnSaid Memories in Memphis, Bath Only starts at $45 — an easy way to keep your Sphynx's skin in expert condition."
     ],
     "links": [],
     "imageAlt": "A wrinkled pink Sphynx cat standing in a shallow warm-water basin during a bath, a groomer's gentle hands lathering its shoulder with mild suds; soft towels stacked nearby, clean bright bathing area.",
@@ -1698,7 +1698,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/style-glossary-puppy-cut-teddy-bear-lion-cut",
     "type": "guide",
-    "title": "Dog Haircut Glossary: Puppy Cut, Teddy Bear & More | All About Pawz",
+    "title": "Dog Haircut Glossary: Puppy Cut, Teddy Bear & More | UnSaid Memories",
     "metaDescription": "What do puppy cut, teddy bear cut, and lion cut actually mean? Memphis groomers decode the most-requested styles so you get the cut you want.",
     "h1": "The Grooming Style Glossary",
     "copyParagraphs": [
@@ -1719,7 +1719,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/training-treats-guide",
     "type": "guide",
     "title": "Training Treats Guide: Best Treats for Dog Training",
-    "metaDescription": "Choosing training treats — size, calorie budget, high-value rewards, and treat strategy for puppies and dogs. From All About Pawz Memphis.",
+    "metaDescription": "Choosing training treats — size, calorie budget, high-value rewards, and treat strategy for puppies and dogs. From UnSaid Memories Memphis.",
     "h1": "Training Treats Guide: Rewarding Right Without Overfeeding",
     "copyParagraphs": [
       "Training runs on treats — a puppy learning \"sit\" might earn fifty rewards in a single session. That volume makes treat choice a nutritional decision, not just a motivational one. The right training treat is small, aromatic, quick to eat, and cheap in calories, because you'll be handing out hundreds a week. This guide covers how to build a treat strategy that powers learning without padding the waistline.",
@@ -1738,7 +1738,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/treats-by-life-stage",
     "type": "guide",
     "title": "Treats by Life Stage: Puppy, Adult & Senior Guide",
-    "metaDescription": "Choosing treats for every life stage — puppy training rewards, adult chews, senior-soft treats for dogs and cats. From All About Pawz Memphis.",
+    "metaDescription": "Choosing treats for every life stage — puppy training rewards, adult chews, senior-soft treats for dogs and cats. From UnSaid Memories Memphis.",
     "h1": "Treats by Life Stage: The Right Reward at Every Age",
     "copyParagraphs": [
       "The treat that delights a teething puppy could choke a senior — and the calorie math changes at every stage. Treats aren't one-size-fits-all; the right choice depends on age, dental condition, training needs, and metabolism. This guide walks through each life stage's treat priorities so every reward fits the pet receiving it.",
@@ -1757,7 +1757,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/vaccination-rules-for-grooming",
     "type": "guide",
-    "title": "Vaccination Rules for Grooming in Memphis | All About Pawz",
+    "title": "Vaccination Rules for Grooming in Memphis | UnSaid Memories",
     "metaDescription": "What vaccines your dog or cat needs before a grooming appointment in Memphis, why we require them, and what to bring as proof.",
     "h1": "Vaccination Rules for Grooming",
     "copyParagraphs": [
@@ -1777,7 +1777,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/weight-management-diets",
     "type": "guide",
     "title": "Weight Management Diets for Dogs & Cats",
-    "metaDescription": "Helping overweight dogs and cats slim down safely — weight-loss food, portion strategy, exercise, and vet-guided plans. From All About Pawz Memphis.",
+    "metaDescription": "Helping overweight dogs and cats slim down safely — weight-loss food, portion strategy, exercise, and vet-guided plans. From UnSaid Memories Memphis.",
     "h1": "Weight Management Diets: Helping Your Pet Reach a Healthy Weight",
     "copyParagraphs": [
       "More than half of America's dogs and cats carry excess weight — and the consequences (joint strain, diabetes risk, shorter lives) are as real for pets as for people. The good news: weight loss in pets is simpler than in humans, because you control 100% of the intake. This guide covers how to assess your pet's weight honestly, build a safe reduction plan with your vet, and choose foods that support the process.",
@@ -1796,7 +1796,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
     "path": "/guides/wet-vs-dry-vs-raw-vs-freeze-dried",
     "type": "guide",
     "title": "Wet vs Dry vs Raw vs Freeze-Dried: Honest Comparison",
-    "metaDescription": "Wet, dry, raw, and freeze-dried pet food compared honestly — nutrition, cost, safety, and which suits your dog or cat. From All About Pawz Memphis.",
+    "metaDescription": "Wet, dry, raw, and freeze-dried pet food compared honestly — nutrition, cost, safety, and which suits your dog or cat. From UnSaid Memories Memphis.",
     "h1": "Wet vs Dry vs Raw vs Freeze-Dried: An Honest Comparison",
     "copyParagraphs": [
       "Walk into any pet food aisle and you're facing four philosophies, not just four products. Each format — wet, dry, raw, freeze-dried — has genuine strengths and genuine tradeoffs, and the marketing around them is louder than the evidence. This guide compares them straight: what each does well, where each falls short, and how to choose (or combine) for your actual pet.",
@@ -1814,7 +1814,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/what-to-bring-to-grooming",
     "type": "guide",
-    "title": "What to Bring to the Grooming Salon | All About Pawz",
+    "title": "What to Bring to the Grooming Salon | UnSaid Memories",
     "metaDescription": "Your grooming day checklist for Memphis: vaccination records, leash, treats, and what to leave at home. Be prepared, in and out.",
     "h1": "What to Bring to the Grooming Salon",
     "copyParagraphs": [
@@ -1833,11 +1833,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/guides/yorkshire-terrier-grooming",
     "type": "guide",
-    "title": "Yorkshire Terrier Grooming Guide | All About Pawz",
+    "title": "Yorkshire Terrier Grooming Guide | UnSaid Memories",
     "metaDescription": "Yorkie grooming: silky coat care, puppy cut schedule, topknots, tear stains, dental care. Memphis groomer guide for Yorkshire Terrier parents.",
     "h1": "Yorkshire Terrier Grooming Guide",
     "copyParagraphs": [
-      "A Yorkshire Terrier's coat is closer to human hair than dog fur: fine, silky, continuously growing, and barely shedding. It's a glamorous coat on a tiny, big-personality dog — and it tangles if you blink. Whether you keep the floor-length show look or the practical puppy cut, here's the Yorkie routine our Memphis groomers recommend at All About Pawz.",
+      "A Yorkshire Terrier's coat is closer to human hair than dog fur: fine, silky, continuously growing, and barely shedding. It's a glamorous coat on a tiny, big-personality dog — and it tangles if you blink. Whether you keep the floor-length show look or the practical puppy cut, here's the Yorkie routine our Memphis groomers recommend at UnSaid Memories.",
       "Yorkies wear a single, silky, fine-textured coat that grows continuously like human hair and sheds very little. \"Hypoallergenic\" gets thrown around for the breed — more accurately, the minimal shedding means less dander around the house, though no dog is truly allergen-free. The fine texture is the catch: silky hair tangles and mats faster than coarser coats, especially where the harness sits and behind the ears. A long, show-style coat is a daily commitment; the puppy cut is the sane choice for most pet Yorkies.",
       "Daily brushing for long coats, every other day for puppy cuts — with a pin brush or small slicker, working gently in sections. Yorkie hair breaks easily, so never brush dry and dirty; a light detangling spray protects the fine strands. The topknot does real work: tying the hair up keeps it out of the eyes, reduces tearing and staining, and stops the dog from chewing the hair around its face. Comb through with a fine steel comb after brushing — on a coat this fine, the comb is the only way to confirm you're actually mat-free.",
       "Every two to three weeks. Yorkies are indoor dogs that pick up household dust and oils in that silky coat, and a clean coat tangles far less than a dirty one. Shampoo gently — this fine coat doesn't need harsh cleansing — and always condition; conditioner is what keeps silky hair slippery instead of staticky. Rinse thoroughly and blow-dry on warm while brushing; air-drying invites tangles, and a damp tiny dog gets chilled fast. Keep the dryer moving and at a comfortable distance — fine hair and thin Yorkie skin scorch easily.",
@@ -1854,7 +1854,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/login",
     "type": "landing",
-    "title": "Log In | All About Pawz",
+    "title": "Log In | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Log In",
     "copyParagraphs": [
@@ -1868,8 +1868,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/policies/cancellations",
     "type": "landing",
-    "title": "Cancellation Policy | All About Pawz Memphis",
-    "metaDescription": "How to cancel or reschedule your grooming appointment at All About Pawz Memphis.",
+    "title": "Cancellation Policy | UnSaid Memories Memphis",
+    "metaDescription": "How to cancel or reschedule your grooming appointment at UnSaid Memories Memphis.",
     "h1": "Cancellation Policy",
     "copyParagraphs": [
       "Manage your appointment from your online account anytime, or contact us through the site. The earlier you let us know, the better — cancelled slots go to pets on the waitlist, especially on Saturdays.",
@@ -1880,14 +1880,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Life happens — sick kids, car trouble, sick pets. Contact us as early as you can and we'll work with you. The policy exists for patterns, not for one bad morning."
     ],
     "links": [],
-    "imageAlt": "Calendar with a grooming appointment being rescheduled online. Alt: \"Rescheduling a grooming appointment online at All About Pawz.\"",
+    "imageAlt": "Calendar with a grooming appointment being rescheduled online. Alt: \"Rescheduling a grooming appointment online at UnSaid Memories.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/policies/late-arrivals",
     "type": "landing",
-    "title": "Late Arrival Policy | All About Pawz Memphis",
+    "title": "Late Arrival Policy | UnSaid Memories Memphis",
     "metaDescription": "Running late for grooming? How late arrivals are handled at our Memphis salon.",
     "h1": "Late Arrival Policy",
     "copyParagraphs": [
@@ -1898,14 +1898,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Memphis traffic, parking, a pet who hid under the bed — build in ten extra minutes. If lateness is going to be a pattern (we get it, life), Bath Club recurring appointments with built-in buffers can help."
     ],
     "links": [],
-    "imageAlt": "Clock on a bright salon wall with a dog waiting calmly nearby. Alt: \"On-time arrival for grooming appointments at All About Pawz Memphis.\"",
+    "imageAlt": "Clock on a bright salon wall with a dog waiting calmly nearby. Alt: \"On-time arrival for grooming appointments at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/policies/matted-coats",
     "type": "landing",
-    "title": "Matted Coat Policy | All About Pawz Memphis",
+    "title": "Matted Coat Policy | UnSaid Memories Memphis",
     "metaDescription": "How we handle matted coats: dematting vs shave-down, additional fees, and how to prevent matting.",
     "h1": "Matted Coat Policy",
     "copyParagraphs": [
@@ -1917,18 +1917,18 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "The fix is routine: brush long or curly coats several times a week (down to the skin, not just the top layer), keep a regular grooming schedule — Bath Club memberships exist partly for this — and ask us to show you the right brush technique for your pet's coat. Our guide on matting prevention covers it in detail."
     ],
     "links": [],
-    "imageAlt": "Groomer gently working through a tangled coat with a dematting tool. Alt: \"Careful dematting work at All About Pawz Memphis grooming salon.\" | Happy dog with a fresh short clip after humane shave-down. Alt: \"Fresh humane shave-down for a severely matted coat at All About Pawz.\"",
+    "imageAlt": "Groomer gently working through a tangled coat with a dematting tool. Alt: \"Careful dematting work at UnSaid Memories Memphis grooming salon.\" | Happy dog with a fresh short clip after humane shave-down. Alt: \"Fresh humane shave-down for a severely matted coat at UnSaid Memories.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/policies/privacy-choices",
     "type": "landing",
-    "title": "Your Privacy Choices | All About Pawz Memphis",
-    "metaDescription": "Manage your privacy preferences: cookies, marketing email, and data requests at All About Pawz.",
+    "title": "Your Privacy Choices | UnSaid Memories Memphis",
+    "metaDescription": "Manage your privacy preferences: cookies, marketing email, and data requests at UnSaid Memories.",
     "h1": "Your Privacy Choices",
     "copyParagraphs": [
-      "This page is the control panel for your privacy at All About Pawz. Everything below can be managed from your account or by contacting us — no dark patterns, no buried settings.",
+      "This page is the control panel for your privacy at UnSaid Memories. Everything below can be managed from your account or by contacting us — no dark patterns, no buried settings.",
       "Opt in or out of promotional emails anytime: from any marketing email (one-click unsubscribe), from your account settings, or via the contact form. Transactional messages — booking confirmations, pickup texts, order updates — aren't marketing and can't be turned off while you hold active bookings or orders.",
       "- Essential cookies (login sessions, cart, security): required for the site to work; can't be disabled. - Analytics cookies: help us understand site usage; opt out anytime from your account privacy settings. - Your browser's own cookie controls also work — blocking essential cookies will break login and checkout.",
       "- See your data: Request a copy of the personal information we hold. - Correct it: Fix anything inaccurate from your account, or ask us to. - Delete it: Request account and data deletion. We complete verified requests within 30 days, retaining only transaction records the law requires us to keep. - How to ask: Use the contact form with the subject \"Privacy Request,\" or manage directly in your account settings.",
@@ -1943,11 +1943,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/policies/privacy-policy",
     "type": "landing",
-    "title": "Privacy Policy | All About Pawz Memphis",
-    "metaDescription": "How All About Pawz collects, uses, and protects your personal information.",
+    "title": "Privacy Policy | UnSaid Memories Memphis",
+    "metaDescription": "How UnSaid Memories collects, uses, and protects your personal information.",
     "h1": "Privacy Policy",
     "copyParagraphs": [
-      "This policy explains what personal information All About Pawz collects when you use our website, shop, booking, and membership services — and what we do with it. Plain language version; the legal essentials are all here.",
+      "This policy explains what personal information UnSaid Memories collects when you use our website, shop, booking, and membership services — and what we do with it. Plain language version; the legal essentials are all here.",
       "- Account information: Name, email, password (stored securely), and contact details you provide at sign-up. - Pet information: Pet names, species, breed, age, health notes, vaccination records, and grooming history — everything needed to care for them well. - Transaction information: Order details, booking history, and payment confirmations. Payment card details are processed by our payment provider and never stored on our servers. - Usage information: How you use the site — pages visited, device type — collected via standard analytics and cookies.",
       "To run the business you asked us to run: process bookings and orders, maintain your pet's grooming records, send appointment reminders and order updates, operate the Bath Club, and improve the site. Marketing emails only go to people who opted in, and every one includes an unsubscribe link.",
       "We don't sell your personal information. We don't share your pet's health notes or your contact details with third parties for their marketing. We don't use your data for anything you didn't sign up for.",
@@ -1965,8 +1965,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/policies/refunds-returns",
     "type": "landing",
-    "title": "Refunds & Returns | All About Pawz Memphis",
-    "metaDescription": "Returns and refunds for shop purchases at All About Pawz — online and in-store.",
+    "title": "Refunds & Returns | UnSaid Memories Memphis",
+    "metaDescription": "Returns and refunds for shop purchases at UnSaid Memories — online and in-store.",
     "h1": "Refunds & Returns",
     "copyParagraphs": [
       "If something you bought from our shop isn't right, we'll make it right. This policy covers boutique purchases made in-store and online — grooming services are handled separately below.",
@@ -1977,15 +1977,15 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "If your order arrived damaged or we sent the wrong item, contact us right away with your order number and a photo. We'll replace it or refund it — your choice — and cover return shipping on our error."
     ],
     "links": [],
-    "imageAlt": "Neatly arranged pet products on boutique shelves. Alt: \"Quality-checked products at the All About Pawz boutique in Memphis.\"",
+    "imageAlt": "Neatly arranged pet products on boutique shelves. Alt: \"Quality-checked products at the UnSaid Memories boutique in Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/policies/shipping-delivery",
     "type": "landing",
-    "title": "Shipping & Delivery | All About Pawz Memphis",
-    "metaDescription": "Shipping options, delivery areas, and timing for online orders from All About Pawz Memphis.",
+    "title": "Shipping & Delivery | UnSaid Memories Memphis",
+    "metaDescription": "Shipping options, delivery areas, and timing for online orders from UnSaid Memories Memphis.",
     "h1": "Shipping & Delivery",
     "copyParagraphs": [
       "Three ways: local pickup at 699 Waring Rd, Memphis (free, ready fast); local delivery within our Memphis-area delivery zone; or standard shipping to U.S. addresses.",
@@ -1996,24 +1996,24 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Weather, carrier delays, and stock hiccups happen. If your order is delayed beyond the estimated window, we'll proactively update you. If anything arrives damaged, see our refunds & returns policy — we replace or refund, your choice."
     ],
     "links": [],
-    "imageAlt": "Packed order box with All About Pawz branding ready for shipment. Alt: \"Online order packed for shipping from All About Pawz Memphis.\"",
+    "imageAlt": "Packed order box with UnSaid Memories branding ready for shipment. Alt: \"Online order packed for shipping from UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/policies/terms-of-use",
     "type": "landing",
-    "title": "Terms of Use | All About Pawz Memphis",
-    "metaDescription": "The master Terms of Use for the All About Pawz platform — accounts, booking, shopping, and your rights. Service-specific terms, including the Telemedicine Terms of Service, are separate instruments.",
+    "title": "Terms of Use | UnSaid Memories Memphis",
+    "metaDescription": "The master Terms of Use for the UnSaid Memories platform — accounts, booking, shopping, and your rights. Service-specific terms, including the Telemedicine Terms of Service, are separate instruments.",
     "h1": "Terms of Use",
     "copyParagraphs": [
-      "By using All About Pawz — browsing, shopping, booking grooming, or holding an account — you agree to these Terms of Use, the master agreement for the Platform. If you don't agree, please don't use the site. Services with their own terms — telemedicine consultations, for example — are governed by their own separate instruments, published alongside this one.",
+      "By using UnSaid Memories — browsing, shopping, booking grooming, or holding an account — you agree to these Terms of Use, the master agreement for the Platform. If you don't agree, please don't use the site. Services with their own terms — telemedicine consultations, for example — are governed by their own separate instruments, published alongside this one.",
       "One account per person; you're responsible for keeping your login credentials confidential and for activity under your account. Booking, shopping, and memberships all require an account. Provide accurate information — especially pet health details and vaccination records, which affect the safety of our staff and other animals.",
       "- Services are performed at our Memphis salon by our grooming staff. - Prices confirmed at booking are honored; changes require your approval. - Current rabies vaccination proof (≥24 hours post-vaccine) is required for every appointment — see our vaccinations policy. - Cancellations follow our cancellation policy; late arrivals follow our late arrival policy. - We reserve the right to stop or modify a service for a pet's safety or comfort.",
       "- Product availability, pricing, and promotions are subject to change; your confirmed order total is honored. - Shipping, delivery, returns, and refunds follow our shipping and returns policies. - You must be 18 or older (or have guardian consent) to place an order.",
       "Membership terms — pricing ($129/$159/$199 per month by size), prepay-12-for-10, and the 10%-off additional-pet discount — are as published on our services and pricing pages. Memberships can be paused or cancelled per the terms in your account; prepaid months are handled per the membership agreement presented at signup.",
       "Don't misuse the site: no scraping, no automated booking abuse, no uploading harmful content, no impersonation, no interfering with other users' access. We may suspend accounts that violate these terms.",
-      "Site content — copy, images, branding — belongs to All About Pawz LLC or its licensors. Don't reproduce it without permission.",
+      "Site content — copy, images, branding — belongs to UnSaid Memories or its licensors. Don't reproduce it without permission.",
       "We work carefully, but grooming involves live animals: we aren't liable for pre-existing conditions discovered during grooming, or for reactions to products when you've been informed of ingredients. Our liability for any claim is limited to the amount you paid for the service or product at issue.",
       "We may update these terms; material changes will be posted here with a new effective date. Continued use after changes constitutes acceptance.",
       "*Effective date: October 2026.*"
@@ -2026,11 +2026,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/policies/vaccinations",
     "type": "landing",
-    "title": "Vaccination Requirements | All About Pawz Memphis",
+    "title": "Vaccination Requirements | UnSaid Memories Memphis",
     "metaDescription": "Current rabies vaccination proof required for all grooming appointments. Vaccine must be given at least 24 hours before the visit.",
     "h1": "Vaccination Requirements",
     "copyParagraphs": [
-      "Every pet groomed at All About Pawz must have current rabies vaccination proof on file, and the vaccine must have been administered at least 24 hours before the appointment. No exceptions — this protects your pet, the other pets in the salon, and our staff.",
+      "Every pet groomed at UnSaid Memories must have current rabies vaccination proof on file, and the vaccine must have been administered at least 24 hours before the appointment. No exceptions — this protects your pet, the other pets in the salon, and our staff.",
       "A grooming salon is a shared space: multiple animals, close contact, hours together. Rabies is a serious, preventable disease, and the 24-hour window ensures the vaccine has had time to take effect. This is standard practice at professional grooming salons nationwide, and it's one of the simplest ways we keep the salon safe for everyone.",
       "- A current rabies certificate from your veterinarian (paper or digital photo is fine) - Veterinary records showing the vaccination date and expiration - Upload it to your account before the appointment, or bring it to check-in",
       "If your pet was vaccinated yesterday, you're good. If they were vaccinated this morning, the appointment needs to move — the 24-hour rule is firm. When in doubt, reschedule rather than risk a turned-away appointment.",
@@ -2039,14 +2039,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Not sure if your documentation qualifies? Message us through the contact form or bring it to a free consultation and we'll confirm before you book."
     ],
     "links": [],
-    "imageAlt": "Groomer reviewing a pet's vaccination paperwork at check-in. Alt: \"Vaccination proof check at All About Pawz Memphis grooming check-in.\"",
+    "imageAlt": "Groomer reviewing a pet's vaccination paperwork at check-in. Alt: \"Vaccination proof check at UnSaid Memories Memphis grooming check-in.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/pricing",
     "type": "landing",
-    "title": "Grooming Prices — Baths, Haircuts & Treatments | All About Pawz",
+    "title": "Grooming Prices — Baths, Haircuts & Treatments | UnSaid Memories",
     "metaDescription": "Transparent grooming prices in Memphis: baths from $45, bath & haircut from $75, premium treatments and add-ons. No surprises.",
     "h1": "Grooming Prices in Memphis, TN",
     "copyParagraphs": [
@@ -2060,16 +2060,16 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Book a free consultation and a groomer will assess your pet's coat in person and quote the exact price for the service you want. For most pets, the starts-at prices above hold; heavy coats, matting, or XL sizes adjust from there — always with your approval first."
     ],
     "links": [],
-    "imageAlt": "Simple, clean price board graphic showing Bath $45 / Bath & Haircut $75 on white background. Alt: \"All About Pawz grooming price list: baths from $45, bath and haircut from $75.\" | Groomer finishing a haircut with a smile, showing completed groom. Alt: \"Finished grooming at All About Pawz Memphis — transparent pricing, no surprises.\"",
+    "imageAlt": "Simple, clean price board graphic showing Bath $45 / Bath & Haircut $75 on white background. Alt: \"UnSaid Memories grooming price list: baths from $45, bath and haircut from $75.\" | Groomer finishing a haircut with a smile, showing completed groom. Alt: \"Finished grooming at UnSaid Memories Memphis — transparent pricing, no surprises.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/process",
     "type": "landing",
-    "title": "Our Grooming Process — What to Expect | All About Pawz",
+    "title": "Our Grooming Process — What to Expect | UnSaid Memories",
     "metaDescription": "From check-in to pickup: what happens during your pet's grooming appointment at our Memphis salon, including pre-check-in.",
-    "h1": "How Grooming Works at All About Pawz",
+    "h1": "How Grooming Works at UnSaid Memories",
     "copyParagraphs": [
       "Book online in a few minutes: choose your service, pick a time, and complete pre-check-in from your account. Pre-check-in is where you tell us the important stuff — sensitivities, past grooming experiences, the cut you want, your vet's contact. Your answers write back to your pet's customer record, so every future visit starts with us already knowing them. Bring current rabies vaccination proof (the vaccine must have been given at least 24 hours before the appointment).",
       "When you arrive, a groomer does a hands-on assessment: coat type and condition, skin check, nail length, ear condition, temperament read. We confirm the service, the cut, and the exact price with you. If we find matting or a skin concern that changes the plan, we discuss it now — before anything starts, and with your approval.",
@@ -2080,14 +2080,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "Your pet's record keeps everything: services, treatments, notes, preferences. Next booking takes seconds because pre-check-in is already half done. Bath Club members are on recurring schedules and skip the remembering entirely."
     ],
     "links": [],
-    "imageAlt": "Groomer checking in a golden retriever with its owner at the front desk, warm welcome. Alt: \"Check-in and coat assessment at All About Pawz Memphis.\" | Step-by-step visual: bath, cut, nails, finishing arranged on white background. Alt: \"The All About Pawz grooming process: bath, cut, nails, finishing.\" | Happy dog at pickup with owner, freshly groomed. Alt: \"Pickup after grooming at All About Pawz Memphis.\"",
+    "imageAlt": "Groomer checking in a golden retriever with its owner at the front desk, warm welcome. Alt: \"Check-in and coat assessment at UnSaid Memories Memphis.\" | Step-by-step visual: bath, cut, nails, finishing arranged on white background. Alt: \"The UnSaid Memories grooming process: bath, cut, nails, finishing.\" | Happy dog at pickup with owner, freshly groomed. Alt: \"Pickup after grooming at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/reset-password",
     "type": "landing",
-    "title": "Reset Password | All About Pawz",
+    "title": "Reset Password | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Reset Your Password",
     "copyParagraphs": [
@@ -2101,11 +2101,11 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/services",
     "type": "landing",
-    "title": "Dog & Cat Grooming Services in Memphis, TN | All About Pawz",
+    "title": "Dog & Cat Grooming Services in Memphis, TN | UnSaid Memories",
     "metaDescription": "Full-service dog and cat grooming in Memphis — baths, haircuts, premium treatments, and add-ons. See services and book online.",
     "h1": "Grooming Services in Memphis, TN",
     "copyParagraphs": [
-      "Every service at All About Pawz starts the same way: a groomer assesses your pet's coat, skin, and temperament, then confirms the plan and the price with you before anything starts. Baths start at $45. Bath with haircut starts at $75. Nails, ears, and a finishing touch are part of every groom — not line items. Dogs and cats are both welcome; cats are groomed by staff trained specifically in feline handling.",
+      "Every service at UnSaid Memories starts the same way: a groomer assesses your pet's coat, skin, and temperament, then confirms the plan and the price with you before anything starts. Baths start at $45. Bath with haircut starts at $75. Nails, ears, and a finishing touch are part of every groom — not line items. Dogs and cats are both welcome; cats are groomed by staff trained specifically in feline handling.",
       "The full bath service: warm-water bath with a shampoo matched to your pet's coat and skin, thorough rinse, fluff dry, brush-out, nail trim, ear cleaning, and a finishing spritz. Ideal for short-coated breeds, maintenance between haircuts, and pets who just need to smell like themselves again. Most bath appointments take about two hours.",
       "Our signature service. Everything in the bath, plus a full haircut: breed-standard cuts, pet-style trims, puppy cuts, teddy bear cuts, summer cuts — whatever suits your pet's coat and your lifestyle. We talk through the length, the face, and the tail before we start, so there are no surprises at pickup. Plan on two to three hours.",
       "Packages bundle popular upgrades into one price. A typical package layers $20–$35 over the base bath or bath-and-haircut and can include combinations like premium shampoo, teeth brushing, nail grinding (instead of clipping), a deodorizing treatment, and a seasonal bandana or bow. Packages are confirmed at booking so the price you agree to is the price you pay.",
@@ -2116,18 +2116,18 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "No matter which service you book: a coat and skin assessment, shampoo matched to coat type, nail trim, ear cleaning, and a groomer who stops before a pet is ever pushed past their comfort. You'll get a text when your pet is ready, and a quick report on anything we noticed — a hot spot, a tender paw, a nail that needs watching."
     ],
     "links": [],
-    "imageAlt": "Groomer scissoring a poodle's coat on the table, precise finishing work. Alt: \"Precision scissor work during a bath and haircut at All About Pawz Memphis.\" | Dog enjoying a warm bath in a professional tub with gentle water flow. Alt: \"Bath service at All About Pawz grooming salon in Memphis, TN.\" | Cat being gently groomed, showing calm feline handling. Alt: \"Cat grooming at All About Pawz Memphis.\"",
+    "imageAlt": "Groomer scissoring a poodle's coat on the table, precise finishing work. Alt: \"Precision scissor work during a bath and haircut at UnSaid Memories Memphis.\" | Dog enjoying a warm bath in a professional tub with gentle water flow. Alt: \"Bath service at UnSaid Memories grooming salon in Memphis, TN.\" | Cat being gently groomed, showing calm feline handling. Alt: \"Cat grooming at UnSaid Memories Memphis.\"",
     "relatedSearches": [],
     "relatedGuides": []
   },
   {
     "path": "/shop",
     "type": "landing",
-    "title": "Dog & Cat Supplies, Grooming & Shopping in Memphis, TN | All About Pawz",
-    "metaDescription": "Shop dog and cat supplies, book grooming, and find Memphis deals at All About Pawz — Memphis' full-service grooming and shopping destination.",
+    "title": "Dog & Cat Supplies, Grooming & Shopping in Memphis, TN | UnSaid Memories",
+    "metaDescription": "Shop dog and cat supplies, book grooming, and find Memphis deals at UnSaid Memories — Memphis' full-service grooming and shopping destination.",
     "h1": "Shop Dog & Cat Supplies in Memphis, TN",
     "copyParagraphs": [
-      "Welcome to the All About Pawz shop — the one Memphis address where grooming and shopping live under the same roof. We're not a warehouse store that happens to sell pet food, and we're not a boutique that doesn't know a slicker brush from a stripping knife. We're a full-service grooming salon at 699 Waring Rd that also sells everything your dog or cat needs: food, treats, toys, beds, litter, collars, grooming supplies, and the seasonal picks that actually make sense for a Memphis pet household. Shop by animal — our dog supplies and cat supplies landings drill down into thirty fully stocked departments, from Dog Food to Cat Litter, Litter Boxes & Accessories. Order online and pick up in store, or browse here and book grooming in the same visit — Bath Only starts at $45 and Bath & Haircut at $75, so an errand and a spa day can be one trip. Our groomers hand-select the supplies they trust on real Memphis dogs and cats, and our team can answer the questions the big boxes can't: which deshedding tool survives a husky blowout, which litter tracks less across your floor, which harness won't chafe a puller. Shelby County pet parents have been coming to us for years because we treat their animals like our own. Seasonal picks rotate with the Memphis calendar: cooling gear, paw balm, and flea prevention when the heat arrives; cozy beds, warm apparel, and joint support when it dips. Every department below is a stocked aisle in our Waring Rd store. Start with the animal, pick the department, and stock the house — or book an appointment and let us handle the grooming while you shop."
+      "Welcome to the UnSaid Memories shop — the one Memphis address where grooming and shopping live under the same roof. We're not a warehouse store that happens to sell pet food, and we're not a boutique that doesn't know a slicker brush from a stripping knife. We're a full-service grooming salon at 699 Waring Rd that also sells everything your dog or cat needs: food, treats, toys, beds, litter, collars, grooming supplies, and the seasonal picks that actually make sense for a Memphis pet household. Shop by animal — our dog supplies and cat supplies landings drill down into thirty fully stocked departments, from Dog Food to Cat Litter, Litter Boxes & Accessories. Order online and pick up in store, or browse here and book grooming in the same visit — Bath Only starts at $45 and Bath & Haircut at $75, so an errand and a spa day can be one trip. Our groomers hand-select the supplies they trust on real Memphis dogs and cats, and our team can answer the questions the big boxes can't: which deshedding tool survives a husky blowout, which litter tracks less across your floor, which harness won't chafe a puller. Shelby County pet parents have been coming to us for years because we treat their animals like our own. Seasonal picks rotate with the Memphis calendar: cooling gear, paw balm, and flea prevention when the heat arrives; cozy beds, warm apparel, and joint support when it dips. Every department below is a stocked aisle in our Waring Rd store. Start with the animal, pick the department, and stock the house — or book an appointment and let us handle the grooming while you shop."
     ],
     "links": [
       {
@@ -2160,7 +2160,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "grooming and pet supplies near me",
       "dog food Memphis",
       "cat litter Memphis",
-      "All About Pawz shop"
+      "UnSaid Memories shop"
     ],
     "relatedGuides": [
       "/guides/new-puppy-starter-kit",
@@ -2171,7 +2171,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/bag",
     "type": "landing",
-    "title": "Shopping Bag | All About Pawz",
+    "title": "Shopping Bag | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Your Bag",
     "copyParagraphs": [
@@ -2185,8 +2185,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat",
     "type": "animal",
-    "title": "Cat Supplies & Grooming in Memphis, TN | All About Pawz",
-    "metaDescription": "Shop cat supplies at All About Pawz Memphis — deals, seasonal picks, and full-service grooming.",
+    "title": "Cat Supplies & Grooming in Memphis, TN | UnSaid Memories",
+    "metaDescription": "Shop cat supplies at UnSaid Memories Memphis — deals, seasonal picks, and full-service grooming.",
     "h1": "Cat Supplies in Memphis, TN",
     "copyParagraphs": [
       "Cats run this department, and they know it. Our sixteen cat departments cover the whole feline life: Cat Food in dry, wet, and specialty formulas; Cat Litter, Litter Boxes & Accessories for every box style; Cat Toys for hunters, chasers, and 3 a.m. zoomies enthusiasts; Cat Beds & Bedding for professional nappers; plus furniture and scratchers, carriers, collars and harnesses, clothing, grooming and bathing, health and wellness, cleaners and waste disposal, steps and ramps, training and behavior, treats, and flea & tick solutions suited to indoor Memphis cats. Our groomers bathe and brush cats too — yes, really — so the grooming & bathing shelves are stocked with feline-safe formulas chosen by people who handle cats every day. Apartment dwellers in Midtown and families in Germantown alike will find space-smart picks: vertical cat trees, covered litter boxes, and window perches that turn a small room into cat territory. Sixteen departments, one very opinionated customer. Beyond the starter trio, most cat homes eventually add a water fountain, a second scratcher, and the toy rotation that keeps indoor life interesting. Seasonal picks follow the Memphis calendar — flea prevention through the warm months, cozy bedding when it cools. Everything here is stocked at our Waring Rd store, so online orders are ready for pickup whenever you swing by. New to cat life? Start with food, litter, and a scratcher — the holy trinity — then add toys and treats from there. Prefer to leave the bathing to professionals? Book a grooming appointment while you shop. Order online and pick up at 699 Waring Rd, or ask our team — we speak fluent cat."
@@ -2226,7 +2226,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "kitten supplies Memphis",
       "cat tree Memphis",
       "cat grooming supplies",
-      "All About Pawz cat shop"
+      "UnSaid Memories cat shop"
     ],
     "relatedGuides": [
       "/guides/new-kitten-starter-kit",
@@ -2237,8 +2237,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding",
     "type": "department",
-    "title": "Cat Beds & Bedding for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat beds & bedding for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Beds & Bedding for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat beds & bedding for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Beds & Bedding for Cats in Memphis, TN",
     "copyParagraphs": [
       "A cat sleeps up to sixteen hours a day, so the bed is arguably the most-used item in your house. Our cat beds and bedding department stocks every sleep style: enclosed cave beds for burrowers, window perches for sunbathers, bolster beds for chin-resters, heated pads for seniors who feel the Memphis winter in their joints, and washable throws for the cat who claims your couch. Senior cats especially deserve consideration — an orthopedic bed with a low entry keeps arthritic joints comfortable, and our staff can point you to the right firmness. Every bed we carry is chosen for washability, because a cat bed you can't clean is a cat bed you replace. Multi-cat households: give each cat their own spot and watch the turf wars drop. And while you're upgrading the nap situation, peek at Cat Furniture & Scratchers for perches that stack vertically in small apartments. Order online, pick up at 699 Waring Rd, and let us help you size it right — Material matters as much as shape: machine-washable covers are non-negotiable, memory foam suits seniors and heavier cats, and raised sides give burrowers something to press against. Place beds where your cat already naps — a perfect bed in the wrong room stays empty. Warmth-seekers migrate toward sunny windows in winter and cool tile in summer, so consider one bed per favorite spot. Wash bedding weekly during flea season; it's the simplest prevention habit there is. a bed that's too big feels like a parking lot to a cat who wants a cozy den."
@@ -2276,8 +2276,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/bolster-cat-beds",
     "type": "subcategory",
-    "title": "Bolster Cat Beds | All About Pawz – Memphis",
-    "metaDescription": "Shop bolster cat beds in Memphis at All About Pawz — raised rims for cats who curl up to sleep.",
+    "title": "Bolster Cat Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Shop bolster cat beds in Memphis at UnSaid Memories — raised rims for cats who curl up to sleep.",
     "h1": "Bolster Cat Beds in Memphis, TN",
     "copyParagraphs": [
       "Many cats sleep curled tight with their chin propped on something — and that is exactly what a bolster bed gives them. This collection gathers raised-rim beds in sherpa, faux fur, and quilted fabrics, sized from kitten scale up to generous dimensions for large breeds. The key buying consideration is matching bolster height to sleep style. Nose-tuckers who drape their paws over the edge do best with a firm, tall rim they can lean into; sprawlers who take up the whole middle need a lower, wider bed so the rim never becomes an obstacle. Washability is the second decision point — look for removable covers or fully machine-washable builds, because cat beds collect hair, dander, and the occasional hairball. Senior and arthritic cats benefit from a low entry side paired with a supportive bolster for leaning. Browse the full Cat Beds & Bedding department for matching blankets, or compare Cuddler Beds for a deeper donut-style nest. Memphis pet parents can pair a new bed with a grooming appointment at our Waring Road salon — a clean coat keeps that new bed fresher longer."
@@ -2310,8 +2310,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/cat-blankets-throws",
     "type": "subcategory",
-    "title": "Cat Blankets & Throws | All About Pawz – Memphis",
-    "metaDescription": "Cat blankets and throws at All About Pawz Memphis — soft layers for beds, couches, and carriers.",
+    "title": "Cat Blankets & Throws | UnSaid Memories – Memphis",
+    "metaDescription": "Cat blankets and throws at UnSaid Memories Memphis — soft layers for beds, couches, and carriers.",
     "h1": "Cat Blankets & Throws in Memphis, TN",
     "copyParagraphs": [
       "The unsung hero of every cat household is a good blanket. This collection covers plush fleece, quilted, and self-warming throws in cat-scaled sizes that drape over beds, line carriers, and shield couch arms from claw traffic. Two practical notes when choosing. First, texture — many cats knead one specific fabric, so if your cat favors sherpa over fleece, buy the sherpa. Second, quantity — own at least three: one in use, one in the wash, one as backup, because a single blanket never survives a multi-cat home for long. Blankets are also the easiest way to make a new space feel familiar: tuck one into a carrier before a vet trip, or layer it over a brand-new bed from our Cat Beds & Bedding collection so it smells like home from day one. For winter comfort, layer a throw over Heated Cat Beds to trap extra warmth. Keep one in your go-bag and one in the living room — your cat will rotate through both without asking permission."
@@ -2344,8 +2344,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/cat-cave-beds-hideaways",
     "type": "subcategory",
-    "title": "Cat Cave Beds & Hideaways | All About Pawz – Memphis",
-    "metaDescription": "Cat cave beds and hideaways in Memphis at All About Pawz — cozy enclosed beds for shy cats.",
+    "title": "Cat Cave Beds & Hideaways | UnSaid Memories – Memphis",
+    "metaDescription": "Cat cave beds and hideaways in Memphis at UnSaid Memories — cozy enclosed beds for shy cats.",
     "h1": "Cat Cave Beds & Hideaways in Memphis, TN",
     "copyParagraphs": [
       "Some cats do not just sleep — they retreat. Cave beds and hideaways give shy, nervous, and new-to-the-home cats a single-entrance den where they can watch the room without being exposed to it. This collection includes felted wool caves, fabric pods, and cube hideaways, from compact kitten sizes up to roomy models for large breeds like Maine Coons. When choosing, check the entrance diameter against your cat's shoulders — a snug opening feels safe, while a tight one gets ignored entirely. Consider the floor too: cats love caves with a removable inner cushion they can knead, and washable linings are a must for anything enclosed. Place the hideaway in a quiet corner rather than a hallway, and resist the urge to pull your cat out; let the cave do its job during the first weeks after adoption. Pair with a Cat Blankets & Throws draped inside for instant familiarity, or browse Cuddler Beds if your cat wants enclosure without a full roof."
@@ -2378,8 +2378,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/cat-furniture-protection",
     "type": "subcategory",
-    "title": "Cat Furniture Protection | All About Pawz – Memphis",
-    "metaDescription": "Protect sofas and chairs from claws and hair — cat furniture protection at All About Pawz Memphis.",
+    "title": "Cat Furniture Protection | UnSaid Memories – Memphis",
+    "metaDescription": "Protect sofas and chairs from claws and hair — cat furniture protection at UnSaid Memories Memphis.",
     "h1": "Cat Furniture Protection in Memphis, TN",
     "copyParagraphs": [
       "You can have nice furniture and a cat — you just need a buffer between them. This collection rounds up couch covers, arm protectors, chair slipcovers, and training-aid tapes designed for homes where cats claim every surface. The buying decision here is coverage versus appearance: full slipcovers give maximum protection and launder easily, while targeted arm and back protectors stay nearly invisible on a good sofa. Measure your seating before ordering — a cover that shifts or bunches becomes a brand-new scratching target. For hair, choose tightly woven fabrics that release fur in the wash rather than embedding it, and consider darker patterns that hide the in-between days. Protection works best paired with a legal alternative, so place a scratching post beside the protected corner to give your cat somewhere sanctioned to dig in. See Cat Scratching Posts & Cardboard for the post, and browse Cat Beds & Bedding for a throw that doubles as a stylish cover."
@@ -2412,8 +2412,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/cat-mats-pads",
     "type": "subcategory",
-    "title": "Cat Mats & Pads | All About Pawz – Memphis",
-    "metaDescription": "Cat mats and pads in Memphis at All About Pawz — flat low-profile beds for sills and crates.",
+    "title": "Cat Mats & Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Cat mats and pads in Memphis at UnSaid Memories — flat low-profile beds for sills and crates.",
     "h1": "Cat Mats & Pads in Memphis, TN",
     "copyParagraphs": [
       "Not every cat wants a deep bed — plenty prefer a thin pad on the exact spot they have already claimed. This collection keeps it simple: flat mats and padded lounges for windowsills, crate floors, carrier bottoms, and the sunny rectangle on your rug. What to watch for comes down to thickness and grip. A pad that is too plush slides around on hardwood; one that is too thin disappears under a big cat's weight. Look for non-slip bottoms and at least an inch of fill for hard floors, plus washable covers for anything placed near a food bowl. Window perches deserve a dedicated pad — measure the perch, not the cat. These also make excellent travel pads: slip one into a carrier from Cat Carriers to cushion a trip to the vet. For full napping upgrades, browse the rest of Cat Beds & Bedding — but do not be surprised if your cat picks the humble pad over the expensive bed."
@@ -2446,8 +2446,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/covered-beds",
     "type": "subcategory",
-    "title": "Covered Beds for Cats | All About Pawz – Memphis",
-    "metaDescription": "Covered cat beds in Memphis at All About Pawz — hooded and canopy beds for cats who nap hidden.",
+    "title": "Covered Beds for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Covered cat beds in Memphis at UnSaid Memories — hooded and canopy beds for cats who nap hidden.",
     "h1": "Covered Beds for Cats in Memphis, TN",
     "copyParagraphs": [
       "A covered bed splits the difference between an open bed and a full cave: the hood or canopy gives overhead shelter while the front stays open for easy entry. This collection suits cats who startle at movement overhead, kittens who nap better in dim spaces, and multi-pet homes where the cat wants a visual barrier from the dog. When comparing models, check ventilation and sightlines — a good covered bed has mesh panels or a generous opening so it never feels stuffy, and the cover should lift or remove for cleaning. Senior cats need a low front lip they can step over without climbing. If your cat ignores the bed at first, try moving it against a wall so the cover creates a true nook instead of a tunnel sitting in open space. For deeper enclosure, see Cat Cave Beds & Hideaways; for open-air nappers, the rest of Cat Beds & Bedding has you covered."
@@ -2480,8 +2480,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/cuddler-beds",
     "type": "subcategory",
-    "title": "Cuddler Beds for Cats | All About Pawz – Memphis",
-    "metaDescription": "Cuddler cat beds in Memphis at All About Pawz — deep donut nests for cats who curl tight.",
+    "title": "Cuddler Beds for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Cuddler cat beds in Memphis at UnSaid Memories — deep donut nests for cats who curl tight.",
     "h1": "Cuddler Beds for Cats in Memphis, TN",
     "copyParagraphs": [
       "The donut bed — deep, round, with walls of plush all the way around — is the cuddler, and for cats who sleep nose-to-tail it is the single most reliably used bed shape in the store. This collection gathers cuddlers in faux fur, sherpa, and quilted finishes, from kitten-size nests to generous models for big cats. The critical spec is interior diameter: too wide and the walls cannot support the curl; too snug and a large cat drapes over the edge and gives up. Measure your cat's curled-up footprint and add two inches. Fill quality decides longevity — budget cuddlers flatten within a season, while dense, resilient fill keeps its walls for years. A removable, washable cover is worth paying for. Anxious cats often settle fastest in a cuddler paired with a calming aid; see Calming Aids for Cats in Cat Health & Wellness. Or compare Bolster Cat Beds for a shallower rim your cat can drape across."
@@ -2514,8 +2514,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/designer-cat-beds",
     "type": "subcategory",
-    "title": "Designer Cat Beds | All About Pawz – Memphis",
-    "metaDescription": "Designer cat beds at All About Pawz Memphis — stylish beds that look like furniture, not pet gear.",
+    "title": "Designer Cat Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Designer cat beds at UnSaid Memories Memphis — stylish beds that look like furniture, not pet gear.",
     "h1": "Designer Cat Beds in Memphis, TN",
     "copyParagraphs": [
       "A cat bed does not have to look like pet gear. Designer cat beds are built for living rooms where the bed sits out all day: mid-century wood frames, sculptural felt caves, linen-covered lounges, and upholstered pieces that read as furniture first. The trade-off to evaluate honestly is form versus cat compliance — the most beautiful bed fails if your cat will not use it. Check the sleep surface before the silhouette: is there real cushioning or just a pretty frame, and is the cover removable for washing? Many designer beds pair a striking frame with a simple washable cushion, which is genuinely the best of both worlds. Size them like any bed — your cat should be able to curl fully inside or stretch across the pad without limbs hanging off. Explore Cat Beds & Bedding for everyday options, or layer a Cat Blankets & Throws over a designer piece to make it irresistible from day one."
@@ -2547,8 +2547,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/heated-beds",
     "type": "subcategory",
-    "title": "Heated Beds for Cats | All About Pawz – Memphis",
-    "metaDescription": "Heated beds for cats at All About Pawz Memphis — warm napping spots for winter and senior cats.",
+    "title": "Heated Beds for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Heated beds for cats at UnSaid Memories Memphis — warm napping spots for winter and senior cats.",
     "h1": "Heated Beds for Cats in Memphis, TN",
     "copyParagraphs": [
       "When the temperature drops, cats vote with their bodies — and every warm spot in the house gets claimed. Heated beds end the competition: thermostatically controlled warmth in bed form, sized for windowsills, crates, and favorite corners. This is the collection to shop if you have an outdoor or garage cat riding out a Memphis cold snap, a senior whose joints stiffen overnight, or a kitten who cannot yet regulate body heat well. Look for chew-resistant cords, automatic shutoff thermostats, and covers that wash separately from the heating element — those three details separate safe, lasting beds from the rest. For cord-free warmth, self-warming options in Heated Cat Beds reflect body heat with no electricity at all. Browse the full Cat Beds & Bedding department for the rest of the lineup, and layer a Cat Blankets & Throws over any heated bed to hold the warmth in. For multi-cat homes, provide one heated bed per heat-seeker — cats rarely share warmth politely. And always plug heated beds directly into the wall rather than an extension cord, keeping cords tucked where chewing teeth cannot reach."
@@ -2585,8 +2585,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/heated-cat-beds",
     "type": "subcategory",
-    "title": "Heated Cat Beds | All About Pawz – Memphis",
-    "metaDescription": "Heated cat beds in Memphis at All About Pawz — electric and self-warming beds for senior cats.",
+    "title": "Heated Cat Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Heated cat beds in Memphis at UnSaid Memories — electric and self-warming beds for senior cats.",
     "h1": "Heated Cat Beds in Memphis, TN",
     "copyParagraphs": [
       "Senior cats, thin-coated breeds, and anyone who seeks out the warm laundry pile will migrate to a heated bed and stay there. This collection splits into two types: electric heated beds with low-wattage warming pads, and self-warming beds that reflect your cat's own body heat with no cords at all. Choose based on your cat's habits. A cat who chews cords needs the self-warming kind; an arthritic senior who struggles to generate warmth benefits most from steady electric heat. For electric models, check the cord length, the thermostat cutoff, and whether the pad removes for washing — the cover will need it. Memphis winters are mild, but drafty houses and tile floors still pull heat from an older cat's joints, so this is a genuine comfort upgrade rather than a luxury. Pair with a soft Cat Blankets & Throws on top, and browse the full Cat Beds & Bedding collection for unheated options for the other rooms."
@@ -2619,8 +2619,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/mats-throws",
     "type": "subcategory",
-    "title": "Mats & Throws for Cats | All About Pawz – Memphis",
-    "metaDescription": "Mats and throws for cats at All About Pawz Memphis — layer comfort on beds, couches, and perches.",
+    "title": "Mats & Throws for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Mats and throws for cats at UnSaid Memories Memphis — layer comfort on beds, couches, and perches.",
     "h1": "Mats & Throws for Cats in Memphis, TN",
     "copyParagraphs": [
       "Sometimes the bed is fine — it just needs a layer. This collection is the finishing-touch shelf: washable throws and flat mats designed to top beds, line window perches, pad crate floors, and protect the good armchair. Think of it as the difference between a mattress and bedding: the throw is what your cat actually touches, kneads, and sheds on, so it takes the beating while the bed underneath lasts years longer. Stock a few and rotate them through the wash weekly; cats gravitate to the one that smells like them, so keep a seasoned one in the mix when you launder. Texture loyalty is real — if your cat kneads fleece, buy fleece. Pair with anything in Cat Beds & Bedding to refresh an existing bed, or use a throw to make a new carrier from Cat Carriers feel familiar before the first trip. Rotate textures seasonally: a cool cotton throw for Memphis summers and a plush fleece for winter keeps the favorite spot inviting year-round, and a fresh throw is the cheapest way to make an old bed feel new again."
@@ -2652,8 +2652,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/new-novelty-beds",
     "type": "subcategory",
-    "title": "New & Novelty Cat Beds | All About Pawz – Memphis",
-    "metaDescription": "New and novelty cat beds at All About Pawz Memphis — latest arrivals and fun shapes for naps.",
+    "title": "New & Novelty Cat Beds | UnSaid Memories – Memphis",
+    "metaDescription": "New and novelty cat beds at UnSaid Memories Memphis — latest arrivals and fun shapes for naps.",
     "h1": "New & Novelty Beds for Cats in Memphis, TN",
     "copyParagraphs": [
       "The just-landed shelf: newest bed designs, seasonal fabrics, and novelty shapes that make a cat's nap spot the talking point of the room — think taco beds, shark-mouth caves, and limited-run prints. Novelty beds are genuinely fun, but shop them like any bed: check the sleep surface, the washability, and the size before falling for the shape. A taco bed still needs a flat, supportive base; a shark cave still needs a washable lining. Seasonal arrivals rotate, so if a holiday print catches your eye, it will not be here forever. These make excellent gifts for the cat person in your life — pair a novelty bed with treats from Cat Treats for a ready-made present. And if the novelty shape does not suit your cat's sleep style, the core collection in Cat Beds & Bedding covers every classic: bolsters, caves, cuddlers, and pillows. Check back often; this shelf changes with the seasons."
@@ -2686,8 +2686,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/beds-bedding/pillow-cat-beds",
     "type": "subcategory",
-    "title": "Pillow Cat Beds | All About Pawz – Memphis",
-    "metaDescription": "Pillow cat beds at All About Pawz Memphis — simple cushioned pads for cats who sprawl.",
+    "title": "Pillow Cat Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Pillow cat beds at UnSaid Memories Memphis — simple cushioned pads for cats who sprawl.",
     "h1": "Pillow Cat Beds in Memphis, TN",
     "copyParagraphs": [
       "The simplest bed of all: a thick, flat pillow a cat can sprawl across in any direction. Pillow beds suit the sprawlers, the sunbathers, and the cats who rejected every donut and cave you have ever bought. Shopping notes start with loft. A pillow that flattens to a pancake under ten pounds of cat is not doing its job — look for dense fill or layered construction that springs back after the nap. Size up generously; a pillow bed should fit the cat's full stretched length plus a few inches, since these are bought for the sprawl rather than the curl. Washability is the other deciding factor — pillow beds live on floors and couches, collecting hair fast, so machine-washable is nearly mandatory. They tuck neatly into corners, under coffee tables, and inside open carriers. Browse Cat Beds & Bedding for structured options, or grab a couple of Cat Blankets & Throws to rotate as pillow covers."
@@ -2719,8 +2719,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders",
     "type": "department",
-    "title": "Cat Bowls & Feeders for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat bowls & feeders for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Bowls & Feeders for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat bowls & feeders for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Bowls & Feeders for Cats in Memphis, TN",
     "copyParagraphs": [
       "The right bowl changes how a cat eats. Whisker fatigue is real — shallow, wide dishes keep sensitive whiskers from brushing the sides, and elevated feeders take pressure off senior necks and arthritic backs. Our bowls and feeders department covers stainless steel, ceramic, and BPA-free options in every style: slow-feeder bowls that turn a five-second gobble into a satisfying puzzle, raised stands for tall cats, spill-proof mats for enthusiastic eaters, and automatic feeders that portion meals while you're at work. Memphis tap water tastes like minerals to some cats, so we also stock water fountains — running water encourages drinking, and hydration matters for urinary health. Pair any feeder with our Cat Food department for a complete mealtime setup, and grab treats for the training that follows dinner. Dishwasher-safe, non-slip, and cat-height-appropriate are our non-negotiables; bring us your picky eater's quirks and we'll match the bowl. Order online and pick up at 699 Waring Rd — Material matters too: stainless steel and ceramic resist bacteria better than scratched plastic, which should be replaced regularly. Wash food dishes daily and water vessels every couple of days — biofilm builds fast in a Memphis summer. For multi-cat homes, space bowls apart so timid cats eat without competition. And keep water away from food; cats instinctively prefer their water source separate from their meals, which is why a fountain across the room gets more use. For grazers, a timed automatic feeder keeps portions consistent when your schedule isn't. your cat's whiskers will thank you."
@@ -2766,8 +2766,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/auto-fountains-feeders",
     "type": "subcategory",
-    "title": "Auto Fountains & Feeders for Cats | All About Pawz – Memphis",
-    "metaDescription": "Automatic feeders and fountains for cats at All About Pawz Memphis — tech for busy cat parents.",
+    "title": "Auto Fountains & Feeders for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Automatic feeders and fountains for cats at UnSaid Memories Memphis — tech for busy cat parents.",
     "h1": "Auto Fountains & Feeders for Cats in Memphis, TN",
     "copyParagraphs": [
       "This is the automation aisle: app-connected feeders with cameras, smart fountains that track water intake, and combo stations handling both scheduled meals and fresh flowing water. It is the right shelf if you travel, work long shifts, or simply want data on how much your cat actually eats and drinks. Shopping this category means reading the fine print: app requirements, Wi-Fi band compatibility (many devices need 2.4 GHz), battery-backup behavior, and whether features sit behind a subscription. A camera feeder is genuinely useful for checking on a nervous new cat midday; intake tracking helps you spot the appetite changes worth mentioning to your vet. Start simple if you are new to pet tech — a programmable feeder from Automatic Cat Feeders plus a basic fountain often beats one complicated combo unit. Browse the full Cat Bowls & Feeders department for the low-tech foundations that never need a firmware update. Before traveling, test the full system for a week while you are home — app alerts, portion sizes, and water levels — so a dead zone in your Wi-Fi or a mis-set schedule surfaces before you are three states away."
@@ -2800,8 +2800,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/automatic-cat-feeders",
     "type": "subcategory",
-    "title": "Automatic Cat Feeders | All About Pawz – Memphis",
-    "metaDescription": "Automatic cat feeders in Memphis at All About Pawz — scheduled portioned meals while you're away.",
+    "title": "Automatic Cat Feeders | UnSaid Memories – Memphis",
+    "metaDescription": "Automatic cat feeders in Memphis at UnSaid Memories — scheduled portioned meals while you're away.",
     "h1": "Automatic Cat Feeders in Memphis, TN",
     "copyParagraphs": [
       "Workdays, weekends away, and 5 a.m. wake-up meows all get easier with an automatic feeder. This collection covers gravity and programmable feeders that portion dry food on a schedule — from simple twice-a-day dispensers to app-connected models with cameras and voice recording. Two things to get right. First, kibble compatibility: measure your cat's kibble against the feeder's maximum size, since large or oddly shaped pieces jam mechanisms. Second, the hopper seal: Memphis humidity stales an open hopper fast, so look for airtight lids and desiccant slots if you fill for several days. Battery backup matters for storm season — a feeder that forgets its schedule during a power blip is not dependable. Feeders dispense, but they do not portion by magic; pair with a measuring scoop from Cat Feeding Accessories and a sensible meal plan. For fresh hydration alongside scheduled meals, see Auto Fountains & Feeders. For multi-cat homes, consider one feeder per cat placed in separate rooms; otherwise the fastest eater finishes both portions. Keep a small backup supply of kibble in a sealed container in case a jam or dead battery needs troubleshooting."
@@ -2834,8 +2834,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-bowls",
     "type": "subcategory",
-    "title": "Cat Bowls | All About Pawz – Memphis",
-    "metaDescription": "Cat bowls in Memphis at All About Pawz — stainless, ceramic, and whisker-friendly shallow dishes.",
+    "title": "Cat Bowls | UnSaid Memories – Memphis",
+    "metaDescription": "Cat bowls in Memphis at UnSaid Memories — stainless, ceramic, and whisker-friendly shallow dishes.",
     "h1": "Cat Bowls in Memphis, TN",
     "copyParagraphs": [
       "The bowl seems simple until a cat starts pawing food out of it — then it becomes a whisker-fatigue problem, a material problem, or a shape problem. This collection gathers cat bowls in stainless steel, ceramic, and BPA-free plastic, with special attention to shallow, wide whisker-friendly dishes that let whiskers clear the rim. Material notes worth knowing: stainless is the most durable and dishwasher-safe; ceramic is heavy, stable, and comes in the widest designs; plastic is light but can harbor scratches that trap bacteria, so replace it more often. Tilt the decision toward your cat's habits: messy eaters need a wide base that will not tip, and flat-faced breeds eat easier from very shallow dishes. Dishwasher-safe is a real quality-of-life feature — bowls should be washed daily. Pair any bowl with a Cat Placemats to catch the scatter, and browse Elevated Cat Bowls if your senior cat strains to reach the floor."
@@ -2867,8 +2867,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-feeding-accessories",
     "type": "subcategory",
-    "title": "Cat Feeding Accessories | All About Pawz – Memphis",
-    "metaDescription": "Cat feeding accessories at All About Pawz Memphis — scoops, mats, stands, and mealtime extras.",
+    "title": "Cat Feeding Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Cat feeding accessories at UnSaid Memories Memphis — scoops, mats, stands, and mealtime extras.",
     "h1": "Cat Feeding Accessories in Memphis, TN",
     "copyParagraphs": [
       "The small things that make mealtimes work: this collection holds the supporting cast of the feeding station — measuring scoops, bowl stands, replacement filters, feeder parts, travel dishes, and storage scoops. It is the page to visit when the bowl itself is fine but everything around it needs upgrading. A measured scoop is the single highest-value accessory here: most owners over-pour by a wide margin, and a scoop matched to your food's feeding guide turns guessing into routine. Bowl stands raise dishes to a comfortable height for seniors; travel dishes collapse flat for trips. If you run an automatic feeder, keep spare parts and batteries from this shelf so a broken latch never means a missed meal. Round out the station with a Cat Placemats under the bowls and airtight Cat Food Storage Containers for the bag — then browse the full Cat Bowls & Feeders department for the dishes themselves."
@@ -2905,8 +2905,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-food-storage-containers",
     "type": "subcategory",
-    "title": "Cat Food Storage Containers | All About Pawz – Memphis",
-    "metaDescription": "Cat food storage containers in Memphis at All About Pawz — airtight bins that keep kibble fresh.",
+    "title": "Cat Food Storage Containers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat food storage containers in Memphis at UnSaid Memories — airtight bins that keep kibble fresh.",
     "h1": "Cat Food Storage Containers in Memphis, TN",
     "copyParagraphs": [
       "Kibble goes stale faster than most people think — especially in Memphis humidity, where an open bag loses crunch and aroma within weeks. Airtight storage containers fix that: gasket-sealed lids, food-grade materials, and sizes matched to how you buy. Buy the container for the bag size rather than the other way around — a 15-pound bag needs roughly a 20-quart bin, and a container that is too big just traps extra air. Look for BPA-free, food-grade plastics or stainless, and lids that latch rather than merely sit; clever cats learn to nose off a loose lid. Clear or labeled containers help in multi-pet homes where the cat's food and the dog's food look identical at 6 a.m. Keep the original bag inside the bin when you can — the lot number and feeding guide stay with the food. Pair with a measuring scoop from Cat Feeding Accessories, and browse Cat Bowls for the dishes the fresh food goes into."
@@ -2938,8 +2938,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-placemats",
     "type": "subcategory",
-    "title": "Cat Placemats | All About Pawz – Memphis",
-    "metaDescription": "Cat placemats at All About Pawz Memphis — catch kibble scatter and protect floors at mealtime.",
+    "title": "Cat Placemats | UnSaid Memories – Memphis",
+    "metaDescription": "Cat placemats at UnSaid Memories Memphis — catch kibble scatter and protect floors at mealtime.",
     "h1": "Cat Placemats in Memphis, TN",
     "copyParagraphs": [
       "Every cat has a signature mess: the kibble flung three feet, the water-bowl tsunami, the wet-food smear. A placemat contains it. This collection covers silicone, rubber, and washable fabric mats sized for single and double bowl setups. The spec that matters most is the lip — a raised edge actually traps water, while a flat mat merely decorates the spill. Silicone mats wipe clean and survive the dishwasher; fabric mats absorb but need laundering. Size the mat to the mess rather than the bowl: enthusiastic eaters need a mat twice as wide as the dish. Non-slip backing keeps the whole station from migrating across tile. It is a small purchase that saves your floors and your patience daily. Layer a placemat under any setup from Cat Bowls, and see Cat Feeding Accessories for the scoops and stands that complete the station. In multi-cat homes, give each cat its own mat — it defines personal dining space and makes it obvious whose bowl is whose at a glance. Rinse silicone mats in the sink weekly; dried wet food around the edges gets unpleasant fast."
@@ -2971,7 +2971,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-slow-feeders-licking-mats",
     "type": "subcategory",
-    "title": "Cat Slow Feeders & Licking Mats | All About Pawz – Memphis",
+    "title": "Cat Slow Feeders & Licking Mats | UnSaid Memories – Memphis",
     "metaDescription": "Slow feeders and licking mats for cats in Memphis — slow down speed-eaters and enrich meals.",
     "h1": "Cat Slow Feeders & Licking Mats in Memphis, TN",
     "copyParagraphs": [
@@ -3009,8 +3009,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/cat-water-fountains-waterers-accessories",
     "type": "subcategory",
-    "title": "Cat Water Fountains, Waterers & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Cat water fountains in Memphis at All About Pawz — flowing water that encourages healthy hydration.",
+    "title": "Cat Water Fountains, Waterers & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Cat water fountains in Memphis at UnSaid Memories — flowing water that encourages healthy hydration.",
     "h1": "Cat Water Fountains, Waterers & Accessories in Memphis, TN",
     "copyParagraphs": [
       "Cats are famously unimpressed by still water — and chronically under-hydrated because of it. Flowing-water fountains trigger the instinct to drink from moving sources, and this collection covers them in full: multi-stream fountains, quiet pumps, stainless and ceramic models, plus replacement filters, pumps, and cleaning kits. What to compare comes down to three things: noise level (a humming pump gets unplugged, which defeats the purpose), capacity (bigger reservoirs mean fewer refills), and filter cost and availability — the fountain is cheap, the filters are forever. Stainless and ceramic resist the slime that plastic grows; every fountain needs a full weekly scrub regardless. Place the fountain away from the food bowl — cats prefer water sources separated from their food, instinctively. Browse Cat Bowls for still-water dishes as backup, and read our water-fountain guide for setup and cleaning tips. Multi-cat households should run one fountain per three cats to avoid queues and keep water fresh for everyone. Keep a spare pump and filter set on hand; when a pump starts rattling at midnight, you will be glad the replacement is already in the cabinet."
@@ -3043,8 +3043,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/elevated-cat-bowls",
     "type": "subcategory",
-    "title": "Elevated Cat Bowls | All About Pawz – Memphis",
-    "metaDescription": "Elevated cat bowls in Memphis at All About Pawz — raised dishes for senior and arthritic cats.",
+    "title": "Elevated Cat Bowls | UnSaid Memories – Memphis",
+    "metaDescription": "Elevated cat bowls in Memphis at UnSaid Memories — raised dishes for senior and arthritic cats.",
     "h1": "Elevated Cat Bowls in Memphis, TN",
     "copyParagraphs": [
       "Eating from floor level asks a cat to fold its neck fully down — fine at two, uncomfortable at sixteen. Elevated bowls raise food and water to chest height on stands, easing the strain for senior, arthritic, or regurgitation-prone cats, and many younger cats simply eat more tidily from a raised dish. This collection includes single and double raised feeders in wood, metal, and bamboo. Height is the spec: the bowl rim should sit roughly at your cat's lower chest — too high and the cat stretches awkwardly, too low and nothing changes. Measure your cat standing, then match the stand. Stability matters as much as height: a top-heavy stand that tips during enthusiastic eating is worse than no stand at all. Look for non-slip feet and dishwasher-safe bowls. Pair with a Cat Placemats underneath, and browse Cat Bowls for replacement dishes that fit standard stands. If you have both a senior and a young cat, a double stand with one raised bowl and one floor bowl is not the answer — feed them at separate stations instead, so each eats at its own comfortable height without competition."
@@ -3077,8 +3077,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/feeding-accessories",
     "type": "subcategory",
-    "title": "Feeding Accessories for Cats | All About Pawz – Memphis",
-    "metaDescription": "Feeding accessories for cats at All About Pawz Memphis — scoops, stands, storage, and mealtime gear.",
+    "title": "Feeding Accessories for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Feeding accessories for cats at UnSaid Memories Memphis — scoops, stands, storage, and mealtime gear.",
     "h1": "Feeding Accessories for Cats in Memphis, TN",
     "copyParagraphs": [
       "The general feeding-gear shelf: measuring scoops, clip-on bowl holders, travel bowls, food scoops with bag clips, replacement parts, and storage helpers that fit any feeding setup. If Cat Feeding Accessories is the cat-specific boutique, this is the broader workshop — many items here work across species and setups, which matters in multi-pet homes. The highest-impact buys are unglamorous: a true measuring cup rather than a coffee mug, a clip that actually seals the food bag between pours, and a collapsible bowl that lives in the car for travel days. When comparing storage scoops, check the seal — a scoop that doubles as a bag clip keeps kibble fresher than a folded bag ever will. Build the station around bowls from Cat Bowls, keep the food in Cat Food Storage Containers, and put a placemat under all of it. Label everything in a multi-pet home — a piece of tape on each scoop with the pet's name prevents the 6 a.m. mix-up between cat kibble and dog kibble. Replace plastic scoops yearly; scratches harbor oils that turn rancid and put cats off their food."
@@ -3114,8 +3114,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/food-water-bowls",
     "type": "subcategory",
-    "title": "Food & Water Bowls for Cats | All About Pawz – Memphis",
-    "metaDescription": "Cat food and water bowl sets at All About Pawz Memphis — matched pairs and double diners.",
+    "title": "Food & Water Bowls for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Cat food and water bowl sets at UnSaid Memories Memphis — matched pairs and double diners.",
     "h1": "Food & Water Bowls for Cats in Memphis, TN",
     "copyParagraphs": [
       "Sometimes you do not want to assemble a feeding station piece by piece — you want the set. This collection gathers matched food-and-water bowl pairs, double-diner stands, and coordinated sets that put the whole mealtime setup in one box. It is the fastest path to a tidy feeding corner: matched heights, matched materials, one footprint. When choosing a set, check that both bowls are actually cat-sized — many generic pet sets are dog-scaled, with water bowls deep enough to soak whiskers. Removable bowls on a stand beat fixed ones for daily washing. And keep a spare: bowl sets live hard lives, and a chipped ceramic dish should be retired rather than glued. For single statement pieces or material-specific shopping, browse Cat Bowls; for the tech upgrade, see Automatic Cat Feeders. Everything here pairs with a Cat Placemats underneath. Keep a spare set on hand: bowls chip, glaze cracks, and stainless dents, and a backup pair means the feeding routine never pauses for a dishwasher cycle. Retire any bowl with cracked glaze or deep scratches, where bacteria can hide."
@@ -3152,8 +3152,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/health-focused-feeding-solutions",
     "type": "subcategory",
-    "title": "Health-Focused Feeding Solutions for Cats | All About Pawz – Memphis",
-    "metaDescription": "Health-focused cat feeding gear at All About Pawz Memphis — portion control, slow feeding, hydration.",
+    "title": "Health-Focused Feeding Solutions for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Health-focused cat feeding gear at UnSaid Memories Memphis — portion control, slow feeding, hydration.",
     "h1": "Health-Focused Feeding Solutions for Cats in Memphis, TN",
     "copyParagraphs": [
       "This shelf exists for one reason: the feeding setup is a health tool. Health-focused feeding solutions gather the gear that supports weight management, digestion, and hydration — portion-control feeders, slow-feeder bowls, elevated dishes for arthritic cats, and fountains for cats who will not drink enough still water. Shop it with a goal in mind. Managing weight? A programmable feeder plus a measuring scoop removes the guesswork that free-feeding creates. Speed-eater with digestive upset? A slow feeder from Cat Slow Feeders & Licking Mats changes the habit. Senior cat drinking less? A fountain from Cat Water Fountains, Waterers & Accessories often moves the needle. The gear works best alongside the right food — browse Shop Cat Food By Health Condition for diet pairings — and any persistent appetite, weight, or hydration change deserves a vet conversation. Small equipment changes, used consistently, add up to real results. Track what you change: note the start date when you introduce a new feeder or fountain, so you can connect improvements — better hydration, slower eating — to the specific change at your next vet visit."
@@ -3190,8 +3190,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/bowls-feeders/new-novelty",
     "type": "subcategory",
-    "title": "New & Novelty Cat Feeding Gear | All About Pawz – Memphis",
-    "metaDescription": "New and novelty cat feeding gear at All About Pawz Memphis — latest bowls, feeders, and fun finds.",
+    "title": "New & Novelty Cat Feeding Gear | UnSaid Memories – Memphis",
+    "metaDescription": "New and novelty cat feeding gear at UnSaid Memories Memphis — latest bowls, feeders, and fun finds.",
     "h1": "New & Novelty for Cats in Memphis, TN",
     "copyParagraphs": [
       "The new-arrivals shelf for the feeding department: latest bowl designs, just-released feeder tech, seasonal prints, and novelty pieces — the taco bowl, the color-accent dish, the feeder with a feature nobody asked for but everybody wants. It is worth browsing regularly; the practical hits (a better slow-feeder shape, a quieter fountain pump) land here first. Shop novelty the same way you shop everything else: check dishwasher-safety, stability, and whether the fun shape still functions as a bowl. Seasonal designs rotate out, so holiday patterns will not wait. Pair a new bowl with a fresh Cat Placemats for an instant station refresh, or gift a novelty feeder with treats from Cat Treats. For the proven classics, the full Cat Bowls & Feeders department holds every staple that earned its place over years of use. Novelty feeding gear sells through quickly and rarely returns, so do not wait on a seasonal design you love. And apply the 30-day test: if the novelty bowl is not earning its place after a month of daily use, the classics in the main department are waiting."
@@ -3227,8 +3227,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment",
     "type": "department",
-    "title": "Cat Carriers & Containment for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat carriers & containment for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Carriers & Containment for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat carriers & containment for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Carriers & Containment for Cats in Memphis, TN",
     "copyParagraphs": [
       "Nobody enjoys the vet run, but the right carrier makes it survivable — for you and the cat. Our carriers and containment department stocks hard-sided carriers that double as vet-exam trays (the top lifts off for exams with less drama), soft-sided carriers for calm travelers, airline-approved options for the jet-setting feline, and strollers for the cat who wants fresh air without the escape risk. Containment matters at home too: playpens give new kittens a safe zone while they learn the house, and baby gates sized for cats keep curious paws out of the laundry room. Tip from our groomers, who load and unload cats daily: leave the carrier out open in the living room for a week before any trip, tossed treats inside, so it reads as furniture instead of a trap. Pair with Cat Collars, Leashes & Harnesses for supervised adventure. Order online, pick up at 699 Waring Rd, and we'll help you size the carrier so your cat can stand and turn — Size the carrier for the cat's adult weight, not today's kitten — most owners buy twice because they bought small first. For two-cat homes, separate carriers prevent a stressed pair from turning on each other mid-trip. Look for seatbelt loops if the carrier rides in the car, and a privacy cover for cats who settle faster in the dark. Keep a familiar-smelling blanket inside permanently; scent continuity lowers stress more than any gadget. Practice short car rides before the big trip so the carrier predicts good things. the bare minimum for a humane ride."
@@ -3274,8 +3274,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-carriers",
     "type": "subcategory",
-    "title": "Cat Carriers | All About Pawz – Memphis",
-    "metaDescription": "Cat carriers in Memphis at All About Pawz — soft and hard carriers for vet trips and travel.",
+    "title": "Cat Carriers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat carriers in Memphis at UnSaid Memories — soft and hard carriers for vet trips and travel.",
     "h1": "Cat Carriers in Memphis, TN",
     "copyParagraphs": [
       "Every cat needs a carrier before it needs the vet — and the worst time to shop for one is the morning of the appointment. This collection focuses on transport: soft-sided carriers that squeeze under airplane seats, hard-shell carriers that hose clean after a carsick trip, and backpack styles for the adventurous. The decision that matters is top-loading versus front-loading. Top-loaders win for cats who brace all four paws against a front door; a carrier that opens from the top lets you lower the cat in instead of wrestling. Check weight ratings honestly — a \"large\" soft carrier still has a pound limit. Leave the carrier out at home with a familiar blanket inside (see Cat Blankets & Throws) so it reads as furniture rather than doom. For grooming visits, review what to bring to grooming; for containment at home rather than transport, see Cat Crates. Practice carrier loading before you need it: toss treats inside for a week so the carrier predicts good things. A cat that walks in voluntarily is a cat that does not need to be stuffed in at appointment time."
@@ -3312,8 +3312,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-carriers-crates-kennels",
     "type": "subcategory",
-    "title": "Cat Carriers, Crates & Kennels | All About Pawz – Memphis",
-    "metaDescription": "Cat carriers, crates, and kennels in Memphis at All About Pawz — safe transport for vet visits.",
+    "title": "Cat Carriers, Crates & Kennels | UnSaid Memories – Memphis",
+    "metaDescription": "Cat carriers, crates, and kennels in Memphis at UnSaid Memories — safe transport for vet visits.",
     "h1": "Cat Carriers, Crates & Kennels in Memphis, TN",
     "copyParagraphs": [
       "The complete containment collection: soft-sided carriers, hard-shell crates, wire kennels, and travel-ready options for vet visits, grooming appointments, moves, and emergencies. This is the page to start on if you are not sure which format you need. Rule of thumb: a carrier is for transport — vet trips, our grooming salon on Waring Road, travel days. A crate or kennel is for containment at home or in the car — recovery after surgery, introducing a new cat, or a safe space during a move. Size everything to the cat rather than the trip: your cat should stand, turn, and lie down comfortably, and bigger is not better for transport — a snug carrier feels safer to a nervous cat. Check airline dimensions before buying for flights. Browse Cat Carriers for transport-only options, Cat Crates for home containment, and keep a washable pad from Cat Mats & Pads inside whichever you choose."
@@ -3350,8 +3350,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-crates",
     "type": "subcategory",
-    "title": "Cat Crates | All About Pawz – Memphis",
-    "metaDescription": "Cat crates in Memphis at All About Pawz — wire and soft crates for recovery and introductions.",
+    "title": "Cat Crates | UnSaid Memories – Memphis",
+    "metaDescription": "Cat crates in Memphis at UnSaid Memories — wire and soft crates for recovery and introductions.",
     "h1": "Cat Crates in Memphis, TN",
     "copyParagraphs": [
       "Crates are not punishment — they are the recovery room, the introduction suite, and the safe harbor during a move. This collection covers wire crates with dividers, soft-sided pop-up crates, and multi-level condo-style crates that give a confined cat vertical space. Buy for the scenario: post-surgery recovery needs a single-level crate with room for a low-entry litter pan; introducing a new cat needs space for food, water, litter, and a hideaway; travel needs a crate that fits the vehicle. A crate should hold the litter box plus a bed with space to spare — if it only fits the cat, it is a carrier rather than a crate (see Cat Carriers). Line the floor with a washable pad from Cat Mats & Pads, add a hideaway for confidence, and keep the door open once trust builds so the crate becomes a chosen den rather than a cell. Cover three sides of the crate with a blanket during the first days; the den-like darkness lowers stress dramatically. Leave the front open once the cat is eating and using the box confidently inside."
@@ -3384,8 +3384,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-doors",
     "type": "subcategory",
-    "title": "Cat Doors | All About Pawz – Memphis",
-    "metaDescription": "Cat doors in Memphis at All About Pawz — interior pet doors giving cats private room access.",
+    "title": "Cat Doors | UnSaid Memories – Memphis",
+    "metaDescription": "Cat doors in Memphis at UnSaid Memories — interior pet doors giving cats private room access.",
     "h1": "Cat Doors in Memphis, TN",
     "copyParagraphs": [
       "The simplest household upgrade for a cat: its own door. Interior cat doors install in hollow-core interior doors, giving your cat private access to the laundry room, the litter closet, or its safe room — no more propped doors, no more dog following. This collection covers flap doors, brush-seal models, and locking versions with manual or magnetic controls for managing multi-cat access. Measure your cat's shoulder height and width before choosing a flap size; most interior doors accept a standard cat flap with basic tools in under an hour. For renters, consider a door-mounted panel that removes without damage. Locking flaps earn their keep in multi-cat homes — set one cat's safe room to in-only during introductions. Pair with a Cat Gates where you need a human-scale barrier too, or browse Cat Gates & Doors for the combined approach to household boundaries. Train with treats: prop the flap open at first and lure the cat through with a high-value reward, lowering the flap a little more each day. Most cats master a new cat door within a week."
@@ -3418,8 +3418,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-gates",
     "type": "subcategory",
-    "title": "Cat Gates | All About Pawz – Memphis",
-    "metaDescription": "Cat gates in Memphis at All About Pawz — pressure-mount and walk-through gates with cat doors.",
+    "title": "Cat Gates | UnSaid Memories – Memphis",
+    "metaDescription": "Cat gates in Memphis at UnSaid Memories — pressure-mount and walk-through gates with cat doors.",
     "h1": "Cat Gates in Memphis, TN",
     "copyParagraphs": [
       "A good pet gate is invisible when open and immovable when closed — and ideally, it lets the cat through while stopping the dog. This collection covers pressure-mounted gates for rentals, hardware-mounted gates for high-traffic doorways, and walk-through models with a built-in small pet door sized for cats. That cat door is the feature to prioritize in mixed households: it gives the cat 24/7 access to the litter room or its safe zone while the gate does its job against larger animals. Measure twice: doorway widths vary even within one house, and extension panels solve most mismatches. For stairwells, hardware-mounted is the only responsible choice. Pair gates with an interior Cat Doors where the cat needs independent access, or browse Cat Gates & Doors for combined solutions and the full Cat Carriers & Containment range. For the litter-room standoff, position the gate so the cat's small door faces away from the dog's line of sight — out of sight keeps the dog from camping the gate. Add a motion-activated light nearby so nighttime litter trips are never in the dark."
@@ -3455,8 +3455,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-gates-doors",
     "type": "subcategory",
-    "title": "Cat Gates & Doors | All About Pawz – Memphis",
-    "metaDescription": "Cat gates and doors in Memphis at All About Pawz — manage access room by room, pet by pet.",
+    "title": "Cat Gates & Doors | UnSaid Memories – Memphis",
+    "metaDescription": "Cat gates and doors in Memphis at UnSaid Memories — manage access room by room, pet by pet.",
     "h1": "Cat Gates & Doors in Memphis, TN",
     "copyParagraphs": [
       "Multi-pet homes run on boundaries: the dog stays out of the litter room, the new cat gets a slow introduction, the kitchen stays fur-free during dinner. This collection pairs the two tools that create those boundaries — pet gates for doorways and stairwells, and interior cat doors giving cats private access that humans and dogs do not get. Gates come pressure-mounted (no holes, easy to move) or hardware-mounted (rock solid for determined dogs); many include a small cat pass-through so the cat's route stays open while the dog's closes. Interior cat doors install in hollow-core doors in under an hour and end the era of propped-open doors. Measure your doorway before ordering — returns on wrong-size gates are the most common frustration in this category. Browse Cat Gates for gates alone, Cat Doors for pass-through doors, or the full Cat Carriers & Containment department for the rest. For introductions, pair the gate with scent swapping — feed the cats on opposite sides so the gate becomes associated with good things. Most cats accept a new gate within days when food is involved."
@@ -3493,8 +3493,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/cat-strollers",
     "type": "subcategory",
-    "title": "Cat Strollers | All About Pawz – Memphis",
-    "metaDescription": "Cat strollers in Memphis at All About Pawz — enclosed strollers for safe outdoor adventures.",
+    "title": "Cat Strollers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat strollers in Memphis at UnSaid Memories — enclosed strollers for safe outdoor adventures.",
     "h1": "Cat Strollers in Memphis, TN",
     "copyParagraphs": [
       "For the cat who watches the window like television, a stroller is the field trip. Enclosed pet strollers with mesh panels let leash-resistant or senior cats experience the neighborhood — the sounds, the smells, the breeze — without the risks of free roaming. This collection covers single and double strollers with safety tethers, storage baskets, and one-hand folds. The non-negotiables: a fully enclosed cabin (a cat that bolts mid-walk is a lost cat), interior tether clips as backup, and mesh fine enough to keep paws in and insects out. Test the fold before you buy — a stroller that fights you at the car door will not get used. Start with short, quiet routes; most cats need three or four outings to decide the stroller is safe. For car travel instead of walks, see Cat Carriers; for yard time at home, browse Outdoor Cat Enclosures. Bring treats on every outing and reward calm behavior at each new sound — the stroller becomes a treat dispenser on wheels, and most cats go from wary to eager within a handful of trips."
@@ -3526,8 +3526,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/carriers-containment/outdoor-cat-enclosures",
     "type": "subcategory",
-    "title": "Outdoor Cat Enclosures | All About Pawz – Memphis",
-    "metaDescription": "Outdoor cat enclosures in Memphis at All About Pawz — safe fresh-air space, or catios, for cats.",
+    "title": "Outdoor Cat Enclosures | UnSaid Memories – Memphis",
+    "metaDescription": "Outdoor cat enclosures in Memphis at UnSaid Memories — safe fresh-air space, or catios, for cats.",
     "h1": "Outdoor Cat Enclosures in Memphis, TN",
     "copyParagraphs": [
       "The catio compromise: all the sunshine, birds, and breezes with none of the traffic, predators, or lost-cat posters. Outdoor enclosures range from window-box perches to freestanding multi-level runs, and this collection covers the spectrum for Memphis yards, patios, and balconies. What to weigh is footprint versus ambition — even a small enclosure transforms an indoor cat's day, so do not skip it for lack of yard. Look for weather-resistant materials (Memphis humidity and summer sun destroy cheap mesh), a human-sized access door for cleaning, and a roof or shade panel — enclosures bake in direct afternoon sun. Anchor freestanding units; a startled cat hitting one wall can walk a light frame across a patio. Add a scratching post and a shaded pad from Cat Mats & Pads inside, and browse Cat Window Perches & Wall Shelves for the indoor half of the vertical life. Add enrichment inside the enclosure: a sturdy scratching post, a shaded lounging pad, and a bird feeder placed safely outside the mesh turn the catio from a pen into a destination your cat chooses daily."
@@ -3560,8 +3560,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/cleaners-waste-disposal",
     "type": "department",
-    "title": "Cat Cleaners & Waste Disposal for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat cleaners & waste disposal for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Cleaners & Waste Disposal for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat cleaners & waste disposal for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Cleaners & Waste Disposal for Cats in Memphis, TN",
     "copyParagraphs": [
       "Let's be honest: the litter box is the least glamorous part of cat ownership, and the right supplies make it the easiest. This department handles the whole cleanup side of cat life: enzymatic stain removers that actually break down urine proteins instead of masking them, odor neutralizers for the box area, litter mats that trap tracking before it hits your floors, and waste disposal systems with sealing bags so the trash can stops smelling like a litter box. Memphis humidity amplifies every odor, so we stock the heavy-duty neutralizers that work in real Southern summers. Pro tip: scoop daily, deep-clean the box monthly, and replace plastic boxes yearly — scratched plastic harbors odor no cleaner can fully remove. Pair with Cat Litter, Litter Boxes & Accessories for the full waste-management system. Our staff will happily talk you through the unglamorous details, because a clean box is a used box — and a used box Enzyme cleaners need dwell time — saturate the spot, cover it, and let the formula work for the full time on the label before blotting. For litter-box-area maintenance, a quick daily wipe of the surrounding floor plus a weekly wash of the mat keeps tracking under control. Keep a dedicated cleanup caddy near the box so supplies are always within reach. And in humid months, an air purifier near the box area helps more than extra fragrance ever will. Replace the litter-box-area mat when it stops trapping granules — worn mats just relocate the mess. keeps your cat off your rug."
@@ -3606,8 +3606,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/clothing-accessories",
     "type": "department",
-    "title": "Cat Clothing & Accessories for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat clothing & accessories for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Clothing & Accessories for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat clothing & accessories for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Clothing & Accessories for Cats in Memphis, TN",
     "copyParagraphs": [
       "Some cats tolerate a sweater. Some cats strut. Our clothing and accessories department is for both kinds — and for the practical in-between. Sweaters and coats keep hairless breeds and chilly seniors warm through a Memphis winter cold snap; bandanas add photo-day flair without a full wardrobe commitment; recovery suits protect post-surgery sites more comfortably than a cone; and costumes exist because Halloween happens and your cat will forgive you eventually. Fit matters more than fashion: measure chest and neck, size up for comfort, and skip anything that restricts movement or covers the litter-box zone. Not every cat is a clothing cat — if yours freezes like a statue, respect the verdict and stick with Cat Beds & Bedding warmth instead. For the fashion-forward, match a bandana to a fresh collar and you've got a look. Stop by 699 Waring Rd to try sizes in person, or order online and Start with short wear sessions indoors and watch body language: relaxed grooming means acceptance, flattened ears mean the outfit comes off. Avoid anything with small buttons, loose strings, or dangling parts a cat could chew off and swallow. For hairless breeds, a soft base layer also protects delicate skin from sun through windows. And remember — clothing never replaces brushing for long-haired cats; mats form under fabric faster than you'd think. For chilly seniors, a light sweater indoors can ease stiff joints on cold mornings — if the cat agrees to the terms. Keep first wear sessions short and always supervised. exchange freely if the fit isn't right."
@@ -3653,8 +3653,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/collars-leashes-harnesses",
     "type": "department",
-    "title": "Cat Collars, Leashes & Harnesses for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat collars, leashes & harnesses for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Collars, Leashes & Harnesses for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat collars, leashes & harnesses for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Collars, Leashes & Harnesses for Cats in Memphis, TN",
     "copyParagraphs": [
       "The leash-trained cat is Memphis' best-kept secret — patio sunbeams, supervised garden time, vet-visit safety. Start with a breakaway collar: it releases if snagged, which is the only safe collar design for a climbing animal. Add ID tags with your phone number — indoor cats escape, and a tag is the fastest way home. For outdoor adventures, harnesses in H-style or vest designs distribute pressure across the chest so a spooked cat can't slip out backwards; pair with a lightweight leash and introduce it indoors first, treat by treat. Our staff walks customers through fitting every week: two fingers under the harness, no chafing at the armpits, and patience measured in days, not minutes. Traveling with your cat? Combine a harness with a carrier for the safest vet and road trips. Browse the full assortment online, pick up at 699 Waring Rd, and ask us for a fitting — Check collar fit monthly — kittens grow fast, and weight changes shift the fit on adults. Replace any collar with frayed edges or a weakened breakaway clasp; a safety collar that can't release isn't safe. For harness training, start with five-minute indoor sessions and end before frustration builds; most cats accept a harness within one to two weeks of patient practice. Keep a spare breakaway collar on hand — they're designed to come off, which means they occasionally do. Engrave ID tags rather than hanging ones for cats — nothing to snag during an escape attempt. we'd rather spend ten minutes now than hear about an escape later."
@@ -3696,8 +3696,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions",
     "type": "department",
-    "title": "Flea & Tick Solutions for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse flea & tick solutions for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Flea & Tick Solutions for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse flea & tick solutions for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Flea & Tick Solutions for Cats in Memphis, TN",
     "copyParagraphs": [
       "Memphis fleas don't take winters off — our mild cold season just slows them down. Indoor cats get fleas too, riding in on dogs, on your pant legs, on a visiting friend's shoes. Our flea and tick solutions for cats include topical treatments, oral preventatives, flea collars, and home and yard sprays for the full assault — because treating the cat without treating the environment is a loop, not a solution. Critical safety note: never use dog flea products on cats. Some canine formulas contain ingredients that are toxic to felines, and this is one area where \"close enough\" can be dangerous. When in doubt, ask us or your vet before applying anything. Year-round prevention beats seasonal panic — set a monthly reminder and stay ahead of the cycle. If you're already seeing flea dirt, act fast: treat the cat, wash bedding on hot, and vacuum like you mean it. Pair with Cat Grooming & Bathing tools for the comb-through checks that catch problems early. Our groomers spot fleas daily — Treat every pet in the home simultaneously — untreated animals reinfest treated ones, and the cycle restarts. Wash all pet bedding weekly in hot water during an active problem, and vacuum carpets, rugs, and upholstery thoroughly, emptying the canister outside. Flea eggs fall off the cat into the environment, so the house is always part of the treatment plan. Keep prevention going through winter; Memphis rarely gets cold enough to break the flea life cycle outdoors. bring your questions to 699 Waring Rd."
@@ -3743,8 +3743,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-dewormers",
     "type": "subcategory",
-    "title": "Cat Dewormers | All About Pawz – Memphis",
-    "metaDescription": "Cat dewormers in Memphis at All About Pawz — broad-spectrum intestinal parasite treatment.",
+    "title": "Cat Dewormers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat dewormers in Memphis at UnSaid Memories — broad-spectrum intestinal parasite treatment.",
     "h1": "Cat Dewormers in Memphis, TN",
     "copyParagraphs": [
       "The internal half of parasite control: dewormers target roundworms, hookworms, and tapeworms — the intestinal parasites cats pick up from fleas, prey, soil, and (for kittens) their mothers. This collection covers broad-spectrum OTC dewormers in tablets, liquids, and topicals. Signs that suggest worms: visible segments near the tail, a pot-bellied kitten, weight loss despite good appetite, or vomiting — but many infestations are invisible, which is why kittens follow scheduled deworming protocols and outdoor hunters get periodic treatment. Tapeworms specifically ride in on fleas, so a tapeworm finding means the flea plan needs attention too (see Cat Flea & Tick Pills & Chews). Dose by weight, complete the full course, and confirm with your vet for kittens, pregnant cats, or heavy infestations — a fecal test identifies exactly what you are treating. For external parasites, browse the Flea & Tick Solutions for Cats department. Deworm all cats in the household simultaneously — parasites do not respect the treated cat's boundaries, and a single untreated housemate re-seeds everyone within weeks."
@@ -3777,7 +3777,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-fast-acting-flea-chews-pills",
     "type": "subcategory",
-    "title": "Cat Fast Acting Flea Chews & Pills | All About Pawz – Memphis",
+    "title": "Cat Fast Acting Flea Chews & Pills | UnSaid Memories – Memphis",
     "metaDescription": "Fast-acting flea chews and pills for cats in Memphis — starts killing fleas within hours.",
     "h1": "Cat Fast Acting Flea Chews & Pills in Memphis, TN",
     "copyParagraphs": [
@@ -3814,8 +3814,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-flea-prevention-collars",
     "type": "subcategory",
-    "title": "Cat Flea Prevention Collars | All About Pawz – Memphis",
-    "metaDescription": "Cat flea prevention collars in Memphis at All About Pawz — breakaway-safe collars for cats.",
+    "title": "Cat Flea Prevention Collars | UnSaid Memories – Memphis",
+    "metaDescription": "Cat flea prevention collars in Memphis at UnSaid Memories — breakaway-safe collars for cats.",
     "h1": "Cat Flea Prevention Collars in Memphis, TN",
     "copyParagraphs": [
       "Set it and forget it — for up to eight months: flea prevention collars release active ingredients steadily, offering long-duration protection without monthly dosing. This collection focuses on the safety-first side: breakaway collars designed to snap open if snagged, which is non-negotiable for cats — especially outdoor cats, climbers, and multi-level homes. Fit the collar properly: snug enough that two fingers fit beneath, loose enough to break away as designed; a too-loose collar is both ineffective and a snag risk. Collars suit cats that are hard to dose monthly and households that want continuous coverage, but they are not ideal for cats with collar sensitivities or neck irritation — monitor the skin underneath. For the long-duration collar deep-dive, see Cat Flea & Tick Collars; for monthly alternatives, browse Cat Flea & Tick Pills & Chews in the Flea & Tick Solutions for Cats department. Check the fit monthly — cats gain and lose weight, and collars do not adjust themselves. The two-finger rule applies on day one and day two hundred."
@@ -3851,8 +3851,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-flea-tick-collars",
     "type": "subcategory",
-    "title": "Cat Flea & Tick Collars | All About Pawz – Memphis",
-    "metaDescription": "Cat flea and tick collars in Memphis at All About Pawz — up to 8 months of continuous protection.",
+    "title": "Cat Flea & Tick Collars | UnSaid Memories – Memphis",
+    "metaDescription": "Cat flea and tick collars in Memphis at UnSaid Memories — up to 8 months of continuous protection.",
     "h1": "Cat Flea & Tick Collars in Memphis, TN",
     "copyParagraphs": [
       "The long game in collar form: these flea and tick collars deliver up to eight months of continuous protection — the appeal is obvious for owners tired of monthly dosing and for cats that are difficult to medicate. This collection focuses on the extended-wear segment: slow-release technology, water-resistant designs, and the safety engineering that matters. Breakaway or stretch-release mechanisms are essential — a collar that cannot release is a strangulation hazard, full stop. Check the release mechanism before buying, fit with the two-finger rule, and inspect the neck skin monthly for irritation. Eight months of protection still needs a calendar reminder for replacement day; set it when you put the collar on. Collars are excellent for the \"difficult to dose\" cat but not for every cat — topical sensitivities and collar-chewing housemates are reasons to choose another format. For the safety-first collar overview, see Cat Flea Prevention Collars; for monthly options, browse Flea Drops for Cats."
@@ -3884,8 +3884,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-flea-tick-house-yard-treatments",
     "type": "subcategory",
-    "title": "Cat Flea & Tick House & Yard Treatments | All About Pawz – Memphis",
-    "metaDescription": "Yard flea treatments safe for cats in Memphis — perimeter defense at All About Pawz.",
+    "title": "Cat Flea & Tick House & Yard Treatments | UnSaid Memories – Memphis",
+    "metaDescription": "Yard flea treatments safe for cats in Memphis — perimeter defense at UnSaid Memories.",
     "h1": "Cat Flea & Tick House & Yard Treatments in Memphis, TN",
     "copyParagraphs": [
       "The outdoor perimeter: yard treatments — granules, sprays, and yard foggers — target the fleas, ticks, and larvae living in grass, mulch, and shady beds where cats roam and where wildlife drops new fleas nightly. This collection focuses on the yard side of the environmental battle, with cat-safe usage directions front and center. The protocol: treat shady, moist areas where fleas thrive (not the whole lawn indiscriminately), keep cats off treated areas until dry per label, and time applications for Memphis's long season — spring through late fall, not just summer. Yard treatment without on-pet prevention still leaves the cat exposed; indoor treatment without yard work leaves the source intact. The complete system is all three: pet, house, yard. For the indoor half, see Cat House & Yard Flea Treatments; for on-pet protection, browse Cat Flea & Tick Medicine. Mow before treating the yard — short grass lets granules and sprays reach the soil where flea larvae develop, instead of sitting on top of tall blades doing nothing."
@@ -3917,8 +3917,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-flea-tick-pills-chews",
     "type": "subcategory",
-    "title": "Cat Flea & Tick Pills & Chews | All About Pawz – Memphis",
-    "metaDescription": "Cat flea and tick pills and chews in Memphis at All About Pawz — oral monthly prevention.",
+    "title": "Cat Flea & Tick Pills & Chews | UnSaid Memories – Memphis",
+    "metaDescription": "Cat flea and tick pills and chews in Memphis at UnSaid Memories — oral monthly prevention.",
     "h1": "Cat Flea & Tick Pills & Chews in Memphis, TN",
     "copyParagraphs": [
       "No greasy spot, no collar, no bath required: oral flea and tick preventives come as flavored chews or pills given monthly, working systemically to kill fleas and ticks when they bite. This collection covers the oral preventive range for cats. The advantages are practical — nothing to wear off in rain or wash off in a bath, no residue on furniture or hands, and ideal for cats who lose collars or react to topicals. The challenge is administration: some cats take a flavored chew like a treat, others need pilling technique (a pill pocket or a swift, confident placement). Dose strictly by weight and on schedule — a missed month in Memphis's long flea season is an open door. Never use dog oral preventives for cats; formulations and doses differ. For rapid knockdown of an active infestation, see Cat Fast Acting Flea Chews & Pills; for topicals, browse Flea Drops for Cats."
@@ -3950,8 +3950,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/cat-house-yard-flea-treatments",
     "type": "subcategory",
-    "title": "Cat House & Yard Flea Treatments | All About Pawz – Memphis",
-    "metaDescription": "House and yard flea treatments in Memphis at All About Pawz — break the flea life cycle.",
+    "title": "Cat House & Yard Flea Treatments | UnSaid Memories – Memphis",
+    "metaDescription": "House and yard flea treatments in Memphis at UnSaid Memories — break the flea life cycle.",
     "h1": "Cat House & Yard Flea Treatments in Memphis, TN",
     "copyParagraphs": [
       "Treating the cat without treating the environment is bailing water with a hole in the bucket — 95% of a flea infestation lives in the home and yard as eggs, larvae, and pupae. This collection covers the indoor side: carpet and upholstery sprays, room foggers, and premise treatments that break the life cycle where the cat lives. The protocol that works: treat the pet, treat the house, wash all bedding in hot water, vacuum thoroughly (and discard the bag or empty the canister outside — vibration stimulates pupae to hatch, so vacuum again in two weeks). Keep cats out of treated rooms until dry and per label directions. One treatment rarely finishes the job; flea pupae resist chemicals, so plan a second round. For the outdoor perimeter, see Cat Flea & Tick House & Yard Treatments; for on-pet treatment, browse Flea Drops for Cats. Vacuum the day before treating, not after — the vibration draws pupae out of their protective cocoons and into the vulnerable stages the treatment actually kills."
@@ -3983,8 +3983,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-combs-for-cats",
     "type": "subcategory",
-    "title": "Flea Combs for Cats | All About Pawz – Memphis",
-    "metaDescription": "Flea combs for cats in Memphis at All About Pawz — detect fleas and flea dirt early.",
+    "title": "Flea Combs for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Flea combs for cats in Memphis at UnSaid Memories — detect fleas and flea dirt early.",
     "h1": "Flea Combs for Cats in Memphis, TN",
     "copyParagraphs": [
       "The earliest warning system you can own: a fine-toothed flea comb pulled through the coat traps adult fleas and reveals \"flea dirt\" — the dark specks that turn reddish on a damp paper towel, confirming fleas before you ever see one. This collection covers flea combs in metal and sturdy plastic, plus illuminated models that make tiny pests easier to spot. Technique: comb against the grain around the neck, base of tail, and belly where fleas congregate; dip the comb in soapy water between passes to trap what you catch. A flea comb does not treat an infestation — it diagnoses one, monitors treatment progress, and gives immediate relief by physically removing fleas during combing sessions. Every cat household should own one; it is the cheapest diagnostic in pet care. For treatment once you find evidence, see Flea Drops for Cats; for the full prevention range, browse Cat Flea & Tick Medicine."
@@ -4016,8 +4016,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-drops-for-cats",
     "type": "subcategory",
-    "title": "Flea Drops for Cats | All About Pawz – Memphis",
-    "metaDescription": "Flea drops for cats in Memphis at All About Pawz — monthly topical prevention, easy to apply.",
+    "title": "Flea Drops for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Flea drops for cats in Memphis at UnSaid Memories — monthly topical prevention, easy to apply.",
     "h1": "Flea Drops for Cats in Memphis, TN",
     "copyParagraphs": [
       "The classic monthly preventive: topical flea drops applied to the skin between the shoulder blades, spreading through the skin's oils to kill fleas and ticks for a full month. This collection covers the monthly topical range — the format most cat owners know best. Application technique decides effectiveness: part the fur to bare skin (drops on fur do not absorb), apply the full dose in one spot the cat cannot lick, and keep the cat dry per label directions afterward. Dose strictly by weight — never split a large-cat dose between two small cats. In Memphis's near-year-round flea season, monthly consistency matters more than brand loyalty; set a phone reminder. Cat-specific formulas only — dog topicals containing permethrin are fatally toxic to cats. For formula-focused options (fast-dry, waterproof), see Topical Flea Drops for Cats; for oral alternatives, browse Cat Flea & Tick Pills & Chews. Apply in the evening when the cat is settling down — less activity means less chance of the cat rubbing the application site on furniture before it absorbs."
@@ -4049,8 +4049,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-shampoo-for-cats",
     "type": "subcategory",
-    "title": "Flea Shampoo for Cats | All About Pawz – Memphis",
-    "metaDescription": "Flea shampoo for cats in Memphis at All About Pawz — immediate relief from active fleas.",
+    "title": "Flea Shampoo for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Flea shampoo for cats in Memphis at UnSaid Memories — immediate relief from active fleas.",
     "h1": "Flea Shampoo for Cats in Memphis, TN",
     "copyParagraphs": [
       "When the fleas are on the cat right now: flea shampoos kill adult fleas on contact during the bath, giving immediate relief while longer-term prevention takes over. This collection covers cat-safe flea shampoos — a critical qualifier, since many dog flea shampoos contain permethrin, which is fatally toxic to cats. The honest framing: shampoo is a reset button, not a prevention plan. It kills what is on the cat today and does nothing about the eggs in the carpet or the fleas that jump on tomorrow — always pair it with a monthly preventive from Flea Drops for Cats or Cat Flea & Tick Pills & Chews. Bathing technique matters: lather the neck first to block fleas fleeing to the head, leave the shampoo on for the full label contact time, and rinse thoroughly. Kittens and seniors need extra gentleness — warm room, quick efficient bath. Our groomers at the Waring Road salon can handle the bath if home bathing is a battle."
@@ -4083,8 +4083,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-sprays-for-cats",
     "type": "subcategory",
-    "title": "Flea Sprays for Cats | All About Pawz – Memphis",
-    "metaDescription": "Flea sprays for cats in Memphis at All About Pawz — on-pet sprays for fast flea control.",
+    "title": "Flea Sprays for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Flea sprays for cats in Memphis at UnSaid Memories — on-pet sprays for fast flea control.",
     "h1": "Flea Sprays for Cats in Memphis, TN",
     "copyParagraphs": [
       "The direct-application option: on-pet flea sprays are misted onto the coat to kill fleas on contact — useful for spot treatment, for cats between monthly doses, and for quick knockdown when you find fleas during a combing session. This collection covers cat-safe on-pet sprays. Technique: spray against the grain at the recommended distance, avoid eyes and mouth, and let the coat dry naturally — most cats dislike the sensation and the sound, so work calmly and quickly. As with shampoo, sprays are a tactical tool rather than a strategy; lasting protection comes from monthly preventives like Flea Drops for Cats. Check the label for kitten age minimums and never use dog sprays on cats. For treating the home environment rather than the cat, see the second spray collection Flea Sprays for Cats; for the full prevention lineup, browse the Flea & Tick Solutions for Cats department. Keep a towel handy during application — most cats shake off mid-spray, and the towel catches the overspray before it reaches the curtains. Quick, calm, done."
@@ -4120,7 +4120,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-sprays-for-cats-2",
     "type": "subcategory",
-    "title": "Home Flea Sprays for Cat Households | All About Pawz – Memphis",
+    "title": "Home Flea Sprays for Cat Households | UnSaid Memories – Memphis",
     "metaDescription": "Home flea sprays for cat households in Memphis — premise sprays for carpets and upholstery.",
     "h1": "Flea Sprays for Cats in Memphis, TN",
     "copyParagraphs": [
@@ -4153,8 +4153,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/flea-tick-prescription-medications",
     "type": "subcategory",
-    "title": "Flea & Tick Prescription Medications | All About Pawz – Memphis",
-    "metaDescription": "Prescription flea and tick medications for cats in Memphis — vet-strength protection at All About Pawz.",
+    "title": "Flea & Tick Prescription Medications | UnSaid Memories – Memphis",
+    "metaDescription": "Prescription flea and tick medications for cats in Memphis — vet-strength protection at UnSaid Memories.",
     "h1": "Flea & Tick Prescription Medications for Cats in Memphis, TN",
     "copyParagraphs": [
       "The heavy artillery, dispensed with veterinary oversight: prescription flea and tick medications include the newest-generation preventives — longer-acting topicals, prescription-only orals, and combination products that also cover ear mites, roundworms, or heartworm. This collection is where you land when OTC options have not solved the problem, when your cat needs broader parasite coverage, or when your vet specifically recommends a prescription product. The prescription requirement is a feature: it means a vet has assessed your cat's weight, health, and parasite exposure and matched the product accordingly. Bring the prescription (or have your vet send it), dose exactly as directed, and keep the schedule — prescription products fail the same way OTC ones do, through missed doses. For over-the-counter preventives, browse Cat Flea & Tick Pills & Chews and Flea Drops for Cats; for the seasonal strategy, read our MidSouth flea-and-tick guide. Ask your vet about combination products at the annual visit — one product covering fleas, ticks, and intestinal parasites simplifies the whole calendar into a single monthly date."
@@ -4190,8 +4190,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/flea-tick-solutions/topical-flea-drops-for-cats",
     "type": "subcategory",
-    "title": "Topical Flea Drops for Cats | All About Pawz – Memphis",
-    "metaDescription": "Topical flea drops for cats in Memphis — waterproof, fast-dry formulas at All About Pawz.",
+    "title": "Topical Flea Drops for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Topical flea drops for cats in Memphis — waterproof, fast-dry formulas at UnSaid Memories.",
     "h1": "Topical Flea Drops for Cats in Memphis, TN",
     "copyParagraphs": [
       "The formula-focused topical shelf: this collection spotlights what is inside the tube — waterproof formulas for cats that get bathed or brave the rain, fast-dry options for multi-pet homes where grooming between cats is a concern, and combination topicals that add ear-mite or intestinal-parasite coverage. If Flea Drops for Cats is the general monthly range, this is where you compare active ingredients and pick the chemistry that fits your household. In multi-cat homes, fast-dry matters — a still-wet application site invites a housemate's grooming tongue, so separate cats until dry regardless of formula. Waterproof does not mean bath-proof immediately; respect the label's drying window before any bath. The fundamentals do not change: cat-specific only (never dog products — permethrin is fatally toxic to cats), dosed by weight, applied to bare skin monthly. For oral alternatives, see Cat Flea & Tick Pills & Chews. Part the fur in two spots and split the dose between them for thick-coated cats — double the skin contact means better absorption through all that fur."
@@ -4223,8 +4223,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food",
     "type": "department",
-    "title": "Cat Food for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat food for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Food for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat food for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Food for Cats in Memphis, TN",
     "copyParagraphs": [
       "Cats are obligate carnivores, which makes food shopping refreshingly simple: meat first, always. Our cat food department stocks dry food for graze-all-day cats, wet food for hydration and picky palates, kitten formulas for the under-one crowd, senior recipes for the golden years, and specialty diets for sensitive stomachs and weight management. Because cats evolved as desert animals, many don't drink enough — mixing wet food into the rotation is the easiest hydration upgrade you can make, and our staff will happily talk ratios. Transitioning foods? Do it over seven to ten days to avoid a hunger strike and an upset stomach; we can map the schedule for your cat. Memphis shoppers also ask us about bulk and subscription-style buying for multi-cat homes — yes, we can help with that in store. Pair every diet with Cat Bowls & Feeders sized for whisker comfort and Cat Treats for training and bonding. Order online, pick up at 699 Waring Rd, and tell us your cat's age, weight, and quirks — Read the guaranteed analysis, not just the marketing: named meat or meat meal should lead the ingredient list, and the food should carry an AAFCO statement for your cat's life stage. Kittens need calorie-dense food fed in multiple small meals; seniors often do better on highly digestible formulas with joint support. If your cat grazes, measure the day's portion each morning instead of topping off the bowl — you'll notice appetite changes sooner. And always transition gradually; cats protest sudden change with hunger strikes. we'll narrow the wall of options to the three that actually fit."
@@ -4275,8 +4275,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/cat-broths-toppers",
     "type": "subcategory",
-    "title": "Cat Broths & Toppers | All About Pawz – Memphis",
-    "metaDescription": "Cat broths and food toppers in Memphis at All About Pawz — add moisture and flavor to any meal.",
+    "title": "Cat Broths & Toppers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat broths and food toppers in Memphis at UnSaid Memories — add moisture and flavor to any meal.",
     "h1": "Cat Broths & Toppers in Memphis, TN",
     "copyParagraphs": [
       "The picky-eater toolkit and the hydration helper in one shelf. Broths, gravies, and meal toppers add aroma, moisture, and flavor to kibble or wet food — which makes them the first thing to try when a cat goes off its food, needs more water intake, or is transitioning between diets. This collection includes pour-over broths, freeze-dried raw toppers, and lickable gravies. Two usage notes: toppers are complements rather than complete meals — check the label, since most are formulated for intermittent feeding and should not unbalance the main diet. And portion them; a topper-heavy bowl can quietly double daily calories. For transitioning foods, a familiar topper on the new kibble smooths the switch (see our 7-day transition guide). Pair with Wet Cat Food for maximum moisture, or browse Dry Cat Food & Kibble for the base the topper dresses up. For the truly stubborn, warm the broth slightly — aroma rises with temperature and can tip a hesitant cat into eating. Discard any uneaten topped food within a couple of hours, especially in warm weather."
@@ -4313,8 +4313,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/dry-cat-food-kibble",
     "type": "subcategory",
-    "title": "Dry Cat Food & Kibble | All About Pawz – Memphis",
-    "metaDescription": "Dry cat food and kibble in Memphis at All About Pawz — everyday nutrition, all life stages.",
+    "title": "Dry Cat Food & Kibble | UnSaid Memories – Memphis",
+    "metaDescription": "Dry cat food and kibble in Memphis at UnSaid Memories — everyday nutrition, all life stages.",
     "h1": "Dry Cat Food & Kibble in Memphis, TN",
     "copyParagraphs": [
       "The everyday staple: dry cat food is economical, easy to portion, and the backbone of most feeding routines — especially in automatic feeders. This collection spans kitten, adult, and senior formulas across protein sources and price points. What actually differentiates one kibble from another: the named animal protein at the top of the ingredient list, the life-stage formulation (kitten kibble is calorie- and mineral-dense for growth), and kibble size relative to your cat's mouth. Store it right — an opened bag in Memphis humidity stales quickly, so decant into airtight Cat Food Storage Containers and respect the best-by date. Transition gradually over a week when switching brands; abrupt changes are the top cause of digestive upset we hear about. Learn to read the label before you compare, then browse Wet Cat Food if you want to add moisture to the routine. Buy the smallest bag your household finishes within six weeks of opening; kibble's fats oxidize once exposed to air, and a stale bag is a common reason cats mysteriously go off a food they used to love."
@@ -4351,8 +4351,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/fresh-frozen-freeze-dried-cat-food",
     "type": "subcategory",
-    "title": "Fresh, Frozen, & Freeze-Dried Cat Food | All About Pawz – Memphis",
-    "metaDescription": "Fresh, frozen, and freeze-dried cat food in Memphis — minimally processed nutrition at All About Pawz.",
+    "title": "Fresh, Frozen, & Freeze-Dried Cat Food | UnSaid Memories – Memphis",
+    "metaDescription": "Fresh, frozen, and freeze-dried cat food in Memphis — minimally processed nutrition at UnSaid Memories.",
     "h1": "Fresh, Frozen, & Freeze-Dried Cat Food in Memphis, TN",
     "copyParagraphs": [
       "For shoppers who read ingredient lists like menus: fresh, frozen, and freeze-dried foods offer minimally processed nutrition with short, recognizable ingredient panels. Fresh and frozen options arrive gently cooked or raw-formulated and need freezer or fridge space; freeze-dried gives you the same ingredient philosophy shelf-stable, rehydrated with water at serving time. Know the handling before you buy — raw-formulated foods demand the same hygiene as handling raw meat: wash hands, wash bowls, and do not leave it sitting out. Freeze-dried is the low-commitment entry point: use it as a full meal or crumble it as a topper over kibble. Cost per day runs higher than kibble, so many households mix — freeze-dried topper on a quality dry base. Compare the formats in our wet-vs-dry-vs-raw guide, and browse Dry Cat Food & Kibble for the everyday counterpart. Start with freeze-dried as a topper before committing to a full fresh-food routine — it tests your cat's enthusiasm and your tolerance for the prep without a freezer overhaul. Many cats vote with dramatically cleaner bowls."
@@ -4385,8 +4385,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/highest-quality-cat-food",
     "type": "subcategory",
-    "title": "Highest Quality Cat Food | All About Pawz – Memphis",
-    "metaDescription": "Premium cat food in Memphis at All About Pawz — top-tier nutrition for discerning cat parents.",
+    "title": "Highest Quality Cat Food | UnSaid Memories – Memphis",
+    "metaDescription": "Premium cat food in Memphis at UnSaid Memories — top-tier nutrition for discerning cat parents.",
     "h1": "Highest Quality Cat Food in Memphis, TN",
     "copyParagraphs": [
       "The top shelf, curated: this collection gathers the premium tier of cat food — brands built on named animal proteins, transparent sourcing, rigorous feeding trials, and manufacturing standards a notch above the mainstream. \"Premium\" is unregulated marketing on most bags, so shop the signals that actually correlate with quality: named proteins rather than vague \"meat meal\" leading the ingredient list, an AAFCO nutritional adequacy statement for the right life stage, and companies that publish full nutrient profiles and employ nutritionists. Price per bag is the wrong comparison — calculate cost per day using the feeding guide, since nutrient-dense foods feed smaller portions. If you are upgrading from grocery-store kibble, transition over 7–10 days. Learn what the label really tells you, then compare across formats in Dry Cat Food & Kibble and Wet Cat Food. Ask brands for their full nutrient profiles and feeding-trial data; premium companies publish them willingly. Transparency is the real luxury credential — marketing copy is cheap, but a published typical analysis is not."
@@ -4423,8 +4423,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/kitten-milk-replacer-formula",
     "type": "subcategory",
-    "title": "Kitten Milk Replacer & Formula | All About Pawz – Memphis",
-    "metaDescription": "Kitten milk replacer and formula in Memphis at All About Pawz — nutrition for orphaned kittens.",
+    "title": "Kitten Milk Replacer & Formula | UnSaid Memories – Memphis",
+    "metaDescription": "Kitten milk replacer and formula in Memphis at UnSaid Memories — nutrition for orphaned kittens.",
     "h1": "Kitten Milk Replacer & Formula in Memphis, TN",
     "copyParagraphs": [
       "For orphaned or rejected kittens, the right formula is genuinely life-saving — and the wrong one (cow's milk, improvised recipes) can be dangerous. This collection carries kitten milk replacers formulated to mimic queen's milk, plus nursing bottles and feeding supplies. Critical handling notes: mix exactly to the package ratio, serve warm rather than hot, and feed on the kitten's stomach — never on its back, which risks aspiration. Newborns eat every 2–3 hours around the clock, including nights; weigh daily, because steady gain is the report card. This is one category where a vet or experienced foster mentor should be in the loop from day one — if a kitten will not eat, fades, or is not eliminating with stimulation, that is urgent. Once weaned, transition to a kitten formula from Dry Cat Food & Kibble or Wet Cat Food, and see our kitten diet finder for the growth-stage roadmap."
@@ -4461,7 +4461,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/shop-cat-food-by-dietary-preference",
     "type": "subcategory",
-    "title": "Shop Cat Food By Dietary Preference | All About Pawz – Memphis",
+    "title": "Shop Cat Food By Dietary Preference | UnSaid Memories – Memphis",
     "metaDescription": "Shop cat food by dietary preference in Memphis — grain-free, limited ingredient, natural options.",
     "h1": "Shop Cat Food By Dietary Preference in Memphis, TN",
     "copyParagraphs": [
@@ -4499,7 +4499,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/shop-cat-food-by-health-condition",
     "type": "subcategory",
-    "title": "Shop Cat Food By Health Condition | All About Pawz – Memphis",
+    "title": "Shop Cat Food By Health Condition | UnSaid Memories – Memphis",
     "metaDescription": "Cat food by health condition in Memphis — urinary, kidney, weight, and digestive support formulas.",
     "h1": "Shop Cat Food By Health Condition in Memphis, TN",
     "copyParagraphs": [
@@ -4533,8 +4533,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/shop-cat-food-by-life-stage",
     "type": "subcategory",
-    "title": "Shop Cat Food By Life Stage | All About Pawz – Memphis",
-    "metaDescription": "Cat food by life stage in Memphis at All About Pawz — kitten, adult, and senior formulas.",
+    "title": "Shop Cat Food By Life Stage | UnSaid Memories – Memphis",
+    "metaDescription": "Cat food by life stage in Memphis at UnSaid Memories — kitten, adult, and senior formulas.",
     "h1": "Shop Cat Food By Life Stage in Memphis, TN",
     "copyParagraphs": [
       "Kittens, adults, and seniors are running different nutritional software — feeding all three the same bag misses each of them somewhere. This is the browse-by-age view: kitten formulas dense in calories, protein, and minerals for growth; adult maintenance for the long middle; senior recipes adjusted for aging kidneys, joints, and waistlines. The transitions matter as much as the formulas: kittens move to adult food around twelve months (large breeds later), and the senior switch typically lands around age seven to ten depending on the cat — your vet can pinpoint it. Switch foods gradually over a week at each life-stage change; the digestive system does not love surprises. Not sure where your rescue falls? Our kitten diet finder and adult cat diet finder walk through it. Then browse the format you prefer: Dry Cat Food & Kibble, Wet Cat Food, or Fresh, Frozen, & Freeze-Dried. In multi-age homes, feed cats separately — the kitten will steal the senior's food and vice versa, and neither ends up on the right nutrition. Separate rooms at mealtimes solve it completely."
@@ -4579,8 +4579,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/veterinary-diet-cat-food",
     "type": "subcategory",
-    "title": "Veterinary Diet Cat Food | All About Pawz – Memphis",
-    "metaDescription": "Veterinary diet cat food in Memphis at All About Pawz — therapeutic nutrition, vet-guided feeding.",
+    "title": "Veterinary Diet Cat Food | UnSaid Memories – Memphis",
+    "metaDescription": "Veterinary diet cat food in Memphis at UnSaid Memories — therapeutic nutrition, vet-guided feeding.",
     "h1": "Veterinary Diet Cat Food in Memphis, TN",
     "copyParagraphs": [
       "Therapeutic nutrition prescribed for diagnosed conditions — kidney disease, urinary crystals, food-responsive digestive disease, and other cases where diet is genuinely medical. These formulas are engineered around specific nutrient profiles (restricted phosphorus, controlled magnesium, hydrolyzed proteins) that over-the-counter food cannot legally or practically replicate. Because they are medical tools, they belong in a vet-guided plan: the right formula, the right duration, and rechecks to confirm it is working. If your vet has prescribed one, buy the exact formula and feed it exclusively — mixing in regular food or treats can undo the therapeutic effect. Keep the prescription current and transition onto the diet gradually so your cat actually eats it; a therapeutic diet only works if it is consumed. For everyday condition-support formulas that do not require a prescription, browse Shop Cat Food By Health Condition in the Cat Food department. Store therapeutic diets exactly as directed and watch expiration dates closely; the precise nutrient profiles these formulas depend on degrade with heat, humidity, and age. Fresh bag, sealed container, consistent feeding."
@@ -4613,8 +4613,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/food/wet-cat-food",
     "type": "subcategory",
-    "title": "Wet Cat Food | All About Pawz – Memphis",
-    "metaDescription": "Wet cat food in Memphis at All About Pawz — hydrating cans, pouches, and pâtés cats love.",
+    "title": "Wet Cat Food | UnSaid Memories – Memphis",
+    "metaDescription": "Wet cat food in Memphis at UnSaid Memories — hydrating cans, pouches, and pâtés cats love.",
     "h1": "Wet Cat Food in Memphis, TN",
     "copyParagraphs": [
       "The hydration hero: wet food is roughly 75–80% water, which makes it the easiest dietary upgrade for cats who do not drink enough — and most cats do not. This collection covers pâtés, shreds, minced, and gravy-heavy styles in cans and pouches, across kitten, adult, and senior formulas. Texture is the whole game with cats: a pâté devotee may starve beside a bowl of shreds, so buy small quantities across textures before committing to a case. Practical notes: refrigerate opened cans, serve at room temperature (cold food gets rejected), and do not leave wet food out more than a couple of hours — Memphis heat shortens that window. Cost per day exceeds kibble, so many households split the difference: wet for one meal, dry for the other. Compare formats in our wet-vs-dry guide, and browse Cat Broths & Toppers to make any can irresistible. For the cat that grazes, serve smaller portions more often rather than one big can left out all day — freshness drives acceptance, and a newly opened pouch at dinner beats a dried-out morning serving."
@@ -4647,8 +4647,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers",
     "type": "department",
-    "title": "Cat Furniture & Scratchers for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat furniture & scratchers for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Furniture & Scratchers for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat furniture & scratchers for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Furniture & Scratchers for Cats in Memphis, TN",
     "copyParagraphs": [
       "A cat without a scratcher is a cat redecorating your furniture — give them better options and they'll take them. Our furniture and scratchers department is built around feline instincts: climb high, scratch deep, perch with a view. Cat trees from compact two-tier models to floor-to-ceiling climbers, scratching posts wrapped in real sisal, cardboard scratchers for the horizontal scratchers, and window perches for professional bird-watchers. Placement beats price: put a scratcher next to the couch corner they already use, sprinkle catnip, and reward the first scratch like they won something. Apartment living in Memphis? Go vertical — a tall tree in one corner satisfies the climbing instinct that a whole room of floor toys can't. Multi-cat homes need one scratching station per cat, minimum. Pair with Cat Beds & Bedding for the full nap-and-play setup, and see Cat Toys for the interactive play that tires them out before bedtime. We assemble and advise in store — stop by 699 Waring Rd and Stability is the spec that matters most: a wobbling tree teaches cats to distrust it, so look for wide bases and wall anchors on tall models. Sisal wears longer than carpet for scratching surfaces, and replaceable scratch pads extend a tree's life by years. For kittens, start with a shorter tree and upgrade as confidence grows. Place furniture near windows where possible — the combination of height and a view is the single most enriching setup for an indoor cat. Dust and vacuum perches monthly; cat trees collect fur fast. we'll help you plan the layout."
@@ -4698,8 +4698,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cardboard-scratch",
     "type": "subcategory",
-    "title": "Cardboard Cat Scratchers | All About Pawz – Memphis",
-    "metaDescription": "Cardboard cat scratchers in Memphis at All About Pawz — affordable horizontal scratching cats love.",
+    "title": "Cardboard Cat Scratchers | UnSaid Memories – Memphis",
+    "metaDescription": "Cardboard cat scratchers in Memphis at UnSaid Memories — affordable horizontal scratching cats love.",
     "h1": "Cardboard Scratch for Cats in Memphis, TN",
     "copyParagraphs": [
       "The humble champion of cat furniture: corrugated cardboard scratchers are cheap, replaceable, and — for a huge percentage of cats — preferred over every expensive post in the house. This collection covers flat pads, angled loungers, and sculptural scratchers in dense, high-quality corrugate. Density is the quality signal: tightly packed cardboard lasts months; loose, airy stuff shreds in a weekend. Loungers that double as napping spots earn their floor space twice. Expect mess — cardboard scratching produces confetti, so place these where a quick sweep is easy, and keep a spare: a fully shredded scratcher that is still out teaches the cat that destroyed things are acceptable. Many cats prefer horizontal scratching exclusively; watch yours before investing in tall posts. For vertical options, see Scratching Posts; for the combined approach, browse Cat Scratching Posts & Cardboard. Flip cardboard scratchers when one side wears down — most have months of life on the reverse. Sprinkle the corrugation with catnip after flipping; the fresh scent plus fresh texture reads as a brand-new toy."
@@ -4731,8 +4731,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-condos-covered-beds",
     "type": "subcategory",
-    "title": "Cat Condos & Covered Beds | All About Pawz – Memphis",
-    "metaDescription": "Cat condos and covered beds in Memphis at All About Pawz — multi-level hideouts with scratching.",
+    "title": "Cat Condos & Covered Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Cat condos and covered beds in Memphis at UnSaid Memories — multi-level hideouts with scratching.",
     "h1": "Cat Condos & Covered Beds in Memphis, TN",
     "copyParagraphs": [
       "The studio apartment of cat furniture: condos stack a hideaway, a scratching surface, and a perch into one footprint. This collection covers carpeted and faux-fur condos from compact two-level cubes to tall multi-hideout towers, plus covered beds that mount at height. Shop by your cat's habits rather than the catalog photo. A cat that sleeps in boxes wants enclosed hideaways; a surveyor wants the top perch; a scratcher wants sisal columns at every level. Stability is the safety spec — press on the top perch and imagine ten pounds hitting it at speed; wobble means keep looking. Measure your ceiling and your doorways before delivery day. For maximum vertical territory, compare Cat Trees & Towers; for the budget-conscious version of the same idea, browse Cat Furniture Under $100 in the Cat Furniture & Scratchers department. Place the condo where the household action is, not tucked in a spare room — cats choose perches with a view of their people. A condo in the living room gets used; the same condo in the guest room gathers dust."
@@ -4769,8 +4769,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-furniture-under-100",
     "type": "subcategory",
-    "title": "Cat Furniture Under $100 | All About Pawz – Memphis",
-    "metaDescription": "Cat furniture under $100 in Memphis at All About Pawz — trees, scratchers, and perches on a budget.",
+    "title": "Cat Furniture Under $100 | UnSaid Memories – Memphis",
+    "metaDescription": "Cat furniture under $100 in Memphis at UnSaid Memories — trees, scratchers, and perches on a budget.",
     "h1": "Cat Furniture Under $100 in Memphis, TN",
     "copyParagraphs": [
       "Proof that vertical territory does not require a vertical budget: this collection gathers cat trees, scratchers, perches, and hideaways all priced under $100. The trick to shopping budget furniture is knowing where the money goes — at this price, prioritize one excellent thing over three mediocre things. A single tall, stable scratching post beats a wobbly five-level tree; a solid cardboard lounger beats a flimsy condo. Check the same specs as the expensive stuff: base stability, perch size for your cat, and whether scratching surfaces are replaceable. Budget trees work beautifully in second rooms, rentals, and foster setups. Start a new kitten's territory here — our new-kitten starter kit lists the essentials — then browse Cat Trees & Towers when you are ready for the living-room centerpiece. Check secondhand marketplaces for premium brands at budget prices — a solid used tree with replaceable scratching posts can outperform a new budget model. Sanitize thoroughly and replace any worn sisal before the cat moves in."
@@ -4802,8 +4802,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-repellents-deterrents",
     "type": "subcategory",
-    "title": "Cat Repellents & Deterrents | All About Pawz – Memphis",
-    "metaDescription": "Cat repellents and deterrents in Memphis at All About Pawz — protect furniture and counters kindly.",
+    "title": "Cat Repellents & Deterrents | UnSaid Memories – Memphis",
+    "metaDescription": "Cat repellents and deterrents in Memphis at UnSaid Memories — protect furniture and counters kindly.",
     "h1": "Cat Repellents & Deterrents in Memphis, TN",
     "copyParagraphs": [
       "Training a cat is mostly about making the wrong choice mildly annoying and the right choice wonderful. This collection gathers the humane tools: sticky paw tape for furniture corners, motion-activated air deterrents for counters, bitter sprays for cord chewers, and scat mats for garden beds. The honest framing: deterrents work best as temporary training wheels rather than permanent fixtures. Pair every deterrent with an approved alternative — sticky tape on the couch arm plus a tall scratching post right beside it (see Scratching Posts) teaches faster than tape alone. Test sprays on hidden fabric spots first, and never use anything that causes pain or fear; a startled cat does not learn, it just gets sneakier. For protecting upholstery long-term, browse Cat Furniture Protection; for giving the instinct a legal outlet, the whole Cat Furniture & Scratchers department awaits. Fade deterrents gradually rather than removing them all at once; shrink the taped area panel by panel over two weeks while the approved scratching post stays put. Abrupt removal invites relapse to the old habit."
@@ -4839,7 +4839,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-scratching-posts-cardboard",
     "type": "subcategory",
-    "title": "Cat Scratching Posts & Cardboard | All About Pawz – Memphis",
+    "title": "Cat Scratching Posts & Cardboard | UnSaid Memories – Memphis",
     "metaDescription": "Cat scratching posts and cardboard scratchers in Memphis — save your sofa, satisfy the instinct.",
     "h1": "Cat Scratching Posts & Cardboard in Memphis, TN",
     "copyParagraphs": [
@@ -4877,8 +4877,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-trees-towers",
     "type": "subcategory",
-    "title": "Cat Trees & Towers | All About Pawz – Memphis",
-    "metaDescription": "Cat trees and towers in Memphis at All About Pawz — multi-level climbing, perching, and napping.",
+    "title": "Cat Trees & Towers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat trees and towers in Memphis at UnSaid Memories — multi-level climbing, perching, and napping.",
     "h1": "Cat Trees & Towers in Memphis, TN",
     "copyParagraphs": [
       "Vertical territory is a cat's love language, and trees and towers translate it into furniture: multiple perches, hideaways, and scratching columns in one structure. This collection ranges from compact two-perch trees for apartments to ceiling-height towers for multi-cat households. The specs that separate the good from the wobbly: base size relative to height (tall trees need wide, heavy bases), perch diameter (a big cat needs a big perch), and replaceable scratching columns — sisal wears out, and a tree with replaceable posts lasts years longer. Place the tree near a window and it becomes the most-used furniture in the house. Anchor tall units to the wall if you have enthusiastic climbers. For tighter budgets, browse Cat Furniture Under $100; for sleeker profiles, see Modern Cat Furniture; for the scratching-first version, Cat Scratching Posts & Cardboard. Vacuum the tree's perches monthly and check all screws and connections twice a year; heavy use loosens hardware over time. A stable tree is a used tree, and a wobbly one becomes very expensive decor."
@@ -4915,7 +4915,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/cat-window-perches-wall-shelves",
     "type": "subcategory",
-    "title": "Cat Window Perches & Wall Shelves | All About Pawz – Memphis",
+    "title": "Cat Window Perches & Wall Shelves | UnSaid Memories – Memphis",
     "metaDescription": "Cat window perches and wall shelves in Memphis — turn windows and walls into cat territory.",
     "h1": "Cat Window Perches & Wall Shelves in Memphis, TN",
     "copyParagraphs": [
@@ -4948,8 +4948,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/condos-and-covered-bds",
     "type": "subcategory",
-    "title": "Cat Condos and Covered Beds | All About Pawz – Memphis",
-    "metaDescription": "Cat condos and covered beds in Memphis — cozy enclosed lounges for apartment cats at All About Pawz.",
+    "title": "Cat Condos and Covered Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Cat condos and covered beds in Memphis — cozy enclosed lounges for apartment cats at UnSaid Memories.",
     "h1": "Condos and covered Bds for Cats in Memphis, TN",
     "copyParagraphs": [
       "The cozy corner of the furniture department: condos and covered beds scaled for apartments, bedrooms, and quiet corners — enclosed lounges where a cat can curl out of sight without a full-size tree taking over the room. Think compact cube condos, covered donut beds, and hooded perches that fit beside the nightstand. This is the right shelf for shy cats, new adoptees, and anyone whose cat's favorite spot is \"behind something.\" Size the hideaway to the cat's curled footprint; a den that is too roomy does not feel den-like. Washable covers are essential — enclosed spaces concentrate hair and scent fast. Place it in a low-traffic corner at first, then let the cat's confidence decide whether it migrates to the living room. For larger multi-level condos with scratching columns, see Cat Condos & Covered Beds; for open napping, browse Cat Beds & Bedding. Toss a worn t-shirt inside the new hideaway — your scent makes the unfamiliar den feel safe faster than any product. Swap it for a proper washable pad once the cat has claimed the space."
@@ -4982,8 +4982,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/modern-cat-furniture",
     "type": "subcategory",
-    "title": "Modern Cat Furniture | All About Pawz – Memphis",
-    "metaDescription": "Modern cat furniture in Memphis at All About Pawz — designer trees, perches, and scratchers.",
+    "title": "Modern Cat Furniture | UnSaid Memories – Memphis",
+    "metaDescription": "Modern cat furniture in Memphis at UnSaid Memories — designer trees, perches, and scratchers.",
     "h1": "Modern Cat Furniture in Memphis, TN",
     "copyParagraphs": [
       "Cat furniture has grown up: this collection gathers the design-forward side — sculptural trees in bent plywood, minimalist wall shelves, linen-upholstered perches, and scratchers that look like art objects. It is built for homes where the cat tree lives in the living room rather than the spare bedroom. The honest shopping question is the same as with any furniture: does the cat's need come first? Check perch depth, hideaway size, and scratching surface area before admiring the silhouette — a beautiful tree with a too-small perch becomes an expensive sculpture. Look for washable or replaceable textiles, since even designer pieces collect hair. Many of these designs emphasize vertical lines and natural materials that blend with mid-century and contemporary interiors. For the full functional range, browse Cat Trees & Towers; for budget-friendly staples, see Cat Furniture Under $100. Measure twice before ordering designer pieces: perch depth, hideaway opening, and overall footprint. Beautiful furniture that does not fit the room — or the cat — is the most expensive mistake in this category."
@@ -5015,7 +5015,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/outdoor-cat-houses-furniture",
     "type": "subcategory",
-    "title": "Outdoor Cat Houses & Furniture | All About Pawz – Memphis",
+    "title": "Outdoor Cat Houses & Furniture | UnSaid Memories – Memphis",
     "metaDescription": "Outdoor cat houses and furniture in Memphis — weatherproof shelter for patio and porch cats.",
     "h1": "Outdoor Cat Houses & Furniture in Memphis, TN",
     "copyParagraphs": [
@@ -5049,8 +5049,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/scratching-posts",
     "type": "subcategory",
-    "title": "Scratching Posts for Cats | All About Pawz – Memphis",
-    "metaDescription": "Cat scratching posts in Memphis at All About Pawz — tall, stable sisal posts that save sofas.",
+    "title": "Scratching Posts for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Cat scratching posts in Memphis at UnSaid Memories — tall, stable sisal posts that save sofas.",
     "h1": "Scratching Posts for Cats in Memphis, TN",
     "copyParagraphs": [
       "The single most important furniture purchase for most cats: a proper vertical scratching post. This collection is posts only — sisal-wrapped, carpet, and mixed-texture columns in heights that let an adult cat stretch fully upright. Two specs decide everything: height and stability. Measure your cat mid-stretch and add inches; a post shorter than the stretch gets ignored in favor of the couch arm. Then test the base — it should be wide, heavy, and utterly un-tippable, because one wobble teaches the cat that the sofa is safer. Sisal rope outlasts carpet for dedicated scratchers and satisfies the shredding instinct better. Place the post where the cat already scratches (you can move it later) and reward the first use. For horizontal scratchers, see Cardboard Scratch; for posts-plus-more combos, browse Cat Scratching Posts & Cardboard. Replace or re-wrap sisal when it frays smooth; a bald post scratches nothing and the cat will notice before you do. Sisal rope and a staple gun give most posts a second life for a fraction of replacement cost."
@@ -5082,8 +5082,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/furniture-scratchers/trees-towers",
     "type": "subcategory",
-    "title": "Trees & Towers for Cats | All About Pawz – Memphis",
-    "metaDescription": "Cat trees and towers at All About Pawz Memphis — tall climbers and multi-perch towers for cats.",
+    "title": "Trees & Towers for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Cat trees and towers at UnSaid Memories Memphis — tall climbers and multi-perch towers for cats.",
     "h1": "Trees & Towers for Cats in Memphis, TN",
     "copyParagraphs": [
       "The tall collection: trees and towers selected for height, climbing challenge, and top-perch supremacy. If Cat Trees & Towers is the full range, this is the shelf for households where \"taller\" is the brief — multi-cat homes working out perch hierarchy, athletic young cats, and anyone whose cat has claimed the top of the refrigerator. Height demands engineering: look for wide heavy bases, wall-anchor options, and thick support columns — a six-foot tower lives or dies on its foundation. Perch spacing should suit your cat's jump; seniors and kittens need closer steps than a two-year-old athlete. Keep assembly clearance in mind: measure the ceiling, and remember the box it ships in is enormous. For the complete tree range including compact models, browse Cat Trees & Towers; for wall-mounted vertical space, see Cat Window Perches & Wall Shelves. For multi-cat harmony, the rule is one high perch per cat plus one spare — the top spot is prime real estate, and enough vertical territory prevents the guarding and ambushing that spark household tension."
@@ -5119,8 +5119,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/grooming-bathing",
     "type": "department",
-    "title": "Cat Grooming & Bathing for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat grooming & bathing for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Grooming & Bathing for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat grooming & bathing for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Grooming & Bathing for Cats in Memphis, TN",
     "copyParagraphs": [
       "Yes, cats groom themselves — and yes, they still need your help. Long-haired breeds mat without regular brushing, seniors stop reaching the hard spots, and every cat sheds enough to warrant intervention. Our grooming and bathing department stocks brushes and combs chosen by our own cat groomers, deshedding tools for the undercoat seasons, feline-safe shampoos — never use dog products on cats — nail clippers, and ear and eye wipes for routine maintenance. The golden rule of cat grooming: short sessions, good treats, and stop before the grumbling starts. Build the habit with a few strokes a day rather than a weekly wrestling match. And here's the honest pitch from a salon that does this professionally: if your cat turns into a tiny lion at bath time, skip the stress and book a grooming appointment — our groomers handle cats every day with calm technique and the right equipment. Stock the home kit here, and let us handle the hard parts. Build a grooming kit around your cat's coat: a steel comb for long hair, a soft brush for short, and a deshedding tool for the heavy seasons. Check between toes and under the collar area for mats — those spots hide them longest. Trim just the sharp tip of each nail, avoiding the pink quick, and keep styptic powder nearby for accidents. After grooming, a treat seals the deal; cats remember how sessions end. Regular brushing also doubles as a health check — you'll feel lumps, ticks, or skin changes early. Either way, your cat leaves softer."
@@ -5170,8 +5170,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness",
     "type": "department",
-    "title": "Cat Health & Wellness for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat health & wellness for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Health & Wellness for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat health & wellness for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Health & Wellness for Cats in Memphis, TN",
     "copyParagraphs": [
       "Wellness for cats is mostly about the unglamorous daily stuff: clean water, good food, a calm home, and catching small changes early. Our health and wellness department supports that routine with supplements for joints, skin, and digestion; dental care products including water additives and treats, because most adult cats have some degree of dental disease; calming aids for moves, vet visits, and new siblings; hairball remedies for the long-haired and the fastidious; and first-aid basics every cat home should keep on hand. We're a grooming salon and supply shop, not a vet clinic — so our rule is simple: these products support everyday wellness, and anything that looks like illness goes to your veterinarian first. Know your cat's baseline: appetite, water intake, litter box habits, energy. When the baseline shifts, that's information, not panic. Pair wellness with Cat Food chosen for your cat's life stage and Cat Grooming & Bathing for the hands-on check that brushing provides. Stop by 699 Waring Rd with questions — we've seen a lot of cats, and Dental disease affects most adult cats, so daily dental care — treats, water additives, or brushing — pays off over years. Hairball remedies help long-haired cats pass what grooming leaves behind, but frequent vomiting warrants a vet visit, not just more paste. Keep a simple first-aid kit: gauze, antiseptic wipes, a digital thermometer, and your vet's number on the fridge. And track the basics monthly — weight, appetite, water intake — because gradual changes are easy to miss day to day. we know when to say \"ask your vet.\""
@@ -5225,8 +5225,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/calming-aids-for-cats",
     "type": "subcategory",
-    "title": "Calming Aids for Cats | All About Pawz – Memphis",
-    "metaDescription": "Calming aids for cats in Memphis at All About Pawz — diffusers, chews, and wraps for stressful days.",
+    "title": "Calming Aids for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Calming aids for cats in Memphis at UnSaid Memories — diffusers, chews, and wraps for stressful days.",
     "h1": "Calming Aids for Cats in Memphis, TN",
     "copyParagraphs": [
       "Vet visits, grooming appointments, fireworks, moves — cats experience stress as hiding, appetite loss, and litter-box protests, and calming aids take the edge off. This collection covers pheromone diffusers and sprays, calming chews and supplements, pressure wraps, and soothing music options. Match the aid to the situation: diffusers work best started a week before a known stressor and run continuously; sprays suit carriers and cars (spray 15 minutes before the cat goes in); chews help acute moments like storms. None of these sedate a cat — they lower the baseline so the cat can cope. For genuinely anxious cats with persistent symptoms, calming aids complement rather than replace a vet conversation. Start a diffuser before your next grooming visit at our Waring Road salon, and browse Cat Anxiety & Calming Aids for the anxiety-focused range in the Cat Health & Wellness department. Combine aids for big stressors: a diffuser running for a week before the move, plus spray in the carrier on the day, covers both the background and the acute moment. Layered calm beats any single product."
@@ -5259,8 +5259,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-allergy-itch-relief",
     "type": "subcategory",
-    "title": "Cat Allergy & Itch Relief | All About Pawz – Memphis",
-    "metaDescription": "Cat allergy and itch relief in Memphis at All About Pawz — shampoos, wipes, and soothing care.",
+    "title": "Cat Allergy & Itch Relief | UnSaid Memories – Memphis",
+    "metaDescription": "Cat allergy and itch relief in Memphis at UnSaid Memories — shampoos, wipes, and soothing care.",
     "h1": "Cat Allergy & Itch Relief in Memphis, TN",
     "copyParagraphs": [
       "Memphis pollen seasons do not spare cats: itchy skin, over-groomed bellies, and watery eyes spike every spring and fall. This collection gathers the over-the-counter comfort shelf — soothing oatmeal and hypoallergenic shampoos, anti-itch wipes, paw balms for irritated feet, and omega-rich skin support. The practical approach is reducing the irritant load first. Wipe paws and belly after outdoor or catio time, wash bedding weekly in hot water, and keep the grooming routine that gets allergens off the coat — our itchy-skin guide walks through the seasonal plan. Persistent scratching, hot spots, or hair loss deserve a vet visit to identify the trigger; OTC relief manages comfort, not cause. For immune-support supplements, see Immune System & Cat Allergy Medicine; for coat-nourishing omegas, browse Cat Skin and Coat Supplement. Keep a seasonal log: note when itching starts and peaks each year. Memphis pollen patterns repeat, and a log lets you start preventive routines — wiping paws, washing bedding — two weeks before the usual flare instead of after it."
@@ -5297,8 +5297,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-anxiety-calming-aids",
     "type": "subcategory",
-    "title": "Cat Anxiety & Calming Aids | All About Pawz – Memphis",
-    "metaDescription": "Cat anxiety and calming aids in Memphis — pheromones, supplements, and wraps at All About Pawz.",
+    "title": "Cat Anxiety & Calming Aids | UnSaid Memories – Memphis",
+    "metaDescription": "Cat anxiety and calming aids in Memphis — pheromones, supplements, and wraps at UnSaid Memories.",
     "h1": "Cat Anxiety & Calming Aids in Memphis, TN",
     "copyParagraphs": [
       "Anxiety in cats rarely looks like anxiety in people — it looks like hiding, over-grooming, aggression, or litter-box avoidance. This collection targets the persistent-anxiety side: pheromone diffusers for continuous environmental calm, calming supplements for daily support, pressure wraps, and the routine-builders (consistent play, safe hideaways) that lower baseline stress. Distinguish anxiety from fear: a cat terrified of one specific thing (the carrier, the vacuum) needs desensitization to that trigger; a generally anxious cat needs its whole environment softened. Diffusers take a week or more to show effect — plug them in before the stressful event, not during. When anxiety drives behavior changes, medical causes should be ruled out first; pain and illness masquerade as behavior problems. For situational stress like travel and grooming, see Calming Aids for Cats; for the full supplement range, browse Cat Vitamins & Supplements. Keep the anxious cat's world predictable: same feeding times, same play sessions, same sleeping spots. Routine is the cheapest calming aid there is, and it amplifies everything else on this shelf."
@@ -5331,8 +5331,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-dental-care",
     "type": "subcategory",
-    "title": "Cat Dental Care | All About Pawz – Memphis",
-    "metaDescription": "Cat dental care in Memphis at All About Pawz — toothbrushes, pastes, water additives, and chews.",
+    "title": "Cat Dental Care | UnSaid Memories – Memphis",
+    "metaDescription": "Cat dental care in Memphis at UnSaid Memories — toothbrushes, pastes, water additives, and chews.",
     "h1": "Cat Dental Care in Memphis, TN",
     "copyParagraphs": [
       "Most cats over three have some dental disease, and most owners never look inside the mouth — which is why at-home dental care matters so much. This collection covers the realistic toolkit: finger brushes and cat toothbrushes, enzymatic poultry- and fish-flavored pastes, water additives, and dental treats sized for cats. Honest expectations: daily brushing is the gold standard and the hardest habit; water additives and dental treats are the compromise most households actually sustain, and they are far better than nothing. Start young if you can — kittens accept brushing faster than adults. Red gums, drooling, dropping food, or foul breath mean the vet needs to see the mouth; home care prevents, it does not treat established disease. Pair dental treats from Cat Dental Treats & Chews with the routine, and read our dental basics guide for technique. Make it a ritual: same time, same place, same reward afterward. Cats accept toothbrushing far better as a predictable two-minute routine ending in a lickable treat than as a random ambush."
@@ -5365,8 +5365,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-dna-tests",
     "type": "subcategory",
-    "title": "Cat DNA Tests | All About Pawz – Memphis",
-    "metaDescription": "Cat DNA tests in Memphis at All About Pawz — breed mix and health screening from a cheek swab.",
+    "title": "Cat DNA Tests | UnSaid Memories – Memphis",
+    "metaDescription": "Cat DNA tests in Memphis at UnSaid Memories — breed mix and health screening from a cheek swab.",
     "h1": "Cat DNA Tests in Memphis, TN",
     "copyParagraphs": [
       "Curious what breeds built your rescue, or whether your pedigreed cat carries known genetic markers? At-home cat DNA tests use a simple cheek swab to report breed ancestry, trait analysis, and screening for inherited conditions common in certain breeds. This collection covers the main test kits with notes on what is actually included — breed databases vary in depth for cats versus dogs, so check how many breeds and markers each panel covers. Treat health results as conversation starters with your vet rather than diagnoses: a \"carrier\" or \"at risk\" result needs professional interpretation in the context of your actual cat. The breed-mix report, meanwhile, is pure fun — and occasionally explains the chirping, the fetching, or the obsession with water. Results typically take a few weeks. For breed-specific grooming that matches your results, browse our breed grooming guides in the Cat Health & Wellness department. Swab before breakfast for the cleanest sample, and keep the cat separated from housemates for an hour beforehand — shared grooming and food bowls can contaminate cheek swabs."
@@ -5395,8 +5395,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-ear-eye-care",
     "type": "subcategory",
-    "title": "Cat Ear & Eye Care | All About Pawz – Memphis",
-    "metaDescription": "Cat ear and eye care in Memphis at All About Pawz — cleaners, wipes, and tear-stain care.",
+    "title": "Cat Ear & Eye Care | UnSaid Memories – Memphis",
+    "metaDescription": "Cat ear and eye care in Memphis at UnSaid Memories — cleaners, wipes, and tear-stain care.",
     "h1": "Cat Ear & Eye Care in Memphis, TN",
     "copyParagraphs": [
       "Ears and eyes are the two places where a quick routine prevents most problems. This collection covers gentle ear cleaners, ear wipes, eye wipes, and tear-stain removers formulated for cats. The routine that works: check ears weekly during cuddle time — healthy ears are pale pink with minimal wax; clean only what you can see with a vet-approved cleaner and never probe the canal. For eyes, a damp wipe handles the daily crust, especially in flat-faced breeds prone to tearing. Know the red flags that mean \"vet, not wipes\": head shaking with dark discharge, a suddenly cloudy or swollen eye, or pawing at the face. Those need diagnosis, not cleaning. Our ears-eyes-teeth guide shows the safe technique for both. Pair this shelf with Cat Dental Care for the full head-to-toe routine in Cat Health & Wellness. Pair ear checks with something the cat loves — a grooming session or treat time — so the routine predicts good things. Cats that learn ear check means chicken hold still dramatically better."
@@ -5433,8 +5433,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-first-aid",
     "type": "subcategory",
-    "title": "Cat First Aid | All About Pawz – Memphis",
-    "metaDescription": "Cat first aid supplies in Memphis at All About Pawz — kits, bandages, and emergency essentials.",
+    "title": "Cat First Aid | UnSaid Memories – Memphis",
+    "metaDescription": "Cat first aid supplies in Memphis at UnSaid Memories — kits, bandages, and emergency essentials.",
     "h1": "Cat First Aid in Memphis, TN",
     "copyParagraphs": [
       "The kit you hope to never open: cat first aid covers the gap between \"something happened\" and the vet visit. This collection includes pet first-aid kits, self-adhering bandage wrap, styptic powder for broken nails, saline eye wash, tweezers for ticks, and emergency blankets. Build the habit before the emergency — know where the kit lives, keep your vet's number and the nearest emergency clinic's number with it, and replace used or expired items promptly. Two rules that matter: never give human medications to a cat without explicit veterinary direction (common painkillers are toxic to cats), and stabilize-then-transport beats treat-at-home for anything beyond minor scrapes. A pet first-aid course is worth an evening if you want real confidence. For post-procedure recovery gear, see Cat Recovery Cones & Surgical Suits in the Cat Health & Wellness department. Program your vet's number and the nearest 24-hour emergency clinic into your phone now, and tape a card with both numbers inside the kit lid. In a real emergency, nobody wants to be searching contacts."
@@ -5466,8 +5466,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-flea-tick-medicine",
     "type": "subcategory",
-    "title": "Cat Flea & Tick Medicine | All About Pawz – Memphis",
-    "metaDescription": "Cat flea and tick medicine in Memphis at All About Pawz — topicals, chews, and collars.",
+    "title": "Cat Flea & Tick Medicine | UnSaid Memories – Memphis",
+    "metaDescription": "Cat flea and tick medicine in Memphis at UnSaid Memories — topicals, chews, and collars.",
     "h1": "Cat Flea & Tick Medicine in Memphis, TN",
     "copyParagraphs": [
       "The main pharmacy shelf for feline parasite prevention: topical treatments, oral medications, and collars that kill and repel fleas and ticks. Memphis's long warm season makes fleas a nearly year-round concern here — indoor cats included, since fleas hitchhike in on people and other pets. The non-negotiable rule of this category: use cat-specific products only. Dog flea treatments containing permethrin are fatally toxic to cats, so never substitute and never split a dog dose. Match the product to your cat's weight and lifestyle, apply topicals exactly as directed, and treat all pets in the household simultaneously or the fleas just relocate. For the delivery method that suits your cat, compare Flea Drops for Cats, Cat Flea & Tick Pills & Chews, and Cat Flea & Tick Collars; our MidSouth flea-and-tick guide covers the seasonal plan for the Flea & Tick Solutions for Cats department. Treat every pet in the home on the same day and mark it on the calendar; staggered schedules leave untreated hosts for fleas to retreat to, and the infestation simply migrates."
@@ -5511,8 +5511,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-hairball-control",
     "type": "subcategory",
-    "title": "Cat Hairball Control | All About Pawz – Memphis",
-    "metaDescription": "Cat hairball control in Memphis at All About Pawz — diet, grooming, and daily prevention.",
+    "title": "Cat Hairball Control | UnSaid Memories – Memphis",
+    "metaDescription": "Cat hairball control in Memphis at UnSaid Memories — diet, grooming, and daily prevention.",
     "h1": "Cat Hairball Control in Memphis, TN",
     "copyParagraphs": [
       "Hairballs are a plumbing problem: swallowed fur that the digestive tract cannot move along. Control — the everyday prevention side — lives here: hairball-formula foods, daily grooming tools that remove loose fur before it is swallowed, and fiber-support supplements. The hierarchy of what actually works: first, brush the cat (a five-minute daily session with the right tool removes astonishing amounts of fur — our deshedding guide matches tool to coat); second, feed a hairball or high-fiber formula; third, consider a lubricant gel during heavy shedding seasons. Long-haired breeds and fastidious groomers need the full routine year-round. Note the threshold: occasional hairballs are normal, but frequent retching, constipation, or loss of appetite can signal a blockage — that is a vet visit, not a bigger tube of gel. For active episodes, see Hairball Treatment. Brush before meals, not after — most cats tolerate grooming better when slightly hungry, and the post-brush meal becomes the reward. Two minutes with the right tool daily beats a monthly marathon session."
@@ -5545,8 +5545,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-joint-supplements",
     "type": "subcategory",
-    "title": "Cat Joint Supplements | All About Pawz – Memphis",
-    "metaDescription": "Cat joint supplements in Memphis at All About Pawz — glucosamine and omega support for senior cats.",
+    "title": "Cat Joint Supplements | UnSaid Memories – Memphis",
+    "metaDescription": "Cat joint supplements in Memphis at UnSaid Memories — glucosamine and omega support for senior cats.",
     "h1": "Cat Joint Supplements in Memphis, TN",
     "copyParagraphs": [
       "Cats hide arthritis masterfully — the signs are subtle: hesitating at jumps they used to make, sleeping more, grooming less, or getting cranky about being picked up. Joint supplements with glucosamine, chondroitin, MSM, and omega-3s support cartilage and ease the stiffness of aging joints, and this collection gathers the cat-specific formulas in chews, powders, and liquids. What to know: joint support is a long game — expect 4–6 weeks before judging results, and consistency matters more than brand. Weight management multiplies the benefit; every extra ounce loads the joints, so pair supplementation with portion control (our weight-management guide covers the feeding side). Keep the cat moving gently — play, low steps, and warm resting spots from Heated Cat Beds all help. If your cat's mobility changes suddenly or pain seems acute, that is a vet conversation rather than a supplement decision. Add ramps or pet stairs alongside the supplement — reducing the daily jump load multiplies what glucosamine can do. Joint care works best as environment plus nutrition, not either alone."
@@ -5579,8 +5579,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-multivitamins",
     "type": "subcategory",
-    "title": "Cat Multivitamins | All About Pawz – Memphis",
-    "metaDescription": "Cat multivitamins in Memphis at All About Pawz — daily nutritional insurance in tasty chews.",
+    "title": "Cat Multivitamins | UnSaid Memories – Memphis",
+    "metaDescription": "Cat multivitamins in Memphis at UnSaid Memories — daily nutritional insurance in tasty chews.",
     "h1": "Cat Multivitamins in Memphis, TN",
     "copyParagraphs": [
       "The daily-basics shelf: multivitamins formulated as an everyday nutritional safety net — B vitamins, antioxidants, and essential nutrients in cat-appropriate doses. They are the right call for cats on homemade or unbalanced diets, picky eaters who self-limit their menu, seniors whose absorption is not what it was, and any cat whose vet has suggested nutritional backup. What to check on the label: dosing by weight (a Maine Coon and a kitten do not take the same chew), NASC quality certification, and a form your cat will accept — powders that get rejected are just expensive dust. A complete-and-balanced commercial food already covers the basics for most healthy cats, so think of a multivitamin as insurance rather than a foundation. For targeted single-purpose support, browse the full Cat Vitamins & Supplements wall; for the food itself, see Shop Cat Food By Life Stage. Give the chew at the same time daily — with breakfast works best — because consistency is what turns a supplement into a habit. A missed day here and there matters less than a routine you actually keep."
@@ -5613,8 +5613,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-recovery-cones-surgical-suits",
     "type": "subcategory",
-    "title": "Cat Recovery Cones & Surgical Suits | All About Pawz – Memphis",
-    "metaDescription": "Cat recovery cones and surgical suits in Memphis — comfortable post-surgery protection at All About Pawz.",
+    "title": "Cat Recovery Cones & Surgical Suits | UnSaid Memories – Memphis",
+    "metaDescription": "Cat recovery cones and surgical suits in Memphis — comfortable post-surgery protection at UnSaid Memories.",
     "h1": "Cat Recovery Cones & Surgical Suits in Memphis, TN",
     "copyParagraphs": [
       "Post-spay, post-surgery, post-wound: the recovery period only works if the cat cannot reach the incision. This collection covers the modern alternatives to the hard plastic satellite dish — soft inflatable collars, flexible fabric cones, and full-body surgical recovery suits that protect the torso while letting the cat eat, sleep, and use the litter box normally. Fit is everything: a cone should extend just past the nose, and a suit should be snug without restricting movement or litter-box posture — measure the cat, do not guess. Most cats tolerate suits far better than cones, but suits need checking for dampness and the incision still needs daily inspection. Keep recovery boring: a quiet room, a low-entry litter box, and restricted jumping for the full prescribed period. Stock up before surgery day rather than after, and browse the Cat Health & Wellness department for supporting recovery care. Buy the recovery gear before surgery day and let the cat investigate it at home first — a suit that already smells like home is accepted far faster than strange-smelling gear introduced at the vet clinic."
@@ -5642,8 +5642,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-skin-and-coat-supplement",
     "type": "subcategory",
-    "title": "Cat Skin and Coat Supplement | All About Pawz – Memphis",
-    "metaDescription": "Cat skin and coat supplements in Memphis at All About Pawz — omegas for a softer, shinier coat.",
+    "title": "Cat Skin and Coat Supplement | UnSaid Memories – Memphis",
+    "metaDescription": "Cat skin and coat supplements in Memphis at UnSaid Memories — omegas for a softer, shinier coat.",
     "h1": "Cat Skin and Coat Supplement in Memphis, TN",
     "copyParagraphs": [
       "A dull, flaky coat is often nutrition talking: skin and coat supplements deliver the omega-3 and omega-6 fatty acids (plus supporting vitamins like biotin and vitamin E) that build the skin barrier and bring back the shine. This collection covers pump oils, soft chews, and powder toppers in cat-specific formulas — check the omega-3 source and concentration, since products vary wildly and the effective dose depends on it. Realistic timeline: skin turns over in weeks, so give any coat supplement 6–8 weeks before judging, and photograph the starting point so you are comparing honestly. Supplements complement grooming rather than replace it — regular brushing distributes the skin's natural oils, and our groomers at the Waring Road salon can assess coat condition during a bath appointment. If itching, redness, or hair loss accompanies the dullness, see Cat Allergy & Itch Relief and loop in your vet. Take a photo of the coat when you start — same lighting, same angle — and another at eight weeks. Gradual shine improvements are invisible day to day but obvious side by side."
@@ -5672,8 +5672,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-urinary-care",
     "type": "subcategory",
-    "title": "Cat Urinary Care | All About Pawz – Memphis",
-    "metaDescription": "Cat urinary care in Memphis at All About Pawz — hydration support and urinary health supplements.",
+    "title": "Cat Urinary Care | UnSaid Memories – Memphis",
+    "metaDescription": "Cat urinary care in Memphis at UnSaid Memories — hydration support and urinary health supplements.",
     "h1": "Cat Urinary Care in Memphis, TN",
     "copyParagraphs": [
       "Urinary issues are one of the most common reasons cats visit the vet — and hydration is the single biggest lever owners control. This collection gathers urinary-support supplements, pH-aware treats, and the hydration tools (fountains, broths, wet-food toppers) that encourage the dilute urine and frequent flushing vets recommend. The critical knowledge: straining, crying in the litter box, blood in urine, or a male cat unable to urinate is an emergency — especially males, where blockage can turn fatal in hours. Do not wait, do not \"try a supplement first.\" For the everyday side, more water intake is the goal: a fountain from Cat Water Fountains, wet food from Wet Cat Food, and broth toppers from Cat Broths & Toppers all move the needle. Prescription urinary diets belong to Veterinary Diet Cat Food and need vet direction. Urinary symptoms are never \"wait and see\" — when in doubt, call your vet."
@@ -5714,8 +5714,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/cat-vitamins-supplements",
     "type": "subcategory",
-    "title": "Cat Vitamins & Supplements | All About Pawz – Memphis",
-    "metaDescription": "Cat vitamins and supplements in Memphis at All About Pawz — joint, skin, urinary, and daily support.",
+    "title": "Cat Vitamins & Supplements | UnSaid Memories – Memphis",
+    "metaDescription": "Cat vitamins and supplements in Memphis at UnSaid Memories — joint, skin, urinary, and daily support.",
     "h1": "Cat Vitamins & Supplements in Memphis, TN",
     "copyParagraphs": [
       "The full supplement wall: this is the browse-everything view of feline nutritional support — joint chews, skin-and-coat omegas, urinary support, digestive aids, calming supplements, and senior blends. The sane way to shop it is starting from a goal rather than a bottle. Stiff senior? Look at Cat Joint Supplements. Dull coat? Cat Skin and Coat Supplement. Gassy or inconsistent digestion? Probiotics for Cats. Everyday insurance? Cat Multivitamins. Quality signals worth checking: NASC certification, clear dosing by weight, and palatability — the best supplement is the one the cat actually eats. And keep perspective: supplements support a good diet and vet care; they do not replace either. Tell your vet what you are giving, since supplements can interact with medications. For the daily-basics version of this shelf, see Cat Multivitamins. Introduce one supplement at a time, waiting a week between additions. If something disagrees with your cat — soft stool, skipped meals — you will know exactly which product caused it instead of guessing among five."
@@ -5760,8 +5760,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/hairball-treatment",
     "type": "subcategory",
-    "title": "Hairball Treatment for Cats | All About Pawz – Memphis",
-    "metaDescription": "Hairball treatment for cats in Memphis at All About Pawz — gels and remedies for active hairballs.",
+    "title": "Hairball Treatment for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Hairball treatment for cats in Memphis at UnSaid Memories — gels and remedies for active hairballs.",
     "h1": "Hairball Treatment for Cats in Memphis, TN",
     "copyParagraphs": [
       "When the hairball is already happening — the retching, the 3 a.m. rug deposit — treatment is the shelf you want: petroleum- and natural-oil-based lubricant gels, malt pastes, and fast-acting remedies that help accumulated fur pass through. This is the reactive companion to prevention: use the gel as directed during active episodes, then build the prevention routine so episodes get rarer (daily brushing first — our deshedding guide matches the tool to the coat — plus a hairball-formula food from Cat Hairball Control). Administration tip: most cats accept gel from a fingertip or paw-lick far better than a direct oral dose; make it a treat moment rather than a wrestling match. The line that matters: frequent hairballs, unproductive retching, lethargy, or appetite loss can indicate obstruction — that is an emergency vet visit, not another tube of gel. For the everyday prevention side, see Cat Hairball Control. After the episode passes, schedule the prevention: a daily brushing session and a hairball-formula food. Treatment without follow-up prevention is just scheduling the next 3 a.m. incident."
@@ -5798,8 +5798,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/immune-system-cat-allergy-medicine",
     "type": "subcategory",
-    "title": "Immune System & Cat Allergy Medicine | All About Pawz – Memphis",
-    "metaDescription": "Cat immune support and allergy medicine in Memphis — daily defense at All About Pawz.",
+    "title": "Immune System & Cat Allergy Medicine | UnSaid Memories – Memphis",
+    "metaDescription": "Cat immune support and allergy medicine in Memphis — daily defense at UnSaid Memories.",
     "h1": "Immune System & Cat Allergy Medicine in Memphis, TN",
     "copyParagraphs": [
       "The daily-defense shelf: immune-support supplements (colostrum, antioxidants, beta-glucans, lysine) alongside over-the-counter allergy-support products for cats dealing with seasonal or environmental sensitivities. The distinction that matters: immune support is maintenance — it helps a healthy system stay resilient through stress, boarding, and season changes. Allergy medicine addresses symptoms — itching, sneezing, watery eyes — and persistent symptoms deserve a diagnosis behind them, since allergies, infections, and mites can look alike. Memphis's long allergy seasons make this a well-visited shelf spring through fall. Lysine has a specific following for feline herpesvirus flare support; discuss ongoing use with your vet. For the external, skin-level side of allergies, see Cat Allergy & Itch Relief; for general nutritional backup, browse Cat Multivitamins in the Cat Health & Wellness department. Time immune support around stress events: start two weeks before boarding, moving, or introducing a new pet, when the immune system faces its biggest challenges. Steady maintenance dosing between events keeps the baseline strong year-round."
@@ -5835,8 +5835,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/health-wellness/probiotics-for-cats",
     "type": "subcategory",
-    "title": "Probiotics for Cats | All About Pawz – Memphis",
-    "metaDescription": "Probiotics for cats in Memphis at All About Pawz — digestive balance for sensitive stomachs.",
+    "title": "Probiotics for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Probiotics for cats in Memphis at UnSaid Memories — digestive balance for sensitive stomachs.",
     "h1": "Probiotics for Cats in Memphis, TN",
     "copyParagraphs": [
       "The gut does more heavy lifting than it gets credit for — digestion, nutrient absorption, and a big share of immune function. Probiotics for cats deliver live beneficial bacteria (plus often prebiotic fiber to feed them) aimed at firmer stools, calmer sensitive stomachs, and smoother diet transitions. This collection covers powders, chews, and capsules in cat-specific strains and doses — human probiotics are not formulated for feline gut flora, so stick to pet products. When they help most: during and after antibiotics, through food transitions, with stress-related digestive upset (moving, new pet, boarding), and for cats with chronically soft stools. Give them the full trial — gut flora shifts take weeks, not days. Persistent vomiting, diarrhea, or weight loss needs a vet diagnosis first; probiotics support, they do not investigate. Pair with a sensitive-stomach formula from Shop Cat Food By Health Condition and browse the Cat Health & Wellness department for related support."
@@ -5869,8 +5869,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories",
     "type": "department",
-    "title": "Cat Litter, Litter Boxes & Accessories for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat litter, litter boxes & accessories for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Litter, Litter Boxes & Accessories for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat litter, litter boxes & accessories for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Litter, Litter Boxes & Accessories for Cats in Memphis, TN",
     "copyParagraphs": [
       "The litter aisle is where cat ownership gets real, and we've organized it to make decisions easy. Litter in clumping clay, natural corn and wheat, crystal, and paper — each with honest trade-offs our staff will explain: clay clumps hardest, naturals track softer and flush-friendlier, crystals win on odor control. Litter boxes from open pans to top-entry to self-cleaning, plus scoops, liners, and mats that keep the area civilized. The math every multi-cat home needs: one box per cat plus one extra, scooped daily, placed in quiet low-traffic spots — never next to the food. Memphis humidity is the hidden enemy of odor control, so pair your litter choice with our Cat Cleaners & Waste Disposal department for enzymatic backup. Switching litters? Transition gradually over a week — cats have opinions about texture. New kitten? Start with a low-sided box and unscented litter; fancy can wait. Heavy bags are the worst part of this department, so order online and we'll have your litter ready for pickup at 699 Waring Rd — Depth matters: three to four inches of litter lets cats dig and cover naturally, and too-shallow boxes are a top reason cats go elsewhere. Unscented litter suits most cats — heavy fragrance is for humans, and many cats dislike it. For kittens and seniors, low-sided boxes prevent the barrier that causes accidents. Place boxes away from noisy appliances; a startling washing machine mid-squat creates box aversion fast. And keep the scoop clean — a dirty scoop contaminates fresh litter every time. no wrestling forty pounds through the parking lot."
@@ -5912,8 +5912,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter",
     "type": "subcategory",
-    "title": "Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Cat litter in Memphis at All About Pawz — clumping, natural, crystal, and lightweight formulas.",
+    "title": "Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Cat litter in Memphis at UnSaid Memories — clumping, natural, crystal, and lightweight formulas.",
     "h1": "Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "The foundation of the whole litter-box routine: this is the browse-everything view of cat litter — clumping clay, natural plant-based, silica crystal, lightweight, scented, and unscented formulas side by side. Most cats are not picky about litter, but the wrong choice still causes problems: strong fragrances put off sensitive noses, dusty formulas irritate airways, and a texture change made overnight can send a cat looking for alternatives. When switching litters, transition gradually by mixing old and new over a week. The household variables that should drive your pick: number of cats (more cats need stronger odor control — see Multi-Cat Litter), allergies in the family (see Dust-Free Cat Litter), and who carries the bag up the stairs. Browse the Cat Litter, Litter Boxes & Accessories department for boxes, scoops, and mats to complete the setup. Keep a small backup bag of the current litter stored sealed — manufacturers reformulate, and a reserve buys you time to transition gradually if your cat's favorite changes or stocks run short."
@@ -5950,8 +5950,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/clumping-cat-litter",
     "type": "subcategory",
-    "title": "Clumping Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Clumping cat litter in Memphis at All About Pawz — tight clumps for easy daily scooping.",
+    "title": "Clumping Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Clumping cat litter in Memphis at UnSaid Memories — tight clumps for easy daily scooping.",
     "h1": "Clumping Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "The default choice for most households, and for good reason: clumping litter forms solid, scoopable clumps on contact with moisture, so daily scooping removes waste completely and the remaining litter stays fresh for weeks. This collection covers the clumping range — standard clay, enhanced odor-control formulas, and low-dust options. The performance differences that matter: clump hardness (soft clumps crumble and defeat the purpose), dust level (pour a test scoop and watch the cloud), and tracking (finer grains track further — pair with a Cat Litter Mats). Keep the box filled to 3–4 inches; shallow litter cannot clump properly. One caution: clumping clay is not recommended for young kittens who may ingest it — use a non-clumping formula until they are reliably using the box (see Non-Clumping Cat Litter). Browse Cat Litter for the full range. Scoop twice daily in multi-cat homes; the box stays fresher, odor stays down, and you will use less litter overall because waste never sits long enough to contaminate the surrounding granules."
@@ -5987,8 +5987,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/clumping-litter",
     "type": "subcategory",
-    "title": "Clumping Litter for Cats | All About Pawz – Memphis",
-    "metaDescription": "Clumping litter for cats in Memphis — heavy-duty odor control and rock-hard clumps at All About Pawz.",
+    "title": "Clumping Litter for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Clumping litter for cats in Memphis — heavy-duty odor control and rock-hard clumps at UnSaid Memories.",
     "h1": "Clumping Litter for Cats in Memphis, TN",
     "copyParagraphs": [
       "For households where odor control is the whole job: this clumping litter selection emphasizes heavy-duty formulas — activated carbon, baking soda, and enhanced mineral blends built to neutralize ammonia in busy boxes. If Clumping Cat Litter is the everyday range, this is the maximum-strength shelf: tighter clumps that survive the scoop without crumbling, and odor fighters that keep working between full changes. The variables that decide performance in your home: box depth (3–4 inches minimum — shallow litter cannot clump), scoop frequency (twice daily in multi-cat homes), and ventilation around the box. Scented versus unscented is a household call — fragrance masks odor for humans but can deter sensitive cats; unscented with strong neutralizers is the safer bet. Pair with an enzymatic cleaner from Cleaners & Waste Disposal for accidents, and browse Cat Litter for gentler formulas. Top up rather than dumping: add fresh litter weekly to maintain depth, and do the full dump-and-scrub monthly. Constant depth keeps clumps forming properly and stretches every bag further."
@@ -6024,8 +6024,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/crystal-litter",
     "type": "subcategory",
-    "title": "Crystal Litter for Cats | All About Pawz – Memphis",
-    "metaDescription": "Crystal cat litter in Memphis at All About Pawz — silica crystals, monthly changes, low dust.",
+    "title": "Crystal Litter for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Crystal cat litter in Memphis at UnSaid Memories — silica crystals, monthly changes, low dust.",
     "h1": "Crystal Litter for Cats in Memphis, TN",
     "copyParagraphs": [
       "The low-maintenance outlier: silica crystal litter absorbs urine into porous crystals rather than clumping, so the routine is stir-daily, scoop-solids, and replace the whole box about once a month. This collection covers crystal litters in various granule sizes. The appeal is real — excellent odor absorption, very low dust, minimal tracking, and a month between full changes. The caveats: crystals do not clump, so solid removal is manual; some cats dislike the texture underpaw (transition gradually); and the monthly full change uses more litter per change than a topped-up clumping box. Cost per month is comparable to quality clumping litter for single-cat homes but climbs with more cats. Crystal pairs well with sifting-style boxes and absolutely needs a Cat Litter Mats — stray crystals on hard floors are treacherous. Browse Cat Litter to compare with clumping. Stir the crystals daily to distribute urine to fresh absorbing surfaces — unstirred crystals saturate in one spot while the rest sits unused, cutting the advertised month short."
@@ -6057,8 +6057,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/dust-free-cat-litter",
     "type": "subcategory",
-    "title": "Dust-Free Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Dust-free cat litter in Memphis at All About Pawz — cleaner air for cats and allergy sufferers.",
+    "title": "Dust-Free Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Dust-free cat litter in Memphis at UnSaid Memories — cleaner air for cats and allergy sufferers.",
     "h1": "Dust-Free Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "Pour a bag of cheap clay litter and watch the cloud rise — that dust settles on every surface and into every set of lungs in the house. Dust-free and low-dust litters are processed to minimize airborne particles, and this collection gathers them across clumping, natural, and crystal types. Who needs it most: asthmatic cats, allergy-prone humans, and anyone whose litter box sits in a small or poorly ventilated space. \"99% dust-free\" is a marketing claim worth testing — pour from height and watch. Beyond the bag, reduce dust further by pouring slowly, keeping the box in a ventilated spot, and choosing a covered box with a filter (see Cat Litter Box Covers). Dust-free does not mean tracking-free; pair with a Cat Litter Mats at the exit. Browse Cat Litter for the complete selection. Pour low and slow from just above the box rather than from shoulder height — even the dustiest formula releases far fewer particles with a gentle pour, and the habit costs nothing."
@@ -6095,8 +6095,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/lightweight-cat-litter",
     "type": "subcategory",
-    "title": "Lightweight Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Lightweight cat litter in Memphis at All About Pawz — up to 50% lighter, same strong clumps.",
+    "title": "Lightweight Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Lightweight cat litter in Memphis at UnSaid Memories — up to 50% lighter, same strong clumps.",
     "h1": "Lightweight Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "A full bag of traditional clay litter weighs as much as a toddler — and somebody has to carry it up the stairs. Lightweight litters cut that weight roughly in half using expanded minerals and plant fibers while keeping clumping performance. This collection is the answer for apartment dwellers, seniors, anyone with back issues, and multi-floor homes where the box lives upstairs. The honest trade-off: lighter granules can track a bit more and may feel different underpaw, so transition gradually and put a good mat at the box exit (see Cat Litter Mats). Performance-wise, look for the same signals as standard clumping — hard clumps, real odor control — because lighter should never mean weaker. Fill to the same 3–4 inch depth. Browse Cat Litter for standard-weight alternatives, and see Litter Boxes & Accessories for the rest of the setup. Buy the smaller bag size even though the bulk bag tempts — lightweight litter's advantage is the carry, and two easy trips beat one miserable haul up the stairs."
@@ -6132,7 +6132,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/lightweight-litter",
     "type": "subcategory",
-    "title": "Lightweight Litter for Cats | All About Pawz – Memphis",
+    "title": "Lightweight Litter for Cats | UnSaid Memories – Memphis",
     "metaDescription": "Lightweight litter for cats in Memphis — easy-carry formulas that perform like heavy litter.",
     "h1": "Lightweight Litter for Cats in Memphis, TN",
     "copyParagraphs": [
@@ -6169,8 +6169,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/multi-cat-litter",
     "type": "subcategory",
-    "title": "Multi-Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Multi-cat litter in Memphis at All About Pawz — stronger odor control for two or more cats.",
+    "title": "Multi-Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Multi-cat litter in Memphis at UnSaid Memories — stronger odor control for two or more cats.",
     "h1": "Multi-Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "One cat's litter box is a chore; three cats' boxes are a chemistry problem. Multi-cat litters are formulated for the heavier load — denser odor neutralizers (activated carbon, baking soda, or enhanced minerals), harder clumps that survive repeated use, and often antimicrobial additives. This collection covers them across clumping clay and natural bases. But litter is only half the multi-cat equation: the rule is one box per cat plus one extra, spread across the home so no cat has to queue or cross a rival's territory. Scoop multi-cat boxes twice daily — no formula outruns a neglected box. If odor persists despite good litter and good habits, check the box count and placement before blaming the product. Pair with Cleaners & Waste Disposal for the full odor-management system, and browse Cat Litter for single-cat formulas. Spread boxes across floors and rooms rather than lining them up side by side; a row of boxes reads as one big box to a cat, while separated boxes genuinely multiply the available territory."
@@ -6202,8 +6202,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/natural-cat-litter",
     "type": "subcategory",
-    "title": "Natural Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Natural cat litter in Memphis at All About Pawz — corn, wheat, pine, and walnut formulas.",
+    "title": "Natural Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Natural cat litter in Memphis at UnSaid Memories — corn, wheat, pine, and walnut formulas.",
     "h1": "Natural Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "Made from plants rather than mined clay: natural litters use corn, wheat, pine, walnut shell, or paper — renewable, often biodegradable, and usually lighter than clay. This collection walks through the materials so you can match one to your priorities. Corn and wheat clump well and feel familiar underpaw; pine pellets control odor superbly but need a sifting box and a transition period; walnut shell offers dark, low-tracking granules with strong absorption. What to know before switching: most natural litters need a gradual transition (mix with the old litter over 7–10 days), and \"flushable\" claims vary by product and plumbing — check the label and your pipes. Natural does not automatically mean dust-free or unscented, so read the specifics. Browse Cat Litter for clay alternatives to compare, and see Litter Boxes & Accessories for sifting boxes that pair with pellets. Save a cup of the old litter to mix into each fresh fill during transition — the familiar scent signals this is still your box and prevents the rejection that abrupt switches can cause."
@@ -6236,8 +6236,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/natural-litter",
     "type": "subcategory",
-    "title": "Natural Litter for Cats | All About Pawz – Memphis",
-    "metaDescription": "Natural litter for cats in Memphis at All About Pawz — eco-friendly, biodegradable litter choices.",
+    "title": "Natural Litter for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Natural litter for cats in Memphis at UnSaid Memories — eco-friendly, biodegradable litter choices.",
     "h1": "Natural Litter for Cats in Memphis, TN",
     "copyParagraphs": [
       "The low-impact end of the litter aisle: natural litters made from renewable plant materials that biodegrade rather than accumulating in landfills like mined clay. This selection focuses on the eco-credentials — compostable and biodegradable options, minimal packaging, and responsibly sourced materials. Disposal is where the rubber meets the road: some natural litters are marketed as flushable, but flushability depends on the specific product, your plumbing, and local wastewater rules — when in doubt, bag and trash. Composting used litter is generally not recommended for food gardens due to pathogens. Performance has caught up with the eco story: modern plant-based litters clump respectably and control odor well, though most need the standard gradual transition from clay. Compare material-by-material in Natural Cat Litter, and browse Cat Litter for the conventional range. Check local waste rules before flushing anything — Memphis plumbing and municipal systems vary, and flushable on the bag does not override a backed-up sewer line. When uncertain, bag and trash."
@@ -6269,8 +6269,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/non-clumping-cat-litter",
     "type": "subcategory",
-    "title": "Non-Clumping Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Non-clumping cat litter in Memphis at All About Pawz — safer choice for kittens and recovery.",
+    "title": "Non-Clumping Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Non-clumping cat litter in Memphis at UnSaid Memories — safer choice for kittens and recovery.",
     "h1": "Non-Clumping Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "Sometimes the right litter is the one that does not clump. Non-clumping litters absorb moisture throughout the granules rather than forming scooped clumps, which makes them the safer choice for kittens under about four months (young kittens may ingest litter, and clumping clay can cause blockages) and for post-surgery cats where dust and clumping particles must stay out of incisions. This collection covers non-clumping clay, paper pellets, and crystal options. The maintenance rhythm differs: instead of daily clump-scooping, you stir and remove solids, then dump and replace the whole box more often — typically weekly. Odor control depends on full changes rather than scooping, so do not stretch the schedule. Once kittens are reliably grown past the tasting phase, most households graduate to Clumping Cat Litter. See Cat Litter for the complete lineup. Mark full-change day on the calendar — weekly for single cats, more often for multiples. Non-clumping litter's odor control depends entirely on the schedule, and 'I'll do it tomorrow' is how boxes get rejected."
@@ -6303,8 +6303,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/non-tracking-cat-litter",
     "type": "subcategory",
-    "title": "Non-Tracking Cat Litter | All About Pawz – Memphis",
-    "metaDescription": "Non-tracking cat litter in Memphis at All About Pawz — larger granules, less litter on floors.",
+    "title": "Non-Tracking Cat Litter | UnSaid Memories – Memphis",
+    "metaDescription": "Non-tracking cat litter in Memphis at UnSaid Memories — larger granules, less litter on floors.",
     "h1": "Non-Tracking Cat Litter in Memphis, TN",
     "copyParagraphs": [
       "The eternal complaint: litter on the paws becomes litter on the bed. Non-tracking litters fight back with larger, heavier granules that do not cling to fur or wedge between toe beans the way fine-grain litter does. This collection gathers the low-tracking options across clumping, crystal, and pellet types. Realistic expectations: no litter is zero-tracking, but the difference between fine clay and large-granule formulas is dramatic — especially with long-haired cats whose paw feathering acts like a broom. The complete anti-tracking system has three parts: the right litter, a deep Cat Litter Mats at the exit (non-negotiable), and a high-sided or top-entry box that forces a clean exit. Trimming the fur between paw pads helps long-haired cats enormously — our groomers handle that during bath appointments. Browse Cat Litter for the full selection. Vacuum the litter area with a handheld vac every few days; even low-tracking litter sheds some granules, and a 60-second cleanup keeps the hallway from slowly migrating toward the bedroom."
@@ -6337,8 +6337,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/scented-litter",
     "type": "subcategory",
-    "title": "Scented Litter for Cats | All About Pawz – Memphis",
-    "metaDescription": "Scented cat litter in Memphis at All About Pawz — odor-masking fragrances for fresher litter areas.",
+    "title": "Scented Litter for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Scented cat litter in Memphis at UnSaid Memories — odor-masking fragrances for fresher litter areas.",
     "h1": "Scented Litter for Cats in Memphis, TN",
     "copyParagraphs": [
       "For litter boxes that share living space — the laundry room off the kitchen, the bathroom box — scented litters add fragrance that masks odor between scoopings. This collection covers the scented range, from light fresh scents to stronger odor-blocking formulas. The honest trade-off: fragrance helps human noses and can bother cat noses. If your cat uses the box happily, scented is fine; if you are troubleshooting avoidance, switch to Unscented Litter first and see. Scent strength varies enormously between brands — what one calls \"light fresh\" another calls \"meadow explosion,\" so start with a small bag. Scented litter is a complement to scooping, not a substitute; no fragrance outruns a neglected box. Pair with a covered box and filter from Cat Litter Box Covers for maximum freshness, and browse Cat Litter for the unscented side. Start with the lightest scent in the lineup; you can always go stronger, but a cat that rejects an overpowering fragrance may reject the box entirely. Small bag first, always."
@@ -6374,8 +6374,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/cat-litter/unscented-litter",
     "type": "subcategory",
-    "title": "Unscented Litter for Cats | All About Pawz – Memphis",
-    "metaDescription": "Unscented cat litter in Memphis at All About Pawz — fragrance-free for sensitive cats and noses.",
+    "title": "Unscented Litter for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Unscented cat litter in Memphis at UnSaid Memories — fragrance-free for sensitive cats and noses.",
     "h1": "Unscented Litter for Cats in Memphis, TN",
     "copyParagraphs": [
       "Cats experience the world nose-first, and a heavily perfumed litter box is an assault on that world — a common reason cats start avoiding the box. Unscented litters skip the fragrance and rely on absorption and odor neutralizers instead. This collection gathers fragrance-free options across clumping clay, natural, and crystal types. Who should default to unscented: sensitive or senior cats, multi-cat homes (fragrance plus multiple cats is a lot), allergy-prone humans, and any cat with litter-box avoidance you are troubleshooting — scent is one of the first variables behaviorists suggest removing. Unscented does not mean odor-free; it means odor controlled without perfume, so scoop discipline still matters. If you love the fresh-scent aisle, try unscented litter plus a box-area air freshener placed away from the box itself. Browse Cat Litter for the full range, including Scented Litter for comparison. If you are troubleshooting box avoidance, change one variable at a time — scent first, then texture, then box style. Changing everything at once teaches you nothing about what actually bothered the cat."
@@ -6408,8 +6408,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories",
     "type": "subcategory",
-    "title": "Litter Boxes & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Litter boxes and accessories in Memphis at All About Pawz — boxes, scoops, mats, and more.",
+    "title": "Litter Boxes & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Litter boxes and accessories in Memphis at UnSaid Memories — boxes, scoops, mats, and more.",
     "h1": "Litter Boxes & Accessories in Memphis, TN",
     "copyParagraphs": [
       "Everything the litter goes into and everything that keeps the area clean: this is the hardware side of the department — litter boxes in every format, plus scoops, mats, liners, covers, and waste disposal. The box is the most consequential choice here, and the rule most people get wrong is size: the box should be at least 1.5 times your cat's body length, which rules out most \"standard\" boxes for large cats. Covered versus open is a cat-by-cat call — covers contain scatter and odor but trap smells inside for the cat, so many cats prefer open. Beyond the box, the accessories earn their keep daily: a good scoop, a real mat, and a disposal system turn a chore into a two-minute routine. Browse Litter Boxes for the buying guide, Litter Auto boxes & Systems for self-cleaning, and Cat Litter for what goes inside. Replace plastic boxes yearly — scratches in the plastic harbor odor that no amount of scrubbing removes. When the box smells less than fresh while empty, it is time."
@@ -6446,8 +6446,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cat-litter-box-covers",
     "type": "subcategory",
-    "title": "Cat Litter Box Covers | All About Pawz – Memphis",
-    "metaDescription": "Cat litter box covers in Memphis at All About Pawz — hide the box, contain odor and scatter.",
+    "title": "Cat Litter Box Covers | UnSaid Memories – Memphis",
+    "metaDescription": "Cat litter box covers in Memphis at UnSaid Memories — hide the box, contain odor and scatter.",
     "h1": "Cat Litter Box Covers in Memphis, TN",
     "copyParagraphs": [
       "The litter box is necessary; looking at it is not. Covers, hoods, and litter-box furniture conceal the box inside cabinets, benches, and enclosures that read as regular furniture — while containing scatter and odor at the same time. This collection ranges from simple hooded tops to full cabinet enclosures with side entries. The cat's perspective matters most here: the interior must stay roomy (a cabinet that fits the box but not the cat's turning radius will be rejected), ventilation must be real (trapped ammonia drives cats away), and the entry should suit the cat — top-entry covers exclude kittens, seniors, and arthritic cats. Clean inside the enclosure regularly; hidden boxes get neglected, and neglected boxes get avoided. For the boxes that go inside, browse Cat Litter Boxes & Pans; for the open-box alternative, see Litter Boxes. Leave the enclosure door open for the first week so the cat explores it as furniture before it becomes a bathroom — curiosity first, function second, and far fewer rejections."
@@ -6479,8 +6479,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cat-litter-box-liners-filters-refills",
     "type": "subcategory",
-    "title": "Cat Litter Box Liners, Filters & Refills | All About Pawz – Memphis",
-    "metaDescription": "Litter box liners, filters, and refills in Memphis — easy changes and fresher boxes at All About Pawz.",
+    "title": "Cat Litter Box Liners, Filters & Refills | UnSaid Memories – Memphis",
+    "metaDescription": "Litter box liners, filters, and refills in Memphis — easy changes and fresher boxes at UnSaid Memories.",
     "h1": "Cat Litter Box Liners, Filters & Refills in Memphis, TN",
     "copyParagraphs": [
       "The consumables that keep the system running: box liners for lift-out changes, carbon filters for covered boxes, and refill cartridges for self-cleaning and disposal systems. Liners divide opinion honestly — they make full changes dramatically easier, but some cats dislike the texture under their claws and enthusiastic diggers shred them. Heavy-duty, tear-resistant liners with drawstrings fare best; size them generously so litter weight does not pull them loose. Carbon filters for hooded boxes genuinely reduce odor escaping the vents — replace on schedule, because a saturated filter does nothing. And if you run a self-cleaning box or a litter disposal system, keep refills on hand; running out mid-cycle is the most common complaint we hear. Stock the consumables for your setup from Litter Auto boxes & Systems, and browse Litter Boxes & Accessories for the hardware they serve. Buy refills two at a time; running out mid-cycle is the number-one reason self-cleaning boxes get abandoned. A spare in the closet is cheap insurance for the whole system."
@@ -6512,8 +6512,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cat-litter-boxes-pans",
     "type": "subcategory",
-    "title": "Cat Litter Boxes & Pans | All About Pawz – Memphis",
-    "metaDescription": "Cat litter boxes and pans in Memphis at All About Pawz — high-sided, sifting, and corner designs.",
+    "title": "Cat Litter Boxes & Pans | UnSaid Memories – Memphis",
+    "metaDescription": "Cat litter boxes and pans in Memphis at UnSaid Memories — high-sided, sifting, and corner designs.",
     "h1": "Cat Litter Boxes & Pans in Memphis, TN",
     "copyParagraphs": [
       "The premium pan shelf: high-sided boxes for enthusiastic diggers, sifting pans for pine-pellet systems, corner-fit triangles for tight bathrooms, and stainless steel pans for the ultimate in odor resistance and easy cleaning. This is where you shop when the basic box is not cutting it. High sides (with a low entry cutout) solve the number-one complaint — litter flung over the edge — without going full covered. Sifting pans pair specifically with pellet litters: sawdust falls through, pellets stay. Stainless steel is the sleeper upgrade — it does not absorb odor the way plastic does over time, and it sanitizes beautifully. Whatever the format, size remains king: 1.5 times the cat's body length minimum. For the standard open and hooded range, see Litter Boxes; for concealment furniture, browse Cat Litter Box Covers. Scrub pans monthly with unscented soap — scented cleaners leave residues cats dislike, and a truly clean pan resets the box completely. Stainless pans make this a two-minute job."
@@ -6546,8 +6546,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cat-litter-mats",
     "type": "subcategory",
-    "title": "Cat Litter Mats | All About Pawz – Memphis",
-    "metaDescription": "Cat litter mats in Memphis at All About Pawz — trap tracked litter before it reaches your floors.",
+    "title": "Cat Litter Mats | UnSaid Memories – Memphis",
+    "metaDescription": "Cat litter mats in Memphis at UnSaid Memories — trap tracked litter before it reaches your floors.",
     "h1": "Cat Litter Mats in Memphis, TN",
     "copyParagraphs": [
       "The highest-ROI purchase in the entire litter department: a good mat at the box exit catches the litter that paws carry out, and the difference it makes to your floors is immediate. This collection covers the mat types — deep-groove rubber and silicone traps, double-layer honeycomb mats that sift litter through to a bottom layer, and soft woven mats for sensitive paws. The specs that matter: size (bigger than you think — the mat should extend well past the exit in the cat's natural walking line), cleanability (shake-out, vacuum, or hose-down depending on type), and texture the cat will actually walk on (some cats detour around spiky mats, defeating the purpose). Double-layer mats are the current favorite — litter falls through and the top stays comfortable. Place the mat, not the box, as the last thing the cat steps on. For the boxes they serve, browse Litter Boxes. Shake mats out outside weekly and hose them down monthly; a mat caked with old litter just becomes a second litter box. Clean mats trap dramatically more than dirty ones."
@@ -6575,8 +6575,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cat-litter-scoops",
     "type": "subcategory",
-    "title": "Cat Litter Scoops | All About Pawz – Memphis",
-    "metaDescription": "Cat litter scoops in Memphis at All About Pawz — sturdy sifting scoops for fast daily cleaning.",
+    "title": "Cat Litter Scoops | UnSaid Memories – Memphis",
+    "metaDescription": "Cat litter scoops in Memphis at UnSaid Memories — sturdy sifting scoops for fast daily cleaning.",
     "h1": "Cat Litter Scoops in Memphis, TN",
     "copyParagraphs": [
       "You will use this tool every single day, so it deserves more thought than it usually gets. This collection covers litter scoops built for the daily grind: sturdy sifting scoops with the right slot size for your litter, deep-basket designs that hold a full clump, and ergonomic handles that do not cramp. Slot size should match granule size — slots too wide drop clumps back in, slots too fine clog with dust. Metal scoops outlast plastic by years and do not absorb odor; a solid aluminum scoop is a buy-it-once upgrade. Keep a dedicated holder or hook beside the box — a scoop stored in the litter is unsanitary and a scoop on the floor is a mess. For multi-box homes, one scoop per box prevents cross-traffic. Pair with a disposal solution from Cleaners & Waste Disposal, and browse Litter Boxes & Accessories for the rest of the station. Rinse the scoop weekly with hot water — dried waste in the slots reduces sifting efficiency and breeds odor. A clean scoop is a faster scoop."
@@ -6608,8 +6608,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/cleaners-waste-disposal",
     "type": "subcategory",
-    "title": "Litter Cleaners & Waste Disposal | All About Pawz – Memphis",
-    "metaDescription": "Litter box cleaners and waste disposal in Memphis at All About Pawz — enzymatic cleaners, bins.",
+    "title": "Litter Cleaners & Waste Disposal | UnSaid Memories – Memphis",
+    "metaDescription": "Litter box cleaners and waste disposal in Memphis at UnSaid Memories — enzymatic cleaners, bins.",
     "h1": "Cleaners & Waste Disposal for Cats in Memphis, TN",
     "copyParagraphs": [
       "The unglamorous half of litter duty that determines whether the house smells like cats: enzymatic cleaners that actually break down urine proteins (rather than perfuming over them), litter-box deodorizers, and sealed waste-disposal systems that lock odor between trash days. The cleaner hierarchy matters: enzymatic cleaners are the only type that destroys the odor compounds — and the scent markers that draw a cat back to the same spot — so they are the answer for accidents outside the box. Standard disinfectants clean the box itself for full changes. Waste disposal systems with sealed refills turn twice-daily scooping into a no-touch, no-smell routine; keep refill cartridges stocked. For persistent out-of-box issues, rule out medical causes with your vet before assuming it is behavioral. Pair with a strong litter from Multi-Cat Litter and the right box from Litter Boxes. Treat accident spots twice — once to clean, once more after drying — because the second application catches what wicked deeper into padding. Patience beats product strength for set-in odors."
@@ -6642,8 +6642,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/litter-auto-boxes-systems",
     "type": "subcategory",
-    "title": "Self-Cleaning Litter Boxes | All About Pawz – Memphis",
-    "metaDescription": "Self-cleaning litter boxes in Memphis at All About Pawz — automatic boxes for busy households.",
+    "title": "Self-Cleaning Litter Boxes | UnSaid Memories – Memphis",
+    "metaDescription": "Self-cleaning litter boxes in Memphis at UnSaid Memories — automatic boxes for busy households.",
     "h1": "Litter Auto boxes & Systems for Cats in Memphis, TN",
     "copyParagraphs": [
       "The scooping robot: self-cleaning litter boxes rake or sift waste into a sealed compartment on a timer or after each use, cutting the daily chore to emptying a bin every few days. This collection covers the automatic range plus the waste-disposal systems that pair with any box. The honest assessment: self-cleaning boxes are genuinely life-changing for busy households and multi-cat homes — and they are not maintenance-free. Rake mechanisms need periodic deep cleaning, waste compartments need emptying, and the units need compatible litter (most require clumping clay; check before buying). Noise-sensitive cats may need a gradual introduction with the unit off first. Keep a traditional box available during the transition so the cat always has an option. For the manual-box range, browse Litter Boxes; for refills and liners, see Cat Litter Box Liners, Filters & Refills. Keep the unit on a level, hard floor — carpet tilt jams rake mechanisms and confuses sensors. An appliance mat underneath solves leveling, noise, and stray litter in one move."
@@ -6675,8 +6675,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/litter-boxes",
     "type": "subcategory",
-    "title": "Litter Boxes for Cats | All About Pawz – Memphis",
-    "metaDescription": "Litter boxes for cats in Memphis at All About Pawz — open, hooded, and top-entry boxes.",
+    "title": "Litter Boxes for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Litter boxes for cats in Memphis at UnSaid Memories — open, hooded, and top-entry boxes.",
     "h1": "Litter Boxes for Cats in Memphis, TN",
     "copyParagraphs": [
       "The buying guide shelf for the box itself: open pans, hooded boxes, and top-entry designs in the sizes cats actually need. Start with the non-negotiable — size. The box should measure at least 1.5 times your cat's body length from nose to tail base; most boxes marketed as \"large\" barely clear this bar for an average cat, let alone a Maine Coon. Then the format decision. Open boxes offer the best ventilation and the easiest cleaning, and most cats prefer them. Hooded boxes contain scatter and give privacy but concentrate odor inside — fine for tolerant cats, rejected by fussy ones. Top-entry boxes virtually eliminate tracking and dog interference but exclude kittens, seniors, and arthritic cats. The household formula stays constant: one box per cat plus one, spread out rather than lined up. For upgraded formats, see Cat Litter Boxes & Pans; for hands-free cleaning, browse Litter Auto boxes & Systems."
@@ -6709,8 +6709,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/litter-mats",
     "type": "subcategory",
-    "title": "Litter Mats for Cats | All About Pawz – Memphis",
-    "metaDescription": "Litter mats for cats in Memphis — placement-smart mats that keep litter off floors at All About Pawz.",
+    "title": "Litter Mats for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Litter mats for cats in Memphis — placement-smart mats that keep litter off floors at UnSaid Memories.",
     "h1": "Litter Mats for Cats in Memphis, TN",
     "copyParagraphs": [
       "Placement is the strategy; the mat is the tool. This litter-mat selection focuses on getting the geometry right: mats sized and shaped for real litter-station layouts — long runners for hallway boxes, wide rectangles for corner setups, and contoured mats that hug the box footprint. The placement rules that make mats work: extend the mat along the cat's actual exit path (watch where the cat walks, not where you wish it walked), cover the full stride length for enthusiastic diggers, and on hard floors choose a mat with grip backing so the whole system does not migrate. Layer a washable top mat over a waterproof base layer in carpeted rooms for full protection. Clean the mat weekly — a saturated mat just redistributes litter. For the deep-dive on mat types, see Cat Litter Mats; for the boxes they protect, browse Litter Boxes. For corner setups, angle the mat diagonally across the exit path rather than square with the wall — cats exit at angles, and the mat should meet them where they actually walk."
@@ -6742,8 +6742,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/litter-litter-boxes-accessories/litter-boxes-accessories/litter-scoops",
     "type": "subcategory",
-    "title": "Litter Scoops for Cats | All About Pawz – Memphis",
-    "metaDescription": "Litter scoops for cats in Memphis at All About Pawz — ergonomic scoops built for daily use.",
+    "title": "Litter Scoops for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Litter scoops for cats in Memphis at UnSaid Memories — ergonomic scoops built for daily use.",
     "h1": "Litter Scoops for Cats in Memphis, TN",
     "copyParagraphs": [
       "Ergonomics for a twice-daily task: this scoop selection prioritizes handles that fit the hand, balanced weight, and designs that reduce wrist strain — because a tool you use 700 times a year should not hurt. Look for full-size handles with soft grips rather than stubby flat tabs, a basket deep enough to carry clumps without spilling, and slot patterns matched to your litter's granule size. Left-handed scoopers: check the handle symmetry, since some molded grips are right-hand-only. The stand-or-hook question matters more than it sounds — a scoop with a built-in stand stays sanitary and ready, while a hook-mounted scoop keeps it off the floor entirely. Replace plastic scoops yearly; they develop micro-scratches that harbor odor. For the heavy-duty metal end of the range, see Cat Litter Scoops; for disposal pairings, browse Cleaners & Waste Disposal. Match the scoop to the person doing the scooping: the best scoop is the one the assigned human will actually use twice daily. Comfort beats specifications when consistency is the goal."
@@ -6775,8 +6775,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/steps-ramps",
     "type": "department",
-    "title": "Cat Steps & Ramps for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat steps & ramps for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Steps & Ramps for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat steps & ramps for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Steps & Ramps for Cats in Memphis, TN",
     "copyParagraphs": [
       "Cats are athletes until they're not. Seniors, arthritic cats, recovering surgery patients, and short-legged breeds all benefit from a little help getting to the good spots — the bed, the couch, the window perch they refuse to give up. Our steps and ramps department stocks pet stairs in two, three, and four-step heights with washable covers, ramps for gentler inclines and car access, and non-slip treads that stay put on hardwood. Measure first: the top step should sit level with the landing surface, and the base needs enough footprint to stay stable when a fifteen-pound cat launches off it. Introduce new steps with treats at each level — most cats claim them within a day once they realize the window seat is back in business. Pair with an orthopedic option from Cat Beds & Bedding for the full senior-comfort upgrade, and see Cat Health & Wellness for joint support. If your cat suddenly stops jumping, that's worth a vet conversation — steps help with mobility, they don't replace a diagnosis. Stop by 699 Waring Rd and Look for steps with removable, washable covers and a non-slip base that grips hardwood and tile. Foam steps are lighter and quieter than wood, which matters for nervous cats. For window perches, a step set beside the sill restores access without the jump that jars stiff joints. Introduce steps with a treat trail the first few times; most cats need no more convincing once they reach the destination. And keep pathways clear — a step blocked by clutter is a step ignored. we'll help you match the height to your furniture."
@@ -6818,8 +6818,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys",
     "type": "department",
-    "title": "Cat Toys for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat toys for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Toys for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat toys for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Toys for Cats in Memphis, TN",
     "copyParagraphs": [
       "Play is how cats hunt, and a cat that hunts with you is a cat that doesn't hunt your ankles at 2 a.m. Our toy department is organized by play style: wand and teaser toys for interactive sessions, mice and plush toys for solo batting, catnip toys for the connoisseurs, crinkle and ball toys for hallway hockey, laser and electronic toys for high-energy hunters, and puzzle feeders that make dinner a job. The playbook that works: ten to fifteen minutes of interactive play before your own bedtime, ending with a small meal — hunt, catch, eat, sleep is the sequence hardwired into every cat. Rotate toys weekly to fight boredom; a toy in the drawer for a month comes back as a brand-new toy. Supervise string and wand toys and put them away after — ingested string is a vet emergency. Pair playtime with Cat Treats as the post-hunt reward and Cat Furniture & Scratchers for the climbing half of the workout. Stock up online, pick up at 699 Waring Rd, and Match toys to hunting style: stalkers love wand toys, chasers love balls and crinkle toys, and pouncers love kickers sized for bunny-kick hind legs. Catnip affects roughly two-thirds of cats — for the rest, silvervine is worth trying. Retire any toy with loose parts, exposed stuffing, or fraying string, and store wand toys out of reach between sessions. A cardboard box remains undefeated as a free toy; cut a few holes and watch. Puzzle feeders turn mealtime into the hunt cats are wired for. prepare for the zoomies."
@@ -6877,8 +6877,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-ball-chaser-toys",
     "type": "subcategory",
-    "title": "Cat Ball & Chaser Toys | All About Pawz – Memphis",
-    "metaDescription": "Cat ball and chaser toys in Memphis at All About Pawz — track circuits for solo play sessions.",
+    "title": "Cat Ball & Chaser Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Cat ball and chaser toys in Memphis at UnSaid Memories — track circuits for solo play sessions.",
     "h1": "Cat Ball & Chaser Toys in Memphis, TN",
     "copyParagraphs": [
       "The toy that plays back: ball-and-track circuits — a ball trapped in a circular track the cat bats around endlessly — are the gold standard of solo cat entertainment. This collection covers the classic circuits, multi-tier towers, and chaser attachments that keep a lone cat busy while you are at work. What separates the good ones: track smoothness (a ball that sticks gets abandoned), base stability (enthusiastic batting should not walk it across the room), and ball security (the ball must stay in the track — a loose ball under the fridge ends the game). Multi-level circuits with scratching pads in the center earn their footprint twice. These are ideal for the 3 a.m. zoomies crowd: a circuit in the hallway redirects that energy better than your ankles do. For wand-based interactive play, see Cat Teasers & Wands; for the full toy range, browse Cat Toys. Place the circuit where the cat already plays — the hallway or living room — not in a spare bedroom. Location decides use more than any feature, and a track in the traffic lane gets batted daily."
@@ -6910,8 +6910,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-ball-chasers",
     "type": "subcategory",
-    "title": "Cat Ball & Chaser Toys — Motion & Variety | All About Pawz – Memphis",
-    "metaDescription": "Motion balls and chaser variety packs for cats in Memphis — endless chase fun at All About Pawz.",
+    "title": "Cat Ball & Chaser Toys — Motion & Variety | UnSaid Memories – Memphis",
+    "metaDescription": "Motion balls and chaser variety packs for cats in Memphis — endless chase fun at UnSaid Memories.",
     "h1": "Cat Ball & Chasers for Cats in Memphis, TN",
     "copyParagraphs": [
       "Beyond the classic track: this chaser collection covers motion-activated balls that roll and change direction on their own, crinkle balls, jingle balls, light-up chasers, and variety multipacks for discovering what your cat actually likes. Motion balls are the standout for solo play — the unpredictable movement triggers the chase instinct far better than a static ball, and most shut off after a period to save battery. Variety packs are the smart buy for new cats: ten different textures and sounds for the price of two singles, revealing preferences you can then invest in. Expect attrition — balls migrate under furniture permanently, which is why multipacks exist. Supervise light-up and electronic balls and check battery compartments stay secure. For the track-circuit classics, see Cat Ball & Chaser Toys; for the full play range, browse Cat Toys. Fish motion balls out from under furniture weekly with a yardstick — retrieved balls rejoin the rotation, and you will be amazed how many were staging a comeback. A full set plays better than a partial one."
@@ -6943,8 +6943,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-chew-toys",
     "type": "subcategory",
-    "title": "Cat Chew Toys | All About Pawz – Memphis",
-    "metaDescription": "Cat chew toys in Memphis at All About Pawz — safe gnawing outlets for teething and boredom.",
+    "title": "Cat Chew Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Cat chew toys in Memphis at UnSaid Memories — safe gnawing outlets for teething and boredom.",
     "h1": "Cat Chew Toys in Memphis, TN",
     "copyParagraphs": [
       "Cats chew for reasons: teething kittens, bored adults, and the occasional cord-obsessed weirdo. Chew toys give that urge a safe target. This collection covers rubber chew toys, silvervine sticks, dental chew textures, and durable gnaw toys sized for cat jaws — not repurposed dog toys. Safety is the whole category: choose toys sized so they cannot be swallowed, with no small parts, bells, or detachable pieces; inspect regularly and retire anything cracking or shedding bits. Silvervine sticks are the natural standout — most cats chew them enthusiastically and they are fully digestible in small amounts. For the cord chewer, chew toys are only half the answer; pair them with bitter spray deterrents and cord covers while redirecting consistently. Teething kittens (around 3–6 months) chew the most — stock up. For treat-based chewing, see Cat Dental Treats & Chews; for the full toy wall, browse Cat Toys. Rotate chew toys weekly and inspect for wear; a favorite chewed to the nub needs retirement before pieces break off. Two or three in rotation keeps the urge satisfied safely."
@@ -6977,8 +6977,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-teasers-wands",
     "type": "subcategory",
-    "title": "Cat Teasers & Wands | All About Pawz – Memphis",
-    "metaDescription": "Cat teasers and wand toys in Memphis at All About Pawz — interactive play that bonds and exercises.",
+    "title": "Cat Teasers & Wands | UnSaid Memories – Memphis",
+    "metaDescription": "Cat teasers and wand toys in Memphis at UnSaid Memories — interactive play that bonds and exercises.",
     "h1": "Cat Teasers & Wands in Memphis, TN",
     "copyParagraphs": [
       "The single best exercise tool for an indoor cat: a wand toy turns you into the most interesting prey in the house. This collection covers feather teasers, ribbon wands, crinkle attachments, and sturdy poles built for daily play. Technique matters as much as the toy — mimic prey, not a helicopter. Drag the lure along the ground, pause, dart behind furniture; let the cat stalk, chase, and \"catch\" it, ending each session with a treat so the hunt feels complete. Ten to fifteen minutes twice daily transforms most behavior problems rooted in boredom. Durability notes: check the string-to-lure connection (the weak point on cheap wands) and buy replacement lures — the pole lasts, the feathers do not. Never leave wand toys out unsupervised; strings are a strangulation and ingestion hazard. For solo-play options between sessions, see Cat Ball & Chaser Toys; for the full range, browse Cat Toys. End every session with the catch — let the cat grab the lure and deliver a treat immediately after. A hunt that never succeeds frustrates; a hunt that ends in victory satisfies."
@@ -7011,8 +7011,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-teasers-wands-2",
     "type": "subcategory",
-    "title": "Replacement Lures & Premium Wands | All About Pawz – Memphis",
-    "metaDescription": "Replacement lures and premium wand toys for cats in Memphis — keep the hunt going at All About Pawz.",
+    "title": "Replacement Lures & Premium Wands | UnSaid Memories – Memphis",
+    "metaDescription": "Replacement lures and premium wand toys for cats in Memphis — keep the hunt going at UnSaid Memories.",
     "h1": "Cat Teasers & Wands for Cats in Memphis, TN",
     "copyParagraphs": [
       "The pole survives; the lure does not — feathers shred, ribbons fray, and crinkle attachments lose their crinkle. This collection is the maintenance shelf for wand play: replacement lures in every style, heavy-duty poles, and premium wand sets built for daily use. Stocking replacement lures is the difference between a wand toy that lasts years and one that gets thrown away after a month — the lure is designed to be the consumable. Match the lure to your cat's prey preference: feather chasers, ribbon stalkers, bug-pouncers (small darting attachments), and crinkle fans each have their loyalists. Premium poles with flexible, shock-absorbing tips survive the most violent catches. Inspect strings regularly and retire frayed ones — ingested string is a veterinary emergency. For the starter wand selection, see Cat Teasers & Wands; for solo-play toys between your sessions, browse Cat Ball & Chaser Toys. Keep one premium wand as the daily driver and a cheap backup for travel — the backup also covers the gap when the favorite lure is mid-replacement and the cat demands play now."
@@ -7044,8 +7044,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-toy-deals",
     "type": "subcategory",
-    "title": "Cat Toy Deals | All About Pawz – Memphis",
-    "metaDescription": "Cat toy deals in Memphis at All About Pawz — discounted toys, multipacks, and clearance finds.",
+    "title": "Cat Toy Deals | UnSaid Memories – Memphis",
+    "metaDescription": "Cat toy deals in Memphis at UnSaid Memories — discounted toys, multipacks, and clearance finds.",
     "h1": "Cat Toy Deals in Memphis, TN",
     "copyParagraphs": [
       "The bargain shelf: discounted toys, value multipacks, seasonal clearance, and bundle deals that let you stock the toy box without stock-market timing. This is the smartest page for multi-cat households (toys die faster with more players), kitten owners (preferences change monthly — buy cheap and observe before investing), and gift-givers assembling cat-lover presents. The multipack is the hero format here: a ten-pack of mice or springs costs less per toy than two singles and survives the under-the-fridge attrition rate. Clearance wand attachments and seasonal plush make excellent stocking stuffers. One caution: deals rotate, so the specific toys here change — if you find a favorite at a deal price, grab the backup now. Pair a toy haul with treats from Cat Treats for the complete gift bag, and browse the full Cat Toys department for full-price staples. Check this shelf before holidays and birthdays — gift sets and seasonal multipacks land here first and sell through fast. Stocking up during clearance beats paying full price in December."
@@ -7077,8 +7077,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/cat-toy-storage",
     "type": "subcategory",
-    "title": "Cat Toy Storage | All About Pawz – Memphis",
-    "metaDescription": "Cat toy storage in Memphis at All About Pawz — bins, baskets, and organizers for the toy explosion.",
+    "title": "Cat Toy Storage | UnSaid Memories – Memphis",
+    "metaDescription": "Cat toy storage in Memphis at UnSaid Memories — bins, baskets, and organizers for the toy explosion.",
     "h1": "Cat Toy Storage for Cats in Memphis, TN",
     "copyParagraphs": [
       "Every cat household eventually faces the toy explosion — mice under the sofa, springs in the shoes, a feather wand in every room. Storage solves two problems at once: it tidies the house, and it enables rotation, which is the actual secret to keeping cats interested in their toys. This collection covers toy bins, baskets, and organizers sized for cat toys. The system that works: keep half the toys out and half stored, then swap every week or two — \"new\" old toys trigger fresh interest without spending a dime. Choose containers with lids if you have a dog who considers cat toys snacks, and washable bins because cat toys are never clean. A small basket in each cat-frequented room beats one giant bin in the closet. Restock the rotation from Cat Toy Deals, and browse the full Cat Toys department when the stored half needs reinforcements. Label the stored half by type — mice, wands, electronic — so rotation swaps take seconds. A system you can maintain beats a perfect system you abandon by February."
@@ -7110,8 +7110,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/catnip-toys",
     "type": "subcategory",
-    "title": "Catnip Toys | All About Pawz – Memphis",
-    "metaDescription": "Catnip toys in Memphis at All About Pawz — potent, fresh catnip toys cats go wild for.",
+    "title": "Catnip Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Catnip toys in Memphis at UnSaid Memories — potent, fresh catnip toys cats go wild for.",
     "h1": "Catnip Toys in Memphis, TN",
     "copyParagraphs": [
       "The classic for a reason: catnip toys trigger the euphoric roll-and-bunny-kick response in roughly two-thirds of cats, and a fresh, potent toy beats a stale one every time. This collection covers the catnip toy range — kickers, mice, balls, and pouches stuffed with quality catnip. Potency is the variable: catnip loses strength with age and air exposure, so look for toys with fresh, aromatic filling (give it a squeeze — you should smell it) and refillable designs that let you refresh rather than replace. Kittens under about six months typically do not respond yet; their time comes. Rotate catnip toys in and out of availability — constant access dulls the response, while a toy that reappears after a week hits like new. Store the stash sealed and cool. For cats in the unresponsive third, see our alternative section — silvervine and valerian toys in the second Catnip Toys collection; for the full toy wall, browse Cat Toys."
@@ -7143,8 +7143,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/catnip-toys-2",
     "type": "subcategory",
-    "title": "Catnip & Alternative Herb Toys | All About Pawz – Memphis",
-    "metaDescription": "Catnip, silvervine, and valerian toys in Memphis — herbal toys for every cat at All About Pawz.",
+    "title": "Catnip & Alternative Herb Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Catnip, silvervine, and valerian toys in Memphis — herbal toys for every cat at UnSaid Memories.",
     "h1": "Catnip Toys for Cats in Memphis, TN",
     "copyParagraphs": [
       "About a third of cats shrug at catnip — genetics, not attitude — and this collection is for them as much as the enthusiasts. Alongside classic catnip toys, this shelf carries the alternatives: silvervine (which affects a much higher percentage of cats, including many catnip non-responders), valerian root, and Tatarian honeysuckle toys. Silvervine deserves the spotlight: the response is often stronger and longer than catnip, and it comes as sticks, powders, and stuffed toys. If your cat ignores catnip, try silvervine before concluding your cat is simply too dignified for herbal joy. As with catnip, rotate availability to keep responses sharp, and store everything sealed — potency fades with air exposure. For the classic catnip-first selection, see Catnip Toys; for kicker-style wrestle toys in any filling, browse Mice & Plush Cat Toys. Test a new cat's response with a pinch of loose catnip before investing in the toy collection — about a third of cats are genetically unresponsive, and silvervine is the better bet for them."
@@ -7176,8 +7176,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/interactive-electronic-cat-toys",
     "type": "subcategory",
-    "title": "Interactive & Electronic Cat Toys | All About Pawz – Memphis",
-    "metaDescription": "Interactive and electronic cat toys in Memphis at All About Pawz — motion toys for busy households.",
+    "title": "Interactive & Electronic Cat Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Interactive and electronic cat toys in Memphis at UnSaid Memories — motion toys for busy households.",
     "h1": "Interactive & Electronic Cat Toys in Memphis, TN",
     "copyParagraphs": [
       "For the hours you cannot be the entertainment: interactive and electronic toys move, spin, roll, and flutter on their own — motion-activated balls, spinning feather arms, and programmable play sessions that run while you are at work. This collection is the busy-household answer to the bored indoor cat. What to evaluate: battery life and type (rechargeable beats constant battery swaps), auto-shutoff (a toy that runs until the battery dies teaches the cat to ignore it; interval play holds interest), and durability against bunny kicks. Noise matters — a toy too loud for your home will be switched off permanently. Electronic toys supplement rather than replace interactive play with you; the bonding and exercise of a wand session cannot be automated. For app-connected smart toys, see the second Interactive & Electronic Cat Toys collection; for human-powered play, browse Cat Teasers & Wands. Run electronic toys on a schedule — morning and evening bursts — rather than leaving them on all day. Interval novelty holds a cat's interest for months; constant motion becomes background noise."
@@ -7209,8 +7209,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/interactive-electronic-cat-toys-2",
     "type": "subcategory",
-    "title": "Smart Interactive Cat Toys | All About Pawz – Memphis",
-    "metaDescription": "Smart interactive cat toys in Memphis at All About Pawz — app toys, lasers, and flapping fish.",
+    "title": "Smart Interactive Cat Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Smart interactive cat toys in Memphis at UnSaid Memories — app toys, lasers, and flapping fish.",
     "h1": "Interactive & Electronic Cat Toys for Cats in Memphis, TN",
     "copyParagraphs": [
       "The smart-toy shelf: app-connected toys you control from your phone, automatic laser toys with randomized patterns, flapping fish that trigger on touch, and treat-dispensing puzzles with electronic timers. This is the collection for tech-comfortable owners who want play they can schedule, monitor, or join remotely — check on the cat at lunch and launch a laser session from your desk. The fine print matters here: app compatibility, battery or charging specs, and whether features require accounts or subscriptions. A note on lasers: always end laser play by leading the beam to a physical toy or treat — cats need the tangible \"catch\" to complete the hunting sequence, or frustration builds. Electronic toys are enrichment, not replacement; nothing automates the bond of a wand session. For the non-app electronic range, see Interactive & Electronic Cat Toys; for human-powered play, browse Cat Teasers & Wands. Charge or check batteries on the same day weekly — a dead smart toy is just decor. Sunday evening toy maintenance takes five minutes and keeps the whole electronic arsenal ready."
@@ -7242,8 +7242,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/kitten-toys",
     "type": "subcategory",
-    "title": "Kitten Toys | All About Pawz – Memphis",
-    "metaDescription": "Kitten toys in Memphis at All About Pawz — safe, appropriately sized toys for growing kittens.",
+    "title": "Kitten Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Kitten toys in Memphis at UnSaid Memories — safe, appropriately sized toys for growing kittens.",
     "h1": "Kitten Toys in Memphis, TN",
     "copyParagraphs": [
       "Kittens are not small cats — they are learning machines with needle teeth, zero impulse control, and a developmental need to practice hunting. This collection gathers toys sized and built for them: small soft toys for carrying, crinkle balls, gentle teasers, and beginner puzzle toys. Safety rules are stricter for kittens: no small detachable parts, no long strings unsupervised, nothing they can swallow — kittens explore with their mouths. Rotate toys weekly; novelty is rocket fuel for a kitten's brain. Play is also training: regular interactive sessions teach bite inhibition (a kitten that plays hard with toys learns hands are not toys) and burn the energy that otherwise becomes 2 a.m. parkour. Stock a variety — kittens reveal their preferences fast. See our new-kitten starter kit for the full setup list, and browse Cat Toys as your kitten graduates to adult toys. Supervise all string and ribbon play without exception; kittens swallow what they catch. Put wand toys in a closet when the session ends — out of sight keeps them safe and exciting."
@@ -7276,8 +7276,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/toys/mice-plush-cat-toys",
     "type": "subcategory",
-    "title": "Mice & Plush Cat Toys | All About Pawz – Memphis",
-    "metaDescription": "Mice and plush cat toys in Memphis at All About Pawz — soft prey toys for carrying and kicking.",
+    "title": "Mice & Plush Cat Toys | UnSaid Memories – Memphis",
+    "metaDescription": "Mice and plush cat toys in Memphis at UnSaid Memories — soft prey toys for carrying and kicking.",
     "h1": "Mice & Plush Cat Toys in Memphis, TN",
     "copyParagraphs": [
       "The prey drive, gift-wrapped: mice and plush toys satisfy the catch-carry-kick sequence wired into every cat — the triumphant midnight delivery of a plush mouse to your pillow is a feature, not a bug. This collection covers plush mice, soft animal shapes, and cuddle-sized plush toys in cat-appropriate sizes. Size honestly: a \"mouse\" bigger than your cat's head is a wrestling dummy, not prey; the best-loved toys are small enough to carry proudly. Check seams and attachments — embroidered eyes outlast plastic ones, and anything that can be chewed off will be. Washability matters; beloved plush toys get filthy, and a machine-washable favorite lasts years. Many cats pick one special toy and carry it everywhere — buy a backup the moment you identify it, because that exact toy will be discontinued. For catnip-stuffed versions, see Catnip Toys; for the full toy range, browse Cat Toys. Toss the plush mice in a mesh laundry bag monthly — a clean favorite gets carried more. And the moment you identify the One True Toy, buy its twin before it is discontinued."
@@ -7309,8 +7309,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/training-behavior",
     "type": "department",
-    "title": "Cat Training & Behavior for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat training & behavior for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Training & Behavior for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat training & behavior for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Training & Behavior for Cats in Memphis, TN",
     "copyParagraphs": [
       "Cats are trainable — they just negotiate. Our training and behavior department stocks the tools that make good habits easy: clickers and training kits for teaching sit, come, and carrier-loading; deterrent sprays and mats that make counters boring and couches unappealing; calming products for the anxious, the newly adopted, and the multi-cat household finding its hierarchy; and enrichment puzzles that give busy brains a job. The principles are simple: reward what you want, manage the environment for what you don't, and never punish — fear breaks trust faster than any behavior improves. Counter surfing? Provide a legal high perch and make the counter unrewarding. Scratching the couch? That's a furniture and scratchers problem, not a training problem — give them something better first. New cat in the house? Slow introductions across days, with scent-swapping before face-to-face. Pair every training plan with high-value Cat Treats — the currency of cooperation. Our staff has talked plenty of Memphis cat parents through the classics; stop by 699 Waring Rd and tell us what your cat is doing. Short sessions win: two to three minutes, a few times a day, ending on a success. Teach practical behaviors first — coming when called, going into the carrier on cue, and accepting handling — because those pay off at the vet. Use the highest-value treats for the hardest asks and everyday treats for easy wins. If a behavior stalls, make the training easier rather than the reward bigger; cats quit when the puzzle feels unfair. Patience measured in weeks, not days, is the whole method. We've heard it before."
@@ -7360,8 +7360,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats",
     "type": "department",
-    "title": "Cat Treats for Cats | All About Pawz – Memphis",
-    "metaDescription": "Browse cat treats for cats at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cat Treats for Cats | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cat treats for cats at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cat Treats for Cats in Memphis, TN",
     "copyParagraphs": [
       "Treats are the love language — and the paycheck. Our cat treats department stocks crunchy treats for everyday rewards, soft and lickable treats for seniors and the picky, freeze-dried single-ingredient treats for the ingredient-conscious, dental treats that work while they chew, and functional treats for hairball control and calming. The 10% rule keeps it healthy: treats should stay under a tenth of daily calories, which for most cats means a small handful, not a bowl. Use treats strategically — the highest-value ones for training and carrier-loading, the everyday ones for bonding and puzzle toys. And rotate: cats get bored of the same flavor the way we'd get bored of the same snack. Pair treats with Cat Toys puzzle feeders to stretch the fun, and check Cat Food for the main diet that treats should complement, not replace. Our staff's cats have strong opinions about every treat we carry — ask us which ones survive Use treat tiers: everyday crunchy treats for bonding, soft high-value treats for training and nail trims, and lickable tubes for the ultimate bribe — medication time, carrier loading, vet recovery. Freeze-dried single-ingredient treats suit cats with sensitive stomachs. Dental treats work best given daily, not occasionally. And store treats sealed; stale treats lose their bargaining power fast. For multi-cat homes, treat each cat separately so the shy one actually gets theirs. Skip treats with heavy artificial coloring — cats don't care about the color, and simpler ingredient lists digest better. Rotate flavors monthly to keep picky cats interested. the pickiest taste-testers in Memphis."
@@ -7415,8 +7415,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/cat-dental-treats-chews",
     "type": "subcategory",
-    "title": "Cat Dental Treats & Chews | All About Pawz – Memphis",
-    "metaDescription": "Cat dental treats and chews in Memphis at All About Pawz — tasty treats that fight tartar.",
+    "title": "Cat Dental Treats & Chews | UnSaid Memories – Memphis",
+    "metaDescription": "Cat dental treats and chews in Memphis at UnSaid Memories — tasty treats that fight tartar.",
     "h1": "Cat Dental Treats & Chews in Memphis, TN",
     "copyParagraphs": [
       "The treat with a job: dental treats are textured and formulated to scrub tooth surfaces and freshen breath as the cat chews — the easiest dental care there is, since the cat thinks it is getting a reward. This collection covers the dental treat range in sizes and textures made for cat mouths. Realistic expectations keep this category honest: dental treats reduce tartar buildup and are far better than nothing, but they do not replace brushing or professional cleanings — think of them as the daily maintenance between the real work. Look for the VOHC seal (Veterinary Oral Health Council) when you want evidence behind the claim. Size matters; a treat too large gets swallowed whole and scrubs nothing. Pair with the brushing routine from Cat Dental Care, and read our dental-treats guide for how they fit the full plan. Browse the Cat Treats department for the purely-for-fun side. Offer the dental treat after the meal rather than before — a cat that has already eaten chews more deliberately, giving the textured treat more scrubbing time on the teeth."
@@ -7453,8 +7453,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/catnip-cat-grass",
     "type": "subcategory",
-    "title": "Catnip & Cat Grass | All About Pawz – Memphis",
-    "metaDescription": "Catnip and cat grass in Memphis at All About Pawz — grow kits, loose nip, and fresh greens.",
+    "title": "Catnip & Cat Grass | UnSaid Memories – Memphis",
+    "metaDescription": "Catnip and cat grass in Memphis at UnSaid Memories — grow kits, loose nip, and fresh greens.",
     "h1": "Catnip & Cat Grass in Memphis, TN",
     "copyParagraphs": [
       "The garden shelf for cats: this collection covers loose catnip, catnip sprays, and cat grass grow kits — the fresh greens cats nibble instinctively. Cat grass (typically wheat, oat, or barley grass) serves a real purpose beyond entertainment: the fiber aids digestion and gives indoor cats a safe outlet for the grazing urge that otherwise targets your houseplants. Grow kits are nearly foolproof — soil, seed, water, and a sunny windowsill produce nibble-ready grass in about a week; keep two kits cycling so one is always ready. For catnip, freshness is everything: loose, aromatic buds beat stale pre-ground, and whole-flower catnip in a sealed bag stays potent for months. A warning worth repeating: keep toxic houseplants out of reach regardless — grass satisfies the urge but does not make lilies safe. For catnip-stuffed toys, see Catnip Toys; for the treat side, browse Cat Treats. Start a second grass pot the day the first is ready — staggered planting means continuous grazing with no gaps. Two pots in rotation keep the supply unbroken."
@@ -7486,8 +7486,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/crunchy-cat-treats",
     "type": "subcategory",
-    "title": "Crunchy Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Crunchy cat treats in Memphis at All About Pawz — satisfying biscuit treats in favorite flavors.",
+    "title": "Crunchy Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Crunchy cat treats in Memphis at UnSaid Memories — satisfying biscuit treats in favorite flavors.",
     "h1": "Crunchy Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "The classic biscuit: crunchy treats are the treat-jar staple — shelf-stable, portionable, and satisfying for cats who like to chew. This collection covers the crunchy range across flavors (chicken, salmon, tuna, and beyond), shapes, and functional varieties like hairball-control and dental-support biscuits. The practical advantages: crunchies dispense cleanly from treat jars and puzzle toys, do not spoil once opened, and the two-calorie-per-treat math makes portioning honest. Watch the treat budget — treats should stay under 10% of daily calories, and it is shockingly easy to over-serve something this small. For training, crunchies work but soft treats deliver faster; for puzzle toys and scattering games, crunchies are ideal. Functional biscuits (hairball, dental) are a legitimate two-for-one. For the soft side, see Soft & Chewy Cat Treats; for training specifics, read our training-treats guide. Use crunchies as puzzle-toy fuel: a handful scattered in a muffin tin with tennis balls on top turns pocket change into twenty minutes of enrichment. The cheapest entertainment in the house."
@@ -7520,8 +7520,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/freeze-dried-cat-treats",
     "type": "subcategory",
-    "title": "Freeze-Dried Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Freeze-dried cat treats in Memphis at All About Pawz — single-ingredient protein rewards.",
+    "title": "Freeze-Dried Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Freeze-dried cat treats in Memphis at UnSaid Memories — single-ingredient protein rewards.",
     "h1": "Freeze-Dried Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "Nothing but the protein: freeze-dried treats are typically single-ingredient — chicken breast, salmon, minnows, liver — with the moisture removed and nothing added. This collection is the minimalist's treat shelf: short labels, intense aroma, and the kind of high-value reward that gets a cat's full attention. That intensity makes them ideal training treats and medication bribes; break them into small pieces, because whole freeze-dried chunks are calorie-dense for their size. They also crumble beautifully as meal toppers for picky eaters. Storage is simple — cool, dry, sealed — but do not leave the bag open; they reabsorb moisture and lose their snap. For cats with protein sensitivities, single-ingredient treats make elimination feeding far easier than multi-ingredient biscuits. Compare with Natural Cat Treats for the broader clean-label range, and see our training-treats guide for putting high-value rewards to work. Crumble a single treat over a rejected meal before giving up on the food — the aroma reset works surprisingly often, and it is cheaper than opening a new bag of something else."
@@ -7554,8 +7554,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/grain-free-cat-treats",
     "type": "subcategory",
-    "title": "Grain Free Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Grain-free cat treats in Memphis at All About Pawz — protein-first rewards without grains.",
+    "title": "Grain Free Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Grain-free cat treats in Memphis at UnSaid Memories — protein-first rewards without grains.",
     "h1": "Grain Free Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "For households feeding grain-free that want the treat jar to match: this collection gathers treats formulated without corn, wheat, soy, or other grains — typically protein-first recipes with alternative binders. The honest context: grain-free is a dietary preference rather than a health upgrade for most cats, and treats are a small fraction of the diet — but consistency matters to owners managing sensitivities or following a vet-guided elimination plan, and this shelf makes that easy. Read labels the same way you would for food: named protein first, minimal fillers, and calorie counts you can actually work with (grain-free does not mean low-calorie). Many grain-free treats double as limited-ingredient options, which helps during sensitivity investigations. For the full dietary-philosophy discussion, see our grain-free vs. grain-inclusive guide; for the broader clean-label treat range, browse Natural Cat Treats. If you are managing a suspected sensitivity, keep a food diary alongside the grain-free treats — note what was fed and any symptoms. Patterns emerge in weeks that memory alone misses."
@@ -7588,8 +7588,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/kitten-treats",
     "type": "subcategory",
-    "title": "Kitten Treats | All About Pawz – Memphis",
-    "metaDescription": "Kitten treats in Memphis at All About Pawz — tiny, gentle treats for training young kittens.",
+    "title": "Kitten Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Kitten treats in Memphis at UnSaid Memories — tiny, gentle treats for training young kittens.",
     "h1": "Kitten Treats in Memphis, TN",
     "copyParagraphs": [
       "Tiny teeth, tiny stomachs, enormous learning capacity: kitten treats are sized and formulated for the under-twelve-month crowd — smaller pieces, gentler ingredients, and calorie counts appropriate for growing bodies. This collection is really about training, because the kitten months are when treats do their most important work: rewarding litter-box success, carrier acceptance, gentle handling, and the \"hands are not toys\" lesson. Keep pieces pea-sized and sessions short; a kitten's daily treat budget is small and their attention span smaller. Soft treats beat crunchy for most kittens — easier to eat fast, which keeps training momentum. Avoid anything with artificial colors or excessive sodium; kittens do not need the junk any more than adults do. As your kitten graduates, browse the full Cat Treats department; for the complete new-kitten setup, see our new-kitten starter kit. Reserve the highest-value treats for the hardest lessons — carrier training and nail-trim handling. Spending the good stuff strategically builds the behaviors that matter most for a lifetime of easy vet visits."
@@ -7622,8 +7622,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/natural-cat-treats",
     "type": "subcategory",
-    "title": "Natural Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Natural cat treats in Memphis at All About Pawz — clean-label rewards with simple ingredients.",
+    "title": "Natural Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Natural cat treats in Memphis at UnSaid Memories — clean-label rewards with simple ingredients.",
     "h1": "Natural Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "The clean-label treat shelf: natural treats made with recognizable ingredients, no artificial colors, flavors, or preservatives — the treat equivalent of reading the label and liking what you see. This collection spans soft, crunchy, and freeze-dried formats united by ingredient philosophy rather than texture. \"Natural\" has a specific regulated meaning in pet food, but the practical test is simpler: can you identify every ingredient, and would you be comfortable explaining the list? Short lists win. Natural does not automatically mean low-calorie or limited-ingredient, so check those separately if they matter to your cat. Many natural treats use single proteins, which helps households navigating sensitivities. For the strictest single-ingredient end of the spectrum, see Freeze-Dried Cat Treats; for grain-free specifically, browse Grain Free Cat Treats. The whole Cat Treats department awaits beyond. Read the natural flavor line skeptically — it is still regulated, but the specific source matters if you are avoiding a protein. When in doubt, single-ingredient treats leave nothing to interpret."
@@ -7660,8 +7660,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/prescription-cat-treats",
     "type": "subcategory",
-    "title": "Prescription Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Prescription cat treats in Memphis at All About Pawz — vet-diet-compatible rewards.",
+    "title": "Prescription Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Prescription cat treats in Memphis at UnSaid Memories — vet-diet-compatible rewards.",
     "h1": "Prescription Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "The missing piece of therapeutic feeding: when your cat is on a veterinary diet, ordinary treats can quietly undo the diet's precise formulation — these treats are made to be compatible with prescription nutrition plans. This collection covers treats aligned with common veterinary diets (urinary, kidney, hypoallergenic, weight management), so the cat on a medical diet still gets rewarded. The rule is strict and simple: match the treat to the specific diet, feed within the calorie allowance your vet set, and when in doubt, use the prescription kibble itself as treats — it is already perfectly formulated. Do not freelance; a \"urinary\" treat with the wrong diet, or any treat in excess, undermines the therapy. Keep your vet in the loop on everything the cat eats, treats included. For the diets these pair with, see Veterinary Diet Cat Food; for everyday condition-support nutrition, browse Shop Cat Food By Health Condition."
@@ -7693,8 +7693,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/puree-lickable-cat-treats",
     "type": "subcategory",
-    "title": "Puree & Lickable Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Puree and lickable cat treats in Memphis at All About Pawz — squeeze tubes cats obsess over.",
+    "title": "Puree & Lickable Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Puree and lickable cat treats in Memphis at UnSaid Memories — squeeze tubes cats obsess over.",
     "h1": "Puree & Lickable Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "The squeeze tube phenomenon: lickable puree treats — dispensed a lick at a time straight from the tube — are the highest-value currency in cat training, medication administration, and bond-building. This collection covers the puree range in the flavors cats riot for. Why they work so well: the licking action itself is calming, the delivery is slow enough to stretch a tiny serving into a long reward, and the aroma is intense enough to motivate the most aloof cat. Uses beyond treats: hiding crushed pills, distracting during nail trims, making friends with a shy new cat, and loading into Cat Slow Feeders & Licking Mats for enrichment. Calorie caution applies — a tube is small but not zero, so count them in the daily budget. For the crunchy counterpart, see Crunchy Cat Treats; for the full treat wall, browse Cat Treats. Freeze a lick mat loaded with puree for summer — ten minutes of frozen licking cools and entertains on the hottest Memphis afternoons. Rinse the mat immediately after; dried puree is stubborn."
@@ -7731,8 +7731,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/soft-chewy-cat-treats",
     "type": "subcategory",
-    "title": "Soft & Chewy Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Soft and chewy cat treats in Memphis at All About Pawz — tender morsels for training and seniors.",
+    "title": "Soft & Chewy Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Soft and chewy cat treats in Memphis at UnSaid Memories — tender morsels for training and seniors.",
     "h1": "Soft & Chewy Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "Tender, aromatic, and gone in one bite: soft and chewy treats are the trainer's choice — eaten fast enough to keep momentum in a training session, smelly enough to hold attention, and gentle enough for seniors with dental issues and kittens with baby teeth. This collection covers the soft-treat range across proteins and functional varieties. The training advantage is real: a treat consumed in two seconds keeps the reward connected to the behavior; a crunchy biscuit that takes twenty seconds to eat breaks the loop. For seniors, softness is kindness — check that pieces are truly tender rather than merely small. Reseal carefully; soft treats dry out faster than crunchy ones once opened. Portion honestly — soft treats tend to run higher in calories per piece than their size suggests. For the crunchy training alternative, see Crunchy Cat Treats; for life-stage guidance, read our treats-by-life-stage guide. Break large soft treats in half — most are sized for the package photo, not the cat. Halving doubles your training repetitions per bag without adding a single calorie."
@@ -7765,8 +7765,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/cat/treats/weight-management-cat-treats",
     "type": "subcategory",
-    "title": "Weight Management Cat Treats | All About Pawz – Memphis",
-    "metaDescription": "Weight management cat treats in Memphis at All About Pawz — low-calorie rewards that fit the plan.",
+    "title": "Weight Management Cat Treats | UnSaid Memories – Memphis",
+    "metaDescription": "Weight management cat treats in Memphis at UnSaid Memories — low-calorie rewards that fit the plan.",
     "h1": "Weight Management Cat Treats in Memphis, TN",
     "copyParagraphs": [
       "The diet does not have to end the treat ritual — it just has to get smarter. Weight-management treats are formulated at very low calories per piece (often 1–2 calories) so the cat on a weight plan still gets rewarded without blowing the budget. This collection is built for the reality that most weight-loss plans fail at the treat jar, not the food bowl. The math that matters: treats stay under 10% of daily calories, and on a restricted diet that 10% is smaller than owners think — count every treat, including the \"just one\" extras. Low-calorie treats let you keep training, bonding, and puzzle-toy routines intact. Pair with measured meals (a scoop from Cat Feeding Accessories, not a pour), and consider a slow feeder to stretch mealtimes. For the full plan, read our weight-management guide; for the everyday treat range, browse Cat Treats. Pre-portion the day's treats into a small container each morning; when the container is empty, treats are done. The visual limit beats willpower every single time."
@@ -7803,14 +7803,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/all-about-pawz-picks",
     "type": "collection",
-    "title": "All About Pawz Picks | All About Pawz – Memphis",
-    "metaDescription": "Staff favorites from Memphis's All About Pawz: the toys, treats & essentials our groomers & team recommend most.",
-    "h1": "All About Pawz Picks",
+    "title": "UnSaid Memories Picks | UnSaid Memories – Memphis",
+    "metaDescription": "Staff favorites from Memphis's UnSaid Memories: the toys, treats & essentials our groomers & team recommend most.",
+    "h1": "UnSaid Memories Picks",
     "copyParagraphs": [
-      "Ask our groomers what they'd buy for their own animals and you get this page. All About Pawz Picks is the staff-favorites edit — the treats our team reaches for in training, the toys that survive our shop dogs, the grooming products we use on your pets every day, and the everyday essentials we'd genuinely recommend to a friend. There's no algorithm here, just hundreds of years of combined animal experience and very strong opinions. The dental chew that actually works, the brush that doesn't pull, the treat that motivates even the most dignified senior — these are the products with our professional reputations behind them. When Memphis pet parents ask \"what's actually good?\", this is where we point. Consider it the shortcut to everything we've learned. These picks come with professional reputations behind them — when our groomers recommend something, it's because they've seen it work on hundreds of dogs."
+      "Ask our groomers what they'd buy for their own animals and you get this page. UnSaid Memories Picks is the staff-favorites edit — the treats our team reaches for in training, the toys that survive our shop dogs, the grooming products we use on your pets every day, and the everyday essentials we'd genuinely recommend to a friend. There's no algorithm here, just hundreds of years of combined animal experience and very strong opinions. The dental chew that actually works, the brush that doesn't pull, the treat that motivates even the most dignified senior — these are the products with our professional reputations behind them. When Memphis pet parents ask \"what's actually good?\", this is where we point. Consider it the shortcut to everything we've learned. These picks come with professional reputations behind them — when our groomers recommend something, it's because they've seen it work on hundreds of dogs."
     ],
     "links": [],
-    "imageAlt": "Friendly All About Pawz groomer kneeling with a happy doodle client surrounded by staff-favorite products, bright Memphis salon, warm trustworthy mood",
+    "imageAlt": "Friendly UnSaid Memories groomer kneeling with a happy doodle client surrounded by staff-favorite products, bright Memphis salon, warm trustworthy mood",
     "relatedSearches": [],
     "relatedGuides": [
       "/guides/training-treats-guide",
@@ -7820,7 +7820,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/back-to-school",
     "type": "collection",
-    "title": "Back to School | All About Pawz – Memphis",
+    "title": "Back to School | UnSaid Memories – Memphis",
     "metaDescription": "Back-to-school pet picks: separation-anxiety aids, enrichment toys & routine essentials for Memphis pets adjusting to fall.",
     "h1": "Back to School",
     "copyParagraphs": [
@@ -7836,7 +7836,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/better-for-your-dog",
     "type": "collection",
-    "title": "Better For Your Dog | All About Pawz – Memphis",
+    "title": "Better For Your Dog | UnSaid Memories – Memphis",
     "metaDescription": "Vet-informed picks for a healthier dog: premium nutrition, dental care & wellness essentials chosen by Memphis experts.",
     "h1": "Better For Your Dog",
     "copyParagraphs": [
@@ -7853,7 +7853,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/birthday",
     "type": "collection",
-    "title": "Birthday | All About Pawz – Memphis",
+    "title": "Birthday | UnSaid Memories – Memphis",
     "metaDescription": "Pet birthday headquarters: cakes, party hats, toys & gifts for Memphis dogs and cats. Make their day legendary.",
     "h1": "Birthday",
     "copyParagraphs": [
@@ -7870,7 +7870,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/birthday/pet-birthday-cakes-treats",
     "type": "collection",
-    "title": "Pet Birthday Cakes & Treats | All About Pawz – Memphis",
+    "title": "Pet Birthday Cakes & Treats | UnSaid Memories – Memphis",
     "metaDescription": "Dog birthday cakes, pupcakes & celebration treats in Memphis. Baked fresh for the guest of honor.",
     "h1": "Pet Birthday Cakes & Treats",
     "copyParagraphs": [
@@ -7887,7 +7887,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/birthday/pet-birthday-hats-outfits",
     "type": "collection",
-    "title": "Pet Birthday Hats & Outfits | All About Pawz – Memphis",
+    "title": "Pet Birthday Hats & Outfits | UnSaid Memories – Memphis",
     "metaDescription": "Birthday hats, party outfits & photo-ready accessories for Memphis pets. Dress the guest of honor.",
     "h1": "Pet Birthday Hats & Outfits",
     "copyParagraphs": [
@@ -7904,7 +7904,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/birthday/pet-birthday-party-supplies-gifts",
     "type": "collection",
-    "title": "Pet Birthday Party Supplies | All About Pawz – Memphis",
+    "title": "Pet Birthday Party Supplies | UnSaid Memories – Memphis",
     "metaDescription": "Pet birthday party supplies, decorations & gifts in Memphis. Everything for the ultimate pet party.",
     "h1": "Pet Birthday Party Supplies & Gifts",
     "copyParagraphs": [
@@ -7921,7 +7921,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/birthday/pet-birthday-toys",
     "type": "collection",
-    "title": "Pet Birthday Toys | All About Pawz – Memphis",
+    "title": "Pet Birthday Toys | UnSaid Memories – Memphis",
     "metaDescription": "Birthday toys & gift-worthy playthings for Memphis pets. The presents they'll actually open themselves.",
     "h1": "Pet Birthday Toys",
     "copyParagraphs": [
@@ -7938,8 +7938,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/easter",
     "type": "collection",
-    "title": "Easter | All About Pawz – Memphis",
-    "metaDescription": "Easter treats, bunny toys & pastel pet accessories for Memphis families. Hop into spring with seasonal picks from All About Pawz.",
+    "title": "Easter | UnSaid Memories – Memphis",
+    "metaDescription": "Easter treats, bunny toys & pastel pet accessories for Memphis families. Hop into spring with seasonal picks from UnSaid Memories.",
     "h1": "Easter",
     "copyParagraphs": [
       "Spring in Memphis arrives with dogwoods in bloom and backyard egg hunts on the calendar — and your pets want in on the season. Our Easter collection gathers everything for a pet-inclusive holiday: bunny and chick plush toys, pastel bandanas and bow ties for the family photo, and spring-themed treats that skip the chocolate (which is toxic to dogs and cats) in favor of peanut-butter, yogurt, and carob recipes they'll actually love. Safety is part of the curation: we flag the real Easter hazards — lilies, which are deadly to cats, and candy stashes left at nose height — and stock the alternatives instead. Planning the big hunt? Our trainers' pick of durable, washable toys doubles as the perfect \"egg\" for a pet egg hunt: stuff a few around the yard, let them sniff them out, and watch the most joyful fifteen minutes of April unfold. After the hunt, wind down with a spring grooming appointment — our salon will have them photo-ready for the family gathering, pastel bandana included on request."
@@ -7955,7 +7955,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/easter/cat-easter",
     "type": "collection",
-    "title": "Cat Easter | All About Pawz – Memphis",
+    "title": "Cat Easter | UnSaid Memories – Memphis",
     "metaDescription": "Easter catnip toys, pastel collars & spring treats for Memphis cats. A feline-only edit of our Easter celebration.",
     "h1": "Cat Easter",
     "copyParagraphs": [
@@ -7973,7 +7973,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/easter/dog-easter",
     "type": "collection",
-    "title": "Dog Easter | All About Pawz – Memphis",
+    "title": "Dog Easter | UnSaid Memories – Memphis",
     "metaDescription": "Easter dog treats, bunny plush toys & pastel bandanas for Memphis pups. The canine-only edit of our spring celebration.",
     "h1": "Dog Easter",
     "copyParagraphs": [
@@ -7991,14 +7991,14 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/exclusively-by-all-about-pawz",
     "type": "collection",
-    "title": "Exclusively by All About Pawz | All About Pawz – Memphis",
-    "metaDescription": "Only at All About Pawz Memphis: exclusive toys, treats & gear you won't find anywhere else. Our signature edit.",
-    "h1": "Exclusively by All About Pawz",
+    "title": "Exclusively by UnSaid Memories | UnSaid Memories – Memphis",
+    "metaDescription": "Only at UnSaid Memories Memphis: exclusive toys, treats & gear you won't find anywhere else. Our signature edit.",
+    "h1": "Exclusively by UnSaid Memories",
     "copyParagraphs": [
-      "The signature shelf: exclusive toys, limited treats, custom gear, and collaborations you will only find at All About Pawz — in our Memphis shop and right here. These are the products born from our groomers' wish lists and our customers' requests: the bandana print designed for our salon, the treat recipe our bakers perfected, the toy collaboration we chased for a year. Exclusivity here isn't about status; it's about the freedom to make exactly what our Memphis pet family asked for, without compromise. Quantities are genuinely limited and restocks aren't guaranteed — when the community loves something, it moves. This is the collection for the collectors, the gift-givers who need the one-of-a-kind, and everyone who likes their pet's style as original as their personality. Join our insider list for first access to exclusive drops — limited runs go to the community first, and the best pieces never last long. Original style for one-of-a-kind personalities — that's the exclusive promise."
+      "The signature shelf: exclusive toys, limited treats, custom gear, and collaborations you will only find at UnSaid Memories — in our Memphis shop and right here. These are the products born from our groomers' wish lists and our customers' requests: the bandana print designed for our salon, the treat recipe our bakers perfected, the toy collaboration we chased for a year. Exclusivity here isn't about status; it's about the freedom to make exactly what our Memphis pet family asked for, without compromise. Quantities are genuinely limited and restocks aren't guaranteed — when the community loves something, it moves. This is the collection for the collectors, the gift-givers who need the one-of-a-kind, and everyone who likes their pet's style as original as their personality. Join our insider list for first access to exclusive drops — limited runs go to the community first, and the best pieces never last long. Original style for one-of-a-kind personalities — that's the exclusive promise."
     ],
     "links": [],
-    "imageAlt": "Elegant display of exclusive All About Pawz branded products with custom packaging on a boutique shelf, dramatic accent lighting, premium coveted mood",
+    "imageAlt": "Elegant display of exclusive UnSaid Memories branded products with custom packaging on a boutique shelf, dramatic accent lighting, premium coveted mood",
     "relatedSearches": [],
     "relatedGuides": [
       "/guides/training-treats-guide"
@@ -8007,7 +8007,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fall",
     "type": "collection",
-    "title": "Fall | All About Pawz – Memphis",
+    "title": "Fall | UnSaid Memories – Memphis",
     "metaDescription": "Fall pet essentials for Memphis: cozy beds, autumn apparel, seasonal treats & travel gear. Crisp days, happy pets.",
     "h1": "Fall",
     "copyParagraphs": [
@@ -8024,7 +8024,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fall/cozy-beds-furniture-more",
     "type": "collection",
-    "title": "Cozy Beds, Furniture & More | All About Pawz – Memphis",
+    "title": "Cozy Beds, Furniture & More | UnSaid Memories – Memphis",
     "metaDescription": "Cozy dog beds, calming furniture & snuggle picks for fall. Memphis pets deserve the perfect nap spot this autumn.",
     "h1": "Cozy Beds, Furniture & More",
     "copyParagraphs": [
@@ -8042,7 +8042,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fall/fall-flavors",
     "type": "collection",
-    "title": "Fall Flavors | All About Pawz – Memphis",
+    "title": "Fall Flavors | UnSaid Memories – Memphis",
     "metaDescription": "Pumpkin, apple & autumn-inspired pet treats for Memphis. Seasonal flavors dogs and cats love, baked for fall.",
     "h1": "Fall Flavors",
     "copyParagraphs": [
@@ -8060,7 +8060,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fall/fall-pet-apparel",
     "type": "collection",
-    "title": "Fall Pet Apparel | All About Pawz – Memphis",
+    "title": "Fall Pet Apparel | UnSaid Memories – Memphis",
     "metaDescription": "Fall dog sweaters, flannel bandanas & autumn apparel for Memphis pups. Sweater-weather style for every breed.",
     "h1": "Fall Pet Apparel",
     "copyParagraphs": [
@@ -8077,7 +8077,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fall/travel-essentials",
     "type": "collection",
-    "title": "Travel Essentials | All About Pawz – Memphis",
+    "title": "Travel Essentials | UnSaid Memories – Memphis",
     "metaDescription": "Holiday travel gear for pets: carriers, car seats, calming aids & portable comfort for Memphis families on the move.",
     "h1": "Travel Essentials",
     "copyParagraphs": [
@@ -8095,7 +8095,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/family-game-night",
     "type": "collection",
-    "title": "Family Game Night | All About Pawz – Memphis",
+    "title": "Family Game Night | UnSaid Memories – Memphis",
     "metaDescription": "Game-night picks for the whole pack: treat puzzles, chew toys & cozy comfort for Memphis family nights in.",
     "h1": "Family Game Night",
     "copyParagraphs": [
@@ -8111,7 +8111,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fathers-day",
     "type": "collection",
-    "title": "Father's Day | All About Pawz – Memphis",
+    "title": "Father's Day | UnSaid Memories – Memphis",
     "metaDescription": "Father's Day gifts for pet dads: rugged gear, funny tees & adventure picks for the dog dads of Memphis.",
     "h1": "Father's Day",
     "copyParagraphs": [
@@ -8128,7 +8128,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july",
     "type": "collection",
-    "title": "Fourth of July | All About Pawz – Memphis",
+    "title": "Fourth of July | UnSaid Memories – Memphis",
     "metaDescription": "Fourth of July pet essentials: calming supplements, patriotic gear & red-white-blue toys. Keep Memphis pets safe & stylish this July 4th.",
     "h1": "Fourth of July",
     "copyParagraphs": [
@@ -8145,7 +8145,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july/calming-supplements",
     "type": "collection",
-    "title": "Calming Supplements | All About Pawz – Memphis",
+    "title": "Calming Supplements | UnSaid Memories – Memphis",
     "metaDescription": "Calming chews, supplements & anxiety aids for fireworks, storms & travel. Help Memphis pets stay relaxed this Fourth of July.",
     "h1": "Calming Supplements",
     "copyParagraphs": [
@@ -8162,7 +8162,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july/clothes-accessories",
     "type": "collection",
-    "title": "Clothes & Accessories | All About Pawz – Memphis",
+    "title": "Clothes & Accessories | UnSaid Memories – Memphis",
     "metaDescription": "Patriotic pet bandanas, bow ties & summer apparel for Fourth of July. Red-white-blue style for Memphis dogs.",
     "h1": "Clothes & Accessories",
     "copyParagraphs": [
@@ -8179,7 +8179,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july/collars-leashes-harnesses",
     "type": "collection",
-    "title": "Collars, Leashes & Harnesses | All About Pawz – Memphis",
+    "title": "Collars, Leashes & Harnesses | UnSaid Memories – Memphis",
     "metaDescription": "Secure, festive collars, leashes & harnesses for Fourth of July. Keep Memphis pets safe when fireworks start.",
     "h1": "Collars, Leashes & Harnesses",
     "copyParagraphs": [
@@ -8197,7 +8197,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july/food-treats",
     "type": "collection",
-    "title": "Food & Treats | All About Pawz – Memphis",
+    "title": "Food & Treats | UnSaid Memories – Memphis",
     "metaDescription": "Fourth of July pet treats & BBQ-season snacks for Memphis pets. Festive, safe treats — no table scraps needed.",
     "h1": "Food & Treats",
     "copyParagraphs": [
@@ -8215,7 +8215,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fourth-of-july/toys",
     "type": "collection",
-    "title": "Toys | All About Pawz – Memphis",
+    "title": "Toys | UnSaid Memories – Memphis",
     "metaDescription": "Red-white-blue dog toys & enrichment for Fourth of July weekend. Keep Memphis pets busy & happy indoors this July 4th.",
     "h1": "Toys",
     "copyParagraphs": [
@@ -8232,7 +8232,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/fresh-finds-under-20",
     "type": "collection",
-    "title": "Fresh Finds Under $20 | All About Pawz – Memphis",
+    "title": "Fresh Finds Under $20 | UnSaid Memories – Memphis",
     "metaDescription": "New arrivals under $20: toys, treats & pet essentials at can't-miss prices. Memphis's favorite bargain hunt, refreshed often.",
     "h1": "Fresh Finds Under $20",
     "copyParagraphs": [
@@ -8248,7 +8248,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/get-outside",
     "type": "collection",
-    "title": "Get Outside | All About Pawz – Memphis",
+    "title": "Get Outside | UnSaid Memories – Memphis",
     "metaDescription": "Outdoor adventure gear for Memphis pets: hiking, park & trail essentials for dogs who live for the great outdoors.",
     "h1": "Get Outside",
     "copyParagraphs": [
@@ -8265,7 +8265,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials",
     "type": "collection",
-    "title": "Low Prices on Essentials | All About Pawz – Memphis",
+    "title": "Low Prices on Essentials | UnSaid Memories – Memphis",
     "metaDescription": "Everyday pet essentials at low prices: food, treats, toys & flea & tick care. Memphis value that never expires.",
     "h1": "Low Prices on Everyday Essentials",
     "copyParagraphs": [
@@ -8282,7 +8282,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/cat-food",
     "type": "collection",
-    "title": "Cat Food | All About Pawz – Memphis",
+    "title": "Cat Food | UnSaid Memories – Memphis",
     "metaDescription": "Cat food at low everyday prices: dry, wet & specialty formulas for Memphis cats. Quality nutrition, honest prices.",
     "h1": "Cat Food",
     "copyParagraphs": [
@@ -8300,7 +8300,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/cat-supplies-under-20",
     "type": "collection",
-    "title": "Cat Supplies Under $20 | All About Pawz – Memphis",
+    "title": "Cat Supplies Under $20 | UnSaid Memories – Memphis",
     "metaDescription": "Cat supplies under $20: toys, treats, grooming & everyday needs for Memphis cats. Feline essentials, friendly prices.",
     "h1": "Cat Supplies Under $20",
     "copyParagraphs": [
@@ -8317,7 +8317,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/dog-cat-food-bags-under-19-99",
     "type": "collection",
-    "title": "Dog & Cat Food Bags Under $19.99 | All About Pawz – Memphis",
+    "title": "Dog & Cat Food Bags Under $19.99 | UnSaid Memories – Memphis",
     "metaDescription": "Dog & cat food bags under $19.99: quality kibble at budget prices for Memphis pets. Stock up & save.",
     "h1": "Dog & Cat Food Bags Under $19.99",
     "copyParagraphs": [
@@ -8335,7 +8335,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/dog-cat-food-toppers-under-10",
     "type": "collection",
-    "title": "Dog & Cat Food Toppers Under $10 | All About Pawz – Memphis",
+    "title": "Dog & Cat Food Toppers Under $10 | UnSaid Memories – Memphis",
     "metaDescription": "Food toppers under $10: broths, freeze-dried & flavor boosts for picky Memphis pets. Make every meal exciting.",
     "h1": "Dog & Cat Food Toppers Under $10",
     "copyParagraphs": [
@@ -8353,7 +8353,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/dog-cat-toys-under-5",
     "type": "collection",
-    "title": "Dog & Cat Toys Under $5 | All About Pawz – Memphis",
+    "title": "Dog & Cat Toys Under $5 | UnSaid Memories – Memphis",
     "metaDescription": "Dog & cat toys under $5: squeakers, catnip & fetch toys at tiny prices. Memphis's happiest bargain bin.",
     "h1": "Dog & Cat Toys Under $5",
     "copyParagraphs": [
@@ -8370,7 +8370,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/low-prices-everyday-essentials/flea-tick-solutions",
     "type": "collection",
-    "title": "Flea & Tick Solutions | All About Pawz – Memphis",
+    "title": "Flea & Tick Solutions | UnSaid Memories – Memphis",
     "metaDescription": "Flea & tick prevention at low prices: topicals, collars & shampoos for Memphis pets. Year-round Mid-South protection.",
     "h1": "Flea & Tick Solutions",
     "copyParagraphs": [
@@ -8387,7 +8387,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/mothers-day",
     "type": "collection",
-    "title": "Mother's Day | All About Pawz – Memphis",
+    "title": "Mother's Day | UnSaid Memories – Memphis",
     "metaDescription": "Mother's Day gifts for pet moms: keepsakes, pampering picks & treats for the dog moms & cat moms of Memphis.",
     "h1": "Mother's Day",
     "copyParagraphs": [
@@ -8403,7 +8403,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/my-human-favorites",
     "type": "collection",
-    "title": "$10 & Under: My Human Favorites | All About Pawz – Memphis",
+    "title": "$10 & Under: My Human Favorites | UnSaid Memories – Memphis",
     "metaDescription": "Pet-lover gifts under $10: mugs, tees, keychains & stocking stuffers for Memphis pet parents. Big love, small price.",
     "h1": "$10 & Under: My Human Favorites",
     "copyParagraphs": [
@@ -8419,9 +8419,9 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/new",
     "type": "collection",
-    "title": "New at All About Pawz | All About Pawz – Memphis",
-    "metaDescription": "Just landed: new toys, treats, gear & grooming picks at Memphis's All About Pawz. Be first to try the latest.",
-    "h1": "New at All About Pawz",
+    "title": "New at UnSaid Memories | UnSaid Memories – Memphis",
+    "metaDescription": "Just landed: new toys, treats, gear & grooming picks at Memphis's UnSaid Memories. Be first to try the latest.",
+    "h1": "New at UnSaid Memories",
     "copyParagraphs": [
       "The arrivals dock, open to the public: every new toy, treat, food, gear drop, and grooming innovation that lands at our Memphis shop, gathered in one always-fresh edit. We're picky about what earns shelf space — new has to mean better, more interesting, or just plain more fun — so this collection is effectively our buyers' greatest-hits of the moment. Check back often: limited runs sell through, seasonal drops appear and vanish, and the early birds get the flavors everyone else hears about secondhand. For the trend-watchers, the gift-givers who need \"have you seen this?\", and the pet parents whose dogs have strong opinions about novelty — this is your page. New today, talked about tomorrow. First dibs means first reviews — try the new arrivals and tell our team what your pet thinks. Your feedback shapes what we stock next. New today, talked about tomorrow — that's the arrivals-dock promise."
     ],
@@ -8435,7 +8435,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/new-pet-essentials",
     "type": "collection",
-    "title": "New Pet Essentials | All About Pawz – Memphis",
+    "title": "New Pet Essentials | UnSaid Memories – Memphis",
     "metaDescription": "New puppy & kitten starter kits: crates, food, toys & everything Memphis pet parents need for day one.",
     "h1": "New Pet Essentials",
     "copyParagraphs": [
@@ -8453,7 +8453,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/new/new-for-cats",
     "type": "collection",
-    "title": "New For Cats | All About Pawz – Memphis",
+    "title": "New For Cats | UnSaid Memories – Memphis",
     "metaDescription": "New cat arrivals: toys, treats, food & gear just landed for Memphis cats. Fresh finds for feline connoisseurs.",
     "h1": "New For Cats",
     "copyParagraphs": [
@@ -8471,7 +8471,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/new/new-for-dogs",
     "type": "collection",
-    "title": "New For Dogs | All About Pawz – Memphis",
+    "title": "New For Dogs | UnSaid Memories – Memphis",
     "metaDescription": "New dog arrivals: toys, treats, food & gear just landed in Memphis. Fresh finds for dogs of every size.",
     "h1": "New For Dogs",
     "copyParagraphs": [
@@ -8489,8 +8489,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/new/new-for-pet-parents",
     "type": "collection",
-    "title": "New For Pet Parents | All About Pawz – Memphis",
-    "metaDescription": "New arrivals for pet parents: apparel, keepsakes & lifestyle picks just landed at Memphis's All About Pawz.",
+    "title": "New For Pet Parents | UnSaid Memories – Memphis",
+    "metaDescription": "New arrivals for pet parents: apparel, keepsakes & lifestyle picks just landed at Memphis's UnSaid Memories.",
     "h1": "New For Pet Parents",
     "copyParagraphs": [
       "New arrivals for the two-legged members of the family: fresh apparel drops, new keepsake designs, lifestyle picks, and the human-facing finds our buyers couldn't resist. Because the pet parent deserves new things too — the tee that finally says it right, the mug upgrade, the tote that survives the dog park, the frame worthy of the new favorite photo. This edit moves at the speed of our customers' enthusiasm: limited designs, seasonal graphics, and restocks of the pieces that sold out last time. Memphis pet people wear their hearts on their sleeves — sometimes literally — and this page keeps that wardrobe current. Treat yourself; the dog already gets everything else. The human upgrade pairs beautifully with a salon gift card tucked inside — new tee for you, fresh groom for them, everybody wins. Treat yourself; the dog already gets everything else. New for you, fresh groom for them — the perfect pairing."
@@ -8506,8 +8506,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/pet-supply-influencers",
     "type": "collection",
-    "title": "Pet Supply Influencers | All About Pawz – Memphis",
-    "metaDescription": "Influencer-approved pet picks: the toys, treats & gear recommended by pet creators, curated by Memphis's All About Pawz.",
+    "title": "Pet Supply Influencers | UnSaid Memories – Memphis",
+    "metaDescription": "Influencer-approved pet picks: the toys, treats & gear recommended by pet creators, curated by Memphis's UnSaid Memories.",
     "h1": "Pet Supply Influencers",
     "copyParagraphs": [
       "The products behind the posts: the toys, treats, and gear recommended by the pet creators you follow, gathered in one shoppable edit and — critically — vetted by our team before they earned a spot. We love a good recommendation, but we've also seen what happens when virality outruns quality, so every influencer pick here passed our buyers' real-world test with real Memphis pets. The result is the best of both worlds: the discovery and delight of creator culture, with the confidence of a neighborhood shop that has to look its customers in the eye. Found something here from your favorite account? It earned its place twice — once on their feed, once in our store. That's the standard. Seen it, loved it, vetted it — every creator pick here passed our real-world test, so you can shop the trend with total confidence. That's the standard: earned twice, once on the feed and once in our store."
@@ -8522,7 +8522,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/pride-for-pets",
     "type": "collection",
-    "title": "Pride for Pets | All About Pawz – Memphis",
+    "title": "Pride for Pets | UnSaid Memories – Memphis",
     "metaDescription": "Pride pet gear: rainbow bandanas, toys & apparel for Memphis pets. Celebrate love in every color this June.",
     "h1": "Pride for Pets",
     "copyParagraphs": [
@@ -8538,7 +8538,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/pride-for-pets/dog-pride",
     "type": "collection",
-    "title": "Dog Pride | All About Pawz – Memphis",
+    "title": "Dog Pride | UnSaid Memories – Memphis",
     "metaDescription": "Pride gear for dogs: rainbow bandanas, bow ties & toys for Memphis pups marching in June. Canine celebration edit.",
     "h1": "Dog Pride",
     "copyParagraphs": [
@@ -8556,8 +8556,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/products-with-impact",
     "type": "collection",
-    "title": "Products with Impact | All About Pawz – Memphis",
-    "metaDescription": "Shop with purpose: eco-friendly, sustainable & give-back pet products at Memphis's All About Pawz. Good for pets, better for the planet.",
+    "title": "Products with Impact | UnSaid Memories – Memphis",
+    "metaDescription": "Shop with purpose: eco-friendly, sustainable & give-back pet products at Memphis's UnSaid Memories. Good for pets, better for the planet.",
     "h1": "Products with Impact",
     "copyParagraphs": [
       "Every purchase is a vote, and this collection is the ballot box for the values-minded pet parent. Products with Impact gathers the goods that do good: sustainably sourced and recycled-material toys, clean-ingredient foods and treats, give-back brands that fund shelters and rescues, and eco-conscious grooming picks. As a Memphis neighborhood shop, we think about impact locally too — the rescues we partner with, the community events we sponsor, the packaging we keep out of the landfill. This edit makes conscious shopping effortless: browse the clean products, the sustainable products, or the full impact shelf, and know that the cart you're filling is doing more than feeding the dog. Good for your pet, better for the planet, best for the community. Every impact purchase adds up — ask our team about the local rescues and community programs your shopping helps support. Good for your pet, better for the planet, best for the community."
@@ -8572,9 +8572,9 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/products-with-impact/clean-products",
     "type": "collection",
-    "title": "Clean Products at All About Pawz | All About Pawz – Memphis",
+    "title": "Clean Products at UnSaid Memories | UnSaid Memories – Memphis",
     "metaDescription": "Clean pet products: transparent ingredients, no fillers, no junk. Memphis's curated clean shelf for dogs & cats.",
-    "h1": "Clean Products at All About Pawz",
+    "h1": "Clean Products at UnSaid Memories",
     "copyParagraphs": [
       "The clean-label edit: foods with ingredients you can pronounce, treats without the mystery meals and artificial colors, and grooming products free of the harsh stuff — curated for the pet parents who read labels like contracts. Our clean standard is straightforward: transparent sourcing, no artificial flavors or colors, no unnecessary fillers, and full ingredient disclosure. This isn't about fear; it's about confidence — knowing exactly what's in the bowl, on the coat, and in the treat pouch. Our team vets every product on this shelf the way we'd want someone vetting products for our own animals, because around here, that's literally the standard. For the label-readers, the ingredient-conscious, and everyone who's ever asked \"what's actually in this?\" — welcome to your aisle. Clean shopping starts with questions — our team loves talking ingredients, so bring your label-reading curiosity to the shop anytime. Welcome to your aisle — the label-readers' happy place."
     ],
@@ -8590,7 +8590,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/products-with-impact/sustainable-products",
     "type": "collection",
-    "title": "Sustainable Products | All About Pawz – Memphis",
+    "title": "Sustainable Products | UnSaid Memories – Memphis",
     "metaDescription": "Sustainable pet products: recycled toys, eco packaging & responsibly made gear for Memphis's earth-friendly pet parents.",
     "h1": "Sustainable Products",
     "copyParagraphs": [
@@ -8606,8 +8606,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/purina-cat-items",
     "type": "collection",
-    "title": "Purina Cat Items | All About Pawz – Memphis",
-    "metaDescription": "Purina cat food, treats & litter essentials at Memphis's All About Pawz. Trusted nutrition for cats, curated by our team.",
+    "title": "Purina Cat Items | UnSaid Memories – Memphis",
+    "metaDescription": "Purina cat food, treats & litter essentials at Memphis's UnSaid Memories. Trusted nutrition for cats, curated by our team.",
     "h1": "Purina Cat Items",
     "copyParagraphs": [
       "A dedicated home for one of the most trusted names in cat nutrition: Purina's cat foods, treats, and essentials, curated by our Memphis team. For generations of cat parents, Purina has been the reliable staple — research-backed formulas, consistent quality, and the kind of everyday value that keeps multi-cat households running. This collection gathers the full feline range in one place, from daily nutrition to the treats that make the carrier slightly less of a negotiation. Our team's guidance: match the formula to the life stage and the cat in front of you — the kitten, the athlete, the distinguished senior — and keep the transition gradual when switching. Trusted, tested, and tailored by the people who know your cat's name. Note: our merchandising team is finalizing whether this collection canonicalizes to the Purina brand page or stands as its own filtered view — either way, the assortment stays complete."
@@ -8623,7 +8623,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/purina-cat-items/the-golden-girl",
     "type": "collection",
-    "title": "The Golden Girl | All About Pawz – Memphis",
+    "title": "The Golden Girl | UnSaid Memories – Memphis",
     "metaDescription": "For the golden-aged cat: senior Purina nutrition, comfort & care picks for Memphis's distinguished older cats.",
     "h1": "The Golden Girl",
     "copyParagraphs": [
@@ -8641,7 +8641,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/purina-cat-items/the-stage-5-clinger",
     "type": "collection",
-    "title": "The Stage-5 Clinger | All About Pawz – Memphis",
+    "title": "The Stage-5 Clinger | UnSaid Memories – Memphis",
     "metaDescription": "For the velcro cat: Purina treats, interactive toys & bonding picks for Memphis's most devoted feline shadows.",
     "h1": "The Stage-5 Clinger",
     "copyParagraphs": [
@@ -8658,7 +8658,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/spring",
     "type": "collection",
-    "title": "Spring | All About Pawz – Memphis",
+    "title": "Spring | UnSaid Memories – Memphis",
     "metaDescription": "Spring pet essentials for Memphis: grooming refreshers, flea & tick prevention, travel gear & fresh seasonal style. Welcome the season.",
     "h1": "Spring",
     "copyParagraphs": [
@@ -8675,7 +8675,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/spring/spring-cleaning",
     "type": "collection",
-    "title": "Spring Cleaning | All About Pawz – Memphis",
+    "title": "Spring Cleaning | UnSaid Memories – Memphis",
     "metaDescription": "Spring cleaning for pet homes: odor eliminators, washable beds, stain removers & deep-clean grooming picks for Memphis pet parents.",
     "h1": "Spring Cleaning",
     "copyParagraphs": [
@@ -8692,7 +8692,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/spring/spring-fashion",
     "type": "collection",
-    "title": "Spring Fashion | All About Pawz – Memphis",
+    "title": "Spring Fashion | UnSaid Memories – Memphis",
     "metaDescription": "Spring pet fashion: lightweight bandanas, floral prints & pastel accessories for Memphis pups ready for patio season.",
     "h1": "Spring Fashion",
     "copyParagraphs": [
@@ -8709,7 +8709,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/spring/spring-travel",
     "type": "collection",
-    "title": "Spring Travel | All About Pawz – Memphis",
+    "title": "Spring Travel | UnSaid Memories – Memphis",
     "metaDescription": "Spring break pet travel gear: car seats, carriers, portable bowls & road-trip essentials for Memphis families on the go.",
     "h1": "Spring Travel",
     "copyParagraphs": [
@@ -8726,7 +8726,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/st-patricks-day",
     "type": "collection",
-    "title": "St. Patrick's Day | All About Pawz – Memphis",
+    "title": "St. Patrick's Day | UnSaid Memories – Memphis",
     "metaDescription": "Green bandanas, shamrock toys & Irish-inspired treats for Memphis pets. Get your pup parade-ready this St. Patrick's Day.",
     "h1": "St. Patrick's Day",
     "copyParagraphs": [
@@ -8742,7 +8742,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/st-patricks-day/st-patricks-day-cat",
     "type": "collection",
-    "title": "St. Patrick's Day Cat | All About Pawz – Memphis",
+    "title": "St. Patrick's Day Cat | UnSaid Memories – Memphis",
     "metaDescription": "Shamrock catnip toys, green breakaway collars & festive treats for Memphis cats celebrating St. Patrick's Day in style.",
     "h1": "St. Patrick's Day Cat",
     "copyParagraphs": [
@@ -8759,8 +8759,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/st-patricks-day/st-patricks-day-my-human",
     "type": "collection",
-    "title": "St. Patrick's Day My Human | All About Pawz – Memphis",
-    "metaDescription": "St. Patrick's gifts for the pet-obsessed human: lucky tees, mugs & keepsakes with a paw-print twist, from Memphis's All About Pawz.",
+    "title": "St. Patrick's Day My Human | UnSaid Memories – Memphis",
+    "metaDescription": "St. Patrick's gifts for the pet-obsessed human: lucky tees, mugs & keepsakes with a paw-print twist, from Memphis's UnSaid Memories.",
     "h1": "St. Patrick's Day My Human",
     "copyParagraphs": [
       "The dog gets a bandana — the human gets a tee. This edit is the human half of our St. Patrick's Day celebration: shamrock graphic tees and hoodies that proudly announce where your allegiance lies (with the four-legged one), mugs for the morning-after coffee, and keepsakes that put your pet's paw print front and center. It's a natural gift guide for the pet parent in your life who wears their heart — and their dog's hair — on their sleeve. Memphis celebrates St. Patrick's Day with genuine enthusiasm, and these are the pieces that carry the theme past March 17: everyday-wearable, genuinely comfortable, and just cheeky enough to start conversations at the dog park. Buy the tee, grab a matching bandana from the main collection, and you've got the holiday's best couple's costume. And if you're shopping for the pet parent who insists they \"don't need anything,\" trust us — the paw-print keepsake wins every time. It's the gift that says you get it, without a single word."
@@ -8776,7 +8776,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/summer-adventures",
     "type": "collection",
-    "title": "Summer Adventures | All About Pawz – Memphis",
+    "title": "Summer Adventures | UnSaid Memories – Memphis",
     "metaDescription": "Summer adventure gear for Memphis pets: cooling vests, water toys, travel picks & heat-safety essentials. Make this summer legendary.",
     "h1": "Summer Adventures",
     "copyParagraphs": [
@@ -8793,7 +8793,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/summer-adventures/hydrating-food-treats",
     "type": "collection",
-    "title": "Hydrating Food & Treats | All About Pawz – Memphis",
+    "title": "Hydrating Food & Treats | UnSaid Memories – Memphis",
     "metaDescription": "Hydrating summer food & treats for Memphis pets: wet food, broths, frozen treats & water-boosting snacks for hot days.",
     "h1": "Hydrating Food & Treats",
     "copyParagraphs": [
@@ -8811,7 +8811,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/summer-adventures/summer-clothing-accessories",
     "type": "collection",
-    "title": "Summer Clothing & Accessories | All About Pawz – Memphis",
+    "title": "Summer Clothing & Accessories | UnSaid Memories – Memphis",
     "metaDescription": "Cooling vests, sun shirts & summer accessories for Memphis dogs. Beat the Mid-South heat in style this summer.",
     "h1": "Summer Clothing & Accessories",
     "copyParagraphs": [
@@ -8828,7 +8828,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/summer-adventures/summer-toys",
     "type": "collection",
-    "title": "Summer Toys | All About Pawz – Memphis",
+    "title": "Summer Toys | UnSaid Memories – Memphis",
     "metaDescription": "Water toys, splash toys & outdoor play for Memphis dogs. The summer toy box, curated for heat-beating fun.",
     "h1": "Summer Toys",
     "copyParagraphs": [
@@ -8845,7 +8845,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/summer-bbq",
     "type": "collection",
-    "title": "Summer BBQ | All About Pawz – Memphis",
+    "title": "Summer BBQ | UnSaid Memories – Memphis",
     "metaDescription": "Memphis BBQ-season picks for pets: smoky treats, grill-party toys & cookout safety essentials. Your dog's seat at the table.",
     "h1": "Summer BBQ",
     "copyParagraphs": [
@@ -8862,7 +8862,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/trending-now",
     "type": "collection",
-    "title": "Trending Now | All About Pawz – Memphis",
+    "title": "Trending Now | UnSaid Memories – Memphis",
     "metaDescription": "What's trending in pet care: viral toys, must-have treats & the products Memphis pet parents can't stop buying.",
     "h1": "Trending Now",
     "copyParagraphs": [
@@ -8878,7 +8878,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/valentines-day",
     "type": "collection",
-    "title": "Valentine's Day | All About Pawz – Memphis",
+    "title": "Valentine's Day | UnSaid Memories – Memphis",
     "metaDescription": "Sweet Valentine's Day treats, toys & grooming picks for Memphis pets. Heart-shaped biscuits, plush toys & salon-fresh scents for your furry Valentine.",
     "h1": "Valentine's Day",
     "copyParagraphs": [
@@ -8895,7 +8895,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/valentines-day/my-human-valentines-day",
     "type": "collection",
-    "title": "My Human Valentine's Day | All About Pawz – Memphis",
+    "title": "My Human Valentine's Day | UnSaid Memories – Memphis",
     "metaDescription": "Valentine's gifts from your pet's point of view: mugs, tees, frames & keepsakes for Memphis pet parents who deserve the love back.",
     "h1": "My Human Valentine's Day",
     "copyParagraphs": [
@@ -8912,7 +8912,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/winter",
     "type": "collection",
-    "title": "Winter | All About Pawz – Memphis",
+    "title": "Winter | UnSaid Memories – Memphis",
     "metaDescription": "Winter pet essentials for Memphis: coats, paw protection, indoor toys & cozy comfort for the cold months.",
     "h1": "Winter",
     "copyParagraphs": [
@@ -8929,7 +8929,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/winter/winter-toys-treats",
     "type": "collection",
-    "title": "Winter Toys & Treats | All About Pawz – Memphis",
+    "title": "Winter Toys & Treats | UnSaid Memories – Memphis",
     "metaDescription": "Indoor toys, puzzle feeders & cozy winter treats for Memphis pets. Beat the cold-weather boredom blues.",
     "h1": "Winter Toys & Treats",
     "copyParagraphs": [
@@ -8947,7 +8947,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/collections/winter/winter-weather-essentials",
     "type": "collection",
-    "title": "Winter Weather Essentials | All About Pawz – Memphis",
+    "title": "Winter Weather Essentials | UnSaid Memories – Memphis",
     "metaDescription": "Coats, booties, paw balm & cold-weather gear for Memphis dogs. Real protection for real Mid-South winters.",
     "h1": "Winter Weather Essentials",
     "copyParagraphs": [
@@ -8965,8 +8965,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog",
     "type": "animal",
-    "title": "Dog Supplies & Grooming in Memphis, TN | All About Pawz",
-    "metaDescription": "Shop dog supplies at All About Pawz Memphis — deals, seasonal picks, and full-service grooming.",
+    "title": "Dog Supplies & Grooming in Memphis, TN | UnSaid Memories",
+    "metaDescription": "Shop dog supplies at UnSaid Memories Memphis — deals, seasonal picks, and full-service grooming.",
     "h1": "Dog Supplies in Memphis, TN",
     "copyParagraphs": [
       "Everything for the dog, from the first bag of kibble to the last squeaky toy. Our dog department covers all fourteen corners of dog life in Memphis: Dog Food with dry, wet, and raw options for every life stage; Dog Treats & Chews for training days and quiet evenings; Dog Toys built for chewers, fetchers, and puzzle solvers; Dog Beds & Bedding sized from teacup to giant; plus collars, leashes, harnesses, crates, grooming supplies, health and wellness, cleaning and potty supplies, outdoor and travel gear, clothes, and flea & tick solutions chosen for the Mid-South climate. Because we're a working grooming salon too, our shelves skew toward products our groomers actually reach for — coat-safe shampoos, nail tools that don't splinter, deshedding gear that survives coat-blowing season. Hot Memphis summers and muddy Shelby Farms trails are real concerns here, so you'll find cooling mats, paw balms, and rugged outdoor and travel gear alongside the everyday staples. And when the DIY route stops being fun, our groomers are right down the hall — Bath Only from $45, Bath & Haircut from $75. Order online, pick up at 699 Waring Rd, and ask our staff anything: we've probably bathed your breed this week. New dog in the house? Food, treats, a crate, cleaning supplies, and a collar with ID cover the first 48 hours; everything else can wait until you learn your dog's quirks. Fourteen departments sound like a lot until a puppy needs all of them in one week — then it's a relief to find them under one roof. Seasonal picks rotate with Memphis weather, and pickup at Waring Rd means online orders are ready when you swing by for grooming. Start with food and treats, or browse every department below."
@@ -9010,7 +9010,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
       "best dog treats",
       "puppy supplies Memphis",
       "dog beds Memphis",
-      "All About Pawz dog shop"
+      "UnSaid Memories dog shop"
     ],
     "relatedGuides": [
       "/guides/reading-a-pet-food-label",
@@ -9021,8 +9021,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding",
     "type": "department",
-    "title": "Dog Beds & Bedding for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog beds & bedding for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Beds & Bedding for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog beds & bedding for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Beds & Bedding for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A dog's bed is command central — naps, chew sessions, and the 3 a.m. stretch all happen here. Our dog beds and bedding department is sized for the full range: bolster beds for head-resters, orthopedic beds with real support for seniors and big breeds, crate mats that fit standard crates, elevated cots that stay cool in a Memphis summer, cooling beds for the heat-sensitive, and washable blankets and throws for couch protection. Size it right: measure your dog stretched out, then add room — a bed that's too small gets ignored. Chewers need reinforced seams and no-stuffing designs; seniors need low profiles and joint support; hot sleepers need airflow. Washability is our stocking rule, because a dog bed meets drool, mud, and the occasional accident. Pair the bed with a crate for the den setup dogs love, and see Dog Health & Wellness for joint support that complements an orthopedic bed. Bring your dog by 699 Waring Rd to test-drive — For chewers, look for chew-resistant fabrics and minimal stuffing — or elevated cots with replaceable covers. Big breeds need thicker support: four inches of quality foam minimum for dogs over 75 pounds, or pressure points take the hit. Wash the cover weekly and the insert monthly; dog beds collect dander, drool, and outdoor grime fast. Place the bed where the family gathers — dogs rest better near their people. And size up if your dog sleeps stretched out; curled measurements lie. Replace flattened beds promptly — a pancake offers no support. the sprawl test doesn't lie."
@@ -9080,8 +9080,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/bolster",
     "type": "subcategory",
-    "title": "Bolster | All About Pawz – Memphis",
-    "metaDescription": "Bolster-style comfort for dogs in Memphis at All About Pawz — the chin-rest design nervous sleepers love.",
+    "title": "Bolster | UnSaid Memories – Memphis",
+    "metaDescription": "Bolster-style comfort for dogs in Memphis at UnSaid Memories — the chin-rest design nervous sleepers love.",
     "h1": "Bolster for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Ask any dog that sleeps with its chin propped on something — the arm of the couch, your leg, a shoe — and they'll tell you the bolster is the whole point of the bed. Bolster-style comfort wraps a raised edge around the sleeping surface, giving the dog a built-in pillow and a defined boundary that reads as security. Shy rescues and thunderstorm-nervous dogs settle noticeably faster when there's something to press against; it's the same instinct that sends them behind the couch during fireworks. When you're comparing, squeeze the bolster — it should spring back, not stay dented — and check that the sleeping surface inside is deep enough for your dog's actual curl. Low bolsters suit seniors who step in rather than climb; tall bolsters suit the dedicated chin-rest crowd. Explore the shape in Dog Beds & Bedding, compare full designs in Bolster Dog Beds, and soften it further with Dog Blankets, Throws & Bed Covers. Every dog deserves a pillow — even the four-legged ones."
@@ -9118,8 +9118,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/bolster-dog-beds",
     "type": "subcategory",
-    "title": "Bolster Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Bolster dog beds in Memphis at All About Pawz — raised edges for chin-resting, curling up, and deeper sleep.",
+    "title": "Bolster Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Bolster dog beds in Memphis at UnSaid Memories — raised edges for chin-resting, curling up, and deeper sleep.",
     "h1": "Bolster Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Watch a dog settle into a bolster bed and you'll see the appeal instantly — the raised rim becomes a pillow for the chin, a backrest for curling against, and a visual boundary that tells an anxious dog exactly where the safe zone ends. Nesters and burrowers gravitate here: terriers, dachshunds, and any dog that circles three times before lying down. The buying detail that matters most is bolster height relative to your dog — too tall and a short-legged breed can't climb in; too low and a big dog's head slides off the edge. Washable covers are non-negotiable in a Memphis household with a shedding season and red-clay paws; unzip, toss in the machine, done. Fill quality shows up in month three, when cheap bolsters pancake and good ones still spring back. Browse all rest styles in Dog Beds & Bedding, compare with Memory Foam Dog Beds for joint support, and layer a Dog Blankets, Throws & Bed Covers on top for washable warmth. A dog that sleeps deep is a dog that behaves better at noon."
@@ -9156,8 +9156,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/cooling",
     "type": "subcategory",
-    "title": "Cooling | All About Pawz – Memphis",
-    "metaDescription": "Cooling sleep solutions for dogs in Memphis at All About Pawz — beat the Mid-South heat at bedtime.",
+    "title": "Cooling | UnSaid Memories – Memphis",
+    "metaDescription": "Cooling sleep solutions for dogs in Memphis at UnSaid Memories — beat the Mid-South heat at bedtime.",
     "h1": "Cooling for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis dogs don't just get hot on walks — they get hot at 2 a.m. on a memory-foam bed that traps every degree. Cooling sleep solutions attack the problem where the dog actually rests: gel mats that pull heat away from the body, breathable mesh sleep surfaces that don't insulate, and moisture-wicking covers that keep the sleep surface dry. The physics is simple — a dog cools through paw pads and panting, so the surface under their belly matters more than the air above them. Brachycephalic breeds, seniors, and dark-coated dogs feel the difference most dramatically; a pug that pants all night on a plush bed often sleeps silent on a cooling surface. Layer the strategy: a cooling mat on top of the regular bed for indoors, an elevated cot for the porch. Cool the whole sleep setup in Dog Beds & Bedding, compare technologies in Cooling Dog Beds & Pads, and add airflow with Elevated Dog Beds & Raised Cots. Sleep cool, wake up ready for the morning walk."
@@ -9194,8 +9194,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/cooling-dog-beds-pads",
     "type": "subcategory",
-    "title": "Cooling Dog Beds & Pads | All About Pawz – Memphis",
-    "metaDescription": "Cooling dog beds and pads in Memphis at All About Pawz — relief for hot sleepers through every Mid-South summer.",
+    "title": "Cooling Dog Beds & Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Cooling dog beds and pads in Memphis at UnSaid Memories — relief for hot sleepers through every Mid-South summer.",
     "h1": "Cooling Dog Beds & Pads for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A Memphis July doesn't negotiate — and neither do the thick-coated breeds panting through it. Cooling beds use one of two tricks: gel-infused mats that absorb body heat and recharge on their own, or elevated mesh cots that let air circulate underneath the dog. Gel pads shine indoors on tile floors; elevated cots win on the patio where breeze does the work. Fit the pad to how your dog sleeps — sprawlers need full-body coverage while curlers do fine on a smaller mat. For senior dogs and brachycephalic breeds (bulldogs, pugs, boxers), who regulate heat poorly, a cooling pad isn't a luxury but a genuine comfort upgrade. No refrigeration needed on the good ones; they reactivate at room temperature after the dog gets up. See every rest option in Dog Beds & Bedding, cross-shop Elevated Dog Beds & Raised Cots for outdoor use, and keep hydration close with bowls from our feeding section. When the heat index hits triple digits, the dog chooses the cold floor — give them a better choice."
@@ -9228,8 +9228,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/covered-dog-beds",
     "type": "subcategory",
-    "title": "Covered Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Covered and hooded dog beds in Memphis at All About Pawz — den-like comfort for burrowers and nervous sleepers.",
+    "title": "Covered Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Covered and hooded dog beds in Memphis at UnSaid Memories — den-like comfort for burrowers and nervous sleepers.",
     "h1": "Covered Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs don't just sleep — they excavate. Covered beds with hoods, canopies, or blanket-tops recreate the den feeling that makes terriers, dachshunds, and Chihuahuas burrow under your comforter every night. The hood does double duty: it muffles light and household noise, which is why thunderstorm-anxious dogs settle faster inside one. Ventilation is the spec to check — a fully enclosed cave in a Memphis summer turns into a sauna, so look for breathable fabrics or hoods that fold back when the seasons change. Sizing runs generous on purpose; a dog that likes to stretch needs the hood to clear their back without collapsing. Machine-washability matters doubly here since covered beds trap more hair and dander than open ones. Compare den styles in Dog Beds & Bedding, see Furniture Protection & Covers for Dogs if the couch is currently the den, and browse Dog Blankets, Throws & Bed Covers for washable layers. Give the burrower their cave, and you might get your blanket back."
@@ -9266,8 +9266,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/crate-mats",
     "type": "subcategory",
-    "title": "Crate Mats | All About Pawz – Memphis",
-    "metaDescription": "Crate mats for dogs in Memphis at All About Pawz — fitted, washable padding sized to standard crates.",
+    "title": "Crate Mats | UnSaid Memories – Memphis",
+    "metaDescription": "Crate mats for dogs in Memphis at UnSaid Memories — fitted, washable padding sized to standard crates.",
     "h1": "Crate Mats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The mat is what turns a metal box into a bedroom, and the difference between a mat that fits and one that doesn't is a puppy chewing the bunched-up corners at 2 a.m. Fitted crate mats are cut to standard crate footprints — 24, 30, 36, 42, 48 inches — so they lie flat wall to wall with nothing to grab. For the teething phase, tightly woven or ballistic fabrics outlast plush; once the chewing phase passes, upgrade to quilted comfort. Waterproof backing is the feature that pays for itself during house-training, because a mat that survives an accident with a wipe-down beats one that goes in the trash. Senior crate users do best with a thin memory-foam layer over the wire — enough cushion for old joints without stealing headroom. Match your crate's exact interior in Dog Beds & Bedding, verify dimensions against Dog Bed Pet Size, and compare padding styles in Dog Crate Mats & Pads. Measure the crate, not the dog — the mat fills the floor, wall to wall."
@@ -9304,8 +9304,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/customizable-dog-beds",
     "type": "subcategory",
-    "title": "Customizable Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Customizable dog beds in Memphis at All About Pawz — modular comfort you can configure for your dog's size and style.",
+    "title": "Customizable Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Customizable dog beds in Memphis at UnSaid Memories — modular comfort you can configure for your dog's size and style.",
     "h1": "Customizable Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "No two dogs sleep alike, so why should their beds be identical? Customizable beds let you pick the base, the bolster height, the fabric, and the fill — building a bed around a dog that sprawls like a starfish or a senior that needs a firmer edge to push against when standing. The real win is longevity: replaceable covers and re-stuffable inserts mean the bed evolves instead of landing in a landfill when one part wears out. Giant-breed owners get the most mileage here — off-the-shelf XXL beds run out right when a Dane needs them most, while a modular build scales up properly. Choose performance fabrics if your dog comes home muddy from the Greenline; choose the plush package for the couch-potato pug. Start with the full range in Dog Beds & Bedding, match firmness levels against Orthopedic Dog Beds, and top it with Dog Blankets, Throws & Bed Covers. A bed built for one specific dog gets used every single day — that's the math that matters."
@@ -9342,8 +9342,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/dog-bed-pet-size",
     "type": "subcategory",
-    "title": "Dog Bed Pet Size | All About Pawz – Memphis",
-    "metaDescription": "Dog beds by size in Memphis at All About Pawz — from teacup to giant breed, sized to your dog's real measurements.",
+    "title": "Dog Bed Pet Size | UnSaid Memories – Memphis",
+    "metaDescription": "Dog beds by size in Memphis at UnSaid Memories — from teacup to giant breed, sized to your dog's real measurements.",
     "h1": "Dog Bed Pet Size for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Bed sizing charts lie by omission — a \"large\" from one brand is another brand's medium, and the only measurement that matters is your dog, stretched out, nose to tail. Shopping by true pet size cuts through the marketing: measure the sleeping dog (not the standing dog), add six to twelve inches for sprawlers, and match that number to the bed's interior dimensions, not its outer footprint. Puppies complicate the math since they'll outgrow two sizes; buy the adult-size bed early and fill the gap with a rolled blanket so the den doesn't feel cavernous. Senior dogs trend one size up — arthritic joints appreciate not having to curl tight to fit. Giant breeds deserve a special callout: many standard \"XL\" beds still leave a Great Dane hanging off the edge, so check weight ratings alongside dimensions. Filter the whole catalog by dimensions in Dog Beds & Bedding, verify crate fit against Dog Crate Mats & Pads, and confirm support levels in Orthopedic Dog Beds. Bring a tape measure to 699 Waring Rd and we'll size it together."
@@ -9380,8 +9380,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/dog-blankets-throws-bed-covers",
     "type": "subcategory",
-    "title": "Dog Blankets, Throws & Bed Covers | All About Pawz – Memphis",
-    "metaDescription": "Dog blankets, throws, and bed covers in Memphis at All About Pawz — washable layers that protect beds and furniture.",
+    "title": "Dog Blankets, Throws & Bed Covers | UnSaid Memories – Memphis",
+    "metaDescription": "Dog blankets, throws, and bed covers in Memphis at UnSaid Memories — washable layers that protect beds and furniture.",
     "h1": "Dog Blankets, Throws & Bed Covers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The smartest bed investment isn't the bed — it's the washable layer on top of it. Blankets and throws catch the hair, the drool, and the post-rain funk, then go straight in the washing machine while the expensive bed underneath stays fresh. Fleece wins for winter cuddlers; lighter cotton or bamboo blends suit Memphis shoulder seasons when a heavy throw just gets kicked off. Waterproof-backed covers earn their keep for senior dogs, post-bath pups, and the hound who considers every puddle a personal invitation. Buy two of whatever you love — one in use, one in the wash — because dog laundry runs on its own schedule. Size generously; a throw that covers the whole bed plus the dog's favorite spill-over corner protects more than a fitted sheet. Layer up in Dog Beds & Bedding, pair with Furniture Protection & Covers for Dogs for the couch, and refresh the base layer with Memory Foam Dog Beds. The bed lasts twice as long when the blanket takes the beating."
@@ -9418,8 +9418,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/dog-couches-sofa-beds",
     "type": "subcategory",
-    "title": "Dog Couches & Sofa Beds | All About Pawz – Memphis",
-    "metaDescription": "Dog couches and sofa beds in Memphis at All About Pawz — miniature sofas for dogs who rule the living room.",
+    "title": "Dog Couches & Sofa Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Dog couches and sofa beds in Memphis at UnSaid Memories — miniature sofas for dogs who rule the living room.",
     "h1": "Dog Couches & Sofa Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Let's be honest — the dog was getting the couch anyway. Miniature sofas and couch-style beds give your dog their own piece of furniture, which is the only negotiation tactic that has ever worked against a determined Labrador. These beds borrow real furniture construction: wooden or sturdy composite frames, thick cushions, and upholstery-grade fabrics that survive nails and the occasional muddy launch. The buying calculus is durability-first — check weight ratings (a 90-pound dog needs a frame built for it), removable washable cushion covers, and legs that won't scratch hardwood. Placement strategy matters too: put the dog sofa where the dog already lounges, not where you'd prefer they lounge, or it'll sit empty while the good couch stays occupied. Compare seating styles in Dog Beds & Bedding, add a washable layer from Dog Blankets, Throws & Bed Covers, and defend your own furniture with Furniture Protection & Covers for Dogs. Royalty deserves its own throne."
@@ -9456,8 +9456,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/dog-crate-mats-pads",
     "type": "subcategory",
-    "title": "Dog Crate Mats & Pads | All About Pawz – Memphis",
-    "metaDescription": "Dog crate mats and pads in Memphis at All About Pawz — fitted comfort that turns the crate into a den.",
+    "title": "Dog Crate Mats & Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Dog crate mats and pads in Memphis at UnSaid Memories — fitted comfort that turns the crate into a den.",
     "h1": "Dog Crate Mats & Pads for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A bare crate floor teaches a dog that the crate is a cage; a fitted mat teaches them it's a bedroom. Crate mats do a specific job — thin enough not to eat the crate's interior space, cushioned enough to take the hard edge off wire floors, and cut to the exact crate footprint so there's no bunching for a puppy to chew. For chewers, skip plush and go for ballistic or tightly woven fabrics; for seniors, a thin memory-foam layer over the wire makes the crate genuinely comfortable for arthritic hips. Waterproof or water-resistant backing is the underrated spec — accidents happen, and a mat that wipes clean beats one that goes straight in the trash. Measure the crate's interior, not the dog, when sizing; the mat should fill wall to wall. Complete the den in Dog Beds & Bedding, cross-reference dimensions with Dog Bed Pet Size, and see the hardware side in our crates department. The crate only works as training tool when the dog wants to be inside it."
@@ -9490,8 +9490,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/durable",
     "type": "subcategory",
-    "title": "Durable | All About Pawz – Memphis",
-    "metaDescription": "Heavy-duty dog bedding in Memphis at All About Pawz — fabrics and frames that stand up to real dogs.",
+    "title": "Durable | UnSaid Memories – Memphis",
+    "metaDescription": "Heavy-duty dog bedding in Memphis at UnSaid Memories — fabrics and frames that stand up to real dogs.",
     "h1": "Durable for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Durability in dog bedding isn't one feature — it's a stack of them: fabric that resists claws, seams that don't split under a digging terrier, zippers hidden where teeth can't find them, and frames that hold a heavy dog without wobbling. The honest way to shop it is by failure mode — figure out how your dog destroys beds (chewing corners? digging nests? sheer weight?) and buy the construction that answers that specific attack. Diggers need tight weaves with no loose threads to catch a nail; chewers need minimal exposed edges and reinforced corners; heavy breeds need density ratings, not just tough cloth. Elevated cots sidestep the whole problem by removing the chewable parts entirely. Build for the long haul in Dog Beds & Bedding, compare battle-tested designs in Durable Dog Beds, and go chew-proof with Elevated Dog Beds & Raised Cots. The cheapest bed is the one you buy once."
@@ -9528,8 +9528,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/durable-dog-beds",
     "type": "subcategory",
-    "title": "Durable Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Durable and chew-resistant dog beds in Memphis at All About Pawz — built for power chewers and heavy dogs.",
+    "title": "Durable Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Durable and chew-resistant dog beds in Memphis at UnSaid Memories — built for power chewers and heavy dogs.",
     "h1": "Durable Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs don't sleep on beds — they dismantle them. Durable beds are engineered for the demolition crew: ballistic nylon or canvas outers, hidden or reinforced zippers, double-stitched seams, and fills that don't turn into a snowstorm the first time teeth find a weak spot. Honest talk: no bed is truly indestructible, and the warranty language matters — brands that guarantee against chewing for a set period are betting on their construction, and you should too. Heavy dogs flatten cheap beds in weeks, so check the fill density and weight rating alongside the fabric; a 100-pound dog needs structural support, not just tough cloth. Elevated cots deserve a look for the worst offenders — nothing to chew, everything to love. Harden your setup in Dog Beds & Bedding, compare frame options in Elevated Dog Beds & Raised Cots, and size it right with Dog Bed Pet Size. Buy the bed once, cry once — then enjoy the years."
@@ -9566,8 +9566,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/elevated-dog-beds-raised-cots",
     "type": "subcategory",
-    "title": "Elevated Dog Beds & Raised Cots | All About Pawz – Memphis",
-    "metaDescription": "Elevated dog beds and cots in Memphis at All About Pawz — airflow, easy cleaning, and chew-proof rest.",
+    "title": "Elevated Dog Beds & Raised Cots | UnSaid Memories – Memphis",
+    "metaDescription": "Elevated dog beds and cots in Memphis at UnSaid Memories — airflow, easy cleaning, and chew-proof rest.",
     "h1": "Elevated Dog Beds & Raised Cots for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The cot is the unsung hero of dog bedding — a taut fabric deck on a frame that keeps the dog off hot concrete, cold tile, and damp grass while air moves underneath. That airflow is why kennels, daycares, and Memphis backyards all swear by them: in summer the dog stays cooler, in wet weather they stay drier, and there's simply nothing to chew apart. Weight capacity is the headline spec — a cot rated for 150 pounds holds a sprawling Lab without sagging; cheaper frames bow in the middle by month two. Look for replaceable covers, because the fabric wears faster than the frame, and rounded corners that won't snag. Large and giant breeds with joint issues often prefer cots to plush beds since the firm, even surface doesn't fight them when they stand. Survey all rest styles in Dog Beds & Bedding, pair outdoor cots with Outdoor Dog Beds, and add shade-season comfort with Cooling Dog Beds & Pads. Simple, washable, nearly indestructible — the cot earns its keep."
@@ -9604,8 +9604,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/furniture-protection-covers-for-dogs",
     "type": "subcategory",
-    "title": "Furniture Protection & Covers for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Furniture protectors and covers for dogs in Memphis at All About Pawz — keep the couch yours, fur and all.",
+    "title": "Furniture Protection & Covers for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Furniture protectors and covers for dogs in Memphis at UnSaid Memories — keep the couch yours, fur and all.",
     "h1": "Furniture Protection & Covers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The couch war is unwinnable, so fight smarter: covers and protectors let the dog have the sofa while the sofa survives the dog. Full couch covers with elastic or strap anchors handle the daily hair and the occasional muddy-paw ambush; waterproof seat protectors go further, guarding against the drool of a Mastiff or the bladder of a senior. Fit is where most covers fail — measure your sofa's seat depth and arm height, because a cover that slides becomes a chew toy within the hour. Quilted textures grip better than slick ones on leather, and machine-washable is mandatory unless you enjoy hand-washing upholstery. Color strategy: pick a shade close to your dog's coat and the hair becomes camouflage between washes. Defend the living room in Dog Beds & Bedding, double up with washable layers from Dog Blankets, Throws & Bed Covers, and give the dog their own throne via Dog Couches & Sofa Beds. Coexistence, upholstered."
@@ -9642,8 +9642,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/heated-dog-beds-pads",
     "type": "subcategory",
-    "title": "Heated Dog Beds & Pads | All About Pawz – Memphis",
-    "metaDescription": "Heated dog beds and pads in Memphis at All About Pawz — gentle warmth for seniors, puppies, and chilly nights.",
+    "title": "Heated Dog Beds & Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Heated dog beds and pads in Memphis at UnSaid Memories — gentle warmth for seniors, puppies, and chilly nights.",
     "h1": "Heated Dog Beds & Pads for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis winters are mild until they're not — and the dogs who feel it first are the seniors with stiff joints, the hairless and short-coated breeds, and new puppies who can't regulate temperature yet. Heated beds come in two flavors: low-wattage electric pads with thermostats that hold a safe, steady warmth, and self-warming mats that reflect the dog's own body heat with no plug at all. Safety is the whole conversation — look for chew-resistant cords, auto-shutoff, and temperature caps designed for pets, never a human heating pad repurposed. Senior dogs with arthritis genuinely move easier after sleeping warm; it's one of the simplest comfort upgrades you can buy. For outdoor dog houses, electric options need weather-rated housings. Warm up the options in Dog Beds & Bedding, compare support levels in Orthopedic Dog Beds, and layer insulation with Dog Blankets, Throws & Bed Covers. A warm dog is a dog that sleeps through the January cold snap."
@@ -9680,8 +9680,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/memory-foam-dog-beds",
     "type": "subcategory",
-    "title": "Memory Foam Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Memory foam dog beds in Memphis at All About Pawz — pressure-relieving support for joints, hips, and elbows.",
+    "title": "Memory Foam Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Memory foam dog beds in Memphis at UnSaid Memories — pressure-relieving support for joints, hips, and elbows.",
     "h1": "Memory Foam Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memory foam isn't marketing fluff — it's the same pressure-distribution technology in human mattresses, and it does the same job for a dog's hips, elbows, and shoulders. The foam molds to the dog's body instead of letting heavy points sink through to the floor, which is why large breeds and seniors show the biggest difference: less morning stiffness, fewer groans getting up. Density is the spec that separates real support from a marketing sticker — look for actual foam thickness (several inches for big dogs) rather than a thin foam topper over cheap fill. A waterproof liner under the cover protects the foam itself, because foam can't go in the washing machine. Young, healthy dogs benefit too — joint support is preventive, not just therapeutic. Compare support grades in Dog Beds & Bedding, see the clinical end of the spectrum in Orthopedic Dog Beds, and protect the investment with Dog Blankets, Throws & Bed Covers. Good sleep is joint insurance."
@@ -9718,8 +9718,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/orthopedic",
     "type": "subcategory",
-    "title": "Orthopedic | All About Pawz – Memphis",
-    "metaDescription": "Orthopedic support bedding in Memphis at All About Pawz — joint-friendly rest for seniors and large breeds.",
+    "title": "Orthopedic | UnSaid Memories – Memphis",
+    "metaDescription": "Orthopedic support bedding in Memphis at UnSaid Memories — joint-friendly rest for seniors and large breeds.",
     "h1": "Orthopedic for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Orthopedic support is a spectrum, not a single bed — it runs from dense foam pads that take the edge off for a middle-aged Lab to clinical-grade support surfaces for a dysplastic Shepherd. The principle stays the same at every level: keep the dog's weight distributed so no single joint bears the floor's pressure, and keep the surface firm enough that standing up doesn't feel like climbing out of a hole. Younger large breeds benefit preventively — hips and elbows develop over years, and the surface a puppy sleeps on matters more than most owners realize. For seniors already showing stiffness, the upgrade is immediate and visible: less circling, faster settling, easier mornings. Waterproof liners are standard at this level because the dogs who need support most are also the ones most likely to have accidents. Work the spectrum in Dog Beds & Bedding, start clinical with Orthopedic Dog Beds, and compare foam grades in Memory Foam Dog Beds. Support the joints and the whole dog moves better."
@@ -9756,8 +9756,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/orthopedic-dog-beds",
     "type": "subcategory",
-    "title": "Orthopedic Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Orthopedic dog beds in Memphis at All About Pawz — vet-recommended support for arthritis, hip dysplasia, and recovery.",
+    "title": "Orthopedic Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Orthopedic dog beds in Memphis at UnSaid Memories — vet-recommended support for arthritis, hip dysplasia, and recovery.",
     "h1": "Orthopedic Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When a dog starts hesitating at the stairs or taking the long way around to lie down, the bed becomes medical equipment. Orthopedic beds use high-density support foam — firmer and more structured than standard memory foam — to keep joints aligned and distribute weight evenly across arthritic hips, dysplastic elbows, and post-surgical bodies. The details that matter: a low entry edge so a stiff dog doesn't have to climb, a waterproof inner liner because recovery dogs have accidents, and enough firmness that a 90-pound dog doesn't bottom out onto the floor. These beds are the most common recommendation we hear from Memphis-area vets for senior large breeds, and they're worth the premium over a generic \"soft\" bed that does nothing for joints. Shop therapeutic support in Dog Beds & Bedding, compare foam grades with Memory Foam Dog Beds, and add warmth via Heated Dog Beds & Pads. If your dog is slowing down, start with where they sleep — it's the upgrade they'll feel tonight."
@@ -9794,8 +9794,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/outdoor-dog-beds",
     "type": "subcategory",
-    "title": "Outdoor Dog Beds | All About Pawz – Memphis",
-    "metaDescription": "Outdoor dog beds in Memphis at All About Pawz — weather-resistant rest for porches, patios, and dog houses.",
+    "title": "Outdoor Dog Beds | UnSaid Memories – Memphis",
+    "metaDescription": "Outdoor dog beds in Memphis at UnSaid Memories — weather-resistant rest for porches, patios, and dog houses.",
     "h1": "Outdoor Dog Beds for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Porch dogs are a Memphis tradition, and they deserve better than bare concrete. Outdoor beds are built for the elements: UV-resistant fabrics that don't fade or crack in the sun, water-resistant fills that dry fast after a pop-up storm, and materials that hose clean when the pollen count does its spring thing. Elevated cots are the default recommendation for outdoors — airflow underneath keeps the dog cool and the bed dry — but padded outdoor loungers work for covered patios where rain isn't a factor. The Memphis-specific checklist: mildew resistance for our humidity, fade resistance for south-facing decks, and a weight or stake system so the bed doesn't become a frisbee in a thunderstorm gust. Bring it under cover during the worst storms regardless; \"weather-resistant\" isn't \"hurricane-proof.\" Outfit the yard in Dog Beds & Bedding, go elevated with Elevated Dog Beds & Raised Cots, and keep summer bearable with Cooling Dog Beds & Pads. The porch is the best seat in the house — make it comfortable."
@@ -9832,8 +9832,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/beds-bedding/pillow-bed",
     "type": "subcategory",
-    "title": "Pillow Bed | All About Pawz – Memphis",
-    "metaDescription": "Pillow dog beds in Memphis at All About Pawz — simple, soft, affordable comfort for everyday napping.",
+    "title": "Pillow Bed | UnSaid Memories – Memphis",
+    "metaDescription": "Pillow dog beds in Memphis at UnSaid Memories — simple, soft, affordable comfort for everyday napping.",
     "h1": "Pillow Bed for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Sometimes the dog just needs a soft rectangle to flop onto — no bolsters, no caves, no engineering. Pillow beds are the honest workhorse of dog bedding: a flat, generously stuffed cushion that goes anywhere, costs less than fancier shapes, and gets used constantly because dogs sprawl. They're the best first bed for a new rescue (no commitment to a sleep style you haven't learned yet), the best travel bed (toss it in the car), and the best spare (one for the bedroom, one for the office). What to check: fill that rebounds rather than mats flat in a month, a cover that zips off for washing, and a non-skid bottom so the bed doesn't surf across hardwood when the dog launches onto it. Big dogs appreciate the sprawl room; small dogs appreciate that they can actually climb onto it. Keep it simple in Dog Beds & Bedding, add a washable layer from Dog Blankets, Throws & Bed Covers, and size it with Dog Bed Pet Size. Not every bed needs to be a statement — this one just needs to be soft."
@@ -9870,8 +9870,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies",
     "type": "department",
-    "title": "Dog Bowls & Feeding Supplies for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog bowls & feeding supplies for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Bowls & Feeding Supplies for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog bowls & feeding supplies for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Bowls & Feeding Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Mealtime gear should match the eater. Our bowls and feeding supplies department covers every style: slow-feeder bowls that turn a ten-second inhale into a satisfying puzzle for the gulper; elevated feeders for tall breeds and seniors with stiff necks; stainless steel bowls that survive dishwashers and determined chewers; travel bowls that collapse into a trail pack; automatic feeders for shift workers; and mats that save your floors from the enthusiastic drinker. Big-chested breeds eat slower and safer from a slow feeder, and every dog benefits from a bowl that doesn't slide across the kitchen. Memphis summers make hydration a real concern — keep a travel bowl in the car and offer water on every walk. Pair any setup with Dog Food matched to your dog's life stage and Dog Treats & Chews for the training that earns dinner. Stop by 699 Waring Rd and tell us how your dog eats — Deep-chested breeds do best eating from floor level or a low stand — check with your vet on the latest guidance for bloat-prone dogs. Stainless steel remains the most hygienic everyday choice; wash food bowls daily and water bowls every day or two. For messy drinkers, a mat with a raised lip contains the splash zone. Keep a dedicated travel bowl in the car for Memphis summers — hydration on the go isn't optional. And replace cracked plastic immediately; bacteria love the crevices. For multi-dog homes, feed dogs separately to prevent resource guarding at the bowl. fast, messy, picky, or all three — and we'll match the gear."
@@ -9929,8 +9929,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/automatic-dog-feeders",
     "type": "subcategory",
-    "title": "Automatic Dog Feeders | All About Pawz – Memphis",
-    "metaDescription": "Automatic dog feeders in Memphis at All About Pawz — scheduled meals on time, even when you're stuck in traffic.",
+    "title": "Automatic Dog Feeders | UnSaid Memories – Memphis",
+    "metaDescription": "Automatic dog feeders in Memphis at UnSaid Memories — scheduled meals on time, even when you're stuck in traffic.",
     "h1": "Automatic Dog Feeders for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The 5 p.m. feeding doesn't care about your commute on I-240. Automatic feeders dispense measured meals on a schedule you set, which matters for more than convenience — diabetic dogs, weight-management plans, and multi-meal puppy schedules all depend on consistency that a busy Memphis household can't always deliver by hand. The specs that count: portion control precise enough for a 10-pound dog's quarter-cup meals, a hopper that seals against our humidity (stale kibble is a real thing here), and battery backup so a power blip doesn't skip dinner. Gravity feeders are simpler but portion-blind — fine for free-feeding, useless for a diet plan. Smart feeders with app control earn their keep for shift workers who need to adjust on the fly. Feed on schedule in Dog Bowls & Feeding Supplies, pair portions with Dog Food Scoops & Accessories, and keep the hopper full from Dog Food Storage. Dinner at 5, every day, no excuses."
@@ -9967,8 +9967,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/automatic-feeder",
     "type": "subcategory",
-    "title": "Automatic Feeder | All About Pawz – Memphis",
-    "metaDescription": "Single-meal automatic feeders in Memphis at All About Pawz — simple scheduled feeding without the tech overwhelm.",
+    "title": "Automatic Feeder | UnSaid Memories – Memphis",
+    "metaDescription": "Single-meal automatic feeders in Memphis at UnSaid Memories — simple scheduled feeding without the tech overwhelm.",
     "h1": "Automatic Feeder for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Not every household needs an app-connected feeding robot — sometimes the job is just \"feed the dog at noon while I'm at work.\" Single-meal and basic programmable feeders handle the straightforward version: set the time, load the kibble, and the dog eats on schedule whether you're in a meeting or stuck on Poplar. These simpler units shine for reliability — fewer features means fewer failure modes, and a basic timer with battery backup is the definition of set-and-forget. They're the right pick for single-dog homes with consistent routines, for the midday meal that breaks up a long workday, and for owners who want portion discipline without a smartphone involved. Pair with a measured scoop for loading so the programmed portions match reality. Keep it simple in Dog Bowls & Feeding Supplies, compare full-featured options in Automatic Dog Feeders, and store the kibble in Dog Food Storage. On time, every time, no Wi-Fi required."
@@ -10005,8 +10005,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/bowls",
     "type": "subcategory",
-    "title": "Bowls | All About Pawz – Memphis",
-    "metaDescription": "Everyday dog bowls in Memphis at All About Pawz — the full range of sizes, materials, and styles in one place.",
+    "title": "Bowls | UnSaid Memories – Memphis",
+    "metaDescription": "Everyday dog bowls in Memphis at UnSaid Memories — the full range of sizes, materials, and styles in one place.",
     "h1": "Bowls for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Sometimes you just need a bowl — not a system, not a statement piece, just the right vessel for breakfast and dinner. This is the full spread: every size from teacup-Chihuahua to Great-Dane, in the materials that actually last. The quick material guide: stainless for the dishwasher-and-done crowd, ceramic for the kitchen that cares about looks, and weighted or rubber-based designs for the bowl-pushers. Two-bowl sets keep food and water paired; singles let you size each side to the dog's actual habits (some dogs drink like camels and eat like birds). The upgrade most owners skip: replace bowls once the surface goes rough or cloudy — micro-scratches harbor bacteria no amount of scrubbing fully removes. Browse the everyday range in Dog Bowls & Feeding Supplies, compare feature picks in Dog Bowls, and raise the tall dogs up with Elevated Dog Bowls. Simple, sized right, replaced on time — that's the whole philosophy."
@@ -10043,8 +10043,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-bowls",
     "type": "subcategory",
-    "title": "Dog Bowls | All About Pawz – Memphis",
-    "metaDescription": "Dog bowls in Memphis at All About Pawz — stainless, ceramic, and no-tip designs for every breed and appetite.",
+    "title": "Dog Bowls | UnSaid Memories – Memphis",
+    "metaDescription": "Dog bowls in Memphis at UnSaid Memories — stainless, ceramic, and no-tip designs for every breed and appetite.",
     "h1": "Dog Bowls for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The humble dog bowl does more work than any other item in the kitchen — twice a day, every day, for a decade. Material is the first decision: stainless steel is the workhorse (dishwasher-safe, nearly indestructible, doesn't harbor bacteria in scratches), ceramic is the looker (heavy, stable, but chips), and elevated or no-tip designs solve the bowl that travels across the kitchen behind an enthusiastic eater. Size by the dog's actual meal, not the dog — a 70-pound Lab eating two cups needs a very different bowl than a 70-pound Lab eating four. Shallow, wide bowls suit flat-faced breeds who can't reach into deep dishes; non-skid bases suit tile floors. Replace plastic bowls that have gone cloudy or scratched — bacteria love those grooves. Stock the feeding station in Dog Bowls & Feeding Supplies, slow the speed-eaters with Dog Slow Feeders, and protect the floor with Dog Placemats. Twice a day, every day — make it a good bowl."
@@ -10081,8 +10081,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-food-scoops-accessories",
     "type": "subcategory",
-    "title": "Dog Food Scoops & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Dog food scoops and feeding accessories in Memphis at All About Pawz — measure every meal right.",
+    "title": "Dog Food Scoops & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Dog food scoops and feeding accessories in Memphis at UnSaid Memories — measure every meal right.",
     "h1": "Dog Food Scoops & Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "\"About a cup\" is how dogs gain weight. Feeding accessories — measured scoops, clip-seal bag clips, can covers, and kibble dispensers — turn portion guesswork into routine, and routine is what keeps a Memphis dog at a healthy weight through a long couch-potato winter. A scoop marked in quarter-cup increments beats the coffee mug everyone grabs; it also keeps the whole household feeding the same amount, which is where multi-person homes go wrong. Clip seals and can covers do the freshness half of the job — kibble goes stale and wet food dries out fast in our humidity, and a dog that turns up their nose at stale food isn't being picky, they're being right. Travel bowls and collapsible scoops round out the kit for the family that takes the dog to Shelby Farms every weekend. Measure it right in Dog Bowls & Feeding Supplies, keep bulk fresh with Dog Food Storage, and serve it in Dog Bowls. The scoop is the cheapest weight-management tool you'll ever buy."
@@ -10119,8 +10119,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-food-storage",
     "type": "subcategory",
-    "title": "Dog Food Storage | All About Pawz – Memphis",
-    "metaDescription": "Dog food storage containers in Memphis at All About Pawz — airtight freshness that beats Mid-South humidity.",
+    "title": "Dog Food Storage | UnSaid Memories – Memphis",
+    "metaDescription": "Dog food storage containers in Memphis at UnSaid Memories — airtight freshness that beats Mid-South humidity.",
     "h1": "Dog Food Storage for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis humidity is kibble's worst enemy — an open bag goes stale in days, and stale kibble loses the fats and palatability your dog actually needs. Airtight storage containers with locking lids and silicone gaskets keep a 30-pound bag fresh to the last scoop, and they do it while keeping pantry moths and curious noses out. Size the container to your buying habit: bulk buyers need the big rolling bins, small-breed owners do fine with a countertop canister. The pro move is keeping kibble in its original bag inside the container — the bag's liner adds a freshness layer and keeps the lot number handy if there's ever a recall. Stackable designs earn their place in tight Memphis apartment kitchens; wheeled bins earn theirs in garages. Seal in freshness in Dog Bowls & Feeding Supplies, portion from it with Dog Food Scoops & Accessories, and serve from Dog Bowls. Fresh food gets eaten; stale food gets side-eyed."
@@ -10157,8 +10157,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-placemats",
     "type": "subcategory",
-    "title": "Dog Placemats | All About Pawz – Memphis",
-    "metaDescription": "Dog placemats and feeding mats in Memphis at All About Pawz — catch the splashes, save the floors.",
+    "title": "Dog Placemats | UnSaid Memories – Memphis",
+    "metaDescription": "Dog placemats and feeding mats in Memphis at UnSaid Memories — catch the splashes, save the floors.",
     "h1": "Dog Placemats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every enthusiastic eater has a splash zone, and hardwood floors have long memories. Placemats and feeding mats catch the kibble scatter, the water dribbles, and the full-bowl shove that sends dinner three feet across the kitchen. Silicone mats with raised edges are the gold standard — they contain spills, wipe clean, and grip the floor so the whole setup doesn't migrate. Size generously: the mat should extend past the bowls in every direction, because the mess always lands just beyond the edge you planned for. For the truly artistic eaters (looking at you, drooling Mastiffs and flinging Labradors), a high-lip tray-style mat handles what flat mats can't. Machine-washable fabric mats work for light eaters and look nicer in a dining area. Protect the floors in Dog Bowls & Feeding Supplies, anchor the bowls with Dog Bowls that have non-skid bases, and elevate the tall dogs with Elevated Dog Bowls. The floor stays clean; the dog stays enthusiastic."
@@ -10195,8 +10195,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-slow-feeders",
     "type": "subcategory",
-    "title": "Dog Slow Feeders | All About Pawz – Memphis",
-    "metaDescription": "Dog slow feeder bowls in Memphis at All About Pawz — stop gulping, improve digestion, enrich mealtime.",
+    "title": "Dog Slow Feeders | UnSaid Memories – Memphis",
+    "metaDescription": "Dog slow feeder bowls in Memphis at UnSaid Memories — stop gulping, improve digestion, enrich mealtime.",
     "h1": "Dog Slow Feeders for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The dog that inhales dinner in forty seconds isn't enjoying it — and their stomach isn't either. Slow feeders with maze ridges and obstacles force the dog to work for each bite, stretching a meal from seconds to minutes, which cuts down on gulping air, reduces the vomiting-after-dinner routine, and lowers bloat risk in deep-chested breeds like Danes and Shepherds. Difficulty is the buying dial: start simple for a frustrated beginner, go complex for the puzzle-master Lab who treats every maze as a personal challenge and still finishes in record time. Dishwasher-safe is worth prioritizing because kibble dust packs into maze grooves fast. For raw or wet-food feeders, silicone lick-mat styles double as enrichment. Pair the bowl with the right pace in Dog Bowls & Feeding Supplies, add mental work with Lick & Snuffle Mats for Dogs, and keep portions honest with Dog Food Scoops & Accessories. Dinner should take longer than the commercial break."
@@ -10233,8 +10233,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-water-bottles",
     "type": "subcategory",
-    "title": "Dog Water Bottles | All About Pawz – Memphis",
-    "metaDescription": "Dog water bottles for travel in Memphis at All About Pawz — hydration on every walk, hike, and road trip.",
+    "title": "Dog Water Bottles | UnSaid Memories – Memphis",
+    "metaDescription": "Dog water bottles for travel in Memphis at UnSaid Memories — hydration on every walk, hike, and road trip.",
     "h1": "Dog Water Bottles for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A Memphis summer walk without water is a vet visit waiting to happen. Travel water bottles — squeeze bottles with attached bowls, ball-bearing nozzles, or flip-down trays — put hydration in your hand or hip pocket for Greenline runs, Shelby Farms hikes, and the inevitable traffic jam on a hot day. The design that wins is the one you'll actually carry: squeeze-and-drink bottles are fastest mid-walk, while larger reservoir bottles with detachable bowls suit all-day outings. Leak-proof is non-negotiable — test it upside down in the store, because a bottle that drips in your bag gets left at home. Capacity scales with the dog: a Chihuahua sips from 12 ounces all afternoon, a Lab drains 20-plus on a summer hike, and whatever you carry should be easy to operate one-handed while holding a leash. Pair bottles with the home setup in Dog Bowls & Feeding Supplies, upgrade the house bowl to Dog Waterers, Fountains & Accessories, and keep walks safe year-round. Thirsty dogs don't enjoy the walk — hydrated ones do."
@@ -10267,8 +10267,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/dog-waterers-fountains-accessories",
     "type": "subcategory",
-    "title": "Dog Waterers, Fountains & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Dog water fountains and waterers in Memphis at All About Pawz — fresh, filtered water that encourages drinking.",
+    "title": "Dog Waterers, Fountains & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Dog water fountains and waterers in Memphis at UnSaid Memories — fresh, filtered water that encourages drinking.",
     "h1": "Dog Waterers, Fountains & Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Still water in a bowl goes stale fast — and dogs notice. Pet water fountains keep water circulating through a filter, which keeps it oxygenated, cooler, and more appealing, and the moving water genuinely encourages picky drinkers to drink more. That's a real health lever: better hydration supports kidneys and urinary health, especially in seniors. The maintenance reality: filters need changing on schedule and the pump needs a weekly rinse, so buy into a fountain with cheap, available replacement filters rather than the prettiest design. Capacity matters in multi-dog homes — a fountain that needs refilling twice a day defeats the purpose, so size up generously if you're watering two or three dogs. Gravity waterers are the low-tech alternative: no filters, no plugs, just a steady supply. Build the hydration station in Dog Bowls & Feeding Supplies, take water on the road with Dog Water Bottles, and serve meals from Dog Bowls. Fresh water, always moving, always inviting."
@@ -10305,8 +10305,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/elevated-dog-bowls",
     "type": "subcategory",
-    "title": "Elevated Dog Bowls | All About Pawz – Memphis",
-    "metaDescription": "Elevated dog bowls in Memphis at All About Pawz — comfortable dining height for tall, large, and senior dogs.",
+    "title": "Elevated Dog Bowls | UnSaid Memories – Memphis",
+    "metaDescription": "Elevated dog bowls in Memphis at UnSaid Memories — comfortable dining height for tall, large, and senior dogs.",
     "h1": "Elevated Dog Bowls for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Watch a Great Dane eat off the floor and you'll wince — the neck crane, the splayed front legs, the bowl that slides away mid-bite. Elevated feeders raise food and water to a comfortable height, which large and giant breeds appreciate immediately and arthritic seniors appreciate even more. The right height puts the bowl rim roughly at the dog's chest — measure the dog standing, not the internet's generic chart. Stability is the make-or-break spec: a stand that tips when a Lab leans into dinner is worse than no stand at all, so look for wide bases and real weight. Adjustable-height stands grow with puppies and adapt across multi-dog households. One honest note: for deep-chested breeds with bloat risk, feeding height is a conversation to have with your vet, not a purchase to make on vibes. Raise the dining room in Dog Bowls & Feeding Supplies, start with Dog Bowls that fit the stand, and catch the drips with Dog Placemats. Dinner at a civilized height."
@@ -10343,8 +10343,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/lick-snuffle-mats-for-dogs",
     "type": "subcategory",
-    "title": "Lick & Snuffle Mats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Lick mats and snuffle mats for dogs in Memphis at All About Pawz — enrichment that calms and entertains.",
+    "title": "Lick & Snuffle Mats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Lick mats and snuffle mats for dogs in Memphis at UnSaid Memories — enrichment that calms and entertains.",
     "h1": "Lick & Snuffle Mats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A bored dog is a destructive dog, and ten minutes of licking or snuffling works like a sedative on an anxious mind. Lick mats — textured silicone surfaces smeared with peanut butter, pumpkin, or yogurt — trigger calming endorphins through repetitive licking; they're the secret weapon for bath time, nail trims, and thunderstorm evenings. Snuffle mats hide kibble in fabric strips so the dog has to forage like nature intended, burning mental energy that a walk alone doesn't touch. Suction-cup lick mats stick to the tub wall during grooming; freezer-friendly ones turn a summer treat into a twenty-minute project. Supervise at first — determined chewers will test the silicone — and wash thoroughly, because dried peanut butter in grooves gets funky fast. Enrich the routine in Dog Bowls & Feeding Supplies, slow meals further with Dog Slow Feeders, and stock the smears from our treats section. A tired brain is a quiet house."
@@ -10377,8 +10377,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/placemats",
     "type": "subcategory",
-    "title": "Placemats | All About Pawz – Memphis",
-    "metaDescription": "Decorative and practical dog placemats in Memphis at All About Pawz — feeding areas that look intentional.",
+    "title": "Placemats | UnSaid Memories – Memphis",
+    "metaDescription": "Decorative and practical dog placemats in Memphis at UnSaid Memories — feeding areas that look intentional.",
     "h1": "Placemats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The feeding corner doesn't have to look like a crime scene — the right placemat makes it look like part of the kitchen. Beyond catching spills, placemats define the dog's dining zone: a visual boundary that tells the dog where food happens and tells guests the mess is managed. Fabric and woven styles suit dining areas where a silicone mat would look out of place; they wash in the machine and come in patterns that actually complement a Memphis kitchen. The practical checklist stays the same regardless of style — big enough to catch the scatter, grippy enough not to slide across the floor when an enthusiastic eater shoves the bowl, and washable enough to survive the weekly cycle without fading. Layer a pretty fabric mat over a waterproof base for the best of both worlds: looks on top, insurance underneath. Style the station in Dog Bowls & Feeding Supplies, compare utility picks in Dog Placemats, and set the bowls on Dog Bowls. Dinner deserves a decent table — even the dog's."
@@ -10415,8 +10415,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/bowls-feeding-supplies/storage",
     "type": "subcategory",
-    "title": "Storage | All About Pawz – Memphis",
-    "metaDescription": "Pet food and treat storage in Memphis at All About Pawz — airtight, stackable, and sized for every kitchen.",
+    "title": "Storage | UnSaid Memories – Memphis",
+    "metaDescription": "Pet food and treat storage in Memphis at UnSaid Memories — airtight, stackable, and sized for every kitchen.",
     "h1": "Storage for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Kibble, treats, chews, and the half-open bag of training bits — a dog household accumulates food faster than the pantry can absorb it. General pet food storage covers the whole ecosystem: airtight canisters for daily kibble, smaller sealed jars for training treats (so they don't go stale mid-training-plan), and stackable bins that turn a chaotic pantry shelf into a system. The Memphis rule is seal everything — our humidity finds every unsealed bag, and a stale training treat is a treat the dog ignores at the worst moment. Clear or labeled containers end the mystery-bag problem; a scoop that lives in the bin ends the dirty-hands problem. For multi-pet homes, color-code or label by animal so the dog's salmon treats don't end up in the wrong bowl. Organize it all in Dog Bowls & Feeding Supplies, go big for bulk in Dog Food Storage, and portion from it with Dog Food Scoops & Accessories. A tidy feeding station makes every meal easier."
@@ -10453,8 +10453,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies",
     "type": "department",
-    "title": "Cleaning & Potty Supplies for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse cleaning & potty supplies for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Cleaning & Potty Supplies for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse cleaning & potty supplies for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Cleaning & Potty Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "House-training is a phase; cleaning is forever. Our cleaning and potty supplies department equips both: puppy pads and indoor potty systems for apartments, high-rises, and the weeks before vaccinations are complete; poop bags and dispensers for the Shelby Farms trail and every walk in between; enzymatic cleaners that destroy accident odors at the protein level so the spot doesn't become a habit; and yard cleanup tools for the weekly patrol. The house-training formula that works: frequent trips out, massive celebration for outdoor success, and zero punishment for accidents — punishment teaches hiding, not holding. Clean every accident with an enzymatic formula, not ammonia-based products, which smell like urine to a dog. Senior dogs and puppies alike benefit from a consistent pad station while they're learning or declining. Pair with Dog Crates, Gates, & Housing Accessories for the crate-training setup that makes house-training click. Stock up online, pick up at 699 Waring Rd, and ask us for For puppies, the schedule is the method: out first thing in the morning, after every meal, after naps, after play, and last thing at night — young bladders hold roughly one hour per month of age. Choose one outdoor spot and return to it; scent marks the habit. Keep enzymatic cleaner and paper towels stationed at every accident-prone area so cleanup is instant. And celebrate outdoor success like it's the best thing that's ever happened — because to your puppy, your reaction is the whole lesson. Keep a spare pad and cleaner in the car for travel-day accidents. the schedule that matches your puppy's age."
@@ -10504,8 +10504,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/artificial-grass-for-dogs",
     "type": "subcategory",
-    "title": "Artificial Grass for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop artificial grass potty pads for dogs in Memphis at All About Pawz — the closest thing to going outside, minus the storm.",
+    "title": "Artificial Grass for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop artificial grass potty pads for dogs in Memphis at UnSaid Memories — the closest thing to going outside, minus the storm.",
     "h1": "Artificial Grass for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When a Mid-South thunderstorm rolls over Memphis, most dogs would rather hold it than step onto wet pavement — artificial grass potty patches give apartment dwellers and high-rise condo families a porch-ready answer. Unlike disposable pads, turf-style surfaces look and feel like real grass, which makes the transition back to outdoor potty spots far smoother for stubborn puppies. Size matters: a Chihuahua needs only a compact pad, while a Lab mix needs enough square footage to turn and settle, so measure your balcony before you buy. Two-layer systems with a draining tray separate liquid from the turf so urine doesn't pool, and a quick rinse under the hose keeps odor down between cleanings. Look for antimicrobial backing if your dog is a heavy repeat user. Browse the full Cleaning & Potty Supplies department, and pair a grass pad with Dog Potty Pads for travel days or Dog Stain & Odor Removers for the occasional miss. Memphis pet parents: the same patch that survives a rainy week on your balcony works beautifully at the river-camp cabin too."
@@ -10542,8 +10542,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-diapers-wrapes",
     "type": "subcategory",
-    "title": "Dog Diapers & Wrapes | All About Pawz – Memphis",
-    "metaDescription": "Leak-proof wraps for excitable and marking dogs in Memphis at All About Pawz — freedom to roam the house again.",
+    "title": "Dog Diapers & Wrapes | UnSaid Memories – Memphis",
+    "metaDescription": "Leak-proof wraps for excitable and marking dogs in Memphis at UnSaid Memories — freedom to roam the house again.",
     "h1": "Dog Diapers & Wrapes for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs leak when they get excited. Some lift a leg on every new corner of the house. Neither problem means confinement to the kitchen — the right wrap gives a marking or excitable dog the run of the house while you work on the underlying habit. Belly bands designed for male markers sit just ahead of the hind legs with a snug, padded fit that catches dribbles before they hit the rug; disposable pads slip inside for easy swaps on busy days. For females with spay incontinence or post-surgery recovery, full diapers with tail holes and adjustable tabs stay put through naps and zoomies alike. The trick most owners learn late: measure the waist at rest AND add an inch — a wrap that's perfect on paper binds when the dog lies down and curls. Browse wraps and diapers inside Cleaning & Potty Supplies, keep Dog Stain & Odor Removers for the training phase, and size up through Dog Potty Pads for pen time. Memphis multi-dog households: wraps are how three dogs share one couch peacefully."
@@ -10580,8 +10580,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-diapers-wraps",
     "type": "subcategory",
-    "title": "Dog Diapers & Wraps | All About Pawz – Memphis",
-    "metaDescription": "Dog diapers and belly bands in Memphis at All About Pawz — comfortable leak protection for puppies, seniors, and dogs in heat.",
+    "title": "Dog Diapers & Wraps | UnSaid Memories – Memphis",
+    "metaDescription": "Dog diapers and belly bands in Memphis at UnSaid Memories — comfortable leak protection for puppies, seniors, and dogs in heat.",
     "h1": "Dog Diapers & Wraps for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Incontinence, heat cycles, and marking habits are facts of dog ownership nobody posts about — but they don't have to mean ruined furniture. Dog diapers and wraps bridge those seasons with dignity: full-coverage diapers for females in heat or seniors with bladder control issues, and belly bands (male wraps) that catch leg-lifting marks without the bulk. Fit is everything, so measure waist circumference right in front of the hind legs; a snug elastic edge stops leaks, while a wrap that slides signals you need the next size down. Washable styles cost less per use and run cooler through Memphis summers, while disposable options shine for travel and boarding stays. Change wraps regularly and check skin underneath — warm, damp fabric against a dog's skin invites irritation fast. See Cleaning & Potty Supplies for the whole routine, add Dog Stain & Odor Removers for accidents that happen anyway, and keep Dog Waste Disposal on hand for disposable liners. Whether it's a senior Shepherd aging gracefully or a rescue marking his new territory, the right wrap keeps your Shelby County home calm."
@@ -10618,8 +10618,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-litter-litter-boxes",
     "type": "subcategory",
-    "title": "Dog Litter & Litter Boxes | All About Pawz – Memphis",
-    "metaDescription": "Dog litter and litter boxes in Memphis at All About Pawz — indoor potty stations for small breeds, seniors, and high-rise living.",
+    "title": "Dog Litter & Litter Boxes | UnSaid Memories – Memphis",
+    "metaDescription": "Dog litter and litter boxes in Memphis at UnSaid Memories — indoor potty stations for small breeds, seniors, and high-rise living.",
     "h1": "Dog Litter & Litter Boxes for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Not every Memphis dog can make the 3 a.m. elevator-to-curb run — toy breeds, post-surgery pups, and high-rise apartment dogs all benefit from an indoor litter station. Dog litter works like the cat version but with larger granules sized for paws and digestion quirks, and the pans are lower-walled and wider so a dachshund can step in without acrobatics. Placement decides success: a quiet corner away from the food bowl, always the same spot, scooped daily. Many owners pair litter with a turf topper so the texture reminds the dog of grass outdoors. Scent-tracking dogs — beagles, hounds — take to litter faster when you start with a dab of their outdoor scent on the first layer. Shop the broader Cleaning & Potty Supplies range for alternatives like Dog Potty Pads and Artificial Grass for Dogs. Our Midtown staff will help you size a pan for anything from a teacup Yorkie to a couch-hogging Frenchie — bring your measurements to 699 Waring Rd and we'll match the box to the dog."
@@ -10656,8 +10656,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-poop-bags-dispensers",
     "type": "subcategory",
-    "title": "Dog Poop Bags & Dispensers | All About Pawz – Memphis",
-    "metaDescription": "Dog poop bags and dispensers in Memphis at All About Pawz — leak-proof, earth-friendly options for every walk.",
+    "title": "Dog Poop Bags & Dispensers | UnSaid Memories – Memphis",
+    "metaDescription": "Dog poop bags and dispensers in Memphis at UnSaid Memories — leak-proof, earth-friendly options for every walk.",
     "h1": "Dog Poop Bags & Dispensers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every Memphis dog park has an unspoken rule, and it starts with a full bag dispenser clipped to the leash. Poop bags are the smallest line item in dog ownership and the one you'll reach for three times a day — so buy ones that won't split mid-walk. Thickness is the real spec: a Great Dane owner needs a heavier-gauge bag than a Maltese owner, and lavender-scented or unscented is pure preference. Compostable and plant-based options cut landfill guilt on those Greenline walks, while a clip-on dispenser or belt pouch keeps rolls where your fingers expect them at 6 a.m. Pro tip: stash a roll in the car glovebox, your jacket, and the leash bag — running out at Shelby Farms is a rite of passage nobody wants twice. Complete your walk kit in Cleaning & Potty Supplies, with backup rolls alongside Dog Waste Disposal for home. Whether you're doing laps around Overton Park or the Collierville greenway, responsible scooping keeps Memphis trails welcome to every dog."
@@ -10690,8 +10690,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-poop-bags-dispensers-2",
     "type": "subcategory",
-    "title": "Dog Poop Bags & Dispensers | All About Pawz – Memphis",
-    "metaDescription": "Eco-friendly poop bags and dispensers in Memphis at All About Pawz — compostable options for conscientious walkers.",
+    "title": "Dog Poop Bags & Dispensers | UnSaid Memories – Memphis",
+    "metaDescription": "Eco-friendly poop bags and dispensers in Memphis at UnSaid Memories — compostable options for conscientious walkers.",
     "h1": "Dog Poop Bags & Dispensers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis dog owners who compost, recycle, and buy local usually want their poop bags to match their values — and the eco-friendly options have finally caught up on performance. Certified compostable bags break down in commercial composting facilities rather than sitting in a landfill for decades, and cornstarch-based films now rival conventional plastic on tear resistance. The honest catch: \"biodegradable\" without a certification label is marketing, so look for real compostability claims and thickness you can feel. For large-breed owners, wide-mouth bags with easy-tie handles matter more than the eco credential when you're mid-walk on a windy Greenline morning. Dispensers come in clip-on, belt-pouch, and stroller-style caddy forms — pick the one you'll actually refill, because the greenest bag is the one that gets used. Stock up in Cleaning & Potty Supplies, keep a home stash with Dog Waste Disposal, and never leave the house without a roll. Good habits scale: thousands of Memphis dog walks a day, each one a little cleaner."
@@ -10724,8 +10724,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-potty-pads",
     "type": "subcategory",
-    "title": "Dog Potty Pads | All About Pawz – Memphis",
-    "metaDescription": "Absorbent dog potty pads in Memphis at All About Pawz — puppy training and senior care made cleaner.",
+    "title": "Dog Potty Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Absorbent dog potty pads in Memphis at UnSaid Memories — puppy training and senior care made cleaner.",
     "h1": "Dog Potty Pads for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Puppy house-training in a Memphis apartment has a rhythm: pads by the door, pads in the pen, and a whole lot of patience. The pads that actually work have a leak-proof bottom layer, quick-dry top sheet, and enough absorbency to hold a full bladder between your lunch break and 5 p.m. — cheap pads that bleed through to hardwood cost more in refinishing than you saved at checkout. Layering matters for new puppies: start with broad coverage, then shrink the landing zone as accuracy improves. Senior dogs with mobility trouble and post-groom pups recovering from surgery use pads too, so keep sizing in mind — a pad a Shih Tzu can fully stand on won't cut it for a Shepherd. Add a pad holder or tray to stop skittering across tile. You'll find the whole system in Cleaning & Potty Supplies, from Potty Training aids to Dog Stain & Odor Removers for the learning curve. House-training takes weeks, not days — good pads just make the weeks tolerable."
@@ -10762,8 +10762,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-potty-pads-2",
     "type": "subcategory",
-    "title": "Dog Potty Pads | All About Pawz – Memphis",
-    "metaDescription": "Potty pads for senior dogs and travel in Memphis at All About Pawz — reliable protection for dogs who can't always wait.",
+    "title": "Dog Potty Pads | UnSaid Memories – Memphis",
+    "metaDescription": "Potty pads for senior dogs and travel in Memphis at UnSaid Memories — reliable protection for dogs who can't always wait.",
     "h1": "Dog Potty Pads for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Puppy training gets the headlines, but plenty of Memphis households buy potty pads for dogs long past the puppy stage — seniors whose bladders run on their own schedule, tiny breeds with tiny capacities, and any dog recovering from surgery who can't do stairs yet. For these dogs, pads aren't a stepping stone; they're the solution, and that changes what matters. Overnight capacity becomes the headline spec, because a pad has to survive 8 hours against an older dog's weaker control. Washable pads start making real economic sense here — when you're going through three or four a day for months, disposables add up fast, and the softer surface is kinder on arthritic paws anyway. A low-profile tray with raised edges contains the misses that come with wobbly aim. Layer your approach inside Cleaning & Potty Supplies: Dog Diapers & Wraps for nighttime confidence and Dog Stain & Odor Removers for the floor beneath. Aging is dignified when the house stays clean around it."
@@ -10800,8 +10800,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-stain-odor-removers",
     "type": "subcategory",
-    "title": "Dog Stain & Odor Removers | All About Pawz – Memphis",
-    "metaDescription": "Enzyme stain and odor removers for dogs in Memphis at All About Pawz — erase accidents at the source.",
+    "title": "Dog Stain & Odor Removers | UnSaid Memories – Memphis",
+    "metaDescription": "Enzyme stain and odor removers for dogs in Memphis at UnSaid Memories — erase accidents at the source.",
     "h1": "Dog Stain & Odor Removers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A puppy accident isn't really gone until the enzymes say so. Dogs return to the exact spot where they smell their own scent, so a surface cleaner that only lifts the stain is an invitation to repeat the crime. Enzyme-based formulas digest the proteins in urine — the thing a dog's nose actually detects — which is why they outperform soap and bleach every time on carpet, upholstery, and rugs. For Memphis homes with wall-to-wall carpet, buy the big bottle; for a leather couch, test in a hidden spot first, because chemistry varies. Fresh accidents respond to blotting before spraying — press, don't rub, or you drive the mess deeper. Odor neutralizers earn their keep between grooming appointments, especially in summer when humidity amplifies every smell in the house. Pair them with prevention: Dog Potty Pads while training and the rest of Cleaning & Potty Supplies for the full kit. Your nose forgives fast; your dog's doesn't — enzyme cleaners close the loop."
@@ -10834,8 +10834,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-stain-odor-removers-2",
     "type": "subcategory",
-    "title": "Dog Stain & Odor Removers | All About Pawz – Memphis",
-    "metaDescription": "Pet-safe cleaners for Memphis homes at All About Pawz — tackle muddy paws, drool, and tracked-in messes.",
+    "title": "Dog Stain & Odor Removers | UnSaid Memories – Memphis",
+    "metaDescription": "Pet-safe cleaners for Memphis homes at UnSaid Memories — tackle muddy paws, drool, and tracked-in messes.",
     "h1": "Dog Stain & Odor Removers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Urine gets the attention, but Memphis dogs produce a whole catalog of messes — red-clay paw prints after a Mississippi River walk, drool on the armrest from the resident Mastiff, and whatever a hound tracked across the porch during storm season. A layered cleaning kit handles it: a daily-use surface spray for paws and snouts on contact points, an enzyme formula for the biological messes, and an upholstery-safe foam for furniture where sprays would soak through. Pet-safe matters more than \"natural\" on the label — check that ingredients are genuinely non-toxic once dry, because dogs lick everything, and label claims aren't regulated the way you'd hope. Microfiber cloths beat paper towels on muddy paw marks, and a handheld carpet extractor turns a crisis into a five-minute job. Build the full defense in Cleaning & Potty Supplies, add yard control with Dog Waste Disposal, and keep entryway mats doing the first pass. A dog-friendly home in Shelby County doesn't have to look like one."
@@ -10868,8 +10868,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-waste-disposal",
     "type": "subcategory",
-    "title": "Dog Waste Disposal | All About Pawz – Memphis",
-    "metaDescription": "Outdoor dog waste disposal systems in Memphis at All About Pawz — sealed, odor-free yard cleanup.",
+    "title": "Dog Waste Disposal | UnSaid Memories – Memphis",
+    "metaDescription": "Outdoor dog waste disposal systems in Memphis at UnSaid Memories — sealed, odor-free yard cleanup.",
     "h1": "Dog Waste Disposal for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The weekly trash run shouldn't smell like a kennel. Yard waste systems — sealed outdoor receptacles with odor-trapping lids, and even in-ground digesters that break waste down with enzymes — keep the scooping habit from becoming a stink that drifts over the fence into your neighbor's cookout. In Memphis heat, an unsealed can of bagged waste turns into a fly convention within a day; a locking, carbon-filtered bin solves it. Size your system to your dog count and yard routine: a single-dog household scoops twice a week into a compact bin, while multi-dog yards need a bigger footprint and heavier bags. In-ground digesters need drainage-friendly soil and won't play nice with Memphis clay without some prep — ask before you dig. Grab bags from Dog Poop Bags & Dispensers and see the rest of Cleaning & Potty Supplies for the complete yard routine. A clean yard is what makes the dog park optional, not mandatory."
@@ -10902,8 +10902,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/dog-waste-disposal-2",
     "type": "subcategory",
-    "title": "Dog Waste Disposal | All About Pawz – Memphis",
-    "metaDescription": "In-home dog waste disposal in Memphis at All About Pawz — sealed diaper-pail style bins for indoor potty setups.",
+    "title": "Dog Waste Disposal | UnSaid Memories – Memphis",
+    "metaDescription": "In-home dog waste disposal in Memphis at UnSaid Memories — sealed diaper-pail style bins for indoor potty setups.",
     "h1": "Dog Waste Disposal for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Indoor potty setups have one weak link: where the used pads go between trash days. An in-home waste system — the sealed, twist-seal bins borrowed from diaper-pail design — locks odor inside so a stack of used pads doesn't perfume the laundry room by Wednesday. Carbon filters in the lid make the difference in Memphis summer, when heat turns a simple bin into a smell problem. Size up if you're running multiple small dogs or a large breed on pads full-time; a bin that's emptied overflowing defeats the purpose. Scented refill cassettes add a layer of insurance, but the seal does the real work — press the lid and sniff honestly at the store. Set the station up near your pad area inside Cleaning & Potty Supplies, pairing bins with Dog Potty Pads and Dog Diapers & Wraps for senior care. Apartment life in Midtown stays civilized when the trash routine is airtight."
@@ -10940,8 +10940,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/home-cleaning-supplies",
     "type": "subcategory",
-    "title": "Home Cleaning Supplies | All About Pawz – Memphis",
-    "metaDescription": "Dog-safe home cleaning supplies in Memphis at All About Pawz — floors, laundry, and air that stay fresh with pets.",
+    "title": "Home Cleaning Supplies | UnSaid Memories – Memphis",
+    "metaDescription": "Dog-safe home cleaning supplies in Memphis at UnSaid Memories — floors, laundry, and air that stay fresh with pets.",
     "h1": "Home Cleaning Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Living with dogs means the cleaning routine runs on a different cycle — shedding season doesn't care about your schedule. A dog-safe home cleaning shelf starts with the right floor cleaner (one that's genuinely non-toxic once dry, because paws go straight to mouths), a lint roller that actually lifts undercoat off black pants, and laundry additives that strip pet odor from bedding without the perfume bomb. Memphis allergy households add a HEPA-friendly routine: dander rides on dust, and damp-mopping after vacuuming cuts it noticeably — a difference you'll feel during spring pollen season. Keep separate tools for pet zones — a dedicated mop for the mudroom, washable slipcovers on the couch — so the rest of the house isn't doing double duty. Explore the department in Cleaning & Potty Supplies, and tackle the source with Dog Stain & Odor Removers plus Dog Poop Bags & Dispensers for the yard. Cleanest house on the block, dog included."
@@ -10978,8 +10978,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/cleaning-potty-supplies/potty-training",
     "type": "subcategory",
-    "title": "Potty Training | All About Pawz – Memphis",
-    "metaDescription": "Potty training supplies for puppies in Memphis at All About Pawz — bells, sprays, and everything house-training needs.",
+    "title": "Potty Training | UnSaid Memories – Memphis",
+    "metaDescription": "Potty training supplies for puppies in Memphis at UnSaid Memories — bells, sprays, and everything house-training needs.",
     "h1": "Potty Training for Dogs in Memphis, TN",
     "copyParagraphs": [
       "House-training a puppy is less about supplies and more about timing — but the right tools make the timing visible. Training bells hung on the door give a non-verbal puppy a way to announce \"now,\" and most dogs learn the ring within a week of consistent pairing with outdoor trips. Attractant sprays dabbed on a pad or a patch of yard answer the other half of the equation, showing the puppy where success happens; go-here cues work best on a schedule, not randomly. Crates and pens complete the triangle — dogs avoid soiling their den, so the right-sized crate teaches bladder control overnight. The Memphis-specific tip: during summer storm season, have an indoor backup plan ready, because a puppy that gets soaked once may refuse the door for a week. Gear up in Cleaning & Potty Supplies, anchor the routine with Dog Potty Pads, and keep Dog Stain & Odor Removers for the misses that are guaranteed. Most puppies turn the corner in 4–6 months — consistency beats every gadget."
@@ -11016,8 +11016,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/clothes-accessories",
     "type": "department",
-    "title": "Dog Clothes & Accessories for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog clothes & accessories for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Clothes & Accessories for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog clothes & accessories for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Clothes & Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis winters are mild, but a short-haired dog still feels a January cold snap — and a raincoat saves your car seats year-round. Our clothes and accessories department balances function and fun: sweaters and jackets for lean breeds and seniors, raincoats for the mud-averse, cooling vests for summer walks, booties for hot pavement and rough trails, bandanas for everyday style, and costumes for the holidays. Fit is everything: measure chest girth and back length, allow two fingers of ease, and check that nothing rubs the armpits or restricts the legs. Introduce clothing gradually with treats — most dogs accept a sweater within a few short sessions. Post-grooming, a light shirt can also protect a fresh clip from sun while the coat grows back. Pair with a well-fitted collar or harness worn over or under as appropriate. Try sizes in person at 699 Waring Rd — our staff will help you measure, and Measure chest girth behind the front legs and back length from neck to tail base, then compare to the size chart — never guess by breed alone. A good fit allows full leg movement and doesn't bunch at the armpits. For rain, look for waterproof — not just water-resistant — with belly coverage. Cooling vests work through evaporation, so soak before walks on hot days. And wash apparel regularly; dirty fabric against skin causes the irritation owners blame on the fit. Introduce booties indoors first — the high-step dance is normal and fades with practice. your dog can model the finalists."
@@ -11071,8 +11071,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses",
     "type": "department",
-    "title": "Dog Collars, Leashes & Harnesses for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog collars, leashes & harnesses for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Collars, Leashes & Harnesses for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog collars, leashes & harnesses for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Collars, Leashes & Harnesses for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The leash is your steering wheel — choose one you trust. Our collars, leashes, and harnesses department covers everyday collars with ID tag rings, no-pull harnesses that redirect forward momentum without choking, padded everyday harnesses for comfort on long walks, standard and long-line leashes in leather, nylon, and biothane, and hands-free waist leashes for runners. The puller problem is the number one reason Memphis dog owners walk in: a front-clip harness plus consistent training beats arm-yanking every time, and our staff will fit it on your dog in the store. Night walkers need reflective gear — our streets get dark early in winter. Fit check: two fingers under the collar, snug-but-not-tight harness straps, and recheck monthly as puppies grow. Pair with Dog Training & Behavior Supplies for the leash manners that make walks enjoyable. Come by 699 Waring Rd with your dog and The two-finger rule keeps collars safe: snug enough not to slip over the head, loose enough for two fingers underneath. For strong pullers, a front-clip harness turns forward momentum into a gentle turn — pair it with training, not as a substitute. Check hardware monthly; a worn buckle fails at the worst moment. Night visibility matters on Memphis streets — reflective stitching or a clip-on light keeps evening walks safe. And always keep ID on the collar, even for microchipped dogs. Tags should include your cell number and the word microchipped — finders call faster when the tag says so. Replace frayed leashes before they fail; a snapped leash near traffic is every owner's nightmare. leave with a setup that actually fits."
@@ -11122,8 +11122,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-collars",
     "type": "subcategory",
-    "title": "Dog Collars | All About Pawz – Memphis",
-    "metaDescription": "Dog collars in Memphis at All About Pawz — everyday, martingale, and reflective styles fitted to your dog.",
+    "title": "Dog Collars | UnSaid Memories – Memphis",
+    "metaDescription": "Dog collars in Memphis at UnSaid Memories — everyday, martingale, and reflective styles fitted to your dog.",
     "h1": "Dog Collars for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The collar is the one piece of gear your dog wears all day, so it has to disappear — no rubbing, no matting, no jingling hardware that drives everyone mad. Fit is the two-finger rule: snug enough that it can't slip over the ears, loose enough to slide two fingers underneath. Flat buckle collars handle everyday ID duty; martingales add gentle, escape-proof security for narrow-headed breeds like greyhounds and whippets; reflective or LED styles earn their keep on Memphis's early-dark winter walks. Width scales with the dog — a half-inch collar disappears on a Lab's neck while a one-inch band distributes pressure properly. Check the fur underneath weekly in summer; matting hides irritation fast. And the ID tag is not optional — a collar without a tag is just decoration. Gear up in Dog Collars, Leashes & Harnesses, add the tag from Dog ID Tags & Accessories, and clip on Dog Leashes. The right collar is the one you never have to think about."
@@ -11160,8 +11160,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-collars-2",
     "type": "subcategory",
-    "title": "Dog Collars | All About Pawz – Memphis",
-    "metaDescription": "Designer and personalized dog collars in Memphis at All About Pawz — style your dog's everyday look.",
+    "title": "Dog Collars | UnSaid Memories – Memphis",
+    "metaDescription": "Designer and personalized dog collars in Memphis at UnSaid Memories — style your dog's everyday look.",
     "h1": "Dog Collars for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The everyday collar handles the job; the second collar handles the look. Designer and personalized collars — embroidered names and phone numbers, patterned fabrics, leather with brass hardware — let a Memphis dog show some personality on the Greenline without sacrificing function. Embroidered ID collars are genuinely practical: the phone number is stitched into the collar itself, so it can't fall off like a tag. When you're shopping style, don't drop the fundamentals — the buckle still needs to hold a lunging dog, the fabric still needs to survive mud and swimming, and the fit still follows the two-finger rule. Leather ages beautifully but needs occasional conditioning; patterned nylon washes clean and dries fast. Keep one rugged everyday collar and one good-looking one — the dog won't mind the wardrobe change. Browse the style wall in Dog Collars, Leashes & Harnesses, cover the basics with Dog Collars, and add the tag from Dog ID Tags & Accessories. Practical can be pretty."
@@ -11198,8 +11198,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-harnesses",
     "type": "subcategory",
-    "title": "Dog Harnesses | All About Pawz – Memphis",
-    "metaDescription": "Dog harnesses in Memphis at All About Pawz — no-pull, front-clip, and step-in styles for better walks.",
+    "title": "Dog Harnesses | UnSaid Memories – Memphis",
+    "metaDescription": "Dog harnesses in Memphis at UnSaid Memories — no-pull, front-clip, and step-in styles for better walks.",
     "h1": "Dog Harnesses for Dogs in Memphis, TN",
     "copyParagraphs": [
       "If your dog treats every walk like a sled race, the harness is the intervention. Front-clip harnesses redirect a puller's momentum sideways — the dog learns that lunging just turns them around — while back-clip styles suit trained walkers and give you a secure handle point. Fit beats features: the chest strap should sit behind the front legs without chafing the armpits, and you should be able to slide two fingers under every strap. Deep-chested breeds need the long-body cuts; barrel-chested bulldogs need the wide-strap versions. For Memphis summer, mesh or padded-mesh harnesses breathe where solid nylon turns into a sweatband. Puppies grow fast — buy the size that fits now, not the one they'll grow into, because a loose harness is an escape harness. Walk better in Dog Collars, Leashes & Harnesses, pair with Dog Leashes at the right length, and keep ID on Dog Collars. The walk should be enjoyable for the human too."
@@ -11236,8 +11236,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-harnesses-2",
     "type": "subcategory",
-    "title": "Dog Harnesses | All About Pawz – Memphis",
-    "metaDescription": "Specialty dog harnesses in Memphis at All About Pawz — tactical, car-safe, and sport styles for active dogs.",
+    "title": "Dog Harnesses | UnSaid Memories – Memphis",
+    "metaDescription": "Specialty dog harnesses in Memphis at UnSaid Memories — tactical, car-safe, and sport styles for active dogs.",
     "h1": "Dog Harnesses for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Beyond the everyday walking harness lives a whole category of specialty designs built for dogs with jobs to do. Tactical and MOLLE-style harnesses give working and adventure dogs attachment points for pouches, lights, and ID panels — the choice for hiking partners and service-dog handlers around Shelby County. Car-safety harnesses with seatbelt loops turn the back seat from a projectile risk into a secure ride; they're crash-tested designs, not fashion, so look for actual testing claims. Sport harnesses for running and canicross distribute pull across the chest and shoulders so the dog can lean into the work without choking. Sizing runs snugger on specialty harnesses by design — measure the chest girth carefully and use the brand's chart, not your guess. Explore the full range in Dog Collars, Leashes & Harnesses, compare everyday fits in Dog Harnesses, and match the mission with Dog Leashes. The right harness for the job makes the job possible."
@@ -11274,8 +11274,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-id-tags",
     "type": "subcategory",
-    "title": "Dog ID Tags | All About Pawz – Memphis",
-    "metaDescription": "Engraved dog ID tags in Memphis at All About Pawz — deep-etched tags that keep your phone number readable.",
+    "title": "Dog ID Tags | UnSaid Memories – Memphis",
+    "metaDescription": "Engraved dog ID tags in Memphis at UnSaid Memories — deep-etched tags that keep your phone number readable.",
     "h1": "Dog ID Tags for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A tag's only job is to be readable at the moment it matters — when a stranger is holding your dog and squinting. Deep-engraved metal tags stay legible for years; laser-etched and printed tags look sharp in the store and fade by summer. Brass and stainless hold up best to the jingle-life on a Memphis dog's collar; aluminum is lighter for small breeds but wears faster. Size the tag to the dog — a tag that drags on the ground annoys the dog into silence, and a silent tag on a small dog's collar gets ignored. The back side is free real estate: medical needs, \"I'm microchipped,\" or a second phone number all earn their place. Pro move: keep a spare tag in the travel kit, because collars get swapped and the spare collar always has the blank tag. Get engraved in Dog Collars, Leashes & Harnesses, hang it on Dog Collars, and add tech backup with Tracking Collars. Legible, current, attached — that's the whole standard."
@@ -11312,8 +11312,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-id-tags-accessories",
     "type": "subcategory",
-    "title": "Dog ID Tags & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Dog ID tags and collar accessories in Memphis at All About Pawz — because a lost dog with a tag comes home.",
+    "title": "Dog ID Tags & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Dog ID tags and collar accessories in Memphis at UnSaid Memories — because a lost dog with a tag comes home.",
     "h1": "Dog ID Tags & Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Microchips are backup; the tag is the front line. A dog with a readable ID tag gets returned by the neighbor who finds them — a dog without one goes to the shelter and waits. The tag needs exactly three things: the dog's name, your current phone number, and your address or \"Memphis, TN\" at minimum. Deep-engraved tags outlast printed ones; slide-on tags that thread onto the collar beat dangling tags for dogs that snag everything on brush. Check the engraving yearly — numbers wear, phones change, and an outdated tag is a decoration. Collar accessories round out the kit: silencers that stop the 3 a.m. jingle, reflective charms for night visibility, and tag protectors that keep the engraving legible. Put it on the collar from Dog Collars, browse the whole gear wall in Dog Collars, Leashes & Harnesses, and consider Tracking Collars for the escape artists. Ten dollars of engraved metal is the cheapest insurance in dog ownership."
@@ -11350,8 +11350,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-leashes",
     "type": "subcategory",
-    "title": "Dog Leashes | All About Pawz – Memphis",
-    "metaDescription": "Dog leashes in Memphis at All About Pawz — standard, retractable, and hands-free styles for every walk.",
+    "title": "Dog Leashes | UnSaid Memories – Memphis",
+    "metaDescription": "Dog leashes in Memphis at UnSaid Memories — standard, retractable, and hands-free styles for every walk.",
     "h1": "Dog Leashes for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Six feet of nylon is the most-used tool in dog ownership, and the details separate a good walk from a wrestling match. Standard 4-to-6-foot leashes give you real control on Memphis sidewalks and crowded Greenline stretches; longer lines suit open-field recall practice at Shelby Farms. Rope leashes with climbing-grade cord handle strong pullers without the hand-burn of flat nylon; leather softens with age into the best-feeling option you'll own. Retractables have their place — quiet neighborhood streets with a trained dog — but they're the wrong tool for crowds, because control at sixteen feet is an illusion. Hardware matters more than people think: a bolt snap that swivels prevents the leash-twist that slowly strangles your grip. Match the leash to the dog's strength, not their size — a 40-pound terrier out-pulls plenty of 70-pound couch potatoes. Leash up in Dog Collars, Leashes & Harnesses, connect to Dog Harnesses or Dog Collars, and grab a matched set via Dog Walking Gear Sets. The walk starts with what's in your hand."
@@ -11392,8 +11392,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-leashes-2",
     "type": "subcategory",
-    "title": "Dog Leashes | All About Pawz – Memphis",
-    "metaDescription": "Hands-free and specialty leashes in Memphis at All About Pawz — waist, multi-dog, and long-line options.",
+    "title": "Dog Leashes | UnSaid Memories – Memphis",
+    "metaDescription": "Hands-free and specialty leashes in Memphis at UnSaid Memories — waist, multi-dog, and long-line options.",
     "h1": "Dog Leashes for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Standard leashes cover the daily walk; specialty leashes cover everything else. Hands-free waist leashes with bungee sections are the runner's answer — the dog's pulling absorbs into the elastic instead of your shoulder, and your hands stay free for water and phone. Multi-dog couplers and splitters walk two dogs on one handle without the tangle ballet, though they work best with dogs of similar pace and manners. Long lines — 15, 30, even 50 feet of biothane or rope — are training tools, not walk tools: they give a recall-in-training dog freedom with a safety net in open spaces like Shelby Farms' off-leash areas. Biothane deserves a special mention: it looks and feels like leather, hoses clean like plastic, and doesn't get that wet-dog-leash funk. Whatever the specialty, the clip still has to match the dog's strength. Go beyond basic in Dog Collars, Leashes & Harnesses, compare standards in Dog Leashes, and pair with Dog Harnesses for control. The right leash for the activity changes the activity."
@@ -11430,8 +11430,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-stakes-tie-outs",
     "type": "subcategory",
-    "title": "Dog Stakes & Tie-Outs | All About Pawz – Memphis",
-    "metaDescription": "Dog stakes and tie-outs in Memphis at All About Pawz — safe outdoor freedom for yards without fences.",
+    "title": "Dog Stakes & Tie-Outs | UnSaid Memories – Memphis",
+    "metaDescription": "Dog stakes and tie-outs in Memphis at UnSaid Memories — safe outdoor freedom for yards without fences.",
     "h1": "Dog Stakes & Tie-Outs for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Not every Memphis yard has a fence, and a tie-out done right gives a dog safe outdoor time without a construction project. The system has three parts that all have to be rated for your dog's weight: the stake or anchor (spiral stakes grip our clay soil well when driven deep), the cable or trolley line, and the hardware connecting them. Cable beats rope — it doesn't fray, tangle, or chew through — and a trolley run between two points gives the dog room to roam instead of circling one spot. The safety rules are non-negotiable: never leave a tied dog unsupervised, use a harness rather than a collar (a lunging dog on a collar tie-out risks neck injury), and keep the line clear of anything it can wrap around. Check local ordinances too — some Shelby County areas restrict tie-out duration. Set it up safely in Dog Collars, Leashes & Harnesses, anchor to Dog Harnesses not collars, and see Outdoor Dog Enclosures for the permanent version. Freedom with a safety rating."
@@ -11468,8 +11468,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-stakes-tie-outs-2",
     "type": "subcategory",
-    "title": "Dog Stakes & Tie-Outs | All About Pawz – Memphis",
-    "metaDescription": "Trolley runs and overhead tie-out systems in Memphis at All About Pawz — maximum roaming room, minimum tangles.",
+    "title": "Dog Stakes & Tie-Outs | UnSaid Memories – Memphis",
+    "metaDescription": "Trolley runs and overhead tie-out systems in Memphis at UnSaid Memories — maximum roaming room, minimum tangles.",
     "h1": "Dog Stakes & Tie-Outs for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A single stake gives a dog a circle; a trolley run gives them a yard. Overhead cable systems strung between two anchors — trees, posts, or dedicated poles — let the dog travel the full length of the line with a drop cable that slides along it, which means room to patrol, sunbathe, and choose their spot instead of pacing one worn patch of grass. The hardware has to be rated honestly: the cable, the pulleys, and the anchors all need to exceed your dog's weight by a wide margin, because a 90-pound dog hitting the end of a run at full sprint generates serious force. Keep the line high enough that the dog can't jump it, and the drop cable short enough that it can't tangle around legs. Same safety rules as any tie-out: harness, not collar; supervised, not abandoned; water within reach. Build the run in Dog Collars, Leashes & Harnesses, compare single-point options in Dog Stakes & Tie-Outs, and clip to Dog Harnesses. More room, fewer tangles, same peace of mind."
@@ -11506,8 +11506,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-training-supplies",
     "type": "subcategory",
-    "title": "Dog Training Supplies | All About Pawz – Memphis",
-    "metaDescription": "Dog training supplies in Memphis at All About Pawz — clickers, treat pouches, and long lines for better behavior.",
+    "title": "Dog Training Supplies | UnSaid Memories – Memphis",
+    "metaDescription": "Dog training supplies in Memphis at UnSaid Memories — clickers, treat pouches, and long lines for better behavior.",
     "h1": "Dog Training Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Training a dog is mostly about timing, and timing is mostly about having the treat ready. The core kit is small: a clicker or marker word for precision, a treat pouch that opens one-handed and clips to your waistband, and high-value treats cut pea-sized so you can reward twenty times without overfeeding. Long lines give a recall-in-training dog real distance with a safety net; treat-dispensing toys extend the training into solo hours. The Memphis-specific advice: train in the distractions you'll actually live with — the Greenline on a Saturday, the patio with squirrels — because a \"sit\" that only works in the kitchen isn't trained yet. Short sessions beat long ones; five focused minutes, three times a day, outperforms an exhausting hour. And every tool here assumes positive methods — the science settled that debate years ago. Gear up in Dog Collars, Leashes & Harnesses, practice on Dog Leashes at training length, and stock rewards from our treats department. The dog isn't stubborn — the setup just needs the right tools."
@@ -11540,8 +11540,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/dog-walking-gear-sets",
     "type": "subcategory",
-    "title": "Dog Walking Gear Sets | All About Pawz – Memphis",
-    "metaDescription": "Matching dog walking gear sets in Memphis at All About Pawz — collar, leash, and harness that coordinate.",
+    "title": "Dog Walking Gear Sets | UnSaid Memories – Memphis",
+    "metaDescription": "Matching dog walking gear sets in Memphis at UnSaid Memories — collar, leash, and harness that coordinate.",
     "h1": "Dog Walking Gear Sets for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Buying the collar, leash, and harness separately means three different shades of \"navy\" and hardware that doesn't quite match — sets solve it in one box. Walking gear sets pair coordinated pieces sized to work together: the leash clip fits the harness D-ring, the collar width suits the leash weight, and the whole kit looks intentional on the trail. They're the smart buy for new dog owners who don't yet know their preferences, for gift-givers, and for anyone outfitting a puppy that will need the next size up in four months anyway. Check what's actually in the set before you buy — the best ones include collar, leash, and harness; thinner sets skip the harness and you're back to mixing. For strong pullers, verify the set's harness is a front-clip design rather than a fashion piece. Kit out in Dog Collars, Leashes & Harnesses, size the pieces via Dog Collars and Dog Harnesses, and finish with Dog ID Tags & Accessories. One box, one walk, zero mismatches."
@@ -11582,8 +11582,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/everyday-low-prices",
     "type": "subcategory",
-    "title": "Everyday Low Prices | All About Pawz – Memphis",
-    "metaDescription": "Everyday low prices on dog collars, leashes & harnesses in Memphis at All About Pawz — quality gear, honest prices.",
+    "title": "Everyday Low Prices | UnSaid Memories – Memphis",
+    "metaDescription": "Everyday low prices on dog collars, leashes & harnesses in Memphis at UnSaid Memories — quality gear, honest prices.",
     "h1": "Everyday Low Prices for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Good gear shouldn't require a sale to be affordable. Our everyday-value picks in collars, leashes, and harnesses are the reliable basics — solid buckles, honest stitching, comfortable fits — priced for the reality that puppies outgrow gear, dogs chew through leashes, and the backup collar lives in the car. Value here doesn't mean flimsy: it means skipping the designer markup on the items that take daily abuse anyway. This is where you outfit the new rescue on day one, replace the leash the puppy teethed through, and grab the spare collar for the travel bag without a second thought. Stock rotates, but the promise doesn't — these are the same quality standards as the rest of the wall, just the friendliest prices on it. Shop the value wall in Dog Collars, Leashes & Harnesses, start with Dog Collars for the daily driver, and add Dog Leashes to match. Memphis dogs walk every day — their gear budget should keep up."
@@ -11620,8 +11620,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/collars-leashes-harnesses/tracking-collars",
     "type": "subcategory",
-    "title": "Tracking Collars | All About Pawz – Memphis",
-    "metaDescription": "GPS tracking collars for dogs in Memphis at All About Pawz — know where your escape artist is, in real time.",
+    "title": "Tracking Collars | UnSaid Memories – Memphis",
+    "metaDescription": "GPS tracking collars for dogs in Memphis at UnSaid Memories — know where your escape artist is, in real time.",
     "h1": "Tracking Collars for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The gate gets left open. The leash slips. The hound follows a scent through a gap in the fence you didn't know existed — and suddenly \"lost dog\" is your whole afternoon. GPS tracking collars turn that panic into a phone screen with a moving dot: real-time location, escape alerts when the dog leaves a virtual fence, and activity history that shows you the usual routes. The buying math is device cost plus subscription — the tracker is useless without the cellular plan behind it, so factor both. Battery life is the spec that matters day to day; a tracker that dies mid-adventure is a paperweight. Fit follows standard collar rules with one addition: the unit should ride snug enough not to swing, because a swinging tracker loses signal and annoys the dog. For the Houdinis of Shelby County, this is the backup to the backup. Track them down in Dog Collars, Leashes & Harnesses, keep the basics on Dog ID Tags, and start with a solid Dog Collars fit. The best lost-dog story is the one that ends in ten minutes."
@@ -11658,8 +11658,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories",
     "type": "department",
-    "title": "Dog Crates, Gates, & Housing Accessories for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog crates, gates, & housing accessories for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Crates, Gates, & Housing Accessories for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog crates, gates, & housing accessories for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Crates, Gates, & Housing Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A crate isn't a cage — it's a den, and most dogs love theirs once it's introduced right. Our crates, gates, and housing department stocks wire crates with dividers that grow with your puppy, plastic travel crates for car safety, furniture-style crates that look like an end table, exercise pens for contained play, baby gates for room boundaries, and crate mats and covers for the finishing touches. Crate-training done well is the fastest path to house-training: dogs don't soil their dens, so the crate teaches holding while you're building the outdoor routine. Make it positive from day one — meals in the crate, special chews in the crate, door open at first. Size rule: enough room to stand, turn, and stretch; bigger isn't better for training. Pair with Cleaning & Potty Supplies for the accidents that happen along the way and Dog Beds & Bedding crate mats for comfort. We'll help you size it at 699 Waring Rd — Introduce the crate as the treat palace: meals inside, special chews inside, door open — for days before ever closing it. Cover three sides with a blanket to boost the den feeling, leaving the front open for airflow and visibility. Never use the crate as punishment; it must remain the safe place. For puppies, the crate is also the house-training engine — dogs avoid soiling their den. And size it once with a divider rather than buying three crates as the puppy grows. Feed a frozen stuffed Kong in the crate to build a lasting positive association. bring your dog's measurements or the dog."
@@ -11717,8 +11717,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-crate-mats-pads-covers",
     "type": "subcategory",
-    "title": "Dog Crate Mats, Pads, & Covers | All About Pawz – Memphis",
-    "metaDescription": "Crate mats, pads, and covers in Memphis at All About Pawz — complete the crate your dog will love.",
+    "title": "Dog Crate Mats, Pads, & Covers | UnSaid Memories – Memphis",
+    "metaDescription": "Crate mats, pads, and covers in Memphis at UnSaid Memories — complete the crate your dog will love.",
     "h1": "Dog Crate Mats, Pads, & Covers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The crate itself is the frame; mats, pads, and covers are what make it a home. Fitted pads cushion the wire floor, and the thickness decision follows the dog — thin and chew-resistant for the teething puppy, plush memory foam for the senior with sore hips. Covers drape over the wire to create the den darkness that settles anxious dogs, and they double as draft blockers in winter. The full setup has a logic: pad for comfort, cover for security, and a spare pad in the closet for laundry day — because the accident always happens the night before the wash. Match everything to the crate's exact footprint; a pad that bunches is a chew target and a cover that doesn't fit looks like a failed art project. Finish the den in Dog Crates, Gates, & Housing Accessories, start with Dog Crates & Kennels for the shell, and size it all with our crate sizing guide. A finished crate is an inviting crate."
@@ -11755,8 +11755,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-crates-kennels",
     "type": "subcategory",
-    "title": "Dog Crates & Kennels | All About Pawz – Memphis",
-    "metaDescription": "Wire crates and travel kennels for dogs in Memphis at All About Pawz — sized right, built to last.",
+    "title": "Dog Crates & Kennels | UnSaid Memories – Memphis",
+    "metaDescription": "Wire crates and travel kennels for dogs in Memphis at UnSaid Memories — sized right, built to last.",
     "h1": "Dog Crates & Kennels for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Wire or plastic is the first fork in the road, and the answer depends on the dog's job. Wire crates maximize airflow — a genuine advantage in a Memphis summer — fold flat for the car, and usually include the divider panel that makes one crate work from 8-week puppy to adult. Plastic kennels trade ventilation for den-like coziness and meet airline cargo requirements, which matters if the dog flies. Heavy-duty aluminum or steel crates exist for the escape artists who treat wire as a suggestion; they're the kennel equivalent of a bank vault. Whatever the style, the sizing rule never changes: stand up, turn around, lie down stretched — no more. Too big and the puppy designates a bathroom corner; too small and it's not humane. Measure the adult dog, buy once, use the divider. Choose the shell in Dog Crates, Gates, & Housing Accessories, outfit it with Dog Crate Mats, Pads, & Covers, and contain the chaos around it with Dog Gates & Pens. The crate is a bedroom — buy it like one."
@@ -11793,8 +11793,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-crates-kennels-accessories",
     "type": "subcategory",
-    "title": "Dog Crates, Kennels, & Accessories | All About Pawz – Memphis",
-    "metaDescription": "Dog crates, kennels, and accessories in Memphis at All About Pawz — wire, plastic, furniture-style, and everything to outfit them.",
+    "title": "Dog Crates, Kennels, & Accessories | UnSaid Memories – Memphis",
+    "metaDescription": "Dog crates, kennels, and accessories in Memphis at UnSaid Memories — wire, plastic, furniture-style, and everything to outfit them.",
     "h1": "Dog Crates, Kennels, & Accessories for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The crate is the most misunderstood tool in dog ownership — used right, it's a den the dog chooses; used wrong, it's a cage they dread. Sizing is the whole game: big enough to stand, turn, and stretch, small enough not to designate a bathroom corner (dividers solve this for growing puppies). Wire crates ventilate best for Memphis summers and fold flat for travel; plastic kennels feel more den-like and are the airline standard; furniture-style crates look like end tables for the living room. The accessories make it work — fitted mats for comfort, covers for the den feeling, and water bowls that clip to the door. Crate training done patiently, with meals and chews happening inside, produces a dog that naps in their crate with the door open. That's the goal, not confinement. Build the den in Dog Crates, Gates, & Housing Accessories, compare crate types in Dog Crates & Kennels, and soften it with Dog Crate Mats, Pads, & Covers. A dog that loves their crate is a dog that's easy to live with."
@@ -11831,8 +11831,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-doors-flaps",
     "type": "subcategory",
-    "title": "Dog Doors & Flaps | All About Pawz – Memphis",
-    "metaDescription": "Dog doors and flaps in Memphis at All About Pawz — freedom for your dog, security for your home.",
+    "title": "Dog Doors & Flaps | UnSaid Memories – Memphis",
+    "metaDescription": "Dog doors and flaps in Memphis at UnSaid Memories — freedom for your dog, security for your home.",
     "h1": "Dog Doors & Flaps for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The 2 a.m. potty whine ends with a dog door — and so does the mid-workday guilt about the dog holding it for nine hours. The buying decision starts with the dog's measurements: shoulder height and width determine the flap size, and the step-over height has to clear comfortably for seniors and short breeds. Security separates the good from the worrisome — locking panels for nighttime, and electronic or microchip-activated flaps that only open for your dog's collar tag, which keeps the neighborhood raccoon outside where it belongs. Weather sealing matters in Memphis: a flap that doesn't seal is a draft in January and an open invitation to humidity in July. Wall-mount kits handle brick and siding; door-mounts suit standard doors; sliding-door inserts work for renters. Train the dog with the flap taped open first — confidence before mechanics. Open the door in Dog Crates, Gates, & Housing Accessories, pair freedom with Outdoor Dog Enclosures for a secure yard, and keep the exit clean with Dog Doors & Flaps accessories. Independence, on four paws."
@@ -11869,8 +11869,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-gates-pens",
     "type": "subcategory",
-    "title": "Dog Gates & Pens | All About Pawz – Memphis",
-    "metaDescription": "Dog gates and playpens in Memphis at All About Pawz — manage space without closing doors on your dog.",
+    "title": "Dog Gates & Pens | UnSaid Memories – Memphis",
+    "metaDescription": "Dog gates and playpens in Memphis at UnSaid Memories — manage space without closing doors on your dog.",
     "h1": "Dog Gates & Pens for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Puppies don't need the whole house — they need the right part of it. Gates and pens draw the boundaries that keep a new dog safe and your home intact: pressure-mounted gates for doorways (no holes in the rental's walls), freestanding pens for creating a puppy zone in the living room, and tall or extra-wide gates for the determined jumper and the grand staircase. Height is the spec — measure the dog's jump, then add margin, because a gate the dog can clear is just a suggestion. For multi-dog homes, gates with walk-through doors save your sanity; you'll pass through a dozen times a day. Pens double as travel containment and post-surgery recovery zones. The training angle: confinement isn't punishment when the pen holds the good stuff — chews, water, a comfy mat — it's just where the fun is contained. Zone the house in Dog Crates, Gates, & Housing Accessories, create the puppy headquarters with Dog Crates & Kennels inside the pen, and soften floors with Dog Crate Mats, Pads, & Covers. Boundaries make good dogs."
@@ -11907,8 +11907,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-gates-pens-2",
     "type": "subcategory",
-    "title": "Dog Gates & Pens | All About Pawz – Memphis",
-    "metaDescription": "Outdoor pens and exercise pens for dogs in Memphis at All About Pawz — portable containment for yard and travel.",
+    "title": "Dog Gates & Pens | UnSaid Memories – Memphis",
+    "metaDescription": "Outdoor pens and exercise pens for dogs in Memphis at UnSaid Memories — portable containment for yard and travel.",
     "h1": "Dog Gates & Pens for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Indoor gates manage doorways; exercise pens manage everything else. Freestanding metal ex-pens set up anywhere — the yard, the campsite, the in-laws' living room — creating a secure zone without a single screw in the wall. They're the unsung hero of puppy raising: an 8-panel pen around the crate becomes a complete puppy apartment with sleeping, playing, and potty zones. Height and panel count are the buying dials — taller for the jumpers, more panels for a bigger footprint, and a door panel if you'll be stepping in and out all day. For travel, look for pens that fold flat and carry in one hand; for the yard, add ground stakes so a determined digger doesn't relocate the whole thing. The pen only works if the dog likes it — load it with chews and comfort from day one. Go portable in Dog Crates, Gates, & Housing Accessories, compare indoor options in Dog Gates & Pens, and anchor the setup with Dog Crates & Kennels. Containment that travels with you."
@@ -11945,8 +11945,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-houses-fencing-tie-outs",
     "type": "subcategory",
-    "title": "Dog Houses, Fencing & Tie-outs | All About Pawz – Memphis",
-    "metaDescription": "Dog houses, fencing, and tie-outs in Memphis at All About Pawz — secure outdoor living for yard dogs.",
+    "title": "Dog Houses, Fencing & Tie-outs | UnSaid Memories – Memphis",
+    "metaDescription": "Dog houses, fencing, and tie-outs in Memphis at UnSaid Memories — secure outdoor living for yard dogs.",
     "h1": "Dog Houses, Fencing & Tie-outs for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The classic dog house still earns its place — as shade headquarters, storm shelter, and the spot every yard dog claims as their own. Size it like a crate with a roof: room to stand, turn, and curl, but not so cavernous that body heat can't warm it on a January night. Insulated and raised-floor designs handle Memphis's temperature swings far better than a bare plastic box; a door flap keeps weather out while letting the dog come and go. Pair the house with the right containment — panel fencing for the dedicated yard section, or a properly rated tie-out for unfenced spaces — and the outdoor setup is complete. Placement matters: shade in summer, windbreak in winter, and always within sight of the house door. The honest Memphis note: our summers make all-day outdoor living tough on thick-coated and flat-faced breeds, so the house is shelter, not a substitute for indoor time. Build the yard station in Dog Crates, Gates, & Housing Accessories, secure the perimeter with Outdoor Dog Enclosures, and warm the interior with beds from Dog Beds & Bedding. Every yard dog deserves a proper house."
@@ -11983,8 +11983,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/dog-stairs-ramps",
     "type": "subcategory",
-    "title": "Dog Stairs & Ramps | All About Pawz – Memphis",
-    "metaDescription": "Dog stairs and ramps in Memphis at All About Pawz — protect joints on beds, couches, and cars.",
+    "title": "Dog Stairs & Ramps | UnSaid Memories – Memphis",
+    "metaDescription": "Dog stairs and ramps in Memphis at UnSaid Memories — protect joints on beds, couches, and cars.",
     "h1": "Dog Stairs & Ramps for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every jump onto the couch is a small impact on joints that add up over a lifetime — stairs and ramps erase thousands of them. Stairs suit tight spaces beside the bed, with step depth and rise matched to the dog's leg length (dachshunds and corgis need shallow rises); ramps suit cars and higher couches, where a gentle incline beats steps for arthritic seniors. The specs that matter: weight rating with real margin, a non-slip surface (carpet tread or rubberized texture), and a base wide enough not to tip when a 90-pound dog hits it at speed. Foldable designs earn their keep for the car — the ramp that lives in the trunk gets used; the one in the garage doesn't. For post-surgery recovery, a ramp isn't optional equipment, it's the vet's discharge plan made real. Protect the joints in Dog Crates, Gates, & Housing Accessories, support the landing with Orthopedic Dog Beds, and review comfort in our senior care guide. Small steps now prevent big vet bills later."
@@ -12021,8 +12021,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/crates-gates-housing-accessories/outdoor-dog-enclosures",
     "type": "subcategory",
-    "title": "Outdoor Dog Enclosures | All About Pawz – Memphis",
-    "metaDescription": "Outdoor dog enclosures and kennel runs in Memphis at All About Pawz — secure yard space built for real dogs.",
+    "title": "Outdoor Dog Enclosures | UnSaid Memories – Memphis",
+    "metaDescription": "Outdoor dog enclosures and kennel runs in Memphis at UnSaid Memories — secure yard space built for real dogs.",
     "h1": "Outdoor Dog Enclosures for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A proper outdoor enclosure is the middle ground between a tie-out and a full fence — a secure run where the dog gets fresh air, room to move, and zero chance of greeting the mail carrier unsupervised. Panel-style kennel runs assemble in an afternoon and reconfigure as needs change; the gauge of the wire and the sturdiness of the frame separate the ones that hold a husky from the ones a determined terrier dismantles. The Memphis essentials: a roof or shade cover (our sun is serious), a raised floor or gravel base for drainage after storms, and a gate latch a clever dog can't nose open. Size for the dog's actual activity — a run should allow a real trot, not just a turn-around. Add a dog house for shelter and you've got a complete outdoor station. Build it right in Dog Crates, Gates, & Housing Accessories, shelter it with Dog Houses, Fencing & Tie-outs, and rest the dog on Outdoor Dog Beds. Secure, shady, and sized for the dog — that's an enclosure that works."
@@ -12059,8 +12059,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions",
     "type": "department",
-    "title": "Flea & Tick Solutions for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse flea & tick solutions for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Flea & Tick Solutions for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse flea & tick solutions for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Flea & Tick Solutions for Dogs in Memphis, TN",
     "copyParagraphs": [
       "In the Mid-South, flea and tick season is basically year-round — our winters are too mild to kill them off, and one warm February week restarts the whole cycle. Our flea and tick solutions for dogs include topical treatments, oral preventatives, flea and tick collars, shampoos for active infestations, and home and yard sprays — because treating the dog without treating the environment is a loop. Ticks are the bigger Memphis worry for trail dogs: check ears, armpits, and between toes after every hike at Shelby Farms or the Greenline. Prevention beats reaction every time — monthly, on schedule, twelve months a year. If you're already seeing flea dirt, move fast: treat the dog, wash all bedding hot, vacuum thoroughly and empty the canister outside. Our groomers find fleas and ticks during baths weekly, and we'll tell you straight what we're seeing this season. Pair prevention with the coat checks that regular brushing from Dog Grooming Supplies provides. Stock up at 699 Waring Rd After hikes, run a full tick check: ears, armpits, groin, between toes, and under the collar — ticks migrate to warm, hidden spots. Remove ticks with fine-tipped tweezers, grasping close to the skin and pulling straight out; save the tick in a bag in case your vet wants to see it. Wash all pet bedding weekly in hot water during flea season. Treat the yard too — shaded, moist areas harbor fleas and ticks. And keep every pet in the home on prevention simultaneously, or reinfestation is just a matter of time. before the next warm spell."
@@ -12110,8 +12110,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-dewormers",
     "type": "subcategory",
-    "title": "Dog Dewormers for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog dewormers in Memphis at All About Pawz — routine intestinal parasite protection for dogs and puppies.",
+    "title": "Dog Dewormers for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog dewormers in Memphis at UnSaid Memories — routine intestinal parasite protection for dogs and puppies.",
     "h1": "Dog Dewormers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Warm Southern soil keeps intestinal parasites in play all year — routine deworming is just part of responsible dog ownership here. This dewormer collection focuses on scheduled prevention: broad-spectrum formulas covering roundworms, hookworms, whipworms, and tapeworms; puppy-safe options for young dogs on regular schedules; and easy-dose formats from chewables to liquids. See the treatment-focused side at Dog Dewormers & Worm Medicine and Flea & Tick Solutions for Dogs. Schedule smarts: puppies need deworming every few weeks early on, then monthly — follow your vet's protocol, not the calendar on the box alone — and always dose by current weight, reweighing growing pups. A yearly fecal test confirms the program's working. Deworming and flea prevention pair naturally in a parasite routine, so coordinate both on the same monthly schedule. New puppy families should also stock up on Puppy Toys and training fuel from Puppy Treats. Wash your hands after handling dewormers and dosing, and store products where curious kids and pets cannot reach."
@@ -12153,8 +12153,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-fast-acting-flea-chews-pills",
     "type": "subcategory",
-    "title": "Dog Fast Acting Flea Chews & Pills for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy fast acting flea chews and pills in Memphis at All About Pawz — kill fleas fast when your dog needs relief now.",
+    "title": "Dog Fast Acting Flea Chews & Pills for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy fast acting flea chews and pills in Memphis at UnSaid Memories — kill fleas fast when your dog needs relief now.",
     "h1": "Dog Fast Acting Flea Chews & Pills for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When your dog is miserable right now, \"within 30 days\" isn't good enough — fast-acting flea chews start killing fleas within hours. These rapid-relief orals are the emergency button of flea control: single-dose tablets that begin working in as little as 30 minutes, ideal for the dog brought home from the park scratching, the foster arrival, or the pre-grooming de-flea. See Flea & Tick Solutions for Dogs for monthly plans. Important context: fast-acting means short-acting — most provide about 24 hours of kill, not a month of prevention — so always follow up with a monthly preventative the same week. They're the rescue, not the routine. Dose by weight and watch for the flea die-off. Keep one dose on hand in the medicine cabinet; flea emergencies never happen at convenient hours. Establish the long game with Dog Flea & Tick Pills & Chews and soothe the aftermath with Dog Allergy Medicine & Itch Relief. After the fast-acting dose, wash bedding in hot water to remove the fleas and eggs already in the environment."
@@ -12192,8 +12192,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-collars",
     "type": "subcategory",
-    "title": "Dog Flea Collars for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea collars in Memphis at All About Pawz — simple wearable flea protection for dogs of every size.",
+    "title": "Dog Flea Collars for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea collars in Memphis at UnSaid Memories — simple wearable flea protection for dogs of every size.",
     "h1": "Dog Flea Collars for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The original wearable protection — flea collars have guarded dogs for decades, and modern versions work better than ever. This collection covers the everyday collar range: traditional repellent collars for light exposure, natural-oil collars with essential-oil blends for the chemical-conscious, and adjustable sizes from teacup to giant with reflective options for night visibility. See the long-acting prevention tier at Flea & Tick Prevention Collars for Dogs and Flea & Tick Solutions for Dogs. Collar basics: they protect the head and neck best, with diminishing coverage toward the tail — so they're ideal as a supplement to, not a substitute for, full-body prevention in heavy flea areas. Replace on schedule; an expired collar is jewelry. Fit two fingers underneath. For water-loving dogs, check whether the collar is waterproof before pool season — many basic collars lose potency when soaked. For complete protection pair with Dog Flea & Tick Pills & Chews and check everyday fit guidance in our collar resources. Write the replacement date on the calendar the day you put the collar on; months pass faster than you think."
@@ -12231,8 +12231,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-shampoos",
     "type": "subcategory",
-    "title": "Dog Flea Shampoos for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea shampoos in Memphis at All About Pawz — effective flea-killing baths for dogs of all coat types.",
+    "title": "Dog Flea Shampoos for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea shampoos in Memphis at UnSaid Memories — effective flea-killing baths for dogs of all coat types.",
     "h1": "Dog Flea Shampoos for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A flea shampoo bath is the reset button — immediate, thorough, and weirdly satisfying as the evidence rinses away. This bath-focused collection spans coat needs: deep-cleaning formulas for thick double coats, gentle puppy-safe options, moisturizing oatmeal blends that soothe flea-bitten skin, and medicated-strength washes for severe cases. Compare with our prevention-tier picks at Flea & Tick Shampoos for Dogs and Flea & Tick Solutions for Dogs. The golden rule of flea baths: the shampoo kills what's on the dog today, but eggs in the environment hatch tomorrow — so every flea bath must be followed by a monthly preventative and ideally home treatment. Lather neck-first, wait the full contact time, rinse completely. Follow with a light conditioner on dry or double coats; flea shampoos strip oils aggressively. Maintain the schedule with Topical Flea & Tick Treatment for Dogs and gentle upkeep from Dog Grooming. Dry your dog thoroughly after a flea bath, since damp coats in air conditioning can chill small dogs quickly."
@@ -12274,8 +12274,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-sprays-for-houses-yards",
     "type": "subcategory",
-    "title": "Dog Flea Sprays for Houses & Yards for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea sprays for houses and yards in Memphis at All About Pawz — break the flea life cycle indoors and out.",
+    "title": "Dog Flea Sprays for Houses & Yards for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea sprays for houses and yards in Memphis at UnSaid Memories — break the flea life cycle indoors and out.",
     "h1": "Dog Flea Sprays for Houses & Yards for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Fleas don't respect property lines — the yard seeds the house and the house seeds the dog, so environmental sprays break the cycle at the source. These are the perimeter formulas: indoor sprays with insect growth regulators that stop eggs from hatching, yard concentrates that attach to a hose for broad coverage, and pet-safe options for homes with kids and multiple animals. Browse Flea & Tick Solutions for Dogs for on-dog formats. Environmental strategy: treat the yard's shady, moist areas where fleas thrive (not the sunny middle of the lawn), spray indoors along baseboards and under furniture, and time applications around rain for yard products. Keep pets off treated areas until dry. Mow before spraying the yard — shorter grass lets the product reach the soil where larvae hide. Complete the defense with on-dog protection from Dog Flea & Tick Pills & Chews and indoor detail work with Dog Flea & Tick Carpet Powders."
@@ -12312,8 +12312,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-tick-carpet-powders",
     "type": "subcategory",
-    "title": "Dog Flea & Tick Carpet Powders for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea and tick carpet powders in Memphis at All About Pawz — treat your home while you protect your dog.",
+    "title": "Dog Flea & Tick Carpet Powders for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea and tick carpet powders in Memphis at UnSaid Memories — treat your home while you protect your dog.",
     "h1": "Dog Flea & Tick Carpet Powders for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Treating the dog without treating the house is half a job — flea eggs and larvae live in carpets, rugs, and upholstery. Carpet powders attack the infestation where it breeds: sprinkle-on formulas that work into carpet fibers, kill-on-contact powders for active areas, and pet-safe options designed for homes with dogs and kids. Browse Flea & Tick Solutions for Dogs for on-dog protection. Home-treatment protocol: vacuum thoroughly first (vibration stimulates eggs to hatch, making them vulnerable), apply powder to carpets and pet bedding areas, wait per label directions, then vacuum again — and repeat in two weeks to catch the next hatch cycle. Always remove pets during application until dry. Don't forget the car and the dog's favorite couch cushion — fleas travel wherever the dog naps. Pair home treatment with on-dog defense from Topical Flea & Tick Treatment for Dogs and yard coverage via Flea House & Yard Sprays. Treat the car interior too if your dog rides along; fleas happily colonize back seats and cargo areas."
@@ -12351,8 +12351,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-tick-combs",
     "type": "subcategory",
-    "title": "Dog Flea & Tick Combs for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea and tick combs in Memphis at All About Pawz — fine-toothed detection and removal for every coat type.",
+    "title": "Dog Flea & Tick Combs for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea and tick combs in Memphis at UnSaid Memories — fine-toothed detection and removal for every coat type.",
     "h1": "Dog Flea & Tick Combs for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Before you treat, you detect — and a flea comb is the simplest diagnostic tool in dog ownership. These fine-toothed combs trap fleas, flea dirt, and ticks against the skin: precision combs for short coats, long-toothed versions for thick double coats, and electric zapping combs for the squeamish. See Flea & Tick Solutions for Dogs for treatment options. Combing technique: work against the grain of the coat in good light, dunk the comb in soapy water after each pass (it drowns what you catch), and check the \"flea dirt\" — black specks that turn reddish on a damp paper towel confirm fleas. Focus on the base of the tail, groin, and behind the ears, where fleas congregate most. A comb finds the problem; preventatives solve it. Follow up detection with Flea & Tick Medicine for Dogs and keep coats comb-ready with tools from Dog Grooming. Comb weekly during flea season even when you see nothing; early detection keeps small problems small."
@@ -12390,8 +12390,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/dog-flea-tick-pills-chews",
     "type": "subcategory",
-    "title": "Dog Flea & Tick Pills & Chews for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog flea and tick pills and chews in Memphis at All About Pawz — tasty monthly protection dogs take like treats.",
+    "title": "Dog Flea & Tick Pills & Chews for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog flea and tick pills and chews in Memphis at UnSaid Memories — tasty monthly protection dogs take like treats.",
     "h1": "Dog Flea & Tick Pills & Chews for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The monthly preventative your dog thinks is a treat — oral flea and tick protection has converted even the most bath-hating dogs. These flavored chews and pills deliver systemic protection: monthly chewables that kill fleas and ticks on contact with the bloodstream, combination formulas that add intestinal parasite coverage, and fast-acting options for dogs that need relief today. Explore Flea & Tick Solutions for Dogs for every format. Oral-preventative notes: they're ideal for swimming dogs and frequent bathers since there's nothing to wash off — dose strictly by current weight band and give with food if the label directs. Some require veterinary authorization; have your vet's info ready. Watch your dog for a few minutes after dosing to confirm the chew was swallowed, not stashed in a cheek. Ask your vet which active ingredient fits your dog. Compare topical alternatives at Topical Flea & Tick Treatment for Dogs and rapid relief at Dog Fast Acting Flea Chews & Pills. Give the monthly chew on the first of the month and set a recurring reminder so protection never lapses."
@@ -12429,8 +12429,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-bombs-foggers-for-dogs",
     "type": "subcategory",
-    "title": "Flea Bombs & Foggers for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea bombs and foggers in Memphis at All About Pawz — whole-room treatment for serious flea infestations.",
+    "title": "Flea Bombs & Foggers for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea bombs and foggers in Memphis at UnSaid Memories — whole-room treatment for serious flea infestations.",
     "h1": "Flea Bombs & Foggers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When fleas have taken the house, spot treatments won't cut it — foggers reset the whole room at once. These total-release treatments fill enclosed spaces with flea-killing mist that reaches under furniture and into cracks where sprays miss, with formulas containing insect growth regulators to prevent reinfestation. Browse Flea & Tick Solutions for Dogs for ongoing prevention. Fogger safety is everything: remove all people and pets, cover fish tanks and food surfaces, shut off pilot lights and smoke alarms per label directions, and stay out for the full recommended time — then ventilate thoroughly before anyone returns. One treatment rarely ends it; plan a second round in two to three weeks for newly hatched fleas. Calculate one fogger per room, not per house — under-dosing is the top reason fogging fails. Prevent the sequel with monthly Dog Flea & Tick Pills & Chews and room-by-room follow-up using Dog Flea & Tick Carpet Powders."
@@ -12467,8 +12467,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-drops-for-dogs",
     "type": "subcategory",
-    "title": "Flea Drops for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea drops for dogs in Memphis at All About Pawz — easy spot-on drops for monthly flea protection.",
+    "title": "Flea Drops for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea drops for dogs in Memphis at UnSaid Memories — easy spot-on drops for monthly flea protection.",
     "h1": "Flea Drops for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Simple, targeted, and done in seconds — flea drops are the minimalist's monthly defense. These small-volume spot-on drops deliver concentrated flea protection in an easy applicator: single-dose pipettes by weight class, multi-packs for the full season, and gentle formulas for puppies old enough for prevention. Browse Flea & Tick Solutions for Dogs for combination formulas. Drop technique in brief: part the fur to the skin at the base of the skull or between shoulders, squeeze the full pipette onto one spot, and keep other pets from grooming the application site until dry. Monthly on schedule — set a phone reminder, because the most common failure is simply forgetting. Buy the season's supply at once so a missed reorder never creates a gap. For flea-plus-tick coverage, step up to Topical Flea & Tick Treatment for Dogs, and for oral convenience, Dog Flea & Tick Pills & Chews. Apply drops in the evening when your dog is calm and less likely to rub the application site."
@@ -12506,8 +12506,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-house-yard-sprays",
     "type": "subcategory",
-    "title": "Flea House & Yard Sprays for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea house and yard sprays in Memphis at All About Pawz — environmental flea control for a pest-free home.",
+    "title": "Flea House & Yard Sprays for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea house and yard sprays in Memphis at UnSaid Memories — environmental flea control for a pest-free home.",
     "h1": "Flea House & Yard Sprays for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Winning the flea war means fighting where fleas live — and 95% of the population lives off the dog, in your home and yard. These environmental sprays target the stronghold: ready-to-use indoor sprays for baseboards, bedding areas, and upholstery; hose-end yard concentrates for lawns and shady borders; and growth-regulator formulas that sterilize the next generation. See the targeted indoor/outdoor lineup at Dog Flea Sprays for Houses & Yards and Flea & Tick Solutions for Dogs. Environmental playbook: treat house and yard the same weekend the dog gets preventative — uncoordinated timing lets survivors recolonize — focus yard spraying on shade and moisture where fleas breed, and keep pets off treated surfaces until fully dry. Repeat per label through flea season. Wash all pet bedding in hot water on treatment day; it's the single highest-impact step most people skip. Anchor the whole plan with on-dog Dog Flea & Tick Pills & Chews and bedding detail via Dog Flea & Tick Carpet Powders. Reapply yard spray after heavy rain, which washes away even the best outdoor treatments."
@@ -12549,8 +12549,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-tick-prescription-medications",
     "type": "subcategory",
-    "title": "Flea & Tick Prescription Medications for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea and tick prescription medications in Memphis at All About Pawz — vet-authorized protection for dogs.",
+    "title": "Flea & Tick Prescription Medications for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea and tick prescription medications in Memphis at UnSaid Memories — vet-authorized protection for dogs.",
     "h1": "Flea & Tick Prescription Medications for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs need the heavy artillery — prescription-strength flea and tick medications offer the most potent, longest-lasting protection available. These vet-authorized formulas include extended-duration orals, prescription topicals with broader parasite spectra, and combination products covering fleas, ticks, heartworm, and intestinal parasites in one. Browse Flea & Tick Solutions for Dogs for over-the-counter options. The prescription path: these require current veterinary authorization, so have your vet's contact ready — most need an exam within the last year — and never split doses between dogs, since these are precisely weight-banded medications. They're the right call for heavy tick exposure, MDR1-sensitive herding breeds needing specific actives, or dogs that failed OTC options. Start the authorization process before you run out; vet approval can take a few days. Ask your vet what's appropriate. For non-prescription monthly defense, see Dog Flea & Tick Pills & Chews and Topical Flea & Tick Treatment for Dogs. Keep the product packaging until the course is finished in case your vet needs the lot number."
@@ -12588,8 +12588,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-tick-prevention-collars-for-dogs",
     "type": "subcategory",
-    "title": "Flea & Tick Prevention Collars for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea and tick prevention collars for dogs in Memphis at All About Pawz — months of continuous protection in one collar.",
+    "title": "Flea & Tick Prevention Collars for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea and tick prevention collars for dogs in Memphis at UnSaid Memories — months of continuous protection in one collar.",
     "h1": "Flea & Tick Prevention Collars for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Set it and forget it — prevention collars deliver months of continuous flea and tick protection with zero monthly applications to remember. These slow-release collars distribute active ingredients through the skin's oils over six to eight months: waterproof options for swimming dogs, breakaway-safety designs, and sizes spanning toy breeds to giants. See Flea & Tick Solutions for Dogs for monthly alternatives. Collar success depends on fit: snug enough for two fingers underneath — loose collars don't transfer ingredients properly — and trim excess length on small dogs. They're ideal for the forgetful or the frequent traveler who can't rely on a calendar. Check the skin under the collar weekly for the first month; a small percentage of dogs develop irritation and need a different format. Not all collars suit every dog, so ask your vet if yours has sensitivities. Compare with monthly chews at Dog Flea & Tick Pills & Chews and everyday wear at Dog Flea Collars."
@@ -12627,8 +12627,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-tick-shampoos-for-dogs",
     "type": "subcategory",
-    "title": "Flea & Tick Shampoos for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea and tick shampoos in Memphis at All About Pawz — bath-time formulas that kill fleas on contact.",
+    "title": "Flea & Tick Shampoos for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea and tick shampoos in Memphis at UnSaid Memories — bath-time formulas that kill fleas on contact.",
     "h1": "Flea & Tick Shampoos for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Sometimes the fastest relief is a bath — flea shampoos kill on contact and wash away the evidence. These bath-time formulas range from maximum-strength shampoos for active infestations to gentle oatmeal-based options for sensitive skin and puppies, plus conditioning formulas that leave coats soft after the deep clean. Browse Flea & Tick Solutions for Dogs for lasting prevention. Bath-day protocol: lather and leave on for the full label time (usually 5–10 minutes) — a quick rinse doesn't kill — start at the neck to prevent fleas fleeing to the head, and follow every flea bath with a monthly preventative, since shampoo protection washes down the drain. Use lukewarm water; hot water irritates already-inflamed flea-bitten skin. For ongoing defense see Topical Flea & Tick Treatment for Dogs, and for gentle regular bathing, Dog Grooming supplies. After the bath, run a flea comb through the damp coat to catch any stragglers the shampoo missed."
@@ -12666,8 +12666,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/flea-tick-treatment-sprays-for-dogs",
     "type": "subcategory",
-    "title": "Flea & Tick Treatment Sprays for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea and tick treatment sprays for dogs in Memphis at All About Pawz — quick on-dog relief between preventative doses.",
+    "title": "Flea & Tick Treatment Sprays for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea and tick treatment sprays for dogs in Memphis at UnSaid Memories — quick on-dog relief between preventative doses.",
     "h1": "Flea & Tick Treatment Sprays for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Between monthly doses, life happens — a tick found after a hike, fleas spotted before the preventative kicks in. On-dog treatment sprays are the rapid-response tool: pump sprays that kill fleas and ticks on contact, targeted formulas for hard-to-reach spots, and gentle options safe for puppies. See Flea & Tick Solutions for Dogs for scheduled prevention. Spray smarts: apply outdoors or in a ventilated area, avoid eyes and mouth (spray onto a cloth for the face), and let the coat dry fully before cuddling. Sprays are bridge protection, not a replacement for monthly preventatives — use them for immediate problems while the long-term plan does its work. After hikes, do a full tick check with fingers against the skin; sprays kill what you find, but the check finds what sprays miss. Keep bedding flea-free with Dog Flea & Tick Carpet Powders and maintain the schedule with Dog Flea & Tick Pills & Chews. Keep a travel-size spray in the hiking pack for tick checks on the trail when you're miles from home."
@@ -12705,8 +12705,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/flea-tick-solutions/topical-flea-tick-treatment-for-dogs",
     "type": "subcategory",
-    "title": "Topical Flea & Tick Treatment for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy topical flea and tick treatment for dogs in Memphis at All About Pawz — monthly spot-on protection, vet-trusted.",
+    "title": "Topical Flea & Tick Treatment for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy topical flea and tick treatment for dogs in Memphis at UnSaid Memories — monthly spot-on protection, vet-trusted.",
     "h1": "Topical Flea & Tick Treatment for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The classic monthly spot-on — part the fur, squeeze, done — remains the most popular flea and tick defense for good reason. Topical treatments spread through the skin's oils to deliver a full month of protection: flea-only formulas, flea-plus-tick combinations, and waterproof options that survive swimming and rain. Explore Flea & Tick Solutions for Dogs for oral alternatives. Application matters more than brand: apply directly to skin (not fur) between the shoulder blades, keep the dog dry for 24–48 hours after, and dose by exact weight band — a 55-pound dog needs the 45–88 range, not a guess. Mark your calendar; consistency is the entire game. For multi-pet homes, separate treated dogs until dry so housemates don't groom the application site. Ask your vet which formula suits your dog's exposure. For dogs that swim daily, compare Dog Flea & Tick Pills & Chews, and for the spot-on format in drop form, Flea Drops for Dogs."
@@ -12744,8 +12744,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food",
     "type": "department",
-    "title": "Dog Food for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog food for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Food for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog food for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Feeding a dog well is simpler than the internet makes it look. Start with life stage — puppy, adult, senior — then match the formula to the dog in front of you: the couch-loving bulldog and the dock-diving lab don't eat the same way. Our dog food department stocks dry kibble for everyday value and dental-friendly crunch, wet food for picky eaters and hydration, puppy formulas with the right calcium for growing bones, senior recipes with joint support, large-breed formulas, and options for sensitive stomachs, weight management, and grain preferences. Transition any new food over seven to ten days — a sudden swap is the number one cause of the \"new food, upset stomach\" story. Memphis shoppers with multi-dog homes ask about bulk buying; we can work out the rotation in store. Measure meals instead of free-feeding and you'll catch appetite changes early — one of the best health habits there is. Pair with Dog Bowls & Feeding Supplies sized to your dog and Dog Treats & Chews kept to a tenth of daily calories. Tell our staff your dog's breed, age, weight, and activity level at 699 Waring Rd, and The label tells the real story: named meat or meat meal first, an AAFCO nutritional adequacy statement for the right life stage, and calorie content you can actually find. Puppies need controlled growth — especially large breeds, where too-fast growth stresses joints. Measure every meal; free-feeding hides appetite changes and packs on weight. Keep fresh water available always, and wash the bowl daily. When switching foods, blend old and new over seven to ten days to avoid digestive upset. we'll narrow the wall to the right bag."
@@ -12799,8 +12799,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/air-dried-dog-food",
     "type": "subcategory",
-    "title": "Air-Dried Dog Food | All About Pawz – Memphis",
-    "metaDescription": "Air-dried dog food in Memphis at All About Pawz — gently dried nutrition with raw-like benefits, shelf-stable.",
+    "title": "Air-Dried Dog Food | UnSaid Memories – Memphis",
+    "metaDescription": "Air-dried dog food in Memphis at UnSaid Memories — gently dried nutrition with raw-like benefits, shelf-stable.",
     "h1": "Air-Dried Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Air-dried food occupies the sweet spot between kibble convenience and raw nutrition — meat gently dried at low temperatures to preserve nutrients, then formed into pieces that scoop like kibble and store like kibble. No freezer, no thawing, no 2 a.m. \"did I defrost the dog's dinner\" panic. The density is the thing to understand: air-dried food is calorie-concentrated, so the feeding amounts look startlingly small compared to kibble — follow the chart, not your instincts, or the dog gains weight on premium food. It's the natural upgrade path for owners curious about less-processed feeding but not ready for raw's logistics, and a strong option for picky dogs who've gone on kibble strike. Cost per day runs higher than kibble, which is why many Memphis owners use it as a topper or mixer rather than the full diet. Explore gentler nutrition in Dog Food, compare formats in Fresh, Frozen, & Freeze Dried Dog Food, and learn to read the panel with our pet food label guide. Less processing, zero freezer required."
@@ -12837,8 +12837,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/dog-food-toppers",
     "type": "subcategory",
-    "title": "Dog Food Toppers | All About Pawz – Memphis",
-    "metaDescription": "Dog food toppers in Memphis at All About Pawz — broths, freeze-dried mixers, and flavor boosts for picky eaters.",
+    "title": "Dog Food Toppers | UnSaid Memories – Memphis",
+    "metaDescription": "Dog food toppers in Memphis at UnSaid Memories — broths, freeze-dried mixers, and flavor boosts for picky eaters.",
     "h1": "Dog Food Toppers for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The dog staring at a full bowl isn't always picky — sometimes the kibble is just boring. Toppers are the fix: bone broths poured over for aroma and hydration, freeze-dried raw mixers for a protein punch, and single-ingredient sprinkles that turn the same old dinner into something worth investigating. The smart way to use them is strategic, not random — a topper that adds real nutrition (broth for a senior who doesn't drink enough, raw mixer for the athlete) beats one that's just flavor dust. Watch the calorie math: toppers count toward the daily total, and a \"little extra\" every meal is how a Lab gains five pounds by spring. For transitioning foods, toppers bridge the old and new; for medication time, a smear of the good stuff hides the pill. Boost the bowl in Dog Food, start from a solid base in Dry Dog Food & Kibble, and check nutrition basics in our pet food label guide. Same kibble, brand-new attitude."
@@ -12875,8 +12875,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/dry-dog-food-kibble",
     "type": "subcategory",
-    "title": "Dry Dog Food & Kibble | All About Pawz – Memphis",
-    "metaDescription": "Dry dog food and kibble in Memphis at All About Pawz — complete nutrition for every breed, size, and life stage.",
+    "title": "Dry Dog Food & Kibble | UnSaid Memories – Memphis",
+    "metaDescription": "Dry dog food and kibble in Memphis at UnSaid Memories — complete nutrition for every breed, size, and life stage.",
     "h1": "Dry Dog Food & Kibble for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Kibble feeds more Memphis dogs than every other format combined, and the category has matured far past the generic brown bag. The meaningful differences: life-stage formulas (puppy, adult, senior) calibrated to actual nutritional needs, breed-size kibble shapes and densities (small-breed bites a Chihuahua can actually chew, large-breed formulas with joint support), and protein sources that match your dog's tolerance. The label-reading basics still apply — named meat or meat meal first, no mystery \"animal digest,\" and an AAFCO statement confirming complete nutrition. Transition any new kibble over 7–10 days; a hard switch is how you get a week of digestive drama. And store it right — an open bag in Memphis humidity goes stale fast, so seal it tight. Shop the foundation in Dog Food, narrow it by your dog's build in Shop Dog Food By Breed Size, and decode the panel with our pet food label guide. The unglamorous staple that does the heavy lifting."
@@ -12913,8 +12913,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/fresh-frozen-freeze-dried-dog-food",
     "type": "subcategory",
-    "title": "Fresh, Frozen, & Freeze Dried Dog Food | All About Pawz – Memphis",
-    "metaDescription": "Fresh, frozen & freeze-dried dog food in Memphis at All About Pawz — minimally processed meals dogs devour.",
+    "title": "Fresh, Frozen, & Freeze Dried Dog Food | UnSaid Memories – Memphis",
+    "metaDescription": "Fresh, frozen & freeze-dried dog food in Memphis at UnSaid Memories — minimally processed meals dogs devour.",
     "h1": "Fresh, Frozen, & Freeze Dried Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The least-processed aisle is where feeding gets exciting — fresh cooked meals, frozen raw, and freeze-dried raw that rehydrates into something close to the original. The appeal is straightforward: whole ingredients you can identify, minimal high-heat processing, and palatability that converts even the most committed kibble-refuser. The logistics are the honest part — fresh and frozen need freezer space and thaw planning, freeze-dried needs only a scoop of water but costs more per day. Raw feeding has real handling rules: wash hands, clean bowls, and buy from makers with genuine food-safety testing, because the risks are bacterial, not nutritional. Many owners land in the middle — freeze-dried as a topper or mixer over a kibble base, getting most of the benefit without the full commitment. Explore the fresh side in Dog Food, compare the gentler middle ground in Air-Dried Dog Food, and weigh the formats in our wet vs dry vs raw guide. Real food, real enthusiasm at the bowl."
@@ -12951,8 +12951,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/highest-quality-dog-food",
     "type": "subcategory",
-    "title": "Highest Quality Dog Food | All About Pawz – Memphis",
-    "metaDescription": "Highest quality dog foods in Memphis at All About Pawz — our top-tier picks for nutrition without compromise.",
+    "title": "Highest Quality Dog Food | UnSaid Memories – Memphis",
+    "metaDescription": "Highest quality dog foods in Memphis at UnSaid Memories — our top-tier picks for nutrition without compromise.",
     "h1": "Highest Quality Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "\"Premium\" is a marketing word; quality is a checklist. Our top-tier picks earn the spot on ingredient integrity — named animal proteins first, whole-food carbohydrates, fats with identifiable sources — plus manufacturing transparency: makers who own their facilities, test every batch, and publish the results. Feeding trials matter more than formulation claims; a food that's been fed to real dogs under observation beats one that merely meets a nutrient profile on paper. The honest economics: top-tier food costs more per bag but often feeds smaller portions, so the per-day gap is narrower than the shelf price suggests — and coat, stool, and energy differences usually show within a month. This shelf is where you shop when the dog has thrived on good food and you want the best version of that, or when a sensitive stomach has ruled out everything else. Shop the best in Dog Food, compare sourcing philosophies in Human Grade Dog Food, and verify claims with our pet food label guide. When the dog is family, the food shows it."
@@ -12989,8 +12989,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/human-grade-dog-food",
     "type": "subcategory",
-    "title": "Human Grade Dog Food | All About Pawz – Memphis",
-    "metaDescription": "Human grade dog food in Memphis at All About Pawz — ingredients held to human food standards.",
+    "title": "Human Grade Dog Food | UnSaid Memories – Memphis",
+    "metaDescription": "Human grade dog food in Memphis at UnSaid Memories — ingredients held to human food standards.",
     "h1": "Human Grade Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Human grade is the only pet-food claim with legal teeth — it means every ingredient, and the facility that made the food, meets human food-production standards. That's a higher bar than \"natural\" or \"premium,\" which mean essentially nothing. What it buys you in practice: ingredient sourcing you could trace, manufacturing oversight that catches problems early, and recipes built from recognizable foods rather than rendered mysteries. The trade-offs are real — human-grade foods cost more and often come fresh or gently cooked, which means refrigeration and shorter shelf life. For owners who've watched a dog struggle on conventional foods, or who simply want the supply chain they'd choose for themselves, it's the category that answers the question. Our Memphis team can walk you through which format fits your routine — fresh, frozen, or shelf-stable human-grade options all live here. Shop the standard in Dog Food, compare with Highest Quality Dog Food, and understand the claim via our pet food label guide. Held to the standard you'd hold your own food to."
@@ -13027,8 +13027,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/shop-dog-food-by-breed-size",
     "type": "subcategory",
-    "title": "Shop Dog Food By Breed Size | All About Pawz – Memphis",
-    "metaDescription": "Dog food by breed size in Memphis at All About Pawz — small, medium, large & giant formulas matched to your dog.",
+    "title": "Shop Dog Food By Breed Size | UnSaid Memories – Memphis",
+    "metaDescription": "Dog food by breed size in Memphis at UnSaid Memories — small, medium, large & giant formulas matched to your dog.",
     "h1": "Shop Dog Food By Breed Size for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A Chihuahua and a Great Dane are technically the same species, and nutritionally they might as well be different animals. Breed-size formulas exist because the differences are real: small breeds burn energy fast and need calorie-dense kibble in bites they can actually chew; large and giant breeds grow at rates that demand controlled calcium and phosphorus to protect developing joints, plus lifelong joint support. Medium dogs sit in the comfortable middle — standard adult formulas usually fit. The most critical window is large-breed puppyhood, where the wrong growth rate sets up orthopedic problems that last a lifetime; this is the one category where \"puppy food is puppy food\" is genuinely wrong. When in doubt, size up the question to your vet with the food in hand. Start with the staple in Dry Dog Food & Kibble, browse the full nutrition wall in Dog Food, and match life stage with our puppy, small-breed, large-breed, and senior diet finders. Feed the dog in front of you — all 8 pounds or 180 of them."
@@ -13077,8 +13077,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/shop-dog-food-by-dietary-preference",
     "type": "subcategory",
-    "title": "Shop Dog Food By Dietary Preference for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog food by dietary preference in Memphis at All About Pawz — grain-free, high-protein, limited-ingredient options in one place.",
+    "title": "Shop Dog Food By Dietary Preference for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog food by dietary preference in Memphis at UnSaid Memories — grain-free, high-protein, limited-ingredient options in one place.",
     "h1": "Shop Dog Food By Dietary Preference for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Your dog's diet is a personal decision, and the right formula starts with knowing what agrees with their system. This shelf is organized by dietary preference so you can shop the way your dog actually eats — grain-free recipes for pups who do better without grains, high-protein formulas for active dogs who burn through calories at Shelby Farms, limited-ingredient diets for dogs with sensitive stomachs, and weight-conscious recipes that trim fat without trimming nutrition. Start in Dog Food for the full department, then filter here by the philosophy that fits your household. Two buying considerations worth your time: read the guaranteed analysis panel before the marketing copy, since \"high-protein\" claims vary wildly between brands, and transition gradually over 7–10 days to avoid digestive upset. Budget matters too — compare cost per feeding day rather than cost per bag, because calorie-dense premium recipes often feed for fewer cups. If grain-free is on your list, pair it with our Grain Free Dog Treats for consistency, and see how wet food fits in at Wet Dog Food."
@@ -13116,8 +13116,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/shop-dog-food-by-health-condition",
     "type": "subcategory",
-    "title": "Shop Dog Food By Health Condition for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog food by health condition in Memphis at All About Pawz — targeted nutrition for weight, digestion, joints and more.",
+    "title": "Shop Dog Food By Health Condition for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog food by health condition in Memphis at UnSaid Memories — targeted nutrition for weight, digestion, joints and more.",
     "h1": "Shop Dog Food By Health Condition for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Nutrition becomes a tool when a dog has a specific health goal, and this collection is built for exactly that. Shop targeted formulas for the conditions Memphis pet parents ask about most: weight management recipes with controlled calories and L-carnitine, digestive care formulas with prebiotic fiber and easy-to-digest proteins, joint support diets enriched with glucosamine for large breeds and seniors, and skin and coat formulas with omega fatty acids for itchy dogs in humid Mid-South summers. Begin at Dog Food to compare across the department. A couple of practical notes: match the formula to the dog in front of you rather than the diagnosis you suspect — ask your vet which health claim actually applies — and compare feeding guidelines between brands, since nutrient density affects how much you pour per day. Watch for meaningful therapeutic levels of the headline ingredient rather than token amounts buried at the end of the panel. For vet-directed cases, see Veterinary Diet Dog Food, and support sensitive digestion alongside meals with Probiotics for Dogs."
@@ -13155,8 +13155,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/shop-dog-food-by-life-stage",
     "type": "subcategory",
-    "title": "Shop Dog Food By Life Stage for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog food by life stage in Memphis at All About Pawz — puppy, adult and senior formulas for every age of your dog.",
+    "title": "Shop Dog Food By Life Stage for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog food by life stage in Memphis at UnSaid Memories — puppy, adult and senior formulas for every age of your dog.",
     "h1": "Shop Dog Food By Life Stage for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A puppy, an adult, and a senior don't run on the same fuel — and feeding by life stage is the simplest upgrade you can make to your dog's bowl. Puppy formulas pack the DHA, calcium, and calorie density growing bodies need; adult recipes balance protein and fat for maintenance; senior formulas ease up on calories while adding joint support and easy-to-digest ingredients. Large-breed puppies get their own aisle here, since controlled growth matters for hips and elbows down the road. Browse Dog Food for the complete lineup. Two things to watch when you shop: confirm the AAFCO statement lists the right life stage (all-life-stages formulas are formulated to puppy minimums, which can over-fuel a couch-loving adult), and adjust portions as your dog moves between stages rather than switching overnight. Most dogs transition from puppy to adult food around 12 months, or 18–24 months for giant breeds. Training a new puppy? Pair nutrition with Dog Training Treats and age-appropriate play from Puppy Toys."
@@ -13194,8 +13194,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/veterinary-diet-dog-food",
     "type": "subcategory",
-    "title": "Veterinary Diet Dog Food for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy veterinary diet dog food in Memphis at All About Pawz — vet-formulated nutrition for dogs with specific health needs.",
+    "title": "Veterinary Diet Dog Food for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy veterinary diet dog food in Memphis at UnSaid Memories — vet-formulated nutrition for dogs with specific health needs.",
     "h1": "Veterinary Diet Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When your veterinarian prescribes a specific diet, getting it shouldn't be a project. Our veterinary diet selection covers the vet-formulated recipes Memphis vets recommend most: urinary care formulas that manage mineral balance, kidney support diets with controlled phosphorus and high-quality protein, hypoallergenic diets built on hydrolyzed or novel proteins, and gastrointestinal formulas for dogs recovering from digestive episodes. Browse the full nutrition wall at Dog Food. Practical guidance before you buy: many of these recipes require your vet's authorization, so have your clinic's name handy at checkout, and never substitute a lookalike over-the-counter formula — therapeutic nutrient levels are what make these diets work. Store opened bags sealed and cool, since therapeutic fats oxidize fast in Memphis humidity. Feed exactly as directed, because free-feeding a therapeutic diet can undermine the precise nutrient balance your vet prescribed. For ongoing health-condition nutrition without a prescription, explore Shop Dog Food By Health Condition, and ask your vet whether Probiotics for Dogs fit your dog's plan."
@@ -13233,8 +13233,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/food/wet-dog-food",
     "type": "subcategory",
-    "title": "Wet Dog Food for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy wet dog food in Memphis at All About Pawz — savory pâtés, stews and gravies dogs love, plus grooming in one place.",
+    "title": "Wet Dog Food for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy wet dog food in Memphis at UnSaid Memories — savory pâtés, stews and gravies dogs love, plus grooming in one place.",
     "h1": "Wet Dog Food for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs simply eat better when dinner smells like dinner. Wet dog food brings the aroma and moisture kibble can't match — savory pâtés for picky eaters, chunky stews with visible vegetables, and gravy-topped recipes that turn a reluctant senior into an enthusiastic one. It's also a hydration helper in hot Memphis months and a gentler texture for puppies, seniors, and dogs with dental work. Shop the full nutrition department at Dog Food. Two buying tips that matter: check whether the recipe is complete and balanced for your dog's life stage (some wet foods are \"for supplemental feeding only\"), and portion carefully — wet food is calorie-dense per can, so follow the label's weight-based guide rather than eyeballing it. Many families mix a spoonful over kibble to boost appeal without rebuilding the diet, which also stretches the grocery budget. Refrigerate opened cans and use within two to three days. For texture variety in training, see Soft & Chewy Dog Treats, and compare feeding philosophies in Shop Dog Food By Dietary Preference."
@@ -13272,8 +13272,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/grooming-supplies",
     "type": "department",
-    "title": "Dog Grooming Supplies for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog grooming supplies for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Grooming Supplies for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog grooming supplies for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Grooming Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "This is our home turf — we're a grooming salon first, and these are the tools our own groomers reach for. Our dog grooming supplies department stocks shampoos and conditioners for every coat type including oatmeal-soothe and deshed formulas, brushes, combs, and deshedding tools matched to coat length, nail clippers and grinders, ear cleaners, toothbrushes and dental care, and colognes and finishing sprays. The between-appointment routine that keeps coats healthy: brush weekly (daily for long coats), bathe every four to six weeks or when dirty, trim nails every three to four weeks, and check ears after swimming. Buy the brush that matches your dog's coat — a slicker for the doodle, an undercoat rake for the husky — and our staff will show you the technique. And the honest cross-sell from people who do this all day: if the DIY bath ends with a wet bathroom and a damp grudge, book an appointment — Bath Only starts at $45, Bath & Haircut at $75, and our groomers handle the hard parts professionally. Stock the home kit here; Match tools to coat: slicker brushes for long and curly coats, undercoat rakes for double coats, bristle brushes for short smooth coats. Brush before bathing — water tightens mats. Bathe with lukewarm water and a dog-formulated shampoo, working from neck to tail, and rinse thoroughly; residue causes itching. Dry ears after baths and swimming to prevent infections. Trim nails regularly — clicking on the floor means overdue. And brush teeth a few times a week; dental disease is the most common health issue we see. leave the rest to us."
@@ -13327,8 +13327,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness",
     "type": "department",
-    "title": "Dog Health & Wellness for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog health & wellness for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Health & Wellness for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog health & wellness for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Health & Wellness for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Wellness is the daily stuff that keeps vet visits boring: good food, clean water, exercise, and catching small changes before they're big ones. Our health and wellness department supports that with joint supplements for seniors and big breeds, skin and coat supplements for the itchy and the dull-coated, digestive support including probiotics, dental care products — most adult dogs have dental disease, and daily care matters more than annual cleanings alone — calming aids for storms, fireworks, and separation, and first-aid essentials for the trail pack and the kitchen drawer. We're groomers and retailers, not veterinarians: these products support everyday wellness, and anything that looks like illness — lethargy, appetite loss, limping — goes to your vet first. Know your dog's normal: energy, appetite, stool, water intake. Shifts in the baseline are data. Pair wellness with Dog Food matched to life stage and the hands-on health check that comes with regular brushing from Dog Grooming Supplies. Questions welcome at 699 Waring Rd — we've handled a lot of dogs and Exercise is the most underrated wellness tool: a tired dog is a healthy, calm, well-behaved dog. Adjust food portions to body condition, not the bag's generic chart — ribs felt but not seen is the target. Clean ears after swimming, trim nails before they click, and brush teeth regularly; these small habits prevent the big vet bills. Keep vaccines and preventatives on schedule — Memphis mosquitoes and fleas don't take seasons off. And learn your dog's baseline energy and appetite so changes register early. we know when to say \"call your vet.\""
@@ -13386,8 +13386,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-allergy-medicine-itch-relief",
     "type": "subcategory",
-    "title": "Dog Allergy Medicine & Itch Relief for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog allergy medicine and itch relief in Memphis at All About Pawz — soothing support for seasonal allergies and itchy skin.",
+    "title": "Dog Allergy Medicine & Itch Relief for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog allergy medicine and itch relief in Memphis at UnSaid Memories — soothing support for seasonal allergies and itchy skin.",
     "h1": "Dog Allergy Medicine & Itch Relief for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis pollen season doesn't spare dogs — and the scratching, paw-chewing, and red ears tell the story. This collection focuses on over-the-counter allergy support and itch relief: antihistamine-style chewables for seasonal flare-ups, soothing topical sprays for hot spots, medicated-adjacent shampoos that calm irritated skin, and paw balms for dogs that lick their feet raw after a walk through spring grass. Browse the whole wellness aisle at Dog Health & Wellness. What to consider before buying: identify the pattern first — seasonal itching that follows pollen counts responds differently than year-round food sensitivity — and for persistent or worsening symptoms, ask your vet, since chronic ear infections or skin lesions need a diagnosis, not a guess. Keep a simple log of when itching spikes; it helps your vet enormously at the next visit. Pair topical relief with nutrition support from Dog Skin & Coat Supplements and gentle bathing via Dog Grooming essentials."
@@ -13425,8 +13425,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-anxiety-calming-aid",
     "type": "subcategory",
-    "title": "Dog Anxiety & Calming Aid for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog anxiety and calming aids in Memphis at All About Pawz — real relief for nervous dogs, from storms to separation.",
+    "title": "Dog Anxiety & Calming Aid for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog anxiety and calming aids in Memphis at UnSaid Memories — real relief for nervous dogs, from storms to separation.",
     "h1": "Dog Anxiety & Calming Aid for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs worry — about storms, about being alone, about the car — and consistent support beats white-knuckling every trigger. This page focuses on the behavioral side of calm: anxiety wraps that apply gentle pressure, pheromone collars and diffusers for round-the-clock reassurance, puzzle-based distraction tools, and training aids that build confidence through positive routines. See the supplement side at Dog Calming Aids and Supplements and the whole department at Dog Health & Wellness. Shop with the trigger in mind: separation anxiety responds to routine-building tools and departure cues, while noise phobia needs storm-season preparation started weeks before spring. Practice departures in tiny increments — seconds, not hours — and keep arrivals and departures boring to lower the emotional contrast. For severe or escalating anxiety, ask your vet or a certified trainer — products support the plan, they aren't the whole plan. Keep restless minds occupied with Interactive & Treat Dispensing Dog Toys and comfort routines from Dog Calming Aids and Supplements."
@@ -13468,8 +13468,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-calming-aids-and-supplements",
     "type": "subcategory",
-    "title": "Dog Calming Aids and Supplements for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog calming aids and supplements in Memphis at All About Pawz — gentle support for anxious dogs, storms and travel.",
+    "title": "Dog Calming Aids and Supplements for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog calming aids and supplements in Memphis at UnSaid Memories — gentle support for anxious dogs, storms and travel.",
     "h1": "Dog Calming Aids and Supplements for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Thunderstorms over the Mississippi, Fourth of July fireworks, a move across Shelby County — dogs feel big moments, and calming aids help them ride through. This shelf holds non-prescription calming support: chews with L-theanine and chamomile for situational stress, pheromone diffusers and sprays that signal safety at home, calming collars for constant low-level reassurance, and compression-style wraps for storm-phobic dogs. See everything in Dog Health & Wellness. Smart shopping notes: match the product to the trigger — a daily chew suits general nervousness while a fast-acting option fits vet visits — and start any new calming product before the stressful event, not during it, since most need lead time to work. Plug in diffusers in the room where your dog actually settles, not the hallway nobody uses. For behavior-rooted anxiety, pair products with training tools from Dog Anxiety & Calming Aid and keep their mind busy with Interactive & Treat Dispensing Dog Toys."
@@ -13507,8 +13507,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-dental-care",
     "type": "subcategory",
-    "title": "Dog Dental Care for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog dental care in Memphis at All About Pawz — toothbrushes, toothpaste and water additives for healthy dog teeth.",
+    "title": "Dog Dental Care for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog dental care in Memphis at UnSaid Memories — toothbrushes, toothpaste and water additives for healthy dog teeth.",
     "h1": "Dog Dental Care for Dogs in Memphis, TN",
     "copyParagraphs": [
       "By age three, most dogs show signs of dental disease — and a home routine is the best defense between professional cleanings. This is the brushing-and-maintenance side of dental care: enzymatic toothpastes in flavors dogs actually accept, dual-head and finger brushes sized for everything from Chihuahuas to Great Danes, water additives that fight plaque with zero effort, and oral rinses for dogs that won't tolerate a brush. Explore the full department at Dog Health & Wellness. Two things worth knowing: daily brushing beats weekly brushing by a wide margin, so pick a toothpaste flavor your dog likes enough to cooperate, and size the brush to the mouth — a brush that's too big is the top reason owners give up. Start with short sessions and big rewards; most dogs accept brushing within two weeks of patient introduction. Complement the routine with edible options from our companion page Dog Dental Care and playtime cleaners at Dental Dog Toys."
@@ -13546,8 +13546,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-dental-care-2",
     "type": "subcategory",
-    "title": "Dog Dental Care for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog dental care in Memphis at All About Pawz — dental chews, treats and daily essentials for cleaner teeth.",
+    "title": "Dog Dental Care for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog dental care in Memphis at UnSaid Memories — dental chews, treats and daily essentials for cleaner teeth.",
     "h1": "Dog Dental Care for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Clean teeth don't come from brushing alone — the chews and daily helpers in this collection do the between-brushing work. Here you'll find the edible and effortless side of dental care: vet-accepted dental chews with scrubbing texture, dental treats sized for daily rewarding, breath-freshening biscuits, and water additives for the dog that won't sit still for anything. Pair with the brushing basics on our companion page Dog Dental Care and the full department at Dog Health & Wellness. Shop smart: look for the VOHC seal on dental chews — it's the independent mark that a product actually reduces plaque or tartar — and size chews to your dog so they chew rather than gulp, since the scrubbing action is the whole point. One dental chew a day beats a bag once a month, so build it into the evening routine like brushing your own teeth. Add playtime cleaning with Dental Dog Toys and targeted options at Dental Dog Chews."
@@ -13589,8 +13589,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-dewormers-worm-medicine",
     "type": "subcategory",
-    "title": "Dog Dewormers & Worm Medicine for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog dewormers and worm medicine in Memphis at All About Pawz — broad-spectrum parasite protection for dogs and puppies.",
+    "title": "Dog Dewormers & Worm Medicine for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog dewormers and worm medicine in Memphis at UnSaid Memories — broad-spectrum parasite protection for dogs and puppies.",
     "h1": "Dog Dewormers & Worm Medicine for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Southern soil and warm weather mean parasites stay active nearly year-round here, so deworming is a routine part of Memphis dog ownership. This collection covers broad-spectrum dewormers that target roundworms, hookworms, whipworms, and tapeworms in one dose, plus puppy-safe formulas for young dogs on a deworming schedule. Start from Dog Health & Wellness to see related protection. Buying considerations: match the product to the parasite — a fecal test from your vet tells you exactly what you're treating — and dose strictly by current weight, reweighing growing puppies since an underdose won't clear the infection. Repeat dosing on schedule matters because most dewormers kill adult worms, not migrating larvae, so the follow-up dose finishes the job. These products treat intestinal worms; heartworm prevention is a separate conversation with your vet. New puppy families should also browse Dog Dewormers for schedule-friendly options and stock the nursery with Puppy Toys. Keep a simple deworming log on the fridge with dates and product names; consistent records help your vet spot patterns and keep every dog in the household on the same schedule."
@@ -13628,8 +13628,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-dna-tests-test-kits",
     "type": "subcategory",
-    "title": "Dog DNA Tests & Test Kits for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog DNA tests and test kits in Memphis at All About Pawz — discover your dog's breed mix and health markers at home.",
+    "title": "Dog DNA Tests & Test Kits for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog DNA tests and test kits in Memphis at UnSaid Memories — discover your dog's breed mix and health markers at home.",
     "h1": "Dog DNA Tests & Test Kits for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every rescue dog in Memphis carries a mystery, and a DNA kit turns guessing into knowing. These at-home cheek-swab tests reveal breed mix percentages, screen for inherited health markers common to specific breeds, and even estimate adult weight ranges for mixed-breed puppies — information that genuinely shapes diet, exercise, and training choices. Browse Dog Health & Wellness for more ways to know your dog. When choosing a kit, compare two things: the size of the breed reference database (bigger means more accurate mix calls) and whether health screening is included or costs extra. Results take a few weeks, so swab early and plan the reveal. To get a clean sample, swab at least an hour after eating and avoid cross-contamination if you test multiple dogs. Once you know the mix, dial in nutrition with the right Dog Food life-stage formula and training approach from Bark Solutions for Dog Training. Share the results with your groomer too, since breed mix often explains coat behavior and helps us recommend the right grooming schedule at our Memphis salon."
@@ -13667,8 +13667,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-ear-eye-care",
     "type": "subcategory",
-    "title": "Dog Ear & Eye Care for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog ear and eye care in Memphis at All About Pawz — gentle cleansers, wipes and drops for bright eyes and clean ears.",
+    "title": "Dog Ear & Eye Care for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog ear and eye care in Memphis at UnSaid Memories — gentle cleansers, wipes and drops for bright eyes and clean ears.",
     "h1": "Dog Ear & Eye Care for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Floppy ears trap moisture, and Memphis humidity does the rest — which is why ear care belongs in every local dog's routine. This collection holds the daily-maintenance side of ears and eyes: drying ear cleansers that prevent the damp buildup behind long ears, pre-moistened wipes for quick cleanups after dusty trail walks, tear-stain removers for light-coated breeds, and lubricating eye drops for dogs in dry indoor air. See the rest of the wellness lineup at Dog Health & Wellness. Two practical pointers: clean ears after swimming or baths — trapped water is the fastest route to an infection — and learn what healthy looks like so you catch the smell, redness, or head-shaking that means it's time to ask your vet. For tear stains, consistent daily wiping beats aggressive weekly scrubbing, and always wipe away from the eye, never toward it. For the deep-dive routine, our companion page Dog Ear & Eye Care covers breed-specific regimens, and Dog Grooming tools keep the surrounding coat tidy."
@@ -13706,8 +13706,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-ear-eye-care-2",
     "type": "subcategory",
-    "title": "Dog Ear & Eye Care for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog ear and eye care in Memphis at All About Pawz — breed-specific cleansers, drops and wipes for sensitive ears and eyes.",
+    "title": "Dog Ear & Eye Care for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog ear and eye care in Memphis at UnSaid Memories — breed-specific cleansers, drops and wipes for sensitive ears and eyes.",
     "h1": "Dog Ear & Eye Care for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Different breeds, different ears — a Basset's long canals and a Bulldog's skin folds need very different routines. This page goes deeper than basics with breed-aware ear and eye care: medicated-style ear flushes for chronic waxy buildup, drying powders that make plucking safer and cleaner, anti-fungal ear drops for recurring yeast, and sterile eye wash for flushing dust and pollen after outdoor adventures. Start with everyday maintenance at Dog Ear & Eye Care and browse Dog Health & Wellness. Two things to know: never probe deep into the canal — clean what you can see and let the solution do the work — and recurring infections in the same ear are a vet conversation, not a stronger-product conversation, since allergies often drive the cycle. After applying ear solution, massage the base of the ear for twenty seconds and let your dog shake — the shake does half the cleaning. Ask your vet about underlying causes. Support the routine with grooming tools from Dog Grooming and relief for allergy-driven irritation via Dog Allergy Medicine & Itch Relief."
@@ -13749,8 +13749,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-first-aid-recover",
     "type": "subcategory",
-    "title": "Dog First Aid & Recover for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog first aid and recovery essentials in Memphis at All About Pawz — wound care, bandaging and post-op comfort.",
+    "title": "Dog First Aid & Recover for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog first aid and recovery essentials in Memphis at UnSaid Memories — wound care, bandaging and post-op comfort.",
     "h1": "Dog First Aid & Recover for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Recovery is its own phase of care — the weeks after surgery or injury when comfort and cleanliness decide how well a dog heals. This page centers on the recovery toolkit: breathable recovery suits that protect incisions without the cone, inflatable and soft e-collars dogs tolerate at night, non-stick wound pads and cohesive bandage wrap for changing dressings, and bitter-tasting deterrent sprays that keep tongues off healing spots. See the emergency side at Dog First Aid & Recovery and the department at Dog Health & Wellness. Two recovery realities: keep the incision dry and check it daily — redness, swelling, or odor means calling the vet, not waiting — and restrict activity even when your dog feels better on day three, since stitches don't care about enthusiasm. Set up a confined recovery space before you bring your dog home so there's no scrambling post-surgery. Follow your vet's discharge instructions to the letter. Ease the confinement blues with gentle enrichment from Interactive & Treat Dispensing Dog Toys and calming support via Dog Calming Aids and Supplements."
@@ -13792,8 +13792,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-first-aid-recovery",
     "type": "subcategory",
-    "title": "Dog First Aid & Recovery for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog first aid and recovery supplies in Memphis at All About Pawz — kits, wound care and post-surgery comfort for dogs.",
+    "title": "Dog First Aid & Recovery for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog first aid and recovery supplies in Memphis at UnSaid Memories — kits, wound care and post-surgery comfort for dogs.",
     "h1": "Dog First Aid & Recovery for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The trail at Shelby Farms, a thorny backyard, a post-surgery incision — minor emergencies happen, and being stocked turns panic into a plan. This is the preparedness aisle: complete first-aid kits sized for car, home, and hiking pack; styptic powder and bandaging supplies for nail and paw injuries; hot-spot and wound sprays for the days between vet visits; and recovery suits plus inflatable collars that replace the dreaded cone after surgery. Browse Dog Health & Wellness for the full department. When building your kit, check expiration dates annually — ointments and antiseptics lose potency — and keep your vet's number and the emergency clinic address taped inside the lid. Practice the basics before you need them: knowing how to wrap a paw or apply pressure calmly matters more than owning the fanciest kit. These supplies stabilize; they don't replace veterinary care, so ask your vet about anything beyond a minor scrape. Pair readiness with comfort from Dog Calming Aids and Supplements and our companion page Dog First Aid & Recover."
@@ -13831,8 +13831,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-grooming",
     "type": "subcategory",
-    "title": "Dog Grooming for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog grooming supplies in Memphis at All About Pawz — brushes, shampoos and nail care from Memphis grooming experts.",
+    "title": "Dog Grooming for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog grooming supplies in Memphis at UnSaid Memories — brushes, shampoos and nail care from Memphis grooming experts.",
     "h1": "Dog Grooming for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Healthy skin starts at home between appointments — and the right tools make home grooming something you both enjoy. This at-home grooming collection carries what our own groomers reach for: slicker brushes and undercoat rakes matched to coat type, gentle shampoos for sensitive, itchy, or puppy skin, nail clippers and grinders with safety guards, and ear-cleaning basics for post-bath touch-ups. Explore Dog Health & Wellness for the broader wellness picture. Two buying truths: match the brush to the coat — a slicker on a short-coated Boxer just scratches skin — and introduce nail tools gradually with treats, since a dog that fears the grinder won't hold still for anyone. Brush before bathing, not after; water tightens mats into felt that's miserable to remove. Home care keeps your dog comfortable; our salon at 699 Waring Rd handles the full groom. Pair bath day with Flea & Tick Shampoos for Dogs in season and soothe irritated skin with Dog Allergy Medicine & Itch Relief."
@@ -13870,8 +13870,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-multivitamins",
     "type": "subcategory",
-    "title": "Dog Multivitamins for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog multivitamins in Memphis at All About Pawz — daily all-in-one nutrition insurance for dogs of every age.",
+    "title": "Dog Multivitamins for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog multivitamins in Memphis at UnSaid Memories — daily all-in-one nutrition insurance for dogs of every age.",
     "h1": "Dog Multivitamins for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Think of a multivitamin as nutrition insurance: one daily chew covering the vitamins and minerals a busy, homemade, or picky diet might miss. These all-in-one formulas bundle the essentials — B-complex for energy metabolism, vitamin E and C as antioxidants, plus minerals like zinc and selenium — in flavors dogs take as treats. Browse Dog Health & Wellness for the full supplement wall. Two considerations before you buy: a multivitamin complements complete food rather than replacing it, so it's most valuable for home-cooked diets, senior dogs with fading appetites, or rescues rebuilding condition — and check that you're not doubling up if you already feed targeted supplements, since fat-soluble vitamins accumulate. Make it part of the morning routine so doses don't get skipped, and store chews sealed since they harden with air exposure. Dose by weight and stay consistent. For single-need support, see Dog Vitamins & Supplements, and for gut health alongside, Probiotics for Dogs."
@@ -13909,8 +13909,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-pill-capsules",
     "type": "subcategory",
-    "title": "Dog Pill Capsules for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog pill capsules in Memphis at All About Pawz — pill pockets and dispensers that make medicating your dog easy.",
+    "title": "Dog Pill Capsules for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog pill capsules in Memphis at UnSaid Memories — pill pockets and dispensers that make medicating your dog easy.",
     "h1": "Dog Pill Capsules for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every dog owner knows the look: the pill hidden in peanut butter, discovered, and spat onto the rug. Pill capsules and pockets end the standoff. These soft, moldable pouches wrap tablets and capsules in a savory coating dogs swallow without suspicion, in sizes matched to everything from tiny thyroid tablets to large joint chews. See more wellness solutions at Dog Health & Wellness. Two things to get right: size the pocket to the pill so the medication is fully enclosed (a half-wrapped pill is a rejected pill), and check with your vet about timing — a few medications need an empty stomach, and most pockets are a small snack. Rotate flavors if your dog catches on, and follow the pocket with a plain high-value treat so the dog never learns that \"special treat\" means medicine. For dogs that defeat even the cleverest disguise, pill dispensers and syringes offer a direct route. Keep the medicine cabinet complete with Dog Vitamins & Supplements and everyday wellness from Dog Multivitamins."
@@ -13948,8 +13948,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-skin-coat-supplements",
     "type": "subcategory",
-    "title": "Dog Skin & Coat Supplements for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog skin and coat supplements in Memphis at All About Pawz — omega-rich support for shiny coats and healthy skin.",
+    "title": "Dog Skin & Coat Supplements for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog skin and coat supplements in Memphis at UnSaid Memories — omega-rich support for shiny coats and healthy skin.",
     "h1": "Dog Skin & Coat Supplements for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A glossy coat is a health report you can see — and Memphis humidity, pollen, and dry indoor winters all take their toll on skin. Skin and coat supplements deliver the building blocks from the inside: omega-3 and omega-6 fatty acids from fish, krill, or flaxseed oil; biotin and zinc for skin integrity; and vitamin E to protect skin cells. Available as pumps, soft chews, and capsules. Explore Dog Health & Wellness for related care. Buying advice that counts: look for a named omega source and an EPA/DHA breakdown on the label rather than a vague \"fish oil\" claim, and allow six to eight weeks — skin cycles slowly, so shine is a patience game. Pump oils oxidize once opened, so buy a size you'll finish in two months and keep it away from heat. These support healthy skin; persistent hot spots or hair loss deserve a vet visit. Work from the outside in too with Dog Allergy Medicine & Itch Relief and coat care from Dog Grooming."
@@ -13987,8 +13987,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/dog-vitamins-supplements",
     "type": "subcategory",
-    "title": "Dog Vitamins & Supplements for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog vitamins and supplements in Memphis at All About Pawz — targeted nutrition support for dogs of every age and breed.",
+    "title": "Dog Vitamins & Supplements for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog vitamins and supplements in Memphis at UnSaid Memories — targeted nutrition support for dogs of every age and breed.",
     "h1": "Dog Vitamins & Supplements for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Good food covers the basics; targeted supplements fill the gaps your individual dog actually has. This is the broad-spectrum wellness shelf: joint chews with glucosamine for the aging Lab, skin and coat oils for the itchy doodle, digestive enzymes for the sensitive stomach, and heart, immune, and eye support formulas for dogs with specific needs. Start at Dog Health & Wellness for the whole department. Shop smart with two checks: buy for the need, not the fear — a healthy young dog on complete food rarely needs a full supplement stack — and look for products with named active ingredients and clear dosing by weight rather than proprietary blends with mystery amounts. Introduce one supplement at a time so you can tell what's actually helping, and give each a fair trial of four to six weeks. Ask your vet before combining multiple products. For daily all-in-one coverage, see Dog Multivitamins, and for gut-specific support, Probiotics for Dogs."
@@ -14026,8 +14026,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/flea-tick-medicine-for-dogs",
     "type": "subcategory",
-    "title": "Flea & Tick Medicine for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy flea and tick medicine for dogs in Memphis at All About Pawz — vet-trusted protection against fleas, ticks and parasites.",
+    "title": "Flea & Tick Medicine for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy flea and tick medicine for dogs in Memphis at UnSaid Memories — vet-trusted protection against fleas, ticks and parasites.",
     "h1": "Flea & Tick Medicine for Dogs in Memphis, TN",
     "copyParagraphs": [
       "In the Mid-South, flea and tick season barely takes a bow — warm winters keep parasites active nearly year-round. This is the core protection aisle: monthly topical treatments, oral preventatives, and combination products that cover fleas, ticks, and sometimes intestinal parasites in a single dose. Browse Dog Health & Wellness for the complete department. Choosing well comes down to two factors: your dog's lifestyle — a swimming Lab needs a waterproof formula, while a tick-country hiker needs strong tick kill — and strict weight-band dosing, since these are weight-specific medications, not one-size-fits-all. Apply or administer on schedule; gaps are when infestations start. Set a recurring phone reminder, because the number-one cause of flea problems is simply a missed month. Ask your vet which active ingredient suits your dog's history. For the full format menu, explore our dedicated department Flea & Tick Solutions for Dogs, including fast-acting options at Dog Fast Acting Flea Chews & Pills."
@@ -14065,8 +14065,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/hip-joint-supplements-for-dog",
     "type": "subcategory",
-    "title": "Hip & Joint Supplements for Dog | All About Pawz – Memphis",
-    "metaDescription": "Buy hip and joint supplements for dogs in Memphis at All About Pawz — glucosamine support for active dogs and seniors.",
+    "title": "Hip & Joint Supplements for Dog | UnSaid Memories – Memphis",
+    "metaDescription": "Buy hip and joint supplements for dogs in Memphis at UnSaid Memories — glucosamine support for active dogs and seniors.",
     "h1": "Hip & Joint Supplements for Dog in Memphis, TN",
     "copyParagraphs": [
       "The big dog that used to bound up the stairs now takes them one at a time — joint support is how you keep them moving comfortably. Hip and joint supplements center on glucosamine, chondroitin, and MSM, with newer formulas adding green-lipped mussel, turmeric, and omega-3s for a multi-angle approach. They come as savory soft chews, tablets, and powders for picky seniors. See the full wellness range at Dog Health & Wellness. What matters when you buy: dose by the dog's current weight using the product's loading-dose schedule (most formulas start high, then taper), and start early — these supplements maintain cartilage best when begun before serious stiffness sets in, especially for large and giant breeds. Keep your dog lean, since every extra pound multiplies joint stress far more than any supplement can offset. They complement, not replace, vet care for diagnosed conditions. Pair with weight-smart nutrition from Shop Dog Food By Health Condition and daily coverage in Dog Vitamins & Supplements."
@@ -14104,8 +14104,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/health-wellness/probiotics-for-dogs",
     "type": "subcategory",
-    "title": "Probiotics for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy probiotics for dogs in Memphis at All About Pawz — digestive balance and gut health support for happy, healthy dogs.",
+    "title": "Probiotics for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy probiotics for dogs in Memphis at UnSaid Memories — digestive balance and gut health support for happy, healthy dogs.",
     "h1": "Probiotics for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A settled stomach makes everything better — appetite, energy, even coat shine. Probiotics support the gut bacteria that drive digestion, and Memphis dogs meet plenty of gut challenges: diet changes, boarding stress, scavenged backyard finds, and antibiotic courses. This collection offers daily probiotic chews, powders that disappear into food, and paste-style options for acute digestive upset. Browse the wellness department at Dog Health & Wellness. Two buying considerations: check the CFU count and strain list — higher CFU and named strains like Enterococcus faecium indicate a serious formula — and give it two to four weeks of consistent use before judging results, since gut flora shifts gradually. Storage counts too: heat kills live cultures, so keep probiotics cool and sealed, especially through a Memphis summer. Probiotics support digestion; persistent vomiting or diarrhea still warrants a vet visit. Combine with gentle nutrition from Shop Dog Food By Health Condition and everyday balance via Dog Multivitamins."
@@ -14143,8 +14143,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/outdoor-travel-gear",
     "type": "department",
-    "title": "Dog Outdoor & Travel Gear for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog outdoor & travel gear for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Outdoor & Travel Gear for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog outdoor & travel gear for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Outdoor & Travel Gear for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis dogs are outdoor dogs — Shelby Farms trails, the Big River Crossing, Mud Island riverfront, and a whole lot of backyard. Our outdoor and travel gear department equips all of it: hiking and trail gear including packs and booties, car travel with seat covers, barriers, and crash-tested restraints, life jackets for the lake and river dogs, cooling gear for the months when Memphis heat is the real hazard, rain gear for spring storms, and camping accessories for the weekend warriors. The summer rule every Memphis dog owner learns: if the pavement burns your hand, it burns their paws — walk early, walk late, carry water, and know the signs of overheating. Restraint in the car isn't optional; an unrestrained dog is a projectile and a distraction. After the adventure, the mud comes home with you — see Dog Grooming Supplies for the cleanup kit, or book a bath from $45 and let us handle the swamp-dog situation. Gear up online, pick up at 699 Waring Rd, and Pack like the adventure depends on it: water and a collapsible bowl, poop bags, a basic first-aid kit, and booties for hot or rough terrain. Check paws after every outing — thorns, burrs, and cracked pads hide between toes. For water dogs, a life jacket is non-negotiable around rivers and lakes, no matter how strong the swimmer. Rinse off after swimming in lakes or rivers; algae and bacteria aren't worth the risk. And in summer, plan outings for early morning — Memphis afternoons are for shade. hit the trail."
@@ -14202,8 +14202,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys",
     "type": "department",
-    "title": "Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog toys for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog toys for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A bored dog is a destructive dog — the right toy is cheaper than a new couch. Our dog toys department is organized by play style: fetch toys from tennis balls to long-distance launchers, tug toys with reinforced handles, chew toys rated by chew strength — buy for the chewer you have, not the chewer you wish you had — puzzle and enrichment toys that make smart dogs work for dinner, plush toys for the gentle carriers, and water toys for the swimmers. Power chewers destroy plush in minutes and swallow squeakers; buy rubber and rope for them and save the plush for supervised cuddle time. The enrichment secret: rotate toys weekly and feed at least one meal a day from a puzzle — a dog that works for food is a calmer dog all evening. Inspect toys regularly and retire anything with torn seams or exposed stuffing. Pair playtime with Dog Treats & Chews as puzzle rewards and Dog Training & Behavior Supplies for the fetch-and-drop-it skills. Tell us your dog's chew level at 699 Waring Rd and we'll point you to Buy for the chewer in front of you: power chewers need dense rubber rated for aggressive chewing, moderate chewers do fine with rope and standard rubber, gentle dogs can enjoy plush. Supervise all new toys until you know how your dog plays with them. Stuff puzzle toys with kibble or peanut butter (xylitol-free) and freeze for a longer-lasting challenge. Retire toys with torn seams, exposed squeakers, or chunks missing. And remember — the best toy is interactive play with you; solo toys are the supporting cast. the toys that survive it."
@@ -14261,8 +14261,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dental-dog-toys",
     "type": "subcategory",
-    "title": "Dental Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dental dog toys in Memphis at All About Pawz — chew toys that scrub teeth and freshen breath while dogs play.",
+    "title": "Dental Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dental dog toys in Memphis at UnSaid Memories — chew toys that scrub teeth and freshen breath while dogs play.",
     "h1": "Dental Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The best dental routine is the one your dog thinks is a game. Dental toys turn chewing instinct into tooth care: rubber toys with raised nubs that massage gums, rope-textured chews that floss between teeth as dogs gnaw, and treat-holding dental toys that reward the scrubbing. It's daily plaque-fighting disguised as the best part of the afternoon. Browse Dog Toys for the full toy box. Two buying notes: pick a size your dog must actually chew — a toy they can swallow whole does nothing for teeth — and inspect weekly for worn nubs or frayed rope, retiring toys that start shedding pieces. For maximum benefit, smear a little enzymatic toothpaste into the toy's grooves and let the chewing do the brushing for reluctant dogs. Dental toys support the routine; they don't replace brushing or professional cleanings. Pair play with edible cleaners from Dental Dog Chews and the brushing basics at Dog Dental Care."
@@ -14300,8 +14300,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dog-chew-toys",
     "type": "subcategory",
-    "title": "Dog Chew Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog chew toys in Memphis at All About Pawz — durable rubber, nylon and natural chews for dogs who love to gnaw.",
+    "title": "Dog Chew Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog chew toys in Memphis at UnSaid Memories — durable rubber, nylon and natural chews for dogs who love to gnaw.",
     "h1": "Dog Chew Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Chewing isn't misbehavior — it's how dogs decompress, clean teeth, and stay out of your shoe closet. Our chew toy wall is built for the dedicated gnawer: tough rubber chews that bounce and survive, flavored nylon bones for marathon chewing sessions, natural wood and antler-style chews, and treat-stuffable toys that turn chewing into a puzzle. See every play style at Dog Toys. The two rules of chew shopping: match durability to jaw strength — a power chewer will demolish a toy rated \"gentle\" in an afternoon — and always supervise, removing any toy that breaks into pieces small enough to swallow. Size up when in doubt. Rotate chews every few days to keep them interesting; a \"new\" old chew often beats a brand-new toy. A stuffed frozen chew toy also doubles as a calming activity for crate time. For the truly indestructible end of the spectrum, see Tough & Durable Dog Toys, and for flavor-driven chewing, Bully Sticks for Dogs."
@@ -14339,8 +14339,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dog-chew-toys-2",
     "type": "subcategory",
-    "title": "Dog Chew Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog chew toys in Memphis at All About Pawz — safe, satisfying chews for teething puppies and lifelong gnawers.",
+    "title": "Dog Chew Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog chew toys in Memphis at UnSaid Memories — safe, satisfying chews for teething puppies and lifelong gnawers.",
     "h1": "Dog Chew Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "From teething puppies to senior gnawers, every life stage has a chewer — and the right chew keeps jaws busy and furniture safe. This chew collection leans into variety: soft puppy teething chews that ease sore gums, textured rubber chews for daily jaw workouts, edible-style chews for flavor-motivated dogs, and cooling chews you can chill for extra teething relief. Compare with our main chew wall at Dog Chew Toys and the full department at Dog Toys. Choosing well means matching texture to the mission: soft and soothing for teething, firm and durable for adult power-chewers, and always sized so the dog chews rather than swallows. Replace chews when they wear to a swallowable size. Chilled chews are especially soothing during peak teething weeks — keep one in the freezer ready to go. Teething families should also see Puppy Toys, and for dental benefits while they gnaw, Dental Dog Toys. Toss chews that develop sharp edges or cracks, and replace well-loved favorites before they become a disappointment."
@@ -14382,8 +14382,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dog-rope-tug-toys",
     "type": "subcategory",
-    "title": "Dog Rope & Tug Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog rope and tug toys in Memphis at All About Pawz — braided ropes and tugs for interactive bonding play.",
+    "title": "Dog Rope & Tug Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog rope and tug toys in Memphis at UnSaid Memories — braided ropes and tugs for interactive bonding play.",
     "h1": "Dog Rope & Tug Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs live for the game you play together — and rope tugs are built for exactly that shared joy. This collection focuses on rope-first designs: thick braided cotton ropes in multi-knot styles, rope-and-ball combos for fetch-then-tug sessions, rope tugs with rubber grips for comfort, and puppy-scale ropes sized for little jaws learning the game. See the broader tug lineup at Rope & Tug Dog Toys and all of Dog Toys. Rope wisdom: these are interactive toys, not chew toys — put them away between games and they'll last months; leave them out and they'll last an afternoon. Watch for unraveling and trim loose threads before they become a snack. Wet ropes mildew fast in Memphis humidity, so hang them to dry after rainy-day play. A great tug session ends with a reward, so keep Dog Training Treats handy and build the bond with tips from Bark Solutions for Dog Training."
@@ -14425,8 +14425,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dog-toy-deals",
     "type": "subcategory",
-    "title": "Dog Toy Deals for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog toy deals in Memphis at All About Pawz — discounted toys, multipacks and clearance finds for smart shoppers.",
+    "title": "Dog Toy Deals for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog toy deals in Memphis at UnSaid Memories — discounted toys, multipacks and clearance finds for smart shoppers.",
     "h1": "Dog Toy Deals for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Dogs go through toys the way toddlers go through shoes — so smart pet parents shop the deals. This is the bargain corner of the toy box: discounted plush and chew toys, value multipacks that stock the toy bin for months, seasonal clearance finds, and bundle pricing on customer favorites. Start at Dog Toys for full-price new arrivals. Deal-shopping wisdom: stock up on the consumables your dog burns through (plush for shredders, tennis-style balls for fetch addicts) and try one new toy type at a discount before committing full price — it's the cheapest way to discover your dog's new obsession. Deals rotate, so check back often. Inspect clearance toys just as carefully as full-price ones — a deal isn't a deal if the squeaker is already loose. Stretch the savings further with value picks from Dog Treat Deals and keep the toy explosion contained with Dog Toy Storage. Sign up for restock alerts on your dog's favorites so the next deal lands in your inbox before the toy bin runs dry."
@@ -14464,8 +14464,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/dog-toy-storage",
     "type": "subcategory",
-    "title": "Dog Toy Storage for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog toy storage in Memphis at All About Pawz — bins, baskets and organizers that tame the toy explosion.",
+    "title": "Dog Toy Storage for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog toy storage in Memphis at UnSaid Memories — bins, baskets and organizers that tame the toy explosion.",
     "h1": "Dog Toy Storage for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every dog household reaches the moment: toys in every room, under every cushion, and somehow still \"nothing to play with.\" Toy storage brings order to the chaos — and a tidy toy bin actually makes old toys feel new again. This collection holds the organizers: canvas toy bins dogs can nose into, lidded baskets that hide the mess between play sessions, wall-mounted or over-door organizers for small spaces, and travel toy bags for the park-bound. Browse Dog Toys to fill whatever you buy. The organization trick that works: rotate, don't accumulate — keep half the toys stored and swap monthly, and your dog rediscovers \"new\" toys without you spending a dime. Wash fabric bins regularly; they absorb slobber. Teach your dog to \"clean up\" by dropping toys in the bin — it doubles as a fun training game that kids love to supervise. Restock the rotation with finds from Dog Toy Deals and keep chews separate and fresh alongside Dog Chew Toys."
@@ -14503,8 +14503,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/fetch-outdoor-dog-toys",
     "type": "subcategory",
-    "title": "Fetch & Outdoor Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy fetch and outdoor dog toys in Memphis at All About Pawz — balls, frisbees and launchers for Shelby County adventures.",
+    "title": "Fetch & Outdoor Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy fetch and outdoor dog toys in Memphis at UnSaid Memories — balls, frisbees and launchers for Shelby County adventures.",
     "h1": "Fetch & Outdoor Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Memphis dogs were made for the big backyard, the Greenline, and long evenings at the park — and fetch is the universal language. This is the outdoor play arsenal: high-bounce balls that survive concrete, soft frisbees that won't hurt teeth on the catch, ball launchers that save your throwing arm, and floating toys for lake and pool days. Explore Dog Toys for indoor options. Two outdoor-play essentials: choose high-visibility colors — neon orange and bright green disappear far less often in tall grass — and in Memphis summers, play early or late and bring water, since fetch in 95-degree heat is a heatstroke risk. Check paws after sessions on hot pavement or rough trails, and rinse toys after muddy sessions to keep them bouncing. A tired dog is a well-behaved dog, so make fetch part of the daily routine. Gear up for the trail with a proper fit from Dog Rope & Tug Toys for tug breaks and check fit guidance in our harness resources."
@@ -14538,8 +14538,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/fetch-outdoor-dog-toys-2",
     "type": "subcategory",
-    "title": "Fetch & Outdoor Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop fetch and outdoor dog toys in Memphis at All About Pawz — water toys, glow toys and park-ready play gear.",
+    "title": "Fetch & Outdoor Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop fetch and outdoor dog toys in Memphis at UnSaid Memories — water toys, glow toys and park-ready play gear.",
     "h1": "Fetch & Outdoor Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Beyond the basic ball lies a whole world of outdoor play — water retrieves, evening games, and park sessions that go the extra mile. This second fetch collection covers the specialty side: floating toys for pool and lake season, glow-in-the-dark balls for after-sunset play, long-distance chuckers for big arms and bigger fields, and durable water-friendly frisbees. Pair with the classics at Fetch & Outdoor Dog Toys and browse Dog Toys. Specialty-play tips: rinse water toys after lake or pool use to prevent mildew, charge glow toys in sunlight for maximum evening brightness, and keep a dedicated \"park bag\" so the good gear doesn't wander off. Memphis summers demand early-morning or evening sessions with plenty of water breaks — watch for heavy panting and cut sessions short in high humidity. Round out the adventure kit with tug breaks from Dog Rope & Tug Toys and check our fitting resources before hitting the trail."
@@ -14577,8 +14577,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/interactive-treat-dispensing-dog-toys",
     "type": "subcategory",
-    "title": "Interactive & Treat Dispensing Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy interactive and treat dispensing dog toys in Memphis at All About Pawz — puzzle toys that challenge clever dogs.",
+    "title": "Interactive & Treat Dispensing Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy interactive and treat dispensing dog toys in Memphis at UnSaid Memories — puzzle toys that challenge clever dogs.",
     "h1": "Interactive & Treat Dispensing Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A tired brain is as valuable as tired legs — and for clever dogs, a puzzle feeder beats another lap around the block. Interactive toys make dogs work for rewards: wobbling dispensers that spill kibble as they're nosed, sliding-puzzle boards with hidden compartments, snuffle mats that turn mealtime into foraging, and lick mats that calm anxious dogs through repetitive licking. Browse Dog Toys for the whole collection. Shop by difficulty: start beginners on easy, high-reward puzzles and level up as your dog solves them in minutes — a bored genius needs the hard stuff. And use part of their daily food ration in the toys rather than adding extra calories. Supervise puzzle play at first; some dogs try to chew through the puzzle instead of solving it, which tells you to size up in difficulty or durability. Pair with the right fuel from Dog Training Treats and slow-feeding know-how in our slow feeder resources."
@@ -14612,8 +14612,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/interactive-treat-dispensing-dog-toys-2",
     "type": "subcategory",
-    "title": "Interactive & Treat Dispensing Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop interactive treat dispensing dog toys in Memphis at All About Pawz — advanced puzzles for clever, food-driven dogs.",
+    "title": "Interactive & Treat Dispensing Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop interactive treat dispensing dog toys in Memphis at UnSaid Memories — advanced puzzles for clever, food-driven dogs.",
     "h1": "Interactive & Treat Dispensing Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "For the dog that solved the beginner puzzle in ninety seconds, it's time for graduate school. This advanced interactive collection is built for clever, food-driven problem solvers: multi-step puzzle feeders with sequential locks, rolling treat balls with adjustable difficulty, electronic-style motion toys that move unpredictably, and complex snuffle configurations for expert noses. Start simpler at Interactive & Treat Dispensing Dog Toys and browse Dog Toys. Level-up strategy: increase difficulty only when your dog solves the current toy without frustration — a puzzle that's too hard becomes a chew toy — and always demonstrate the first solve so they learn the game. Use high-value rewards for hard puzzles. Clean puzzle toys regularly; ground-in treat residue goes rancid and kills motivation fast. Stock up on motivation with Dog Training Treats and Freeze-Dried Dog Treats for maximum enticement. Film your dog's first solve; watching a clever dog figure out a hard puzzle never gets old, and it helps you pick the right difficulty next time."
@@ -14655,8 +14655,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/plush-dog-toys",
     "type": "subcategory",
-    "title": "Plush Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy plush dog toys in Memphis at All About Pawz — soft squeaky companions for cuddly dogs and gentle chewers.",
+    "title": "Plush Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy plush dog toys in Memphis at UnSaid Memories — soft squeaky companions for cuddly dogs and gentle chewers.",
     "h1": "Plush Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every dog deserves a favorite — the one they carry to bed, greet you with, and mourn when it finally gives out. Plush toys are the soft side of play: squeaky companions for gentle chewers, crinkle toys that delight curious puppies, no-stuffing flat toys for dogs that perform immediate surgery on anything fluffy, and oversized cuddlers for big dogs with soft hearts. See the tougher side at Dog Toys. Honest buying advice: plush is for supervised cuddling and light play, not for power chewers — if your dog destuffs in minutes, choose reinforced or no-stuffing designs and always remove loose squeakers. Wash plush toys regularly; they collect drool and backyard. A quick machine wash and air dry restores most plush to near-new, so don't toss a favorite too soon. For teething babies, pair with Puppy Toys, and for the dog that loves a challenge inside the cuddle, Interactive & Treat Dispensing Dog Toys."
@@ -14694,8 +14694,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/plush-dog-toys-2",
     "type": "subcategory",
-    "title": "Plush Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop plush dog toys in Memphis at All About Pawz — character toys, crinklers and soft companions dogs adore.",
+    "title": "Plush Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop plush dog toys in Memphis at UnSaid Memories — character toys, crinklers and soft companions dogs adore.",
     "h1": "Plush Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "There's a plush for every personality — the squeaker-obsessed, the gentle carrier, the puppy that needs a snuggle buddy. This plush collection leans into character and comfort: animal characters in multiple sizes, crinkle-and-squeak combos for sensory-loving dogs, heartbeat comfort toys for new puppies and anxious rescues, and mini plush sets for small dogs that like a whole crew. See the main plush wall at Plush Dog Toys and Dog Toys. Comfort-toy guidance: heartbeat toys genuinely ease first-night anxiety for puppies — a proven trick — and for the serial destuffer, reinforced seams buy time but not miracles, so supervise and remove stuffing escapees promptly. Rotate the crew to keep favorites special. Choose machine-washable plush when you can; a washable favorite outlasts three disposable ones. New puppy parents should also grab Puppy Toys and reward gentle play with Puppy Treats. Keep one identical backup of a beloved comfort toy hidden away, because the day the favorite goes missing will eventually come."
@@ -14737,8 +14737,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/puppy-toys",
     "type": "subcategory",
-    "title": "Puppy Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy puppy toys in Memphis at All About Pawz — teething, training and play toys built for growing puppies.",
+    "title": "Puppy Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy puppy toys in Memphis at UnSaid Memories — teething, training and play toys built for growing puppies.",
     "h1": "Puppy Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Puppyhood is short, chaotic, and wonderful — the right toys channel all that energy into learning instead of your furniture. Puppy toys are engineered for the baby-dog phase: soft teething rings that soothe sore gums, appropriately sized fetch toys for little mouths, beginner puzzle toys that build problem-solving, and comfort toys with heartbeat inserts for the first lonely nights. Explore Dog Toys as they grow into the adult collection. Two puppy-specific rules: size everything to the puppy in front of you right now, not the adult they'll become — a toy they can choke on today is the wrong toy — and rotate toys weekly to keep novelty high during the critical socialization window. Supervise all play; puppies explore with their mouths. Redirect nipping onto toys consistently rather than scolding — every family member should follow the same rule. Fuel the training with Puppy Treats and reward good chewing with Dog Training Treats."
@@ -14776,8 +14776,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/puppy-toys-2",
     "type": "subcategory",
-    "title": "Puppy Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop puppy toys in Memphis at All About Pawz — training aids, socialization toys and teething relief for young pups.",
+    "title": "Puppy Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop puppy toys in Memphis at UnSaid Memories — training aids, socialization toys and teething relief for young pups.",
     "h1": "Puppy Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The first months shape the dog — and the right toys turn chaos into curriculum. This puppy collection focuses on development: training-aid toys that reward good choices, socialization toys with varied textures and sounds for the critical exposure window, teething-specific chews sized for baby teeth, and gentle fetch toys that teach retrieval without overwhelming little legs. See the main puppy wall at Puppy Toys and Dog Toys. Development notes: the socialization window closes around 14–16 weeks, so expose your puppy to the toy variety now — different textures, sounds, and games build a confident adult — and keep sessions short, ending while they're still having fun. Everything puppy-sized, everything supervised. Pair new experiences with treats to build positive associations; a puppy that learns novelty predicts rewards grows into a bombproof adult. Pair play with learning using Dog Training Treats and comfort items from Plush Dog Toys. Label a small bin for outgrown puppy toys and donate them to a local shelter; another puppy will love them just as much."
@@ -14819,8 +14819,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/rope-tug-dog-toys",
     "type": "subcategory",
-    "title": "Rope & Tug Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy rope and tug dog toys in Memphis at All About Pawz — sturdy tugs for bonding, training and interactive play.",
+    "title": "Rope & Tug Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy rope and tug dog toys in Memphis at UnSaid Memories — sturdy tugs for bonding, training and interactive play.",
     "h1": "Rope & Tug Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Tug is the game that builds the bond — and a good rope toy turns ten minutes into the highlight of your dog's day. Rope and tug toys come in every grip style: classic knotted cotton ropes, braided tugs with comfortable handles for human hands, bungee tugs that absorb the shock of enthusiastic pullers, and two-handled designs for serious tug-of-war sessions. See all play styles at Dog Toys. Tug rules worth knowing: teach a \"drop it\" cue and let the dog win sometimes — it builds confidence, not dominance — and retire any rope that's fraying into long strings, since ingested fibers can cause trouble. Keep tug sessions short and structured, ending the game while your dog still wants more so they look forward to next time. Tug toys are for interactive play with you, not solo chewing. Build training around play with guidance from Bark Solutions for Dog Training and reward the rules with Dog Training Treats."
@@ -14858,8 +14858,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/tough-dog-toys",
     "type": "subcategory",
-    "title": "Tough Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy tough dog toys in Memphis at All About Pawz — rugged play toys that stand up to rough-and-tumble dogs.",
+    "title": "Tough Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy tough dog toys in Memphis at UnSaid Memories — rugged play toys that stand up to rough-and-tumble dogs.",
     "h1": "Tough Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Rough-and-tumble players need toys that can take a beating and keep bouncing. Tough dog toys are the rugged middle ground — harder-wearing than standard toys without going full power-chewer overkill: thick-walled rubber balls, reinforced squeaky toys with protected squeakers, heavy-duty fetch toys for dogs that play hard, and rugged tug toys for enthusiastic games. See the extreme end at Tough & Durable Dog Toys and everything at Dog Toys. The honest guide to toughness: buy one level tougher than you think you need — most owners underestimate their dog — and remember that \"tough\" describes the toy, not the supervision requirement. Check seams and squeakers weekly. For squeaker-obsessed dogs, reinforced squeaker pockets buy extra days, but always remove a toy the moment the squeaker is exposed. For dogs that also love a mental challenge, add Interactive & Treat Dispensing Dog Toys to the toy box, and for fetch fanatics, Fetch & Outdoor Dog Toys."
@@ -14901,8 +14901,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/toys/tough-durable-dog-toys",
     "type": "subcategory",
-    "title": "Tough & Durable Dog Toys for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy tough and durable dog toys in Memphis at All About Pawz — heavy-duty toys engineered for the hardest chewers.",
+    "title": "Tough & Durable Dog Toys for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy tough and durable dog toys in Memphis at UnSaid Memories — heavy-duty toys engineered for the hardest chewers.",
     "h1": "Tough & Durable Dog Toys for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs don't play with toys — they conduct demolition. This collection is engineered for the destroyers: ultra-thick rubber toys rated for power chewers, reinforced nylon chews that wear down slowly instead of breaking apart, ballistic-nylon plush for dogs that shred standard stuffed toys, and heavy-duty balls that survive both jaws and concrete. Browse Dog Toys for gentler options. Real talk on durability: no toy is truly indestructible, so match the toughness rating to your dog's actual chew style and inspect regularly — even the toughest toy gets retired when pieces start coming off. Supervise always, and size up: a toy that's too small for a big chewer is a swallowing risk. Wash rubber toys periodically; ground-in drool and dirt shorten their life and your dog's interest. Compare chew-focused picks at Dog Chew Toys and long-lasting edible options like Bully Sticks for Dogs. Buy during sales and keep one backup in the closet; power chewers always destroy the favorite on a Sunday when stores are closed."
@@ -14940,8 +14940,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/training-behavior-supplies",
     "type": "department",
-    "title": "Dog Training & Behavior Supplies for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog training & behavior supplies for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Training & Behavior Supplies for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog training & behavior supplies for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Training & Behavior Supplies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Training is a conversation, and good tools make it clearer. Our training and behavior supplies department stocks treat pouches so rewards are always within reach, clickers for precise marking, long lines for safe recall practice, training leashes and collars fitted for the job, barrier and management tools like gates and tethers for setting up success, and calming aids for the anxious learner. The method that works on every breed: reward the behavior you want, manage the environment to prevent the behavior you don't, and keep sessions short and fun. Five minutes, three times a day, beats an hour on Saturday. Jumping? Teach an incompatible behavior — sit — and reward it like crazy. Counter surfing? Manage the kitchen first, train second. Pair every plan with high-value Dog Treats & Chews and a well-fitted collar or harness. Memphis dog owners train for real life here — polite café patios, busy sidewalks, calm vet visits. Stop by 699 Waring Rd and tell us the one behavior driving you crazy; Timing is everything: reward within two seconds of the behavior you want, or the dog connects the treat to something else. Train before meals when motivation peaks, and end every session on a win — even if the win is something easy. Proof behaviors gradually: living room, then backyard, then the distracting real world of a Memphis sidewalk. If your dog fails at a new level, drop back to the last successful one. Consistency across the whole household matters more than any single technique. we'll build the starter kit."
@@ -14999,8 +14999,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/training-behavior-supplies/bark-solutions-for-dog-training",
     "type": "subcategory",
-    "title": "Bark Solutions for Dog Training for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy bark solutions for dog training in Memphis at All About Pawz — humane tools to manage excessive barking.",
+    "title": "Bark Solutions for Dog Training for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy bark solutions for dog training in Memphis at UnSaid Memories — humane tools to manage excessive barking.",
     "h1": "Bark Solutions for Dog Training for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A barking dog is communicating — the trick is teaching them when the conversation is over. Bark solutions focus on humane, training-first approaches to excessive barking: ultrasonic trainers that interrupt the bark cycle with sound only dogs hear, vibration collars that redirect without discomfort, citronella-spray collars as a startling (not painful) interrupter, and training guides that address the root causes — boredom, alerting, separation anxiety. Browse Dog Training & Behavior Supplies for the full training department. The honest approach: tools interrupt, training fixes — pair any device with reward-based quiet-cue training, and identify the trigger first, since a bored under-exercised dog needs more activity, not more gadgets. Never use pain-based methods. Teach an incompatible behavior like settling on a mat; a dog holding a down-stay can't simultaneously bark at the window. Build the training foundation with high-value Dog Training Treats and mental stimulation from Interactive & Treat Dispensing Dog Toys. Reward quiet moments as generously as you interrupt barking; dogs repeat whatever earns the best payoff."
@@ -15038,8 +15038,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews",
     "type": "department",
-    "title": "Dog Treats & Chews for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Browse dog treats & chews for dogs at All About Pawz Memphis. Shop online, pick up in store, or book grooming.",
+    "title": "Dog Treats & Chews for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Browse dog treats & chews for dogs at UnSaid Memories Memphis. Shop online, pick up in store, or book grooming.",
     "h1": "Dog Treats & Chews for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Treats train, chews occupy — you need both. Our treats and chews department stocks training treats in small, soft, high-value bites; biscuits and crunchy treats for everyday rewards; dental chews that fight tartar while they gnaw; long-lasting chews like bully sticks and yak cheese for the crate-time wind-down; bones sized to the dog; and freeze-dried single-ingredient options for sensitive stomachs. The 10% rule applies: treats stay under a tenth of daily calories, so train with pea-sized pieces and save the big chews for quiet time. Supervise all chewing — no chew is truly indestructible, and pieces that break off get taken away. Match chew hardness to the dog: aggressive chewers need dense, flexible options, not rock-hard ones that crack teeth. Pair treats with Dog Training & Behavior Supplies for the training plan and Dog Food for the main diet that treats complement. Our staff's dogs have quality-tested the whole wall — ask which chews survive Train with tiny, soft, smelly treats — pea-sized pieces delivered fast keep the lesson moving. Reserve the highest-value rewards (real meat, cheese) for the hardest behaviors like recall. Use long-lasting chews for crate time and calm settling, not as training rewards. Check ingredients for xylitol (birch sugar) in anything sweet — it's toxic to dogs. And adjust meal portions on heavy training days; treats count as calories. For sensitive stomachs, single-ingredient freeze-dried options are the safest bet. For puppies, use extra-small soft treats — tiny mouths and short attention spans need quick rewards. the toughest critics in Memphis."
@@ -15097,8 +15097,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/alternative-rawhide-for-dogs",
     "type": "subcategory",
-    "title": "Alternative Rawhide for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy alternative rawhide for dogs in Memphis at All About Pawz — safer, digestible chews that satisfy the rawhide craving.",
+    "title": "Alternative Rawhide for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy alternative rawhide for dogs in Memphis at UnSaid Memories — safer, digestible chews that satisfy the rawhide craving.",
     "h1": "Alternative Rawhide for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Dogs love rawhide's long-lasting chew — owners worry about what happens after the swallowing. Alternative rawhide solves the dilemma: highly digestible chews made from beefhide alternatives, collagen, or plant-based ingredients that deliver the same satisfying gnaw without the traditional rawhide risks. They come in rolls, chips, retriever sticks, and bones. Browse Dog Treats & Chews for the full chew menu. Two things to verify: check that \"highly digestible\" is backed by the ingredient list — true alternatives break down in the stomach rather than swelling — and match chew size to your dog so pieces stay chew-sized, not gulp-sized. Supervise all long-chew sessions. For first-timers, start with a smaller size to confirm your dog's enthusiasm and digestion before committing to bulk. Compare with traditional-style options at Highly Digestible Rawhide for Dogs and long-lasting favorites like Bully Sticks for Dogs. Introduce any new chew during a calm supervised session first, watching how your dog chews before making it a regular staple."
@@ -15136,8 +15136,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/bakery-dog-treats",
     "type": "subcategory",
-    "title": "Bakery Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy bakery dog treats in Memphis at All About Pawz — fresh-baked biscuits, pupcakes and celebration treats for dogs.",
+    "title": "Bakery Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy bakery dog treats in Memphis at UnSaid Memories — fresh-baked biscuits, pupcakes and celebration treats for dogs.",
     "h1": "Bakery Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Birthdays, gotcha days, and Tuesdays that need brightening — bakery treats make any day feel like an occasion. These are the patisserie of the treat aisle: oven-baked biscuits in playful shapes, frosted pupcakes and cookies for celebrations, and small-batch baked treats with ingredient lists you can actually read. Explore Dog Treats & Chews for everyday options. Bakery-buying notes: check for real-food ingredients and skip anything with xylitol (birch sugar) — it's toxic to dogs and hides in some \"sugar-free\" baked goods — and treat these as what they are, indulgent extras, keeping them within the 10% treat rule of daily calories. Store in airtight containers; preservative-light baking stales fast in humidity. For parties, portion bakery treats ahead of time so excited dogs don't overindulge in the celebration chaos. For daily rewarding, see Dog Biscuits, Cookies & Snacks, and for the main biscuit wall, Dog Biscuits & Cookies. Order celebration treats a few days ahead so custom or seasonal designs arrive in time for the big day."
@@ -15175,8 +15175,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/bully-sticks-for-dogs",
     "type": "subcategory",
-    "title": "Bully Sticks for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy bully sticks for dogs in Memphis at All About Pawz — long-lasting natural chews dogs go crazy for.",
+    "title": "Bully Sticks for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy bully sticks for dogs in Memphis at UnSaid Memories — long-lasting natural chews dogs go crazy for.",
     "h1": "Bully Sticks for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Ask any dog and bully sticks are the gold standard of chews — single-ingredient, fully digestible, and engaging enough to buy you a quiet hour. These natural beef chews come straight, braided for extra challenge, or in thick \"jumbo\" cuts for power chewers, and they wear down slowly instead of splintering. Browse Dog Treats & Chews for the complete chew selection. Smart bully-stick shopping: buy thicker sticks for aggressive chewers (thin ones vanish in minutes and cost more per chew-hour), and use a bully-stick holder for the last inch — it prevents gulping the final nub. They're protein-rich, so account for the calories in daily food. Odor-free options exist for sensitive human noses. Store unused sticks sealed and dry; humidity softens them and shortens chew time. Compare other long chews at Dog Bones & Chews and rawhide-style picks at Alternative Rawhide for Dogs. A bully stick after a long walk doubles as a wind-down ritual that teaches high-energy dogs how to settle."
@@ -15214,8 +15214,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dental-dog-chews",
     "type": "subcategory",
-    "title": "Dental Dog Chews for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dental dog chews in Memphis at All About Pawz — daily chews that fight plaque, tartar and bad breath.",
+    "title": "Dental Dog Chews for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dental dog chews in Memphis at UnSaid Memories — daily chews that fight plaque, tartar and bad breath.",
     "h1": "Dental Dog Chews for Dogs in Memphis, TN",
     "copyParagraphs": [
       "One chew a day keeps the dental bills away — or at least pushes them further out. Dental chews are engineered for oral health: abrasive textures that scrub as dogs gnaw, shapes designed to reach the gumline, and breath-freshening ingredients like mint and parsley. Daily use meaningfully reduces plaque and tartar between professional cleanings. Explore Dog Treats & Chews for the full treat range. What separates good dental chews from candy with marketing: the VOHC seal of acceptance — look for it — and a size that forces actual chewing, since a swallowed-whole chew cleans nothing. Feed one daily, ideally after the evening meal. Dogs that inhale chews whole do better with larger sizes that force gnawing, so don't be afraid to size up within reason. Build the complete routine with brushing basics at Dog Dental Care, playtime cleaners from Dental Dog Toys, and daily rewards at Dental Dog Treats. Pair the daily chew with a weekly quick tooth check so you notice changes early and can mention them at vet visits."
@@ -15257,8 +15257,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dental-dog-treats",
     "type": "subcategory",
-    "title": "Dental Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dental dog treats in Memphis at All About Pawz — tasty daily treats that support clean teeth and fresh breath.",
+    "title": "Dental Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dental dog treats in Memphis at UnSaid Memories — tasty daily treats that support clean teeth and fresh breath.",
     "h1": "Dental Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The daily treat that does double duty — rewarding good behavior while fighting plaque. Dental treats differ from dental chews in format: bite-sized daily rewards with breath-freshening ingredients, crunchy textures that scrape as dogs crunch, and functional additives like chlorophyll and mint. They're the easiest dental habit you'll ever build because the dog thinks it's just treat time. Browse Dog Treats & Chews for the full selection. Making them count: feed daily for cumulative effect (sporadic dental treats do little), choose a size your dog must crunch rather than inhale, and remember they're a complement to — not a replacement for — brushing and professional cleanings. One a day, every day. For multi-dog households, buy the size that suits the smallest dog to keep everyone safe. Build the full routine with longer-lasting Dental Dog Chews, brushing supplies at Dog Dental Care, and playtime help from Dental Dog Toys. Hand out the daily dental treat at the same time each evening so it becomes a ritual your dog anticipates."
@@ -15300,8 +15300,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-biscuits-cookies",
     "type": "subcategory",
-    "title": "Dog Biscuits & Cookies for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog biscuits and cookies in Memphis at All About Pawz — classic crunchy treats in sizes for every dog.",
+    "title": "Dog Biscuits & Cookies for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog biscuits and cookies in Memphis at UnSaid Memories — classic crunchy treats in sizes for every dog.",
     "h1": "Dog Biscuits & Cookies for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some classics never need reinventing — the crunchy biscuit has rewarded good dogs for generations. This streamlined biscuit wall focuses on the essentials: classic bone-shaped biscuits in small, medium, and large; crunchy cookies in peanut butter, bacon, and chicken; and value tubs for high-volume treat households. See the expanded selection at Dog Biscuits, Cookies & Snacks and Dog Treats & Chews. Biscuit fundamentals: buy the size that matches the dog — oversized biscuits get buried, undersized ones get inhaled — and use the crunch to your advantage for teeth, since the abrasive texture provides mild cleaning with every bite. A biscuit a day keeps the tail wagging. Break large biscuits for training sessions rather than buying separate tiny treats — it saves money and keeps the pantry simple. For soft-textured contrast, see Soft & Chewy Dog Treats, and for celebration-worthy baking, Bakery Dog Treats. Crumble a biscuit over a lick mat with a thin smear of peanut butter for long-lasting enrichment on rainy days."
@@ -15343,8 +15343,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-biscuits-cookies-snacks",
     "type": "subcategory",
-    "title": "Dog Biscuits, Cookies & Snacks for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog biscuits, cookies and snacks in Memphis at All About Pawz — crunchy rewards for good dogs of every size.",
+    "title": "Dog Biscuits, Cookies & Snacks for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog biscuits, cookies and snacks in Memphis at UnSaid Memories — crunchy rewards for good dogs of every size.",
     "h1": "Dog Biscuits, Cookies & Snacks for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The treat jar is the heart of the kitchen — and biscuits are its classic currency. This is the crunchy-reward collection: oven-baked biscuits in every size from training nibs to big-dog bones, sandwich cookies with creamy centers dogs lose their minds over, and savory snack mixes for variety. Browse Dog Treats & Chews for soft and chewy alternatives. Biscuit-buying basics: size the biscuit to the dog — a Great Dane biscuit is a choking hazard for a Yorkie — and read calorie counts, since \"just one more biscuit\" adds up fast for small dogs. Crunchy biscuits double as mild dental helpers thanks to the abrasive texture. Keep the jar full but the portions sensible. Store biscuits airtight and away from humidity; stale biscuits lose their crunch and your dog's interest. For the streamlined biscuit wall, see Dog Biscuits & Cookies, and for soft-textured rewards, Soft & Chewy Dog Treats. A biscuit tucked into a puzzle toy turns an ordinary reward into ten minutes of happy problem-solving."
@@ -15382,8 +15382,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-bones-chew",
     "type": "subcategory",
-    "title": "Dog Bones & Chew for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog bones and chew treats in Memphis at All About Pawz — satisfying chews for dogs who love to gnaw.",
+    "title": "Dog Bones & Chew for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog bones and chew treats in Memphis at UnSaid Memories — satisfying chews for dogs who love to gnaw.",
     "h1": "Dog Bones & Chew for Dogs in Memphis, TN",
     "copyParagraphs": [
       "For the dedicated gnawer, nothing beats settling in with a good bone — it's meditation with flavor. This bone-focused collection highlights the chew experience: flavor-infused synthetic bones that last for weeks, edible bone-shaped chews for dogs that like to finish what they start, and variety packs so you can discover your dog's favorite. See the full bone range at Dog Bones & Chews and Dog Treats & Chews. Chew-session rules: supervise, match bone size and hardness to your dog's jaw strength, and retire any chew that's worn down to a gulpable nub. Edible bones count toward daily calories; synthetic ones don't but need regular inspection. Give chews after exercise when your dog is calm — an over-aroused dog chews recklessly and breaks things faster. For the single-ingredient classic, see Bully Sticks for Dogs, and for rawhide-style options, Alternative Rawhide for Dogs. Offer chews on a washable mat to protect floors, and pick up the chew whenever you leave the room."
@@ -15425,8 +15425,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-bones-chews",
     "type": "subcategory",
-    "title": "Dog Bones & Chews for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog bones and chews in Memphis at All About Pawz — natural bones and long-lasting chews for happy gnawers.",
+    "title": "Dog Bones & Chews for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog bones and chews in Memphis at UnSaid Memories — natural bones and long-lasting chews for happy gnawers.",
     "h1": "Dog Bones & Chews for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Some dogs are bone dogs — it's in the DNA, and the right bone channels that ancient urge safely. This collection spans the bone and chew spectrum: marrow-filled natural bones, smoked and roasted bones for flavor, durable synthetic bones for aggressive chewers, and chew assortments for variety seekers. Explore Dog Treats & Chews for the whole department. Bone safety is non-negotiable: never feed cooked bones that splinter — choose appropriately sized raw-style or synthetic options — supervise every session, and discard any bone that wears small enough to swallow. Match bone hardness to chew strength; an over-hard bone can crack teeth in power chewers. When in doubt, press your thumbnail into the chew — if it doesn't give slightly, it's too hard for aggressive chewers. For single-ingredient favorites, see Bully Sticks for Dogs, and for the streamlined bone wall, Dog Bones & Chew. Store natural bones in a cool, dry spot and discard any that develop an off smell, since freshness affects both safety and appeal. Rotate between two or three chew types across the week to keep your dedicated gnawer from getting bored."
@@ -15464,8 +15464,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-ice-cream-treats",
     "type": "subcategory",
-    "title": "Dog Ice Cream Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog ice cream treats in Memphis at All About Pawz — frozen dog-safe desserts perfect for hot Memphis summers.",
+    "title": "Dog Ice Cream Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog ice cream treats in Memphis at UnSaid Memories — frozen dog-safe desserts perfect for hot Memphis summers.",
     "h1": "Dog Ice Cream Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When Memphis hits 95 degrees, your dog deserves something cold too — and dog ice cream delivers the joy without the dairy disaster. These frozen treats are formulated for canine digestion: lactose-conscious bases, dog-safe flavors like peanut butter, bacon, and vanilla, and portioned cups or lickable formats perfect for porch season. Browse Dog Treats & Chews for year-round treats. Summer-serving tips: these are treats, not meals — serve as an occasional cooldown within daily treat calories — and never share human ice cream, which packs lactose, sugar, and sometimes xylitol, all bad news for dogs. Freeze a stuffed toy with the ice cream inside for a long-lasting enrichment session. Serve in the shade and keep sessions short; even dog-safe frozen treats are rich, and too much too fast upsets stomachs. Cool down further with hydration-adjacent picks and everyday rewards at Soft & Chewy Dog Treats and Dog Biscuits, Cookies & Snacks. Keep a few cups in the freezer from May through September so you're always ready for a heat-wave cooldown."
@@ -15503,8 +15503,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-training-treats",
     "type": "subcategory",
-    "title": "Dog Training Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy dog training treats in Memphis at All About Pawz — small, soft, high-value rewards that make training click.",
+    "title": "Dog Training Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy dog training treats in Memphis at UnSaid Memories — small, soft, high-value rewards that make training click.",
     "h1": "Dog Training Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Great training runs on great currency — and the right training treat is small, soft, smelly, and gone in one gulp. Training treats are engineered for repetition: pea-sized soft morsels dogs swallow without breaking focus, high-value flavors like real chicken and liver for difficult lessons, and low-calorie options for long sessions. Explore Dog Treats & Chews for the full treat lineup. The trainer's formula: tiny and soft beats big and crunchy (a dog crunching a biscuit isn't watching you), reserve the highest-value treats for the hardest behaviors, and subtract training calories from meals — a hundred reps adds up. Keep a pouch on you; timing beats quantity. End every session on a success, even a simple known cue, so your dog finishes feeling like a genius. Level up sessions with puzzle rewards from Interactive & Treat Dispensing Dog Toys and technique guidance at Bark Solutions for Dog Training. Vary your reward delivery between hand, toss, and scatter so your dog stays engaged and guessing during every session."
@@ -15542,8 +15542,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-training-treats-2",
     "type": "subcategory",
-    "title": "Dog Training Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog training treats in Memphis at All About Pawz — high-value, low-calorie rewards for every training goal.",
+    "title": "Dog Training Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog training treats in Memphis at UnSaid Memories — high-value, low-calorie rewards for every training goal.",
     "h1": "Dog Training Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Every breakthrough — the first solid recall, the loose-leash walk, the calm greeting — was paid for in tiny treats. This training-treat collection is organized around training realities: high-value soft rewards for difficult new behaviors, low-calorie options for marathon sessions and weight-watching dogs, and lickable and squeeze-tube formats for reactive dogs that need distance rewarding. Start at Dog Training Treats for the main wall and Dog Treats & Chews for everything. Training economics: the harder the behavior, the better the treat — save the jackpot rewards for recall and reactivity work, use everyday kibble-grade rewards for known cues, and always reduce meal portions on heavy training days. Timing and value beat volume. For reactive dogs, practice at distances where your dog can still think, rewarding calm observation before triggers get close. Build your technique with Bark Solutions for Dog Training and keep sessions engaging with Interactive & Treat Dispensing Dog Toys. End each session with a jackpot of three treats in a row so your dog finishes training on a high note."
@@ -15585,8 +15585,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/dog-treat-deals",
     "type": "subcategory",
-    "title": "Dog Treat Deals for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop dog treat deals in Memphis at All About Pawz — discounted treats, bulk bags and bonus packs for savvy shoppers.",
+    "title": "Dog Treat Deals for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop dog treat deals in Memphis at UnSaid Memories — discounted treats, bulk bags and bonus packs for savvy shoppers.",
     "h1": "Dog Treat Deals for Dogs in Memphis, TN",
     "copyParagraphs": [
       "The treat jar empties fast in a training household — deals keep it full without the guilt. This is the value corner of the treat aisle: discounted bags and boxes, bulk and bonus packs that cut the per-treat cost, multipack bundles for multi-dog homes, and clearance finds on customer favorites. Start at Dog Treats & Chews for full-price new arrivals. Deal strategy that works: stock up on the staples your dog burns through daily (training treats, dental chews), check expiration dates on clearance, and buy bulk only on treats you know your dog loves — a great deal on a rejected flavor is no deal. Rotate stock so nothing goes stale. Calculate the per-treat or per-ounce cost before celebrating a \"deal\" — bonus packs aren't always cheaper than the regular size on sale. Pair savings with toy bargains at Dog Toy Deals and everyday value in Dog Biscuits, Cookies & Snacks. Split bulk bags with a fellow dog parent to lock in the savings without risking staleness."
@@ -15624,8 +15624,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/freeze-dried-dog-treats",
     "type": "subcategory",
-    "title": "Freeze-Dried Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy freeze-dried dog treats in Memphis at All About Pawz — single-ingredient raw nutrition in a convenient treat.",
+    "title": "Freeze-Dried Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy freeze-dried dog treats in Memphis at UnSaid Memories — single-ingredient raw nutrition in a convenient treat.",
     "h1": "Freeze-Dried Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "All the appeal of raw, none of the thawing — freeze-drying locks in nutrition and aroma while keeping treats shelf-stable. These single-ingredient or limited-ingredient treats start as raw meat, organs, or fish, then get freeze-dried into lightweight, intensely flavored morsels dogs find irresistible. Perfect as high-value training rewards or meal toppers. Browse Dog Treats & Chews for more. What to know: single-ingredient labels make these ideal for elimination diets and allergy-prone dogs, and the concentrated nutrition means a little goes a long way — break large pieces for training to stretch the bag. Store sealed; moisture is the enemy of crisp freeze-dried texture. Because they're so aromatic, freeze-dried treats also work beautifully for scent games and nose-work beginners. Compare raw-adjacent nutrition in Wet Dog Food feeding guides and pair with training sessions using Dog Training Treats. Crumble a few pieces over a new food during diet transitions to coax hesitant eaters through the switch."
@@ -15663,8 +15663,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/freeze-dried-dog-treats-2",
     "type": "subcategory",
-    "title": "Freeze-Dried dog treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop freeze-dried dog treats in Memphis at All About Pawz — raw-inspired single-ingredient rewards dogs love.",
+    "title": "Freeze-Dried dog treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop freeze-dried dog treats in Memphis at UnSaid Memories — raw-inspired single-ingredient rewards dogs love.",
     "h1": "Freeze-Dried dog treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "When a dog needs the highest-value reward in the room, freeze-dried delivers — the concentrated aroma of real raw ingredients stops even distracted dogs mid-thought. This collection leans into the premium side: single-protein freeze-dried bites for allergy-conscious dogs, organ-meat varieties packed with nutrients, and crumble-able toppers that turn ordinary kibble into a feast. See the main freeze-dried wall at Freeze-Dried Dog Treats and Dog Treats & Chews. Premium-treat pointers: single-protein options simplify elimination diets beautifully, and because these are nutrient-dense, a little goes far — use them as toppers and jackpot rewards rather than bulk treats. Keep bags sealed against humidity. Crumble toppers over food work wonders for dogs that eat around their medication or need enticing after illness. Explore raw-adjacent feeding in our wet-vs-dry resources and boost everyday meals with nutrition from Shop Dog Food By Dietary Preference. Rehydrate a few pieces with warm water for senior dogs that prefer softer textures but still love big flavor."
@@ -15702,8 +15702,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/grain-free-dog-treats",
     "type": "subcategory",
-    "title": "Grain Free Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy grain free dog treats in Memphis at All About Pawz — treats that match your dog's grain-free diet perfectly.",
+    "title": "Grain Free Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy grain free dog treats in Memphis at UnSaid Memories — treats that match your dog's grain-free diet perfectly.",
     "h1": "Grain Free Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "If your dog eats grain-free, the treats should match — a grain-filled biscuit undermines the whole approach. Grain-free treats skip wheat, corn, and soy in favor of alternative bases like chickpea, sweet potato, and tapioca, with real meat as the star. They come in crunchy, soft, and jerky textures so the grain-free dog never gets bored. Explore Dog Treats & Chews for the complete treat department. Consistency tips: match treats to the diet philosophy for dogs with genuine grain sensitivities, but remember most dogs digest grains fine — grain-free is a choice, not a requirement — and check that the treat's protein source aligns with any limited-ingredient plan. Keep treats under 10% of daily calories regardless. For training, break larger grain-free biscuits into pea-sized pieces rather than buying a separate product. Complete the grain-free pantry with Shop Dog Food By Dietary Preference and protein-forward picks at Jerky Dog Treats. Double-check the full ingredient list even on grain-free labels, since some recipes sneak in grain-derived flavorings."
@@ -15741,8 +15741,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/highly-digestible-rawhide-for-dogs",
     "type": "subcategory",
-    "title": "Highly Digestible Rawhide for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy highly digestible rawhide for dogs in Memphis at All About Pawz — rawhide chews designed to break down safely.",
+    "title": "Highly Digestible Rawhide for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy highly digestible rawhide for dogs in Memphis at UnSaid Memories — rawhide chews designed to break down safely.",
     "h1": "Highly Digestible Rawhide for Dogs in Memphis, TN",
     "copyParagraphs": [
       "For the dog that loves traditional rawhide, the highly digestible version keeps the chew they crave with a safer breakdown. These rawhide chews are processed for easier digestion — thinner, more uniform hides and enzymatic treatments that help them soften and pass rather than swelling — in rolls, braids, and retriever sticks. Browse Dog Treats & Chews for alternatives. Honest guidance: \"highly digestible\" is an improvement, not a free pass — always supervise rawhide chewing, choose chews sized so your dog can't swallow large pieces, and remove the chew when it gets small enough to gulp. Dogs with sensitive stomachs or a history of blockages should stick to non-rawhide options. Offer rawhide after a meal rather than on an empty stomach; a full dog chews more leisurely and swallows less aggressively. Compare with fully rawhide-free picks at Alternative Rawhide for Dogs and long-lasting naturals like Bully Sticks for Dogs. Choose rawhide made in facilities with clear quality standards, and skip products with vague sourcing on the label."
@@ -15780,8 +15780,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/jerky-dog-treats",
     "type": "subcategory",
-    "title": "Jerky Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy jerky dog treats in Memphis at All About Pawz — real-meat jerky strips dogs find impossible to resist.",
+    "title": "Jerky Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy jerky dog treats in Memphis at UnSaid Memories — real-meat jerky strips dogs find impossible to resist.",
     "h1": "Jerky Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Few things motivate a dog like the smell of real meat — and jerky treats bottle exactly that. These dried-meat strips and bites lead with protein: chicken, beef, turkey, duck, and salmon jerky, from single-ingredient purist recipes to tender multi-protein blends. Tearable textures make portioning easy. Explore Dog Treats & Chews for the whole treat wall. Jerky-buying essentials: read the ingredient panel and sourcing — U.S.-sourced, minimal-ingredient jerky is the gold standard after past import concerns — and break strips into training-sized pieces rather than feeding whole, since jerky is calorie-dense. These are high-value rewards; use them for recall and tough lessons. Reseal the bag tightly after every use; jerky hardens quickly in air and loses the tender texture dogs love. For everyday training volume, see Dog Training Treats, and for raw-style nutrition, Freeze-Dried Dog Treats. Tear jerky into pea-sized bits for training sessions so one strip stretches across an entire lesson."
@@ -15819,8 +15819,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/prescription-dog-treats",
     "type": "subcategory",
-    "title": "Prescription Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy prescription dog treats in Memphis at All About Pawz — vet-formulated treats compatible with therapeutic diets.",
+    "title": "Prescription Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy prescription dog treats in Memphis at UnSaid Memories — vet-formulated treats compatible with therapeutic diets.",
     "h1": "Prescription Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "A therapeutic diet only works if the treats match — one wrong biscuit can undo a carefully balanced plan. Prescription treats are formulated to complement veterinary diets: low-fat options for pancreatitis-prone dogs, kidney-friendly recipes with controlled phosphorus, urinary-care treats with balanced minerals, and hypoallergenic treats built on hydrolyzed protein. Browse Dog Treats & Chews for standard treats. Critical note: these treats are designed to pair with specific veterinary diets, so confirm with your vet that the treat matches your dog's prescribed food — and have your vet's authorization ready, since some require it. They make training and rewarding possible without breaking the diet. Keep a dedicated treat pouch for prescription treats so well-meaning family members don't slip the wrong biscuit. Pair with the matching nutrition at Veterinary Diet Dog Food and condition-specific options in Shop Dog Food By Health Condition. Bring the treat bag to vet appointments so your vet can confirm it still matches the current diet plan."
@@ -15858,8 +15858,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/puppy-treats",
     "type": "subcategory",
-    "title": "Puppy Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy puppy treats in Memphis at All About Pawz — tiny, tasty rewards made for training and growing puppies.",
+    "title": "Puppy Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy puppy treats in Memphis at UnSaid Memories — tiny, tasty rewards made for training and growing puppies.",
     "h1": "Puppy Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Puppyhood is one long training montage — and tiny treats are the fuel. Puppy treats are built for little mouths and big learning curves: soft, pea-sized morsels for house-training rewards, DHA-enriched bites that support brain development, and gentle recipes formulated for sensitive baby-dog stomachs. Explore Dog Treats & Chews as they graduate to adult rewards. Puppy-treat principles: keep them tiny (a puppy doing fifty reps doesn't need fifty full-size biscuits), choose soft textures that don't interrupt the training flow, and factor treat calories into daily food — puppies grow fast, but overfeeding still counts. Deliver the treat within two seconds of the behavior you want; puppies connect dots fast but only briefly. Pair with the right playthings from Puppy Toys and graduate to technique with Dog Training Treats as skills advance. Keep a treat pouch by the door for the first months; house-training rewards work best when they're instant. Pair each outdoor success with an immediate treat and praise; puppies house-train fastest when the reward is unmistakable."
@@ -15897,8 +15897,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/soft-chewy-dog-treats",
     "type": "subcategory",
-    "title": "Soft & Chewy Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Buy soft and chewy dog treats in Memphis at All About Pawz — tender treats perfect for seniors, puppies and picky dogs.",
+    "title": "Soft & Chewy Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Buy soft and chewy dog treats in Memphis at UnSaid Memories — tender treats perfect for seniors, puppies and picky dogs.",
     "h1": "Soft & Chewy Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Not every dog wants a workout with their treat — seniors with tender mouths, puppies with baby teeth, and picky eaters all prefer the soft stuff. Soft and chewy treats deliver big flavor in tender textures: moist training morsels, soft jerky-style strips, chewy stars and bites in meaty flavors, and easy-to-break pieces for portioning. Browse Dog Treats & Chews for crunchy alternatives. Why soft wins for many dogs: tender treats get eaten fast (no crunching, no crumbs, no lost focus during training), they're kinder to aging teeth, and picky dogs rarely refuse them. Check moisture content and reseal bags tightly — soft treats dry out fast in Memphis air. For seniors, warm the treat briefly in your hand; the released aroma often tempts fading appetites. For senior-specific nutrition alongside, see Shop Dog Food By Life Stage, and for training-sized soft rewards, Dog Training Treats. Squeeze the bag to check freshness before buying; soft treats should give slightly, never feel rock-hard."
@@ -15936,8 +15936,8 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/shop/dog/treats-chews/soft-chewy-dog-treats-2",
     "type": "subcategory",
-    "title": "Soft & Chewy Dog Treats for Dogs | All About Pawz – Memphis",
-    "metaDescription": "Shop soft and chewy dog treats in Memphis at All About Pawz — moist, flavorful bites for dogs who prefer tender treats.",
+    "title": "Soft & Chewy Dog Treats for Dogs | UnSaid Memories – Memphis",
+    "metaDescription": "Shop soft and chewy dog treats in Memphis at UnSaid Memories — moist, flavorful bites for dogs who prefer tender treats.",
     "h1": "Soft & Chewy Dog Treats for Dogs in Memphis, TN",
     "copyParagraphs": [
       "Texture matters as much as flavor — and for dogs that turn up their noses at crunchy biscuits, soft and chewy is the answer. This tender-treat collection emphasizes variety within the soft spectrum: bacon and cheese flavored chews, soft-baked training bites, moist meaty centers, and limited-ingredient soft options for sensitive dogs. Compare with our main soft wall at Soft & Chewy Dog Treats and the department at Dog Treats & Chews. Choosing within soft treats: look for resealable packaging (soft treats stale quickly once opened), match flavor intensity to your dog's pickiness level, and break larger chews for small dogs or training reps. For dogs with dental work or missing teeth, soft treats keep rewarding possible without discomfort. Soft treats also hide pills brilliantly for dogs that defeat Dog Pill Capsules alternatives. Round out the pantry with Puppy Treats for young dogs and Jerky Dog Treats for meaty variety. For multi-dog homes, keep notes on which flavors each dog prefers so treat time never sparks a rivalry."
@@ -15983,7 +15983,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/signup",
     "type": "landing",
-    "title": "Sign Up | All About Pawz",
+    "title": "Sign Up | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Create Your Account",
     "copyParagraphs": [
@@ -15997,7 +15997,7 @@ export const SHOP_SEO_COPY: SeoCopyBlock[] = [
   {
     "path": "/sitemap",
     "type": "landing",
-    "title": "Sitemap | All About Pawz",
+    "title": "Sitemap | UnSaid Memories",
     "metaDescription": "(none — noindex)",
     "h1": "Every Page, One Place",
     "copyParagraphs": [

@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
         unitPrice: fmt(r.unitPrice),
         total: fmt(r.totalPrice),
       })),
-      paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.aapawz.com"}/pay/invoice/${inv.id}`,
+      paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.unsaidmemories.com"}/pay/invoice/${inv.id}`,
       isReminder,
     });
 

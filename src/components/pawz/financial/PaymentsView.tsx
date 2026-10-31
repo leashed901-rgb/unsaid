@@ -320,7 +320,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({ onNavigateSection, o
             td{padding:6px 0;border-bottom:1px solid #eee} .total{font-weight:700;font-size:16px;border-top:2px solid #111}
           `,
           bodyHtml: `
-            <h1>All About Pawz</h1><div class="meta">Payment Receipt</div>
+            <h1>UnSaid Memories</h1><div class="meta">Payment Receipt</div>
             <table>
               <tr><td>Receipt #</td><td style="text-align:right">${esc(r.paymentNumber)}</td></tr>
               ${r.customerName ? `<tr><td>Customer</td><td style="text-align:right">${esc(r.customerName)}</td></tr>` : ''}
@@ -329,7 +329,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({ onNavigateSection, o
               <tr><td>Status</td><td style="text-align:right">${esc(r.status)}</td></tr>
               <tr class="total"><td>Amount</td><td style="text-align:right">${esc(fmtMoney(Number(r.amount)))}</td></tr>
             </table>
-            <div class="meta">aapawz.com · Thank you!</div>`,
+            <div class="meta">unsaidmemories.com · Thank you!</div>`,
         });
         setActionMsg(ok ? `Receipt ${r.paymentNumber} ready.` : 'Pop-ups are blocked — allow pop-ups for this site to print receipts.');
       } else {

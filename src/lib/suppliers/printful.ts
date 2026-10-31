@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // suppliers/printful.ts — Printful API client.
 //
-// Skeleton copied from AAPAWZ src/lib/suppliers/cj.ts discipline:
+// Skeleton copied from UnSaid Memories src/lib/suppliers/cj.ts discipline:
 //   • Env-gated config; every method throws PrintfulNotConfiguredError BEFORE
 //     any network call when unconfigured — no fake success anywhere.
 //   • 1 request/second spacing across the process.

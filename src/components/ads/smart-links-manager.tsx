@@ -108,7 +108,7 @@ export function SmartLinksManager() {
               <input className={inputCls} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Spring pre-save" />
             </FormField>
             <FormField label="Destination URL" description="Where the fan lands — a booking page, a pre-save page, your storefront.">
-              <input className={inputCls} value={form.destination_url} onChange={(e) => setForm({ ...form, destination_url: e.target.value })} placeholder="https://aapawz.com/book" />
+              <input className={inputCls} value={form.destination_url} onChange={(e) => setForm({ ...form, destination_url: e.target.value })} placeholder="https://unsaidmemories.com/book" />
             </FormField>
             <Button onClick={create} disabled={saving || !form.title || !form.destination_url || !form.campaign_id}>
               {saving ? "Creating…" : "Create link"}

@@ -51,7 +51,7 @@ export async function POST() {
       metadata: { ad_account_id: account.id, source: "ads_billing_payment_methods" },
       // UNSAID SDK NOTE (transplant lane 2): Unsaid's stripe@23 types dropped
       // payment_method_types (the Stripe API still accepts it); the cast
-      // keeps AAPawZ's runtime params byte-identical.
+      // keeps UnSaid Memories's runtime params byte-identical.
     } as any);
     if (!intent.client_secret) {
       return NextResponse.json({ error: "We couldn't start card setup." }, { status: 500 });

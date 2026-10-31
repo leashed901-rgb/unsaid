@@ -6,7 +6,7 @@ import SettingsForm from "@/components/admin/SettingsForm";
 
 export const dynamic = "force-dynamic";
 
-/** System → Operations Settings (tree 8.3, adapted from AAPAWZ's booking
+/** System → Operations Settings (tree 8.3, adapted from UnSaid Memories's booking
  *  rules to a print-on-demand operation): fulfillment defaults, order
  *  SLA, rush policy — plus the live shipping profiles orders price from. */
 export default async function OperationsPage() {

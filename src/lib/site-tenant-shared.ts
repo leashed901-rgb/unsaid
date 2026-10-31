@@ -12,7 +12,7 @@
 // re-exports all of this).
 // ---------------------------------------------------------------------------
 
-// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): AAPawZ hardcoded its
+// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): UnSaid Memories hardcoded its
 // master tenant UUID here. Unsaid resolves its one tenant from the
 // environment — the same variables Unsaid's admin gate reads
 // (lib/admin/gate.ts PLATFORM_TENANT_ID). Every importer of this

@@ -1,4 +1,4 @@
-// Support Desk data layer — adapted from AAPAWZ src/lib/support/* (33 files,
+// Support Desk data layer — adapted from UnSaid Memories src/lib/support/* (33 files,
 // branch 10-28-2026) collapsed into one server module over the same tables
 // Unsaid's tenant already carries: support_tickets owns ONE conversation
 // (crm_conversations/crm_messages via conversation_id); every mutation writes

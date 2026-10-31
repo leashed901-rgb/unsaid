@@ -292,7 +292,7 @@ export default function VideoSettingsPage() {
                 meeting.started, meeting.ended, and recording.completed, and paste this URL as
                 the event notification endpoint:
               </p>
-              <p className="font-mono text-sm mt-2 select-all break-all">https://aapawz.com/api/telemed/video/events</p>
+              <p className="font-mono text-sm mt-2 select-all break-all">https://unsaidmemories.com/api/telemed/video/events</p>
               <p className="text-xs text-muted-foreground mt-2">
                 Zoom validates the URL when you save it. The Secret Token Zoom shows on that same
                 Event Subscriptions page goes into the secret token field above — that token is

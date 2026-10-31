@@ -9,7 +9,7 @@ import { SITE_URL } from "../../site-url"
 const GIFT_CARDS_PORTAL = `${BRAND.portalUrl}?redirect=${encodeURIComponent("/customer/orders/gift-cards")}`
 
 const cardBlock = (cardNumber: string, amount: string, designUrl?: string | null) => `
-  ${designUrl ? `<img src="${esc(designUrl)}" width="512" alt="All About Pawz gift card" style="display:block;width:100%;max-width:512px;height:auto;margin:0 auto 18px;border-radius:14px;"/>` : ""}
+  ${designUrl ? `<img src="${esc(designUrl)}" width="512" alt="UnSaid Memories gift card" style="display:block;width:100%;max-width:512px;height:auto;margin:0 auto 18px;border-radius:14px;"/>` : ""}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#ffffff;border:1px solid #e7e5e4;border-radius:12px;">
     <tr><td align="center" style="padding:22px 16px;">
       <div style="font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.28em;color:#ea580c;text-transform:uppercase;">Gift card value</div>
@@ -32,7 +32,7 @@ export function giftCardDeliveryHtml(d: GiftCardDeliveryData): string {
     preheader: `${d.senderName} sent you a ${d.amount} gift card.`,
     nav: true,
     body: [
-      heroBand("A gift for you", `${esc(d.senderName)} sent you a gift card`, `Good for grooming and shop purchases at All About Pawz.`),
+      heroBand("A gift for you", `${esc(d.senderName)} sent you a gift card`, `Good for grooming and shop purchases at UnSaid Memories.`),
       `<div style="height:26px"></div>`,
       eyebrow(d.recipientName ? `For ${esc(d.recipientName)}` : "Your gift"),
       h1(`Treat your pet to something special`),
@@ -43,7 +43,7 @@ export function giftCardDeliveryHtml(d: GiftCardDeliveryData): string {
       p(`Sign in with this email address and your card appears in your account.`, { muted: true, small: true, center: true }),
       button(`${SITE_URL}/book/appointment`, "Book an appointment", { tone: "ink" }),
     ].join(""),
-    reason: `You're receiving this because ${esc(d.senderName)} sent you an All About Pawz gift card.`,
+    reason: `You're receiving this because ${esc(d.senderName)} sent you an UnSaid Memories gift card.`,
   })
 }
 
@@ -71,7 +71,7 @@ export function giftCardPurchaseHtml(d: GiftCardPurchaseData): string {
       button(GIFT_CARDS_PORTAL, "View in my account"),
       p(`Sign in with this email address to see the card under your account.`, { muted: true, small: true, center: true }),
     ].join(""),
-    reason: `You're receiving this receipt because you purchased an All About Pawz gift card.`,
+    reason: `You're receiving this receipt because you purchased an UnSaid Memories gift card.`,
   })
 }
 
@@ -99,20 +99,20 @@ export interface GiftCardReminderData {
 
 export function giftCardReminderHtml(d: GiftCardReminderData): string {
   return frame({
-    preheader: `You still have ${d.balance} on your All About Pawz gift card.`,
+    preheader: `You still have ${d.balance} on your UnSaid Memories gift card.`,
     nav: true,
     body: [
       eyebrow("Gift card reminder"),
       h1(`Don't forget your ${esc(d.balance)}`),
       p(d.recipientName ? `Hi ${esc(d.recipientName)},` : `Hi there,`),
-      p(`You still have <strong>${esc(d.balance)}</strong> on your All About Pawz gift card. It never hurts to treat your pet.`),
+      p(`You still have <strong>${esc(d.balance)}</strong> on your UnSaid Memories gift card. It never hurts to treat your pet.`),
       cardBlock(d.cardNumber, d.balance),
       ...(d.expiresAt ? [noteBox(`This card expires on <strong>${esc(d.expiresAt)}</strong>.`)] : []),
       p(`Show this number at checkout in the salon, at 699 Waring Rd, Memphis, TN 38122.`),
       button(GIFT_CARDS_PORTAL, "Check my balance"),
       button(`${SITE_URL}/book/appointment`, "Book an appointment", { tone: "ink" }),
     ].join(""),
-    reason: `You're receiving this because you have an All About Pawz gift card with a remaining balance.`,
+    reason: `You're receiving this because you have an UnSaid Memories gift card with a remaining balance.`,
   })
 }
 

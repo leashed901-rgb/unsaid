@@ -4,9 +4,9 @@
 // Source of truth: the erp_* operational tables (erp_orders, erp_order_lines,
 // erp_fulfillment_orders/lines, erp_shipments, erp_return_authorizations,
 // erp_inventory_*) plus the storefront commerce pair (orders / order_items)
-// that the Printful push reads. Adapted from AAPAWZ src/lib/admin/orders.ts +
+// that the Printful push reads. Adapted from UnSaid Memories src/lib/admin/orders.ts +
 // src/lib/orders/lifecycle.ts (state machine, ship-to parsing, event logging)
-// with AAPAWZ's commerce_* tables replaced by Unsaid's erp_* schema.
+// with UnSaid Memories's commerce_* tables replaced by Unsaid's erp_* schema.
 //
 // Discipline carried over:
 //   • Every status change writes an erp_order_status_history row.
@@ -59,7 +59,7 @@ export const ORDER_VIEWS: Record<string, { label: string; statuses: string[] | n
   delivered: { label: "Delivered", statuses: ["delivered"] },
 };
 
-// ── Ship-to parsing (from AAPAWZ lifecycle.ts, verbatim logic) ──────────────
+// ── Ship-to parsing (from UnSaid Memories lifecycle.ts, verbatim logic) ──────────────
 
 export type ShipTo = { name: string; street1: string; city: string; state: string; zip: string; country: string };
 
@@ -541,7 +541,7 @@ export async function createShipmentLabel(input: {
 }) {
   const sb = db();
   // One label per fulfillment unless explicitly replaced — a second buy would
-  // overwrite tracking the business already paid for (AAPAWZ label rule).
+  // overwrite tracking the business already paid for (UnSaid Memories label rule).
   const { data: existing } = await sb.from("erp_shipments").select("id, tracking_number")
     .eq("fulfillment_id", input.fulfillmentId).eq("tenant_id", TENANT_ID).limit(1);
   if (existing?.length) throw new Error(`fulfillment already has a label (tracking ${existing[0].tracking_number})`);

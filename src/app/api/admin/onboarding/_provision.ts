@@ -277,7 +277,7 @@ export async function sendDecisionEmail(opts: {
   const name = opts.name || "there";
   const copy: Record<string, { subject: string; heading: string; paragraphs: string[] }> = {
     needs_info: {
-      subject: "We need a little more information — All About Pawz",
+      subject: "We need a little more information — UnSaid Memories",
       heading: "A quick update on your application",
       paragraphs: [
         `Hi ${esc(name)} — your ${esc(opts.typeLabel)} application is in review, and we need a bit more information before we can finish.`,
@@ -285,7 +285,7 @@ export async function sendDecisionEmail(opts: {
       ],
     },
     rejected: {
-      subject: "Your All About Pawz application",
+      subject: "Your UnSaid Memories application",
       heading: "An update on your application",
       paragraphs: [
         `Hi ${esc(name)} — thank you for applying as a ${esc(opts.typeLabel)} partner. After review, we're unable to approve your application at this time.`,
@@ -294,14 +294,14 @@ export async function sendDecisionEmail(opts: {
       ],
     },
     approved: {
-      subject: "Your All About Pawz application is approved",
+      subject: "Your UnSaid Memories application is approved",
       heading: "You're approved!",
       paragraphs: [
         `Hi ${esc(name)} — good news: your ${esc(opts.typeLabel)} application has been approved. We're setting up your account now — you'll get a sign-in invitation at this email address.`,
       ],
     },
     activated: {
-      subject: "Your All About Pawz account is active",
+      subject: "Your UnSaid Memories account is active",
       heading: "Your account is live",
       paragraphs: [
         `Hi ${esc(name)} — your ${esc(opts.typeLabel)} account is now active. Sign in with this email address to reach your portal.`,
@@ -309,24 +309,24 @@ export async function sendDecisionEmail(opts: {
       ],
     },
     restricted: {
-      subject: "Your All About Pawz account has been restricted",
+      subject: "Your UnSaid Memories account has been restricted",
       heading: "Account restricted",
       paragraphs: [
         `Hi ${esc(name)} — your ${esc(opts.typeLabel)} account has been restricted${opts.reason ? `: ${esc(opts.reason)}` : ""}. Reply to this email and we'll work through what is needed to restore full access.`,
       ],
     },
     suspended: {
-      subject: "Your All About Pawz account has been suspended",
+      subject: "Your UnSaid Memories account has been suspended",
       heading: "Account suspended",
       paragraphs: [
         `Hi ${esc(name)} — your ${esc(opts.typeLabel)} account has been suspended${opts.reason ? `: ${esc(opts.reason)}` : ""}. Please contact us to resolve this.`,
       ],
     },
     offboarded: {
-      subject: "Your All About Pawz partner account has been closed",
+      subject: "Your UnSaid Memories partner account has been closed",
       heading: "Account closed",
       paragraphs: [
-        `Hi ${esc(name)} — your ${esc(opts.typeLabel)} partner account has been closed${opts.reason ? `: ${esc(opts.reason)}` : ""}. Thank you for your time with All About Pawz.`,
+        `Hi ${esc(name)} — your ${esc(opts.typeLabel)} partner account has been closed${opts.reason ? `: ${esc(opts.reason)}` : ""}. Thank you for your time with UnSaid Memories.`,
       ],
     },
   };
@@ -348,7 +348,7 @@ export async function sendDecisionEmail(opts: {
         eyebrowText: "Application update",
         heading: c.heading,
         paragraphs: c.paragraphs,
-        note: "— The All About Pawz partnerships team",
+        note: "— The UnSaid Memories partnerships team",
       }),
     });
     return !!r.ok;

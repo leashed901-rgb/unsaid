@@ -2,7 +2,7 @@
 
 /* Admin → Franchise → Signup: onboard a new franchise shop.
  * One form → POST /api/admin/franchise/signup creates the franchise tenant
- * (child of the All About Pawz master), franchise record, agreement, primary
+ * (child of the UnSaid Memories master), franchise record, agreement, primary
  * location, franchise-owner portal user, and sends the invite email.
  */
 
@@ -114,7 +114,7 @@ export default function FranchiseSignupPage() {
       <h1 className="text-2xl font-bold">Franchise Signup</h1>
       <p className="text-sm text-muted-foreground mt-1 mb-6">
         Onboard a new franchise shop. This creates their tenant, business record, agreement,
-        primary location, and owner login — all under the All About Pawz master tenant.
+        primary location, and owner login — all under the UnSaid Memories master tenant.
       </p>
 
       {error && (

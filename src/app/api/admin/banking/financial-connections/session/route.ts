@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
         [tenant],
       );
       const customer = await stripe.customers.create({
-        name: nameRows[0]?.value_text || "All About Pawz",
+        name: nameRows[0]?.value_text || "UnSaid Memories",
         description: "Financial Connections account holder for admin banking",
         metadata: { tenant_id: tenant, purpose: "financial_connections" },
       });

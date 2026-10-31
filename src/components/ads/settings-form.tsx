@@ -141,7 +141,7 @@ export function AccountSettingsForm({ kind }: { kind: SettingsKind }) {
               <input className={inputCls} value={String(doc.default_cta ?? "")} onChange={(e) => set("default_cta", e.target.value)} />
             </FormField>
             <FormField label="Landing domain" description="The domain your campaign destination URLs normally point at.">
-              <input className={inputCls} value={String(doc.landing_domain ?? "")} onChange={(e) => set("landing_domain", e.target.value)} placeholder="aapawz.com" />
+              <input className={inputCls} value={String(doc.landing_domain ?? "")} onChange={(e) => set("landing_domain", e.target.value)} placeholder="unsaidmemories.com" />
             </FormField>
             <div className="grid grid-cols-2 gap-4">
               <FormField label="UTM source">
@@ -156,7 +156,7 @@ export function AccountSettingsForm({ kind }: { kind: SettingsKind }) {
         {kind === "branding" && (
           <>
             <FormField label="Brand name shown on ads">
-              <input className={inputCls} value={String(doc.brand_name ?? "")} onChange={(e) => set("brand_name", e.target.value)} placeholder="All About Pawz" />
+              <input className={inputCls} value={String(doc.brand_name ?? "")} onChange={(e) => set("brand_name", e.target.value)} placeholder="UnSaid Memories" />
             </FormField>
             <FormField label="Logo URL">
               <input className={inputCls} value={String(doc.logo_url ?? "")} onChange={(e) => set("logo_url", e.target.value)} placeholder="https://…" />

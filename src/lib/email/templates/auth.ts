@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // Supabase Auth email templates (paste into Supabase Dashboard →
-// Authentication → Email Templates). Built on the All About Pawz design
+// Authentication → Email Templates). Built on the UnSaid Memories design
 // system so every system email looks like the brand.
 //
 // These use GoTrue's handlebar variables — they MUST stay exactly as-is:
@@ -16,7 +16,7 @@ function authFrame(body: string, preheader: string): string {
   return frame({
     preheader,
     body,
-    reason: `You're receiving this email because an All About Pawz account action was requested.`,
+    reason: `You're receiving this email because an UnSaid Memories account action was requested.`,
   })
 }
 
@@ -28,12 +28,12 @@ export function confirmSignupHtml(): string {
       eyebrow("Welcome to the family"),
       h1(`Confirm your email`),
       tagline(),
-      p(`You're one click away from your All About Pawz account. Confirming this address unlocks your customer portal — book appointments, manage your pets, and keep your whole grooming history in one place.`),
+      p(`You're one click away from your UnSaid Memories account. Confirming this address unlocks your customer portal — book appointments, manage your pets, and keep your whole grooming history in one place.`),
       button(`{{ .ConfirmationURL }}`, `Confirm my email`),
       linkFallback(`{{ .ConfirmationURL }}`),
-      noteBox(`Didn't create an account with All About Pawz? Just ignore this email — no account is confirmed until you click.`),
+      noteBox(`Didn't create an account with UnSaid Memories? Just ignore this email — no account is confirmed until you click.`),
     ].join(""),
-    `One click to activate your All About Pawz account`
+    `One click to activate your UnSaid Memories account`
   )
 }
 
@@ -45,13 +45,13 @@ export function inviteUserHtml(): string {
   return authFrame(
     [
       eyebrow("You're invited"),
-      h1(`Join the All About Pawz portal`),
+      h1(`Join the UnSaid Memories portal`),
       p(`The salon team has set up a portal account for you. Accept your invitation below, choose a password, and you're in — your pets, appointments, and grooming records will be waiting for you.`),
       button(`{{ .ConfirmationURL }}`, `Accept & set password`),
       linkFallback(`{{ .ConfirmationURL }}`),
       noteBox(`This invitation is single-use and expires in 24 hours. If it has expired, ask the salon to resend it — takes seconds.`),
     ].join(""),
-    `Your All About Pawz portal invitation is ready`
+    `Your UnSaid Memories portal invitation is ready`
   )
 }
 
@@ -60,14 +60,14 @@ export function magicLinkHtml(): string {
     [
       eyebrow("Your sign-in code"),
       h1(`Here's your one-time code`),
-      p(`Enter this code in the All About Pawz portal to sign in. It expires in 10 minutes and can only be used once.`),
-      otpCode(`{{ .Token }}`, `Only you and All About Pawz can see this code — we'll never ask for it by phone.`),
+      p(`Enter this code in the UnSaid Memories portal to sign in. It expires in 10 minutes and can only be used once.`),
+      otpCode(`{{ .Token }}`, `Only you and UnSaid Memories can see this code — we'll never ask for it by phone.`),
       `<div style="text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.18em;color:#78716c;margin:24px 0 0;">— OR —</div>`,
       button(`{{ .ConfirmationURL }}`, `Sign in with one click`),
       linkFallback(`{{ .ConfirmationURL }}`, `Or paste this sign-in link into your browser:`),
       noteBox(`Didn't try to sign in? Ignore this email — the code expires on its own.`),
     ].join(""),
-    `Your All About Pawz one-time sign-in code`
+    `Your UnSaid Memories one-time sign-in code`
   )
 }
 
@@ -76,7 +76,7 @@ export function changeEmailHtml(): string {
     [
       eyebrow("Verify your new email"),
       h1(`Confirm your new email address`),
-      p(`You asked to change the email on your All About Pawz account. Confirm below and we'll finish the switch.`),
+      p(`You asked to change the email on your UnSaid Memories account. Confirm below and we'll finish the switch.`),
       detailsCard("Change requested", [
         { label: "New email", value: `{{ .NewEmail }}` },
         { label: "Sent to", value: `{{ .Email }}` },
@@ -85,7 +85,7 @@ export function changeEmailHtml(): string {
       linkFallback(`{{ .ConfirmationURL }}`),
       noteBox(`Didn't request this change? Reset your password from the sign-in page or call the salon at ${BRAND.phone} so we can secure your account.`, "brick"),
     ].join(""),
-    `Confirm your new All About Pawz email address`
+    `Confirm your new UnSaid Memories email address`
   )
 }
 
@@ -99,7 +99,7 @@ export function resetPasswordHtml(): string {
       linkFallback(`{{ .ConfirmationURL }}`),
       noteBox(`This reset link expires in 60 minutes. ${EXPIRY_NOTE}`),
     ].join(""),
-    `Your All About Pawz password reset link`
+    `Your UnSaid Memories password reset link`
   )
 }
 
@@ -108,19 +108,19 @@ export function reauthenticationHtml(): string {
     [
       eyebrow("Quick security check"),
       h1(`Confirm it's really you`),
-      p(`You're making a sensitive change to your All About Pawz account. Confirm below within the next few minutes to continue — or enter your one-time code where the portal asks for it.`),
+      p(`You're making a sensitive change to your UnSaid Memories account. Confirm below within the next few minutes to continue — or enter your one-time code where the portal asks for it.`),
       otpCode(`{{ .Token }}`, `Use this code if the portal asks you to verify.`),
       button(`{{ .ConfirmationURL }}`, `Verify it's me`),
       linkFallback(`{{ .ConfirmationURL }}`),
       noteBox(EXPIRY_NOTE),
     ].join(""),
-    `Verify it's you — All About Pawz security check`
+    `Verify it's you — UnSaid Memories security check`
   )
 }
 
 // ---- Security notification templates ------------------------------------------
 
-const SECURITY_REASON = `You're receiving this security notification because you have an All About Pawz account.`
+const SECURITY_REASON = `You're receiving this security notification because you have an UnSaid Memories account.`
 
 function securityFrame(body: string, preheader: string): string {
   return frame({ preheader, body, reason: SECURITY_REASON })
@@ -146,14 +146,14 @@ export function passwordChangedHtml(): string {
   return securityFrame(
     [
       securityHead(`Your password was changed`),
-      p(`Your All About Pawz account password was just updated. You're all signed in and set — this is just a heads-up for your records.`),
+      p(`Your UnSaid Memories account password was just updated. You're all signed in and set — this is just a heads-up for your records.`),
       detailsCard("What changed", [
         { label: "Changed", value: "Account password" },
         { label: "Action needed", value: "None — informational" },
       ], { tone: "brick" }),
       ifNotYou(),
     ].join(""),
-    `Your All About Pawz password was changed`
+    `Your UnSaid Memories password was changed`
   )
 }
 
@@ -161,14 +161,14 @@ export function emailAddressChangedHtml(): string {
   return securityFrame(
     [
       securityHead(`Your email address was changed`),
-      p(`The sign-in email on your All About Pawz account was changed. Going forward, use the new address below to sign in — this notice went to both addresses for your security.`),
+      p(`The sign-in email on your UnSaid Memories account was changed. Going forward, use the new address below to sign in — this notice went to both addresses for your security.`),
       detailsCard("What changed", [
         { label: "New sign-in email", value: `{{ .NewEmail }}` },
         { label: "Action needed", value: "None — informational" },
       ], { tone: "brick" }),
       ifNotYou(),
     ].join(""),
-    `Your All About Pawz email address was changed`
+    `Your UnSaid Memories email address was changed`
   )
 }
 
@@ -176,14 +176,14 @@ export function phoneNumberChangedHtml(): string {
   return securityFrame(
     [
       securityHead(`Your phone number was changed`),
-      p(`The phone number on your All About Pawz account was updated.`),
+      p(`The phone number on your UnSaid Memories account was updated.`),
       detailsCard("What changed", [
         { label: "New phone number", value: `{{ .NewPhone }}` },
         { label: "Action needed", value: "None — informational" },
       ], { tone: "brick" }),
       ifNotYou(),
     ].join(""),
-    `Your All About Pawz phone number was changed`
+    `Your UnSaid Memories phone number was changed`
   )
 }
 
@@ -191,7 +191,7 @@ export function signInMethodLinkedHtml(): string {
   return securityFrame(
     [
       securityHead(`A sign-in method was linked`),
-      p(`A new sign-in method (such as Google or Apple sign-in) was linked to your All About Pawz account. You can now use it to sign in alongside your email and password.`),
+      p(`A new sign-in method (such as Google or Apple sign-in) was linked to your UnSaid Memories account. You can now use it to sign in alongside your email and password.`),
       detailsCard("What changed", [
         { label: "Change", value: "New sign-in method linked" },
         { label: "Action needed", value: "None — informational" },
@@ -206,7 +206,7 @@ export function signInMethodRemovedHtml(): string {
   return securityFrame(
     [
       securityHead(`A sign-in method was removed`),
-      p(`A sign-in method (such as Google or Apple sign-in) was removed from your All About Pawz account. Your email and password continue to work as always.`),
+      p(`A sign-in method (such as Google or Apple sign-in) was removed from your UnSaid Memories account. Your email and password continue to work as always.`),
       detailsCard("What changed", [
         { label: "Change", value: "Sign-in method removed" },
         { label: "Action needed", value: "None — informational" },
@@ -221,7 +221,7 @@ export function mfaAddedHtml(): string {
   return securityFrame(
     [
       securityHead(`Two-factor authentication added`),
-      p(`Multi-factor authentication (MFA) was added to your All About Pawz account. From now on, signing in asks for your password plus a second step — a little extra work for a lot more safety.`),
+      p(`Multi-factor authentication (MFA) was added to your UnSaid Memories account. From now on, signing in asks for your password plus a second step — a little extra work for a lot more safety.`),
       detailsCard("What changed", [
         { label: "Change", value: "MFA enabled" },
         { label: "Action needed", value: "None — informational" },
@@ -237,7 +237,7 @@ export function mfaRemovedHtml(): string {
   return securityFrame(
     [
       securityHead(`Two-factor authentication removed`),
-      p(`Multi-factor authentication (MFA) was removed from your All About Pawz account. Signing in now only asks for your password.`),
+      p(`Multi-factor authentication (MFA) was removed from your UnSaid Memories account. Signing in now only asks for your password.`),
       detailsCard("What changed", [
         { label: "Change", value: "MFA removed" },
         { label: "Action needed", value: "None — informational" },

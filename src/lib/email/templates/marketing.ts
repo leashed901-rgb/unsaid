@@ -41,7 +41,7 @@ export function couponMailerHtml(d: CouponMailerData): string {
       ),
       p(`Questions? Just reply to this email — it comes straight to the salon.`, { muted: true, small: true }),
     ].join(""),
-    reason: `You're receiving this because you opted in to news and offers from All About Pawz.`,
+    reason: `You're receiving this because you opted in to news and offers from UnSaid Memories.`,
   })
 }
 
@@ -80,10 +80,10 @@ export function newsletterConfirmationHtml(confirmUrl: string): string {
     body: [
       eyebrow("Newsletter"),
       h1("Confirm your subscription"),
-      p("You asked to join the All About Pawz newsletter — new products, grooming tips, and exclusive offers for your furry family. Tap the button below to confirm your subscription. You're not on the list until you do."),
+      p("You asked to join the UnSaid Memories newsletter — new products, grooming tips, and exclusive offers for your furry family. Tap the button below to confirm your subscription. You're not on the list until you do."),
       button(confirmUrl, "Confirm your subscription"),
       p("If you didn't sign up, just ignore this email — the request goes nowhere and you won't be subscribed or emailed again about it."),
     ].join(""),
-    reason: "You're receiving this because this address was entered on the All About Pawz newsletter signup.",
+    reason: "You're receiving this because this address was entered on the UnSaid Memories newsletter signup.",
   })
 }

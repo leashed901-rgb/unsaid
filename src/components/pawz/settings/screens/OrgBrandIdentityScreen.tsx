@@ -462,7 +462,7 @@ export const OrgBrandIdentityScreen: React.FC<ScreenProps> = ({
                   <div className="border border-border bg-card p-2 text-center text-[13px] font-semibold tracking-wider uppercase">
                     🐾 ALL ABOUT PAWZ // CONFIRMATION NOTICE
                   </div>
-                  <div className="text-[10px] text-muted-foreground">CUSTOM SENDER SIGNATURE: Concierge Team @ All About Pawz</div>
+                  <div className="text-[10px] text-muted-foreground">CUSTOM SENDER SIGNATURE: Concierge Team @ UnSaid Memories</div>
                 </div>
               </div>
             </div>

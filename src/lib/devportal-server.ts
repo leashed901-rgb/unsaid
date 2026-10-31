@@ -1,11 +1,11 @@
 // Developer portal server helpers (imported from musixkube/devportal and
-// hooked into the All About Pawz database).
+// hooked into the UnSaid Memories database).
 //
 // Identity stays with the platform's Supabase Auth — there is no second
 // users table. On a developer's first dashboard visit we provision:
 //   - a public.developer_profiles row (user_id = the auth user id)
 //   - a public.organizations row bridged to a tenant via tenant_id
-//     (default: the master All About Pawz tenant), linked from the profile
+//     (default: the master UnSaid Memories tenant), linked from the profile
 // API keys created in the dashboard hang off that organization, and the
 // public partner API resolves key -> organization -> tenant_id for scope.
 //
@@ -20,7 +20,7 @@ const SB_URL = (
 ).replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): was AAPawZ's hardcoded
+// UNSAID ADAPTATION (transplant lane 2, 2026-10-30): was UnSaid Memories's hardcoded
 // master tenant UUID; Unsaid resolves its tenant from the environment.
 const MASTER_TENANT_ID = process.env.SUPABASE_TENANT_ID ?? process.env.UNSAID_TENANT_ID ?? "";
 

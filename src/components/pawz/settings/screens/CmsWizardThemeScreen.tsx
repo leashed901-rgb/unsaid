@@ -243,7 +243,7 @@ export const CmsWizardThemeScreen: React.FC<ScreenProps> = ({
               </button>
             </div>
             <div className="bg-primary text-primary-foreground p-2.5 tabular-nums text-[10px] overflow-x-auto select-all">
-              {`<iframe src="https://booking.allaboutpawz.com/embed" width="100%" height="700" frameborder="0" style="border:1px solid #000;"></iframe>`}
+              {`<iframe src="https://booking.unsaidmemories.com/embed" width="100%" height="700" frameborder="0" style="border:1px solid #000;"></iframe>`}
             </div>
           </div>
         </div>

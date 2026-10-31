@@ -37,7 +37,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
               {/* Storefront / Location Thumbnail */}
               <div className="w-full sm:w-44 h-32 overflow-hidden shrink-0 border border-border relative bg-muted/40">
                 <img
-                  alt="Storefront - All About Pawz"
+                  alt="Storefront - UnSaid Memories"
                   className="w-full h-full object-cover object-center grayscale contrast-125"
                   src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=400&q=80"
                 />
@@ -49,7 +49,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
               {/* Business Details & Contact */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-base font-semibold uppercase tracking-tight text-foreground">All About Pawz</h4>
+                  <h4 className="text-base font-semibold uppercase tracking-tight text-foreground">UnSaid Memories</h4>
                   <span className="inline-flex items-center px-2 py-0.5 text-[10px] tabular-nums font-semibold uppercase bg-muted/40 text-foreground border border-border">
                     Active
                   </span>
@@ -63,7 +63,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
                   </div>
                   <div className="flex items-center gap-2 text-foreground">
                     <Mail className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
-                    <span>info@allaboutpawz.com</span>
+                    <span>info@unsaidmemories.com</span>
                   </div>
                   <div className="flex items-center gap-2 text-foreground">
                     <MapPin className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />

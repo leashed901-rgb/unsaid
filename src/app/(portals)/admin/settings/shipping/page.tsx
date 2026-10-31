@@ -112,7 +112,7 @@ function ReturnAddressSection() {
           No ZIP saved yet — USPS and Shippo will refuse labels for this shop's orders until one is added.
         </p>
       )}
-      <TextField label="Name / business" value={addr.name} onChange={set('name')} placeholder="All About Pawz" />
+      <TextField label="Name / business" value={addr.name} onChange={set('name')} placeholder="UnSaid Memories" />
       <TextField label="Street" value={addr.street} onChange={set('street')} placeholder="699 Waring Rd" />
       <div className="grid grid-cols-2 gap-4">
         <TextField label="City" value={addr.city} onChange={set('city')} placeholder="Memphis" />

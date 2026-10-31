@@ -512,9 +512,9 @@ export const SHOP_NAV_CATEGORIES = SHOP_NAV_TAXONOMY.flatMap(animal =>
       href: subcategoryPath(animal.slug, dept.slug, sub.slug),
     })),
     images: [
-      { src: "/Shop/heroes/beagle.jpeg", alt: `${dept.name} — All About Pawz`, href: departmentPath(animal.slug, dept.slug) },
-      { src: "/Shop/heroes/cocker-spaniel.jpeg", alt: `${dept.name} — All About Pawz`, href: departmentPath(animal.slug, dept.slug) },
-      { src: "/Shop/heroes/pomeranian.jpeg", alt: `${dept.name} — All About Pawz`, href: departmentPath(animal.slug, dept.slug) },
+      { src: "/Shop/heroes/beagle.jpeg", alt: `${dept.name} — UnSaid Memories`, href: departmentPath(animal.slug, dept.slug) },
+      { src: "/Shop/heroes/cocker-spaniel.jpeg", alt: `${dept.name} — UnSaid Memories`, href: departmentPath(animal.slug, dept.slug) },
+      { src: "/Shop/heroes/pomeranian.jpeg", alt: `${dept.name} — UnSaid Memories`, href: departmentPath(animal.slug, dept.slug) },
     ],
   }))
 )

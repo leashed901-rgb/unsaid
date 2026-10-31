@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// UnSaid — cookie consent model (adapted from All About Pawz, 2026-10-30).
+// UnSaid — cookie consent model (adapted from UnSaid Memories, 2026-10-30).
 //
 // One JSON cookie (`unsaid_cookie_consent`) is the single source of truth
 // for the visitor's privacy choices. Everything else derives from it:

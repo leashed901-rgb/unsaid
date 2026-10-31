@@ -10,7 +10,7 @@ import {
 
 /**
  * Gate for the admin surface (/admin pages' data + every /api/admin/*
- * route). Adapted from AAPAWZ src/lib/admin/gate.ts (branch 10-28-2026):
+ * route). Adapted from UnSaid Memories src/lib/admin/gate.ts (branch 10-28-2026):
  * same contract — returns null when the caller may proceed, or a
  * ready-to-return NextResponse denial — with the session verifier
  * swapped from pawz-auth to Unsaid's Supabase Auth (SSR cookies via
@@ -177,7 +177,7 @@ export async function requireAdminApi(): Promise<NextResponse | null> {
 }
 
 /** Admin + a grant at or above `level` on `module`. Platform admins and
- *  portal owners always pass (AAPAWZ semantics). */
+ *  portal owners always pass (UnSaid Memories semantics). */
 export async function requireModuleApi(
   module: ModuleCode,
   level: AccessLevel,
@@ -198,7 +198,7 @@ export async function requireModuleApi(
 /** Page-level helper for server components: the modules this user may
  *  see in the sidebar. null = everything (platform admin / owner), an
  *  empty set = nothing beyond module-less sections. FAIL OPEN on error
- *  (AAPAWZ portal-nav doctrine): returns null when the context can't be
+ *  (UnSaid Memories portal-nav doctrine): returns null when the context can't be
  *  loaded, so a fetch error never locks an admin out of the shell. */
 export async function allowedModulesForShell(): Promise<Set<ModuleCode> | null> {
   try {

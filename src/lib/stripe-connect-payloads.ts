@@ -202,7 +202,7 @@ export function buildDestinationChargeIntentPayload(
     payment_method_types: ["card"],
     application_fee_amount: input.applicationFeeCents,
     transfer_data: { destination: input.destinationAccountId },
-    description: input.description || "All About Pawz — marketplace order",
+    description: input.description || "UnSaid Memories — marketplace order",
     metadata: {
       type: "marketplace_destination_charge",
       tenant_id: input.tenantId,
@@ -249,7 +249,7 @@ export function buildMarketplaceCheckoutSessionPayload(
     payment_intent_data: {
       application_fee_amount: input.applicationFeeCents,
       transfer_data: { destination: input.destinationAccountId },
-      description: input.description || "All About Pawz — marketplace order",
+      description: input.description || "UnSaid Memories — marketplace order",
       metadata: {
         type: "marketplace_destination_charge",
         tenant_id: input.tenantId,

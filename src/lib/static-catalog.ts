@@ -41,7 +41,7 @@
  *      derived children (Babies product types, Business & commercial
  *      families, Framed prints by frame material) attach through
  *      public.product_taxonomy_links (migration 20261030080000,
- *      populated by scripts/classify-taxonomy-links.cjs) — AAPAWZ's
+ *      populated by scripts/classify-taxonomy-links.cjs) — UnSaid Memories's
  *      one-primary + facet-attach model. A linked product keeps its
  *      primary page AND appears on the derived node's page; node
  *      membership = primary category sets + links for the node's

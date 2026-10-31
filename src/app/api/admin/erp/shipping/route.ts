@@ -19,7 +19,7 @@ export async function GET() {
 
 // POST /api/admin/erp/shipping { fulfillmentId, carrier, trackingNumber }
 // Records a purchased label. A fulfillment that already carries a label is
-// refused — a second label would overwrite paid tracking (AAPAWZ label rule).
+// refused — a second label would overwrite paid tracking (UnSaid Memories label rule).
 export async function POST(req: NextRequest) {
   const gate = await requireAdminActor();
   if ("error" in gate) return gate.error;

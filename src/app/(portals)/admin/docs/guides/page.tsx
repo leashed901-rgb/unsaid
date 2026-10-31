@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, ChevronRight } from "lucide-react";
 import { hcAdminDocs } from "@/lib/help-center/data";
 
 export const metadata: Metadata = {
-  title: "Admin Guides | Document Center | All About Pawz",
+  title: "Admin Guides | Document Center | UnSaid Memories",
   description:
     "Operating guides for the admin team: the admin portal, marketplace operations and regulatory compliance duties.",
 };

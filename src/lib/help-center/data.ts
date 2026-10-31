@@ -68,7 +68,7 @@ export interface HCArticle extends HCArticleMeta {
 export const HC_DOMAINS: HCDomainMeta[] = [
   { slug: "help", title: "Help Guides", blurb: "How-to guides for shopping, bookings, selling and partnerships." },
   { slug: "legal", title: "Legal & Policies", blurb: "Binding, versioned policies by audience." },
-  { slug: "operations", title: "Staff Operations", blurb: "Back-of-house guides for the All About Pawz team." },
+  { slug: "operations", title: "Staff Operations", blurb: "Back-of-house guides for the UnSaid Memories team." },
 ];
 
 export const HC_DOMAIN_BY_SLUG = new Map(HC_DOMAINS.map((d) => [d.slug, d]));

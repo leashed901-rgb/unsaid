@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------------
 
 const SALON = {
-  name: "All About Pawz",
+  name: "UnSaid Memories",
   // Owner-confirmed current line (matches design.ts BRAND.phone). Keep the
   // calendar attachment on the same number every other surface shows.
   address: "Memphis, TN",
@@ -117,15 +117,15 @@ export function buildBookingIcs(input: BookingIcsInput): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//All About Pawz//Booking//EN",
+    "PRODID:-//UnSaid Memories//Booking//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${input.bookingId}@aapawz.com`,
+    `UID:${input.bookingId}@unsaidmemories.com`,
     `DTSTAMP:${icsStamp(new Date())}`,
     `DTSTART:${icsStamp(safeStart)}`,
     `DTEND:${icsStamp(end)}`,
-    `SUMMARY:${dog}'s groom — All About Pawz`,
+    `SUMMARY:${dog}'s groom — UnSaid Memories`,
     `LOCATION:${icsEscape(SALON.address)}`,
     `DESCRIPTION:${icsEscape(
       [
@@ -133,14 +133,14 @@ export function buildBookingIcs(input: BookingIcsInput): string {
         input.totalDisplay ? `Total: ${input.totalDisplay}` : "",
         input.balanceDisplay && input.balanceDisplay !== "$0.00" ? `Balance due at the salon: ${input.balanceDisplay}` : "",
         `Questions? ${SALON.phone}`,
-        `Manage: https://www.aapawz.com/customer/appointments`,
+        `Manage: https://www.unsaidmemories.com/customer/appointments`,
       ].filter(Boolean).join("\\n"),
     )}`,
     `STATUS:CONFIRMED`,
     "BEGIN:VALARM",
     "TRIGGER:-PT24H",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${dog}'s groom tomorrow — All About Pawz`,
+    `DESCRIPTION:${dog}'s groom tomorrow — UnSaid Memories`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -154,10 +154,10 @@ export function googleCalendarUrl(input: BookingIcsInput): string | null {
   if (!t) return null
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${input.dogName || "Your pup"}'s groom — All About Pawz`,
+    text: `${input.dogName || "Your pup"}'s groom — UnSaid Memories`,
     dates: `${t.startUtc}/${t.endUtc}`,
     location: SALON.address,
-    details: `${(input.serviceNames.length > 0 ? input.serviceNames : ["Grooming appointment"]).join(" + ")}${input.totalDisplay ? ` — ${input.totalDisplay}` : ""} · Manage: https://www.aapawz.com/customer/appointments`,
+    details: `${(input.serviceNames.length > 0 ? input.serviceNames : ["Grooming appointment"]).join(" + ")}${input.totalDisplay ? ` — ${input.totalDisplay}` : ""} · Manage: https://www.unsaidmemories.com/customer/appointments`,
   })
   return `https://calendar.google.com/calendar/render?${params.toString()}`
 }
@@ -169,7 +169,7 @@ export function outlookCalendarUrl(input: BookingIcsInput): string | null {
   const params = new URLSearchParams({
     path: "/calendar/action/compose",
     rru: "addevent",
-    subject: `${input.dogName || "Your pup"}'s groom — All About Pawz`,
+    subject: `${input.dogName || "Your pup"}'s groom — UnSaid Memories`,
     startdt: t.startUtc,
     enddt: t.endUtc,
     location: SALON.address,

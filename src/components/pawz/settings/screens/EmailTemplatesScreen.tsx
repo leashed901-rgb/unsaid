@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
-// EMAIL TEMPLATE STUDIO — every email All About Pawz sends, one branded
+// EMAIL TEMPLATE STUDIO — every email UnSaid Memories sends, one branded
 // design. Browses the /api/admin/email-templates catalog (35 templates,
 // 8 groups), previews each one pixel-perfect in a sandboxed iframe
 // (desktop 600px / mobile 375px), copies the HTML + subject for pasting
@@ -413,7 +413,7 @@ export const EmailTemplatesScreen: React.FC<ScreenProps> = ({
             Email Template Studio
           </h1>
           <p className="text-[12px] text-muted-foreground max-w-2xl leading-relaxed">
-            Every email All About Pawz sends — one branded design. Preview each template on desktop
+            Every email UnSaid Memories sends — one branded design. Preview each template on desktop
             or mobile, copy the HTML + subject for the Supabase dashboard, and send test emails
             through the live pipeline.
           </p>

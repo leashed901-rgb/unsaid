@@ -29,7 +29,7 @@ const PLATFORM_TENANT_ID = getTenantId();
 //      the server computes shipping; the client only picks method ids.
 //   4. Create orders row (status=pending_payment) incl. shipping_cost, and
 //      order_items rows carrying design_publication_id +
-//      design_file_snapshot_url (the AAPAWZ pattern: full line data is
+//      design_file_snapshot_url (the UnSaid Memories pattern: full line data is
 //      persisted server-side before the Stripe object exists; the webhook
 //      re-resolves everything from the order, never from Stripe metadata).
 //   5. Persist order_shipping_estimates with the customer's selections.

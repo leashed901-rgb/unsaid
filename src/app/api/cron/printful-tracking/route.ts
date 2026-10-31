@@ -8,7 +8,7 @@ export const maxDuration = 300;
 // GET /api/cron/printful-tracking — CRON_SECRET-gated tracking sync.
 // Polls Printful for open fulfillments and applies shipped effects
 // (fulfillment tracking + ERP order status + history). Pattern copied from
-// AAPAWZ's cron routes (cj-inventory / cj tracking sync).
+// UnSaid Memories's cron routes (cj-inventory / cj tracking sync).
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get("authorization") || "";

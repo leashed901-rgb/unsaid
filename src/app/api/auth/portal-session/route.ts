@@ -16,7 +16,7 @@ import { inFlightApplicationForUser } from "@/lib/onboarding/application-status"
 // ===========================================================================
 // GET /api/auth/portal-session — the (portals) shell's session check.
 //
-// This route existed in AAPawZ and the imported admin layout's
+// This route existed in UnSaid Memories and the imported admin layout's
 // useSessionQuery fetches it on every mount, but the wholesale import
 // never carried it (Lane 2 traced API imports from routes, and this one
 // is fetched by a client hook). Its absence 404'd the session check, the

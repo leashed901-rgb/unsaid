@@ -167,7 +167,7 @@ export async function POST(req: NextRequest) {
           dueDate: inv.due_date ? String(inv.due_date).slice(0, 10) : null,
           notes: inv.notes || null,
           lineItems: [],
-          paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.aapawz.com"}/pay/invoice/${id}`,
+          paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.unsaidmemories.com"}/pay/invoice/${id}`,
           isReminder: false,
         });
         const result = await sendEmail({

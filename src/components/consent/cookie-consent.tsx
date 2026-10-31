@@ -1,7 +1,7 @@
 "use client";
 
 // ---------------------------------------------------------------------------
-// UnSaid: Cookie Notice (adapted from All About Pawz CookieConsent,
+// UnSaid: Cookie Notice (adapted from UnSaid Memories CookieConsent,
 // 2026-10-30; copy rewritten in plain words for UnSaid).
 //
 // Bottom-bar panel: Customize (granular toggles inline) / Essential Only /

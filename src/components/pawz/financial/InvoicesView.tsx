@@ -21,7 +21,7 @@ import {
 } from '@/hooks/admin/useActions';
 
 // ============================================================================
-// InvoicesView — REAL billing surface for All About Pawz Admin OS.
+// InvoicesView — REAL billing surface for UnSaid Memories Admin OS.
 //
 // Replaces the 1130-line mock with the genuine order-to-cash write path:
 //   • GET /api/admin/invoices            → list (with line items + customer)
@@ -1116,7 +1116,7 @@ async function printInvoice(inv: Invoice) {
       .meta{display:flex;justify-content:space-between;margin-top:24px;font-size:12px;color:#666}
     `,
     bodyHtml: `
-    <h1>All About Pawz</h1><h2>Invoice ${escapeHtml(inv.number)}</h2>
+    <h1>UnSaid Memories</h1><h2>Invoice ${escapeHtml(inv.number)}</h2>
     <table><thead><tr><th>Description</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit</th><th style="text-align:right">Total</th></tr></thead><tbody>${items}</tbody></table>
     <table class="totals">
       <tr><td>Subtotal</td><td style="text-align:right">${fmt(inv.subtotal, inv.currency)}</td></tr>
@@ -1125,7 +1125,7 @@ async function printInvoice(inv: Invoice) {
       <tr class="balance"><td>Balance due</td><td style="text-align:right">${fmt(inv.balanceDue, inv.currency)}</td></tr>
     </table>
     <div class="meta"><div>Issued ${dateStr(inv.createdAt)}</div><div>Status: ${escapeHtml(inv.status)}</div></div>
-    <div style="margin-top:24px;font-size:12px;color:#888">All About Pawz · aapawz.com</div>`,
+    <div style="margin-top:24px;font-size:12px;color:#888">UnSaid Memories · unsaidmemories.com</div>`,
   });
   if (!ok) alert('Pop-ups are blocked — allow pop-ups for this site to print invoices.');
 }

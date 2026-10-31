@@ -4,22 +4,6 @@ import { repo } from "./repo"
 import { SITE_URL } from "./site-url"
 import { BRAND, detailsCard, eyebrow, frame, h1, p, pawDivider, taglineFlourish, esc } from "./email/design"
 import {
-  bookingConfirmedHtml,
-  bookingRequestHtml,
-  appointmentReminderHtml,
-  appointmentCanceledHtml,
-  appointmentRescheduledHtml,
-  abandonedBookingHtml,
-  consultationRequestHtml,
-  preCheckInReceivedHtml,
-  type AppointmentData,
-  type BookingRequestData,
-  type CanceledData,
-  type RescheduledData,
-  type AbandonedData,
-  type ConsultationData,
-} from "./email/templates/appointments"
-import {
   paymentConfirmationHtml,
   abandonedCartHtml,
   orderConfirmationHtml,
@@ -44,13 +28,9 @@ import {
 } from "./email/templates/accounts"
 import { enrollmentWelcomeHtml, classReminderHtml, completionCongratulationsHtml } from "./email/templates/learning"
 import {
-  bookingNotificationHtml,
-  consultationNotificationHtml,
   enrollmentNotificationHtml,
-  preCheckInNotificationHtml,
   orderNotificationHtml,
   subscriptionNotificationHtml,
-  ageLabel,
 } from "./email/templates/internal"
 import { getTemplateDef } from "./email/templates"
 import { isCustomerFacingTemplate, recordCustomerNotification } from "./customer-notifications"
@@ -65,7 +45,7 @@ import { resolveTenantId } from "@/lib/tenant-id";
 // falling back to RESEND_API_KEY in the server environment for the master
 // tenant. No Edge Function. No secrets panel.
 //
-// Every template renders through src/lib/email/design.ts — the All About Pawz
+// Every template renders through src/lib/email/design.ts — the UnSaid Memories
 // branded frame — so nothing plain-text or "single box" ever leaves the salon.
 //
 // RESEND TEMPLATES (owner rule): when the app's template key is mapped in
@@ -89,16 +69,16 @@ function resendForKey(apiKey: string): Resend {
   return c
 }
 
-const DEFAULT_FROM = "All About Pawz <notifications@confirmation.aapawz.com>"
+const DEFAULT_FROM = "UnSaid Memories <notifications@confirmation.unsaidmemories.com>"
 
 // Where every salon alert lands (booking requests with the exact services,
 // subscription events, shop orders — the owner's inbox ruling). The
 // destination is a SETTING (cms_global_content `alert_email`, default
-// booking@aapawz.com) so the owner can re-route the inbox from the admin
+// booking@unsaidmemories.com) so the owner can re-route the inbox from the admin
 // Analytics screen without a deploy; the master toggle `alerts_enabled`
 // (default on) silences every salon alert at once. Customer-facing
 // recipients are NEVER routed through this helper — only the salon copies.
-const DEFAULT_SALON_ALERT_TO = "booking@aapawz.com"
+const DEFAULT_SALON_ALERT_TO = "booking@unsaidmemories.com"
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 type SalonAlertSettings = { email: string; enabled: boolean }
@@ -354,10 +334,6 @@ function firstNameOf(fullName?: string | null): string {
   return String(fullName || "").trim().split(/\s+/)[0] || ""
 }
 
-function refOf(id?: string): string | undefined {
-  return id ? `BK-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}` : undefined
-}
-
 // ---------------------------------------------------------------------------
 // Senders — one per business email. Every one renders the branded templates.
 // ---------------------------------------------------------------------------
@@ -368,261 +344,10 @@ export async function sendCustomerWelcome(customer: { id: string; firstName: str
     customerId: customer.id,
     to: customer.email,
     template: "customer_welcome",
-    subject: "Welcome to All About Pawz",
+    subject: "Welcome to UnSaid Memories",
     html: customerWelcomeHtml({ firstName }),
     variables: toResendVariables({ firstName }),
   })
-}
-
-// ---- Booking request received — the "We got it" lane ----------------------------
-// Fires at checkout submission (before payment): the customer gets the
-// request-received design; the salon gets the internal notification with
-// the FULL intake — dog details, priced service lines, promo, notes — so
-// the salon can run the day from the inbox (owner direction).
-
-export async function sendBookingRequest(b: {
-  customerId?: string; ownerName: string; dogName?: string | null; service: string
-  size?: string | null; date?: string | null; time?: string | null; email?: string | null
-  phone?: string | null; notes?: string | null; bookingId?: string
-  itemLines?: string[]; total?: string
-  /** Full intake — dog facts captured during booking. */
-  breed?: string | null; weightLbs?: string | number | null; birthDate?: string | null
-  promoCode?: string | null; pointsRedeemed?: number | null
-  /** The deposit as the tenant's booking rule charges it ("$25.00
-   *  deposit") — the request email names the real amount, or none. */
-  depositLabel?: string | null
-}) {
-  const customerEmail = b.email
-  const age = ageLabel(b.birthDate || undefined)
-  const data: BookingRequestData = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service,
-    date: b.date || "Date to be confirmed",
-    time: b.time || undefined,
-    bookingRef: refOf(b.bookingId),
-    breed: b.breed || undefined,
-    weight: b.weightLbs != null ? String(b.weightLbs) : undefined,
-    age,
-    size: b.size || undefined,
-    itemLines: b.itemLines,
-    total: b.total,
-    depositLabel: b.depositLabel ?? null,
-  }
-
-  if (customerEmail) {
-    await sendEmail({
-      customerId: b.customerId,
-      to: customerEmail,
-      template: "booking_request",
-      subject: b.dogName
-        ? `We got it — ${b.dogName}'s appointment request is in`
-        : "We got it — your appointment request is in",
-      html: bookingRequestHtml(data),
-      variables: toResendVariables({ ...data }),
-      relatedBookingId: b.bookingId,
-    })
-  }
-
-  const salonTo = await salonAlertTo()
-  if (salonTo) {
-    const notifyData = {
-      ownerName: b.ownerName,
-      dogName: b.dogName || undefined,
-      service: b.service,
-      size: b.size || undefined,
-      date: b.date || undefined,
-      time: b.time || undefined,
-      email: customerEmail || "",
-      phone: b.phone || "",
-      notes: b.notes || undefined,
-      bookingRef: refOf(b.bookingId),
-      breed: b.breed || undefined,
-      weight: b.weightLbs != null ? String(b.weightLbs) : undefined,
-      age,
-      itemLines: b.itemLines,
-      promoCode: b.promoCode || undefined,
-      pointsRedeemed: b.pointsRedeemed || undefined,
-      total: b.total,
-    }
-    await sendEmail({
-      customerId: b.customerId,
-      to: salonTo,
-      template: "booking_notification",
-      subject: `New appointment request — ${b.ownerName}${b.dogName ? ` (${b.dogName})` : ""}${b.date ? ` · ${b.date}${b.time ? ` ${b.time}` : ""}` : ""}`,
-      html: bookingNotificationHtml(notifyData),
-      variables: toResendVariables(notifyData),
-      relatedBookingId: b.bookingId,
-    })
-  }
-}
-
-export async function sendBookingConfirmation(b: {
-  customerId?: string; ownerName: string; dogName?: string | null; service: string
-  size?: string | null; date?: string | null; time?: string | null; email?: string | null
-  phone?: string | null; notes?: string | null; bookingId?: string
-  breed?: string | null; weightLbs?: string | number | null; birthDate?: string | null
-  itemLines?: string[]; promoCode?: string | null; pointsRedeemed?: number | null; total?: string
-  /** Payment facts when the confirmation follows a payment (deposit or
-   *  paid-in-full) — rendered as a “Your payment” card. `deposit` is the
-   *  deposit amount actually collected, when this payment was the deposit. */
-  payment?: { items: string[]; total: string; paid: string; balance: string; deposit?: string }
-}) {
-  const customerEmail = b.email
-  const age = ageLabel(b.birthDate || undefined)
-  // The pre check-in invitation rides the confirmation only when the
-  // questionnaire isn't already done — read the booking's own record
-  // rather than guessing (a customer who finished the steps in the
-  // post-booking dialog is never asked twice).
-  let preCheckInComplete = false
-  if (b.bookingId) {
-    const bk: any = await repo.get("bookings", b.bookingId)
-    preCheckInComplete = !!bk?.questionnaireJson
-  }
-  const data: AppointmentData = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service,
-    size: b.size || undefined,
-    date: b.date || "Date to be confirmed",
-    time: b.time || undefined,
-    notes: b.notes || undefined,
-    bookingRef: refOf(b.bookingId),
-    preCheckInComplete,
-    payment: b.payment,
-  }
-
-  if (customerEmail) {
-    // The .ics attachment — Google/Apple/Outlook recognize the email as a
-    // calendar event and offer to save the appointment.
-    const { buildBookingIcs } = await import("@/lib/booking/ics")
-    const icsContent = buildBookingIcs({
-      bookingId: b.bookingId || `booking-${Date.now()}`,
-      dogName: b.dogName,
-      serviceNames: [b.service],
-      date: b.date || "",
-      time: b.time || "",
-      durationMinutes: 120,
-      totalDisplay: b.payment?.total,
-      balanceDisplay: b.payment?.balance,
-    })
-    await sendEmail({
-      customerId: b.customerId,
-      to: customerEmail,
-      template: "booking_confirmed",
-      subject: b.dogName ? `${b.dogName}'s appointment is confirmed` : "Your appointment is confirmed",
-      html: bookingConfirmedHtml(data),
-      variables: toResendVariables({ ...data }),
-      relatedBookingId: b.bookingId,
-      attachments: [
-        {
-          filename: "all-about-pawz-appointment.ics",
-          content: Buffer.from(icsContent, "utf8").toString("base64"),
-        },
-      ],
-    })
-  }
-
-  const salonTo = await salonAlertTo()
-  if (salonTo) {
-    const notifyData = {
-      ownerName: b.ownerName,
-      dogName: b.dogName || undefined,
-      service: b.service,
-      size: b.size || undefined,
-      date: b.date || undefined,
-      time: b.time || undefined,
-      email: customerEmail || "",
-      phone: b.phone || "",
-      notes: b.notes || undefined,
-      bookingRef: refOf(b.bookingId),
-      breed: b.breed || undefined,
-      weight: b.weightLbs != null ? String(b.weightLbs) : undefined,
-      age,
-      itemLines: b.itemLines,
-      promoCode: b.promoCode || undefined,
-      pointsRedeemed: b.pointsRedeemed || undefined,
-      total: b.total,
-    }
-    await sendEmail({
-      customerId: b.customerId,
-      to: salonTo,
-      template: "booking_notification",
-      subject: `New booking — ${b.ownerName}${b.dogName ? ` (${b.dogName})` : ""}${b.date ? ` · ${b.date}${b.time ? ` ${b.time}` : ""}` : ""}`,
-      html: bookingNotificationHtml(notifyData),
-      variables: toResendVariables(notifyData),
-      relatedBookingId: b.bookingId,
-    })
-  }
-}
-
-// ---- Pre check-in received (questionnaire completed) ------------------------------
-// Owner direction: EVERYTHING captured flows to the salon inbox. The salon
-// gets every answer (the stylist's pre-visit sheet); the customer gets a
-// short confirmation that identifies the service and date.
-
-export async function sendPreCheckIn(b: {
-  customerId?: string; email?: string | null; ownerName?: string | null
-  dogName?: string | null; service: string; date?: string | null; time?: string | null
-  bookingId?: string
-  answers: {
-    vaccinationsCurrent?: string; sameDayShots?: string; muzzle?: string; sedation?: string
-    healthNotes?: string; groomingGoals?: string; behaviorNotes?: string
-    emergencyName?: string; emergencyPhone?: string; vetName?: string; vetPhone?: string
-    authorize?: boolean
-  }
-}) {
-  // Matting rides inside healthNotes on the wizard flow — surface it as its
-  // own row when it's there.
-  const healthNotes = String(b.answers?.healthNotes || "")
-  const matting = /matted/i.test(healthNotes)
-    ? /will be matted/i.test(healthNotes) ? "yes" : /not matted/i.test(healthNotes) ? "no" : undefined
-    : undefined
-
-  const salonTo = await salonAlertTo()
-  if (salonTo) {
-    const notifyData = {
-      ownerName: b.ownerName || "Customer",
-      email: b.email || "",
-      dogName: b.dogName || undefined,
-      service: b.service,
-      date: b.date || undefined,
-      time: b.time || undefined,
-      bookingRef: refOf(b.bookingId),
-      answers: { ...b.answers, matting },
-    }
-    await sendEmail({
-      customerId: b.customerId,
-      to: salonTo,
-      template: "precheckin_notification",
-      subject: `Pre check-in complete — ${b.ownerName || "Customer"}${b.dogName ? ` (${b.dogName})` : ""}${b.date ? ` · ${b.date}` : ""}`,
-      html: preCheckInNotificationHtml(notifyData),
-      variables: toResendVariables(notifyData),
-      relatedBookingId: b.bookingId,
-    })
-  }
-
-  if (b.email) {
-    const receivedData = {
-      firstName: firstNameOf(b.ownerName) || "there",
-      dogName: b.dogName || undefined,
-      service: b.service,
-      date: b.date || "your appointment",
-      time: b.time || undefined,
-      bookingRef: refOf(b.bookingId),
-    }
-    await sendEmail({
-      customerId: b.customerId,
-      to: b.email,
-      template: "precheckin_received",
-      subject: b.dogName
-        ? `Pre check-in complete — ${b.dogName}'s ${b.service} on ${b.date || "your day"}`
-        : `Pre check-in complete — your ${b.service}`,
-      html: preCheckInReceivedHtml(receivedData),
-      variables: toResendVariables(receivedData),
-      relatedBookingId: b.bookingId,
-    })
-  }
 }
 
 // ---- Salon alerts: shop orders & subscription events (owner direction) ------------
@@ -729,54 +454,6 @@ export async function sendSubscriptionPlanChanged(c: {
   })
 }
 
-export async function sendConsultationRequest(c: {
-  customerId?: string; name: string; dogName?: string | null; breed?: string | null
-  concerns?: string | null; preferredTime?: string | null
-  email?: string | null; phone?: string | null; consultationId?: string
-}) {
-  const customerEmail = c.email
-  const data: ConsultationData = {
-    firstName: firstNameOf(c.name) || "there",
-    dogName: c.dogName || undefined,
-    breed: c.breed || undefined,
-    concerns: c.concerns || undefined,
-    preferredTime: c.preferredTime || undefined,
-  }
-
-  if (customerEmail) {
-    await sendEmail({
-      customerId: c.customerId,
-      to: customerEmail,
-      template: "consultation_request",
-      subject: "We got your consultation request",
-      html: consultationRequestHtml(data),
-      variables: toResendVariables({ ...data }),
-      relatedBookingId: c.consultationId,
-    })
-  }
-  const salonTo = await salonAlertTo()
-  if (salonTo) {
-    const notifyData = {
-      name: c.name,
-      dogName: c.dogName || undefined,
-      breed: c.breed || undefined,
-      concerns: c.concerns || undefined,
-      preferredTime: c.preferredTime || undefined,
-      email: customerEmail || "",
-      phone: c.phone || "",
-    }
-    await sendEmail({
-      customerId: c.customerId,
-      to: salonTo,
-      template: "consultation_notification",
-      subject: `New consultation request — ${c.name}`,
-      html: consultationNotificationHtml(notifyData),
-      variables: toResendVariables(notifyData),
-      relatedBookingId: c.consultationId,
-    })
-  }
-}
-
 export async function sendPaymentReceipt(p: {
   customerId?: string; amount: string; type: string; email?: string; bookingId?: string
   firstName?: string
@@ -829,41 +506,6 @@ export async function sendOrderReceipt(o: {
   })
 }
 
-// ---- Abandoned booking recovery (daily sweep) ---------------------------------
-
-export async function sendAbandonedBooking(b: {
-  customerId?: string; email: string; ownerName?: string; dogName?: string | null
-  service?: string | null; date?: string | null; time?: string | null
-  resumeUrl: string; bookingId?: string
-  /** The deposit as the tenant's booking rule charges it ("$25.00
-   *  deposit") — the recovery email names the real amount, or none. */
-  depositLabel?: string | null
-  /** True when this booking's pre-visit questionnaire is already done —
-   *  the recovery email then invites only the checkout, never both. */
-  preCheckInComplete?: boolean
-}) {
-  const data: AbandonedData = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service || "grooming appointment",
-    date: b.date || "",
-    time: b.time || undefined,
-    resumeUrl: b.resumeUrl,
-    depositLabel: b.depositLabel ?? null,
-    preCheckInComplete: b.preCheckInComplete ?? false,
-  }
-  return sendEmail({
-    customerId: b.customerId,
-    to: b.email,
-    category: "marketing",
-    template: "abandoned_booking",
-    subject: `Finish your booking${b.dogName ? ` — ${b.dogName}'s appointment is saved` : " — your appointment is saved"}`,
-    html: abandonedBookingHtml(data),
-    variables: toResendVariables({ ...data }),
-    relatedBookingId: b.bookingId,
-  })
-}
-
 // ---- Abandoned cart recovery (daily sweep) --------------------------------------
 
 export async function sendAbandonedCart(b: {
@@ -885,87 +527,6 @@ export async function sendAbandonedCart(b: {
     subject: "You left something in your bag — it's saved",
     html: abandonedCartHtml(data),
     variables: toResendVariables(data),
-  })
-}
-
-// ---- Appointment lifecycle ------------------------------------------------------
-
-export async function sendAppointmentReminder(b: {
-  customerId?: string; email: string; ownerName?: string; dogName?: string | null
-  service: string; size?: string | null; date: string; time?: string | null
-  bookingId?: string
-}) {
-  const data = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service,
-    size: b.size || undefined,
-    date: b.date,
-    time: b.time || undefined,
-    bookingRef: refOf(b.bookingId),
-  }
-  return sendEmail({
-    customerId: b.customerId,
-    to: b.email,
-    template: "appointment_reminder",
-    subject: `${b.time ? `${b.time} — ` : ""}${b.dogName ? `${b.dogName}'s groom` : "Your groom"} is almost here`,
-    html: appointmentReminderHtml(data),
-    variables: toResendVariables(data),
-    relatedBookingId: b.bookingId,
-  })
-}
-
-export async function sendAppointmentCanceled(b: {
-  customerId?: string; email: string; ownerName?: string; dogName?: string | null
-  service: string; size?: string | null; date: string; time?: string | null
-  reason?: string | null; canceledBy?: "salon" | "customer"; bookingId?: string
-}) {
-  const data: CanceledData = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service,
-    size: b.size || undefined,
-    date: b.date,
-    time: b.time || undefined,
-    reason: b.reason || undefined,
-    canceledBy: b.canceledBy,
-    bookingRef: refOf(b.bookingId),
-  }
-  return sendEmail({
-    customerId: b.customerId,
-    to: b.email,
-    template: "appointment_canceled",
-    subject: `Your ${b.date} appointment was canceled`,
-    html: appointmentCanceledHtml(data),
-    variables: toResendVariables({ ...data }),
-    relatedBookingId: b.bookingId,
-  })
-}
-
-export async function sendAppointmentRescheduled(b: {
-  customerId?: string; email: string; ownerName?: string; dogName?: string | null
-  service: string; size?: string | null; oldDate: string; oldTime?: string | null
-  date: string; time?: string | null; bookingId?: string
-}) {
-  const data: RescheduledData = {
-    firstName: firstNameOf(b.ownerName) || "there",
-    dogName: b.dogName || undefined,
-    service: b.service,
-    size: b.size || undefined,
-    oldDate: b.oldDate,
-    oldTime: b.oldTime || undefined,
-    date: b.date,
-    time: b.time || undefined,
-    bookingRef: refOf(b.bookingId),
-  }
-  return sendEmail({
-    customerId: b.customerId,
-    to: b.email,
-    template: "appointment_rescheduled",
-    subject: `New time confirmed — ${b.date}${b.time ? ` at ${b.time}` : ""}`,
-    html: appointmentRescheduledHtml(data),
-    variables: toResendVariables({ ...data }),
-    relatedBookingId: b.bookingId,
   })
 }
 
@@ -1006,7 +567,7 @@ export async function sendPortalInvite(opts: {
   return sendEmail({
     to: opts.to,
     template: "team_member_invite",
-    subject: `You're invited — ${opts.role ? opts.role.charAt(0).toUpperCase() + opts.role.slice(1) : "team member"} at All About Pawz`,
+    subject: `You're invited — ${opts.role ? opts.role.charAt(0).toUpperCase() + opts.role.slice(1) : "team member"} at UnSaid Memories`,
     html: teamMemberInviteHtml(inviteData),
     variables: toResendVariables(inviteData),
   })
@@ -1039,7 +600,7 @@ export async function sendPortalWelcome(opts: {
   return sendEmail({
     to: opts.to,
     template: "new_account_created",
-    subject: `Your All About Pawz ${rolePretty} account is ready`,
+    subject: `Your UnSaid Memories ${rolePretty} account is ready`,
     html: newAccountCreatedHtml(accountData),
     variables: toResendVariables(accountData),
   })
@@ -1132,7 +693,7 @@ export async function sendEnrollmentNotification(e: { name?: string; email: stri
     enrolledAt: e.enrolledAt || new Date().toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" }),
   }
   return sendEmail({
-    to: process.env.MANAGEMENT_NOTIFY_EMAIL || "booking@aapawz.com",
+    to: process.env.MANAGEMENT_NOTIFY_EMAIL || "booking@unsaidmemories.com",
     template: "enrollment_notification",
     subject: `New enrollment — ${e.name || e.email}`,
     html: enrollmentNotificationHtml(data),
@@ -1221,22 +782,22 @@ export async function sendSalonMessage(opts: {
   if (paragraphs.length === 0) paragraphs.push("&nbsp;")
   const plain = String(opts.message || "").replace(/<[^>]+>/g, "").slice(0, 90)
   const html = frame({
-    preheader: plain ? `${plain}…` : "A note from All About Pawz.",
+    preheader: plain ? `${plain}…` : "A note from UnSaid Memories.",
     body: [
-      eyebrow("A note from All About Pawz"),
+      eyebrow("A note from UnSaid Memories"),
       h1("Hello from the salon"),
       taglineFlourish(),
       ...paragraphs.map((t) => p(t)),
       pawDivider(),
-      p(`— The All About Pawz family`, { small: true, muted: true, center: true }),
+      p(`— The UnSaid Memories family`, { small: true, muted: true, center: true }),
     ].join(""),
-    reason: `You're receiving this message because you're an All About Pawz customer.`,
+    reason: `You're receiving this message because you're an UnSaid Memories customer.`,
   })
   return sendEmail({
     customerId: opts.customerId,
     to: opts.to,
     template: "salon_message",
-    subject: opts.subject || "A note from All About Pawz",
+    subject: opts.subject || "A note from UnSaid Memories",
     html,
     variables: toResendVariables({ subject: opts.subject, message: opts.message }),
   })
@@ -1264,13 +825,13 @@ export async function sendOrderStatusUpdate(opts: {
       ]),
       p(`Thank you for shopping small — it genuinely means the world to a salon like ours.`, { muted: true, small: true }),
     ].join(""),
-    reason: `You're receiving this because you placed an order at aapawz.com.`,
+    reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
   return sendEmail({
     customerId: opts.customerId,
     to: opts.to,
     template: "order_alert",
-    subject: `Your order ${opts.orderNumber} — All About Pawz`,
+    subject: `Your order ${opts.orderNumber} — UnSaid Memories`,
     html,
     variables: toResendVariables({
       orderNumber: opts.orderNumber,

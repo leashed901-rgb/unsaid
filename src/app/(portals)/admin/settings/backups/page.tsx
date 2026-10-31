@@ -116,7 +116,7 @@ export default function BackupsSettingsPage() {
             your records, in your hands, whenever you need them.
           </p>
           <p className="text-sm">
-            Contact All About Pawz to add backups to your plan. Backups cannot be run until
+            Contact UnSaid Memories to add backups to your plan. Backups cannot be run until
             the add-on is enabled for this shop.
           </p>
         </section>

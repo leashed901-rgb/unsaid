@@ -14,7 +14,7 @@ import {
 // business onboarding case (engine type "franchise" — the Leashed intake)
 // into a live tenant:
 //
-//   tenants row (child of the master tenant, slug drives <slug>.aapawz.com)
+//   tenants row (child of the master tenant, slug drives <slug>.unsaidmemories.com)
 //   + Stripe customer + Leashed subscription ($79/mo doctrine price; the
 //     Stripe price OBJECT is resolved from app_settings — see below)
 //   + sellers row on the CHILD tenant (the marketplace face: catalog items

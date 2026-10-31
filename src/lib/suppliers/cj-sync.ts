@@ -164,7 +164,7 @@ export async function pushCjSupplierOrder(
     ...((row.customer_email || order.customer_email)
       ? { email: String(row.customer_email || order.customer_email).slice(0, 50) }
       : {}),
-    remark: `All About Pawz order ${String(row.order_id)}`,
+    remark: `UnSaid Memories order ${String(row.order_id)}`,
     logisticName: cfg.logisticName,
     fromCountryCode: cfg.fromCountryCode,
     products,
@@ -296,7 +296,7 @@ export async function syncCjSupplierOrderTracking(
       to: row.customer_email,
       template: "order_shipped",
       relatedOrderId: row.order_id,
-      subject: "Your All About Pawz order is on its way",
+      subject: "Your UnSaid Memories order is on its way",
       html: orderShippedHtml({
         firstName: String(row.customer_email).split("@")[0],
         orderNumber: row.order_id,

@@ -27,13 +27,13 @@ export function AuthShell({ badge, title, subtitle, children }: AuthShellProps) 
       <main className="w-full grid grid-cols-1 lg:grid-cols-2 bg-black flex-1">
         {/* LEFT HALF: full image in natural flow */}
         <section
-          aria-label="All About Pawz Presentation"
+          aria-label="UnSaid Memories Presentation"
           className="w-full bg-black flex flex-col items-center justify-start select-none"
         >
           <div className="w-full bg-black flex items-center justify-center">
             <Image
               src="/assets/auth_image.png_2K_202609060354.jpeg"
-              alt="All About Pawz - Luxury Grooming Salon"
+              alt="UnSaid Memories - Luxury Grooming Salon"
               width={1000}
               height={1400}
               priority

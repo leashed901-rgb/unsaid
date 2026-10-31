@@ -4,7 +4,7 @@
 // Admin — Subscription Offers (Sunny, 2026-10-14): the authoring seat
 // for My Subscriptions. "Any subscription I put on the platform" is
 // created here: platform services (shipping, AI services, gift cards,
-// the All About Pawz subscription, anything else) as per-tenant offer
+// the UnSaid Memories subscription, anything else) as per-tenant offer
 // records the admin defines — the platform invents no names, prices,
 // or cadences. Offers are born inactive; activating one publishes it
 // to the My Account catalog of the user types it applies to.
@@ -38,7 +38,7 @@ const CATEGORIES = [
   { id: 'shipping', label: 'Shipping' },
   { id: 'ai_services', label: 'AI Services' },
   { id: 'gift_cards', label: 'Gift Cards' },
-  { id: 'platform', label: 'All About Pawz' },
+  { id: 'platform', label: 'UnSaid Memories' },
   { id: 'other', label: 'Other' },
 ];
 const CADENCES = ['day', 'week', 'month', 'year'];

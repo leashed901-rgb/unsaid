@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     // If no DB templates, return built-in defaults
     if (r.rows.length === 0) {
       return NextResponse.json({ templates: [
-        { id: "ready-pickup", name: "Ready for Pickup", channel: "sms", body: "Hi {customerName}! {petName} is finished and looking fabulous! Ready for pickup at All About Pawz salon." },
+        { id: "ready-pickup", name: "Ready for Pickup", channel: "sms", body: "Hi {customerName}! {petName} is finished and looking fabulous! Ready for pickup at UnSaid Memories salon." },
         { id: "reminder", name: "Appointment Reminder", channel: "sms", body: "Reminder: {petName}'s grooming appointment is scheduled for {date} at {time}. Reply C to confirm." },
         { id: "progress", name: "Progress Update", channel: "sms", body: "Quick update: {petName} is in the bath and doing great! We'll text again when drying and scissor work is complete." },
         { id: "followup", name: "Post-Groom Follow-up", channel: "email", body: "Hi {customerName}! How is {petName} feeling after today's groom? Let us know if you need anything!" },

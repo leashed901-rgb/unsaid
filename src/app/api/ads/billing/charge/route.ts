@@ -198,7 +198,7 @@ export async function POST(req: NextRequest) {
             payment_method: method.provider_ref,
             off_session: true,
             confirm: true,
-            description: `All About Pawz advertising — ${campaign.name}`,
+            description: `UnSaid Memories advertising — ${campaign.name}`,
             metadata: {
               ad_account_id: account.id,
               ad_campaign_id: campaign.campaign_id,
@@ -309,7 +309,7 @@ export async function POST(req: NextRequest) {
             payment_method: method.provider_ref,
             off_session: true,
             confirm: true,
-            description: `All About Pawz advertising — ${campaign.name}`,
+            description: `UnSaid Memories advertising — ${campaign.name}`,
             metadata: {
               ad_account_id: account.id,
               ad_transaction_id: txnId,

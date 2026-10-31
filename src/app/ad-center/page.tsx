@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "Run ads across the UnSaid store: design creatives, build campaigns, pick a placement and a direct cost, publish, and watch them serve and count.",
 };
 
-// Fresh licensee Ad Center (W5). This is NOT the old AAPAWZ
+// Fresh licensee Ad Center (W5). This is NOT the old UnSaid Memories
 // advertising portal (which stays cut): it runs entirely on the
 // licensee API at /api/v1/licensee/* — the same API the Developer
 // portal at /developers documents for integrators.

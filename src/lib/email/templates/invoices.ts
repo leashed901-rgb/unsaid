@@ -45,7 +45,7 @@ export function invoiceEmailHtml(d: InvoiceEmailData): string {
     body: [
       eyebrow(d.isReminder ? "Payment reminder" : "Invoice"),
       h1(heading),
-      p(`Hi ${esc(d.customerName)}, ${d.isReminder ? "this is a friendly reminder that the following invoice is still outstanding." : "thank you for choosing All About Pawz. Your invoice is ready below."}`),
+      p(`Hi ${esc(d.customerName)}, ${d.isReminder ? "this is a friendly reminder that the following invoice is still outstanding." : "thank you for choosing UnSaid Memories. Your invoice is ready below."}`),
       lineItems(
         d.lineItems.map((li) => ({
           name: li.description,
@@ -59,7 +59,7 @@ export function invoiceEmailHtml(d: InvoiceEmailData): string {
       button(d.paymentUrl, `Pay ${esc(d.amountDue)}`),
       p(`You can also pay in the salon at 699 Waring Rd, Memphis, TN — just mention invoice ${esc(d.invoiceNumber)}.`, { muted: true, small: true, center: true }),
     ].join(""),
-    reason: `You're receiving this because you have an outstanding invoice with All About Pawz.`,
+    reason: `You're receiving this because you have an outstanding invoice with UnSaid Memories.`,
   })
 }
 
@@ -76,5 +76,5 @@ export const SAMPLE_INVOICE_EMAIL: InvoiceEmailData = {
     { description: "Full Groom — Medium dog", quantity: 1, unitPrice: "$95.00", total: "$95.00" },
     { description: "De-shedding treatment", quantity: 1, unitPrice: "$25.00", total: "$25.00" },
   ],
-  paymentUrl: "https://www.aapawz.com/pay/invoice/abc123",
+  paymentUrl: "https://www.unsaidmemories.com/pay/invoice/abc123",
 }

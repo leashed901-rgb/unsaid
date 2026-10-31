@@ -471,24 +471,24 @@ export async function POST(req: NextRequest) {
         const r = await sendEmail({
           to: ownerEmail,
           template: "franchise-invite",
-          subject: `Welcome to All About Pawz — ${businessName} franchise onboarding`,
+          subject: `Welcome to UnSaid Memories — ${businessName} franchise onboarding`,
           html: simpleEmail({
             preheader: `Your ${businessName} franchise shop is set up.`,
             eyebrowText: "Franchise onboarding",
             heading: `Welcome, ${ownerName}!`,
             paragraphs: [
-              `Your <strong>${esc(businessName)}</strong> franchise shop is set up on the All About Pawz platform.`,
-              "Your franchise portal is the same admin portal our corporate stores use — CRM, appointments, accounting, and inventory — with your view fenced to your business: your franchise is its own workspace under the All About Pawz master, and everything you see is filtered to your shop.",
+              `Your <strong>${esc(businessName)}</strong> franchise shop is set up on the UnSaid Memories platform.`,
+              "Your franchise portal is the same admin portal our corporate stores use — CRM, appointments, accounting, and inventory — with your view fenced to your business: your franchise is its own workspace under the UnSaid Memories master, and everything you see is filtered to your shop.",
               "<strong>Next steps:</strong>",
               `1. Sign in to your franchise portal and complete your business profile.<br/>2. Add your locations, staff, and services.<br/>3. Connect your storefront website${body?.wordpress_url ? ` (${esc(body.wordpress_url)})` : ""} to your shop.`,
               ...(vanityUrl
                 ? []
-                : ["Your portal's vanity URL is being finalized for your franchise code — the All About Pawz team will send it to this email address."]),
+                : ["Your portal's vanity URL is being finalized for your franchise code — the UnSaid Memories team will send it to this email address."]),
             ],
             cta: vanityUrl
               ? { href: vanityUrl, label: "Open your franchise portal" }
               : undefined,
-            note: "— The All About Pawz team",
+            note: "— The UnSaid Memories team",
           }),
         });
         emailSent = !!r.ok;

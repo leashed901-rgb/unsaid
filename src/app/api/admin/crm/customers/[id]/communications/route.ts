@@ -339,7 +339,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
         const { ticket } = await getOrCreateCustomerTicket(
           c, tenant,
           { id: crm.id, name: crm.name, email: crm.email || resolved.email },
-          "Text message from All About Pawz",
+          "Text message from UnSaid Memories",
         );
         const msg = await appendTicketMessage(c, tenant, ticket, {
           customerId: crm.id,
@@ -378,7 +378,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
              VALUES (gen_random_uuid()::text, $1, $2, 'message', $3,
                      'You have a new message from the salon — read it in Support.',
                      '/customer/support', $4, now())`,
-            [tenant, resolved.shopCustomerId, "Text message from All About Pawz", msg.id],
+            [tenant, resolved.shopCustomerId, "Text message from UnSaid Memories", msg.id],
           ).then(() => { bell = true; }).catch(() => {});
         }
         return { ticketRef: ticket.ticketRef, messageId: msg.id, bell };
@@ -420,7 +420,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     );
   }
 
-  const subject = String(payload?.subject || "Message from All About Pawz").trim() || "Message from All About Pawz";
+  const subject = String(payload?.subject || "Message from UnSaid Memories").trim() || "Message from UnSaid Memories";
   const html = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#1a1a1a;max-width:560px;margin:auto;padding:24px;">${esc(text).replace(/\n/g, "<br/>")}</div>`;
 
   const sent = await sendEmail({

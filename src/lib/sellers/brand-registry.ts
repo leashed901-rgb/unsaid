@@ -210,7 +210,7 @@ export async function releaseHeldBrandListings(
 /** Plain-language refusal for a hard-ban brand (functional copy — the
  *  brand's policy is the reason, stated once). */
 export function hardBanMessage(brandName: string): string {
-  return `"${brandName}" can't be sold on All About Pawz. The brand's own policy does not allow its products to be sold on marketplaces like this one, so listings under this brand are blocked.`;
+  return `"${brandName}" can't be sold on UnSaid Memories. The brand's own policy does not allow its products to be sold on marketplaces like this one, so listings under this brand are blocked.`;
 }
 
 /** Plain-language hold notice for an authorized-only brand. */

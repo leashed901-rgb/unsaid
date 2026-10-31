@@ -15,7 +15,7 @@ export async function generateMetadata({
   const { article } = await params;
   const doc = hcAdminDocs().find((d) => d.slug === article);
   return {
-    title: doc ? `${doc.title} | Admin Guides | All About Pawz` : "Admin Guides | All About Pawz",
+    title: doc ? `${doc.title} | Admin Guides | UnSaid Memories` : "Admin Guides | UnSaid Memories",
     description: doc ? `${doc.title}: an admin operating guide.` : "Admin operating guides.",
   };
 }

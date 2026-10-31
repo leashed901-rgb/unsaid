@@ -73,7 +73,7 @@ export async function GET(
       [tenant],
     );
     const t = tenantRes.rows[0] || {};
-    const companyName = String(t.dba_name || t.name || t.legal_name || "All About Pawz");
+    const companyName = String(t.dba_name || t.name || t.legal_name || "UnSaid Memories");
 
     // Check for bank columns
     const colCheck = await client.query(

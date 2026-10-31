@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     const result = await sendEmail({
       to: toEmail,
       template: "gift_card_reminder",
-      subject: `Don't forget your ${balance} All About Pawz gift card`,
+      subject: `Don't forget your ${balance} UnSaid Memories gift card`,
       html,
       customerId: customerIdForNotif,
       tenantId: tenant,

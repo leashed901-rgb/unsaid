@@ -2,7 +2,7 @@
  * Single tenant-resolution path for Unsaid (server-side only).
  *
  * The tenant id comes from the SUPABASE_TENANT_ID environment variable —
- * the ONLY source. Doctrine carried over from AAPAWZ: one resolution path
+ * the ONLY source. Doctrine carried over from UnSaid Memories: one resolution path
  * per concern, and never a hardcoded tenant literal scattered across
  * route files (this repo previously carried the same UUID literal in
  * 27 files; they all resolve through here now).

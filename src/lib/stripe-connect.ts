@@ -5,7 +5,7 @@ import type Stripe from "stripe"
 // tenant_stripe_accounts — one row per tenant (PK: tenant_id) recording that
 // business's Stripe Connect (Express) account.
 //
-// Sunny's model: the master tenant (All About Pawz) and every franchise
+// Sunny's model: the master tenant (UnSaid Memories) and every franchise
 // tenant links its OWN bank through Stripe Connect onboarding. Bank details
 // are collected and held by Stripe — never typed into or stored in this app.
 // The connection is what lets a tenant receive dropship order payouts and

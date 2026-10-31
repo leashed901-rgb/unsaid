@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * FOUNDATION PROBE — AAPawZ admin transplant foundation (2026-10-30).
+ * FOUNDATION PROBE — UnSaid Memories admin transplant foundation (2026-10-30).
  *
  * Proves the raw-pg layer (src/lib/pg.ts) end to end in the Vercel
  * runtime: the gate passes, withPg checks a client out of the pool, and

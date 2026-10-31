@@ -32,13 +32,13 @@ async function sendRejectionEmail(opts: {
       to,
       tenantId: opts.tenantId,
       template: "seller_application_rejected",
-      subject: "Your All About Pawz seller application",
+      subject: "Your UnSaid Memories seller application",
       html: [
         `<p>Hello ${esc(opts.business)},</p>`,
-        `<p>Thank you for applying to sell on All About Pawz. After review, we're unable to approve your application at this time.</p>`,
+        `<p>Thank you for applying to sell on UnSaid Memories. After review, we're unable to approve your application at this time.</p>`,
         opts.reason ? `<p><strong>Reason:</strong> ${esc(opts.reason)}</p>` : "",
         `<p>If your circumstances change, you're welcome to apply again. Questions? Just reply to this email.</p>`,
-        `<p>— All About Pawz</p>`,
+        `<p>— UnSaid Memories</p>`,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -68,13 +68,13 @@ async function sendApprovalEmail(opts: {
       to,
       tenantId: opts.tenantId,
       template: "seller_application_approved",
-      subject: "Your All About Pawz seller account is approved",
+      subject: "Your UnSaid Memories seller account is approved",
       html: [
         `<p>Hello ${esc(opts.business)},</p>`,
-        `<p>Good news — your application to sell on All About Pawz has been approved, and your Seller Center account is ready.</p>`,
+        `<p>Good news — your application to sell on UnSaid Memories has been approved, and your Seller Center account is ready.</p>`,
         `<p>Sign in with this email address at <a href="${SITE_URL}/access-seller">${SITE_URL.replace(/^https?:\/\//, "")}/access-seller</a>. If you don't have a sign-in yet, create one with this same email address and your seller account will be waiting for you.</p>`,
         `<p>Next steps inside your Seller Center: finish onboarding — bank information, tax identity, and policy acceptance — so listings and payouts can go live. Category permissions and capability upgrades are enabled by our team as you complete onboarding; reply to this email with any questions.</p>`,
-        `<p>— All About Pawz</p>`,
+        `<p>— UnSaid Memories</p>`,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -504,7 +504,7 @@ export async function POST(req: NextRequest) {
           event: "governance",
           type: "seller_terminated",
           title: "Your seller account has been terminated",
-          body: `Your seller account on All About Pawz has been terminated and is now closed. Reason recorded by the platform: ${reason} If you believe this was made in error, you can appeal through your governance surface or re-apply when eligible.`,
+          body: `Your seller account on UnSaid Memories has been terminated and is now closed. Reason recorded by the platform: ${reason} If you believe this was made in error, you can appeal through your governance surface or re-apply when eligible.`,
           link: "/seller/governance",
         },
         c,
@@ -597,7 +597,7 @@ export async function POST(req: NextRequest) {
           event: "governance",
           type: "seller_suspended",
           title: "Your seller account has been suspended",
-          body: "Your seller account on All About Pawz has been suspended. Your shop page and products are hidden from the public store while the suspension is in effect. Review the platform policies in your governance surface; if you believe this was made in error, you can appeal there.",
+          body: "Your seller account on UnSaid Memories has been suspended. Your shop page and products are hidden from the public store while the suspension is in effect. Review the platform policies in your governance surface; if you believe this was made in error, you can appeal there.",
           link: "/seller/governance",
         },
         c,

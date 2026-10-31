@@ -1,5 +1,5 @@
 /**
- * Unsaid accounting core — adapted from AAPAWZ src/lib/accounting/journal.ts.
+ * Unsaid accounting core — adapted from UnSaid Memories src/lib/accounting/journal.ts.
  * Double-entry engine + shared reads over the acct_* tables (Supabase JS).
  * Contract: sum(debits) MUST equal sum(credits) or the post is rejected.
  */
@@ -45,7 +45,7 @@ export async function accountMap(db: DB, tenant: string) {
   return { rows, byId: new Map(rows.map((a: any) => [a.id, a])), byCode: new Map(rows.map((a: any) => [String(a.code), a])) };
 }
 
-// ── Journal engine (AAPAWZ postBalancedJournalEntry, adapted to Supabase JS) ──
+// ── Journal engine (UnSaid Memories postBalancedJournalEntry, adapted to Supabase JS) ──
 const VALID_SOURCES = new Set([
   "manual", "invoice", "credit_memo", "customer_receipt", "vendor_bill",
   "vendor_credit", "vendor_payment", "bank", "expense", "payroll",

@@ -34,7 +34,7 @@ type StripeStatus = {
   updated_at?: string;
 };
 
-const WEBHOOK_URL = 'https://aapawz.com/api/stripe/webhook';
+const WEBHOOK_URL = 'https://unsaidmemories.com/api/stripe/webhook';
 
 // The event types src/app/api/stripe/webhook actually handles.
 const HANDLED_EVENTS = [

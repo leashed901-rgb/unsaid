@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // UNSAID ADAPTER — transplant lane 2, 2026-10-30. This file REPLACES
-// AAPawZ's lib/admin/tenant-resolution.ts (303 lines); it is not a copy.
+// UnSaid Memories's lib/admin/tenant-resolution.ts (303 lines); it is not a copy.
 //
-// AAPawZ's module implements the tenant switcher: an admin's chosen
+// UnSaid Memories's module implements the tenant switcher: an admin's chosen
 // tenant is stored in a cookie, identity-bound to their portal session,
 // and validated against their entitled tenant set. Unsaid has ONE
 // tenant and ONE resolution path — the environment (SUPABASE_TENANT_ID,

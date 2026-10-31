@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Global CRM search across customers, orders, payments, invoices,
- * documents, and messages (AAPAWZ 1.11 pattern; pets and appointments
+ * documents, and messages (UnSaid Memories 1.11 pattern; pets and appointments
  * do not exist in Unsaid and are not searched).
  */
 export async function GET(req: Request) {

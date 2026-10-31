@@ -73,7 +73,7 @@ export const StatusLegendModal: React.FC<StatusLegendModalProps> = ({ onClose })
                 Appointment Status Legend
               </h2>
               <p className="text-[13px] text-muted-foreground mt-0.5">
-                Lifecycle state definitions for the All About Pawz appointment schedule.
+                Lifecycle state definitions for the UnSaid Memories appointment schedule.
               </p>
             </div>
           </div>
@@ -161,7 +161,7 @@ export const StatusLegendModal: React.FC<StatusLegendModalProps> = ({ onClose })
 
         {/* Footer actions */}
         <div className="flex items-center justify-between pt-2 border-t border-border">
-          <p className="text-[11px] text-muted-foreground/70">All About Pawz • Component Spec</p>
+          <p className="text-[11px] text-muted-foreground/70">UnSaid Memories • Component Spec</p>
           <button
             onClick={onClose}
             className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-[13px] font-semibold shadow-2xs transition cursor-pointer"

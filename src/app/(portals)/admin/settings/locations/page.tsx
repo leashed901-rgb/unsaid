@@ -266,7 +266,7 @@ export default function LocationsPage() {
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Tenant (shop)</label>
                 <select value={form.tenant_id} onChange={(e) => set('tenant_id', e.target.value)} className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm">
-                  <option value="">— Master tenant (All About Pawz) —</option>
+                  <option value="">— Master tenant (UnSaid Memories) —</option>
                   {tenants.map((t) => (
                     <option key={t.id} value={t.id}>{t.name} ({t.tenant_type})</option>
                   ))}
@@ -274,7 +274,7 @@ export default function LocationsPage() {
               </div>
               <div>
                 <label className="text-xs font-medium text-muted-foreground">Location name *</label>
-                <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="All About Pawz — Main" className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
+                <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="UnSaid Memories — Main" className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-background text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">

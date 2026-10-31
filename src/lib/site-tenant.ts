@@ -52,7 +52,7 @@ const TENANT_COLUMNS =
 function syntheticMaster(): SiteTenant {
   return {
     id: MASTER_TENANT_ID,
-    name: "All About Pawz",
+    name: "UnSaid Memories",
     slug: MASTER_TENANT_SLUG,
     tenantType: "master",
     isMaster: true,
@@ -81,7 +81,7 @@ function rowToTenant(r: Record<string, any>): SiteTenant {
       : null
   return {
     id: String(r.id),
-    name: String(r.name || "All About Pawz"),
+    name: String(r.name || "UnSaid Memories"),
     slug: String(r.slug || ""),
     tenantType: r.tenant_type ?? null,
     isMaster: String(r.id) === MASTER_TENANT_ID,

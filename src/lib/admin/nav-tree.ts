@@ -1,14 +1,14 @@
 /**
  * STATIC admin navigation tree for Unsaid — rendered client-side from
  * this file only. NEVER rendered from the database (Sunny's standing
- * rule: DB-rendered sidebars caused multi-day outages at AAPAWZ).
+ * rule: DB-rendered sidebars caused multi-day outages at UnSaid Memories).
  *
- * One-to-one mapping of the AAPAWZ Admin Center tree, adapted for a
+ * One-to-one mapping of the UnSaid Memories Admin Center tree, adapted for a
  * print-on-demand business: appointments, pets, grooming, learn, seller
  * portal and affiliate branches are removed; "Marketplace"
  * is the management tooling for Unsaid's own storefront (listings,
  * orders, fulfillment, payments, returns, analytics, settings).
- * Advertising returned under the AAPawZ replication program
+ * Advertising returned under the UnSaid Memories replication program
  * (2026-10-30): the Ad Center transplants in its own checkpoint; the
  * "ads" section below is its door card, pointing at /advertise.
  *

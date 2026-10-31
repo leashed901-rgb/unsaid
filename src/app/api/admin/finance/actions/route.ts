@@ -1585,7 +1585,7 @@ export async function POST(req: NextRequest) {
           const result = await sendEmail({
             to: toEmail,
             template: "gift_card_reminder",
-            subject: `Don't forget your ${balance} All About Pawz gift card`,
+            subject: `Don't forget your ${balance} UnSaid Memories gift card`,
             html: giftCardReminderHtml({ recipientName: toName, cardNumber: c.card_number, balance, expiresAt: c.expires_at }),
             customerId: customerIdForNotif,
             tenantId: tenant,
@@ -2196,15 +2196,15 @@ export async function POST(req: NextRequest) {
         }
         const balance = `$${Number(card.balance || 0).toFixed(2)}`;
         const subject = shortAction === "reissue_gift_card"
-          ? `Your All About Pawz gift card (re-sent) — balance ${balance}`
-          : `Your All About Pawz gift card — balance ${balance}`;
+          ? `Your UnSaid Memories gift card (re-sent) — balance ${balance}`
+          : `Your UnSaid Memories gift card — balance ${balance}`;
         const result = await sendEmail({
           to: toAddress,
           template: "gift_card_receipt",
           subject,
           html: giftCardDeliveryHtml({
             recipientName: card.recipient_name || undefined,
-            senderName: card.sender_name || "All About Pawz",
+            senderName: card.sender_name || "UnSaid Memories",
             amount: balance,
             cardNumber: card.card_number,
           }),
@@ -2266,7 +2266,7 @@ export async function POST(req: NextRequest) {
               return NextResponse.json({ ok: false, error: "Stripe account was created but could not be saved — please try again" }, { status: 500 });
             }
           }
-          const base = (req.nextUrl.origin || process.env.NEXT_PUBLIC_SITE_URL || "https://www.aapawz.com").replace(/\/$/, "");
+          const base = (req.nextUrl.origin || process.env.NEXT_PUBLIC_SITE_URL || "https://www.unsaidmemories.com").replace(/\/$/, "");
           const link = await stripe.accountLinks.create({
             account: row.stripe_account_id,
             refresh_url: `${base}/admin/stripe-connections?refresh=1`,

@@ -112,11 +112,11 @@ export async function generateReceiptPdf(data: ReceiptData): Promise<Uint8Array>
   }
 
   // Business name
-  centerText("All About Pawz", 14, true)
+  centerText("UnSaid Memories", 14, true)
   centerText("699 Waring Rd", 8)
   centerText("Memphis, TN", 8)
   centerText("901-722-1114", 8)
-  centerText("www.aapawz.com", 8)
+  centerText("www.unsaidmemories.com", 8)
   y -= 6
 
   // Divider
@@ -211,7 +211,7 @@ export async function generateReceiptPdf(data: ReceiptData): Promise<Uint8Array>
   y -= 12
   centerText("Thank you for shopping with us!", 8)
   centerText("Returns accepted within 30 days with receipt", 7)
-  centerText("www.aapawz.com", 7)
+  centerText("www.unsaidmemories.com", 7)
 
   return pdf.save()
 }
@@ -258,7 +258,7 @@ export async function emailReceipt(
       noteBox("Returns accepted within 30 days with receipt.", "sage") +
       p("A PDF copy of this receipt is attached.", { muted: true, small: true })
     const html = frame({
-      preheader: `Your receipt ${data.receiptNumber} from All About Pawz.`,
+      preheader: `Your receipt ${data.receiptNumber} from UnSaid Memories.`,
       body,
       nav: false,
     })
@@ -266,7 +266,7 @@ export async function emailReceipt(
     const result = await sendEmail({
       to: toEmail,
       template: "pos_receipt",
-      subject: `Your receipt from All About Pawz — ${data.receiptNumber}`,
+      subject: `Your receipt from UnSaid Memories — ${data.receiptNumber}`,
       html,
     })
 

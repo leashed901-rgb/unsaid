@@ -1,7 +1,7 @@
 import { createServerClient } from "@/lib/supabase";
 
 /**
- * CRM data layer for Unsaid — adapted from AAPAWZ src/lib/admin/crm.ts and
+ * CRM data layer for Unsaid — adapted from UnSaid Memories src/lib/admin/crm.ts and
  * src/lib/crm/* (enterprise handlers), re-pointed at Unsaid's own crm_*
  * tables on Unsaid's own Supabase tenant. Pet / appointment / grooming
  * concepts are stripped: purchase history replaces visit history, and

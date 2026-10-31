@@ -81,7 +81,7 @@ export function bookingNotificationHtml(d: BookingNotifyData): string {
       ]),
       button(`${BRAND.url}/admin/appointments`, "Open the schedule"),
     ].join(""),
-    reason: `Internal notification — new booking request received through aapawz.com.`,
+    reason: `Internal notification — new booking request received through unsaidmemories.com.`,
   })
 }
 
@@ -200,7 +200,7 @@ export function orderNotificationHtml(d: OrderNotifyData): string {
       ]),
       button(`${BRAND.url}/admin/orders`, "Open fulfillment"),
     ].join(""),
-    reason: `Internal notification — shop order paid through aapawz.com.`,
+    reason: `Internal notification — shop order paid through unsaidmemories.com.`,
   })
 }
 
@@ -286,7 +286,7 @@ export function consultationNotificationHtml(d: ConsultationNotifyData): string 
       ]),
       button(`${BRAND.url}/contact`, "Reach out"),
     ].join(""),
-    reason: `Internal notification — consultation request received through aapawz.com.`,
+    reason: `Internal notification — consultation request received through unsaidmemories.com.`,
   })
 }
 

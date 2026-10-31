@@ -207,7 +207,7 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-white text-neutral-900">
       {/* ─── Left Sidebar ─── */}
       <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-200 bg-white">
-        {/* Logo — Unsaid logo icon + wordmark (rebranded from the imported AAPawZ shell, 2026-10-30) */}
+        {/* Logo — Unsaid logo icon + wordmark (rebranded from the imported UnSaid Memories shell, 2026-10-30) */}
         <div className="flex h-14 items-center gap-2.5 border-b border-neutral-200 px-5">
           <img
             src="/favicon-512x512.png"

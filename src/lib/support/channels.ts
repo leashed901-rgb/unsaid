@@ -188,10 +188,10 @@ export function supportInboundDomain(): string {
   const env = (process.env.SUPPORT_INBOUND_DOMAIN || "").trim().toLowerCase()
   if (env) return env
   try {
-    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://aapawz.com").hostname
+    const host = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://unsaidmemories.com").hostname
     return host.toLowerCase()
   } catch {
-    return "aapawz.com"
+    return "unsaidmemories.com"
   }
 }
 

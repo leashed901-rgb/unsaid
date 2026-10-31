@@ -627,7 +627,7 @@ export const UsersAccessTab: React.FC = () => {
                   required
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
-                  placeholder="e.g. jordan@allaboutpawz.com"
+                  placeholder="e.g. jordan@unsaidmemories.com"
                   className="w-full px-3 py-2 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>

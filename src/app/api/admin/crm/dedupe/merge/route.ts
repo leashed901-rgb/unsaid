@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * conversations, documents, orders, leads, tasks, tags, segment membership,
  * campaign membership, invoices, receipts), lifetime value and balance are
  * combined, and each loser is closed with merged_into_customer_id set —
- * the AAPAWZ merge pattern, minus households/pets.
+ * the UnSaid Memories merge pattern, minus households/pets.
  */
 const REPOINT: { table: string; column: string }[] = [
   { table: "crm_notes", column: "customer_id" },

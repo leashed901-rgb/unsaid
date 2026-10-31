@@ -64,7 +64,7 @@ export async function deliverOrderAlert(opts: {
   let subject: string;
   let html: string;
   if (trackingNumber) {
-    subject = `Your All About Pawz order ${orderNumber} has shipped`;
+    subject = `Your UnSaid Memories order ${orderNumber} has shipped`;
     html = orderShippedHtml({
       firstName,
       orderNumber,
@@ -76,7 +76,7 @@ export async function deliverOrderAlert(opts: {
     // given, is preserved on the CRM note written after the send.
   } else {
     const statusText = String(order.fulfillment_status || order.status || "pending").replace(/_/g, " ");
-    subject = `Update on your All About Pawz order ${orderNumber}`;
+    subject = `Update on your UnSaid Memories order ${orderNumber}`;
     html = frame({
       preheader: `An update on your order ${orderNumber}.`,
       body: [
@@ -96,7 +96,7 @@ export async function deliverOrderAlert(opts: {
         button(BRAND.portalUrl, "View my order"),
         noteBox("Questions about this order? Reply to this email or call us at 901-722-1114."),
       ].join(""),
-      reason: "You're receiving this because you placed an order at aapawz.com and an update was requested.",
+      reason: "You're receiving this because you placed an order at unsaidmemories.com and an update was requested.",
     });
   }
 

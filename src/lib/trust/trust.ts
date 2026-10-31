@@ -1,5 +1,5 @@
 // Trust & Safety data layer. The ported schema names its subject tables
-// seller_* (from AAPAWZ's marketplace); in Unsaid there is no seller portal —
+// seller_* (from UnSaid Memories's marketplace); in Unsaid there is no seller portal —
 // seller_id holds the subject account (customer / partner) the case concerns,
 // and listings are storefront products/designs. DMCA tables are used whole.
 import { createServerClient } from "@/lib/supabase";

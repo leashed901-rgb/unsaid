@@ -1,9 +1,9 @@
 // Server-side raw pg client for querying the live Supabase database.
-// Foundation for the AAPawZ admin transplant (2026-10-30): AAPawZ's admin
+// Foundation for the UnSaid Memories admin transplant (2026-10-30): UnSaid Memories's admin
 // API routes run raw SQL through this layer because PostgREST (supabase-js)
 // only exposes the public schema by default, while transplanted code queries
-// across schemas. Modeled on AAPawZ src/lib/pg.ts; withPg/withPgStrict are
-// ported from AAPawZ src/lib/crm/enterprise.ts, where they sit on top of
+// across schemas. Modeled on UnSaid Memories src/lib/pg.ts; withPg/withPgStrict are
+// ported from UnSaid Memories src/lib/crm/enterprise.ts, where they sit on top of
 // getPg()/pgConnectionString with the same contracts (null on failure for
 // withPg, throw for withPgStrict).
 //
@@ -15,7 +15,7 @@
 //   1. Pooler hostname: Supabase's stale naming (aws-0-useast-1…) does not
 //      resolve; the current naming is aws-0-us-east-1… (the correction
 //      pg-ctor.ts derives for its candidate list).
-//   2. Session → transaction pooler port swap (AAPawZ's toTransactionPooler):
+//   2. Session → transaction pooler port swap (UnSaid Memories's toTransactionPooler):
 //      the session pooler (:5432) gives every client a dedicated server
 //      session and caps concurrent clients hard (pool_size 15); serverless
 //      instances parking keep-alive connections exhaust it (EMAXCONNSESSION).
@@ -337,7 +337,7 @@ export async function pgExec(
 }
 
 // ---------------------------------------------------------------------------
-// withPg / withPgStrict — ported from AAPawZ src/lib/crm/enterprise.ts.
+// withPg / withPgStrict — ported from UnSaid Memories src/lib/crm/enterprise.ts.
 // The client is CHECKED OUT of the shared pool above (no per-call raw
 // Client): per-instance database concurrency stays hard-bounded no matter
 // how many callers fan out, and the callback still receives a dedicated

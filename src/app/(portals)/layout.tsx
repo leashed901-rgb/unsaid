@@ -10,7 +10,7 @@ import { PortalThemeApplier } from "@/components/pawz/PortalThemeApplier";
 export const dynamic = "force-dynamic";
 
 // ============================================================================
-// (portals) route-group layout — shared chrome for the Unsaid portals (imported from AAPawZ 2026-10-30, re-themed white + purple)
+// (portals) route-group layout — shared chrome for the Unsaid portals (imported from UnSaid Memories 2026-10-30, re-themed white + purple)
 // (admin OS, groomer station, customer portal) and the five bifurcated auth
 // pages. Loads the portal fonts and applies the scoped .pawz-theme token set
 // so the public website's root tokens are never touched.

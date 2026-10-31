@@ -7,7 +7,7 @@ import type pg from "pg"
 //
 // "We need to add my subscriptions to their My Account. This covers
 // platform subscriptions. For services like shipping. AI services. Gift
-// cards, All About Pawz subscription. Any subscription I put on the
+// cards, UnSaid Memories subscription. Any subscription I put on the
 // platform, that's where it lives. So whether it's a regular customer?
 // A seller. Or a health care practice. Or an employee."
 //

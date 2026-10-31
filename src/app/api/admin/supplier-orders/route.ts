@@ -90,7 +90,7 @@ export async function POST(req: Request) {
           to: row.customer_email,
           template: "order_shipped",
           relatedOrderId: row.order_id,
-          subject: "Your All About Pawz order is on its way",
+          subject: "Your UnSaid Memories order is on its way",
           html: orderShippedHtml({
             firstName: String(row.customer_email).split("@")[0],
             orderNumber: row.order_id,

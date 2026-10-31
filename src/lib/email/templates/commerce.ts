@@ -39,7 +39,7 @@ export function paymentConfirmationHtml(d: PaymentData): string {
         : []),
       button(d.portalUrl || BRAND.portalUrl, "View in my portal"),
     ].join(""),
-    reason: `You're receiving this receipt because a payment was made on your All About Pawz account.`,
+    reason: `You're receiving this receipt because a payment was made on your UnSaid Memories account.`,
   })
 }
 
@@ -83,7 +83,7 @@ export function orderConfirmationHtml(d: OrderData): string {
       button(d.portalUrl || BRAND.portalUrl, "Track my order"),
       noteBox(d.trackingNote || `You'll get another email with tracking the moment your order leaves the salon. Orders placed after noon ship the next business day.`),
     ].join(""),
-    reason: `You're receiving this because you placed an order at aapawz.com.`,
+    reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
 }
 
@@ -117,7 +117,7 @@ export function subscriptionBillingHtml(d: SubscriptionBillingData): string {
       button(d.manageUrl || BRAND.portalUrl, "Review my membership"),
       noteBox(`Want to change or pause your membership? Do it any time before the billing date from your portal — no emails, no phone calls, no guilt trips.`),
     ].join(""),
-    reason: `You're receiving this because you have an active All About Pawz membership.`,
+    reason: `You're receiving this because you have an active UnSaid Memories membership.`,
   })
 }
 
@@ -156,7 +156,7 @@ export function membershipActiveHtml(d: MembershipData): string {
       button(d.manageUrl || BRAND.portalUrl, "Open my membership"),
       p(`Your member pricing applies automatically every time you book — nothing to remember, nothing to mention.`, { muted: true, small: true }),
     ].join(""),
-    reason: `You're receiving this because you joined an All About Pawz membership.`,
+    reason: `You're receiving this because you joined an UnSaid Memories membership.`,
   })
 }
 
@@ -193,7 +193,7 @@ export function subscriptionPlanChangedHtml(d: PlanChangedData): string {
       button(d.manageUrl || BRAND.portalUrl, "Open my membership"),
       noteBox(`Changed your mind? You can switch again or pause any time from your portal — no calls, no emails, no guilt trips.`),
     ].join(""),
-    reason: `You're receiving this because you changed your All About Pawz membership plan.`,
+    reason: `You're receiving this because you changed your UnSaid Memories membership plan.`,
   })
 }
 
@@ -237,7 +237,7 @@ export function subscriptionRenewalReminderHtml(d: SubscriptionRenewalReminderDa
       button(d.manageUrl || `${SITE_URL}/customer/orders/subscriptions`, "Manage my membership"),
       noteBox(`Pause or cancel anytime in the portal — cancellation takes effect at the end of the billing cycle.`),
     ].join(""),
-    reason: `You're receiving this because you have an active All About Pawz membership.`,
+    reason: `You're receiving this because you have an active UnSaid Memories membership.`,
   })
 }
 
@@ -314,7 +314,7 @@ export function orderShippedHtml(d: OrderShippedData): string {
       ]),
       button(d.trackingUrl || BRAND.portalUrl, d.trackingUrl ? "Track my package" : "View my order"),
     ].join(""),
-    reason: `You're receiving this because you placed an order at aapawz.com.`,
+    reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
 }
 
@@ -344,7 +344,7 @@ export function orderPackedHtml(d: OrderPackedData): string {
       detailsCard("Order", [{ label: "Order number", value: esc(d.orderNumber) }]),
       button(BRAND.portalUrl, "View my order"),
     ].join(""),
-    reason: `You're receiving this because you placed an order at aapawz.com.`,
+    reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
 }
 
@@ -382,7 +382,7 @@ export function orderDeliveredHtml(d: OrderDeliveredData): string {
       ]),
       button(BRAND.portalUrl, "View my order"),
     ].join(""),
-    reason: `You're receiving this because you placed an order at aapawz.com.`,
+    reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
 }
 
@@ -417,7 +417,7 @@ export function groomerLeadHtml(d: GroomerLeadData): string {
       eyebrow("New lead"),
       h1(`You have a new grooming lead, ${esc(d.businessName)}`),
       taglineFlourish(),
-      p(`A customer found you in the All About Pawz partner directory and asked for grooming. Reply straight to them — this lead is yours.`),
+      p(`A customer found you in the UnSaid Memories partner directory and asked for grooming. Reply straight to them — this lead is yours.`),
       detailsCard("Lead", [
         { label: "Customer", value: esc(d.buyerName) },
         { label: "Email", value: esc(d.buyerEmail) },
@@ -429,7 +429,7 @@ export function groomerLeadHtml(d: GroomerLeadData): string {
       ...(d.message ? [p(esc(d.message))] : []),
       button(`mailto:${encodeURIComponent(d.buyerEmail)}`, "Reply to the customer"),
     ].join(""),
-    reason: `You're receiving this because your grooming business is listed in the All About Pawz partner directory.`,
+    reason: `You're receiving this because your grooming business is listed in the UnSaid Memories partner directory.`,
   })
 }
 
@@ -450,12 +450,12 @@ export function abandonedCartHtml(d: AbandonedCartData): string {
       h1(`Forget something, ${esc(d.firstName)}?`),
       taglineFlourish(),
       p(
-        `You left a few things in your bag at All About Pawz — they're saved exactly as you left them, and checkout takes about a minute.`,
+        `You left a few things in your bag at UnSaid Memories — they're saved exactly as you left them, and checkout takes about a minute.`,
       ),
       lineItems(d.items, [{ label: "Subtotal", value: d.subtotal, strong: true }]),
       button(d.bagUrl, "Complete your purchase"),
       p(`If you were just browsing, no worries — your bag stays saved for next time. Questions? Just reply to this email.`, { muted: true, small: true }),
     ].join(""),
-    reason: `You're receiving this because you added items to your bag at aapawz.com — one reminder only.`,
+    reason: `You're receiving this because you added items to your bag at unsaidmemories.com — one reminder only.`,
   })
 }

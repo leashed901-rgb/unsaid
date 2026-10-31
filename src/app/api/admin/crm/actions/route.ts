@@ -351,7 +351,7 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ ok: false, error: "Customer not found" }, { status: 404 });
         }
         const firstName = custRows[0].first_name || "there";
-        const subject = String(payload.subject || (isRebooking ? "Book your next visit to All About Pawz" : "A message from All About Pawz"));
+        const subject = String(payload.subject || (isRebooking ? "Book your next visit to UnSaid Memories" : "A message from UnSaid Memories"));
         const msgBody = String(
           payload.body || payload.message ||
           (isRebooking ? `Hi ${firstName}, we'd love to see you and your pet again soon. You can book your next visit online any time:` : ""),
@@ -570,8 +570,8 @@ export async function POST(req: NextRequest) {
         }
         const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1a1a1a">` +
           `<p>${esc(msgBody).replace(/\n/g, "<br>")}</p>` +
-          (isRebooking ? `<p><a href="https://aapawz.com/book" style="display:inline-block;background:#ea580c;color:#ffffff;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Book your next visit</a></p>` : "") +
-          `<p style="color:#666;font-size:12px">All About Pawz · 699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p></div>`;
+          (isRebooking ? `<p><a href="https://unsaidmemories.com/book" style="display:inline-block;background:#ea580c;color:#ffffff;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Book your next visit</a></p>` : "") +
+          `<p style="color:#666;font-size:12px">UnSaid Memories · 699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p></div>`;
         const sent = await sendEmail({
           customerId: custRows[0].source_customer_id || undefined,
           to: email,

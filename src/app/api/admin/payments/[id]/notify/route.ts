@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "No customer email — cannot send notification" }, { status: 400 });
   }
 
-  const subject = "Your All About Pawz payment didn't go through";
+  const subject = "Your UnSaid Memories payment didn't go through";
   const message = [
     `Hi ${customerName},`,
     ``,
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       ? `You can retry securely here: ${paymentLink}\n\nIf you'd rather pay another way, just reply to this email or call us and we'll take care of it.`
       : `If you'd like to retry, just reply to this email or call us and we'll take care of it right away.`,
     ``,
-    `— The All About Pawz family`,
+    `— The UnSaid Memories family`,
   ].join("\n");
 
   return withPg(async (client) => {

@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     settings,
     bodyHtml: `
   <h1>${escapeHtml(title)}</h1>
-  <div class="meta">All About Pawz &bull; Generated ${date}</div>
+  <div class="meta">UnSaid Memories &bull; Generated ${date}</div>
   ${dataHtml}`,
     extraCss: REPORT_CSS,
   });

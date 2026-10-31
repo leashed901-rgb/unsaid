@@ -1,6 +1,6 @@
 import { getTenantId } from "@/lib/tenant";
 // Trust & Safety + Support Desk — shared vocabulary.
-// Adapted from AAPAWZ src/lib/support/tickets.ts (branch 10-28-2026) for Unsaid:
+// Adapted from UnSaid Memories src/lib/support/tickets.ts (branch 10-28-2026) for Unsaid:
 // no seller portal — requester types cover customers, staff, partners and
 // external requesters; "seller_id" columns in the ported schema hold the
 // subject account id (customer or partner) a case is about.
@@ -73,7 +73,7 @@ export const ACTION_LABELS: Record<string, string> = {
   listing_takedown: "Listing takedown",
   account_change: "Account change",
 };
-/** Money actions at or above this amount wait for an approver (Sunny's rule, from AAPAWZ desk). */
+/** Money actions at or above this amount wait for an approver (Sunny's rule, from UnSaid Memories desk). */
 export const APPROVAL_THRESHOLD = 100;
 
 export const LINK_TYPES = ["order", "payment", "listing", "customer", "appointment", "prescription"] as const;

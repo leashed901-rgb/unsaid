@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // suppliers/push.ts — POD order submission + tracking sync for Unsaid.
 //
-// Discipline adapted from AAPAWZ src/lib/suppliers/cj-sync.ts
+// Discipline adapted from UnSaid Memories src/lib/suppliers/cj-sync.ts
 // (pushCjSupplierOrder / syncCjSupplierOrderTracking):
 //   • Lines are grouped per supplier via variant_fulfillment_routes
 //     (priority order) — a multi-supplier order splits into one provider

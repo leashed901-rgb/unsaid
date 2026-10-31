@@ -29,7 +29,7 @@ import { clearSalonAlertSettingsCache } from "@/lib/email"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const DEFAULT_DESTINATION = "booking@aapawz.com"
+const DEFAULT_DESTINATION = "booking@unsaidmemories.com"
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 // The three alert types — these mirror the REAL senders in src/lib/email.ts

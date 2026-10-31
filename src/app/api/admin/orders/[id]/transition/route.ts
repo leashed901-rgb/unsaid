@@ -120,7 +120,7 @@ export async function POST(
             template: "order_shipped",
             relatedOrderId: id,
             tenantId: tenant,
-            subject: `Your All About Pawz order #${id.slice(0, 8)} has shipped`,
+            subject: `Your UnSaid Memories order #${id.slice(0, 8)} has shipped`,
             html: orderShippedHtml({
               firstName,
               orderNumber: id.slice(0, 8),

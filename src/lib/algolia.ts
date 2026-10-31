@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// algolia.ts — Algolia client for aapawz.com.
+// algolia.ts — Algolia client for unsaidmemories.com.
 //
 // Architecture (owner's directive): Algolia = search bar ONLY. On-page
 // recommendations come from internal analytics rails, not Algolia.

@@ -26,7 +26,7 @@ export function enrollmentWelcomeHtml(d: EnrollmentData): string {
       detailsCard("Your enrollment", [
         { label: "Program", value: esc(program) },
         ...(d.instructor ? [{ label: "Instructor", value: esc(d.instructor) }] : []),
-        { label: "Classroom", value: "aapawz.com/learn/classroom" },
+        { label: "Classroom", value: "unsaidmemories.com/learn/classroom" },
       ]),
       steps([
         { title: "Sign in to the classroom", body: "Same email address this welcome arrived at — or the Forgot password link if you've never set one." },

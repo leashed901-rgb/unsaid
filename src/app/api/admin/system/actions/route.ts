@@ -764,15 +764,15 @@ export async function POST(req: NextRequest) {
         if (!linkId) {
           return NextResponse.json({ ok: false, error: "Magic link could not be created — no link was generated and no email was sent" }, { status: 500 });
         }
-        const linkUrl = `https://www.aapawz.com/magic?token=${rawToken}`;
+        const linkUrl = `https://www.unsaidmemories.com/magic?token=${rawToken}`;
         const sent = await sendEmail({
           to: email,
           template: "magic_link",
-          subject: "Your sign-in link for All About Pawz",
+          subject: "Your sign-in link for UnSaid Memories",
           html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1a1a1a">` +
-            `<p>Hi, here's your one-time sign-in link for All About Pawz. It expires in ${ttlHours} hour${ttlHours === 1 ? "" : "s"}.</p>` +
-            `<p><a href="${linkUrl}" style="display:inline-block;background:#ea580c;color:#ffffff;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Sign in to All About Pawz</a></p>` +
-            `<p style="color:#666;font-size:12px">If you didn't request this link, you can ignore this email.<br>All About Pawz · 699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p></div>`,
+            `<p>Hi, here's your one-time sign-in link for UnSaid Memories. It expires in ${ttlHours} hour${ttlHours === 1 ? "" : "s"}.</p>` +
+            `<p><a href="${linkUrl}" style="display:inline-block;background:#ea580c;color:#ffffff;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Sign in to UnSaid Memories</a></p>` +
+            `<p style="color:#666;font-size:12px">If you didn't request this link, you can ignore this email.<br>UnSaid Memories · 699 Waring Rd, Memphis, TN 38122 · 901-722-1114</p></div>`,
           tenantId,
         });
         await pgExec(

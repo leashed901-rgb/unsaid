@@ -47,7 +47,7 @@ export type FacetDefinition = {
 export const FACET_OPTIONS: Record<string, FacetOption[]> = {
   // ---- Brand (placeholder — published when brand data lands) ----
   brand: [
-    { value: "all-about-pawz", label: "All About Pawz" },
+    { value: "all-about-pawz", label: "UnSaid Memories" },
     { value: "pawz-signature", label: "Pawz Signature" },
     { value: "pawz-pro", label: "Pawz Pro" },
   ],

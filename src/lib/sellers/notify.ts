@@ -269,7 +269,7 @@ async function deliver(
       const html = frame({
         preheader: args.title,
         body: [
-          eyebrow("All About Pawz — Seller Center"),
+          eyebrow("UnSaid Memories — Seller Center"),
           h1(esc(args.title)),
           ...(args.body ? [p(esc(args.body))] : []),
           ...(url ? [button(url, "View in Seller Center")] : []),
@@ -280,7 +280,7 @@ async function deliver(
             { small: true, muted: true },
           ),
         ].join(""),
-        reason: "Notification for your All About Pawz seller account.",
+        reason: "Notification for your UnSaid Memories seller account.",
       })
       const { toResendVariables } = await import("@/lib/email/resend-templates")
       const sent = await sendEmail({

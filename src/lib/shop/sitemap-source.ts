@@ -37,8 +37,6 @@ import { SHOP_NAV_TAXONOMY, departmentPath, subcategoryPath } from "@/lib/shop-n
 import { SHOP_SEO_COPY } from "@/lib/shop/seo-copy"
 import { flattenTaxonomyDb, resolveTaxPath } from "@/lib/shop/taxonomy-db"
 import { resolveTenantId } from "@/lib/tenant-id";
-import { loadBreedSlugRows } from "@/lib/pets/breed-library";
-import { assignBreedSlugs } from "@/lib/pets/breed-library-core";
 
 // GATE: Tier 1 (v_sitemap) is disabled until Wave 1 pages have real content.
 // Flip to true per-wave when pages pass §11a (products + unique copy).
@@ -116,7 +114,6 @@ const STATIC_ROUTES: RouteDef[] = [
 // Learning Academy routes
 const LEARN_ROUTES: RouteDef[] = [
   { path: "/learn",                          label: "Learning Academy",              pageType: "learn",     changeFrequency: "monthly", priority: 0.7 },
-  { path: "/learn/breeds",                   label: "Breed Library",                 pageType: "learn",     changeFrequency: "weekly",  priority: 0.7 },
   { path: "/learn/courses",                  label: "Course Catalog",                pageType: "learn",     changeFrequency: "weekly",  priority: 0.7 },
   { path: "/learn/enroll",                   label: "Enroll",                        pageType: "learn",     changeFrequency: "monthly", priority: 0.6 },
   // Individual courses (15 from footer)
@@ -150,7 +147,7 @@ const COLLECTION_ROUTES: RouteDef[] = [
   { path: "/shop/collections/easter",                         label: "Easter",                          pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/easter/cat-easter",              label: "Cat Easter",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/easter/dog-easter",              label: "Dog Easter",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
-  { path: "/shop/collections/exclusively-by-all-about-pawz",  label: "Exclusively by All About Pawz",  pageType: "collection", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/shop/collections/exclusively-by-all-about-pawz",  label: "Exclusively by UnSaid Memories",  pageType: "collection", changeFrequency: "monthly", priority: 0.5 },
   { path: "/shop/collections/fall",                           label: "Fall",                            pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/fall/cozy-beds-furniture-more",  label: "Cozy Beds, Furniture & More",     pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/fall/fall-flavors",              label: "Fall Flavors",                    pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
@@ -173,7 +170,7 @@ const COLLECTION_ROUTES: RouteDef[] = [
   { path: "/shop/collections/new/new-for-cats",               label: "New for Cats",                   pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/new/new-for-dogs",               label: "New for Dogs",                    pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/new/new-for-pet-parents",        label: "New for Pet Parents",              pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
-  { path: "/shop/collections/all-about-pawz-picks",          label: "All About Pawz Picks",           pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
+  { path: "/shop/collections/all-about-pawz-picks",          label: "UnSaid Memories Picks",           pageType: "collection", changeFrequency: "weekly",  priority: 0.5 },
   { path: "/shop/collections/pride-for-pets",                 label: "Pride for Pets",                  pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/pride-for-pets/dog-pride",       label: "Dog Pride",                      pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
   { path: "/shop/collections/spring",                          label: "Spring",                          pageType: "collection", changeFrequency: "monthly", priority: 0.4 },
@@ -453,25 +450,11 @@ async function policyEntries(): Promise<SitemapEntry[]> {
 }
 
 // ---------------------------------------------------------------------------
-// Breed Library — /learn/breeds/<dog|cat>/<slug> for every catalogue
-// row. The slug assignment is the SAME function the pages resolve
-// with (lib/pets/breed-library-core), run over the same rows, so the
-// sitemap never advertises a URL the detail route can't serve. Like
-// dbCategoryEntries, a read failure throws rather than silently
-// publishing a sitemap with no breeds.
+// Pet breed library detail pages removed (FIX-AE): the /learn/breeds/<dog|cat>/<slug>
+// routes the catalogue backed never shipped to the storefront, and the pet
+// breed catalogue (lib/pets/) was deleted alongside the rest of the pet-salon
+// cleanup. The sitemap no longer advertises breed URLs that 404.
 // ---------------------------------------------------------------------------
-async function breedLibraryEntries(now: Date): Promise<SitemapEntry[]> {
-  const rows = await loadBreedSlugRows()
-  return assignBreedSlugs(rows).map((r) => ({
-    loc: `${BASE}${r.path}`,
-    path: r.path,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.6,
-    pageType: "breed",
-    label: `${r.name} — Breed Profile`,
-  }))
-}
 
 // ---------------------------------------------------------------------------
 // buildSitemap — the single entry point both /sitemap.xml and /sitemap
@@ -580,14 +563,11 @@ export async function buildSitemap(
     .map((r) => ({ ...r, loc: `${BASE}${r.path}`, lastModified: now }))
   // Category pages — parents and children straight from the live taxonomy.
   const categoryEntries = await dbCategoryEntries(now)
-  // Breed Library detail pages — the full catalogue, slugs assigned by
-  // the same core the routes resolve with.
-  const breedEntries = await breedLibraryEntries(now)
   // Pet education guide entries removed (pawzsly-u library deleted — not e-commerce)
   const guideEntries: SitemapEntry[] = []
 
   // Merge + dedupe by path + exclude known redirects.
-  const all = [...staticEntries, ...locationEntries, ...taxonomyEntries, ...categoryEntries, ...learnEntries, ...breedEntries, ...collectionEntries, ...guideEntries, ...vSitemap, ...catalogEntries, ...policyEntriesResolved]
+  const all = [...staticEntries, ...locationEntries, ...taxonomyEntries, ...categoryEntries, ...learnEntries, ...collectionEntries, ...guideEntries, ...vSitemap, ...catalogEntries, ...policyEntriesResolved]
   // Only URLs that render a real page are advertised: every category path is
   // resolved against the live taxonomy; unpublished or unknown ones are dropped.
   const isTaxonomyPath = (path: string) =>
@@ -646,7 +626,7 @@ export async function buildSitemapSections() {
     serving: entries.filter((e) => e.pageType === "location"),
     policies: entries.filter((e) => e.pageType === "policy"),
     guides: entries.filter((e) => e.pageType === "guide"),
-    learn: entries.filter((e) => e.pageType === "learn" || e.pageType === "course" || e.pageType === "breed"),
+    learn: entries.filter((e) => e.pageType === "learn" || e.pageType === "course"),
     seller: entries.filter((e) => e.path === "/seller"),
     total: entries.length,
   }
