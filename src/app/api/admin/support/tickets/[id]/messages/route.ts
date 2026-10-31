@@ -42,14 +42,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     last_message_at: now, updated_at: now,
     message_count: (ticket.message_count ?? 0) + 1,
   };
+  // Taking ownership: a public reply on an unassigned ticket assigns the
+  // ticket to the staffer who answered — the same portal_user identity the
+  // reply is authored under (authored_by_staff_id above). Manual assignment
+  // can still move the ticket afterwards; an already-assigned ticket is
+  // never stolen by a later reply.
+  const autoAssign = kind === "reply" && !ticket.assigned_staff_id && !!gate.portalUserId;
   if (kind === "reply") {
     patch.public_reply_count = (ticket.public_reply_count ?? 0) + 1;
     if (!ticket.first_public_reply_at) patch.first_public_reply_at = now;
     if (ticket.status === "open") patch.status = "pending";
+    if (autoAssign) patch.assigned_staff_id = gate.portalUserId;
   }
   await sb.from("support_tickets").update(patch).eq("id", id);
   await logEvent(id, kind === "reply" ? "reply_sent" : "internal_note",
     { summary: kind === "reply" ? `Public reply sent${cc.length ? ` (CC: ${cc.join(", ")})` : ""}` : "Internal note added", message_id: msg.id },
     { staffId: gate.portalUserId, label: gate.displayName || gate.email }, kind === "reply" ? "public" : "internal");
+  if (autoAssign) {
+    await logEvent(id, "assigned",
+      { summary: "Assigned to the replying staffer", from: null, to: gate.portalUserId, toName: gate.displayName || gate.email, via: "reply" },
+      { staffId: gate.portalUserId, label: gate.displayName || gate.email }, "internal");
+  }
   return NextResponse.json({ message: msg }, { status: 201 });
 }
