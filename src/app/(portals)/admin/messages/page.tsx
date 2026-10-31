@@ -2319,7 +2319,7 @@ export default function SupportDeskPage() {
                     <p className="text-neutral-500">{detail.ticket.requesterEmail || 'No email on file'}</p>
                     <p className="mt-0.5"><span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] text-neutral-500">{TYPE_LABEL[detail.ticket.requesterType] || detail.ticket.requesterType}</span></p>
                     {detail.ticket.requesterType === 'customer' && detail.ticket.requesterCustomerId && (
-                      <a href="/admin/customers" className="mt-1 inline-block text-orange-700 underline">Open in Customers</a>
+                      <a href="/admin/crm" className="mt-1 inline-block text-orange-700 underline">Open in Customers</a>
                     )}
                   </div>
                   <div>
