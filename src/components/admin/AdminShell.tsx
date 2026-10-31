@@ -26,6 +26,7 @@ import { LogOut, Menu, Search } from "lucide-react";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import { ModuleFrame } from "@/components/admin/ModuleFrame";
 import NavFlyout from "@/components/admin/NavFlyout";
+import AdminSearchPalette from "@/components/admin/AdminSearchPalette";
 import TooltipHost from "@/components/admin/Tooltip";
 import type { ModuleCode } from "@/lib/admin/modules";
 import "./admin-chrome.css";
@@ -71,6 +72,7 @@ export default function AdminShell({
   const pathname = usePathname() ?? "/admin";
   const router = useRouter();
   const [flyoutOpen, setFlyoutOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [tabIds, setTabIds] = useState<string[]>([]);
   const [today, setToday] = useState<string | null>(null);
 
@@ -121,6 +123,18 @@ export default function AdminShell({
         day: "numeric",
       }),
     );
+  }, []);
+
+  // ⌘K / Ctrl-K opens the global search palette.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const closeTab = useCallback(
@@ -186,7 +200,13 @@ export default function AdminShell({
 
         <div className="uns-topspacer" />
 
-        <button type="button" className="uns-searchslot" aria-label="Search the admin (coming soon)">
+        <button
+          type="button"
+          className="uns-searchslot"
+          aria-label="Search the admin (⌘K)"
+          onClick={() => setSearchOpen(true)}
+          data-tip="Search customers, orders, products, sellers — opens with ⌘K too."
+        >
           <Search size={14} />
           <span>Search</span>
           <kbd>⌘K</kbd>
@@ -259,6 +279,7 @@ export default function AdminShell({
       )}
 
       <NavFlyout open={flyoutOpen} onClose={() => setFlyoutOpen(false)} allowedModules={allowedModules} />
+      <AdminSearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <TooltipHost />
     </div>
   );

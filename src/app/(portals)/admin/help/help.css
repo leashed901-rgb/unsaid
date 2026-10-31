@@ -9,7 +9,7 @@
   --line: #e7e7ee;
   font-family: "DM Sans", system-ui, sans-serif;
   color: var(--ink);
-  max-width: 980px;
+  max-width: none;
 }
 
 .help-page h1 {
@@ -85,7 +85,7 @@
 
 /* ---- article page ---- */
 
-.help-article { max-width: 760px; }
+.help-article { max-width: none; }
 .help-back { color: var(--purple); font-weight: 600; font-size: 14px; text-decoration: none; }
 .help-back:hover { text-decoration: underline; }
 
