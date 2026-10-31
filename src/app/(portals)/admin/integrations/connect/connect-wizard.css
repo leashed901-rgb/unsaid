@@ -1,6 +1,6 @@
 /* Connect a Service wizard — scoped styles (csw- prefix), following
    the New Design / Publish wizard stylesheets. Colors follow the
-   owner's fabric palette: ink #202126, primary purple #7258e8.
+   owner's fabric palette: ink #202126, primary purple #007c7d.
    Readable-text rule: every control label is dark ink on light or
    white on the purple button — never faded gray. Muted color is used
    only for non-clickable metadata (hints, saved-key notes). */
@@ -65,8 +65,8 @@
   flex: none;
 }
 .csw-step.current .csw-step-num {
-  border-color: #7258e8;
-  background: #7258e8;
+  border-color: #007c7d;
+  background: #007c7d;
   color: #fff;
 }
 .csw-step.current .csw-step-label {
@@ -148,8 +148,8 @@
   width: 100%;
 }
 .csw-card:hover {
-  border-color: #7258e8;
-  box-shadow: 0 4px 14px #7258e82b;
+  border-color: #007c7d;
+  box-shadow: 0 4px 14px #007c7d2b;
 }
 .csw-card .csw-card-name {
   font-weight: 600;
@@ -206,12 +206,12 @@
   background: #f4f4f8;
 }
 .csw-btn-primary {
-  background: #7258e8;
-  border-color: #7258e8;
+  background: #007c7d;
+  border-color: #007c7d;
   color: #fff;
 }
 .csw-btn-primary:hover {
-  background: #6247d8;
+  background: #00666a;
 }
 .csw-btn:disabled {
   background: #eceaf6;

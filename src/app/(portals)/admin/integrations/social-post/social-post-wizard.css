@@ -1,6 +1,6 @@
 /* Create a Social Post wizard — scoped styles (spw- prefix), following
    the Connect a Service / Publish wizard stylesheets. Colors follow
-   the owner's fabric palette: ink #202126, primary purple #7258e8.
+   the owner's fabric palette: ink #202126, primary purple #007c7d.
    Readable-text rule: every control label is dark ink on light or
    white on the purple button — never faded gray. Muted color is used
    only for non-clickable metadata (counts, hints). */
@@ -65,8 +65,8 @@
   flex: none;
 }
 .spw-step.current .spw-step-num {
-  border-color: #7258e8;
-  background: #7258e8;
+  border-color: #007c7d;
+  background: #007c7d;
   color: #fff;
 }
 .spw-step.current .spw-step-label {
@@ -149,12 +149,12 @@
   background: #f4f4f8;
 }
 .spw-btn-primary {
-  background: #7258e8;
-  border-color: #7258e8;
+  background: #007c7d;
+  border-color: #007c7d;
   color: #fff;
 }
 .spw-btn-primary:hover {
-  background: #6247d8;
+  background: #00666a;
 }
 .spw-btn:disabled {
   background: #eceaf6;
@@ -255,7 +255,7 @@
   color: #202126;
 }
 .spw-choice-selected {
-  border-color: #7258e8;
+  border-color: #007c7d;
   background: #f4f2ff;
 }
 .spw-choice-disabled {
@@ -282,12 +282,12 @@
   width: 100%;
 }
 .spw-product:hover {
-  border-color: #7258e8;
+  border-color: #007c7d;
 }
 .spw-product-selected {
-  border-color: #7258e8;
+  border-color: #007c7d;
   background: #f4f2ff;
-  box-shadow: 0 0 0 1px #7258e8;
+  box-shadow: 0 0 0 1px #007c7d;
 }
 .spw-product img {
   width: 100%;
@@ -378,7 +378,7 @@
 }
 .spw-preview-link {
   margin: 4px 0 0;
-  color: #7258e8;
+  color: #007c7d;
   word-break: break-all;
 }
 .spw-preview-empty {
@@ -400,7 +400,7 @@
 }
 .spw-meter-fill {
   height: 100%;
-  background: #7258e8;
+  background: #007c7d;
 }
 .spw-meter-over .spw-meter-fill {
   background: #b3261e;
@@ -421,7 +421,7 @@
   color: #202126;
 }
 .spw-connect-line a {
-  color: #7258e8;
+  color: #007c7d;
   font-weight: 700;
 }
 

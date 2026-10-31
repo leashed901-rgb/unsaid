@@ -2218,7 +2218,7 @@ export default function DesignStudio() {
       const base = {
         id,
         name: kind === "rect" ? "Rectangle" : "Circle",
-        fill: "#7258e8",
+        fill: "#007c7d",
         stroke: "#ffffff",
         strokeWidth: 0,
         rotation: 0,
@@ -2442,7 +2442,7 @@ export default function DesignStudio() {
           onDragStart={(e) => handleCatalogProductDragStart(e, p)}
           onDragEnd={handleCatalogProductDragEnd}
           onClick={() => chooseCatalogProduct(p)}
-          style={catalogDetail?.product.id === p.id ? { outline: "2px solid #7258e8" } : undefined}
+          style={catalogDetail?.product.id === p.id ? { outline: "2px solid #007c7d" } : undefined}
         >
           {p.image_url
             ? <img src={p.image_url} alt="" draggable={false} style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6 }} />
@@ -3266,7 +3266,7 @@ export default function DesignStudio() {
                   })()}
                   {"fill" in selectedNode && (
                     <div className="field"><label>Color</label>
-                      <input type="color" data-tip="Pick this piece’s color." value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#7258e8"}
+                      <input type="color" data-tip="Pick this piece’s color." value={/^#[0-9a-f]{6}$/i.test((selectedNode as any).fill) ? (selectedNode as any).fill : "#007c7d"}
                         onChange={(e) => handleChange(selectedNode.id, { fill: e.target.value } as Partial<DesignNode>)} />
                     </div>
                   )}
@@ -3381,7 +3381,7 @@ export default function DesignStudio() {
                   <div
                     key={n.id}
                     className={`category layer-row ${n.id === selectedId ? "active" : ""}`}
-                    style={multiIds.includes(n.id) && n.id !== selectedId ? { outline: "2px solid #7258e8", outlineOffset: -2 } : undefined}
+                    style={multiIds.includes(n.id) && n.id !== selectedId ? { outline: "2px solid #007c7d", outlineOffset: -2 } : undefined}
                     draggable
                     onDragStart={() => setDragLayerId(n.id)}
                     onDragOver={(e) => e.preventDefault()}

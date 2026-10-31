@@ -50,6 +50,12 @@
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #007c7d;
+  /* Legacy purple token aliases, mapped onto the teal system so every
+     var(--purple)/var(--purple2) usage in the older module CSS resolves
+     to teal under this root (the purple .fabric-admin scope is gone). */
+  --purple: #007c7d;
+  --purple2: #e0f2f2;
+  --crm-accent: #007c7d;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: "Questrial", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
@@ -187,8 +193,8 @@
   --muted: #7c7e89;
   --line: #e8e8ed;
   --soft: #f7f7fa;
-  --purple: #7258e8;
-  --purple2: #eeeaff;
+  --purple: #007c7d;
+  --purple2: #e0f2f2;
   --green: #22a06b;
   display: flex;
   flex-direction: column;
@@ -255,7 +261,7 @@
 }
 .fabric-nav-item:hover,
 .fabric-nav-item.active {
-  background: #f2efff;
+  background: #e0f2f2;
   color: var(--purple);
   font-weight: 700;
 }
@@ -358,7 +364,7 @@
 }
 .fabric-pill.green { background: #e6f7ef; color: #15803d; }
 .fabric-pill.amber { background: #fef3e2; color: #b45309; }
-.fabric-pill.purple { background: #f1efff; color: #6851cf; }
+.fabric-pill.purple { background: #e0f2f2; color: #00595a; }
 .fabric-pill.gray { background: #f3f3f7; color: #666875; }
 .fabric-btn {
   border-radius: 10px;
@@ -380,7 +386,7 @@
   color: #fff;
   border-color: var(--purple);
 }
-.fabric-btn-primary:hover { background: #6247d8; }
+.fabric-btn-primary:hover { background: #00666a; }
 .fabric-btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
 .fabric-actions { display: flex; gap: 6px; }
 .fabric-empty {

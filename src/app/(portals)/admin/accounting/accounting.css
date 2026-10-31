@@ -13,8 +13,8 @@
 .acct-side-group { margin-bottom: 14px; }
 .acct-side-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 0 10px 4px; }
 .acct-side-item { display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink); font-size: 13px; text-decoration: none; }
-.acct-side-item:hover { background: #f2efff; }
-.acct-side-item.active { background: #f2efff; font-weight: 700; }
+.acct-side-item:hover { background: #e0f2f2; }
+.acct-side-item.active { background: #e0f2f2; font-weight: 700; }
 .acct-body { flex: 1; min-width: 0; }
 /* The sticky header is each page's OWN title bar (.fabric-page-head,
  * rendered by the accounting PageHead with .acct-head): the frame

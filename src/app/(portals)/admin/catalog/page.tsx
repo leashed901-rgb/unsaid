@@ -136,7 +136,7 @@ export default async function CatalogAdminPage({
           <span className="inline-flex flex-wrap items-baseline gap-1.5">
             <Link
               href={href({ categoryId: n.id, page: 1 })}
-              className={params.categoryId === n.id ? "font-bold text-[#6851cf] no-underline" : "no-underline"}
+              className={params.categoryId === n.id ? "font-bold text-[#00595a] no-underline" : "no-underline"}
               data-tip={`Show the products on “${n.name}” and every shelf under it — the same shelves shoppers see.`}
             >
               {n.name}
@@ -188,7 +188,7 @@ export default async function CatalogAdminPage({
           <div className="font-display mb-1.5 text-[15px] font-bold">Categories</div>
           <ul className="m-0 list-none pl-3.5">
             <li className="text-[13px] leading-7">
-              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "font-bold text-[#6851cf] no-underline" : "no-underline"} data-tip="Show every product, whatever shelf it sits on.">
+              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "font-bold text-[#00595a] no-underline" : "no-underline"} data-tip="Show every product, whatever shelf it sits on.">
                 All products
               </Link>
             </li>
@@ -283,7 +283,7 @@ export default async function CatalogAdminPage({
                     {p.originalName && (
                       <div className="text-xs text-muted-foreground">Supplier calls it: {p.originalName}</div>
                     )}
-                    {p.edited && <span className={`${chip} bg-[#eeeaff] text-[#6851cf]`}>Edited by you</span>}
+                    {p.edited && <span className={`${chip} bg-[#e0f2f2] text-[#00595a]`}>Edited by you</span>}
                     {p.is_hidden && <span className={`${chip} bg-muted`}>Hidden from shop</span>}
                     {p.description && (
                       <div className="max-w-[340px] text-xs text-muted-foreground">{p.description.slice(0, 140)}</div>

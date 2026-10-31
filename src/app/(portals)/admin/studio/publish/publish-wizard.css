@@ -1,6 +1,6 @@
 /* Publish wizard — scoped styles (pw- prefix), following the New
    Design wizard's stylesheet. Colors follow the owner's fabric
-   palette: ink #202126, primary purple #7258e8. Readable-text rule:
+   palette: ink #202126, primary purple #007c7d. Readable-text rule:
    every control label is dark ink on light or white on the purple
    button — never faded gray. Muted color is used only for
    non-clickable metadata (counts, hints). */
@@ -65,8 +65,8 @@
   flex: none;
 }
 .pw-step.current .pw-step-num {
-  border-color: #7258e8;
-  background: #7258e8;
+  border-color: #007c7d;
+  background: #007c7d;
   color: #fff;
 }
 .pw-step.current .pw-step-label {
@@ -140,12 +140,12 @@
   background: #f4f4f8;
 }
 .pw-btn-primary {
-  background: #7258e8;
-  border-color: #7258e8;
+  background: #007c7d;
+  border-color: #007c7d;
   color: #fff;
 }
 .pw-btn-primary:hover {
-  background: #6247d8;
+  background: #00666a;
 }
 .pw-btn:disabled {
   background: #eceaf6;

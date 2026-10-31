@@ -182,7 +182,7 @@ function GangItemView({
       height={item.wIn * item.aspect * viewScale}
       rotation={item.rotation || 0}
       draggable
-      stroke={selected ? "#7258e8" : undefined}
+      stroke={selected ? "#007c7d" : undefined}
       strokeWidth={selected ? 1.5 : 0}
       onMouseDown={onSelect}
       onTap={onSelect}

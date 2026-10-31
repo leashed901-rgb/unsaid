@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** Avatar background palette — hashed from the name so each row picks a
  *  stable tint (matches the varied avatar colors in the reference). */
 const AVATAR_BG = ["#dbeafe", "#e0f2f2", "#ede9fe", "#fdf0e0", "#e6f4ea", "#fde8e8"];
-const AVATAR_FG = ["#2563eb", "#00595a", "#5b48c9", "#b45309", "#15803d", "#b91c1c"];
+const AVATAR_FG = ["#2563eb", "#00595a", "#0e7490", "#b45309", "#15803d", "#b91c1c"];
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

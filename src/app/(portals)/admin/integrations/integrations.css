@@ -72,8 +72,8 @@
   --muted: #7c7e89;
   --line: #e8e8ed;
   --soft: #f7f7fa;
-  --purple: #7258e8;
-  --purple2: #eeeaff;
+  --purple: #007c7d;
+  --purple2: #e0f2f2;
   --green: #22a06b;
   background: #f8f8fb;
   color: var(--ink);
@@ -89,7 +89,7 @@
   font-family: "Space Grotesk", "DM Sans", sans-serif;
 }
 .int-wrap .small-muted { font-size: 11px; color: var(--muted); line-height: 1.5; }
-.int-wrap .badge { font-size: 10px; color: #6b52db; background: #f0ecff; border-radius: 5px; padding: 4px 6px; }
+.int-wrap .badge { font-size: 10px; color: #6b52db; background: #e0f2f2; border-radius: 5px; padding: 4px 6px; }
 
 /* Buttons (from the studio fabric sheet — same design system). */
 .int-wrap .btn {
@@ -100,8 +100,8 @@
 .int-wrap .btn:hover { transform: translateY(-1px); }
 .int-wrap .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .int-wrap .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-.int-wrap .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 4px 12px #7258e82b; }
-.int-wrap .btn-primary:hover { background: #6247d8; }
+.int-wrap .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 4px 12px #007c7d2b; }
+.int-wrap .btn-primary:hover { background: #00666a; }
 .int-wrap .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
 
 /* Page head + KPI boxes (from admin.css .fabric-*). */
@@ -124,7 +124,7 @@
 .int-wrap .fabric-pill { display: inline-block; border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 600; }
 .int-wrap .fabric-pill.green { background: #e6f7ef; color: #15803d; }
 .int-wrap .fabric-pill.amber { background: #fef3e2; color: #b45309; }
-.int-wrap .fabric-pill.purple { background: #f1efff; color: #6851cf; }
+.int-wrap .fabric-pill.purple { background: #e0f2f2; color: #00595a; }
 .int-wrap .fabric-pill.gray { background: #f3f3f7; color: #666875; }
 .int-wrap .fabric-pill.red { background: #fdecea; color: #b3261e; }
 .int-wrap .fabric-pill.blue { background: #e8f0fe; color: #1a56db; }
@@ -136,7 +136,7 @@
 }
 .int-wrap .fabric-btn:hover { transform: translateY(-1px); }
 .int-wrap .fabric-btn-primary { background: var(--purple); color: #fff; border-color: var(--purple); }
-.int-wrap .fabric-btn-primary:hover { background: #6247d8; }
+.int-wrap .fabric-btn-primary:hover { background: #00666a; }
 .int-wrap .fabric-btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
 .int-wrap .fabric-actions { display: flex; gap: 6px; }
 .int-wrap .fabric-empty {

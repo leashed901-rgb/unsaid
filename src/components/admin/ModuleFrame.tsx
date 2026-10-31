@@ -25,7 +25,7 @@ import { navChildIcon } from "./nav-icons";
 import type { ModuleCode } from "@/lib/admin/modules";
 import "./module-frame.css";
 
-const SKIP_SECTION_IDS = new Set(["studio", "accounting"]);
+const SKIP_SECTION_IDS = new Set(["studio"]);
 
 interface Match {
   section: AdminNavSection;

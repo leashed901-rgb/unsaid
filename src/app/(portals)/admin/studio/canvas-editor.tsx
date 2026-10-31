@@ -1938,7 +1938,7 @@ function TextEditorOverlay({
         top: position.top,
         width: position.width,
         minHeight: position.height,
-        border: "1px solid #7258e8",
+        border: "1px solid #007c7d",
         borderRadius: 4,
         padding: "2px 4px",
         margin: 0,
@@ -3249,8 +3249,8 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
                 "bottom-left",
                 "bottom-right",
               ]}
-              borderStroke="#7258e8"
-              anchorStroke="#7258e8"
+              borderStroke="#007c7d"
+              anchorStroke="#007c7d"
               anchorFill="#ffffff"
               anchorSize={8}
               borderDash={[4, 3]}

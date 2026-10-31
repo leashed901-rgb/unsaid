@@ -2,7 +2,7 @@
  * Fabric admin shell — Sunny's fabric workspace design system
  * (fabric_business_workspace.html), scoped under .fabric-admin so it
  * styles the shell chrome without touching module page internals.
- * Values are his: ink #202126, purple #7258e8 / soft #eeeaff,
+ * Values are his: ink #202126, purple #007c7d / soft #e0f2f2,
  * DM Sans body, Space Grotesk display, 68px topbar; the system
  * navigation lives in a slide-out mega menu (owner order 2026-10-30 —
  * the permanent 48px global nav strip truncated the workspace, and
@@ -12,8 +12,8 @@
   --f-ink: #202126;
   --f-muted: #7c7e89;
   --f-line: #e8e8ed;
-  --f-purple: #7258e8;
-  --f-purple2: #eeeaff;
+  --f-purple: #007c7d;
+  --f-purple2: #e0f2f2;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -37,7 +37,7 @@
   padding: 9px 13px; font-weight: 700; font-size: 13px; color: var(--f-ink);
   white-space: nowrap; transition: .15s; flex: 0 0 auto;
 }
-.f-menu-btn:hover { background: #f5f3ff; border-color: #d8d0ff; }
+.f-menu-btn:hover { background: #f5f3ff; border-color: #b3dede; }
 .f-crumb {
   color: var(--f-muted); padding-left: 23px;
   border-left: 1px solid var(--f-line); font-size: 13px; white-space: nowrap;
@@ -49,7 +49,7 @@
 .f-email { color: var(--f-muted); font-size: 12px; white-space: nowrap; }
 .f-rolepill {
   border-radius: 20px; padding: 4px 8px; background: var(--f-purple2);
-  color: #6851cf; font-size: 10px; font-weight: 700; white-space: nowrap;
+  color: #00595a; font-size: 10px; font-weight: 700; white-space: nowrap;
 }
 .f-btn {
   border-radius: 10px; padding: 10px 14px; font-weight: 600; border: 0; cursor: pointer;
@@ -126,8 +126,8 @@
 .f-mega-card-title { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: -0.3px; color: var(--f-ink); }
 .f-mega-card:hover .f-mega-card-title { color: var(--f-purple); }
 .f-mega-card-desc { font-size: 12.5px; line-height: 1.45; color: var(--f-ink); }
-.f-mega-card.active { background: var(--f-purple2); border-color: #d8d0ff; }
-.f-mega-card.active .f-mega-card-title { color: #6851cf; }
+.f-mega-card.active { background: var(--f-purple2); border-color: #b3dede; }
+.f-mega-card.active .f-mega-card-title { color: #00595a; }
 @media (max-width: 620px) {
   .f-mega-grid { grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px 16px 24px; }
   .f-mega-head { padding: 16px 16px 12px; }
@@ -143,7 +143,7 @@
   padding: 6px 10px; border-radius: 8px; color: #666875;
   font-size: 12px; text-decoration: none; flex: 0 0 auto;
 }
-.f-strip a:hover, .f-strip a.active { background: #f2efff; color: var(--f-purple); font-weight: 700; }
+.f-strip a:hover, .f-strip a.active { background: #e0f2f2; color: var(--f-purple); font-weight: 700; }
 
 /* ── Content view ──────────────────────────────────────────── */
 .f-view { flex: 1; min-height: 0; overflow: auto; padding: 26px clamp(18px, 3vw, 38px); background: #f7f7fa; }
@@ -215,7 +215,7 @@
   background: #202126; color: #f4f4f7;
   font: 400 12.5px/1.5 "DM Sans", sans-serif; letter-spacing: 0.1px;
   padding: 9px 12px 9px 14px; border-radius: 10px;
-  border-left: 3px solid #7258e8;
+  border-left: 3px solid #007c7d;
   box-shadow: 0 10px 30px rgba(23, 20, 51, 0.28), 0 2px 6px rgba(23, 20, 51, 0.18);
 }
 .tip-bubble.tip-below { transform: translate(-50%, 0); }

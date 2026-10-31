@@ -4,8 +4,8 @@
 .help-page {
   --ink: #202126;
   --muted: #7c7e89;
-  --purple: #7258e8;
-  --purple-soft: #eeeaff;
+  --purple: #007c7d;
+  --purple-soft: #e0f2f2;
   --line: #e7e7ee;
   font-family: "DM Sans", system-ui, sans-serif;
   color: var(--ink);

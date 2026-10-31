@@ -216,7 +216,7 @@ export default async function AdminProductsPage({
                     {p.category_path.join(" › ") || "No shelf yet"}
                     {p.supplier_name ? ` · ${p.supplier_name}` : ""}
                   </div>
-                  {p.edited && <span className={`${chip} bg-[#eeeaff] text-[#6851cf]`}>Edited by you</span>}
+                  {p.edited && <span className={`${chip} bg-[#e0f2f2] text-[#00595a]`}>Edited by you</span>}
                   {p.is_hidden && <span className={`${chip} bg-muted`}>Hidden from shop</span>}
                 </td>
                 <td className="p-3">
