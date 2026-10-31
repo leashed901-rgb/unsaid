@@ -52,7 +52,7 @@ const STATUS_BADGE: Record<string, string> = {
   rejected: '',
 };
 
-function SellerStatusBadge({ status }: { status: string }) {
+export function SellerStatusBadge({ status }: { status: string }) {
   return <span className={`adm-badge ${STATUS_BADGE[status] ?? ''}`}>{status}</span>;
 }
 
