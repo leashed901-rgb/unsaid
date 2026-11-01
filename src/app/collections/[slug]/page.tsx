@@ -1,8 +1,7 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
-import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
-import type { CatalogProduct } from "@/components/catalog-card";
+import { fetchDbCollectionProducts } from "@/lib/db-collection";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
@@ -28,49 +27,18 @@ async function renderCollection(slugs: string[]) {
 
 /** Curated DB collections that are not taxonomy categories (e.g. Kin
  *  Score, slug "kin-score") — render their real member products from
- *  product_collections instead of 404ing. */
+ *  product_collections instead of 404ing. Membership references the
+ *  canonical products table; the shared fetcher resolves each member
+ *  from the owner's published line (variants + publication mockups)
+ *  or the supplier catalog. */
 async function renderDbCollection(slug: string) {
-  const sb = createServerClient();
-  const { data: col } = await sb
-    .from("collections")
-    .select("id")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (!col) return null;
-  const { data: links } = await sb
-    .from("product_collections")
-    .select("product_id")
-    .eq("collection_id", col.id);
-  const ids = [...new Set((links ?? []).map((l) => String(l.product_id)))];
-  if (!ids.length) {
-    return (
-      <ShopApp slugs={[]} initialProducts={[]} initialTotal={0} perPage={PER_PAGE} />
-    );
-  }
-  const { data: rows } = await sb
-    .from("supplier_catalog_products")
-    .select("id, name, image_url, images, brand_name, variant_count")
-    .in("id", ids);
-  const pricing = await fetchMinPricesBatch(ids);
-  const products: CatalogProduct[] = (rows ?? []).map((p) => {
-    const pr = pricing.get(p.id as string);
-    return {
-      id: p.id as string,
-      name: p.name as string,
-      brand: p.brand_name as string | null,
-      image: (p.image_url as string | null) || (p.images as string[] | null)?.[0] || null,
-      images: p.images as string[] | null,
-      variantCount: pr?.variantCount ?? (p.variant_count as number | null) ?? 0,
-      minPrice: pr?.minPrice ?? null,
-      sizes: pr?.sizes ?? [],
-      colors: pr?.colors ?? [],
-    };
-  });
+  const db = await fetchDbCollectionProducts(slug);
+  if (!db) return null;
   return (
     <ShopApp
       slugs={[]}
-      initialProducts={products}
-      initialTotal={products.length}
+      initialProducts={db.products}
+      initialTotal={db.total}
       perPage={PER_PAGE}
     />
   );
