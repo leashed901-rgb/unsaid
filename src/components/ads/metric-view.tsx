@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MetricCard, DataTable, EmptyState } from "@/components/ads/ui";
+import { MetricCard, DataTable, EmptyState } from "@/components/ads/v2-ui";
 import { fetchAnalytics, count, money, type AnalyticsData } from "@/components/ads/ads-data";
 
 // Performance Metrics (AA2) — every metric page renders the same real

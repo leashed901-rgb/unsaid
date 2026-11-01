@@ -1,7 +1,100 @@
 import { guard, ctx, ok, fail, body } from "../_shared";
 import { round2 } from "@/lib/accounting";
+import { pgQuery } from "@/lib/pg";
 
 export const dynamic = "force-dynamic";
+
+// GET /api/admin/accounting/taxes
+//
+// Sales Tax & Nexus payload (Batch 2). The nexus register is
+// computed at request time from the storefront orders table:
+// trailing-12-month sales volume + transaction count grouped by
+// the shipping state in each order's shipping_address, counting
+// orders that actually sold (status paid or refunded — pending
+// checkouts are not sales). Registrations come from
+// acct_tax_jurisdictions (empty until the owner registers in a
+// state). Benchmarks are the standard statutory economic-nexus
+// thresholds — reference data, labeled as such on the page —
+// the same values the owner's design uses ($500k CA/NY/TX,
+// $100k in most states, transaction prongs where statutes have
+// them). Utilization = the higher of the dollar and transaction
+// prongs. Nothing about a state's real obligation is asserted
+// beyond this arithmetic.
+
+const BENCHMARKS: Record<string, { dollars: number; txns?: number }> = {
+  CA: { dollars: 500000 },
+  NY: { dollars: 500000, txns: 100 },
+  TX: { dollars: 500000 },
+  IL: { dollars: 100000, txns: 200 },
+  GA: { dollars: 100000, txns: 200 },
+};
+const DEFAULT_BENCHMARK = { dollars: 100000 } as { dollars: number; txns?: number };
+const HOME_STATE = "TN";
+
+export async function GET() {
+  const blocked = await guard(); if (blocked) return blocked;
+  try {
+    const { db, tenant } = await ctx();
+    const [{ data: jurisdictions }, { data: rates }, { data: filings }] = await Promise.all([
+      db.from("acct_tax_jurisdictions").select("*").eq("tenant_id", tenant).limit(200),
+      db.from("acct_tax_rates").select("*").eq("tenant_id", tenant).order("name").limit(200),
+      db.from("acct_tax_filings").select("*").eq("tenant_id", tenant).order("period_start", { ascending: false }).limit(200),
+    ]);
+    let rules: any[] = [];
+    try {
+      const { data } = await db.from("acct_tax_rules").select("*").eq("tenant_id", tenant).order("state_code").limit(200);
+      rules = data || [];
+    } catch { rules = []; }
+
+    const volumeRows = await pgQuery<{ state: string; volume: string; txns: number }>(
+      `SELECT UPPER(shipping_address->>'state') AS state,
+              COALESCE(SUM(total), 0)::text AS volume,
+              COUNT(*)::int AS txns
+         FROM public.orders
+        WHERE tenant_id = $1
+          AND status IN ('paid', 'refunded')
+          AND created_at >= NOW() - INTERVAL '12 months'
+          AND NULLIF(TRIM(COALESCE(shipping_address->>'state', '')), '') IS NOT NULL
+        GROUP BY 1
+        ORDER BY SUM(total) DESC`,
+      [tenant],
+    );
+    const regByState = new Map<string, any>();
+    for (const j of (jurisdictions || []) as any[]) {
+      if (j.state_code) regByState.set(String(j.state_code).toUpperCase(), j);
+    }
+    const nexus = volumeRows.map((r) => {
+      const bench = BENCHMARKS[r.state] || DEFAULT_BENCHMARK;
+      const volume = Number(r.volume || 0);
+      const dollarUtil = bench.dollars > 0 ? (volume / bench.dollars) * 100 : 0;
+      const txnUtil = bench.txns ? (Number(r.txns) / bench.txns) * 100 : 0;
+      const utilization = Math.max(dollarUtil, txnUtil);
+      const reg = regByState.get(r.state) || null;
+      return {
+        state: r.state,
+        volume,
+        txns: Number(r.txns),
+        benchmarkDollars: bench.dollars,
+        benchmarkTxns: bench.txns || null,
+        utilization: Math.round(utilization * 10) / 10,
+        nexusType: r.state === HOME_STATE ? "Physical & Economic" : "Economic Only",
+        registered: Boolean(reg),
+        registrationNumber: reg?.registration_number || null,
+        agency: reg?.name || null,
+        status: reg ? "Active Registered" : utilization >= 100 ? "Threshold Breached — Not Registered" : utilization >= 80 ? "Threshold Alert" : "Safe — Not Registered",
+      };
+    });
+    return ok({
+      nexus, jurisdictions: jurisdictions || [], rates: rates || [], filings: filings || [], rules,
+      totals: {
+        statesWithSales: nexus.length,
+        activeNexus: nexus.filter((n) => n.registered).length,
+        approaching: nexus.filter((n) => !n.registered && n.utilization >= 80).length,
+        trailing12Volume: round2(nexus.reduce((s, n) => s + n.volume, 0)),
+      },
+    });
+  } catch (e) { return fail(e, 500); }
+}
 
 export async function POST(req: Request) {
   const blocked = await guard(); if (blocked) return blocked;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ads/ui";
+import { Button } from "@/components/ads/v2-ui";
 import {
   deleteCampaign, duplicateCampaign, fetchCampaignDetail, patchCampaign,
 } from "@/components/ads/ads-data";

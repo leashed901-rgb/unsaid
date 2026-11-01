@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, StatusBadge } from "@/components/ads/v2-ui";
 
 // Frequency Capping (Y14/U16) — Ads v2 model: the cap is a property
 // of the campaign's delivery tier, set automatically by tier and

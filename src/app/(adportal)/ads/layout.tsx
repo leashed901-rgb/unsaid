@@ -119,36 +119,6 @@ const navTree = [
       { label: "Agency Team", href: "/ads/agency/team", icon: "users-cog" },
     ],
   },
-  {
-    label: "Campaigns",
-    icon: "campaigns",
-    children: [
-      { label: "All Campaigns", href: "/ads/campaigns", icon: "campaigns" },
-      { label: "Create Campaign", href: "/ads/campaigns/create", icon: "plus-circle", primary: true },
-      { label: "Pre-Release", href: "/ads/campaigns/drafts", icon: "file-text" },
-      { label: "Launch Templates", href: "/ads/campaigns/templates", icon: "layout" },
-      { label: "Ad Groups", href: "/ads/campaigns/groups", icon: "layers" },
-      { label: "Sponsors", href: "/ads/sponsors", icon: "users" },
-      { label: "Exchange & Marketplace", href: "/ads/exchange", icon: "chart" },
-      { label: "Smart Links", href: "/ads/tools/smart-links", icon: "link" },
-    ],
-  },
-  {
-    label: "Account & Billing",
-    icon: "credit-card",
-    children: [
-      { label: "Account", href: "/ads/account", icon: "settings" },
-      { label: "Team Members", href: "/ads/account/team", icon: "users" },
-      { label: "Account Tier", href: "/ads/account/tiers", icon: "chart" },
-      { label: "Verification", href: "/ads/account/verification", icon: "shield" },
-      { label: "Billing Overview", href: "/ads/billing", icon: "credit-card" },
-      { label: "Invoices", href: "/ads/billing/invoices", icon: "file-text" },
-      { label: "Transactions", href: "/ads/billing/transactions", icon: "report" },
-      { label: "Payment Methods", href: "/ads/billing/payment-methods", icon: "credit-card" },
-      { label: "Rebates", href: "/ads/billing/rebates", icon: "zap" },
-      { label: "Settings", href: "/ads/settings", icon: "settings" },
-    ],
-  },
 ];
 
 /** Routes where the contextual Right Rail should be visible */
@@ -207,23 +177,20 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-white text-neutral-900">
       {/* ─── Left Sidebar ─── */}
       <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-200 bg-white">
-        {/* Logo — Unsaid logo icon + wordmark (rebranded from the imported UnSaid Memories shell, 2026-10-30) */}
-        <div className="flex h-14 items-center gap-2.5 border-b border-neutral-200 px-5">
+        {/* Logo */}
+        <div className="flex h-14 items-center border-b border-neutral-200 px-5">
           <img
-            src="/favicon-512x512.png"
-            alt="Unsaid"
-            className="h-9 w-9 rounded-full object-contain"
+            src="/logo-full-same-row.png"
+            alt="Musicosy"
+            className="h-9 w-auto object-contain"
           />
-          <span className="text-[15px] font-semibold tracking-tight text-neutral-900">
-            Unsaid
-          </span>
         </div>
 
         {/* Global Create Campaign button */}
         <div className="px-4 pt-4 pb-2">
           <Link
             href="/ads/ads-manager/campaigns/create"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14M5 12h14" />

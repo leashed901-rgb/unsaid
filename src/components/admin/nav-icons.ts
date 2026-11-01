@@ -6,7 +6,7 @@
  * pages, truck on shipping, box on products…).
  */
 import {
-  BarChart3, Bell, Box, Calendar, Circle, CircleHelp, ClipboardList, CreditCard,
+  BarChart3, Bell, Box, Calendar, Circle, CircleHelp, ClipboardList, Code, CreditCard,
   FileText, Gift, Globe, Landmark, LayoutGrid, LifeBuoy, Link2, Megaphone, Share2, SquarePen, Activity, Images, Send,
   Package, Palette, PackagePlus, RotateCcw, Scale, Search, Settings,
   ShieldCheck, ShoppingBag, Truck, UserCog, Users, type LucideIcon,
@@ -69,6 +69,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
   ShoppingBag,
   UserCog,
   CircleHelp,
+  Code2: Code,
 };
 
 export function sectionIcon(key: string): LucideIcon {

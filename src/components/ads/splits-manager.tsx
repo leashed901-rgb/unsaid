@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MetricCard, DataTable, EmptyState, Button, FormField } from "@/components/ads/ui";
+import { MetricCard, DataTable, EmptyState, Button, FormField } from "@/components/ads/v2-ui";
 import { fetchCampaigns, count, type CampaignRow } from "@/components/ads/ads-data";
 
 // Split Testing (Y4) — real variant management over ad_campaign_splits.

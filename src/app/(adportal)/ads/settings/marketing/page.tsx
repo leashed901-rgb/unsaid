@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
+import { PageHeader } from "@/components/ads/v2-ui";
 import { AccountSettingsForm } from "@/components/ads/settings-form";
 
 // Marketing Settings (2.6) — defaults for objectives, CTAs, landing

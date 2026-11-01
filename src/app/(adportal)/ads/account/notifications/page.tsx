@@ -1,22 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { NotificationsList } from "@/components/ads/notifications-list";
+import Link from "next/link";
 
-// Notification System (AC4) — the account's real notification inbox.
-export default function AccountNotificationsPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Notifications"
-        description="Billing runs, verification decisions, and campaign events for this ad account."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Account", href: "/ads/account" },
-          { label: "Notifications" },
-        ]}
-      />
-      <NotificationsList />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Account Notifications</h1>
+          <p className="mt-1 text-sm text-neutral-500">Notification settings for this account.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

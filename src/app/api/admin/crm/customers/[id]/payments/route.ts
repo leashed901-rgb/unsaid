@@ -24,6 +24,12 @@ export const dynamic = "force-dynamic";
 //       carry their REAL invoice_number.
 //     - public.acct_ar_receipts — salon CRM checkout receipts, keyed by
 //       crm_customers.id.
+//     - public.ecommerce_orders — storefront orders (the channel's own
+//       order record, written by the Stripe webhook on payment), keyed
+//       by crm_customer_id and backstopped by the buyer email on the
+//       order. Without this source a web purchase never showed on the
+//       customer's profile at all (owner checkout requirement,
+//       2026-10-31).
 //   Identity resolution mirrors /api/customer/receipts and the sibling
 //   communications route: the CRM record is found via source_customer_id,
 //   a direct id match, ?crm_id=, or the shop customer's email. Nothing is
@@ -39,7 +45,7 @@ async function ctxId(ctx: { params: Promise<{ id: string }> }) {
 
 type PayRow = {
   id: string;
-  kind: "payment" | "invoice" | "receipt";
+  kind: "payment" | "invoice" | "receipt" | "order";
   type: string; // 'Payment' | 'Invoice' | 'Receipt'
   description: string;
   amount: number;
@@ -75,6 +81,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     if (isUuid(crmIdParam)) identity.add(crmIdParam);
 
     let shopEmail = "";
+    let crmEmail = "";
     try {
       const shop = await c.query(
         `SELECT email FROM public.customers WHERE id = $1 AND tenant_id = $2 LIMIT 1`,
@@ -87,7 +94,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
 
     try {
       const links = await c.query(
-        `SELECT id::text AS id, source_customer_id
+        `SELECT id::text AS id, source_customer_id, email
            FROM public.crm_customers
           WHERE tenant_id = $1
             AND (id::text = ANY($2::text[])
@@ -98,6 +105,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       for (const r of links.rows as any[]) {
         if (r.id) identity.add(String(r.id));
         if (r.source_customer_id) identity.add(String(r.source_customer_id));
+        if (r.email) crmEmail = String(r.email);
       }
     } catch {
       // Link lookup failed — fall back to the seed identities only.
@@ -206,6 +214,42 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
           reference: r.receipt_number || null,
           petName: null,
           timestamp: r.receipt_date ? new Date(r.receipt_date).toISOString() : new Date(0).toISOString(),
+        });
+      }
+    } catch {
+      // Store unreadable — payments/invoices above still return.
+    }
+
+    // ---- 4) Storefront orders (e-commerce order records) ---------------
+    // The channel's own table (public.ecommerce_orders, written by the
+    // Stripe webhook beside the twin) — one row per web purchase.
+    try {
+      const ords = await c.query(
+        `SELECT o.id::text AS id, o.order_number, o.total,
+                COALESCE(o.payment_status, o.status) AS status,
+                o.placed_at AS ts
+           FROM public.ecommerce_orders o
+          WHERE o.tenant_id = $1
+            AND (o.crm_customer_id::text = ANY($2::text[])
+                 OR ($3 <> '' AND lower(o.customer_email) = lower($3))
+                 OR ($4 <> '' AND lower(o.customer_email) = lower($4)))
+          ORDER BY o.placed_at DESC
+          LIMIT 200`,
+        [tenant, ids, shopEmail, crmEmail],
+      );
+      for (const r of ords.rows as any[]) {
+        rows.push({
+          id: `ord-${r.id}`,
+          kind: "order",
+          type: "Order",
+          description: r.order_number ? `Store order ${r.order_number}` : "Store order",
+          amount: Number(r.total) || 0,
+          status: String(r.status || ""),
+          method: null,
+          invoiceNumber: null,
+          reference: r.order_number || null,
+          petName: null,
+          timestamp: r.ts ? new Date(r.ts).toISOString() : new Date(0).toISOString(),
         });
       }
     } catch {

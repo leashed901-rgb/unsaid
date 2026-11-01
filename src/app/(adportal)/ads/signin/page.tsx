@@ -1,18 +1,22 @@
-import { AuthExperience } from "@/components/site/AuthExperience";
+"use client";
 
-// /ads/signin — the platform door (Jaizon's auth design, the same
-// AuthExperience as /access-customer), landed in the Ad Center.
+import { Suspense } from "react";
+import SignInForm from "@/components/auth/SignInForm";
 
-export const metadata = { title: "Sign In — Unsaid Ad Center" };
-
-export default async function AdsSignInPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const next = typeof params.next === "string" ? params.next : undefined;
-  const redirectTo =
-    next && next.startsWith("/") && !next.startsWith("//") ? next : "/ads";
-  return <AuthExperience mode="login" redirectTo={redirectTo} />;
+/**
+ * Ads portal sign-in / sign-up page (mounted at /ads/signin).
+ *
+ * Portal-specific wiring:
+ *   - redirectTo: /ads                (the ads dashboard)
+ *   - callbackPath: /ads/auth/callback (Supabase OAuth return URL)
+ *
+ * Auth flow is identical to the other two portals — see
+ * src/components/auth/SignInForm.tsx for the full flow doc.
+ */
+export default function SignInPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignInForm redirectTo="/ads" callbackPath="/ads/auth/callback" />
+    </Suspense>
+  );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { DataTable, EmptyState, Button } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button } from "@/components/ads/v2-ui";
 import { fetchCampaigns, patchCampaign, deleteCampaign, money, OBJECTIVE_LABELS, type CampaignRow } from "@/components/ads/ads-data";
 
 // Release Pipeline / Pre-Release Campaigns (O3/P3) — the account's

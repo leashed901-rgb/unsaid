@@ -7,12 +7,18 @@ export async function GET() {
   const blocked = await guard(); if (blocked) return blocked;
   try {
     const { db, tenant } = await ctx();
-    const [{ data: refunds }, { data: policy }] = await Promise.all([
+    const [{ data: refunds }, { data: policy }, { data: creditMemos }] = await Promise.all([
       db.from("acct_refunds").select("*").eq("tenant_id", tenant)
         .order("created_at", { ascending: false }).limit(300),
       db.from("acct_refund_policies").select("*").eq("tenant_id", tenant).limit(1).single(),
+      db.from("acct_ar_credit_memos").select("*").eq("tenant_id", tenant)
+        .order("memo_date", { ascending: false }).limit(300),
     ]);
-    return ok({ refunds: await attachCustomerNames(db, refunds), policy: policy || null });
+    return ok({
+      refunds: await attachCustomerNames(db, refunds),
+      creditMemos: await attachCustomerNames(db, creditMemos),
+      policy: policy || null,
+    });
   } catch (e) { return fail(e, 500); }
 }
 

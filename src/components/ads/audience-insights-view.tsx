@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MetricCard, EmptyState } from "@/components/ads/ui";
+import { MetricCard, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Audience Insights (Z3) — computed from the org's real saved

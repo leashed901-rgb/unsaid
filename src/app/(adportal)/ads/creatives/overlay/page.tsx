@@ -1,6 +1,17 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// The function this mock page stood in for lives on the real surface.
+import Link from "next/link";
+
 export default function Page() {
-  redirect("/ads/creatives/companion");
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Overlay</h1>
+          <p className="mt-1 text-sm text-neutral-500">Manage overlay creative assets.</p>
+        </div>
+      </div>
+
+    </div>
+  );
 }

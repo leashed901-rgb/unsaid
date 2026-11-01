@@ -395,3 +395,18 @@ export async function withPgStrict<T>(fn: (client: PgClient) => Promise<T>): Pro
     client.release();
   }
 }
+
+/**
+ * AdPortal compatibility: Sunny's API gateway (lib/api-gateway)
+ * imports a `pgPool` object with a .query(text, params) method
+ * returning { rows }. Backed by this module's resilient runner.
+ * Note pgQuery swallows errors to [] (house behavior); gateway
+ * event logging tolerates that.
+ */
+export const pgPool = {
+  query: async <T = Record<string, unknown>>(
+    text: string,
+    params: unknown[] = [],
+  ): Promise<{ rows: T[] }> => ({ rows: await pgQuery<T>(text, params) }),
+  end: async (): Promise<void> => {},
+};

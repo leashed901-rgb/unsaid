@@ -372,8 +372,13 @@ export async function publishDesign(
     if (catalog?.supplier_id) {
       const supabaseUrl =
         process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
+      // designs.mockup_path stores a `bucket/path` ref (storage.ts) — it
+      // already carries the bucket name. Strip it before re-prefixing so
+      // the public URL never doubles the segment (the doubled form 400s
+      // from Storage and renders as a broken storefront image).
+      const mockupRef = String((design as any).mockup_path).replace(/^design-files\//, "");
       const mockupUrl = (design as any).mockup_path
-        ? `${supabaseUrl}/storage/v1/object/public/design-files/${(design as any).mockup_path}`
+        ? `${supabaseUrl}/storage/v1/object/public/design-files/${mockupRef}`
         : null;
       const imageUrl = mockupUrl || (catalog as any).image_url || null;
       const { error: mirrorErr } = await db

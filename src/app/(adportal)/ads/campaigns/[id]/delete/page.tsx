@@ -1,8 +1,17 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// Campaign actions (pause, resume, duplicate, delete) run on the
-// campaign page itself, against the real campaigns API.
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  redirect(`/ads/campaigns/${id}`);
+import Link from "next/link";
+
+export default function Page() {
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Delete Campaign</h1>
+          <p className="mt-1 text-sm text-neutral-500">Permanently delete this campaign.</p>
+        </div>
+      </div>
+
+    </div>
+  );
 }

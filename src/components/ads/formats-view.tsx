@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MetricCard, Button } from "@/components/ads/ui";
+import { MetricCard, Button } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Commerce Ad Formats (AC3) — the formats the platform can actually

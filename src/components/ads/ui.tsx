@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, isValidElement } from "react";
+import { useState, useRef, useEffect } from "react";
 
 /* ─── MetricCard ─── */
 interface MetricCardProps {
@@ -9,14 +9,12 @@ interface MetricCardProps {
   delta?: string;
   deltaType?: "positive" | "negative" | "neutral";
   prefix?: string;
-  sub?: string;
 }
-export function MetricCard({ label, value, delta, deltaType = "neutral", prefix, sub }: MetricCardProps) {
+export function MetricCard({ label, value, delta, deltaType = "neutral", prefix }: MetricCardProps) {
   return (
     <div className="rounded-xl border border-neutral-100 bg-white p-5">
       <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">{label}</p>
       <p className="mt-2 text-3xl font-bold text-neutral-900">{prefix}{value}</p>
-      {sub && <p className="mt-1 text-xs text-neutral-500">{sub}</p>}
       {delta && (
         <p className={`mt-1 text-xs font-medium ${deltaType === "positive" ? "text-emerald-600" : deltaType === "negative" ? "text-red-500" : "text-neutral-500"}`}>
           {delta}
@@ -31,7 +29,7 @@ type Status = "active" | "paused" | "draft" | "completed" | "pending_review" | "
 const statusStyles: Record<Status, string> = {
   active: "bg-emerald-50 text-emerald-700",
   paused: "bg-neutral-100 text-neutral-500",
-  draft: "bg-brand-teal/10 text-brand-teal",
+  draft: "bg-blue-50 text-blue-700",
   completed: "bg-neutral-100 text-neutral-600",
   pending_review: "bg-amber-50 text-amber-700",
   rejected: "bg-red-50 text-red-600",
@@ -173,14 +171,8 @@ export function BulkActionToolbar({ selectedCount, actions }: BulkActionToolbarP
 }
 
 /* ─── EmptyState ─── */
-interface EmptyStateProps { title: string; description: string; action?: React.ReactNode | { label: string; href: string }; }
+interface EmptyStateProps { title: string; description: string; action?: { label: string; href: string }; }
 export function EmptyState({ title, description, action }: EmptyStateProps) {
-  // Both caller styles are live: a { label, href } link object (rendered
-  // as the styled anchor) and a ready-made element (rendered as-is).
-  const linkAction =
-    action !== null && typeof action === "object" && !isValidElement(action as never) && "label" in (action as Record<string, unknown>) && "href" in (action as Record<string, unknown>)
-      ? (action as { label: string; href: string })
-      : null;
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-neutral-100">
@@ -190,13 +182,11 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
       </div>
       <h3 className="mt-4 text-sm font-semibold text-neutral-900">{title}</h3>
       <p className="mt-1 max-w-sm text-sm text-neutral-500">{description}</p>
-      {linkAction ? (
-        <a href={linkAction.href} className="mt-4 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5">
-          {linkAction.label}
+      {action && (
+        <a href={action.href} className="mt-4 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+          {action.label}
         </a>
-      ) : action ? (
-        <div className="mt-4">{action as React.ReactNode}</div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -342,7 +332,7 @@ export function PolicyPanel({ issues }: PolicyPanelProps) {
       <div className="space-y-2">
         {issues.map((issue, i) => (
           <div key={i} className={`flex items-start gap-2 rounded-lg p-2.5 text-sm ${
-            issue.severity === "error" ? "bg-red-50 text-red-700" : issue.severity === "warning" ? "bg-amber-50 text-amber-700" : "bg-brand-teal/10 text-brand-teal"
+            issue.severity === "error" ? "bg-red-50 text-red-700" : issue.severity === "warning" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"
           }`}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
               {issue.severity === "error" ? <><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></> : <><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></>}
@@ -391,9 +381,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { va
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const base = "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50";
   const styles: Record<string, string> = {
-    primary: "border border-border bg-white text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5",
+    primary: "bg-neutral-900 text-white hover:bg-neutral-800",
     secondary: "border border-neutral-200 text-neutral-700 hover:bg-neutral-50",
-    danger: "border border-red-300 bg-white text-red-600 hover:bg-red-50",
+    danger: "bg-red-600 text-white hover:bg-red-700",
     ghost: "text-neutral-600 hover:bg-neutral-100",
   };
   return <button className={`${base} ${styles[variant]} ${className}`} {...props} />;
@@ -626,7 +616,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
           <button onClick={onClose} className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Cancel</button>
           <button
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-medium ${variant === "danger" ? "border border-red-300 bg-white text-red-600 hover:bg-red-50" : "border border-border bg-white text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5"}`}
+            className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${variant === "danger" ? "bg-red-600 hover:bg-red-700" : "bg-neutral-900 hover:bg-neutral-800"}`}
           >
             {confirmLabel}
           </button>

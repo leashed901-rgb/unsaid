@@ -249,7 +249,7 @@ export default async function AdminProductsPage({
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1.5">
                     <Link
-                      href={`/admin/studio?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
+                      href={`/admin/studio/new-design?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       className={primaryBtn}
                       data-tip="Open this product in the Design Studio with it already picked, ready to design on."
                     >

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MetricCard, Button, EmptyState } from "@/components/ads/ui";
+import { MetricCard, Button, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Ad Creative Studio (Z4) — the studio home over the real creative

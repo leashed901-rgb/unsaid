@@ -390,6 +390,7 @@ export default function OrdersPage() {
       {/* Quick actions — tree §4 order actions */}
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={doCreateOrder} className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">+ Create Order</button>
+        <a href="/admin/orders/order-problem" data-tip="Something wrong with an order? This guide finds the order, asks what happened, and opens a support case with everything attached." className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted">Report a problem</a>
         <button onClick={doCreatePo} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Create PO</button>
         <button onClick={doRestock} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Restock</button>
         <button onClick={doBatchSlips} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Batch Slips</button>

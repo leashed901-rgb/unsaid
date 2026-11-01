@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusToggle } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusToggle } from "@/components/ads/v2-ui";
 import { fetchCampaigns, count, type CampaignRow } from "@/components/ads/ads-data";
 
 // Smart Links & Pre-Save (W8) — real short links over ad_smart_links.

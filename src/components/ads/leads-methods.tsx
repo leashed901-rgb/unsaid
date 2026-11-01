@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MetricCard, EmptyState } from "@/components/ads/ui";
+import { MetricCard, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Lead Generation Methods (AA4) — the two ways leads actually arrive,

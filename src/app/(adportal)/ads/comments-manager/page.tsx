@@ -1,33 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PageHeader, TabBar, FilterBar, DataTable, Button, EmptyState } from "@/components/ads/ui";
+import { useState } from "react";
+import { PageHeader, TabBar, FilterBar, DataTable, Button } from "@/components/ads/ui";
 
-// Comments Manager, wired to the real session. There is no live comments
-// source in this app (no comments table, no comments API), so this page
-// never invents commenters or comments: a signed-out visitor is asked to
-// sign in, and a signed-in advertiser sees an honest empty state until
-// real comments on their ads exist to show. The header, tabs, and search
-// stay in place; only the data source changed — template comment rows
-// (including a fabricated "Alex Rivera" comment) are no longer rendered.
+const comments = [
+  { id: "cm1", user: "Alex Rivera", text: "Love the new summer playlist ad! 🔥", ad: "Summer Anthem — Audio", time: "5 min ago", replied: false },
+  { id: "cm2", user: "Jordan Lee", text: "Where can I find more tracks like this?", ad: "Summer Anthem — Audio", time: "22 min ago", replied: true },
+  { id: "cm3", user: "Sam Chen", text: "This brand is amazing, been a fan for years", ad: "Brand Story — Video", time: "1 hr ago", replied: false },
+  { id: "cm4", user: "Casey Kim", text: "Link doesn\'t work on mobile 😕", ad: "New Release Display", time: "3 hr ago", replied: false },
+  { id: "cm5", user: "Morgan Blake", text: "Great podcast recommendation, subscribed!", ad: "Podcast Promo — Audio", time: "5 hr ago", replied: true },
+];
+
+const columns = [
+  { key: "user", label: "User" },
+  { key: "text", label: "Comment" },
+  { key: "ad", label: "Ad" },
+  { key: "time", label: "Time" },
+  { key: "replied", label: "Replied", render: (v: boolean) => (
+    <span className={`text-xs font-medium ${v ? "text-emerald-600" : "text-amber-600"}`}>
+      {v ? "Yes" : "Pending"}
+    </span>
+  )},
+];
+
 export default function CommentsManagerPage() {
   const [tab, setTab] = useState(0);
   const [search, setSearch] = useState("");
-  const [state, setState] = useState<"loading" | "signed-out" | "ready">("loading");
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/auth/portal-session", { cache: "no-store" });
-        const json = await res.json().catch(() => ({}));
-        if (!cancelled) setState(json?.user ? "ready" : "signed-out");
-      } catch {
-        if (!cancelled) setState("signed-out");
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   return (
     <div className="mx-auto max-w-7xl p-6">
@@ -37,13 +35,7 @@ export default function CommentsManagerPage() {
       />
       <TabBar tabs={["All Comments", "Unreplied", "Flagged", "Hidden"]} active={tab} onChange={setTab} />
       <FilterBar searchPlaceholder="Search comments…" onSearch={setSearch} />
-      {state === "loading" ? (
-        <p>Loading comments…</p>
-      ) : state === "signed-out" ? (
-        <EmptyState title="You're not signed in" description="Sign in to manage comments on your ads." action={{ label: "Sign in", href: "/login" }} />
-      ) : (
-        <EmptyState title="No comments yet" description="Nobody has commented on your ads yet. New comments will appear here when they arrive." />
-      )}
+      <DataTable columns={columns} data={tab === 1 ? comments.filter((c) => !c.replied) : comments} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { EmptyState, Button, ActivityTimeline } from "@/components/ads/ui";
+import { EmptyState, Button, ActivityTimeline } from "@/components/ads/v2-ui";
 
 // Notification System (AC4) — the account's real inbox over
 // ad_notifications. Platform events (billing runs, verification,

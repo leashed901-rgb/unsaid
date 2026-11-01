@@ -1,5 +1,6 @@
 import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
 import { CITY_GUIDE_SLUGS } from "@/lib/city-guide-slugs";
+import { sizeGuideCharts } from "@/lib/size-guides";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
 import { createServerClient } from "@/lib/supabase";
 import { productSlug } from "@/lib/product-slug";
@@ -74,6 +75,11 @@ async function collectUrls(): Promise<SitemapUrl[]> {
   }
   for (const a of helpArticles) {
     urls.push({ url: `${BASE}/help/${a.slug}`, changeFrequency: "monthly", priority: 0.4 });
+  }
+  // Per-product size guides — one URL per chart (the owner's
+  // department → category → product pattern, built for search).
+  for (const c of sizeGuideCharts) {
+    urls.push({ url: `${BASE}/size-guide/${c.slug}`, changeFrequency: "monthly", priority: 0.5 });
   }
 
   // City guides: 400 static pages in public/guides/, served at clean

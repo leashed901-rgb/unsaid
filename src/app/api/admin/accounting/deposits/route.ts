@@ -1,7 +1,41 @@
 import { guard, ctx, ok, fail, body } from "../_shared";
-import { round2, postJournal, todayISO, nextNumber, bookContext } from "@/lib/accounting";
+import { round2, postJournal, todayISO, nextNumber, bookContext, attachCustomerNames } from "@/lib/accounting";
 
 export const dynamic = "force-dynamic";
+
+// GET /api/admin/accounting/deposits
+//
+// Deposits & Clearing payload (Batch 2). Three real views:
+//   awaiting: received payments not yet marked deposited
+//     (acct_ar_receipts with status posted/settled/pending and
+//     no DEPOSIT: reference — those are customer deposits, a
+//     different thing, returned separately as heldDeposits).
+//   deposited: receipts whose status is 'deposited'. NOTE: the
+//     schema has no deposit-batch id and acct_ar_receipts has no
+//     updated_at, so a "batch" is the set of payments marked in
+//     one mark_deposited call; on read they are a flat list —
+//     no grouping is fabricated.
+//   payouts: acct_payouts rows — the processors' own finalized
+//     batches, the only place per-batch fee/net figures exist.
+
+export async function GET() {
+  const blocked = await guard(); if (blocked) return blocked;
+  try {
+    const { db, tenant } = await ctx();
+    const [{ data: receipts }, { data: payouts }] = await Promise.all([
+      db.from("acct_ar_receipts").select("*").eq("tenant_id", tenant)
+        .order("receipt_date", { ascending: false }).limit(500),
+      db.from("acct_payouts").select("*").eq("tenant_id", tenant)
+        .order("created_at", { ascending: false }).limit(200),
+    ]);
+    const withNames = await attachCustomerNames(db, receipts);
+    const isHeldDeposit = (r: any) => String(r.reference || "").startsWith("DEPOSIT");
+    const awaiting = withNames.filter((r: any) => !isHeldDeposit(r) && ["posted", "settled", "pending"].includes(r.status));
+    const deposited = withNames.filter((r: any) => !isHeldDeposit(r) && r.status === "deposited");
+    const heldDeposits = withNames.filter((r: any) => isHeldDeposit(r));
+    return ok({ awaiting, deposited, heldDeposits, payouts: payouts || [] });
+  } catch (e) { return fail(e, 500); }
+}
 
 /** Deposits are receipts whose reference starts with DEPOSIT, held in GL 2350 (Customer Deposits). */
 export async function POST(req: Request) {
@@ -10,6 +44,21 @@ export async function POST(req: Request) {
     const { db, tenant } = await ctx();
     const b = await body(req);
     const { entityId } = await bookContext(db, tenant);
+
+    if (b.action === "mark_deposited") {
+      // Batch deposit: mark the selected received payments as
+      // deposited. The schema has no batch table/id — the batch
+      // is exactly the set marked in this call.
+      const ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+      if (!ids.length) throw new Error("Select at least one payment to deposit");
+      const { data, error } = await db.from("acct_ar_receipts")
+        .update({ status: "deposited" })
+        .in("id", ids).eq("tenant_id", tenant)
+        .in("status", ["posted", "settled", "pending"])
+        .select("id");
+      if (error) throw new Error(error.message);
+      return ok({ deposited: (data || []).length });
+    }
 
     if (b.action === "collect") {
       const amount = round2(Number(b.amount));

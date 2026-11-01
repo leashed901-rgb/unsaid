@@ -365,6 +365,7 @@ export const InvoicesView: React.FC<InvoicesViewProps> = ({ onNavigateSection })
             </button>
             <button
               onClick={() => setCreateOpen(true)}
+              data-tip="Write a bill for a customer — it starts as a draft; sending it records the sale and what's owed."
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="h-4 w-4" />

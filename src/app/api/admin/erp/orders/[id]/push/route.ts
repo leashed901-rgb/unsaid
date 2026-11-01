@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminActor } from "@/lib/admin/gate";
+import { requireAdminActor, PLATFORM_TENANT_ID } from "@/lib/admin/gate";
 import { pushOrderToSuppliers, confirmSupplierOrder, syncPrintfulTracking } from "@/lib/suppliers/push";
+import { createServerClient } from "@/lib/supabase";
+import { postFulfillmentCogs } from "@/lib/commerce/fulfillment-ledger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +27,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json(result);
     }
     const result = await pushOrderToSuppliers(id);
-    return NextResponse.json(result);
+    // Books follow the goods: groups that were actually submitted
+    // post their supplier COGS / payable. A COGS failure never
+    // unsubmits a supplier order — it is reported alongside.
+    let cogs: Awaited<ReturnType<typeof postFulfillmentCogs>> | null = null;
+    try {
+      cogs = await postFulfillmentCogs(createServerClient(), PLATFORM_TENANT_ID, id, result.groups);
+    } catch (e) {
+      console.error("[erp push] COGS posting failed:", e);
+    }
+    return NextResponse.json({ ...result, cogs });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 400 });
   }

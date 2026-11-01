@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, FormField, EmptyState } from "@/components/ads/ui";
+import { Button, FormField, EmptyState } from "@/components/ads/v2-ui";
 import { AccountSettingsForm } from "@/components/ads/settings-form";
 
 // Audio-Visual Companion Sync (Z7) — the real companion store on

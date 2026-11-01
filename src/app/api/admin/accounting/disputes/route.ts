@@ -1,7 +1,21 @@
 import { guard, ctx, ok, fail, body } from "../_shared";
-import { round2, postJournal, nextNumber, bookContext, todayISO } from "@/lib/accounting";
+import { round2, postJournal, nextNumber, bookContext, todayISO, attachCustomerNames } from "@/lib/accounting";
 
 export const dynamic = "force-dynamic";
+
+// GET /api/admin/accounting/disputes — the dispute register with
+// CRM customer names attached (same resolution the refunds GET
+// uses; acct_disputes.customer_id lives in CRM id space).
+
+export async function GET() {
+  const blocked = await guard(); if (blocked) return blocked;
+  try {
+    const { db, tenant } = await ctx();
+    const { data: disputes } = await db.from("acct_disputes").select("*").eq("tenant_id", tenant)
+      .order("created_at", { ascending: false }).limit(300);
+    return ok({ disputes: await attachCustomerNames(db, disputes) });
+  } catch (e) { return fail(e, 500); }
+}
 
 export async function POST(req: Request) {
   const blocked = await guard(); if (blocked) return blocked;

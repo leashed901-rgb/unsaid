@@ -65,11 +65,21 @@ const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
 const titleOf = (caption: string) => (caption.split("\n").find((l) => l.trim()) ?? "Untitled post").slice(0, 80);
 
-export default function PublishingStudio() {
+const VIEW_PATHS: Record<View, string> = {
+  overview: "/admin/social",
+  create: "/admin/social/create",
+  calendar: "/admin/social/calendar",
+  library: "/admin/social/library",
+  queue: "/admin/social/queue",
+  channels: "/admin/social/channels",
+  performance: "/admin/social/performance",
+};
+
+export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
   const router = useRouter();
   const params = useSearchParams();
   const viewParam = (params.get("view") ?? "overview") as View;
-  const [view, setViewState] = useState<View>(viewParam);
+  const [view, setViewState] = useState<View>(fixedView ?? viewParam);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -94,11 +104,13 @@ export default function PublishingStudio() {
     setLoaded(true);
   }, []);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setViewState(viewParam); }, [viewParam]);
+  useEffect(() => { if (!fixedView) setViewState(viewParam); }, [viewParam, fixedView]);
 
+  // Real app routes: every studio view is its own URL (/admin/social/create,
+  // /admin/social/queue, ...). In-studio navigation pushes the route.
   const setView = useCallback((v: View) => {
     setViewState(v);
-    router.replace(v === "overview" ? "/admin/social" : `/admin/social?view=${v}`, { scroll: false });
+    router.push(VIEW_PATHS[v], { scroll: false });
   }, [router]);
 
   const connectedAccounts = useMemo(
@@ -135,7 +147,7 @@ export default function PublishingStudio() {
               </div>
               <div className="toolbar">
                 <button className="btn" onClick={() => setView("calendar")}><span className="material-symbols-rounded">calendar_month</span>View calendar</button>
-                <button className="btn primary" onClick={() => setView("create")}><span className="material-symbols-rounded">add</span>Create post</button>
+                <button className="btn primary" onClick={() => setView("create")} data-tip="Write a post once and send it to all your connected accounts — now, or scheduled for later."><span className="material-symbols-rounded">add</span>Create post</button>
               </div>
             </div>
             <div className="stat-grid">
@@ -149,7 +161,7 @@ export default function PublishingStudio() {
                 <div className="card-head"><div><h3 className="section-title">Quick actions</h3><div className="section-sub">Pick up where you left off</div></div></div>
                 <div className="card-body"><div className="quick-grid">
                   <button className="quick" onClick={() => setView("create")}><span className="material-symbols-rounded">edit_square</span><strong>Create a post</strong><span>Start with text and media</span></button>
-                  <button className="quick" onClick={() => setView("calendar")}><span className="material-symbols-rounded">calendar_month</span><strong>Schedule content</strong><span>Plan your publishing calendar</span></button>
+                  <button className="quick" onClick={() => setView("calendar")} data-tip="See every scheduled post on one calendar, and plan what's going out next."><span className="material-symbols-rounded">calendar_month</span><strong>Schedule content</strong><span>Plan your publishing calendar</span></button>
                   <button className="quick" onClick={() => setView("library")}><span className="material-symbols-rounded">perm_media</span><strong>Upload media</strong><span>Organize images and video</span></button>
                   <button className="quick" onClick={() => setView("channels")}><span className="material-symbols-rounded">add_link</span><strong>Connect a channel</strong><span>Manage provider accounts</span></button>
                   <button className="quick" onClick={() => setView("queue")}><span className="material-symbols-rounded">outbox</span><strong>Review queue</strong><span>Check upcoming posts</span></button>

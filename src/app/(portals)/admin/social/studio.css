@@ -2,7 +2,7 @@
    under .pubstudio so it lives inside the admin shell without leaking.
    His class names and values are preserved verbatim; the shell chrome in
    his mock (topbar/sidebar) is provided by the admin frame instead. */
-.pubstudio {--bg:#f6f7f8;--surface:#fff;--surface-2:#f8fafb;--line:#e7eaed;--line-2:#dce2e6;--ink:#20282d;--muted:#78838b;--teal:#238f8b;--teal-dark:#176f6c;--teal-soft:#e8f5f4;--red:#d95f62;--amber:#bd8734;--green:#31866c;--shadow:0 2px 10px rgba(25,40,48,.035);--radius:13px}
+.pubstudio {--bg:#ffffff;--surface:#fff;--surface-2:#f8fafb;--line:#e7eaed;--line-2:#dce2e6;--ink:#20282d;--muted:#78838b;--teal:#7258e8;--teal-dark:#5a3fd4;--teal-soft:#efeaff;--red:#d95f62;--amber:#bd8734;--green:#31866c;--shadow:0 2px 10px rgba(25,40,48,.035);--radius:13px}
 .pubstudio * {box-sizing:border-box}
 .pubstudio {margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Geist,Inter,system-ui,sans-serif}
 .pubstudio button, .pubstudio input, .pubstudio textarea, .pubstudio select {font:inherit}
@@ -61,7 +61,7 @@
 .pubstudio .field {display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .pubstudio .field label {font-size:11px;font-weight:600;color:#536068}
 .pubstudio .field input, .pubstudio .field textarea, .pubstudio .field select {width:100%;border:1px solid var(--line-2);border-radius:9px;padding:10px 11px;outline:none;background:#fff;color:var(--ink);font-size:12px}
-.pubstudio .field input:focus, .pubstudio .field textarea:focus, .pubstudio .field select:focus {border-color:#8bbfbc;box-shadow:0 0 0 3px #238f8b12}
+.pubstudio .field input:focus, .pubstudio .field textarea:focus, .pubstudio .field select:focus {border-color:#b7a6f5;box-shadow:0 0 0 3px #7258e814}
 .pubstudio .field textarea {min-height:118px;resize:vertical}
 .pubstudio .helper {font-size:10px;color:var(--muted)}
 .pubstudio .composer-layout {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(310px,.88fr);gap:16px;align-items:start}
@@ -157,6 +157,6 @@
 .pubstudio .step-line {max-width:18px}
 }
 /* Frame integration overrides */
-.pubstudio { min-height: 0; }
+.pubstudio { min-height: 0; background: #fff; }
 .pubstudio .main { max-width: none; margin: 0; padding: 26px 28px 48px; }
 .pubstudio button, .pubstudio input, .pubstudio textarea, .pubstudio select { font: inherit; }

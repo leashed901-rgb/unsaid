@@ -95,7 +95,9 @@ export async function POST(req: NextRequest) {
         design = d2;
       }
       if (design?.print_file_path) {
-        printFileUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/design-files/${design.print_file_path}`;
+        // print_file_path is a `bucket/path` ref (see storage.ts) — strip
+        // the stored bucket segment before prefixing, same as publish.ts.
+        printFileUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/design-files/${String(design.print_file_path).replace(/^design-files\//, "")}`;
         logs.push(`[${stamp()}] 🟢 Rule B print file resolved for this product.`);
       }
     }

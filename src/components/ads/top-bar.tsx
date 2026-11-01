@@ -72,7 +72,7 @@ export function TopBar() {
           {/* 8. Create Campaign [A] */}
           <Link
             href="/ads/ads-manager/campaigns/create"
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-sm font-medium text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5"
+            className="flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14M5 12h14" />
@@ -191,16 +191,11 @@ function GlobalSearch({ open, onOpenChange, query, onQueryChange }: {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  // Section search only (front-doors fix, 2026-10-23): the palette used
-  // to fabricate named entities ("Summer Launch 2026", a "Music Lovers"
-  // lookalike) and link them to detail URLs that do not exist
-  // (/ads/ads-manager/campaigns/1). It now searches the portal's real
-  // sections, every one of which resolves.
   const results = query.length > 0 ? [
-    { type: "Section", label: `Campaigns`, href: "/ads/ads-manager/campaigns" },
-    { type: "Section", label: `Audiences`, href: "/ads/audiences" },
-    { type: "Section", label: `Creative library`, href: "/ads/creatives/library" },
-    { type: "Section", label: `Reports`, href: "/ads/analytics/reports" },
+    { type: "Campaign", label: `Summer Launch 2026`, href: "/ads/ads-manager/campaigns/1" },
+    { type: "Audience", label: `Lookalike — Music Lovers`, href: "/ads/audiences/1" },
+    { type: "Creative", label: `Audio Ad — Brand Intro`, href: "/ads/creatives/library" },
+    { type: "Report", label: `Monthly Performance Report`, href: "/ads/analytics/reports" },
   ].filter((r) => r.label.toLowerCase().includes(query.toLowerCase())) : [];
 
   return (
@@ -447,7 +442,7 @@ function NotificationDrawer({ tab, onTabChange, onClose }: {
               {items.map((item, i) => (
                 <div key={i} className={`rounded-lg border p-3 text-sm transition-colors ${item.read ? "border-neutral-100 bg-white" : "border-neutral-200 bg-neutral-50"}`}>
                   <div className="flex items-start gap-2">
-                    {!item.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-teal" />}
+                    {!item.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
                     <div>
                       <p className={`text-neutral-900 ${!item.read ? "font-medium" : ""}`}>{item.title}</p>
                       <p className="mt-1 text-xs text-neutral-400">{item.time}</p>
