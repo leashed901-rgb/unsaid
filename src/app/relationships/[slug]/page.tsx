@@ -1,6 +1,7 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
+import { fetchDbCollectionProducts } from "@/lib/db-collection";
 import { notFound } from "next/navigation";
 
 const PER_PAGE = 32;
@@ -26,7 +27,24 @@ export default async function RelationshipDetailPage({ params }: { params: Promi
   const child = relNode.children.find(
     (c) => c.slug === slug || c.name.toLowerCase().replace(/\s+/g, "-") === slug,
   );
-  if (!child) notFound();
+  if (!child) {
+    // Not a taxonomy child — the current relationship pages (A Little
+    // Encouragement, I See You, Thank You for Showing Up, Ride or Die)
+    // live as curated DB collections; render their real members
+    // instead of 404ing (menu audit 2026-11-01: 4 relationship 404s).
+    const db = await fetchDbCollectionProducts(slug);
+    if (db) {
+      return (
+        <ShopApp
+          slugs={[]}
+          initialProducts={db.products}
+          initialTotal={db.total}
+          perPage={PER_PAGE}
+        />
+      );
+    }
+    notFound();
+  }
 
   const slugs = [...chain.map((n) => n.slug), child.slug];
   // Static-path resolver (as /shop + /api/products): relationship

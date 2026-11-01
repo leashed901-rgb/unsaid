@@ -45,6 +45,12 @@ const nextConfig: NextConfig = {
       { source: "/admin/crm", destination: "/admin/customers", permanent: true },
       { source: "/admin/crm/customers/:id", destination: "/admin/customers", permanent: true },
       { source: "/admin/customers/:id", destination: "/admin/customers", permanent: true },
+      // Owner's routing (2026-11-01): Our World routes to Our Story.
+      { source: "/our-world", destination: "/our-story", permanent: true },
+      // /occasions is promised by menus/footers but has no page of its
+      // own — land it on the Collections & Occasions department, which
+      // renders the live catalog.
+      { source: "/occasions", destination: "/shop/collections-and-occasions", permanent: true },
     ];
   },
   // City guides: the 400 SEO pages live as static files in public/guides/
@@ -55,6 +61,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/guides", destination: "/guides/index.html" },
       { source: "/guides/:slug", destination: "/guides/:slug.html" },
+      // The owner's finished standalone pages (uploaded HTML, 2026-11-01),
+      // served at clean URLs like the city guides.
+      { source: "/memory-box", destination: "/memory-box.html" },
+      { source: "/partnerships", destination: "/partnerships.html" },
     ];
   },
   images: {
