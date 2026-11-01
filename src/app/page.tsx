@@ -110,9 +110,6 @@ export default async function Home() {
         <div className="hero-image" style={heroStyle} />
         <div className="hero-shade" />
         <div className="hero-copy">
-          <div className="eyebrow light">
-            <span className="eyebrow-line" /> {copy["hero.eyebrow"] || "A new language for connection"}
-          </div>
           <h1>
             {cmsHero?.headline ? (
               cmsHero.headline
@@ -130,14 +127,9 @@ export default async function Home() {
 
       <section className="trust-strip">
         <div><span className="trust-icon"><Truck size={19} /></span><p><b>Free shipping</b><small>On orders $75 and over</small></p></div>
-        {(trustBlock?.props?.items || [
-          { icon: "ShieldCheck", title: "Considered quality", sub: "Made for everyday living" },
-          { icon: "Gift", title: "Gift-ready by design", sub: "Meaningful, from the start" },
-          { icon: "Heart", title: "Made around connection", sub: "Because people are the point" },
-        ]).map((item: any, i: number) => {
-          const Icon = { ShieldCheck, Gift, Heart }[item.icon] || ShieldCheck;
-          return <div key={i}><span className="trust-icon"><Icon size={19} /></span><p><b>{item.title}</b><small>{item.sub}</small></p></div>;
-        })}
+        <div><span className="trust-icon"><ShieldCheck size={19} /></span><p><b>Considered quality</b><small>Made for everyday living</small></p></div>
+        <div><span className="trust-icon"><Gift size={19} /></span><p><b>Gift-ready by design</b><small>Meaningful, from the start</small></p></div>
+        <div><span className="trust-icon"><Heart size={19} /></span><p><b>Made around connection</b><small>Because people are the point</small></p></div>
       </section>
 
       <section className="section shop-section">
