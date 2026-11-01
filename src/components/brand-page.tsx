@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { BRAND_ASIDE, type BrandPageData } from "@/lib/brand-pages";
 
 /**
@@ -28,7 +29,7 @@ export function BrandPage({
           </h1>
           <p>{page.heroCopy}</p>
           <Link className="button button-dark" href={page.cta.href}>
-            {page.cta.label} <span aria-hidden="true">↗</span>
+            {page.cta.label} <ArrowRight size={15} />
           </Link>
         </div>
         <div className="brand-hero-art" aria-hidden="true">
@@ -103,7 +104,7 @@ export function BrandPage({
           <div>
             <p>{page.statement.body}</p>
             <Link className="button button-light" href={page.statement.ctaHref}>
-              {page.statement.ctaLabel} <span aria-hidden="true">↗</span>
+              {page.statement.ctaLabel} <ArrowRight size={15} />
             </Link>
           </div>
         </div>

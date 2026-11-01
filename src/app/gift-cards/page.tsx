@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import "./gift-cards.css";
 
 const PRESET_AMOUNTS = [25, 50, 75, 100, 150, 250];
@@ -21,6 +22,13 @@ export default function GiftCardsPage() {
   const [cardBg, setCardBg] = useState("#7254d6");
   const [cardInk, setCardInk] = useState("#fff");
   const [activeSwatch, setActiveSwatch] = useState(0);
+  const [recipientName, setRecipientName] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const displayAmount = `$${amount}`;
   const gradientBg =
@@ -44,6 +52,44 @@ export default function GiftCardsPage() {
     setActiveSwatch(i);
     setCardBg(sw.bg);
     setCardInk(sw.ink);
+  }
+
+  async function handlePurchase() {
+    setError("");
+    if (!recipientEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail)) {
+      setError("A valid recipient email is required.");
+      return;
+    }
+    if (!senderName.trim()) {
+      setError("Your name is required.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/gift-cards/purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount,
+          recipientName,
+          recipientEmail,
+          senderName,
+          buyerEmail: senderEmail,
+          message,
+          cardColor: cardBg,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setError(data.error || "Could not start checkout. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+      window.location.href = data.url;
+    } catch {
+      setError("Network error — please try again.");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -134,19 +180,23 @@ export default function GiftCardsPage() {
               </div>
               <div className="gc-field">
                 <label htmlFor="recipient">Recipient name</label>
-                <input id="recipient" placeholder="Who is this for?" />
+                <input id="recipient" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="Who is this for?" />
               </div>
               <div className="gc-field">
                 <label htmlFor="recipientEmail">Recipient email</label>
-                <input id="recipientEmail" type="email" placeholder="name@example.com" />
+                <input id="recipientEmail" type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} placeholder="name@example.com" />
               </div>
               <div className="gc-field">
                 <label htmlFor="sender">Your name</label>
-                <input id="sender" placeholder="Your name" />
+                <input id="sender" value={senderName} onChange={(e) => setSenderName(e.target.value)} placeholder="Your name" />
+              </div>
+              <div className="gc-field">
+                <label htmlFor="senderEmail">Your email (for receipt)</label>
+                <input id="senderEmail" type="email" value={senderEmail} onChange={(e) => setSenderEmail(e.target.value)} placeholder="you@example.com" />
               </div>
               <div className="gc-field">
                 <label htmlFor="message">Message</label>
-                <textarea id="message" placeholder="A little note for someone special…" />
+                <textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="A little note for someone special…" />
               </div>
               <div className="gc-builder-note">
                 Gift cards are delivered by email. Connect the payment flow to your production checkout when ready.
@@ -183,8 +233,13 @@ export default function GiftCardsPage() {
                 </span>
                 <span>Digital delivery</span>
               </div>
-              <button className="gc-continue-btn" type="button">
-                Continue to payment · {displayAmount}
+              {error && (
+                <div className="gc-builder-note" style={{ color: "#b91c1c", background: "#fef2f2", marginTop: 12 }}>
+                  {error}
+                </div>
+              )}
+              <button className="gc-continue-btn" type="button" onClick={handlePurchase} disabled={submitting}>
+                {submitting ? "Redirecting to checkout…" : <>Continue to payment · {displayAmount} <ArrowRight size={15} /></>}
               </button>
             </div>
           </div>
