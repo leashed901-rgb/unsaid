@@ -96,9 +96,13 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Gift Cards & Store Credit", href: "/admin/accounting/gift-cards", tip: "Gift cards and store credit you've issued and what's still unspent." },
       { label: "Purchases", href: "/admin/accounting/purchases", tip: "What you bought for the business — supplier bills and expenses." },
       { label: "Banking", href: "/admin/accounting/banking", tip: "Your bank accounts and matching the books to what the bank says." },
+      { label: "Bank Feeds & Triage", href: "/admin/accounting/banking/triage", tip: "Bank transactions waiting for a match — confirm what each one was and it files itself." },
+      { label: "Reconciliation", href: "/admin/accounting/banking/reconciliation", tip: "Prove the books match the bank statement, line by line, until the difference is zero." },
+      { label: "Cash Flow & Forecasting", href: "/admin/accounting/banking/cash-flow", tip: "What's coming in and going out over the next 30, 60, 90 days — and whether cash stays above your safety line." },
       { label: "Taxes", href: "/admin/accounting/taxes", tip: "Sales tax you've collected and what you owe, by period." },
       { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance", tip: "Reports for you and your accountant — balances, profit and loss, and more." },
       { label: "Segment P&L", href: "/admin/accounting/reports/segments", tip: "Profit and loss sliced by channel, location, or line of business — see which parts make money." },
+      { label: "Budgets & Forecasts", href: "/admin/accounting/reports/budgets", tip: "What you planned to spend and earn vs what actually happened, side by side." },
     ],
   },
   // Ad Center — the advertiser portal (/ads). Brought into the admin
