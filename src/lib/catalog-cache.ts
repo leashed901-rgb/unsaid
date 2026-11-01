@@ -143,7 +143,7 @@ async function fetchCategoryProductsUncached(
 export const getCachedCategoryProducts = unstable_cache(
   fetchCategoryProductsUncached,
   ["catalog-category-products"],
-  { revalidate: REVALIDATE_SECONDS },
+  { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
 );
 
 /**
@@ -172,7 +172,7 @@ async function fetchRecommendationsUncached(
 export const getCachedRecommendations = unstable_cache(
   fetchRecommendationsUncached,
   ["catalog-recommendations"],
-  { revalidate: REVALIDATE_SECONDS },
+  { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
 );
 
 /**
@@ -207,5 +207,5 @@ async function fetchPdpPicksUncached(
 export const getPdpPicks = unstable_cache(
   fetchPdpPicksUncached,
   ["catalog-pdp-picks"],
-  { revalidate: REVALIDATE_SECONDS },
+  { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
 );

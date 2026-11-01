@@ -16,6 +16,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { requireAdminApi } from "@/lib/admin/gate";
+import { revalidateShop } from "@/lib/admin/revalidate-shop";
 import {
   deleteListingOverride,
   fetchListingOverride,
@@ -85,6 +86,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       price: price === undefined ? (existing?.price ?? null) : price,
       categoryId: categoryId === undefined ? (existing?.category_id ?? null) : categoryId,
     });
+    revalidateShop();
     return NextResponse.json({ ok: true, override: saved });
   } catch (e: unknown) {
     return NextResponse.json(
@@ -100,6 +102,7 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
   try {
     const { id } = await ctx.params;
     await deleteListingOverride(id);
+    revalidateShop();
     return NextResponse.json({ ok: true, reset: true });
   } catch (e: unknown) {
     return NextResponse.json(

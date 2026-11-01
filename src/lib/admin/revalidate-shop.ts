@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 // ---------------------------------------------------------------------------
 // Centralized storefront revalidation.
@@ -11,6 +11,14 @@ import { revalidatePath } from "next/cache"
 // ---------------------------------------------------------------------------
 
 export function revalidateShop(): void {
+  // Data-cache entries (unstable_cache) purge ONLY by tag or by their
+  // revalidate timer — path revalidation alone leaves them stale, which
+  // is why a deleted product used to linger on the storefront. Bust the
+  // tags first so a delete is visible in the same request: "catalog"
+  // covers the shop fetchers and the PDP loader, "home-featured" the
+  // home page rail.
+  revalidateTag("catalog")
+  revalidateTag("home-featured")
   // Home page may surface featured products / category tiles.
   revalidatePath("/")
   // The shop index + canonical category PLP routes (`/shop/dog`,
@@ -20,6 +28,6 @@ export function revalidateShop(): void {
   // The shopping bag reads cart-only state client-side but also renders
   // product recommendations; clear it too.
   revalidatePath("/shop/bag")
-  // Product detail pages.
-  revalidatePath("/products/[slug]", "page")
+  // Product detail pages (the live PDP route is /product/[id]).
+  revalidatePath("/product/[id]", "page")
 }

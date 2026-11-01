@@ -730,7 +730,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
 const loadPdp = unstable_cache(
   buildPdpLoadUncached,
   ["pdp-load-v2"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: ["catalog"] },
 );
 
 // ── SEO metadata ───────────────────────────────────────────

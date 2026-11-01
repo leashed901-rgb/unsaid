@@ -3,6 +3,7 @@ import { requireAdminActor } from "@/lib/admin/gate";
 import { createServerClient } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
 import { categoryTree, listCatalogProducts, listSupplierCatalog, setProductStatus } from "@/lib/orders/erp";
+import { revalidateShop } from "@/lib/admin/revalidate-shop";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,9 +53,11 @@ export async function POST(req: NextRequest) {
         .eq("id", body.productId);
       if (error) throw new Error(error.message);
       try { revalidatePath(`/product/${body.productId}`); } catch { /* non-request context */ }
+      revalidateShop();
       return NextResponse.json({ ok: true, kind: "catalog", is_hidden: hidden });
     }
     await setProductStatus(body.productId, body.status);
+    revalidateShop();
     return NextResponse.json({ ok: true, kind: "storefront" });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 400 });

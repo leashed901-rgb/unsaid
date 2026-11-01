@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdminActor } from "@/lib/admin/gate";
 import { createServerClient } from "@/lib/supabase";
+import { revalidateShop } from "@/lib/admin/revalidate-shop";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,5 +34,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: "catalog product not found" }, { status: 404 });
   try { revalidatePath(`/product/${id}`); } catch { /* non-request context */ }
+  revalidateShop();
   return NextResponse.json({ ok: true, product: data });
 }
