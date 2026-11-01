@@ -82,6 +82,12 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     children: [
       { label: "Dashboard", href: "/admin/accounting", tip: "Your money at a glance — what came in, what went out, and what's still owed." },
       { label: "Books", href: "/admin/accounting/books", tip: "The full ledger — every sale, bill, and payment, recorded and balanced." },
+      { label: "Reclassifications", href: "/admin/accounting/books/reclassifications", tip: "Move an amount from one account to another when something was recorded in the wrong place — the original entry stays on record." },
+      { label: "Period Close & Locks", href: "/admin/accounting/books/period-close", tip: "Close out a month so its numbers can't change — a checklist walks you through it first." },
+      { label: "Transfers & Adjustments", href: "/admin/accounting/books/transfers", tip: "Stock moving between warehouses, and what's still in transit." },
+      { label: "Audit Trail", href: "/admin/accounting/books/audit-trail", tip: "Every change to the books — who did it, when, and what it looked like before and after." },
+      { label: "Entities & Consolidation", href: "/admin/accounting/books/entities", tip: "Your companies and how their numbers roll up into one set of books." },
+      { label: "Multi-currency", href: "/admin/accounting/books/multi-currency", tip: "Money in other currencies — exchange rates and what foreign balances are worth in dollars." },
       { label: "Sales", href: "/admin/accounting/sales", tip: "Money customers owe you and have paid you — sales and receipts." },
       { label: "Invoices", href: "/admin/accounting/invoices", tip: "Bills you send customers. Create one, send it, and track when it's paid." },
       { label: "Deposits", href: "/admin/accounting/deposits", tip: "Payments you've received and matched to your bank." },
@@ -92,6 +98,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { label: "Banking", href: "/admin/accounting/banking", tip: "Your bank accounts and matching the books to what the bank says." },
       { label: "Taxes", href: "/admin/accounting/taxes", tip: "Sales tax you've collected and what you owe, by period." },
       { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance", tip: "Reports for you and your accountant — balances, profit and loss, and more." },
+      { label: "Segment P&L", href: "/admin/accounting/reports/segments", tip: "Profit and loss sliced by channel, location, or line of business — see which parts make money." },
     ],
   },
   // Ad Center — the advertiser portal (/ads). Brought into the admin
