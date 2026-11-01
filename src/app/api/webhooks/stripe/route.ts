@@ -9,6 +9,12 @@ import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 import { ensureErpTwin } from "@/lib/orders/twin";
 import { captureOrderCustomer, postOrderSaleJournal } from "@/lib/commerce/order-ledger";
+import {
+  postStripePayout,
+  postStripeChargeRefunds,
+  postStripeDisputeCreated,
+  postStripeDisputeClosed,
+} from "@/lib/commerce/stripe-ledger";
 import { syncEcommerceOrder } from "@/lib/commerce/ecommerce-orders";
 
 export const runtime = "nodejs";
@@ -90,6 +96,46 @@ export async function POST(req: NextRequest) {
         .eq("status", "pending_payment");
     }
     return NextResponse.json({ received: true, handled: true });
+  }
+
+  // Money-movement events → Accounting (stripe-ledger). Same
+  // discipline as the sale path: a books failure never fails the
+  // webhook — the money already moved and the posters are
+  // idempotent, so a redelivery heals a missed record.
+  if (event.type === "payout.paid") {
+    const payout = event.data.object as Stripe.Payout;
+    let payoutRow: string | null = null;
+    try {
+      payoutRow = await postStripePayout(createServerClient(), stripe, PLATFORM_TENANT_ID, payout);
+    } catch (e) {
+      console.error("[stripe webhook] payout posting failed:", e);
+    }
+    return NextResponse.json({ received: true, handled: true, payout_row: payoutRow });
+  }
+
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as Stripe.Charge;
+    let refunds: string[] = [];
+    try {
+      refunds = (await postStripeChargeRefunds(createServerClient(), PLATFORM_TENANT_ID, charge)).recorded;
+    } catch (e) {
+      console.error("[stripe webhook] refund posting failed:", e);
+    }
+    return NextResponse.json({ received: true, handled: true, refund_rows: refunds });
+  }
+
+  if (event.type === "charge.dispute.created" || event.type === "charge.dispute.closed") {
+    const dispute = event.data.object as Stripe.Dispute;
+    let disputeRow: string | null = null;
+    try {
+      disputeRow =
+        event.type === "charge.dispute.created"
+          ? await postStripeDisputeCreated(createServerClient(), PLATFORM_TENANT_ID, dispute)
+          : await postStripeDisputeClosed(createServerClient(), PLATFORM_TENANT_ID, dispute);
+    } catch (e) {
+      console.error("[stripe webhook] dispute posting failed:", e);
+    }
+    return NextResponse.json({ received: true, handled: true, dispute_row: disputeRow });
   }
 
   if (event.type !== "payment_intent.succeeded") {
