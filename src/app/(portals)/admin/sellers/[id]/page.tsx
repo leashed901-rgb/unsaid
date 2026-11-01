@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Store, ShieldCheck, Package, ShoppingBag, Wallet, AlertTriangle } from 'lucide-react';
-import { SellerStatusBadge } from '../page';
+import { SellerStatusBadge } from '../seller-status-badge';
 
 type Seller = {
   id: string;

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Banknote, ClipboardList, FileText, Inbox, Percent, Search, ShieldCheck, Store, Wallet } from 'lucide-react';
 import { PageHead } from '@/components/admin/ui';
+import { SellerStatusBadge } from './seller-status-badge';
 
 type Seller = {
   id: string;
@@ -52,9 +53,7 @@ const STATUS_BADGE: Record<string, string> = {
   rejected: '',
 };
 
-export function SellerStatusBadge({ status }: { status: string }) {
-  return <span className={`adm-badge ${STATUS_BADGE[status] ?? ''}`}>{status}</span>;
-}
+// SellerStatusBadge moved to ./seller-status-badge (Next.js 16.3.3 type validator fix)
 
 const AVATAR_BG = ['#dbeafe', '#e0f2f2', '#ede9fe', '#fdf0e0', '#e6f4ea', '#fde8e8'];
 const AVATAR_FG = ['#2563eb', '#00595a', '#5b48c9', '#b45309', '#15803d', '#b91c1c'];
