@@ -65,7 +65,7 @@ export default function InventoryWarehousesPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Warehouses &amp; Locations</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
-            Every facility that holds stock, its zones and bins. {warehouses.length} facilit(ies) on record.
+            Every facility that holds stock, its zones and bins. {warehouses.length} {warehouses.length === 1 ? 'facility' : 'facilities'} on record.
           </p>
         </div>
         <button type="button" onClick={() => setShowForm((s) => !s)} data-tip="Adds a new warehouse or facility record"
