@@ -61,7 +61,7 @@
 .pubstudio .field {display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .pubstudio .field label {font-size:11px;font-weight:600;color:#536068}
 .pubstudio .field input, .pubstudio .field textarea, .pubstudio .field select {width:100%;border:1px solid var(--line-2);border-radius:9px;padding:10px 11px;outline:none;background:#fff;color:var(--ink);font-size:12px}
-.pubstudio .field input:focus, .pubstudio .field textarea:focus, .pubstudio .field select:focus {border-color:#8bbfbc;box-shadow:0 0 0 3px #238f8b12}
+.pubstudio .field input:focus, .pubstudio .field textarea:focus, .pubstudio .field select:focus {border-color:#b7a6f5;box-shadow:0 0 0 3px #7258e814}
 .pubstudio .field textarea {min-height:118px;resize:vertical}
 .pubstudio .helper {font-size:10px;color:var(--muted)}
 .pubstudio .composer-layout {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(310px,.88fr);gap:16px;align-items:start}

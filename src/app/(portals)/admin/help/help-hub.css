@@ -1,7 +1,7 @@
 /* Help Center — Sunny's design (unsaid-help-center spec), scoped under
    .hlp inside the admin shell. His classes/values preserved; page
    background WHITE per the owner's 2026-10-31 order. */
-.hlp {--ink:#142633;--muted:#71818e;--line:#e5ebee;--bg:#f5f7f8;--teal:#108b87;--teal-dark:#08736f;--teal-soft:#e9f6f4;--white:#fff;--shadow:0 2px 8px rgba(20,48,59,.04),0 1px 2px rgba(20,48,59,.03)}
+.hlp {--ink:#142633;--muted:#71818e;--line:#e5ebee;--bg:#f5f7f8;--teal:#7258e8;--teal-dark:#5a3fd4;--teal-soft:#efeaff;--white:#fff;--shadow:0 2px 8px rgba(20,48,59,.04),0 1px 2px rgba(20,48,59,.03)}
 .hlp * {box-sizing:border-box}
 .hlp {margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .hlp button, .hlp input {font:inherit}
