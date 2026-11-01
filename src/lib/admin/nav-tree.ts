@@ -21,6 +21,8 @@ import type { ModuleCode } from "./modules";
 export interface AdminNavItem {
   label: string;
   href: string;
+  /** Plain-language tooltip shown on the module sidebar link. */
+  tip?: string;
 }
 
 export interface AdminNavSection {
@@ -52,10 +54,10 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Users",
     module: "crm",
     children: [
-      { label: "Customers", href: "/admin/customers" },
-      { label: "Leads", href: "/admin/leads" },
-      { label: "Automations", href: "/admin/automation" },
-      { label: "Global Search", href: "/admin/crm/search" },
+      { label: "Customers", href: "/admin/customers", tip: "Everyone who has bought from you or asked about your work — contact details, orders, and history in one place." },
+      { label: "Leads", href: "/admin/leads", tip: "People who showed interest but haven't bought yet — follow up here so they don't slip away." },
+      { label: "Automations", href: "/admin/automation", tip: "Messages the shop sends by itself — welcome notes, reminders, and follow-ups you set up once." },
+      { label: "Global Search", href: "/admin/crm/search", tip: "Find any customer, order, or product by name, email, or order number." },
     ],
   },
   {
@@ -78,18 +80,18 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Landmark",
     module: "accounting",
     children: [
-      { label: "Dashboard", href: "/admin/accounting" },
-      { label: "Books", href: "/admin/accounting/books" },
-      { label: "Sales", href: "/admin/accounting/sales" },
-      { label: "Invoices", href: "/admin/accounting/invoices" },
-      { label: "Deposits", href: "/admin/accounting/deposits" },
-      { label: "Payments", href: "/admin/accounting/payments" },
-      { label: "Refunds & Disputes", href: "/admin/accounting/refunds" },
-      { label: "Gift Cards & Store Credit", href: "/admin/accounting/gift-cards" },
-      { label: "Purchases", href: "/admin/accounting/purchases" },
-      { label: "Banking", href: "/admin/accounting/banking" },
-      { label: "Taxes", href: "/admin/accounting/taxes" },
-      { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance" },
+      { label: "Dashboard", href: "/admin/accounting", tip: "Your money at a glance — what came in, what went out, and what's still owed." },
+      { label: "Books", href: "/admin/accounting/books", tip: "The full ledger — every sale, bill, and payment, recorded and balanced." },
+      { label: "Sales", href: "/admin/accounting/sales", tip: "Money customers owe you and have paid you — sales and receipts." },
+      { label: "Invoices", href: "/admin/accounting/invoices", tip: "Bills you send customers. Create one, send it, and track when it's paid." },
+      { label: "Deposits", href: "/admin/accounting/deposits", tip: "Payments you've received and matched to your bank." },
+      { label: "Payments", href: "/admin/accounting/payments", tip: "Money moving out and in — record a payment or see how a customer paid." },
+      { label: "Refunds & Disputes", href: "/admin/accounting/refunds", tip: "Money back to customers, and payment disputes that need your answer." },
+      { label: "Gift Cards & Store Credit", href: "/admin/accounting/gift-cards", tip: "Gift cards and store credit you've issued and what's still unspent." },
+      { label: "Purchases", href: "/admin/accounting/purchases", tip: "What you bought for the business — supplier bills and expenses." },
+      { label: "Banking", href: "/admin/accounting/banking", tip: "Your bank accounts and matching the books to what the bank says." },
+      { label: "Taxes", href: "/admin/accounting/taxes", tip: "Sales tax you've collected and what you owe, by period." },
+      { label: "Financial Reports", href: "/admin/accounting/reports/trial-balance", tip: "Reports for you and your accountant — balances, profit and loss, and more." },
     ],
   },
   // Ad Center — the advertiser portal (/ads). Brought into the admin
@@ -102,16 +104,16 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Megaphone",
     href: "/ads/dashboard",
     children: [
-      { label: "Dashboard", href: "/ads/dashboard" },
-      { label: "Campaigns", href: "/ads/ads-manager/campaigns" },
-      { label: "Ad Groups", href: "/ads/ads-manager/ad-groups" },
-      { label: "Ads", href: "/ads/ads-manager/ads" },
-      { label: "Audiences", href: "/ads/audiences" },
-      { label: "Creatives", href: "/ads/creatives/library" },
-      { label: "Analytics", href: "/ads/analytics" },
-      { label: "Catalog Manager", href: "/ads/catalog" },
-      { label: "Billing", href: "/ads/billing" },
-      { label: "Account", href: "/ads/account" },
+      { label: "Dashboard", href: "/ads/dashboard", tip: "How your ads are doing at a glance — spend, clicks, and sales they brought in." },
+      { label: "Campaigns", href: "/ads/ads-manager/campaigns", tip: "Your ad campaigns — the big buckets that hold your ad groups and ads." },
+      { label: "Ad Groups", href: "/ads/ads-manager/ad-groups", tip: "Groups of ads inside a campaign, each aimed at one audience." },
+      { label: "Ads", href: "/ads/ads-manager/ads", tip: "The individual ads themselves — the words and pictures people see." },
+      { label: "Audiences", href: "/ads/audiences", tip: "Who your ads are shown to — the groups of people you choose." },
+      { label: "Creatives", href: "/ads/creatives/library", tip: "Your library of ad pictures and videos, ready to use in any ad." },
+      { label: "Analytics", href: "/ads/analytics", tip: "Deeper numbers on your ads — what worked, what didn't, and what it cost." },
+      { label: "Catalog Manager", href: "/ads/catalog", tip: "The product catalog your ads pull from — keep it current so ads show real products." },
+      { label: "Billing", href: "/ads/billing", tip: "What you've spent on ads and how you pay for them." },
+      { label: "Account", href: "/ads/account", tip: "Your advertising account settings." },
     ],
   },
   {
@@ -142,14 +144,14 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Share2",
     module: "social",
     children: [
-      { label: "Publishing Studio", href: "/admin/social" },
-      { label: "Create Post", href: "/admin/social/create" },
-      { label: "Content Calendar", href: "/admin/social/calendar" },
-      { label: "Content Library", href: "/admin/social/library" },
-      { label: "Publishing Queue", href: "/admin/social/queue" },
-      { label: "Connected Channels", href: "/admin/social/channels" },
-      { label: "Performance", href: "/admin/social/performance" },
-      { label: "Oversight", href: "/admin/social/oversight" },
+      { label: "Publishing Studio", href: "/admin/social", tip: "Make, schedule, and publish posts to your social accounts from one studio." },
+      { label: "Create Post", href: "/admin/social/create", tip: "Write a new post, tailor it for each account, and send it now or schedule it." },
+      { label: "Content Calendar", href: "/admin/social/calendar", tip: "See your scheduled posts on a calendar — drag your plans into place." },
+      { label: "Content Library", href: "/admin/social/library", tip: "Posts and media you've made before, ready to reuse." },
+      { label: "Publishing Queue", href: "/admin/social/queue", tip: "Posts waiting to go out, in order — pause or remove one here." },
+      { label: "Connected Channels", href: "/admin/social/channels", tip: "Your connected Facebook, Instagram, TikTok and other accounts. Posts can only go to accounts connected here." },
+      { label: "Performance", href: "/admin/social/performance", tip: "How your posts did — likes, comments, and reach for each one." },
+      { label: "Oversight", href: "/admin/social/oversight", tip: "The engine room: publishing health, attempts, and anything that failed to send." },
     ],
   },
   {
@@ -194,8 +196,8 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "BarChart3",
     module: "analytics",
     children: [
-      { label: "Dashboard", href: "/admin/analytics" },
-      { label: "Reports Explorer", href: "/admin/analytics/explorer" },
+      { label: "Dashboard", href: "/admin/analytics", tip: "Your shop's numbers at a glance — sales, visitors, and best sellers." },
+      { label: "Reports Explorer", href: "/admin/analytics/explorer", tip: "Dig into the numbers yourself — pick dates and compare what changed." },
     ],
   },
   {
@@ -220,9 +222,9 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
     icon: "Globe",
     module: "website",
     children: [
-      { label: "Website Settings", href: "/admin/website" },
-      { label: "Website Analytics", href: "/admin/website/analytics" },
-      { label: "CMS Management", href: "/admin/website/cms" },
+      { label: "Website Settings", href: "/admin/website", tip: "Your storefront's settings — name, pages, and how the shop looks to visitors." },
+      { label: "Website Analytics", href: "/admin/website/analytics", tip: "Who visited your store, what they looked at, and where they came from." },
+      { label: "CMS Management", href: "/admin/website/cms", tip: "Edit your site's pages, banners, and pop-ups — pick a page, place your message, publish." },
     ],
   },
   {
