@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   // inside the machine.
   experimental: {
     webpackMemoryOptimizations: true,
+    // The build machine has 2 cores / 8 GB — match worker parallelism
+    // to it so compile workers don't multiply peak RSS.
+    cpus: 2,
   },
   allowedDevOrigins: ["external", "localhost", "127.0.0.1"],
   // pg is a CJS package with an optional native addon (pg-native) that the
