@@ -5,6 +5,8 @@
  * shell mounts are retired (owner order 2026-10-31: one chrome, one
  * framer, no second sidebar anywhere).
  */
+import "../trust.css";
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

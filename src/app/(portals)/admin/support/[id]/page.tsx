@@ -1,126 +1,158 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTicketDetail, evaluateSla } from "@/lib/trust/support";
-import { getAdminIdentity } from "@/lib/admin/gate";
-import { DEPARTMENT_LABELS, REQUESTER_LABELS, fmtDateTime, fmtMoney } from "@/lib/trust/constants";
-import { Composer, FieldEditors, ActionPanel, SidePanel, AttachmentPanel, LinksRelations } from "@/components/trust/ticket-widgets";
+import { getTicketDetail } from "@/lib/trust/support";
+import { Composer, FieldEditors } from "@/components/trust/ticket-widgets";
+import { db, T, loadTickets, dueLabel, priorityPill, statusPill, initials, timeAgo } from "../data";
+import "../support.css";
 
-export const metadata: Metadata = { title: "Ticket — UnSaid Support Desk" };
+export const metadata: Metadata = { title: "Support Desk — Agent workspace" };
 export const dynamic = "force-dynamic";
 
-export default async function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
+// Agent workspace (owner's v2 comp): one ticket, three columns —
+// customer + SLA + properties | thread + composer | customer 360 +
+// suggested solutions. The composer and field editors are the desk's
+// existing wired widgets (real send path, real PATCH path).
+export default async function SupportWorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const detail = await getTicketDetail(id);
   if (!detail) notFound();
-  const identity = await getAdminIdentity();
   const t: any = detail.ticket;
-  const sla = evaluateSla(t);
-  const staffName = (sid: string | null) => detail.staff.find((s: any) => s.id === sid)?.display_name || detail.staff.find((s: any) => s.id === sid)?.email || null;
+  const sb = db();
+
+  // Customer record (the one CRM home) + this customer's ticket history.
+  let customer: any = null;
+  if (t.requester_customer_id) {
+    const { data } = await sb.from("crm_customers")
+      .select("id, first_name, last_name, company_name, email, phone, customer_since, lifetime_value")
+      .eq("id", t.requester_customer_id).maybeSingle();
+    customer = data;
+  }
+  const all = await loadTickets(300);
+  const custTickets = all.filter((x) => (t.requester_customer_id && x.requester_customer_id === t.requester_customer_id)
+    || (t.requester_email && x.requester_email === t.requester_email));
+  const custOpen = custTickets.filter((x) => !["resolved", "closed"].includes(x.status));
+  const custCsat = custTickets.filter((x) => x.csat_score !== null);
+  const custCsatAvg = custCsat.length ? (custCsat.reduce((a, x) => a + (x.csat_score ?? 0), 0) / custCsat.length).toFixed(1) : null;
+
+  // Suggested solutions: published KB articles matching subject words.
+  const words = String(t.subject ?? "").toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+  const { data: kbAll } = await sb.from("support_kb_articles").select("id, title, summary, body")
+    .eq("tenant_id", T()).eq("status", "published").limit(50);
+  const solutions = (kbAll ?? []).filter((a: any) => words.some((w) => `${a.title} ${a.summary ?? ""}`.toLowerCase().includes(w))).slice(0, 2);
+
+  const messages: any[] = detail.messages ?? [];
+  const byChannel = new Map<string, number>();
+  for (const m of messages) byChannel.set(m.channel ?? "email", (byChannel.get(m.channel ?? "email") ?? 0) + 1);
+
+  const pr = priorityPill(t.priority); const st = statusPill(t.status); const due = dueLabel(t as any);
+  const custName = t.requester_name || (customer ? `${customer.first_name ?? ""} ${customer.last_name ?? ""}`.trim() : "") || t.requester_email || "Customer";
+  const firstResp = t.first_public_reply_at
+    ? { label: "MET", cls: "green" }
+    : { label: "WAITING", cls: "amber" };
 
   return (
-    <div>
-      <div className="fabric-page-head">
-        <h1>{t.ticket_ref} — {t.subject}</h1>
-        <p>
-          Opened {fmtDateTime(t.created_at)} · {REQUESTER_LABELS[t.requester_type] || t.requester_type} · {t.source_channel || "web_form"}
-          {identity ? ` · you are ${identity.displayName || identity.email}` : ""}
-        </p>
+    <div className="sup"><div className="content">
+      <div className="pagehead">
+        <div><h1>Agent workspace</h1><div className="sub">One place for every customer conversation, channel and action.</div></div>
+        <div className="actions"><Link className="btn" href="/admin/support/queues">← All queues</Link></div>
       </div>
-      <p style={{ margin: "0 0 12px" }}><Link href="/admin/support">← Back to queue</Link></p>
-      <div className="ts-grid3">
-        <section>
-          <div className="ts-card">
-            <h3>Conversation</h3>
-            {detail.messages.length === 0 && <p style={{ color: "var(--muted)", fontSize: 13 }}>No messages yet.</p>}
-            {detail.messages.map((m: any) => {
-              const internal = (m.metadata as any)?.internal === true || m.channel === "internal";
-              const author = m.authored_by_staff_id ? (staffName(m.authored_by_staff_id) || "Staff") : m.direction === "inbound" ? (t.requester_name || t.requester_email || "Requester") : (m.from_address || "System");
+      <div className="workspace">
+        <div className="leftcol">
+          <div className="card ticket-summary">
+            <div className="customerline">
+              <div className="avatar">{initials(custName)}</div>
+              <div><strong>{custName}</strong><div className="tiny muted">{customer?.company_name ?? t.requester_email ?? ""}</div></div>
+              {t.assigned_team_id && <span className="pill blue" style={{ marginLeft: "auto" }}>Team</span>}
+            </div>
+            <div style={{ display: "flex", gap: 6, margin: "13px 0" }}>
+              <span className={`pill ${pr.cls}`}>{pr.label} priority</span>
+              <span className={`pill ${st.cls}`}>{st.label}</span>
+            </div>
+            <div className="data-pair"><span>Open tickets</span><b>{custOpen.length}</b></div>
+            <div className="data-pair"><span>All conversations</span><b>{custTickets.length}</b></div>
+            {customer?.lifetime_value !== null && customer?.lifetime_value !== undefined && (
+              <div className="data-pair"><span>Lifetime value</span><b>${Number(customer.lifetime_value).toLocaleString()}</b></div>
+            )}
+            <div className="data-pair"><span>Opened</span><b>{timeAgo(t.created_at)}</b></div>
+          </div>
+          <div className="card">
+            <div className="cardhead"><strong>SLA target timers</strong><span className={`pill ${due.cls}`} style={{ marginLeft: "auto" }}>{due.text}</span></div>
+            <div className="cardbody">
+              <div className="sla"><strong>First response</strong><div className="time">{t.first_public_reply_at ? `Answered ${timeAgo(t.first_public_reply_at)}` : `Due ${t.first_response_due_at ? timeAgo(t.first_response_due_at) : "—"}`}</div><span className={`pill ${firstResp.cls}`}>{firstResp.label}</span></div>
+              <div className="sla"><strong>Resolution</strong><div className="time">{t.resolved_at ? `Resolved ${timeAgo(t.resolved_at)}` : t.resolution_due_at ? `Due ${new Date(t.resolution_due_at).toLocaleString()}` : "No target set"}</div><span className={`pill ${due.cls}`}>{due.text.toUpperCase()}</span></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="cardhead"><strong>Ticket properties</strong></div>
+            <div className="cardbody">
+              <FieldEditors ticket={t} staff={detail.staff ?? []} teams={detail.teams ?? []} />
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="threadhead">
+            <div className="tiny muted">{t.ticket_ref ?? ""} · {t.category ?? "Support"} <span style={{ marginLeft: 8 }} className={`pill ${pr.cls}`}>{pr.label} priority</span></div>
+            <h2>{t.subject}</h2>
+            <div className="tiny muted">Created via {t.source_channel ?? "web form"} · {timeAgo(t.created_at)} · {messages.length} messages</div>
+          </div>
+          <div className="thread">
+            {messages.length === 0 ? <div className="empty">No messages yet. The conversation starts with the composer below.</div> : messages.map((m: any) => {
+              const internal = m.channel === "internal" || m.metadata?.kind === "internal_note";
+              const outbound = m.direction === "outbound";
+              const author = internal || outbound
+                ? (detail.staff ?? []).find((s: any) => s.id === m.authored_by_staff_id)?.display_name ?? "Support team"
+                : custName;
               return (
-                <div key={m.id} className={`ts-msg ${internal ? "internal" : ""}`}>
-                  <div className="meta">{author} · {m.channel} · {fmtDateTime(m.created_at)}{internal ? " · internal note — requester-invisible" : ""}{(m.cc_addresses?.length ?? 0) > 0 ? ` · CC: ${m.cc_addresses.join(", ")}` : ""}</div>
-                  <div className="body">{m.body_text || m.body}</div>
+                <div key={m.id} className={`message ${outbound || internal ? "agentmsg" : ""} ${internal ? "internal" : ""}`}>
+                  <div className="msgmeta"><b>{author}</b>{internal && <span className="pill amber">Staff internal note</span>}{!internal && outbound && <span className="pill teal">Reply</span>}<span>{new Date(m.created_at).toLocaleString()}</span></div>
+                  <div className="bubble" style={{ whiteSpace: "pre-wrap" }}>{m.body_text ?? m.body ?? ""}</div>
                 </div>
               );
             })}
-            <h4>Reply / internal note</h4>
-            <Composer ticketId={t.id} canned={detail.cannedReplies} />
           </div>
+          <Composer ticketId={t.id} canned={detail.cannedReplies ?? []} />
+        </div>
 
-          <div className="ts-card">
-            <h3>History</h3>
-            {detail.events.filter((e: any) => e.event_type !== "side_message").length === 0 && <p style={{ color: "var(--muted)", fontSize: 13 }}>No history yet.</p>}
-            {detail.events.filter((e: any) => e.event_type !== "side_message").map((e: any) => (
-              <div key={e.id} style={{ fontSize: 13, padding: "5px 0", borderBottom: "1px solid var(--line)" }}>
-                <span style={{ color: "var(--muted)" }}>{fmtDateTime(e.created_at)}</span> — <b>{e.event_type.replace(/_/g, " ")}</b>
-                {(e.detail as any)?.summary ? ` · ${(e.detail as any).summary}` : ""} {e.actor_label ? <span style={{ color: "var(--muted)" }}>({e.actor_label})</span> : ""}
+        <div className="rightcol">
+          <div className="card rightstat">
+            <h4>Customer 360 data</h4>
+            <div className="data-pair"><span>Historical CSAT</span><b>{custCsatAvg ? `${custCsatAvg} / 5.0` : "—"}</b></div>
+            <div className="data-pair"><span>Primary contact</span><b>{customer?.phone ?? t.requester_phone ?? "—"}</b></div>
+            <div className="data-pair"><span>Email</span><b>{t.requester_email ?? customer?.email ?? "—"}</b></div>
+            <div className="data-pair"><span>Customer since</span><b>{customer?.customer_since ? new Date(customer.customer_since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "—"}</b></div>
+          </div>
+          <div className="card rightstat">
+            <h4>Omnichannel history</h4>
+            <div className="mini-grid">
+              {["email", "whatsapp", "voice", "sms", "chat"].map((ch) => (
+                <div className="mini" key={ch}><b>{byChannel.get(ch) ?? byChannel.get(ch === "voice" ? "phone" : ch) ?? 0}</b><span>{ch.toUpperCase()}</span></div>
+              ))}
+            </div>
+          </div>
+          <div className="card rightstat">
+            <h4>Suggested solutions · {solutions.length} match{solutions.length === 1 ? "" : "es"}</h4>
+            {solutions.length === 0 ? (
+              <p className="tiny muted">No published knowledge articles match this ticket yet. Articles you publish in the Knowledge base appear here when their title or summary matches the subject.</p>
+            ) : solutions.map((a: any) => (
+              <div key={a.id} style={{ marginBottom: 12 }}>
+                <b>{a.title}</b>
+                <p className="tiny muted">{a.summary ?? ""}</p>
+                <Link className="btn soft" href="/admin/support/knowledge">Open article ↗</Link>
               </div>
             ))}
           </div>
-
-          <div className="ts-card">
-            <h3>Side conversations — staff &amp; external, requester-invisible</h3>
-            <SidePanel ticketId={t.id} sides={detail.sideConversations} />
-          </div>
-
-          <div className="ts-card">
-            <h3>Attachments</h3>
-            <AttachmentPanel ticketId={t.id} attachments={detail.attachments} />
-          </div>
-        </section>
-
-        <aside>
-          <div className="ts-card">
-            <h3>Ticket controls</h3>
-            <FieldEditors ticket={t} staff={detail.staff} teams={detail.teams} />
-          </div>
-
-          <div className="ts-card">
-            <h3>Actions &amp; approvals</h3>
-            <ActionPanel ticketId={t.id} actions={detail.actions} />
-          </div>
-
-          <div className="ts-card">
-            <h3>Links &amp; relations</h3>
-            <LinksRelations ticket={t} relations={detail.relations} linkable={detail.linkableTickets} />
-          </div>
-
-          <div className="ts-card">
-            <h3>Requester</h3>
-            <p style={{ fontSize: 13.5, margin: "4px 0" }}><b>{t.requester_name || "—"}</b></p>
-            <p style={{ fontSize: 13, color: "var(--muted)", margin: "2px 0" }}>{t.requester_email || "no email"}{t.requester_phone ? ` · ${t.requester_phone}` : ""}</p>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Type: {REQUESTER_LABELS[t.requester_type] || t.requester_type}</p>
-            {t.order_id && <p style={{ fontSize: 13, margin: "2px 0" }}>Order: {t.order_id}</p>}
-            <p style={{ fontSize: 13, margin: "2px 0" }}>CSAT: {t.csat_score != null ? `${t.csat_score}/5${t.csat_comment ? ` — ${t.csat_comment}` : ""}` : "not rated"}</p>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Reopened: {t.reopened_count ?? 0}× · Messages: {t.message_count ?? 0} ({t.public_reply_count ?? 0} public)</p>
-          </div>
-
-          <div className="ts-card">
-            <h3>SLA &amp; escalation</h3>
-            {detail.slaPolicy ? (
-              <>
-                <p style={{ fontSize: 13, margin: "2px 0" }}>Policy: <b>{detail.slaPolicy.name}</b></p>
-                <p style={{ fontSize: 13, margin: "2px 0" }}>First response due: {fmtDateTime(t.first_response_due_at)} — <b>{sla.firstResponse}</b></p>
-                <p style={{ fontSize: 13, margin: "2px 0" }}>Resolution due: {fmtDateTime(t.resolution_due_at)} — <b>{sla.resolution}</b></p>
-              </>
-            ) : (
-              <p style={{ fontSize: 13 }}>No SLA policy stamped on this ticket — routing assigns one at intake when a rule or category default names a policy.</p>
-            )}
-            {sla.warnings.length === 0 ? (
-              <p style={{ fontSize: 13, color: "var(--muted)" }}>No warnings, breaches, or escalations on this ticket.</p>
-            ) : sla.warnings.map((w, i) => <div key={i} className="ts-err" style={{ marginTop: 6 }}>{w}</div>)}
-          </div>
-
-          <div className="ts-card">
-            <h3>Compliance &amp; privacy</h3>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Visibility: {t.visibility_level}</p>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Legal hold: {(t.metadata as any)?.legal_hold ? "ON" : "off"}</p>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Spam: {t.spam_flag ? "flagged" : "no"} · On hold: {t.on_hold ? "yes" : "no"}</p>
-            <p style={{ fontSize: 13, margin: "2px 0" }}>Department: {DEPARTMENT_LABELS[t.category] || t.category}</p>
-            <p style={{ fontSize: 13, color: "var(--muted)" }}>Access grants: this ticket is visible only to its owning tenant unless a grant is recorded in the history. Money actions at or above {fmtMoney(100)} wait for an approver; approved actions execute through the owning module and the full trail stays here.</p>
-          </div>
-        </aside>
+          {(detail.attachments ?? []).length > 0 && (
+            <div className="card rightstat">
+              <h4>Attachments</h4>
+              {(detail.attachments ?? []).map((a: any) => (
+                <div className="data-pair" key={a.id}><span>{a.file_name ?? a.name ?? "File"}</span><b>{a.size_bytes ? `${Math.round(a.size_bytes / 1024)} KB` : ""}</b></div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </div></div>
   );
 }
