@@ -1,5 +1,6 @@
 import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
 import { CITY_GUIDE_SLUGS } from "@/lib/city-guide-slugs";
+import { CITY_SHOP_DATA, CITY_SLUGS } from "@/lib/city-shop-data";
 import { sizeGuideCharts } from "@/lib/size-guides";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
 import { createServerClient } from "@/lib/supabase";
@@ -87,6 +88,17 @@ async function collectUrls(): Promise<SitemapUrl[]> {
   urls.push({ url: `${BASE}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
   for (const slug of CITY_GUIDE_SLUGS) {
     urls.push({ url: `${BASE}/guides/${slug}`, changeFrequency: "monthly", priority: 0.6 });
+  }
+
+  // City shop pages: each city's shop hub plus the category page its
+  // guide boasts — the SEO landing pages the guides' Explore action
+  // routes to (owner, 2026-11-01).
+  for (const slug of CITY_SLUGS) {
+    urls.push({ url: `${BASE}/shop/city/${slug}`, changeFrequency: "weekly", priority: 0.6 });
+    const boasted = CITY_SHOP_DATA[slug].boasted;
+    if (boasted) {
+      urls.push({ url: `${BASE}/shop/city/${slug}/${boasted.slug}`, changeFrequency: "weekly", priority: 0.7 });
+    }
   }
 
   urls.push(...taxonomyUrls());
