@@ -1,59 +1,84 @@
-import { createServerClient } from "@/lib/supabase";
-import { tenantId, accountMap, ledgerBalances, signedBalance, money, round2, fmtDate } from "@/lib/accounting";
-import { PageHead, Card } from "@/components/accounting/ui";
+'use client';
 
-export const dynamic = "force-dynamic";
+import React, { useState } from 'react';
+import { ComparativeTable, PeriodPicker, StatementNav, fmt, fmtSigned, changePct, monthLabel, useStatement, type CompSection } from '../_shared';
 
-export default async function ProfitLossPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
-  const sp = await searchParams;
-  const db = createServerClient();
-  const tenant = await tenantId(db);
-  const { rows } = await accountMap(db, tenant);
-  // Period P&L: aggregate lines within the window by re-querying lines with entry dates.
-  const from = sp.from || new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0, 10);
-  const to = sp.to || new Date().toISOString().slice(0, 10);
-  const { data: lines } = await db.from("acct_journal_lines")
-    .select("account_id, debit, credit, acct_journal_entries!inner(entry_date, status)")
-    .eq("tenant_id", tenant).eq("acct_journal_entries.status", "posted")
-    .gte("acct_journal_entries.entry_date", from).lte("acct_journal_entries.entry_date", to).limit(10000);
-  const agg = new Map<string, { debit: number; credit: number }>();
-  for (const l of lines || []) {
-    const c = agg.get(l.account_id) || { debit: 0, credit: 0 };
-    c.debit += Number(l.debit || 0); c.credit += Number(l.credit || 0); agg.set(l.account_id, c);
-  }
-  const section = (type: string) => rows.filter((a: any) => a.account_type === type)
-    .map((a: any) => ({ ...a, bal: signedBalance(a, agg.get(a.id)) })).filter((a: any) => a.bal !== 0);
-  const revenue = section("revenue"), expenses = section("expense");
-  const totalRev = round2(revenue.reduce((s, a) => s + a.bal, 0));
-  const totalExp = round2(expenses.reduce((s, a) => s + a.bal, 0));
-  const cogs = expenses.filter(a => String(a.code).startsWith("5")).reduce((s, a) => s + a.bal, 0);
-  const Section = ({ title, items, totalLabel, total }: any) => (
-    <Card title={title}>
-      <table className="adm-table acct-table"><tbody>
-        {items.map((a: any) => (
-          <tr key={a.id}><td>{a.code} · {a.name}</td><td style={{ textAlign: "right" }}>{money(a.bal)}</td></tr>
-        ))}
-        {!items.length ? <tr><td colSpan={2} style={{ color: "var(--muted)" }}>No activity in this period.</td></tr> : null}
-        <tr className="acct-total-row"><td>{totalLabel}</td><td style={{ textAlign: "right" }}>{money(total)}</td></tr>
-      </tbody></table>
-    </Card>
-  );
+// /admin/accounting/reports/profit-loss — Comparative Income
+// Statement (owner's financial_statements.html): posted activity
+// inside the month against the same lines for the prior month,
+// with change $ and %, gross profit (revenue − COGS, expense
+// accounts coded 5xxx) and the net income bottom line.
+
+type Data = {
+  period: string; priorPeriod: string;
+  sections: CompSection[];
+  cogs: { current: number; prior: number };
+  grossProfit: { current: number; prior: number };
+  netIncome: { current: number; prior: number };
+};
+
+export default function ProfitLossPage() {
+  const [period, setPeriod] = useState('');
+  const { data, loading, error } = useStatement<Data>('profit-loss', period, setPeriod);
+  const effPeriod = data?.period || period;
+
   return (
-    <div>
-      <PageHead title="Profit & Loss" sub={`${fmtDate(from)} → ${fmtDate(to)}`} />
-      <div className="acct-filterbar">
-        <a href="/admin/accounting/reports/profit-loss">Year to Date</a>
-        <a href={`/admin/accounting/reports/profit-loss?from=${new Date().toISOString().slice(0, 8)}01`}>This Month</a>
-        <a href={`/admin/accounting/reports/profit-loss?from=2026-01-01&to=2026-12-31`}>Full Year 2026</a>
+    <div className="flex flex-col w-full bg-background text-foreground">
+      <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">Profit &amp; Loss</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            Comparative income statement — {effPeriod ? monthLabel(effPeriod) : '…'} against the prior month, from posted journal activity.
+          </p>
+        </div>
+        {effPeriod ? <PeriodPicker period={effPeriod} onChange={setPeriod} /> : null}
       </div>
-      <Section title="Revenue" items={revenue} totalLabel="Total Revenue" total={totalRev} />
-      <Section title="Expenses (incl. Cost of Goods Sold)" items={expenses} totalLabel="Total Expenses" total={totalExp} />
-      <Card title="Bottom Line">
-        <table className="adm-table acct-table"><tbody>
-          <tr><td>Gross Profit (Revenue − COGS)</td><td style={{ textAlign: "right" }}>{money(round2(totalRev - cogs))}</td></tr>
-          <tr className="acct-total-row"><td>Net Income</td><td style={{ textAlign: "right" }}>{money(round2(totalRev - totalExp))}</td></tr>
-        </tbody></table>
-      </Card>
+      <StatementNav active="/admin/accounting/reports/profit-loss" />
+
+      <div className="mt-4">
+        {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</div>}
+        {loading && !data ? <div className="text-muted-foreground text-sm">Loading the income statement…</div> : null}
+        {data ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Net Income — {monthLabel(data.period)}</div>
+                <div className="text-xl font-semibold mt-1 tabular-nums">{fmt(data.netIncome.current)}</div>
+                <div className="text-[12px] text-muted-foreground">{fmtSigned(data.netIncome.current - data.netIncome.prior)} vs {monthLabel(data.priorPeriod)} ({changePct(data.netIncome.current, data.netIncome.prior)})</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Gross Profit</div>
+                <div className="text-xl font-semibold mt-1 tabular-nums">{fmt(data.grossProfit.current)}</div>
+                <div className="text-[12px] text-muted-foreground">Revenue minus cost of goods sold (accounts coded 5xxx)</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Cost of Goods Sold</div>
+                <div className="text-xl font-semibold mt-1 tabular-nums">{fmt(data.cogs.current)}</div>
+                <div className="text-[12px] text-muted-foreground">was {fmt(data.cogs.prior)} in {monthLabel(data.priorPeriod)}</div>
+              </div>
+            </div>
+            {data.sections.map((s) => (
+              <ComparativeTable key={s.title} section={s} currentLabel={monthLabel(data.period)} priorLabel={monthLabel(data.priorPeriod)} />
+            ))}
+            <div className="border border-border rounded-xl overflow-x-auto bg-card mt-5">
+              <div className="adm-table-wrap"><table className="adm-table">
+                <tbody className="divide-y divide-border">
+                  <tr>
+                    <td className="p-3 font-medium">Gross Profit (Revenue − COGS)</td>
+                    <td className="p-3 text-right tabular-nums">{fmt(data.grossProfit.current)}</td>
+                    <td className="p-3 text-right tabular-nums text-muted-foreground">prior {fmt(data.grossProfit.prior)}</td>
+                  </tr>
+                  <tr className="bg-muted/40 font-semibold">
+                    <td className="p-3">Net Income</td>
+                    <td className="p-3 text-right tabular-nums">{fmt(data.netIncome.current)}</td>
+                    <td className="p-3 text-right tabular-nums">prior {fmt(data.netIncome.prior)}</td>
+                  </tr>
+                </tbody>
+              </table></div>
+            </div>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
