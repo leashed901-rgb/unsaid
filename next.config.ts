@@ -30,6 +30,14 @@ const nextConfig: NextConfig = {
   // requires it from node_modules instead (used by /api/admin/ensure-indexes
   // and /api/product-questions for pooled DDL).
   serverExternalPackages: ["pg"],
+  // Turbopack equivalent of the webpack alias below (Turbopack ignores
+  // the webpack() callback; without this the Payload routes fail with
+  // "Can't resolve '@payload-config'" — build log dpl_3n2CDmV).
+  turbopack: {
+    resolveAlias: {
+      "@payload-config": "./payload.config.ts",
+    },
+  },
   webpack: (config) => {
     config.resolve = config.resolve || {};
     config.resolve.alias = {
