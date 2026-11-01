@@ -194,7 +194,7 @@ export default function BankFeedsTriagePage() {
                       {t.payee && t.description && <div className="text-[11px] text-muted-foreground">{t.description}</div>}
                       {t.reference && <div className="text-[11px] text-muted-foreground">Ref {t.reference}</div>}
                     </td>
-                    <td className={`p-3 border-r border-border text-right font-semibold tabular-nums ${t.amount < 0 ? '' : ''}`}>{fmt(t.amount)}</td>
+                    <td className="p-3 border-r border-border text-right font-semibold tabular-nums">{fmt(t.amount)}</td>
                     <td className="p-3 border-r border-border">
                       {tab === 'review' ? (
                         <>

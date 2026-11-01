@@ -60,11 +60,10 @@ export default function CashFlowForecastingPage() {
     for (let w = 0; w < numWeeks; w++) {
       const start = addDays(asOf, w * 7);
       const end = addDays(asOf, w * 7 + 6);
-      let inflow = adj.filter((i) => i.kind === 'in' && i.date >= start && i.date <= end).reduce((s, i) => s + i.amount, 0);
+      const inflow = adj.filter((i) => i.kind === 'in' && i.date >= start && i.date <= end).reduce((s, i) => s + i.amount, 0);
       let outflow = adj.filter((i) => i.kind === 'out' && i.date >= start && i.date <= end).reduce((s, i) => s + i.amount, 0);
       outflow += extraMonthlyOut / 4.345; // monthly extra spread weekly
       if (w === 1) outflow += oneOffOut; // one-off lands in week 2
-      void inflow; void outflow;
       balance += inflow - outflow;
       weeks.push({ start, end, inflow, outflow, net: inflow - outflow, balance });
     }

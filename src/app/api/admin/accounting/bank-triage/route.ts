@@ -44,6 +44,7 @@ type LineRow = {
 
 async function loadLines(tenant: string, glIds: string[]): Promise<LineRow[]> {
   if (glIds.length === 0) return [];
+  const placeholders = glIds.map((_, i) => `$${i + 2}`).join(", ");
   return pgQuery<LineRow>(
     `SELECT l.id::text AS id, l.journal_entry_id::text AS journal_entry_id,
             l.account_id::text AS account_id, l.debit::text AS debit, l.credit::text AS credit,
@@ -51,10 +52,10 @@ async function loadLines(tenant: string, glIds: string[]): Promise<LineRow[]> {
        FROM public.acct_journal_lines l
        JOIN public.acct_journal_entries e
          ON e.id = l.journal_entry_id AND e.tenant_id = l.tenant_id
-      WHERE l.tenant_id = $1 AND e.status = 'posted' AND l.account_id = ANY($2::uuid[])
+      WHERE l.tenant_id = $1 AND e.status = 'posted' AND l.account_id IN (${placeholders})
       ORDER BY e.entry_date DESC
       LIMIT 1000`,
-    [tenant, glIds],
+    [tenant, ...glIds],
   );
 }
 
