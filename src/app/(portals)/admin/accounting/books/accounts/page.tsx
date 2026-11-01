@@ -2,9 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 
-// /admin/accounting/books/accounts — Chart of Accounts, rebuilt to the
-// owner's spec (chart_of_accounts.html): the numbered 100–899 chart
-// grouped by code range, with the Account Builder Studio create form.
+// /admin/accounting/books/accounts — Chart of Accounts: the numbered
+// chart grouped by the owner's bands in the live thousands scheme
+// (1000s assets … 6000s+ overhead & other), with the Account Builder
+// Studio create form and the step-by-step wizard at ./wizard.
 // Data: GET/POST /api/admin/accounting/accounts over
 // acct_chart_of_accounts (entity/book context resolved server-side).
 
@@ -23,12 +24,12 @@ type Account = {
 
 const RANGES: { key: string; label: string; from: number; to: number }[] = [
   { key: 'all', label: 'All Accounts', from: 0, to: 99999 },
-  { key: '100', label: 'Assets (100–199)', from: 100, to: 199 },
-  { key: '200', label: 'Liabilities (200–299)', from: 200, to: 299 },
-  { key: '300', label: 'Equity (300–399)', from: 300, to: 399 },
-  { key: '400', label: 'Revenue (400–499)', from: 400, to: 499 },
-  { key: '500', label: 'COGS & Expenses (500–649)', from: 500, to: 649 },
-  { key: '650', label: 'Overhead & Other (650–899)', from: 650, to: 899 },
+  { key: '1000', label: 'Assets (1000–1999)', from: 1000, to: 1999 },
+  { key: '2000', label: 'Liabilities (2000–2999)', from: 2000, to: 2999 },
+  { key: '3000', label: 'Equity (3000–3999)', from: 3000, to: 3999 },
+  { key: '4000', label: 'Revenue (4000–4999)', from: 4000, to: 4999 },
+  { key: '5000', label: 'COGS & Expenses (5000–5999)', from: 5000, to: 5999 },
+  { key: '6000', label: 'Overhead & Other (6000–8999)', from: 6000, to: 8999 },
 ];
 
 const TYPES = ['asset', 'liability', 'equity', 'revenue', 'expense'];
@@ -106,16 +107,26 @@ export default function ChartOfAccountsPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Chart of Accounts</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
-            The numbered general-ledger chart (100–899). {accounts.length} account(s) on the books — every journal line posts to one of these.
+            The numbered general-ledger chart — 1000s are assets, 2000s liabilities, 3000s equity, 4000s revenue, 5000s and up are costs. {accounts.length} account(s) on the books — every journal line posts to one of these.
           </p>
         </div>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search number, name, type…"
-          className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-72"
-          type="text"
-        />
+        <div className="flex items-center gap-2">
+          <a
+            href="/admin/accounting/books/accounts/wizard"
+            className="rounded-lg px-3 h-9 inline-flex items-center text-[13px] font-medium text-white shrink-0"
+            style={{ backgroundColor: '#7258e8' }}
+            data-tip="Step-by-step: start from the basic chart or add your own account with its own name and number"
+          >
+            New Account Wizard
+          </a>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search number, name, type…"
+            className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-72"
+            type="text"
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mt-4">
@@ -138,7 +149,7 @@ export default function ChartOfAccountsPage() {
       <div className="border border-border rounded-xl bg-card mt-4">
         <div className="p-4 border-b border-border">
           <h2 className="font-display text-base font-semibold">Account Builder Studio</h2>
-          <p className="text-[13px] text-muted-foreground mt-1">Add a new account to the chart. Pick the number range that matches its kind — assets 100s, liabilities 200s, equity 300s, revenue 400s, costs &amp; expenses 500s and up.</p>
+          <p className="text-[13px] text-muted-foreground mt-1">Add a new account to the chart. Pick the number range that matches its kind — assets 1000s, liabilities 2000s, equity 3000s, revenue 4000s, costs &amp; expenses 5000s and up. Prefer steps? Use the New Account Wizard above.</p>
         </div>
         <form onSubmit={create} className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>

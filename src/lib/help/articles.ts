@@ -1010,6 +1010,50 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "chart-of-accounts-wizard",
+    title: "Build your chart of accounts",
+    summary: "Start from the basic chart or add your own accounts — your names, your numbers, in the right bands.",
+    what: [
+      "The chart of accounts is the list of buckets every dollar gets sorted into — one for cash, one for what customers owe you, one for each kind of cost. The wizard builds it with you, step by step.",
+      "Numbers follow a simple pattern: 1000s are things you own (assets), 2000s are things you owe (liabilities), 3000s are your stake (equity), 4000s are money earned (revenue), and 5000s and up are costs. Inside each thousand there are bands — current assets are 1000–1399, fixed assets 1400–1699, and so on.",
+    ],
+    doHere: [
+      "Start from the basic chart and tick the standard accounts you want",
+      "Add your own account with any name you like",
+      "Pick the band an account belongs in and assign its number",
+      "See exactly what was created when you finish",
+    ],
+    tasks: [
+      {
+        title: "Start from the basic chart",
+        steps: [
+          "Open Accounting → Books → Chart of Accounts and choose New Account Wizard.",
+          "Choose “Start from the basic chart”.",
+          "Tick the accounts you want. Accounts already in your chart are marked and will not be duplicated.",
+          "Choose Create. The last screen lists every account created, with its number.",
+        ],
+      },
+      {
+        title: "Add your own account",
+        steps: [
+          "In the wizard, choose “Add my own account”.",
+          "Pick what kind of account it is — the descriptions say what belongs in each band.",
+          "Give it a name and a number. The wizard suggests the next free number in the band; you can change it to any free number in that band.",
+          "If the account reduces another one (like Accumulated Depreciation), tick the “reduces” box.",
+          "Choose Create account. It is in your chart right away.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "If a number is refused, it is either already used or outside the band for that kind of account — the wizard says which, and suggests a free one.",
+      "Created an account in the wrong band? Accounts cannot be renumbered once entries post to them. Make a new one in the right band and leave the old one unused.",
+    ],
+    keywords: "chart of accounts wizard add account gl ledger numbering bands assets liabilities equity revenue expenses",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }
