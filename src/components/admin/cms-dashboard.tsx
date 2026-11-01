@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, FileText, Image, Layout, Navigation, Palette, Tag, Calendar, GitBranch, Shield, Globe, Percent, ShoppingCart, BarChart3, Settings } from "lucide-react";
+import { ContentBlocksEditor } from "./cms-blocks-editor";
+import { NavigationView, MediaLibraryView, WebsiteSettingsView, OffersView, DesignTokensView, GlobalCopyView, RedirectsView, AuditLogView, CampaignsView, PagesView } from "./cms-sections";
+import { NavigationEditor, DesignTokenEditor, GlobalCopyEditor } from "./cms-editors";
 
 type BlockSummary = {
   id: string; block_id: string; component_type: string; status: string;
@@ -27,6 +31,8 @@ const CMS_SECTIONS = [
 ];
 
 export function CmsDashboard() {
+  const searchParams = useSearchParams();
+  const view = searchParams.get("view");
   const [blocks, setBlocks] = useState<BlockSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,6 +43,19 @@ export function CmsDashboard() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  // View switching — render the appropriate section based on ?view=
+  if (view === "blocks") return <ContentBlocksEditor />;
+  if (view === "nav") return <NavigationEditor />;
+  if (view === "media") return <MediaLibraryView />;
+  if (view === "settings") return <WebsiteSettingsView />;
+  if (view === "offers") return <OffersView />;
+  if (view === "tokens") return <DesignTokenEditor />;
+  if (view === "copy") return <GlobalCopyEditor />;
+  if (view === "redirects") return <RedirectsView />;
+  if (view === "audit") return <AuditLogView />;
+  if (view === "campaigns") return <CampaignsView />;
+  if (view === "pages") return <PagesView />;
 
   const published = blocks.length;
   const recentBlocks = blocks.slice(0, 5);

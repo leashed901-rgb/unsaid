@@ -254,3 +254,143 @@ export async function getDesignTokens(category?: string): Promise<CmsDesignToken
   }
   return pgQuery<CmsDesignToken>(`SELECT * FROM public.cms_design_tokens WHERE tenant_id = $1 AND status = 'active' ORDER BY category, sort_order`, [t]);
 }
+
+// --- Global Copy ---
+export async function getGlobalCopy(locale = "en-US"): Promise<CmsGlobalCopy[]> {
+  const t = TENANT(); if (!t) return [];
+  return pgQuery<CmsGlobalCopy>(
+    `SELECT * FROM public.cms_global_copy WHERE tenant_id = $1 AND locale = $2 AND status = 'active' ORDER BY copy_key`, [t, locale]);
+}
+
+// --- Campaigns ---
+export async function getCampaigns(status?: string): Promise<CmsCampaign[]> {
+  const t = TENANT(); if (!t) return [];
+  if (status) {
+    return pgQuery<CmsCampaign>(`SELECT * FROM public.cms_campaigns WHERE tenant_id = $1 AND status = $2 ORDER BY start_date DESC NULLS LAST`, [t, status]);
+  }
+  return pgQuery<CmsCampaign>(`SELECT * FROM public.cms_campaigns WHERE tenant_id = $1 ORDER BY start_date DESC NULLS LAST`, [t]);
+}
+
+// --- Global Copy type (if not already defined) ---
+export type CmsGlobalCopy = {
+  id: string; tenant_id: string; copy_key: string; copy_value: string;
+  locale: string; context: string | null; status: "active" | "draft" | "needs_review";
+  translation_confidence: number | null; last_synced_at: string | null;
+  created_by: string | null; created_at: string; updated_at: string;
+};
+
+// --- Campaign type (if not already defined) ---
+export type CmsCampaign = {
+  id: string; tenant_id: string; name: string; description: string | null;
+  campaign_type: "content" | "banner" | "popup" | "email" | "social" | "ad";
+  status: "draft" | "scheduled" | "active" | "paused" | "completed" | "cancelled";
+  content_block_ids: string[]; target_segment_ids: string[];
+  start_date: string | null; end_date: string | null;
+  schedule_config: Record<string, any>; metrics: Record<string, any>;
+  created_by: string | null; created_at: string; updated_at: string;
+};
+
+// --- Navigation Item CRUD ---
+export async function createNavigationItem(item: {
+  menu_id: string; label: string; href: string; item_type?: string;
+  sort_order?: number; badge?: string; icon?: string;
+}): Promise<CmsNavigationItem | null> {
+  const t = TENANT(); if (!t) return null;
+  const rows = await pgQuery<CmsNavigationItem>(
+    `INSERT INTO public.cms_navigation_items (tenant_id, menu_id, parent_id, label, href, item_type, columns, slots, icon, badge, sort_order, status)
+     VALUES ($1,$2,NULL,$3,$4,$5,1,'{}',$6,$7,$8,'active') RETURNING *`,
+    [t, item.menu_id, item.label, item.href, item.item_type || "direct_link", item.icon || null, item.badge || null, item.sort_order || 0]);
+  return rows[0] ?? null;
+}
+
+export async function updateNavigationItem(id: string, patch: Partial<CmsNavigationItem>): Promise<CmsNavigationItem | null> {
+  const t = TENANT(); if (!t) return null;
+  const sets: string[] = []; const params: unknown[] = [t, id]; let i = 3;
+  if (patch.label !== undefined) { sets.push(`label = $${i++}`); params.push(patch.label); }
+  if (patch.href !== undefined) { sets.push(`href = $${i++}`); params.push(patch.href); }
+  if (patch.sort_order !== undefined) { sets.push(`sort_order = $${i++}`); params.push(patch.sort_order); }
+  if (patch.status !== undefined) { sets.push(`status = $${i++}`); params.push(patch.status); }
+  if (sets.length === 0) return null;
+  sets.push(`updated_at = now()`);
+  const rows = await pgQuery<CmsNavigationItem>(
+    `UPDATE public.cms_navigation_items SET ${sets.join(", ")} WHERE tenant_id = $1 AND id = $2 RETURNING *`, params);
+  return rows[0] ?? null;
+}
+
+export async function deleteNavigationItem(id: string): Promise<boolean> {
+  const t = TENANT(); if (!t) return false;
+  await pgQuery(`DELETE FROM public.cms_navigation_items WHERE tenant_id = $1 AND id = $2`, [t, id]);
+  return true;
+}
+
+// --- Design Token CRUD ---
+export async function createDesignToken(token: {
+  category: string; token_key: string; token_value: string; label?: string;
+}): Promise<CmsDesignToken | null> {
+  const t = TENANT(); if (!t) return null;
+  const rows = await pgQuery<CmsDesignToken>(
+    `INSERT INTO public.cms_design_tokens (tenant_id, category, token_key, token_value, label, scope, sort_order, status)
+     VALUES ($1,$2,$3,$4,$5,'global',0,'active') RETURNING *`,
+    [t, token.category, token.token_key, token.token_value, token.label || token.token_key]);
+  return rows[0] ?? null;
+}
+
+export async function updateDesignToken(id: string, patch: { token_value?: string; label?: string }): Promise<CmsDesignToken | null> {
+  const t = TENANT(); if (!t) return null;
+  const sets: string[] = []; const params: unknown[] = [t, id]; let i = 3;
+  if (patch.token_value !== undefined) { sets.push(`token_value = $${i++}`); params.push(patch.token_value); }
+  if (patch.label !== undefined) { sets.push(`label = $${i++}`); params.push(patch.label); }
+  if (sets.length === 0) return null;
+  sets.push(`updated_at = now()`);
+  const rows = await pgQuery<CmsDesignToken>(
+    `UPDATE public.cms_design_tokens SET ${sets.join(", ")} WHERE tenant_id = $1 AND id = $2 RETURNING *`, params);
+  return rows[0] ?? null;
+}
+
+// --- Global Copy CRUD ---
+export async function createGlobalCopy(item: {
+  copy_key: string; copy_value: string; locale?: string; context?: string;
+}): Promise<CmsGlobalCopy | null> {
+  const t = TENANT(); if (!t) return null;
+  const rows = await pgQuery<CmsGlobalCopy>(
+    `INSERT INTO public.cms_global_copy (tenant_id, copy_key, copy_value, locale, context, status)
+     VALUES ($1,$2,$3,$4,$5,'active') RETURNING *`,
+    [t, item.copy_key, item.copy_value, item.locale || "en-US", item.context || null]);
+  return rows[0] ?? null;
+}
+
+export async function updateGlobalCopy(id: string, patch: { copy_value?: string; status?: string }): Promise<CmsGlobalCopy | null> {
+  const t = TENANT(); if (!t) return null;
+  const sets: string[] = []; const params: unknown[] = [t, id]; let i = 3;
+  if (patch.copy_value !== undefined) { sets.push(`copy_value = $${i++}`); params.push(patch.copy_value); }
+  if (patch.status !== undefined) { sets.push(`status = $${i++}`); params.push(patch.status); }
+  if (sets.length === 0) return null;
+  sets.push(`updated_at = now()`);
+  const rows = await pgQuery<CmsGlobalCopy>(
+    `UPDATE public.cms_global_copy SET ${sets.join(", ")} WHERE tenant_id = $1 AND id = $2 RETURNING *`, params);
+  return rows[0] ?? null;
+}
+
+// --- Offer CRUD ---
+export async function createOffer(offer: {
+  code: string; name: string; offer_type: string; value: string;
+}): Promise<CmsOffer | null> {
+  const t = TENANT(); if (!t) return null;
+  const rows = await pgQuery<CmsOffer>(
+    `INSERT INTO public.cms_offers (tenant_id, code, name, offer_type, value, conditions, status)
+     VALUES ($1,$2,$3,$4,$5,'{}'::jsonb,'draft') RETURNING *`,
+    [t, offer.code, offer.name, offer.offer_type, offer.value]);
+  return rows[0] ?? null;
+}
+
+// --- Redirect CRUD ---
+export async function createRedirect(redirect: {
+  from_url: string; to_url: string; status_code?: number;
+}): Promise<CmsRedirect | null> {
+  const t = TENANT(); if (!t) return null;
+  const rows = await pgQuery<CmsRedirect>(
+    `INSERT INTO public.cms_redirects (tenant_id, from_url, to_url, status_code, active)
+     VALUES ($1,$2,$3,$4,true) RETURNING *`,
+    [t, redirect.from_url, redirect.to_url, redirect.status_code || 301]);
+  return rows[0] ?? null;
+}

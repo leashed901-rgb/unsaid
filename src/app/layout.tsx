@@ -61,6 +61,8 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Questrial&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         />
+        {/* CMS design tokens — CSS custom properties from the CMS database */}
+        <link rel="stylesheet" href="/api/public/cms/tokens.css" />
       </head>
       <body className="antialiased">
         <SiteShell>{children}</SiteShell>
