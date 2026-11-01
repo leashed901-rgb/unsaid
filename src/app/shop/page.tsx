@@ -1,7 +1,5 @@
 import ShopApp from "./shop-app";
 import { getCachedCategoryProducts } from "@/lib/catalog-cache";
-import { GiftFinderBox } from "@/components/gift-finder-box";
-import { getCatalogTotal } from "@/lib/gift-finder";
 import { parsePage, parsePerPage, totalPages, clampPage } from "@/lib/shop-pagination";
 
 export default async function ShopPage({
@@ -12,9 +10,8 @@ export default async function ShopPage({
   const sp = (await searchParams) ?? {};
   const perPage = parsePerPage(sp.perPage);
   const requestedPage = parsePage(sp.page);
-  const [first, catalogTotal] = await Promise.all([
+  const [first] = await Promise.all([
     getCachedCategoryProducts("", perPage, (requestedPage - 1) * perPage),
-    getCatalogTotal(),
   ]);
   let total = first.total;
   let products = first.products;
@@ -35,20 +32,13 @@ export default async function ShopPage({
     products = (await getCachedCategoryProducts("", perPage, (page - 1) * perPage)).products;
   }
   return (
-    <>
-      <section className="section" style={{ paddingBottom: 0 }}>
-        <div className="section-inner">
-          <GiftFinderBox catalogTotal={catalogTotal} />
-        </div>
-      </section>
-      <ShopApp
-        slugs={[]}
-        initialProducts={products}
-        initialTotal={total}
-        perPage={perPage}
-        initialPage={page}
-        paged
-      />
-    </>
+    <ShopApp
+      slugs={[]}
+      initialProducts={products}
+      initialTotal={total}
+      perPage={perPage}
+      initialPage={page}
+      paged
+    />
   );
 }
