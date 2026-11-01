@@ -130,6 +130,28 @@ async function testPrintful(svc: IntegrationService): Promise<{ proofLine: strin
     typeof store?.name === "string" && store.name.trim() ? store.name.trim() : null;
   const count: number | null = Array.isArray(products) ? products.length : null;
   if (!accountName && count === null) {
+    // No store is readable — most often because the account has no store
+    // yet or no Store ID is saved. Fall back to the account-level read
+    // the key alone can prove (GET /stores) so a valid key still shows
+    // an honest "connected", naming exactly what is missing.
+    const key = await requireKey(svc, "PRINTFUL_API_KEY", "API key");
+    const res = await fetch("https://api.printful.com/stores", {
+      headers: { Authorization: "Bearer " + key },
+      signal: TIMEOUT,
+    }).catch(() => null);
+    if (res && res.ok) {
+      const json: any = await res.json().catch(() => null);
+      const stores = Array.isArray(json?.result) ? json.result : null;
+      if (stores) {
+        return {
+          proofLine: `Connected — ${svc.name} account verified (${stores.length} store${stores.length === 1 ? "" : "s"} on the account).`,
+          detail:
+            stores.length === 0
+              ? "The test signed in to Printful with your saved key and Printful answered — the key works. The account has no store yet, so there are no store products to read; create a store in Printful and save its Store ID here to complete the connection."
+              : "The test signed in to Printful with your saved key and Printful answered — the key works. Save the Store ID here so the shop reads that store's products.",
+        };
+      }
+    }
     throw new TestFailure(
       "Printful answered, but its reply did not include the store name or the product list, so there is nothing honest to show as proof.",
     );
