@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 // 3-way match state, derived from the PO lines only (ordered vs
 // received vs billed quantities) — never stored, never invented.
-export function matchState(qty: number, received: number, billed: number): string {
+function matchState(qty: number, received: number, billed: number): string {
   if (qty <= 0) return "No lines";
   if (received >= qty && billed >= qty) return "3-Way Matched";
   if (billed > 0) return "Progress Billed";
