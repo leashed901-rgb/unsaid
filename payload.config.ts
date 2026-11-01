@@ -34,8 +34,6 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     routes: {
-      admin: "/cms-admin",
-      api: "/api/payload",
       login: "/cms-admin/login",
       logout: "/cms-admin/logout",
       forgot: "/cms-admin/forgot",
@@ -185,8 +183,6 @@ export default buildConfig({
         read: () => true,
       },
       upload: {
-        staticURL: "/media",
-        staticDir: path.resolve(process.cwd(), "media"),
         imageSizes: [
           { name: "thumbnail", width: 200, height: 200, position: "centre" },
           { name: "square", width: 500, height: 500, position: "centre" },
