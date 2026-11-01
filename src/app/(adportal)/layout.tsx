@@ -1,4 +1,6 @@
 import "./globals.css";
+import "../(portals)/admin/admin.css";
+import AdminShell from "@/components/admin/AdminShell";
 
 // Prerender scope (owner doctrine, 2026-10-22): authenticated interiors
 // are never statically prerendered — the build generates the public
@@ -10,27 +12,31 @@ export const dynamic = "force-dynamic";
  * Ad portal route group layout — the entire Unsaid Ad Center
  * (the imported ad engine shell, serving /ads/*).
  *
- * Each ad page renders its own <TopBar/> chrome from
- * @/components/ads/top-bar. The scoped globals.css (theme variables under
- * `.adp-root`) provides the dark dashboard surface without leaking into
- * the main application's :root variables.
+ * WRAPPED IN AdminShell (owner request, 2026-11-01): every /ads/* page
+ * now carries the admin site chrome — the hamburger flyout (NavFlyout
+ * with all 14 panels), workspace tabs, breadcrumb, and search — the same
+ * chrome every /admin/* page has. The ads section is already in
+ * ADMIN_NAV_TREE, so ModuleFrame will show the Ad Center's children
+ * (Dashboard, Campaigns, Ad Groups, etc.) as the on-page sidebar.
+ *
+ * The scoped globals.css (theme variables under `.adp-root`) still
+ * provides the dark dashboard surface for the ad pages' own content,
+ * layered INSIDE the admin chrome's `.portal-theme` wrapper.
  *
  * FONT (owner ruling 2026-10-22, build-critical): the next/font/google
  * DM_Sans loader that lived here is REMOVED — build-time font fetches
- * fail cold builds (see the (portals)/layout.tsx precedent). DM Sans is
- * not the approved typeface (owner law: Inter only), so it is NOT
- * re-linked via stylesheet either; the scoped .adp-root stack in
- * globals.css ("DM Sans", ui-sans-serif, system-ui, sans-serif) now
- * resolves to its system fallbacks. FLAGGED for the owner: if the Ad
- * Center should render in Inter, change the --font-sans stack in
- * (adportal)/globals.css — a CSS decision, not a loader.
+ * fail cold builds. DM Sans is not the approved typeface (owner law:
+ * Inter only). FLAGGED: if the Ad Center should render in Inter, change
+ * the --font-sans stack in (adportal)/globals.css.
  */
 export default function AdsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="adp-root antialiased bg-background text-foreground">
-      {children}
-    </div>
+    <AdminShell allowedModules={null}>
+      <div className="adp-root antialiased bg-background text-foreground">
+        {children}
+      </div>
+    </AdminShell>
   );
 }
