@@ -129,6 +129,7 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
     const { data } = await sb
       .from("supplier_catalog_products")
       .select("id, name, brand_name, image_url")
+      .eq("is_hidden", false)
       .or(`name.ilike.%${kw}%,brand_name.ilike.%${kw}%`)
       .limit(14);
     addRows(data, 2);
@@ -145,6 +146,7 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
       const { data } = await sb
         .from("supplier_catalog_products")
         .select("id, name, brand_name, image_url")
+        .eq("is_hidden", false)
         .in("category_id", cats.map((c: any) => c.id))
         .limit(24);
       addRows(data, 3);

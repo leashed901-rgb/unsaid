@@ -60,6 +60,7 @@ const getHomeFeatured = unstable_cache(
     const { data: studio } = await sb
       .from("supplier_catalog_products")
       .select(cols)
+      .eq("is_hidden", false)
       .like("external_id", "studio-%")
       .order("created_at", { ascending: false })
       .limit(12);
@@ -68,6 +69,7 @@ const getHomeFeatured = unstable_cache(
       const { data: recent } = await sb
         .from("supplier_catalog_products")
         .select(cols)
+        .eq("is_hidden", false)
         .not("image_url", "is", null)
         .order("created_at", { ascending: false })
         .limit(400);
