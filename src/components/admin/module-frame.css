@@ -115,7 +115,12 @@
    war and push content to mid-screen. Content sits directly beside
    the sidebar (left edge = sidebar right edge + this padding). */
 .mframe-main {
-  margin-left: 240px;
+  /* The rail renders IN FLOW beside this column (sticky .adm-sidebar) —
+     an extra margin-left here double-counted the rail's 240px and pushed
+     every module page's content 240px right of the rail, leaving the dead
+     band the owner flagged on 2026-10-31. The offset is the rail itself;
+     no margin. (Owner order: close the gap.) */
+  margin-left: 0;
 }
 
 .mframe-content {
