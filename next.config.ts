@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
+import path from "path";
 
 // On Vercel, `output: "standalone"` is unnecessary and the custom `cp`
 // commands in the build script would fail. We only enable standalone for
@@ -18,6 +19,17 @@ const nextConfig: NextConfig = {
   // requires it from node_modules instead (used by /api/admin/ensure-indexes
   // and /api/product-questions for pooled DDL).
   serverExternalPackages: ["pg"],
+  // Manual webpack alias for @payload-config — the withPayload plugin should
+  // set this up, but it's not resolving on Vercel's webpack build. This
+  // ensures the alias points at our payload.config.ts regardless.
+  webpack: (config) => {
+    config.resolve = config.resolve || {};
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "@payload-config": path.resolve(process.cwd(), "payload.config.ts"),
+    };
+    return config;
+  },
   // Audit fix (T126 / claim #73): the FAQ lives at /help/faq; /faq 404'd.
   // Permanent redirect so every published /faq link lands on the real page.
   async redirects() {
