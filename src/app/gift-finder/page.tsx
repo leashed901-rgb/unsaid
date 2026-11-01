@@ -19,7 +19,8 @@ export default async function Page() {
   const sb = createServerClient();
   const { count } = await sb
     .from("supplier_catalog_products")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("is_hidden", false);
 
   return (
     <>

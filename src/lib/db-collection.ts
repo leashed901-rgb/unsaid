@@ -40,6 +40,7 @@ export async function fetchDbCollectionProducts(
   const { data: rows } = await sb
     .from("supplier_catalog_products")
     .select("id, name, image_url, images, brand_name, variant_count")
+    .eq("is_hidden", false)
     .in("id", ids);
   const catalogIds = (rows ?? []).map((p) => p.id as string);
   if (catalogIds.length) {

@@ -81,7 +81,8 @@ export async function getCatalogTotal(): Promise<number> {
   const sb = createServerClient();
   const { count } = await sb
     .from("supplier_catalog_products")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("is_hidden", false);
   return count ?? 0;
 }
 
@@ -179,6 +180,7 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
       const { data } = await sb
         .from("supplier_catalog_products")
         .select(ROW_COLS)
+        .eq("is_hidden", false)
         .or(`name.ilike.%${kw}%,brand_name.ilike.%${kw}%`)
         .limit(150);
       add(data);
@@ -200,6 +202,7 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
         const { data } = await sb
           .from("supplier_catalog_products")
           .select(ROW_COLS)
+          .eq("is_hidden", false)
           .in("category_id", [...subtree])
           .limit(400);
         add(data);
@@ -213,6 +216,7 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
     const { data, error } = await sb
       .from("supplier_catalog_products")
       .select(ROW_COLS)
+      .eq("is_hidden", false)
       .order("created_at", { ascending: false })
       .limit(1000);
     if (error) throw new Error(`catalogue browse failed: ${error.message}`);
@@ -228,6 +232,7 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
     const { data } = await sb
       .from("supplier_catalog_products")
       .select(ROW_COLS)
+      .eq("is_hidden", false)
       .in("category_id", [...memoryIds])
       .limit(600);
     const seen = new Set(rows.map((r) => r.id));

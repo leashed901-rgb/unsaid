@@ -109,6 +109,7 @@ async function collectUrls(): Promise<SitemapUrl[]> {
     const { data: products, error } = await sb
       .from("supplier_catalog_products")
       .select("id, name, created_at")
+      .eq("is_hidden", false)
       .order("id", { ascending: true })
       .range(from, from + PAGE - 1);
     if (error || !products?.length) break;

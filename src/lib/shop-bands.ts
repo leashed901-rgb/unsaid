@@ -58,6 +58,7 @@ async function collectionImage(slug: string): Promise<string | null> {
   const { data: rows } = await sb
     .from("supplier_catalog_products")
     .select("image_url, images")
+    .eq("is_hidden", false)
     .in("id", ids);
   for (const r of rows ?? []) {
     const img = (r.image_url as string | null) || (r.images as string[] | null)?.[0];
@@ -86,6 +87,7 @@ async function keywordImage(keywords: string[]): Promise<string | null> {
     const { data } = await sb
       .from("supplier_catalog_products")
       .select("image_url, images")
+      .eq("is_hidden", false)
       .ilike("name", `%${kw}%`)
       .order("created_at", { ascending: false })
       .limit(12);
@@ -114,6 +116,7 @@ async function designImage(namePattern: string): Promise<string | null> {
   const { data: rows } = await sb
     .from("supplier_catalog_products")
     .select("image_url, images")
+    .eq("is_hidden", false)
     .in("id", ids);
   for (const r of rows ?? []) {
     const img = (r.image_url as string | null) || (r.images as string[] | null)?.[0];
