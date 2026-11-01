@@ -1,104 +1,76 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+/**
+ * /shop/<single segment> — department & top-level category pages.
+ *
+ * This route used to render a demo-era static file (src/lib/catalog.ts:
+ * 3 departments, 6 categories, 8 baked products) and 404'd every other
+ * slug — which is why /shop/headwear, /shop/wall-art, /shop/wellness
+ * and seven more departments 404'd while their subcategories rendered,
+ * and why /shop/apparel served the same 8 demo products on the old
+ * template with no sidebar (menu audit 2026-11-01: 17 hard 404s,
+ * 4 old-template pages).
+ *
+ * A single-segment shop address is just a depth-1 taxonomy path, so
+ * this route now delegates to the [...slug] category page, which
+ * resolves the static taxonomy tree and renders the live catalog
+ * through ShopApp (sidebar + real products) at every depth. Slugs
+ * that are not in the tree 404 from that page, as before.
+ *
+ * The demo-era slugs from lib/catalog are folded into their real
+ * taxonomy homes (Sunny's fold-in principle — existing URLs never
+ * die): the three old department slugs and six old category slugs
+ * redirect to the department that carries their products today.
+ */
+
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
-import { PageHero } from "@/components/page-hero";
-import { ProductCard } from "@/components/product-card";
-import {
-  categories,
-  departments,
-  findCategory,
-  findDepartment,
-  products,
-  productsByCategoryName,
-} from "@/lib/catalog";
+import SlugPage from "../[...slug]/page";
+import { findCategoryByPath } from "@/lib/taxonomy";
 
-// Pre-render every category slug AND every department slug at build time, so
-// `/shop/apparel` (a department) and `/shop/everyday-essentials` (a category)
-// both resolve without a 404.
-export function generateStaticParams() {
-  return [
-    ...categories.map((c) => ({ category: c.slug })),
-    ...departments.map((d) => ({ category: d.slug })),
-  ];
-}
+export const dynamic = "force-dynamic";
 
-// Friendly display name for department slugs (the departments data stores the
-// styled title like "Clothing, " + em "considered." — for a category page we
-// want a plain noun for the hero title).
-const departmentNames: Record<string, string> = {
-  apparel: "Apparel",
-  "home-living": "Home & living",
-  "gifts-objects": "Gifts & objects",
+const LEGACY_ALIASES: Record<string, string> = {
+  // Old lib/catalog departments → taxonomy departments.
+  "home-living": "home-and-living",
+  "gifts-objects": "keepsakes",
+  // Old lib/catalog categories → the department carrying them now.
+  "everyday-essentials": "apparel",
+  "fleece-layers": "apparel",
+  "objects-with-meaning": "keepsakes",
+  "bags-carry": "accessories",
+  "home-keepsakes": "home-and-living",
 };
 
-type Props = { params: Promise<{ category: string }> };
+type Props = {
+  params: Promise<{ category: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { category: slug } = await params;
-  const category = findCategory(slug);
-  const department = findDepartment(slug);
-  const name = category?.name ?? (department ? departmentNames[department.slug] : null);
-  if (!name) return { title: "Shop — UnSaid" };
-  return { title: `${name} — UnSaid Shop` };
+  const { category: raw } = await params;
+  let slug = raw;
+  try {
+    slug = decodeURIComponent(raw);
+  } catch {
+    /* keep raw */
+  }
+  const found = findCategoryByPath([slug]);
+  return { title: found ? `${found.node.name} — UnSaid Shop` : "Shop — UnSaid" };
 }
 
-export default async function ShopCategoryPage({ params }: Props) {
-  const { category: slug } = await params;
-  const category = findCategory(slug);
-  const department = findDepartment(slug);
+export default async function ShopSingleSegmentPage({ params, searchParams }: Props) {
+  const { category: raw } = await params;
+  let slug = raw;
+  try {
+    slug = decodeURIComponent(raw);
+  } catch {
+    /* keep raw */
+  }
 
-  if (!category && !department) notFound();
+  const alias = LEGACY_ALIASES[slug];
+  if (alias) redirect(`/shop/${alias}`);
 
-  // Resolve display values + product list.
-  // - For a category slug: filter products to that exact category name.
-  // - For a department slug: the department is broader than any single
-  //   category, so we show the full edit (all 8 products) under the
-  //   department's editorial framing.
-  const name = category?.name ?? (department ? departmentNames[department.slug] ?? department.slug : "");
-  const description = category?.description ?? (department?.description ?? "");
-  const filtered = category ? productsByCategoryName(category.name) : products;
-
-  return (
-    <main>
-      <PageHero
-        eyebrow={name}
-        title={name}
-        subtitle={description}
-        ctaLabel="Shop all products"
-        ctaHref="/shop"
-      />
-
-      <section className="section shop-section">
-        <div className="section-heading compact">
-          <div>
-            <span className="eyebrow">A closer look / {name}</span>
-            <h2>Made for <em>real life.</em></h2>
-          </div>
-          <Link href="/shop" className="text-link">Back to all products <ArrowRight size={15} /></Link>
-        </div>
-        <div className="product-toolbar">
-          <div className="product-count">{name} <span>{String(filtered.length).padStart(2, "0")} products</span></div>
-          <Link href="/departments" className="filter-link">Other departments <ArrowRight size={15} /></Link>
-        </div>
-
-        {filtered.length > 0 ? (
-          <div className="product-grid">
-            {filtered.map((p, i) => (
-              <ProductCard key={p.id} p={p} index={i} />
-            ))}
-          </div>
-        ) : (
-          <div className="coming-soon" style={{ padding: "60px 0", textAlign: "center" }}>
-            <span className="eyebrow">Coming soon</span>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: "clamp(34px,4vw,52px)", fontWeight: 400, letterSpacing: "-0.04em", margin: "14px 0 8px" }}>We&apos;re working on it.</h2>
-            <p style={{ color: "#77727e", fontSize: "13px", lineHeight: 1.7 }}>Nothing here yet — but it&apos;s on the way. Browse the full edit in the meantime.</p>
-            <div style={{ marginTop: "26px" }}>
-              <Link className="button button-dark" href="/shop">Shop the full edit <ArrowRight size={16} /></Link>
-            </div>
-          </div>
-        )}
-      </section>
-    </main>
-  );
+  return SlugPage({
+    params: Promise.resolve({ slug: [slug] }),
+    searchParams,
+  });
 }

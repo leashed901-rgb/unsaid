@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
   // (0 errors). Type errors now fail the build instead of being
   // silently shipped. Do not re-enable without fixing the errors.
   reactStrictMode: false,
+  // Build-memory diet: the full tree (admin + Payload + storefront) OOM'd
+  // Vercel's basic build machine (SIGKILL in "Creating an optimized
+  // production build", deployment dpl_BbFeHfH7). Webpack memory
+  // optimizations + the heap cap in the build script keep peak RSS
+  // inside the machine.
+  experimental: {
+    webpackMemoryOptimizations: true,
+  },
   allowedDevOrigins: ["external", "localhost", "127.0.0.1"],
   // pg is a CJS package with an optional native addon (pg-native) that the
   // bundler chokes on at runtime on Vercel — externalize it so the route
