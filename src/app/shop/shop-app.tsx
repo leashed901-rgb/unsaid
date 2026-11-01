@@ -46,6 +46,7 @@ import {
   findCategoryByPath,
   type TaxonomyNode,
 } from "@/lib/taxonomy";
+import { TaxonomySizeGuide } from "@/components/taxonomy-size-guide";
 import { CatalogCard, type CatalogProduct } from "@/components/catalog-card";
 import { PromoBand } from "@/components/promo-band";
 import {
@@ -759,6 +760,11 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
               </div>
             )
           )}
+
+          {/* The owner's taxonomy rule: a department's child page
+              renders the size guide for its product type, under the
+              products, with the collection named in the copy. */}
+          <TaxonomySizeGuide names={breadcrumbNodes.map((b) => b.name)} />
         </div>
       </div>
 

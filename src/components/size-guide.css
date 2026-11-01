@@ -74,6 +74,15 @@ details[open] > .sg-dept-summary .sg-plus:after { transform: translate(-50%, -50
 .sg-seo h2 { font-family: Georgia, serif; font-weight: 400; font-size: 27px; margin: 0 0 10px; color: #211d3b; }
 .sg-seo p { font-size: 12px; line-height: 1.8; color: #6e6a86; }
 
+/* The guide rendered on a taxonomy (subcategory) shop page */
+.sg-taxonomy { margin: 44px 0 10px; }
+.sg-taxonomy-copy { max-width: 820px; color: #625e7d; font-size: 13.5px; line-height: 1.75; margin: 0 0 8px; }
+.sg-taxonomy-copy a { color: #655fc1; text-decoration: underline; text-underline-offset: 3px; }
+.sg-taxonomy-chart { margin-top: 26px; }
+.sg-taxonomy-chart h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 21px; letter-spacing: -0.02em; margin: 0 0 4px; }
+.sg-taxonomy-chart h3 a { color: #211d3b; text-decoration: none; }
+.sg-taxonomy-chart h3 a:hover { color: #655fc1; text-decoration: underline; text-underline-offset: 3px; }
+
 .sg-sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 @media (max-width: 760px) {

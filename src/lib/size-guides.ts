@@ -231,6 +231,49 @@ export function findSizeGuide(slug: string): SizeGuideChart | undefined {
   return sizeGuideCharts.find((c) => c.slug === slug);
 }
 
+const byId = (id: string): SizeGuideChart => sizeGuideCharts.find((c) => c.id === id)!;
+
+/**
+ * The owner's taxonomy rule: when a shopper opens a department's
+ * child (subcategory) page, THAT page renders the size guide for
+ * its product type. Resolves a taxonomy slug path to the guides
+ * that belong on it — name-based and deliberately conservative:
+ * no match, no guide section. Women/kids/baby context comes from
+ * the ancestor names in the path.
+ */
+export function sizeGuidesForShopNames(names: string[]): SizeGuideChart[] {
+  // The guide renders on the department's CHILD page (the
+  // subcategory), not on department landings — name paths of
+  // depth 3+ only (e.g. Apparel / Men / T-Shirts).
+  if (names.length < 3) return [];
+  const leaf = names[names.length - 1] ?? "";
+  const pathText = names.join(" ");
+  const isWomen = /women/i.test(pathText);
+  const isKids = /kids/i.test(pathText);
+  const isBaby = /baby|babies|toddler/i.test(pathText);
+
+  // Hoodies/sweatshirts first: "Sweatshirts" contains "tshirts",
+  // and the tee test is word-bounded for the same reason.
+  if (/hoodie|sweatshirt/i.test(leaf)) {
+    if (isKids) return [byId("kids-body-measurements")];
+    if (isWomen) return [byId("hoodie-gildan-18500"), byId("womens-body-measurements")];
+    return [byId("hoodie-gildan-18500"), byId("hoodie-gildan-18500-simple")];
+  }
+  if (/\bt-?shirts?\b/i.test(leaf)) {
+    if (isWomen) return [byId("womens-bella-6004"), byId("womens-body-measurements")];
+    if (isBaby) return [byId("baby-bodysuit-100b"), byId("baby-tee-lat-3322")];
+    if (isKids) return [byId("kids-body-measurements")];
+    return [
+      byId("unisex-bella-3001"),
+      byId("classic-bella-3001-go"),
+      byId("classic-gildan-64000"),
+      byId("mens-body-measurements"),
+    ];
+  }
+  if (/bodysuit/i.test(leaf)) return [byId("baby-bodysuit-100b")];
+  return [];
+}
+
 /** Department → category → charts, in the owner's department order. */
 export function sizeGuideDirectory(): { department: string; categories: { name: string; charts: SizeGuideChart[] }[] }[] {
   return SIZE_GUIDE_DEPARTMENTS.map((department) => {
