@@ -295,6 +295,15 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   },
   // No module code: the Help Center is visible to every signed-in
   // admin, always. Plain-language guides for the whole admin.
+  {
+    id: "developers",
+    label: "Developers",
+    icon: "Code2",
+    children: [
+      { label: "Developer Portal", href: "/developers", tip: "The developer portal — the store and ad APIs, keys, and what you can build on them." },
+      { label: "Store API Guide", href: "/admin/help/store-api", tip: "How the Store API works — keys, the product feed, and safe ways to connect other tools." },
+    ],
+  },
   { id: "help", label: "Help Center", icon: "CircleHelp", href: "/admin/help" },
 ];
 

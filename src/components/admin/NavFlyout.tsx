@@ -42,6 +42,7 @@ const SECTION_TIPS: Record<string, string> = {
   "admin-users": "Who can sign in to this admin, and what each person is allowed to do.",
   system: "Settings for the whole business — organization, brand, security, and system health.",
   help: "Help Center — plain-language guides for every part of this admin.",
+  developers: "For builders — the Store API, the ad API, keys, and the developer portal.",
 };
 
 /** Card titles — the short names from the owner's grid. */

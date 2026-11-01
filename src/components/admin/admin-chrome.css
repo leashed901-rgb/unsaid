@@ -166,13 +166,28 @@
   .uns-topbar { gap: 10px; padding: 0 12px; }
 }
 
-/* Quick actions launcher (topbar) */
-.uns-quickact { position: relative; display: inline-flex; }
+/* Kinnect AI launcher (topbar) — restored to this shell 2026-11-01;
+   same slot/presence it has in the portal header. */
+.uns-aibtn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  height: 40px; padding: 0 14px; white-space: nowrap;
+  background: #fff; border: 1px solid var(--border); color: var(--foreground);
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+}
+.uns-aibtn svg { color: #7258e8; }
+.uns-aibtn:hover { background: #f4f1fe; border-color: #7258e8; }
+@media (max-width: 720px) { .uns-aibtn span { display: none; } .uns-aibtn { padding: 0 10px; } }
+
+/* Quick actions launcher (topbar) — flex: 0 0 auto + nowrap so the
+   New button is never scrunched by the breadcrumb/search (owner,
+   2026-11-01: "the new button is scrunched up — let it out"). */
+.uns-quickact { position: relative; display: inline-flex; flex: 0 0 auto; }
 .uns-quickact-btn {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid #7258e8; background: #7258e8; color: #fff;
-  border-radius: calc(var(--radius) - 4px); padding: 8px 12px;
-  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  border-radius: calc(var(--radius) - 4px); padding: 8px 16px; height: 40px;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .uns-quickact-backdrop { position: fixed; inset: 0; z-index: 60; }
 .uns-quickact-menu {

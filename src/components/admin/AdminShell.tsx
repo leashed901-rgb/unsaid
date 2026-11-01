@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, Plus, Receipt, Search, UserPlus } from "lucide-react";
+import { LogOut, Menu, Plus, Receipt, Search, Sparkles, UserPlus } from "lucide-react";
 import { useAppStore } from "@/lib/portal-store";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import { ModuleFrame } from "@/components/admin/ModuleFrame";
@@ -266,6 +266,27 @@ export default function AdminShell({
           <Search size={14} />
           <span>Search</span>
           <kbd>⌘K</kbd>
+        </button>
+
+        {/* Kinnect AI — the top bar's persistent AI entry (owner
+            ruling: the AI lives in the top bar in EVERY shell). It
+            was lost when this shell replaced the portal header;
+            restored here with the same behavior — it opens the ONE
+            Kinnect drawer mounted in the root layout via its
+            "kinnect:open" event, scoped to the Manage context. */}
+        <button
+          type="button"
+          className="uns-aibtn"
+          aria-label="Open Kinnect AI"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("kinnect:open", { detail: { context: "manage" } }),
+            )
+          }
+          data-tip="Kinnect AI — your assistant. Ask it to find, draft, or do things across the admin."
+        >
+          <Sparkles size={14} aria-hidden="true" />
+          <span>Kinnect AI</span>
         </button>
 
         <QuickActionsMenu />
