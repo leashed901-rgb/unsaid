@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Customer, CustomerFullProfile } from '@/lib/types';
 import { CustomerDetailsView } from './CustomerDetailsView';
 import { QuickActionsModal, UnifiedQuickActionType } from './QuickActionsModal';
@@ -1041,6 +1042,13 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 <Plus className="size-4" />
                 <span>New Customer</span>
               </button>
+              <Link
+                href="/admin/crm/new-customer"
+                data-tip="Prefer to be walked through it? The guide asks one thing at a time — who they are, where they live, a first note — and shows you the finished customer at the end."
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-accent h-9 px-3 text-[12px] font-medium text-foreground transition-colors cursor-pointer"
+              >
+                Add step by step
+              </Link>
             </>
           }
         />

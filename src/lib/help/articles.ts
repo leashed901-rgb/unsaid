@@ -938,6 +938,78 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "add-a-customer",
+    title: "Adding a customer, step by step",
+    summary: "The guided way to put a new person in your customer list — who they are, where they live, and a first note so nothing about them is forgotten.",
+    what: [
+      "Every person who buys from you lands in the customer list on their own when they check out. But people also walk in, call, or get recommended by a friend — and those people need adding by hand, or the next order has nothing to attach to.",
+      "The Add step by step guide asks one thing at a time and shows you the finished customer at the end, as proof they're really in. The plain New Customer button does the same saving in one quick form, for when you already know the shape of it.",
+    ],
+    doHere: [
+      "Add a customer with their name and a way to reach them.",
+      "Save their address so checkout and shipping never ask twice.",
+      "Leave a first note — what they're grieving, what they love, what they asked you to check on.",
+      "Set a follow-up date so they don't slip away quietly.",
+    ],
+    tasks: [
+      {
+        title: "Add a customer with the guide",
+        steps: [
+          "Go to CRM → Customers and press “Add step by step”, next to New Customer.",
+          "Step 1 — Who they are: their first name, and an email or a phone number (you need at least one way to reach them).",
+          "Step 2 — Where they live: optional, but worth having. Press Continue either way.",
+          "Step 3 — A first note: anything worth remembering, plus a follow-up date if they asked you to check back. Then press “Add this customer”.",
+          "The last screen shows the customer as they now exist in your list — that's your proof. “Open their profile” takes you straight to them.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "The Continue button won't light up on Step 1? A first name and at least one of email or phone are required — the note under the form says which is missing.",
+      "You added someone twice? Don't delete anything — open one of the profiles and keep the one with the note and address on it; duplicates from checkout merge by email on their own.",
+      "The note didn't save? The customer themselves is safe — open their profile, go to Notes & Activity, and add the note there.",
+    ],
+    keywords: "add new customer step by step guide wizard crm directory first note follow up address",
+  },
+);
+
+HELP_ARTICLES.push(
+  {
+    slug: "order-problem",
+    title: "When something's wrong with an order",
+    summary: "The guided way to record an order problem — it finds the order, asks what happened, and opens a support case with the whole story attached.",
+    what: [
+      "Orders go wrong sometimes: a package stalls, a mug arrives cracked, a customer writes in upset. What matters is that the problem lands in one place, with the order attached, where the whole team can see it and pick it up.",
+      "The Report a problem guide does that. It opens a case in the Support Desk — recording the problem does NOT write to the customer. Replying to them is a separate, deliberate step inside the case, when you're ready.",
+    ],
+    doHere: [
+      "Find any order by its number, the buyer's name or email, or the product name.",
+      "Say what happened in one pick: never arrived, damaged, wrong item, refund, address problem, or something else.",
+      "Write down what the customer said, and how urgent it is.",
+      "Get the case reference as proof, and jump straight into the case.",
+    ],
+    tasks: [
+      {
+        title: "Report an order problem",
+        steps: [
+          "Go to Orders and press “Report a problem”.",
+          "Step 1 — Find the order: type the order number, buyer email, or product name, press Search, and pick the order from the list.",
+          "Step 2 — What happened: pick the closest description.",
+          "Step 3 — The details: what the customer said, in their words where you can, and how urgent it is. Press “Open the case”.",
+          "The last screen shows the case reference — that's your proof. “Open the case” takes you into the Support Desk, where you can reply to the customer when you're ready.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "Search finds nothing? Try the buyer's email exactly as it appears on the order, or the product name — and check for a typo in the order number.",
+      "You opened a case twice for the same problem? Work in the first one and close the second from the Support Desk queues, so the story stays in one place.",
+      "The customer needs an answer right now? Open the case and use its reply box — that's the step that actually writes to them.",
+    ],
+    keywords: "order problem report damaged never arrived wrong item refund address support case wizard guided",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }
