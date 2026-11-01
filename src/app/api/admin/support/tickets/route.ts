@@ -171,3 +171,34 @@ export async function GET(req: NextRequest) {
 
   return out ?? NextResponse.json({ error: "Database unavailable" }, { status: 500 })
 }
+
+// ===========================================================================
+// POST /api/admin/support/tickets — create a ticket from the desk (the
+// v2 comp's New Ticket modal). Runs the same engine createTicket() the
+// public intake uses: real conversation row, contact resolution, SLA
+// stamping. Body: { subject, requesterName?, requesterEmail?, priority?,
+// channel?, teamId? }.
+// ===========================================================================
+
+export async function POST(req: NextRequest) {
+  const gate = await requireModuleApi("support", "write")
+  if (gate) return gate
+  const body = await req.json().catch(() => null)
+  const subject = String(body?.subject ?? "").trim()
+  if (!subject) return NextResponse.json({ ok: false, error: "A subject is required" }, { status: 400 })
+  const { createTicket } = await import("@/lib/support/tickets")
+  try {
+    const { withPgStrict } = await import("@/lib/crm/enterprise")
+    const ticket = await withPgStrict(async (c) => createTicket(c, resolveTenantId(req), {
+      requesterType: "customer",
+      requesterName: body?.requesterName ? String(body.requesterName) : null,
+      requesterEmail: body?.requesterEmail ? String(body.requesterEmail) : null,
+      subject,
+      priority: ["low", "normal", "high", "urgent"].includes(body?.priority) ? body.priority : "normal",
+      channel: body?.channel ? String(body.channel) : "email",
+    } as any))
+    return NextResponse.json({ ok: true, ticket: mapTicket(ticket as any) })
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "Create failed" }, { status: 500 })
+  }
+}
