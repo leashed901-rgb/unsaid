@@ -124,8 +124,19 @@ async function requireKey(service: IntegrationService, keyName: string, label: s
 
 async function testPrintful(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
   const { printfulStoreInfo, printfulStoreProducts } = await import("@/lib/suppliers/printful");
-  const store: any = await printfulStoreInfo();
-  const products: any = await printfulStoreProducts();
+  // The store reads THROW when the account has no store yet
+  // (Printful answers GET /store with 404 "Page not found") — that
+  // is precisely the state the account-level fallback below exists
+  // for, so a throw must fall through to it, not fail the test.
+  let store: any = null;
+  let products: any = null;
+  try {
+    store = await printfulStoreInfo();
+    products = await printfulStoreProducts();
+  } catch {
+    store = null;
+    products = null;
+  }
   const accountName: string | null =
     typeof store?.name === "string" && store.name.trim() ? store.name.trim() : null;
   const count: number | null = Array.isArray(products) ? products.length : null;
@@ -139,6 +150,11 @@ async function testPrintful(svc: IntegrationService): Promise<{ proofLine: strin
       headers: { Authorization: "Bearer " + key },
       signal: TIMEOUT,
     }).catch(() => null);
+    if (res && (res.status === 401 || res.status === 403)) {
+      throw new TestFailure(
+        "Printful rejected the saved key — it is not valid for this account. Paste the account's current API key in Step 3.",
+      );
+    }
     if (res && res.ok) {
       const json: any = await res.json().catch(() => null);
       const stores = Array.isArray(json?.result) ? json.result : null;
