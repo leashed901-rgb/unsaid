@@ -52,12 +52,6 @@ export default buildConfig({
         { rel: "icon", type: "image/png", url: "/favicon-32x32.png" },
       ],
     },
-    thumbnail: {
-      focalPoint: true,
-      sizes: [
-        { name: "thumbnail", width: 200, height: 200 },
-      ],
-    },
   },
 
   secret: process.env.PAYLOAD_SECRET || "unsaid-payload-dev-secret-change-in-prod",
