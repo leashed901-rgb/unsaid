@@ -1,48 +1,72 @@
-import { createServerClient } from "@/lib/supabase";
-import { tenantId, accountMap, ledgerBalances, signedBalance, money, round2, fmtDate } from "@/lib/accounting";
-import { PageHead, Card } from "@/components/accounting/ui";
+'use client';
 
-export const dynamic = "force-dynamic";
+import React, { useState } from 'react';
+import { ComparativeTable, PeriodPicker, StatementNav, fmt, monthLabel, useStatement, type CompSection } from '../_shared';
 
-export default async function BalanceSheetPage() {
-  const db = createServerClient();
-  const tenant = await tenantId(db);
-  const { rows } = await accountMap(db, tenant);
-  const balances = await ledgerBalances(db, tenant);
-  const section = (type: string) => rows.filter((a: any) => a.account_type === type)
-    .map((a: any) => ({ ...a, bal: signedBalance(a, balances.get(a.id)) })).filter((a: any) => a.bal !== 0);
-  const assets = section("asset"), liabs = section("liability"), equity = section("equity");
-  const rev = section("revenue").reduce((s, a) => s + a.bal, 0);
-  const exp = section("expense").reduce((s, a) => s + a.bal, 0);
-  const netIncome = round2(rev - exp);
-  const totalAssets = round2(assets.reduce((s, a) => s + a.bal, 0));
-  const totalLiabs = round2(liabs.reduce((s, a) => s + a.bal, 0));
-  const totalEquity = round2(equity.reduce((s, a) => s + a.bal, 0) + netIncome);
-  const Section = ({ title, items, totalLabel, total, extra }: any) => (
-    <Card title={title}>
-      <table className="adm-table acct-table"><tbody>
-        {items.map((a: any) => (
-          <tr key={a.id}><td>{a.code} · {a.name}</td><td style={{ textAlign: "right" }}>{money(a.bal)}</td></tr>
-        ))}
-        {extra}
-        <tr className="acct-total-row"><td>{totalLabel}</td><td style={{ textAlign: "right" }}>{money(total)}</td></tr>
-      </tbody></table>
-    </Card>
-  );
+// /admin/accounting/reports/balance-sheet — Comparative Balance
+// Sheet (owner's financial_statements.html): account balances as
+// of the period end against the prior period end, with change $
+// and %, from posted journal lines. Equity folds in cumulative
+// earnings through each date, and the page proves A = L + E.
+
+type Data = {
+  period: string; priorPeriod: string;
+  sections: CompSection[];
+  totalAssets: number; totalAssetsPrior: number;
+  totalLiabEquity: number; totalLiabEquityPrior: number;
+  balanced: boolean;
+};
+
+export default function BalanceSheetPage() {
+  const [period, setPeriod] = useState('');
+  const { data, loading, error } = useStatement<Data>('balance-sheet', period, setPeriod);
+  const effPeriod = data?.period || period;
+
   return (
-    <div>
-      <PageHead title="Balance Sheet" sub={`As of ${fmtDate(new Date().toISOString().slice(0, 10))} — assets = liabilities + equity, with current-period earnings folded into equity.`} />
-      <Section title="Assets" items={assets} totalLabel="Total Assets" total={totalAssets} />
-      <Section title="Liabilities" items={liabs} totalLabel="Total Liabilities" total={totalLiabs} />
-      <Section title="Equity" items={equity} totalLabel="Total Equity" total={totalEquity}
-        extra={<tr><td>Current Period Earnings</td><td style={{ textAlign: "right" }}>{money(netIncome)}</td></tr>} />
-      <Card title="Check">
-        <p style={{ fontSize: 14, margin: 0 }}>
-          {round2(totalAssets) === round2(totalLiabs + totalEquity)
-            ? `✓ Balanced — Assets ${money(totalAssets)} = Liabilities ${money(totalLiabs)} + Equity ${money(totalEquity)}.`
-            : `⚠ Out of balance by ${money(Math.abs(totalAssets - (totalLiabs + totalEquity)))}.`}
-        </p>
-      </Card>
+    <div className="flex flex-col w-full bg-background text-foreground">
+      <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">Balance Sheet</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            Comparative — as of the end of {effPeriod ? monthLabel(effPeriod) : '…'} against the prior month end, from the posted general ledger.
+          </p>
+        </div>
+        {effPeriod ? <PeriodPicker period={effPeriod} onChange={setPeriod} /> : null}
+      </div>
+      <StatementNav active="/admin/accounting/reports/balance-sheet" />
+
+      <div className="mt-4">
+        {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</div>}
+        {loading && !data ? <div className="text-muted-foreground text-sm">Loading the balance sheet…</div> : null}
+        {data ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Total Assets</div>
+                <div className="text-xl font-semibold mt-1 tabular-nums">{fmt(data.totalAssets)}</div>
+                <div className="text-[12px] text-muted-foreground">was {fmt(data.totalAssetsPrior)} at prior month end</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Liabilities + Equity</div>
+                <div className="text-xl font-semibold mt-1 tabular-nums">{fmt(data.totalLiabEquity)}</div>
+                <div className="text-[12px] text-muted-foreground">was {fmt(data.totalLiabEquityPrior)} at prior month end</div>
+              </div>
+              <div className="border border-border rounded-xl bg-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">A = L + E Balance</div>
+                <div className="text-xl font-semibold mt-1">{data.balanced ? '✓ Balanced' : '⚠ Out of balance'}</div>
+                <div className="text-[12px] text-muted-foreground">{data.balanced ? '0.00 variance — the books tie.' : `Off by ${fmt(Math.abs(data.totalAssets - data.totalLiabEquity))}.`}</div>
+              </div>
+            </div>
+            {data.sections.map((s) => (
+              <ComparativeTable key={s.title} section={s} currentLabel={`As of ${monthLabel(data.period)}`} priorLabel={`As of ${monthLabel(data.priorPeriod)}`} />
+            ))}
+            <p className="text-[12px] text-muted-foreground mt-4">
+              Stated in United States Dollars (USD), accrual basis. Current Period Earnings inside Equity are the cumulative
+              posted revenue minus expenses through each date — they move into Retained Earnings when a closing entry is posted.
+            </p>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
