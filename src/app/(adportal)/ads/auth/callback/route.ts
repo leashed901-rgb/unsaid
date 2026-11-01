@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createAuthClient } from "@/lib/supabase/server";
 
 /**
  * Ads portal OAuth callback (mounted at /ads/auth/callback).
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") || "/ads";
 
   if (code) {
-    const supabase = await createServerClient();
+    const supabase = await createAuthClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
