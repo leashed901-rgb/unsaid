@@ -368,6 +368,45 @@ async function testPayload(svc: IntegrationService): Promise<{ proofLine: string
   };
 }
 
+async function testShippo(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "SHIPPO_API_KEY", "API key");
+  const json: any = await readJson("https://api.goshippo.com/addresses/?limit=1", {
+    Authorization: "ShippoToken " + key,
+  });
+  const count = typeof json?.count === "number" ? json.count : null;
+  return {
+    proofLine: `Connected — ${svc.name} answered for your account${count !== null ? ` (${count} saved address${count === 1 ? "" : "es"})` : ""}.`,
+    detail: "The test read your Shippo account's saved addresses with your key, the same read the label flow starts from.",
+  };
+}
+
+async function testWhatsApp(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const token = await requireKey(svc, "WHATSAPP_ACCESS_TOKEN", "access token");
+  const phoneId = await requireKey(svc, "WHATSAPP_PHONE_NUMBER_ID", "phone number ID");
+  const json: any = await readJson(
+    `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneId)}?fields=display_phone_number,verified_name`,
+    { Authorization: "Bearer " + token },
+  );
+  const num = typeof json?.display_phone_number === "string" ? json.display_phone_number : null;
+  const name = typeof json?.verified_name === "string" ? json.verified_name : null;
+  return {
+    proofLine: `Connected — WhatsApp number ${num ?? phoneId}${name ? ` (${name})` : ""} answered.`,
+    detail: "The test read your WhatsApp business number's profile from Meta with your token — the number customers will see.",
+  };
+}
+
+async function testLine(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const token = await requireKey(svc, "LINE_CHANNEL_ACCESS_TOKEN", "channel access token");
+  const json: any = await readJson("https://api.line.me/v2/bot/info", {
+    Authorization: "Bearer " + token,
+  });
+  const name = typeof json?.displayName === "string" ? json.displayName : null;
+  return {
+    proofLine: `Connected — LINE account ${name ?? "your channel"} answered.`,
+    detail: "The test read your LINE official account's profile with your channel token — the account customers will see.",
+  };
+}
+
 const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
   printful: testPrintful,
   stripe: testStripe,
@@ -383,6 +422,9 @@ const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: 
   "google-ai": testGoogleAi,
   "cj-dropshipping": testCj,
   payload: testPayload,
+  shippo: testShippo,
+  whatsapp: testWhatsApp,
+  line: testLine,
 };
 
 /** Why a service has no live test — plain words, per service. Only

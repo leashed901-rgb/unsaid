@@ -73,6 +73,43 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "shippo",
+    name: "Shippo",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Buys and prints shipping labels and compares carrier rates for your orders. Connect it so labels come from here instead of the carrier's website.",
+    dashboardUrl: "https://apps.goshippo.com",
+    dashboardLabel: "Open Shippo",
+    fields: [
+      { keyName: "SHIPPO_API_KEY", label: "API key", secret: true, placeholder: "shippo_live_… or shippo_test_…", help: "In Shippo: Settings → API → generate a token. Use the live token when you're ready to buy real labels." },
+    ],
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    category: "Marketing",
+    blurb: "Sends customers WhatsApp messages — order updates and answers — from your business number. Uses Meta's WhatsApp Business platform.",
+    dashboardUrl: "https://business.facebook.com",
+    dashboardLabel: "Open Meta Business",
+    fields: [
+      { keyName: "WHATSAPP_ACCESS_TOKEN", label: "Access token", secret: true, placeholder: "Your WhatsApp access token", help: "In Meta for Developers: your app → WhatsApp → API setup. A temporary token lasts 24 hours; a permanent one comes from a system user." },
+      { keyName: "WHATSAPP_PHONE_NUMBER_ID", label: "Phone number ID", secret: false, placeholder: "e.g. 123456789012345", help: "In the same API setup screen — the ID of the business phone number (not the number itself)." },
+      { keyName: "WHATSAPP_BUSINESS_ACCOUNT_ID", label: "Business account ID", secret: false, placeholder: "e.g. 123456789012345", help: "Shown in the same API setup screen as the WhatsApp Business account ID." },
+    ],
+  },
+  {
+    id: "line",
+    name: "LINE",
+    category: "Marketing",
+    blurb: "Sends customers LINE messages — order updates and answers — from your LINE official account. Popular with customers in Japan, Thailand, and Taiwan.",
+    dashboardUrl: "https://manager.line.biz",
+    dashboardLabel: "Open LINE Official Account Manager",
+    fields: [
+      { keyName: "LINE_CHANNEL_ACCESS_TOKEN", label: "Channel access token", secret: true, placeholder: "Your long-lived channel access token", help: "In the LINE Developers console: your Messaging API channel → Messaging API tab → Channel access token (issue a long-lived one)." },
+      { keyName: "LINE_CHANNEL_ID", label: "Channel ID", secret: false, placeholder: "e.g. 1234567890", help: "In the LINE Developers console: the channel's Basic settings tab." },
+      { keyName: "LINE_CHANNEL_SECRET", label: "Channel secret", secret: true, placeholder: "Your channel secret", help: "In the same Basic settings tab — used to verify messages really came from LINE." },
+    ],
+  },
+  {
     id: "printful",
     name: "Printful",
     category: "Suppliers (printing & shipping)",

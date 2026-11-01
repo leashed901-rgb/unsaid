@@ -16,12 +16,12 @@ export type ServiceStatus = "connected" | "attention" | "available";
 
 const GROUPS: { name: string; desc: string; ids: string[] }[] = [
   { name: "Infrastructure & observability", desc: "Hosting, database, product analytics and platform health", ids: ["vercel", "supabase", "posthog", "ga4"] },
-  { name: "E-commerce & supplier network", desc: "Catalog imports, product sync and supplier operations", ids: ["printful", "printify", "gelato", "gooten", "cj-dropshipping", "apliiq", "dropcommerce", "prodigi", "spocket", "spreadconnect", "syncee", "teemill"] },
+  { name: "E-commerce & supplier network", desc: "Catalog imports, product sync and supplier operations", ids: ["printful", "printify", "gelato", "gooten", "cj-dropshipping", "apliiq", "dropcommerce", "prodigi", "spocket", "spreadconnect", "syncee", "teemill", "shippo"] },
   { name: "Payments & commerce", desc: "Payments, billing and transaction infrastructure", ids: ["stripe"] },
   { name: "Content & communications", desc: "Publishing, transactional email and content delivery", ids: ["payload", "resend"] },
   { name: "Search & discovery", desc: "Search indexing, catalog discovery and autocomplete", ids: ["algolia"] },
   { name: "AI & model providers", desc: "Model access, coding agents, image generation and AI routing", ids: ["vercel-ai-gateway", "openai", "codex", "anthropic", "google-ai", "pollinations"] },
-  { name: "Marketing & social publishing", desc: "Social scheduling and cross-channel publishing", ids: ["metricool"] },
+  { name: "Marketing & social publishing", desc: "Social scheduling and cross-channel publishing", ids: ["metricool", "whatsapp", "line"] },
 ];
 
 const LOGOS: Record<string, { mark: string; cls: string }> = {
@@ -34,6 +34,7 @@ const LOGOS: Record<string, { mark: string; cls: string }> = {
   "vercel-ai-gateway": { mark: "✳", cls: "dark" }, openai: { mark: "◎", cls: "dark" }, codex: { mark: "C", cls: "teal" },
   anthropic: { mark: "A", cls: "orange" }, "google-ai": { mark: "G", cls: "purple" }, pollinations: { mark: "✿", cls: "teal" },
   metricool: { mark: "M", cls: "purple" },
+  shippo: { mark: "S", cls: "dark" }, whatsapp: { mark: "W", cls: "teal" }, line: { mark: "L", cls: "teal" },
 };
 
 type TestResult = { status: "connected" | "failed" | "untestable"; proofLine: string | null; detail: string; fix: string | null };
