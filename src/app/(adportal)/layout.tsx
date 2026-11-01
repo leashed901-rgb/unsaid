@@ -33,7 +33,7 @@ export default function AdsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <AdminShell allowedModules={null}>
+    <AdminShell allowedModules={null} email={null} role={null}>
       <div className="adp-root antialiased bg-background text-foreground">
         {children}
       </div>
