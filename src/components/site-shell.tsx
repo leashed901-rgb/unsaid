@@ -248,7 +248,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <>{banner.text} <ArrowRight size={13} /></>
           )
         ) : (
-          <>A little meaning, delivered. Complimentary shipping on orders $75+ <ArrowRight size={13} /></>
+          <>A little meaning, delivered. <ArrowRight size={13} /></>
         )}
       </div>
       )}
@@ -448,7 +448,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 </button>
               )}
               <div className="modal-footnote">
-                <Truck size={15} /> Complimentary shipping on orders $75+
+                <Truck size={15} /> Secure checkout with Stripe
               </div>
             </div>
           </section>

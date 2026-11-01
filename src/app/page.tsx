@@ -129,13 +129,13 @@ export default async function Home() {
       </section>
 
       <section className="trust-strip">
+        <div><span className="trust-icon"><Truck size={19} /></span><p><b>Free shipping</b><small>On orders $75 and over</small></p></div>
         {(trustBlock?.props?.items || [
-          { icon: "Truck", title: "Complimentary shipping", sub: "On orders $75 and over" },
           { icon: "ShieldCheck", title: "Considered quality", sub: "Made for everyday living" },
           { icon: "Gift", title: "Gift-ready by design", sub: "Meaningful, from the start" },
           { icon: "Heart", title: "Made around connection", sub: "Because people are the point" },
         ]).map((item: any, i: number) => {
-          const Icon = { Truck, ShieldCheck, Gift, Heart }[item.icon] || Truck;
+          const Icon = { ShieldCheck, Gift, Heart }[item.icon] || ShieldCheck;
           return <div key={i}><span className="trust-icon"><Icon size={19} /></span><p><b>{item.title}</b><small>{item.sub}</small></p></div>;
         })}
       </section>
