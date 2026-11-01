@@ -32,6 +32,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { addToCart, fetchCart, fetchCurrentCustomerId } from "@/lib/commerce/cart-client";
 import dynamic from "next/dynamic";
 
 const PdpCustomizer = dynamic(() => import("./customizer"), {
@@ -137,8 +138,6 @@ type SessionUser = { name: string | null; email: string | null } | null;
 
 export function ProductDetail({ record }: { record: PdpRecord }) {
   const router = useRouter();
-  const setSize = useStore((s) => s.setSize);
-  const addToBag = useStore((s) => s.addToBag);
   const savedHas = useStore((s) => s.saved.includes(record.id));
   const toggleSaved = useStore((s) => s.toggleSaved);
 
@@ -230,23 +229,48 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const scrollTo = (el: HTMLElement | null) =>
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const handleAdd = () => {
+  const handleAdd = async (): Promise<boolean> => {
     const n = Math.max(1, Math.min(99, qty));
     const price = record.price ?? 0;
-    if (price > 0) {
-      // The shared cart store gates addToBag on a chosen size — seed it with
-      // the real selection (or "One size") so the bag count is honest.
-      setSize(chosenOption ?? "One size");
-      for (let i = 0; i < n; i++) addToBag();
-      toast(`Added ${n > 1 ? `${n} × ` : ""}${title} to your bag ✓`);
-    } else {
+    if (price <= 0) {
       toast("Pricing for this listing is confirmed at checkout");
+      return false;
+    }
+    // Write THIS product to the server cart. The shared store's addToBag
+    // only ever adds the quick-add modal's product — the PDP never sets
+    // that slot, so the old handler toasted success and wrote nothing.
+    // Add this page's own record directly, the same cart call the
+    // customizer and the assistant use, and set the bag badge from the
+    // server's cart afterwards.
+    const variant =
+      record.variants.find((v) =>
+        record.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
+      ) ?? record.variants[0];
+    try {
+      const customerId = await fetchCurrentCustomerId();
+      await addToCart({
+        customerId,
+        ...(variant
+          ? { supplier_catalog_variant_id: variant.id }
+          : { supplier_catalog_product_id: record.id }),
+        quantity: n,
+      });
+      const cart = await fetchCart(customerId);
+      useStore.setState({
+        cartCount: cart.items.reduce((sum, it) => sum + (it.quantity ?? 1), 0),
+      });
+      toast(`Added ${n > 1 ? `${n} × ` : ""}${title} to your bag ✓`);
+      return true;
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not add that to your bag — please try again.");
+      return false;
     }
   };
 
-  const handleGuestCheckout = () => {
-    handleAdd();
-    toast("Your bag is ready — checkout continues from the bag icon");
+  const handleGuestCheckout = async () => {
+    if (await handleAdd()) {
+      toast("Your bag is ready — checkout continues from the bag icon");
+    }
   };
 
   const handleShare = async () => {
