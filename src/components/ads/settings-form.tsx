@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, FormField } from "@/components/ads/ui";
+import { Button, FormField } from "@/components/ads/v2-ui";
 
 // Account settings documents (ad_account_settings via /api/ads/settings).
 // One form component, one `kind` per surface:

@@ -1,0 +1,17 @@
+-- AdPortal (Sunny's Musicosy Ad Center) — D23 foundation.
+-- Source: github.com/musixkube-cmyk/adportal
+--   supabase/migrations/20260815200000_full_schema.sql (his canonical schema).
+-- APPLIED TO THE LIVE DB 2026-11-01 ~00:05 CDT (via Management API):
+--   enums ad_campaign_status, ad_campaign_objective;
+--   tables ad_groups, ad_audiences, ad_leads, ad_analytics,
+--   ssp_endpoints, ad_accounts (verbatim from his migration),
+--   RLS enabled (no permissive dev policies — his dev_read/write
+--   policies do NOT come over), index idx_ad_groups_campaign_id.
+-- His organizations table needs NO import: Unsaid's organizations
+-- (0 rows, no FK dependents) already carries every column his has,
+-- plus tenant_id; his org FKs resolve against it as-is.
+-- DEFERRED to the swap (lands with the page port): his ad_campaigns
+-- and ad_creatives replace the substitute v2 pair (different id
+-- type and columns); the campaign FKs on ad_groups / ad_leads /
+-- ad_analytics are added then. The substitute's ad_campaigns holds
+-- exactly 1 test campaign ("W5 Journey Test Campaign").

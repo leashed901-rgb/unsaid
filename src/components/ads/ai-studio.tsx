@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, FormField, EmptyState } from "@/components/ads/ui";
+import { Button, FormField, EmptyState } from "@/components/ads/v2-ui";
 import { fetchCampaigns, type CampaignRow } from "@/components/ads/ads-data";
 
 // AI-Powered Creative Generation (Z5) — brief → draft variants from

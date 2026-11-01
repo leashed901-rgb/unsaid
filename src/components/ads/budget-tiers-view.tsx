@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DataTable, EmptyState, FormField } from "@/components/ads/ui";
+import { DataTable, EmptyState, FormField } from "@/components/ads/v2-ui";
 import { money } from "@/components/ads/ads-data";
 
 // Budget Tier Recommendations (Y10) — the platform's tier reference

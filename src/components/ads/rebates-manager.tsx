@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/v2-ui";
 import { fetchCampaigns, money, type CampaignRow } from "@/components/ads/ads-data";
 
 // Rebate Offer System (Y11) — real offers over ad_rebates. A rebate is

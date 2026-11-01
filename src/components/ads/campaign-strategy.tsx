@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, MetricCard, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, MetricCard, StatusBadge } from "@/components/ads/v2-ui";
 import { fetchCampaigns, fetchAnalytics, patchCampaign, money, count, budgetLabel, type CampaignRow, type AnalyticsData } from "@/components/ads/ads-data";
 
 // Budget Controls (Y5, redefined in the Ads v2 architecture) with

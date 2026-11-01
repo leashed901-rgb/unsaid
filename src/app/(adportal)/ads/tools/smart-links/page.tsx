@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
+import { PageHeader } from "@/components/ads/v2-ui";
 import { SmartLinksManager } from "@/components/ads/smart-links-manager";
 
 // Smart Links & Pre-Save Engine (W8).

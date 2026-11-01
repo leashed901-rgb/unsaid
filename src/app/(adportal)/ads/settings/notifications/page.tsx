@@ -1,22 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { AccountSettingsForm } from "@/components/ads/settings-form";
+import Link from "next/link";
 
-// Notification Preferences (AC4).
-export default function SettingsNotificationsPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Notification Preferences"
-        description="Which ad account events create notifications."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Settings", href: "/ads/settings" },
-          { label: "Notifications" },
-        ]}
-      />
-      <AccountSettingsForm kind="notifications" />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Notification Preferences</h1>
+          <p className="mt-1 text-sm text-neutral-500">Choose which notifications you receive and how.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, FormField, StatusBadge } from "@/components/ads/ui";
+import { Button, FormField, StatusBadge } from "@/components/ads/v2-ui";
 
 // Ad group detail (Y12) — one group from GET /api/ads/groups.
 // Ads v2: a group is a creative organizer inside one campaign.

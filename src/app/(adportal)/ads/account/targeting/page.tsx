@@ -1,24 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { AccountSettingsForm } from "@/components/ads/settings-form";
+import Link from "next/link";
 
-// Default Targeting Controls (Z2) — the account's default targeting
-// document, pre-filled into new audiences and campaigns.
-
-export default function AccountTargetingPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Default Targeting Controls"
-        description="The targeting new audiences and campaigns start from. Serve evaluates these per viewer."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Account", href: "/ads/account" },
-          { label: "Default Targeting" },
-        ]}
-      />
-      <AccountSettingsForm kind="targeting_defaults" />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Targeting Defaults</h1>
+          <p className="mt-1 text-sm text-neutral-500">Account-level targeting defaults.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

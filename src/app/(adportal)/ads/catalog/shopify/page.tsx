@@ -1,22 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { CatalogFeedsManager } from "@/components/ads/catalog-feeds-manager";
+import Link from "next/link";
 
-// Catalog Setup — Shopify method (AC2).
-export default function CatalogShopifyPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Catalog — Shopify"
-        description="Sync a catalog from a Shopify store."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Catalog", href: "/ads/catalog" },
-          { label: "Shopify" },
-        ]}
-      />
-      <CatalogFeedsManager />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Catalog — Shopify</h1>
+          <p className="mt-1 text-sm text-neutral-500">Manage shopify catalog source.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

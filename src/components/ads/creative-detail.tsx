@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, FormField, MetricCard, EmptyState } from "@/components/ads/ui";
+import { Button, FormField, MetricCard, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Creative detail (Z6/Z7) — one creative from the library with its

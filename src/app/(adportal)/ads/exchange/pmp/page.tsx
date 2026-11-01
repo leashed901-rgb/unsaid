@@ -1,21 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { ProgrammaticView } from "@/components/ads/programmatic-view";
+import Link from "next/link";
 
-// Exchange surface — partners, deals, and listings (AC5/U17).
-export default function ExchangeSubPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Exchange"
-        description="Exchange partners, programmatic deals, and marketplace listings."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Exchange", href: "/ads/exchange" },
-        ]}
-      />
-      <ProgrammaticView />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Exchange — Pmp</h1>
+          <p className="mt-1 text-sm text-neutral-500">Configure pmp exchange settings.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

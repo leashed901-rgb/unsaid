@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MetricCard, EmptyState, Button } from "@/components/ads/ui";
+import { MetricCard, EmptyState, Button } from "@/components/ads/v2-ui";
 import { money } from "@/components/ads/ads-data";
 
 // Account Tier System (AB7) — the tier catalog is platform reference

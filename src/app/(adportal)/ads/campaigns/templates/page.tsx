@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
+import { PageHeader } from "@/components/ads/v2-ui";
 import { TemplatesManager } from "@/components/ads/templates-manager";
 
 // Campaign Launch Templates (W5).

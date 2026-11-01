@@ -1,22 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { CatalogFeedsManager } from "@/components/ads/catalog-feeds-manager";
+import Link from "next/link";
 
-// Catalog Setup — hosted feed method (AC2).
-export default function CatalogFeedPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Catalog — Hosted Feed"
-        description="Connect a hosted product feed as a catalog source."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Catalog", href: "/ads/catalog" },
-          { label: "Hosted Feed" },
-        ]}
-      />
-      <CatalogFeedsManager />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Catalog — Feed</h1>
+          <p className="mt-1 text-sm text-neutral-500">Manage feed catalog source.</p>
+        </div>
+      </div>
+
     </div>
   );
 }
