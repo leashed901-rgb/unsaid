@@ -76,7 +76,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   },
   {
     id: "accounting",
-    label: "Accounting",
+    label: "ERP",
     icon: "Landmark",
     module: "accounting",
     children: [
@@ -262,7 +262,7 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
   },
   {
     id: "website",
-    label: "Website",
+    label: "CMS",
     icon: "Globe",
     module: "website",
     children: [
