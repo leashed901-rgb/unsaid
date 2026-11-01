@@ -75,6 +75,11 @@ export default buildConfig({
     schemaName: "payload",
   }),
 
+  // Top-level routes — the REST API path (separate from admin.routes)
+  routes: {
+    api: "/api/payload",
+  },
+
   editor: slateEditor({}),
 
   collections: [
