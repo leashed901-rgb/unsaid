@@ -88,61 +88,61 @@ export function ContentBlocksEditor() {
 
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>Content Blocks</h2>
-          <p style={{ fontSize: 12, color: "#706d7c", margin: "4px 0 0" }}>{blocks.length} blocks · {blocks.filter(b => b.status === "published").length} published</p>
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>Content Blocks</h2>
+          <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: "4px 0 0" }}>{blocks.length} blocks · {blocks.filter(b => b.status === "published").length} published</p>
         </div>
-        <button onClick={() => setCreating(true)} style={{ background: "#007c7d", color: "#fff", border: 0, borderRadius: 8, padding: "10px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+        <button onClick={() => setCreating(true)} style={{ background: "var(--primary)", color: "var(--primary-foreground)", border: 0, borderRadius: 8, padding: "10px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
           <Plus size={14} /> New Block
         </button>
       </div>
 
-      <div style={{ padding: "16px 28px", borderBottom: "1px solid #e9e6f0" }}>
+      <div style={{ padding: "16px 28px", borderBottom: "1px solid var(--border)" }}>
         <div style={{ position: "relative" }}>
-          <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#9b97a8" }} />
-          <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search blocks…" style={{ width: "100%", padding: "10px 12px 10px 34px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13, outline: "none" }} />
+          <Search size={14} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--muted-foreground)" }} />
+          <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search blocks…" style={{ width: "100%", padding: "10px 12px 10px 34px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13, outline: "none" }} />
         </div>
       </div>
 
       {loading ? (
-        <div style={{ padding: 40, textAlign: "center", color: "#9b97a8", fontSize: 13 }}>Loading…</div>
+        <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)", fontSize: 13 }}>Loading…</div>
       ) : filtered.length === 0 ? (
-        <div style={{ padding: 40, textAlign: "center", color: "#9b97a8", fontSize: 13 }}>
+        <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)", fontSize: 13 }}>
           {filter ? "No blocks match your search." : "No content blocks yet. Create your first block."}
         </div>
       ) : (
         <div style={{ overflow: "hidden" }}>
           {filtered.map((block, i) => (
-            <div key={block.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < filtered.length - 1 ? "1px solid #f5f3f8" : "none" }}>
-              <div style={{ width: 8, height: 8, borderRadius: "50%", background: block.status === "published" ? "#007c7d" : "#c5bed8", flexShrink: 0 }} />
+            <div key={block.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < filtered.length - 1 ? "1px solid var(--muted)" : "none" }}>
+              <div style={{ width: 8, height: 8, borderRadius: "50%", background: block.status === "published" ? "var(--primary)" : "var(--muted-foreground)", flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#171420" }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>
                   {block.props?.headline || block.block_id}
                 </div>
-                <div style={{ fontSize: 11, color: "#9b97a8", marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>
                   {block.component_type} · {block.block_id} · {new Date(block.updated_at).toLocaleDateString()}
                 </div>
               </div>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", color: block.status === "published" ? "#007c7d" : "#9b97a8" }}>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", color: block.status === "published" ? "var(--primary)" : "var(--muted-foreground)" }}>
                 {block.status}
               </div>
               {block.status !== "published" && (
-                <button onClick={() => publishBlock(block.id)} style={{ background: "transparent", border: "1px solid #007c7d", color: "#007c7d", borderRadius: 6, padding: "6px 12px", fontSize: 10, fontWeight: 700, cursor: "pointer" }}>
+                <button onClick={() => publishBlock(block.id)} style={{ background: "transparent", border: "1px solid var(--primary)", color: "var(--primary)", borderRadius: 6, padding: "6px 12px", fontSize: 10, fontWeight: 700, cursor: "pointer" }}>
                   Publish
                 </button>
               )}
-              <button onClick={() => setEditing(block)} style={{ background: "transparent", border: "1px solid #e9e6f0", borderRadius: 6, padding: "6px 10px", fontSize: 11, cursor: "pointer", color: "#171420" }}>
+              <button onClick={() => setEditing(block)} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 6, padding: "6px 10px", fontSize: 11, cursor: "pointer", color: "var(--foreground)" }}>
                 Edit
               </button>
-              <button onClick={() => deleteBlock(block.id)} style={{ background: "transparent", border: 0, color: "#c0392b", cursor: "pointer", padding: 6 }}>
+              <button onClick={() => deleteBlock(block.id)} style={{ background: "transparent", border: 0, color: "var(--destructive)", cursor: "pointer", padding: 6 }}>
                 <Trash2 size={14} />
               </button>
             </div>
           ))}
         </div>
       )}
-      {error && <div style={{ padding: "12px 28px", color: "#c0392b", fontSize: 12 }}>{error}</div>}
+      {error && <div style={{ padding: "12px 28px", color: "var(--destructive)", fontSize: 12 }}>{error}</div>}
     </div>
   );
 }
@@ -181,11 +181,11 @@ function BlockEditor({ block, onSave, onCancel, error }: {
 
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>
           {block ? "Edit Block" : "New Content Block"}
         </h2>
-        <button onClick={onCancel} style={{ background: "transparent", border: 0, cursor: "pointer", color: "#706d7c" }}>
+        <button onClick={onCancel} style={{ background: "transparent", border: 0, cursor: "pointer", color: "var(--muted-foreground)" }}>
           <X size={20} />
         </button>
       </div>
@@ -193,12 +193,12 @@ function BlockEditor({ block, onSave, onCancel, error }: {
       <div style={{ padding: "24px 28px", display: "grid", gap: 16 }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <div>
-            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", display: "block", marginBottom: 6 }}>Block ID</label>
-            <input value={blockId} onChange={e => setBlockId(e.target.value)} placeholder="hero_home_v1" disabled={!!block} style={{ width: "100%", padding: "10px 12px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13, outline: "none", background: block ? "#f7f5fb" : "#fff" }} />
+            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", display: "block", marginBottom: 6 }}>Block ID</label>
+            <input value={blockId} onChange={e => setBlockId(e.target.value)} placeholder="hero_home_v1" disabled={!!block} style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13, outline: "none", background: block ? "var(--muted)" : "var(--card)" }} />
           </div>
           <div>
-            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", display: "block", marginBottom: 6 }}>Component Type</label>
-            <select value={componentType} onChange={e => setComponentType(e.target.value)} style={{ width: "100%", padding: "10px 12px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13, outline: "none" }}>
+            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", display: "block", marginBottom: 6 }}>Component Type</label>
+            <select value={componentType} onChange={e => setComponentType(e.target.value)} style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13, outline: "none" }}>
               {COMPONENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
@@ -206,8 +206,8 @@ function BlockEditor({ block, onSave, onCancel, error }: {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <div>
-            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", display: "block", marginBottom: 6 }}>Status</label>
-            <select value={status} onChange={e => setStatus(e.target.value)} style={{ width: "100%", padding: "10px 12px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13 }}>
+            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", display: "block", marginBottom: 6 }}>Status</label>
+            <select value={status} onChange={e => setStatus(e.target.value)} style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13 }}>
               <option value="draft">Draft</option>
               <option value="published">Published</option>
               <option value="archived">Archived</option>
@@ -215,22 +215,22 @@ function BlockEditor({ block, onSave, onCancel, error }: {
             </select>
           </div>
           <div>
-            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", display: "block", marginBottom: 6 }}>Slot ID (optional)</label>
-            <input value={slotId} onChange={e => setSlotId(e.target.value)} placeholder="slot_hero_01" style={{ width: "100%", padding: "10px 12px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13, outline: "none" }} />
+            <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", display: "block", marginBottom: 6 }}>Slot ID (optional)</label>
+            <input value={slotId} onChange={e => setSlotId(e.target.value)} placeholder="slot_hero_01" style={{ width: "100%", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13, outline: "none" }} />
           </div>
         </div>
 
         <div>
-          <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", display: "block", marginBottom: 6 }}>Props (JSON)</label>
-          <textarea value={propsJson} onChange={e => setPropsJson(e.target.value)} style={{ width: "100%", minHeight: 200, padding: "12px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 12, fontFamily: "monospace", outline: "none", resize: "vertical" }} />
-          {propsError && <div style={{ color: "#c0392b", fontSize: 11, marginTop: 4 }}>{propsError}</div>}
+          <label style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", display: "block", marginBottom: 6 }}>Props (JSON)</label>
+          <textarea value={propsJson} onChange={e => setPropsJson(e.target.value)} style={{ width: "100%", minHeight: 200, padding: "12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, fontFamily: "monospace", outline: "none", resize: "vertical" }} />
+          {propsError && <div style={{ color: "var(--destructive)", fontSize: 11, marginTop: 4 }}>{propsError}</div>}
         </div>
 
-        {error && <div style={{ color: "#c0392b", fontSize: 12 }}>{error}</div>}
+        {error && <div style={{ color: "var(--destructive)", fontSize: 12 }}>{error}</div>}
 
         <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-          <button onClick={onCancel} style={{ background: "transparent", border: "1px solid #e9e6f0", borderRadius: 8, padding: "10px 20px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cancel</button>
-          <button onClick={handleSave} style={{ background: "#007c7d", color: "#fff", border: 0, borderRadius: 8, padding: "10px 20px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+          <button onClick={onCancel} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 20px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Cancel</button>
+          <button onClick={handleSave} style={{ background: "var(--primary)", color: "var(--primary-foreground)", border: 0, borderRadius: 8, padding: "10px 20px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
             <Save size={14} /> Save Block
           </button>
         </div>

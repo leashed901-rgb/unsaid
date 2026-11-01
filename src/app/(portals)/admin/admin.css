@@ -1,7 +1,7 @@
 /* ============================================================================
    UNSAID ADMIN OS — DESIGN SYSTEM (the one system every admin page uses)
    Tokens copied exactly from UnSaid's portal design system (.portal-theme,
-   branch 10-28-2026): canvas #FFFFFF, bars #FFFFFF, ink #171717,
+   branch 10-28-2026): canvas #FFFFFF, bars #FFFFFF, ink #171420,
    radius 0.75rem, primary teal #007C7D, terracotta brand mark #AA3F15,
    DM Sans canvas + Questrial display. Legacy .fabric-* rules for the
    pre-existing studio pages are preserved at the bottom of this file;
@@ -10,11 +10,11 @@
 .portal-theme {
   --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #171420;
   --card: #ffffff;
-  --card-foreground: #171717;
+  --card-foreground: #171420;
   --popover: #ffffff;
-  --popover-foreground: #171717;
+  --popover-foreground: #171420;
   --primary: #007c7d;
   --brand-teal: #007c7d;
   --primary-foreground: #ffffff;
@@ -23,22 +23,22 @@
   --brand: #aa3f15;
   --brand-foreground: #fbfcfd;
   --sidebar: #ffffff;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #f5f5f5;
-  --sidebar-primary-foreground: #171717;
-  --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #e5e5e5;
+  --sidebar-foreground: #171420;
+  --sidebar-primary: #f7f5fb;
+  --sidebar-primary-foreground: #171420;
+  --sidebar-accent: #f7f5fb;
+  --sidebar-accent-foreground: #171420;
+  --sidebar-border: #e9e6f0;
   --sidebar-ring: #007c7d;
   --topbar: #ffffff;
-  --topbar-foreground: #171717;
-  --topbar-border: #e5e5e5;
-  --secondary: #fafafa;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #171717;
+  --topbar-foreground: #171420;
+  --topbar-border: #e9e6f0;
+  --secondary: #f7f5fb;
+  --secondary-foreground: #171420;
+  --muted: #f7f5fb;
+  --muted-foreground: #706d7c;
+  --accent: #f7f5fb;
+  --accent-foreground: #171420;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --success: #15803d;
@@ -47,8 +47,8 @@
   --warning-foreground: #ffffff;
   --info: #007c7d;
   --info-foreground: #ffffff;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
+  --border: #e9e6f0;
+  --input: #e9e6f0;
   --ring: #007c7d;
   /* Legacy purple token aliases, mapped onto the teal system so every
      var(--purple)/var(--purple2) usage in the older module CSS resolves

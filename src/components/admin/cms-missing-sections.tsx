@@ -27,7 +27,7 @@
  *   view=mega-menu-builder   -> MegaMenuBuilderView
  *   view=storefront-preview  -> StorefrontPreviewView
  *
- * All views adopt the teal design system (#007c7d primary, .adm-card,
+ * All views adopt the teal design system (var(--primary) primary, .adm-card,
  * Inter font) used by the existing cms-sections.tsx and cms-editors.tsx.
  */
 
@@ -88,21 +88,21 @@ import {
 // SHARED DESIGN TOKENS
 // ============================================================================
 const T = {
-  primary: "#007c7d",
-  primaryTint: "#f0fafa",
-  ink: "#171420",
-  body: "#514d70",
-  subtle: "#706d7c",
-  muted: "#9b97a8",
-  line: "#e9e6f0",
-  faint: "#f5f3f8",
-  chip: "#f7f5fb",
-  surface: "#ffffff",
-  ok: "#007c7d",
-  warn: "#e67e22",
-  bad: "#c0392b",
-  info: "#3498db",
-  idle: "#c5bed8",
+  primary: "var(--primary)",
+  primaryTint: "var(--accent)",
+  ink: "var(--foreground)",
+  body: "var(--foreground)",
+  subtle: "var(--muted-foreground)",
+  muted: "var(--muted-foreground)",
+  line: "var(--border)",
+  faint: "var(--muted)",
+  chip: "var(--muted)",
+  surface: "var(--card)",
+  ok: "var(--primary)",
+  warn: "var(--warning)",
+  bad: "var(--destructive)",
+  info: "var(--info)",
+  idle: "var(--muted-foreground)",
 };
 
 const EYE_LABEL: React.CSSProperties = {
@@ -115,11 +115,11 @@ const EYE_LABEL: React.CSSProperties = {
 
 type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 const TONE_BG: Record<StatusTone, string> = {
-  ok: "#f0fafa",
-  warn: "#fff4e6",
-  bad: "#fdecea",
-  info: "#e8f3fc",
-  idle: "#f7f5fb",
+  ok: "var(--accent)",
+  warn: "color-mix(in srgb, var(--warning) 12%, var(--card))",
+  bad: "color-mix(in srgb, var(--destructive) 7%, var(--card))",
+  info: "color-mix(in srgb, var(--info) 10%, var(--card))",
+  idle: "var(--muted)",
 };
 const TONE_FG: Record<StatusTone, string> = {
   ok: T.primary,
@@ -290,8 +290,8 @@ function ActionBtn({
         fontWeight: 700,
         cursor: "pointer",
         border: primary ? "none" : `1px solid ${T.line}`,
-        background: primary ? T.primary : "#fff",
-        color: primary ? "#fff" : T.ink,
+        background: primary ? T.primary : "var(--card)",
+        color: primary ? "var(--card)" : T.ink,
         boxShadow: primary ? "0 1px 3px rgba(0,124,125,0.18)" : "0 1px 2px rgba(20,15,35,0.04)",
       }}
     >
@@ -360,7 +360,7 @@ function MetricCard({
         padding: "16px 18px",
         border: `1px solid ${T.line}`,
         borderRadius: 10,
-        background: "#fff",
+        background: "var(--card)",
         display: "flex",
         flexDirection: "column",
         gap: 6,
@@ -408,7 +408,7 @@ function Panel({
       style={{
         border: `1px solid ${T.line}`,
         borderRadius: 12,
-        background: "#fff",
+        background: "var(--card)",
         overflow: "hidden",
       }}
     >
@@ -579,7 +579,7 @@ function Toggle({ on }: { on?: boolean }) {
           width: 12,
           height: 12,
           borderRadius: "50%",
-          background: "#fff",
+          background: "var(--card)",
           transition: "left .15s",
         }}
       />
@@ -706,7 +706,7 @@ export function AudienceTargetingView() {
               style={{
                 border: `1px solid ${T.line}`,
                 borderRadius: 12,
-                background: "#fff",
+                background: "var(--card)",
                 padding: 18,
                 display: "flex",
                 flexDirection: "column",
@@ -765,7 +765,7 @@ export function AudienceTargetingView() {
                       display: "flex",
                       alignItems: "center",
                       gap: 10,
-                      background: "#fff",
+                      background: "var(--card)",
                       borderRadius: 6,
                       padding: "6px 10px",
                       fontFamily: "monospace",
@@ -804,7 +804,7 @@ export function AudienceTargetingView() {
             style={{
               border: `1px solid ${T.line}`,
               borderRadius: 12,
-              background: "#fff",
+              background: "var(--card)",
               padding: 18,
               display: "flex",
               flexDirection: "column",
@@ -959,7 +959,7 @@ export function AudienceTargetingView() {
                           fontSize: 10,
                           padding: "2px 6px",
                           borderRadius: 4,
-                          background: "#fff",
+                          background: "var(--card)",
                           color: ok ? T.primary : T.muted,
                           fontWeight: 700,
                         }}
@@ -1049,7 +1049,7 @@ const inputStyle: React.CSSProperties = {
   padding: "0 10px",
   borderRadius: 6,
   border: `1px solid ${T.line}`,
-  background: "#fff",
+  background: "var(--card)",
   fontSize: 12,
   color: T.ink,
   fontFamily: "monospace",
@@ -1182,7 +1182,7 @@ export function BannersView() {
                 borderRadius: 6,
                 border: "none",
                 background: tab === t ? T.primary : T.faint,
-                color: tab === t ? "#fff" : T.body,
+                color: tab === t ? "var(--card)" : T.body,
                 cursor: "pointer",
                 textTransform: "capitalize",
               }}
@@ -1212,7 +1212,7 @@ export function BannersView() {
               style={{
                 border: `1px solid ${T.line}`,
                 borderRadius: 12,
-                background: "#fff",
+                background: "var(--card)",
                 padding: 18,
                 display: "flex",
                 flexDirection: "column",
@@ -1267,7 +1267,7 @@ export function BannersView() {
                     Target Surface Exclusion
                   </div>
                   <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 11 }}>
-                    <span style={{ background: "#fff", padding: "2px 8px", borderRadius: 4, fontFamily: "monospace", color: T.ink }}>All Pages</span>
+                    <span style={{ background: "var(--card)", padding: "2px 8px", borderRadius: 4, fontFamily: "monospace", color: T.ink }}>All Pages</span>
                     <span style={{ color: T.muted }}>except</span>
                     <span style={{ background: T.chip, padding: "2px 8px", borderRadius: 4, fontFamily: "monospace", color: T.ink }}>{b.exclusion}</span>
                   </div>
@@ -1357,7 +1357,7 @@ export function WebVitalsView() {
       {/* KPI scorecards */}
       <div style={{ padding: 24, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
         {kpis.map((k) => (
-          <div key={k.label} style={{ border: `1px solid ${T.line}`, borderRadius: 10, background: "#fff", padding: 16 }}>
+          <div key={k.label} style={{ border: `1px solid ${T.line}`, borderRadius: 10, background: "var(--card)", padding: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: T.subtle }}>
                 {k.label}
@@ -1683,7 +1683,7 @@ export function EdgeOptimizationView() {
                       fontSize: 11,
                       fontWeight: i === 0 ? 700 : 500,
                       color: i === 0 ? T.ink : T.body,
-                      background: i === 0 ? "#fff" : T.faint,
+                      background: i === 0 ? "var(--card)" : T.faint,
                       border: i === 0 ? `1px solid ${T.line}` : "none",
                       borderRadius: 6,
                       cursor: "pointer",
@@ -1833,7 +1833,7 @@ export function FunnelView() {
                 fontSize: 12,
                 borderRadius: 6,
                 border: `1px solid ${T.line}`,
-                background: "#fff",
+                background: "var(--card)",
                 color: T.ink,
                 cursor: "pointer",
                 display: "flex",
@@ -1854,7 +1854,7 @@ export function FunnelView() {
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
-            <div key={m.label} style={{ border: `1px solid ${T.line}`, borderRadius: 10, background: "#fff", padding: 16 }}>
+            <div key={m.label} style={{ border: `1px solid ${T.line}`, borderRadius: 10, background: "var(--card)", padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                 <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: T.subtle }}>{m.label}</span>
                 <Icon size={14} style={{ color: T.muted }} />
@@ -1887,7 +1887,7 @@ export function FunnelView() {
                       border: `1px solid ${T.line}`,
                       borderRadius: 10,
                       padding: 14,
-                      background: "#fff",
+                      background: "var(--card)",
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
@@ -2119,7 +2119,7 @@ export function IntegrationsView() {
             style={{
               border: `1px solid ${T.line}`,
               borderRadius: 12,
-              background: "#fff",
+              background: "var(--card)",
               padding: 18,
               display: "flex",
               flexDirection: "column",
@@ -2272,8 +2272,8 @@ export function IntegrationsView() {
               </select>
               <div
                 style={{
-                  background: "#171420",
-                  color: "#c5d3d8",
+                  background: "var(--foreground)",
+                  color: "var(--muted)",
                   padding: 12,
                   borderRadius: 8,
                   fontFamily: "monospace",
@@ -2381,7 +2381,7 @@ export function MobileDrawerView() {
                     key={u.label}
                     style={{
                       padding: 10,
-                      background: "#fff",
+                      background: "var(--card)",
                       border: `1px solid ${T.line}`,
                       borderRadius: 8,
                       display: "flex",
@@ -2413,7 +2413,7 @@ export function MobileDrawerView() {
                   style={{
                     border: `1px solid ${T.line}`,
                     borderRadius: 10,
-                    background: "#fff",
+                    background: "var(--card)",
                     overflow: "hidden",
                   }}
                 >
@@ -2491,7 +2491,7 @@ export function MobileDrawerView() {
               style={{
                 width: 300,
                 margin: "0 auto",
-                background: "#171420",
+                background: "var(--foreground)",
                 borderRadius: 24,
                 padding: "10px 6px",
                 boxShadow: "0 12px 32px rgba(20,15,35,0.18)",
@@ -2501,7 +2501,7 @@ export function MobileDrawerView() {
                 style={{
                   width: 280,
                   height: 540,
-                  background: "#fff",
+                  background: "var(--card)",
                   borderRadius: 16,
                   overflow: "hidden",
                   display: "flex",
@@ -2513,7 +2513,7 @@ export function MobileDrawerView() {
                 <div
                   style={{
                     background: T.primary,
-                    color: "#fff",
+                    color: "var(--primary-foreground)",
                     padding: "10px 14px",
                     fontSize: 11,
                     fontWeight: 700,
@@ -2648,7 +2648,7 @@ export function LocalesView() {
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                background: "#fff",
+                background: "var(--card)",
                 border: `1px solid ${T.line}`,
                 color: T.ink,
                 display: "grid",
@@ -2664,7 +2664,7 @@ export function LocalesView() {
               </div>
               <p style={{ fontSize: 12, color: T.subtle, margin: "4px 0 0" }}>
                 United States - USD ($) • Zero path prefix:{" "}
-                <code style={{ fontFamily: "monospace", background: "#fff", padding: "1px 6px", borderRadius: 4, border: `1px solid ${T.line}` }}>/</code>
+                <code style={{ fontFamily: "monospace", background: "var(--card)", padding: "1px 6px", borderRadius: 4, border: `1px solid ${T.line}` }}>/</code>
               </p>
             </div>
           </div>
@@ -2693,7 +2693,7 @@ export function LocalesView() {
                 style={{
                   border: `1px solid ${T.line}`,
                   borderRadius: 10,
-                  background: "#fff",
+                  background: "var(--card)",
                   padding: 16,
                   display: "flex",
                   justifyContent: "space-between",
@@ -2773,8 +2773,8 @@ export function LocalesView() {
             </div>
             <div
               style={{
-                background: "#171420",
-                color: "#fff",
+                background: "var(--foreground)",
+                color: "var(--primary-foreground)",
                 borderRadius: 10,
                 padding: 16,
                 display: "flex",
@@ -2785,14 +2785,14 @@ export function LocalesView() {
               }}
             >
               <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".18em" }}>SUNNY</div>
-              <div style={{ fontSize: 11, color: "#c5bed8" }}>United Kingdom Storefront</div>
-              <div style={{ fontSize: 11, fontFamily: "monospace", color: "#9b97a8" }}>£ GBP · 20% VAT incl.</div>
+              <div style={{ fontSize: 11, color: "var(--muted-foreground)" }}>United Kingdom Storefront</div>
+              <div style={{ fontSize: 11, fontFamily: "monospace", color: "var(--muted-foreground)" }}>£ GBP · 20% VAT incl.</div>
               <button
                 style={{
                   marginTop: 8,
                   padding: "6px 14px",
                   background: T.primary,
-                  color: "#fff",
+                  color: "var(--primary-foreground)",
                   border: "none",
                   borderRadius: 6,
                   fontSize: 11,
@@ -3015,7 +3015,7 @@ Host: sunnyapparel.com`}
                     width: 56,
                     height: 56,
                     borderRadius: "50%",
-                    background: "#fff",
+                    background: "var(--card)",
                     display: "grid",
                     placeItems: "center",
                   }}
@@ -3052,9 +3052,9 @@ Host: sunnyapparel.com`}
           </Panel>
 
           <Panel title="Google Search SERP Preview" subtitle="Title, URL, snippet rendering" icon={Search}>
-            <div style={{ background: "#fff", border: `1px solid ${T.line}`, borderRadius: 8, padding: 14 }}>
+            <div style={{ background: "var(--card)", border: `1px solid ${T.line}`, borderRadius: 8, padding: 14 }}>
               <div style={{ fontSize: 12, color: T.muted }}>sunnyapparel.com › collections › new-arrivals</div>
-              <div style={{ fontSize: 16, color: "#1a0dab", fontWeight: 500, marginTop: 2 }}>
+              <div style={{ fontSize: 16, color: "var(--primary)", fontWeight: 500, marginTop: 2 }}>
                 New Arrivals | Sunny Apparel Co.
               </div>
               <div style={{ fontSize: 12, color: T.body, marginTop: 4, lineHeight: 1.5 }}>
@@ -3235,7 +3235,7 @@ export function PropValidatorsView() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span style={{ fontFamily: "monospace", background: "#fff", padding: "2px 8px", borderRadius: 4, fontWeight: 700, color: T.ink, fontSize: 12 }}>
+                <span style={{ fontFamily: "monospace", background: "var(--card)", padding: "2px 8px", borderRadius: 4, fontWeight: 700, color: T.ink, fontSize: 12 }}>
                   prop: 'headline'
                 </span>
                 <span style={{ fontSize: 11, color: T.body }}>Primitive Type: <strong style={{ color: T.ink }}>String</strong></span>
@@ -3258,7 +3258,7 @@ export function PropValidatorsView() {
           <div style={{ marginTop: 10, background: T.faint, borderRadius: 8, padding: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span style={{ fontFamily: "monospace", background: "#fff", padding: "2px 8px", borderRadius: 4, fontWeight: 700, color: T.ink, fontSize: 12 }}>
+                <span style={{ fontFamily: "monospace", background: "var(--card)", padding: "2px 8px", borderRadius: 4, fontWeight: 700, color: T.ink, fontSize: 12 }}>
                   prop: 'media_asset'
                 </span>
                 <span style={{ fontSize: 11, color: T.body }}>Type: <strong style={{ color: T.ink }}>relationship → MediaLibrary</strong></span>
@@ -3302,8 +3302,8 @@ export function PropValidatorsView() {
 }`}
                 style={{
                   width: "100%",
-                  background: "#171420",
-                  color: "#c5d3d8",
+                  background: "var(--foreground)",
+                  color: "var(--muted)",
                   border: `1px solid ${T.line}`,
                   borderRadius: 8,
                   padding: 10,
@@ -3341,7 +3341,7 @@ export function PropValidatorsView() {
 
 function ConstraintBox({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 6, padding: 10, gridColumn: wide ? "span 2" : undefined }}>
+    <div style={{ background: "var(--card)", borderRadius: 6, padding: 10, gridColumn: wide ? "span 2" : undefined }}>
       <div style={{ fontSize: 9, textTransform: "uppercase", letterSpacing: ".1em", color: T.muted, fontWeight: 700 }}>{label}</div>
       <div style={{ fontFamily: "monospace", fontSize: 11, color: T.ink, marginTop: 2 }}>{value}</div>
     </div>
@@ -3405,7 +3405,7 @@ export function BlockSchemasView() {
           gap: 24,
           padding: "0 24px",
           borderBottom: `1px solid ${T.line}`,
-          background: "#fff",
+          background: "var(--card)",
         }}
       >
         <button
@@ -3457,7 +3457,7 @@ export function BlockSchemasView() {
                 style={{
                   border: `1px solid ${T.line}`,
                   borderRadius: 8,
-                  background: "#fff",
+                  background: "var(--card)",
                   padding: 12,
                 }}
               >
@@ -3548,8 +3548,8 @@ export type HeroSplitLookbookProps = z.infer<typeof HeroSplitLookbookSchema>;`}<
                   style={{
                     width: "100%",
                     height: 200,
-                    background: "#171420",
-                    color: "#c5d3d8",
+                    background: "var(--foreground)",
+                    color: "var(--muted)",
                     border: `1px solid ${T.line}`,
                     borderRadius: 8,
                     padding: 10,
@@ -3561,10 +3561,10 @@ export type HeroSplitLookbookProps = z.infer<typeof HeroSplitLookbookSchema>;`}<
               </div>
               <div>
                 <label style={fieldLabel}>Compiled Output Preview</label>
-                <div style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: 14, background: "#fff", height: 200, overflowY: "auto" }}>
+                <div style={{ border: `1px solid ${T.line}`, borderRadius: 8, padding: 14, background: "var(--card)", height: 200, overflowY: "auto" }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>Curated Luxury Essentials</div>
                   <div style={{ fontSize: 11, color: T.subtle, marginTop: 2 }}>Architectural pieces for everyday ritual.</div>
-                  <div style={{ marginTop: 10, padding: "6px 12px", background: T.primary, color: "#fff", borderRadius: 6, fontSize: 11, fontWeight: 700, display: "inline-block" }}>
+                  <div style={{ marginTop: 10, padding: "6px 12px", background: T.primary, color: "var(--primary-foreground)", borderRadius: 6, fontSize: 11, fontWeight: 700, display: "inline-block" }}>
                     Explore Drop →
                   </div>
                 </div>
@@ -3674,7 +3674,7 @@ export function SlotCatalogView() {
                 borderRadius: 6,
                 border: "none",
                 background: filter === b.k ? T.primary : T.faint,
-                color: filter === b.k ? "#fff" : T.body,
+                color: filter === b.k ? "var(--card)" : T.body,
                 cursor: "pointer",
                 fontWeight: 600,
               }}
@@ -3707,7 +3707,7 @@ export function SlotCatalogView() {
                       textAlign: "left",
                       border: isSelected ? `1px solid ${T.primary}` : `1px solid ${T.line}`,
                       borderRadius: 10,
-                      background: "#fff",
+                      background: "var(--card)",
                       padding: 14,
                       cursor: "pointer",
                       boxShadow: isSelected ? `0 0 0 3px ${T.primaryTint}` : "none",
@@ -3929,7 +3929,7 @@ export function FooterBuilderView() {
                 style={{
                   border: `1px solid ${T.line}`,
                   borderRadius: 10,
-                  background: "#fff",
+                  background: "var(--card)",
                   padding: 14,
                   display: "flex",
                   flexDirection: "column",
@@ -4015,19 +4015,19 @@ export function FooterBuilderView() {
           </div>
 
           <Panel title="Live Storefront Footer Preview" subtitle="Rendered at 1440px desktop viewport" icon={Eye}>
-            <div style={{ background: "#171420", color: "#fff", borderRadius: 10, padding: 18 }}>
+            <div style={{ background: "var(--foreground)", color: "var(--primary-foreground)", borderRadius: 10, padding: 18 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".18em", marginBottom: 12 }}>SUNNY APPAREL</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
                 {FOOTER_COLS.map((c) => (
                   <div key={c.id}>
-                    <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: ".1em", color: "#9b97a8", marginBottom: 6 }}>{c.title}</div>
+                    <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", marginBottom: 6 }}>{c.title}</div>
                     {c.links.slice(0, 3).map((l) => (
-                      <div key={l.idx} style={{ fontSize: 11, color: "#c5bed8", marginBottom: 2 }}>{l.label}</div>
+                      <div key={l.idx} style={{ fontSize: 11, color: "var(--muted-foreground)", marginBottom: 2 }}>{l.label}</div>
                     ))}
                   </div>
                 ))}
               </div>
-              <div style={{ paddingTop: 12, borderTop: "1px solid #2a1f3a", fontSize: 10, color: "#706d7c" }}>
+              <div style={{ paddingTop: 12, borderTop: "1px solid color-mix(in srgb, var(--foreground) 88%, var(--primary))", fontSize: 10, color: "var(--muted-foreground)" }}>
                 © 2026 Sunny Apparel Worldwide Inc. All rights reserved.
               </div>
             </div>
@@ -4121,7 +4121,7 @@ export function VolumeTiersView() {
                     display: "grid",
                     gridTemplateColumns: "1fr 3fr 3fr 3fr 2fr",
                     alignItems: "center",
-                    background: "#fff",
+                    background: "var(--card)",
                     padding: "10px 10px",
                     borderRadius: 6,
                     fontSize: 11,
@@ -4158,7 +4158,7 @@ export function VolumeTiersView() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {["Outerwear Essentials", "Poplin Shirts"].map((c) => (
-                    <span key={c} style={{ padding: "4px 8px", background: "#fff", borderRadius: 4, fontSize: 11, color: T.ink, display: "flex", alignItems: "center", gap: 4 }}>
+                    <span key={c} style={{ padding: "4px 8px", background: "var(--card)", borderRadius: 4, fontSize: 11, color: T.ink, display: "flex", alignItems: "center", gap: 4 }}>
                       {c}
                       <span style={{ color: T.muted, cursor: "pointer" }}>×</span>
                     </span>
@@ -4173,7 +4173,7 @@ export function VolumeTiersView() {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   {["Archival Capsules"].map((c) => (
-                    <span key={c} style={{ padding: "4px 8px", background: "#fff", borderRadius: 4, fontSize: 11, color: T.ink, display: "flex", alignItems: "center", gap: 4 }}>
+                    <span key={c} style={{ padding: "4px 8px", background: "var(--card)", borderRadius: 4, fontSize: 11, color: T.ink, display: "flex", alignItems: "center", gap: 4 }}>
                       {c}
                       <span style={{ color: T.muted, cursor: "pointer" }}>×</span>
                     </span>
@@ -4209,7 +4209,7 @@ export function VolumeTiersView() {
                         width: 28,
                         height: 28,
                         borderRadius: 6,
-                        background: "#fff",
+                        background: "var(--card)",
                         display: "grid",
                         placeItems: "center",
                         color: T.ink,
@@ -4430,7 +4430,7 @@ export function FallbackPagesView() {
                 style={{
                   border: `1px solid ${T.line}`,
                   borderRadius: 10,
-                  background: "#fff",
+                  background: "var(--card)",
                   overflow: "hidden",
                 }}
               >
@@ -4494,8 +4494,8 @@ export function FallbackPagesView() {
         >
           <div
             style={{
-              background: "#171420",
-              color: "#fff",
+              background: "var(--foreground)",
+              color: "var(--primary-foreground)",
               borderRadius: 10,
               padding: 24,
               textAlign: "center",
@@ -4506,7 +4506,7 @@ export function FallbackPagesView() {
           >
             <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".18em" }}>SUNNY STOREFRONT</div>
             <h3 style={{ fontSize: 16, fontWeight: 700, margin: "6px 0 0" }}>Autumn Winter Architecture Lookbook</h3>
-            <p style={{ fontSize: 12, color: "#c5bed8", margin: 0 }}>
+            <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: 0 }}>
               We're refining the collection. Back shortly with the FW25 architectural capsule.
             </p>
             <button
@@ -4515,7 +4515,7 @@ export function FallbackPagesView() {
                 alignSelf: "center",
                 padding: "6px 14px",
                 background: T.primary,
-                color: "#fff",
+                color: "var(--primary-foreground)",
                 border: "none",
                 borderRadius: 6,
                 fontSize: 11,
@@ -5109,7 +5109,7 @@ export function MegaMenuBuilderView() {
                   style={{
                     border: `1px solid ${T.line}`,
                     borderRadius: 10,
-                    background: "#fff",
+                    background: "var(--card)",
                     overflow: "hidden",
                   }}
                 >
@@ -5225,7 +5225,7 @@ export function MegaMenuBuilderView() {
           >
             <div
               style={{
-                background: "#fff",
+                background: "var(--card)",
                 border: `1px solid ${T.line}`,
                 borderRadius: 10,
                 overflow: "hidden",
@@ -5312,7 +5312,7 @@ export function MegaMenuBuilderView() {
                       <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: ".1em", color: T.muted, marginBottom: 6 }}>Lookbook Slot</div>
                       <div
                         style={{
-                          background: "#fff",
+                          background: "var(--card)",
                           borderRadius: 8,
                           aspectRatio: "4 / 5",
                           display: "grid",
@@ -5335,8 +5335,8 @@ export function MegaMenuBuilderView() {
               <div
                 style={{
                   padding: 24,
-                  background: "#171420",
-                  color: "#fff",
+                  background: "var(--foreground)",
+                  color: "var(--primary-foreground)",
                   minHeight: 80,
                   display: "flex",
                   alignItems: "center",
@@ -5345,7 +5345,7 @@ export function MegaMenuBuilderView() {
                 <div>
                   <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".18em", color: T.primary }}>SUNNY</div>
                   <div style={{ fontSize: 16, fontWeight: 700, marginTop: 4 }}>The Winter Solstice Capsule</div>
-                  <div style={{ fontSize: 11, color: "#c5bed8", marginTop: 4 }}>Architectural pieces for high-movement daily life.</div>
+                  <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 4 }}>Architectural pieces for high-movement daily life.</div>
                 </div>
               </div>
             </div>
@@ -5439,8 +5439,8 @@ export function StorefrontPreviewView() {
             {/* Preview strip */}
             <div
               style={{
-                background: "#171420",
-                color: "#fff",
+                background: "var(--foreground)",
+                color: "var(--primary-foreground)",
                 borderRadius: 8,
                 padding: "8px 12px",
                 display: "flex",
@@ -5453,7 +5453,7 @@ export function StorefrontPreviewView() {
                 <Chip tone="ok" mono>PREVIEW</Chip>
                 <span>{bannerText}</span>
               </div>
-              <span style={{ color: "#c5bed8", textDecoration: "underline", cursor: "pointer" }}>Shop New Arrivals →</span>
+              <span style={{ color: "var(--muted-foreground)", textDecoration: "underline", cursor: "pointer" }}>Shop New Arrivals →</span>
             </div>
           </Panel>
 
@@ -5478,7 +5478,7 @@ export function StorefrontPreviewView() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "10px 14px",
-                    background: i % 2 === 0 ? "#fff" : T.faint,
+                    background: i % 2 === 0 ? "var(--card)" : T.faint,
                     borderBottom: i < navItems.length - 1 ? `1px solid ${T.faint}` : "none",
                     fontSize: 12,
                   }}
@@ -5515,8 +5515,8 @@ export function StorefrontPreviewView() {
                     key={o.id}
                     style={{
                       padding: "6px 10px",
-                      background: "#171420",
-                      color: "#fff",
+                      background: "var(--foreground)",
+                      color: "var(--primary-foreground)",
                       borderRadius: 6,
                       fontSize: 11,
                       fontFamily: "monospace",
@@ -5598,7 +5598,7 @@ export function StorefrontPreviewView() {
                     <span>{b.title}</span>
                     <span style={{ fontFamily: "monospace", fontSize: 9, color: T.muted }}>{b.id}</span>
                   </div>
-                  <textarea defaultValue={b.body} style={{ width: "100%", background: "#fff", border: `1px solid ${T.line}`, borderRadius: 4, padding: 6, fontSize: 11, color: T.body, resize: "none", height: 48 }} />
+                  <textarea defaultValue={b.body} style={{ width: "100%", background: "var(--card)", border: `1px solid ${T.line}`, borderRadius: 4, padding: 6, fontSize: 11, color: T.body, resize: "none", height: 48 }} />
                 </div>
               ))}
             </div>
@@ -5619,7 +5619,7 @@ export function StorefrontPreviewView() {
           >
             <div
               style={{
-                background: "#fff",
+                background: "var(--card)",
                 borderRadius: 10,
                 border: `1px solid ${T.line}`,
                 overflow: "hidden",
@@ -5644,7 +5644,7 @@ export function StorefrontPreviewView() {
                 <div
                   style={{
                     flex: 1,
-                    background: "#fff",
+                    background: "var(--card)",
                     border: `1px solid ${T.line}`,
                     borderRadius: 4,
                     padding: "3px 8px",
@@ -5664,8 +5664,8 @@ export function StorefrontPreviewView() {
               {/* Banner strip */}
               <div
                 style={{
-                  background: "#171420",
-                  color: "#fff",
+                  background: "var(--foreground)",
+                  color: "var(--primary-foreground)",
                   fontSize: 11,
                   padding: "6px 14px",
                   display: "flex",
@@ -5674,10 +5674,10 @@ export function StorefrontPreviewView() {
                 }}
               >
                 <span style={{ display: "flex", gap: 6, alignItems: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  <Tag size={11} style={{ color: "#c5bed8" }} />
+                  <Tag size={11} style={{ color: "var(--muted-foreground)" }} />
                   {bannerText}
                 </span>
-                <span style={{ color: "#c5bed8", textDecoration: "underline", fontSize: 10, cursor: "pointer", flexShrink: 0 }}>Shop Now</span>
+                <span style={{ color: "var(--muted-foreground)", textDecoration: "underline", fontSize: 10, cursor: "pointer", flexShrink: 0 }}>Shop Now</span>
               </div>
 
               {/* Nav */}
@@ -5711,8 +5711,8 @@ export function StorefrontPreviewView() {
               {/* Hero */}
               <div
                 style={{
-                  background: "linear-gradient(135deg, #171420 0%, #2a1f3a 50%, #0f0a1a 100%)",
-                  color: "#fff",
+                  background: "linear-gradient(135deg, var(--foreground) 0%, color-mix(in srgb, var(--foreground) 88%, var(--primary)) 50%, color-mix(in srgb, var(--foreground) 94%, black) 100%)",
+                  color: "var(--primary-foreground)",
                   padding: 24,
                   position: "relative",
                   minHeight: 160,
@@ -5730,12 +5730,12 @@ export function StorefrontPreviewView() {
                 <div style={{ position: "relative", maxWidth: 280 }}>
                   <Chip tone="ok">New Season Arrival</Chip>
                   <h3 style={{ fontSize: 18, fontWeight: 700, margin: "8px 0 4px", letterSpacing: "-.01em" }}>{hero.headline}</h3>
-                  <p style={{ fontSize: 11, color: "#c5bed8", margin: 0, lineHeight: 1.4 }}>{hero.subtitle}</p>
+                  <p style={{ fontSize: 11, color: "var(--muted-foreground)", margin: 0, lineHeight: 1.4 }}>{hero.subtitle}</p>
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                    <button style={{ padding: "5px 12px", background: "#fff", color: T.ink, border: "none", borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+                    <button style={{ padding: "5px 12px", background: "var(--card)", color: T.ink, border: "none", borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
                       {hero.primaryLabel}
                     </button>
-                    <button style={{ padding: "5px 12px", background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", borderRadius: 4, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>
+                    <button style={{ padding: "5px 12px", background: "transparent", color: "var(--primary-foreground)", border: "1px solid rgba(255,255,255,0.4)", borderRadius: 4, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>
                       {hero.secondaryLabel}
                     </button>
                   </div>
@@ -5755,19 +5755,19 @@ export function StorefrontPreviewView() {
                 }}
               >
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <span style={{ background: "#fff", padding: "1px 6px", borderRadius: 3, fontFamily: "monospace", fontWeight: 700, color: T.ink, fontSize: 10 }}>WELCOME10</span>
+                  <span style={{ background: "var(--card)", padding: "1px 6px", borderRadius: 3, fontFamily: "monospace", fontWeight: 700, color: T.ink, fontSize: 10 }}>WELCOME10</span>
                   <span style={{ color: T.body }}>10% off applied for your first order</span>
                 </div>
                 <span style={{ fontSize: 10, color: T.muted, cursor: "pointer" }}>Details →</span>
               </div>
 
               {/* Product grid */}
-              <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, background: "#fff" }}>
+              <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, background: "var(--card)" }}>
                 {[
                   { name: "Strata Aero Jacket", price: "$128.00", badge: "ECO-KNIT", featured: true },
                   { name: "Veloce Runner Pro", price: "$165.00", badge: "POPULAR" },
                 ].map((p) => (
-                  <div key={p.name} style={{ padding: 10, border: `1px solid ${T.line}`, borderRadius: 8, background: "#fff" }}>
+                  <div key={p.name} style={{ padding: 10, border: `1px solid ${T.line}`, borderRadius: 8, background: "var(--card)" }}>
                     <div
                       style={{
                         height: 70,
@@ -5786,7 +5786,7 @@ export function StorefrontPreviewView() {
                           top: 6,
                           left: 6,
                           background: p.featured ? T.ink : T.chip,
-                          color: p.featured ? "#fff" : T.body,
+                          color: p.featured ? "var(--card)" : T.body,
                           fontSize: 8,
                           fontWeight: 700,
                           padding: "1px 5px",
