@@ -97,7 +97,7 @@ export default function AdsDashboard() {
         title="Dashboard"
         description="Monitor account health and jump into optimization."
         actions={
-          <Link href="/ads/campaigns/create" className="flex h-10 items-center gap-2 rounded-lg border border-border bg-white px-5 text-sm font-medium text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5">
+          <Link href="/ads/campaigns/create" data-tip="Start a new ad campaign — pick the placement tier, set the dates and budget, and add your ad. Campaigns serve in tier order (Platinum, then Gold, then Silver, then House), never by auction." className="flex h-10 items-center gap-2 rounded-lg border border-border bg-white px-5 text-sm font-medium text-brand-teal transition-colors hover:border-brand-teal/60 hover:bg-brand-teal/5">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
             Create Campaign
           </Link>
