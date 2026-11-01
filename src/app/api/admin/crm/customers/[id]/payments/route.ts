@@ -24,11 +24,12 @@ export const dynamic = "force-dynamic";
 //       carry their REAL invoice_number.
 //     - public.acct_ar_receipts — salon CRM checkout receipts, keyed by
 //       crm_customers.id.
-//     - public.erp_orders — storefront orders (the ERP twin the Stripe
-//       webhook creates on payment), keyed by crm_customer_id and
-//       backstopped by the buyer email on the order. Without this source
-//       a web purchase never showed on the customer's profile at all
-//       (owner checkout requirement, 2026-10-31).
+//     - public.ecommerce_orders — storefront orders (the channel's own
+//       order record, written by the Stripe webhook on payment), keyed
+//       by crm_customer_id and backstopped by the buyer email on the
+//       order. Without this source a web purchase never showed on the
+//       customer's profile at all (owner checkout requirement,
+//       2026-10-31).
 //   Identity resolution mirrors /api/customer/receipts and the sibling
 //   communications route: the CRM record is found via source_customer_id,
 //   a direct id match, ?crm_id=, or the shop customer's email. Nothing is
@@ -219,17 +220,20 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       // Store unreadable — payments/invoices above still return.
     }
 
-    // ---- 4) Storefront orders (ERP twins) ------------------------------
+    // ---- 4) Storefront orders (e-commerce order records) ---------------
+    // The channel's own table (public.ecommerce_orders, written by the
+    // Stripe webhook beside the twin) — one row per web purchase.
     try {
       const ords = await c.query(
-        `SELECT o.id::text AS id, o.order_number, o.total, o.status,
-                o.order_date AS ts
-           FROM public.erp_orders o
+        `SELECT o.id::text AS id, o.order_number, o.total,
+                COALESCE(o.payment_status, o.status) AS status,
+                o.placed_at AS ts
+           FROM public.ecommerce_orders o
           WHERE o.tenant_id = $1
             AND (o.crm_customer_id::text = ANY($2::text[])
                  OR ($3 <> '' AND lower(o.customer_email) = lower($3))
                  OR ($4 <> '' AND lower(o.customer_email) = lower($4)))
-          ORDER BY o.order_date DESC
+          ORDER BY o.placed_at DESC
           LIMIT 200`,
         [tenant, ids, shopEmail, crmEmail],
       );
