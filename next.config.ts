@@ -29,6 +29,16 @@ const nextConfig: NextConfig = {
       { source: "/admin/customers/:id", destination: "/admin/customers", permanent: true },
     ];
   },
+  // City guides: the 400 SEO pages live as static files in public/guides/
+  // ({slug}.html + images/) and are served at clean /guides/{slug} URLs.
+  // The single-segment pattern does not match /guides/images/* (two
+  // segments), so guide photos keep serving directly.
+  async rewrites() {
+    return [
+      { source: "/guides", destination: "/guides/index.html" },
+      { source: "/guides/:slug", destination: "/guides/:slug.html" },
+    ];
+  },
   images: {
     remotePatterns: [
       {

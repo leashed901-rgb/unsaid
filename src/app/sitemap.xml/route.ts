@@ -1,4 +1,5 @@
 import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
+import { CITY_GUIDE_SLUGS } from "@/lib/city-guide-slugs";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
 import { createServerClient } from "@/lib/supabase";
 import { productSlug } from "@/lib/product-slug";
@@ -73,6 +74,13 @@ async function collectUrls(): Promise<SitemapUrl[]> {
   }
   for (const a of helpArticles) {
     urls.push({ url: `${BASE}/help/${a.slug}`, changeFrequency: "monthly", priority: 0.4 });
+  }
+
+  // City guides: 400 static pages in public/guides/, served at clean
+  // /guides/{slug} URLs via next.config rewrites.
+  urls.push({ url: `${BASE}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+  for (const slug of CITY_GUIDE_SLUGS) {
+    urls.push({ url: `${BASE}/guides/${slug}`, changeFrequency: "monthly", priority: 0.6 });
   }
 
   urls.push(...taxonomyUrls());
