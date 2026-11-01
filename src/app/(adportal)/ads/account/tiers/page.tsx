@@ -1,24 +1,17 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
-import { TiersView } from "@/components/ads/tiers-view";
+import Link from "next/link";
 
-// Account Tier System (AB7) — published tiers and the account's real
-// standing from lifetime spend.
-
-export default function TiersPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader
-        title="Account Tier"
-        description="Your tier advances with lifetime ad spend. Benefits unlock automatically at each threshold."
-        breadcrumbs={[
-          { label: "Ad Center", href: "/ads" },
-          { label: "Account", href: "/ads/account" },
-          { label: "Account Tier" },
-        ]}
-      />
-      <TiersView />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Account Tiers</h1>
+          <p className="mt-1 text-sm text-neutral-500">View and manage account tier and limits.</p>
+        </div>
+      </div>
+
     </div>
   );
 }

@@ -1,7 +1,17 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// Every generation mode (copy, script, music and voice briefs) starts
-// from the one AI studio brief; the mode is set by the brief itself.
+import Link from "next/link";
+
 export default function Page() {
-  redirect("/ads/creatives/ai");
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">AI Templates</h1>
+          <p className="mt-1 text-sm text-neutral-500">AI-powered templates generation tools.</p>
+        </div>
+      </div>
+
+    </div>
+  );
 }

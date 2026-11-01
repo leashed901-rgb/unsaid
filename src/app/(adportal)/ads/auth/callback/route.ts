@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@/lib/adportal-supabase/server";
+import { createServerClient } from "@/lib/supabase/server";
 
 /**
  * Ads portal OAuth callback (mounted at /ads/auth/callback).

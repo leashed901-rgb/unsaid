@@ -3,17 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Unsaid Ad Center — scoped theme.
- *
- * Copied from the ad-portal source (rebranded UnSaid ad portal surface + DM Sans)
- * and SCOPED under `.adp-root` so it can coexist with the main app's
- * globals.css: the source file declared the same CSS variables on :root,
- * which would leak the dark dashboard theme into the whole site after any
- * client-side navigation between / and /ads. Every selector that targeted
- * :root/body/* now targets the route group's wrapper class instead.
- */
-
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -43,7 +32,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--ring-offset-background);
+  --color-ring-offset-background: var(--background);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
@@ -62,77 +51,103 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --shadow-lift: 0 18px 40px -24px oklch(0 0 0 / 0.45);
-  --shadow-glow: 0 14px 40px -12px oklch(0.55 0.19 285 / 0.35);
+  --shadow-glow: 0 14px 40px -12px oklch(0.68 0.2 43 / 0.45);
 }
 
-.adp-root {
+:root {
   --radius: 0.75rem;
 
-  /* Light surface — Unsaid default: white + purple (re-themed 2026-10-30) */
-  --background: #ffffff;
-  --foreground: #202126;
+  /* Dark social app surface */
+  --background: oklch(0.16 0.008 60);
+  --foreground: oklch(0.97 0.004 90);
 
-  --card: #ffffff;
-  --card-foreground: #202126;
-  --popover: #ffffff;
-  --popover-foreground: #202126;
+  --card: oklch(0.21 0.009 60);
+  --card-foreground: oklch(0.97 0.004 90);
+  --popover: oklch(0.21 0.009 60);
+  --popover-foreground: oklch(0.97 0.004 90);
 
-  /* Unsaid purple */
-  --primary: #7258e8;
-  --primary-foreground: #ffffff;
+  /* Musicosy orange */
+  --primary: oklch(0.72 0.19 45);
+  --primary-foreground: oklch(0.16 0.01 60);
 
   /* Inverse block */
   --ink: oklch(0.12 0.006 60);
   --ink-foreground: oklch(0.98 0.004 90);
   --ink-muted: oklch(0.7 0.01 80);
 
-  --surface: #faf9fc;
+  --surface: oklch(0.19 0.008 60);
 
-  --secondary: #f2efff;
-  --secondary-foreground: #202126;
-  --muted: #f5f4f8;
-  --muted-foreground: #6b6774;
-  --accent: #f2efff;
-  --accent-foreground: #202126;
+  --secondary: oklch(0.26 0.009 60);
+  --secondary-foreground: oklch(0.97 0.004 90);
+  --muted: oklch(0.24 0.008 60);
+  --muted-foreground: oklch(0.72 0.012 80);
+  --accent: oklch(0.3 0.04 45);
+  --accent-foreground: oklch(0.97 0.01 80);
 
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.98 0.003 248);
 
-  --border: #e5e2ee;
-  --input: #ddd8ea;
-  --ring: #7258e8;
+  --border: oklch(0.29 0.008 60);
+  --input: oklch(0.33 0.008 60);
+  --ring: oklch(0.72 0.19 45);
 
-  --chart-1: #7258e8;
+  --chart-1: oklch(0.72 0.19 45);
   --chart-2: oklch(0.9 0.01 80);
   --chart-3: oklch(0.75 0.13 60);
   --chart-4: oklch(0.55 0.09 40);
   --chart-5: oklch(0.85 0.05 70);
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #202126;
-  --sidebar-primary: #7258e8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f2efff;
-  --sidebar-accent-foreground: #202126;
-  --sidebar-border: #e7e2f5;
-  --sidebar-ring: #7258e8;
-
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  --sidebar: oklch(0.12 0.006 60);
+  --sidebar-foreground: oklch(0.98 0.004 90);
+  --sidebar-primary: oklch(0.72 0.19 45);
+  --sidebar-primary-foreground: oklch(0.16 0.01 60);
+  --sidebar-accent: oklch(0.26 0.01 60);
+  --sidebar-accent-foreground: oklch(0.98 0.004 90);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.72 0.19 45);
 }
 
-.adp-root h1,
-.adp-root h2,
-.adp-root h3,
-.adp-root h4 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+.light {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.18 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --primary: oklch(0.18 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.18 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.18 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.18 0 0);
 }
 
-.adp-root * {
-  border-color: var(--color-border);
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 @utility text-balance-tight {
@@ -145,3 +160,4 @@
     linear-gradient(to bottom, oklch(0 0 0 / 0.05) 1px, transparent 1px);
   background-size: 48px 48px;
 }
+
