@@ -115,7 +115,12 @@
    war and push content to mid-screen. Content sits directly beside
    the sidebar (left edge = sidebar right edge + this padding). */
 .mframe-main {
-  margin-left: 240px;
+  /* The rail renders IN FLOW beside this column (sticky .adm-sidebar) —
+     an extra margin-left here double-counted the rail's 240px and pushed
+     every module page's content 240px right of the rail, leaving the dead
+     band the owner flagged on 2026-10-31. The offset is the rail itself;
+     no margin. (Owner order: close the gap.) */
+  margin-left: 0;
 }
 
 .mframe-content {
@@ -191,3 +196,15 @@
     padding: 6px 10px;
   }
 }
+
+/* Framed views flush (owner order, 2026-10-31): the shell viewport pads
+   every view (26px / up to 38px), and the frame's 240px body margin then
+   applies INSIDE that padding — the stack shoved every module page to
+   the right with a dead band between the rail and the content. When a
+   view or tab pane wraps a module frame, the shell's horizontal padding
+   comes off: rail, then the page's own padding, nothing in between.
+   Mirrors the studio flush rule in fabric-shell.css. */
+.f-view:has(> .f-wrap > .mframe), .f-pane:has(> .f-wrap > .mframe) { padding-left: 0; padding-right: 0; }
+.f-view:has(> .f-wrap > .mframe) > .f-wrap, .f-pane:has(> .f-wrap > .mframe) > .f-wrap { max-width: none; margin: 0; }
+.f-embed:has(.mframe) { padding-left: 0; padding-right: 0; }
+.f-embed:has(.mframe) .f-wrap, .f-embed:has(.mframe) > div { max-width: none; margin: 0; }
