@@ -3,6 +3,76 @@ import { round2, postJournal, bookContext } from "@/lib/accounting";
 
 export const dynamic = "force-dynamic";
 
+// GET /api/admin/accounting/gift-cards
+//
+// Gift Cards & Store Credit payload (Batch 2): the card register
+// (acct_gift_cards) with each card's last activity from
+// acct_gift_card_transactions, the recent transaction ledger,
+// and the ASC 606 breakage schedule. Breakage here is an
+// ESTIMATE with its assumption stated, never a posted number:
+// balances still owed on cards with no activity for
+// BREAKAGE_WINDOW_MONTHS or more. Recognized breakage is the
+// separate, real figure — the sum of 'expire' transactions,
+// which is where the expire action actually posted it.
+
+const BREAKAGE_WINDOW_MONTHS = 12;
+
+export async function GET() {
+  const blocked = await guard(); if (blocked) return blocked;
+  try {
+    const { db, tenant } = await ctx();
+    const [{ data: cards }, { data: txns }] = await Promise.all([
+      db.from("acct_gift_cards").select("*").eq("tenant_id", tenant)
+        .order("created_at", { ascending: false }).limit(500),
+      db.from("acct_gift_card_transactions").select("*").eq("tenant_id", tenant)
+        .order("created_at", { ascending: false }).limit(1000),
+    ]);
+    const lastActivity = new Map<string, string>();
+    for (const t of (txns || []) as any[]) {
+      if (!lastActivity.has(t.gift_card_id)) lastActivity.set(t.gift_card_id, t.created_at);
+    }
+    const now = Date.now();
+    const ageMonths = (iso: string) => (now - new Date(iso).getTime()) / (1000 * 60 * 60 * 24 * 30.4375);
+    const enriched = ((cards || []) as any[]).map((c) => {
+      const last = lastActivity.get(c.id) || c.updated_at || c.created_at;
+      return { ...c, last_activity_at: last, months_inactive: Math.round(ageMonths(last) * 10) / 10 };
+    });
+    const active = enriched.filter((c) => c.status === "active");
+    const outstanding = round2(active.reduce((s, c) => s + Number(c.balance || 0), 0));
+    const buckets = { current: 0, aging: 0, breakage: 0 };
+    for (const c of active) {
+      const bal = Number(c.balance || 0);
+      if (bal <= 0) continue;
+      if (c.months_inactive >= BREAKAGE_WINDOW_MONTHS) buckets.breakage += bal;
+      else if (c.months_inactive >= 6) buckets.aging += bal;
+      else buckets.current += bal;
+    }
+    const recognizedBreakage = round2(((txns || []) as any[])
+      .filter((t) => t.txn_type === "expire")
+      .reduce((s, t) => s + Number(t.amount || 0), 0));
+    return ok({
+      cards: enriched,
+      transactions: txns || [],
+      breakage: {
+        windowMonths: BREAKAGE_WINDOW_MONTHS,
+        outstanding,
+        current: round2(buckets.current),
+        aging6to12: round2(buckets.aging),
+        estimatedBreakage: round2(buckets.breakage),
+        recognizedBreakage,
+      },
+      summary: {
+        total: enriched.length,
+        active: active.length,
+        funded: active.filter((c) => Number(c.balance || 0) > 0).length,
+        zeroBalance: enriched.filter((c) => Number(c.balance || 0) === 0).length,
+        expired: enriched.filter((c) => c.status === "expired").length,
+        outstanding,
+      },
+    });
+  } catch (e) { return fail(e, 500); }
+}
+
 const LIABILITY = (kind: string) => (kind === "store_credit" ? "2310" : "2300");
 
 function newCode() {
