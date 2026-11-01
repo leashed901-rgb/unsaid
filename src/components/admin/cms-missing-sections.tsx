@@ -31,7 +31,7 @@
  * Inter font) used by the existing cms-sections.tsx and cms-editors.tsx.
  */
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type JSX } from "react";
 import {
   Activity,
   AlertTriangle,
