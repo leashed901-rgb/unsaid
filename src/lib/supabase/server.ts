@@ -1,4 +1,4 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient as createSSRClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /**
@@ -12,7 +12,7 @@ import { cookies } from "next/headers";
 export async function createAuthClient() {
   const cookieStore = await cookies();
 
-  return createServerClient(
+  return createSSRClient(
     process.env.SUPABASE_URL!,
     process.env.SUPABASE_ANON_KEY!,
     {
@@ -34,4 +34,13 @@ export async function createAuthClient() {
       },
     }
   );
+}
+
+/**
+ * AdPortal compatibility: Sunny's Ad Center API routes import
+ * createServerClient from this module. Same SSR cookie client as
+ * createAuthClient above (anon key, RLS-respecting).
+ */
+export async function createServerClient() {
+  return createAuthClient();
 }
