@@ -19,7 +19,7 @@ import {
  * Customers get no rows — uniform experience.
  */
 
-export const ROLES = [
+const ROLES = [
   { value: "owner", label: "Owner", desc: "Full control — bypasses every permission check.", portal: "admin" },
   { value: "internal_employee", label: "Internal Employee", desc: "Module-level Read / Write / All on the master tenant.", portal: "admin" },
   { value: "franchise_owner", label: "Franchise Owner", desc: "Full admin on their own shop tenant (mini-owner).", portal: "admin" },
@@ -30,7 +30,7 @@ export const ROLES = [
   { value: "groomer_partner", label: "Groomer Partner", desc: "Lead management only (leads outside Memphis).", portal: "admin" },
 ] as const;
 
-export type RoleType = (typeof ROLES)[number]["value"];
+type RoleType = (typeof ROLES)[number]["value"];
 
 // Module tree. `scopes` controls which roles see the module in the editor.
 const MODULES: { code: string; label: string; group: string; scopes: string[] }[] = [

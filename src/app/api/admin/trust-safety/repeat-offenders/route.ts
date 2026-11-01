@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 // Read-only: enforcement actions stay in the violations queue.
 // ---------------------------------------------------------------------------
 
-export const REPEAT_THRESHOLD = 3;
+const REPEAT_THRESHOLD = 3;
 
 // GET /api/admin/trust-safety/repeat-offenders
 export async function GET(req: NextRequest) {
