@@ -500,6 +500,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({ onNavigateSection, o
               </button>
               <button
                 onClick={onOpenQuickPayment}
+                data-tip="Record money a customer paid you outside the online store — check, transfer, or in person — so their balance is right."
                 className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3.5 text-[13px] font-medium justify-center"
               >
                 <DollarSign className="size-4" />

@@ -147,7 +147,7 @@ export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
               </div>
               <div className="toolbar">
                 <button className="btn" onClick={() => setView("calendar")}><span className="material-symbols-rounded">calendar_month</span>View calendar</button>
-                <button className="btn primary" onClick={() => setView("create")}><span className="material-symbols-rounded">add</span>Create post</button>
+                <button className="btn primary" onClick={() => setView("create")} data-tip="Write a post once and send it to all your connected accounts — now, or scheduled for later."><span className="material-symbols-rounded">add</span>Create post</button>
               </div>
             </div>
             <div className="stat-grid">
@@ -161,7 +161,7 @@ export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
                 <div className="card-head"><div><h3 className="section-title">Quick actions</h3><div className="section-sub">Pick up where you left off</div></div></div>
                 <div className="card-body"><div className="quick-grid">
                   <button className="quick" onClick={() => setView("create")}><span className="material-symbols-rounded">edit_square</span><strong>Create a post</strong><span>Start with text and media</span></button>
-                  <button className="quick" onClick={() => setView("calendar")}><span className="material-symbols-rounded">calendar_month</span><strong>Schedule content</strong><span>Plan your publishing calendar</span></button>
+                  <button className="quick" onClick={() => setView("calendar")} data-tip="See every scheduled post on one calendar, and plan what's going out next."><span className="material-symbols-rounded">calendar_month</span><strong>Schedule content</strong><span>Plan your publishing calendar</span></button>
                   <button className="quick" onClick={() => setView("library")}><span className="material-symbols-rounded">perm_media</span><strong>Upload media</strong><span>Organize images and video</span></button>
                   <button className="quick" onClick={() => setView("channels")}><span className="material-symbols-rounded">add_link</span><strong>Connect a channel</strong><span>Manage provider accounts</span></button>
                   <button className="quick" onClick={() => setView("queue")}><span className="material-symbols-rounded">outbox</span><strong>Review queue</strong><span>Check upcoming posts</span></button>

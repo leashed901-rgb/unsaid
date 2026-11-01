@@ -100,7 +100,7 @@ export default function CampaignsPage() {
         description="View and manage all your advertising campaigns."
         breadcrumbs={[{ label: "Ads Manager", href: "/ads/ads-manager" }, { label: "Campaigns" }]}
         actions={
-          <Link href="/ads/campaigns/create" className="flex h-9 items-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">
+          <Link href="/ads/campaigns/create" data-tip="Start a new ad campaign — pick the placement tier, set the dates and budget, and add your ad. Campaigns serve in tier order (Platinum, then Gold, then Silver, then House), never by auction." className="flex h-9 items-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">
             + Create Campaign
           </Link>
         }

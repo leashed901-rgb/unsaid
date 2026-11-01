@@ -22,7 +22,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, Search } from "lucide-react";
+import { LogOut, Menu, Plus, Receipt, Search, UserPlus } from "lucide-react";
+import { useAppStore } from "@/lib/portal-store";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import { ModuleFrame } from "@/components/admin/ModuleFrame";
 import NavFlyout from "@/components/admin/NavFlyout";
@@ -56,6 +57,61 @@ function resolvePageLabel(pathname: string, section: AdminNavSection | null): st
     if (hit && (!best || c.href.length > best.len)) best = { label: c.label, len: c.href.length };
   }
   return best?.label ?? null;
+}
+
+/**
+ * Quick actions — the global create menu in the topbar. The modal
+ * system (QuickActionModals, mounted by the admin layout) never lost
+ * its writes; it lost its LAUNCHER when the old header was retired —
+ * the only remaining triggers were buried inside two modules' pages.
+ * This restores the shell-level entry. Action set follows the owner's
+ * business rulings: no take-payment (storefront money is Stripe; the
+ * payment modal stays inside Accounting where it belongs) and no
+ * retired search palette (⌘K goes to the search page).
+ */
+function QuickActionsMenu() {
+  const setActiveModal = useAppStore((s) => s.setActiveModal);
+  const [open, setOpen] = useState(false);
+  const pick = (action: "customer" | "invoice") => {
+    setOpen(false);
+    setActiveModal(action);
+  };
+  return (
+    <div className="uns-quickact">
+      <button
+        type="button"
+        className="uns-quickact-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        data-tip="Quick actions — start the common jobs from anywhere: add a customer, write an invoice."
+      >
+        <Plus size={14} strokeWidth={2.4} />
+        <span>New</span>
+      </button>
+      {open ? (
+        <>
+          <div className="uns-quickact-backdrop" onClick={() => setOpen(false)} />
+          <div className="uns-quickact-menu" role="menu">
+            <button type="button" role="menuitem" onClick={() => pick("customer")}>
+              <UserPlus size={15} />
+              <span>
+                <b>New customer</b>
+                <small>Add a person to the CRM</small>
+              </span>
+            </button>
+            <button type="button" role="menuitem" onClick={() => pick("invoice")}>
+              <Receipt size={15} />
+              <span>
+                <b>New invoice</b>
+                <small>Bill a customer</small>
+              </span>
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
 }
 
 export default function AdminShell({
@@ -211,6 +267,8 @@ export default function AdminShell({
           <span>Search</span>
           <kbd>⌘K</kbd>
         </button>
+
+        <QuickActionsMenu />
 
         {today ? (
           <div className="uns-date" title="Today">

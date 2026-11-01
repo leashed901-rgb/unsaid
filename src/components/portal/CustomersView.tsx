@@ -1015,27 +1015,15 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsQuickActionsModalOpen(true)}
+                data-tip="Quick ways to help a customer — send a message, add a note, write an invoice."
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 text-[12px] font-medium text-foreground transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Zap className="size-3.5 text-quick" />
                 <span>Quick Actions</span>
               </button>
               <button
-                onClick={() => {
-                  if (onOpenNewAppointment) {
-                    onOpenNewAppointment();
-                  } else {
-                    setActiveQuickActionSubView('new-appointment');
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3 text-[12px] font-medium text-foreground transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                type="button"
-              >
-                <CalendarPlus className="size-3.5" />
-                <span>Book Appointment</span>
-              </button>
-              <button
                 onClick={() => setIsNewCustomerModalOpen(true)}
+                data-tip="Add a person to your customer list — name, contact details, and anything you need to remember about them."
                 className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3.5 text-[13px] font-medium shadow-card transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 type="button"
               >

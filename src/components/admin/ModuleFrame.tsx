@@ -115,6 +115,7 @@ export function ModuleFrame({
                       href={child.href}
                       className={`adm-nav-leaf${active ? " active" : ""}`}
                       aria-current={active ? "page" : undefined}
+                      data-tip={child.tip}
                     >
                       {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
                       <span>{child.label}</span>
