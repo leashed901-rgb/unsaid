@@ -1,6 +1,22 @@
 import type { Metadata } from "next";
 import { db, T, loadTickets } from "../data";
-import { SupportSearch } from "../SupportControls";
+import { SupportSearch, CreateModalButton, type ModalField } from "../SupportControls";
+
+const CUSTOMER_FIELDS: ModalField[] = [
+  { name: "first_name", label: "First name", placeholder: "Customer's first name", required: true },
+  { name: "last_name", label: "Last name", placeholder: "Customer's last name" },
+  { name: "email", label: "Email", placeholder: "name@company.com", required: true },
+  { name: "phone", label: "Phone", placeholder: "Phone number" },
+  { name: "company_name", label: "Company", placeholder: "Company or organization" },
+  // crm_customers requires these four with NO database defaults (a bare
+  // create 502s without them — proven against production 2026-11-01).
+  // Selects pre-fill their first option, matching the CRM's own form
+  // defaults: individual / new_customer / healthy / US.
+  { name: "customer_type", label: "Customer type", type: "select", options: ["individual", "business", "breeder", "rescue", "referral_partner", "staff", "other"] },
+  { name: "lifecycle_stage", label: "Lifecycle stage", type: "select", options: ["new_customer", "new_lead", "active", "vip", "returning", "lapsed", "at_risk", "lost"] },
+  { name: "lifecycle_status", label: "Health", type: "select", options: ["healthy", "at_risk", "inactive"] },
+  { name: "country", label: "Country", type: "select", options: ["US", "CA", "MX", "GB", "IE", "AU", "NZ"] },
+];
 import "../support.css";
 
 export const metadata: Metadata = { title: "Support Desk — Customers" };
@@ -42,7 +58,9 @@ export default async function SupportCustomersPage({ searchParams }: { searchPar
 
   return (
     <div className="sup"><div className="content">
-      <div className="pagehead"><div><h1>Customers</h1><div className="sub">Customer profiles, account context and interaction history — the same customer records the CRM keeps.</div></div></div>
+      <div className="pagehead"><div><h1>Customers</h1><div className="sub">Customer profiles, account context and interaction history — the same customer records the CRM keeps.</div></div>
+        <div className="actions"><CreateModalButton label="＋ Create customer" title="Create customer" fields={CUSTOMER_FIELDS} endpoint="/api/admin/crm/customers" /></div>
+      </div>
       <form className="toolbar" method="get">
         <SupportSearch placeholder="Search customers, email, company…" defaultValue={sp.q} />
         <select className="select" name="segment" defaultValue={sp.segment ?? ""}>
