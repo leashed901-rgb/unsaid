@@ -352,7 +352,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-top">
           <div className="footer-brand">
             <Link className="footer-logo-link" href="/" aria-label="UnSaid home">
-              <img src="/unsaid-footer-logo.jpg" alt="UnSaid Memories" height={62} width={62} style={{ display: "block", height: 62, width: 62, borderRadius: 6 }} />
+              <img src="/unsaid-footer-logo.jpg" alt="UnSaid Memories" height={132} width={132} style={{ display: "block", height: 132, width: 132, mixBlendMode: "multiply" }} />
             </Link>
             <p>For all the things<br />you never quite say.</p>
             <div className="social-links">

@@ -15,7 +15,6 @@
 .ad-actions{display:flex;flex-wrap:wrap;gap:12px}
 .ad-btn{display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:16px 22px;font-size:12px;font-weight:700;transition:all .2s ease;cursor:pointer;border:0}
 .ad-btn-primary{background:var(--ad-ink);color:#fff}
-.ad-btn-primary:hover{background:var(--ad-purple-dark)}
 .ad-btn-secondary{border:1px solid #bcb5d5;color:var(--ad-ink);background:transparent}
 .ad-btn-secondary:hover{border-color:var(--ad-purple);color:var(--ad-purple)}
 

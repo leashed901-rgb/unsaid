@@ -17,7 +17,6 @@
 .gc-actions{display:flex;flex-wrap:wrap;gap:12px}
 .gc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:14px 21px;border-radius:99px;border:1px solid var(--ink);font:850 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;transition:.2s ease;cursor:pointer}
 .gc-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.gc-btn.primary:hover{background:#4f35ad;border-color:#4f35ad}
 .gc-btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
 .gc-btn.secondary:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px)}
 
@@ -69,7 +68,6 @@
 .gc-preview-meta{margin-top:25px;border-top:1px solid #393544;padding-top:20px;display:flex;justify-content:space-between;gap:20px;font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#aeb2aa}
 .gc-preview-meta strong{color:#fff}
 .gc-continue-btn{margin-top:25px;width:100%;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:99px;font:850 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;min-height:46px;padding:14px 21px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.gc-continue-btn:hover{background:#4f35ad;border-color:#4f35ad}
 
 /* HOW */
 .gc-how{padding:76px 0;background:#fff}
