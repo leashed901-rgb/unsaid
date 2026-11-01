@@ -9,6 +9,7 @@ import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 import { ensureErpTwin } from "@/lib/orders/twin";
 import { captureOrderCustomer, postOrderSaleJournal } from "@/lib/commerce/order-ledger";
+import { syncEcommerceOrder } from "@/lib/commerce/ecommerce-orders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -115,6 +116,7 @@ export async function POST(req: NextRequest) {
     const twin = await ensureErpTwin(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
     const crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
     await linkTwinToCustomer(sb, orderId, crmCustomer);
+    await syncEcommerceOrder(sb, PLATFORM_TENANT_ID, orderId, crmCustomer).catch(() => null);
     const journalEntry = await postOrderSaleJournal(sb, order as any, twin?.orderNumber ?? null).catch(() => null);
     return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null, crm_customer: crmCustomer, journal_entry: journalEntry });
   }
@@ -131,6 +133,7 @@ export async function POST(req: NextRequest) {
     // Self-heal the people + books records too (idempotent helpers).
     const crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any).catch(() => null);
     await linkTwinToCustomer(sb, orderId, crmCustomer);
+    await syncEcommerceOrder(sb, PLATFORM_TENANT_ID, orderId, crmCustomer).catch(() => null);
     const journalEntry = await postOrderSaleJournal(sb, order as any, twin?.orderNumber ?? null).catch(() => null);
     return NextResponse.json({ received: true, already_handled: true, erp_twin: twin?.orderNumber ?? null, crm_customer: crmCustomer, journal_entry: journalEntry });
   }
@@ -248,6 +251,7 @@ export async function POST(req: NextRequest) {
   try {
     crmCustomer = await captureOrderCustomer(sb, PLATFORM_TENANT_ID, order as any);
     await linkTwinToCustomer(sb, orderId, crmCustomer);
+    await syncEcommerceOrder(sb, PLATFORM_TENANT_ID, orderId, crmCustomer).catch(() => null);
   } catch (e) {
     console.error("[stripe webhook] CRM capture failed:", e);
   }
