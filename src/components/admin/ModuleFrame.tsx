@@ -106,22 +106,35 @@ export function ModuleFrame({
             </button>
             {!isCollapsed && (
               <div className="mframe-children" id={`mframe-children-${section.id}`}>
-                {section.children?.map((child) => {
-                  const active =
-                    pathname === child.href || pathname.startsWith(child.href + "/");
-                  return (
-                    <Link
-                      key={child.href + child.label}
-                      href={child.href}
-                      className={`adm-nav-leaf${active ? " active" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                      data-tip={child.tip}
-                    >
-                      {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
-                      <span>{child.label}</span>
-                    </Link>
-                  );
-                })}
+                {(() => {
+                  const nodes: React.ReactNode[] = [];
+                  let lastGroup: string | undefined;
+                  for (const child of section.children ?? []) {
+                    if (child.group && child.group !== lastGroup) {
+                      nodes.push(
+                        <div key={`group-${child.group}`} className="mframe-group-head">
+                          {child.group}
+                        </div>,
+                      );
+                    }
+                    lastGroup = child.group;
+                    const active =
+                      pathname === child.href || pathname.startsWith(child.href + "/");
+                    nodes.push(
+                      <Link
+                        key={child.href + child.label}
+                        href={child.href}
+                        className={`adm-nav-leaf${active ? " active" : ""}`}
+                        aria-current={active ? "page" : undefined}
+                        data-tip={child.tip}
+                      >
+                        {createElement(navChildIcon(child.label), { size: 16, strokeWidth: 1.8, "aria-hidden": true })}
+                        <span>{child.label}</span>
+                      </Link>,
+                    );
+                  }
+                  return nodes;
+                })()}
               </div>
             )}
           </div>

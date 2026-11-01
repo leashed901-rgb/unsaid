@@ -107,6 +107,24 @@
 
 .mframe-nav {
   padding: 4px 10px 16px;
+  /* The rail is fixed to the viewport; without min-height:0 the flex
+     child refuses to shrink, the list overflows past the screen's
+     bottom edge, and everything below the fold is unreachable
+     (owner report 2026-11-01: over half the ERP sidebar missing). */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Intent category header inside a module's sidebar (ERP groups:
+   Books, Sales, Purchases, Banking, Taxes, Reports, Catalog,
+   Inventory). A label, so it follows the readable-text rule: full
+   dark ink, never faded, never tinted. */
+.mframe-group-head {
+  font: 700 10.5px var(--font-sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  padding: 13px 8px 4px;
 }
 
 /* Content column: offset by the fixed sidebar's width; full bleed.
