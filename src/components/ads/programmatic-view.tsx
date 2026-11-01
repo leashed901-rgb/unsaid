@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusBadge, MetricCard } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusBadge, MetricCard } from "@/components/ads/v2-ui";
 import { money, count } from "@/components/ads/ads-data";
 
 // Placements & Inventory (Y13) + Inventory Forecasting (U19) — the

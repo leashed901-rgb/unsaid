@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MetricCard } from "@/components/ads/ui";
+import { MetricCard } from "@/components/ads/v2-ui";
 import { fetchAnalytics, money, count, type AnalyticsData } from "@/components/ads/ads-data";
 
 // Revenue / ROAS (AA2) — the honest surface. The ad platform records

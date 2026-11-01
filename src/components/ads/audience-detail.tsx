@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, FormField, MetricCard, EmptyState } from "@/components/ads/ui";
+import { Button, FormField, MetricCard, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Audience detail / edit (Z1) — one saved audience from

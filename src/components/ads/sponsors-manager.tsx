@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/v2-ui";
 import { fetchCampaigns, type CampaignRow } from "@/components/ads/ads-data";
 
 // Direct Sponsor Campaign Manager (U18) — sponsor records over

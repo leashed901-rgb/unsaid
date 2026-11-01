@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, EmptyState } from "@/components/ads/ui";
+import { Button, EmptyState } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Creative library tools (Z6) — search the real library and act in

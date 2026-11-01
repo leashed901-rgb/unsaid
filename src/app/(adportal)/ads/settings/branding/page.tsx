@@ -1,6 +1,6 @@
 "use client";
 
-import { PageHeader } from "@/components/ads/ui";
+import { PageHeader } from "@/components/ads/v2-ui";
 import { AccountSettingsForm } from "@/components/ads/settings-form";
 
 // Branding Settings (2.7) — the brand identity ads carry from this

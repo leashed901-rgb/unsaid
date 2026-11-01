@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/v2-ui";
 
 // Team Member Management (AB5) + Role-Based Permissions (AB6) — the
 // real roster over ad_team_members and the account's role definitions

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusBadge } from "@/components/ads/v2-ui";
 import { count } from "@/components/ads/ads-data";
 
 // Catalog Manager (AC1/AC2) — the account's catalog sources over

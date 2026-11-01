@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DataTable, EmptyState, Button, FormField } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField } from "@/components/ads/v2-ui";
 import { OBJECTIVE_LABELS } from "@/components/ads/ads-data";
 
 // Campaign Launch Templates (W5) — real templates over

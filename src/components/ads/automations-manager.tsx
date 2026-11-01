@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DataTable, EmptyState, Button, FormField, StatusToggle } from "@/components/ads/ui";
+import { DataTable, EmptyState, Button, FormField, StatusToggle } from "@/components/ads/v2-ui";
 
 // Automation rules (W6 Fan Marketing Automation / W7 Automated
 // Promotional Suite) — real rules over ad_automations. A rule pairs a
