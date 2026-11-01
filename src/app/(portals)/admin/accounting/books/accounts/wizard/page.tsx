@@ -107,12 +107,72 @@ const TEMPLATE: { n: number; name: string; band: string; contra?: boolean }[] = 
 ];
 
 const bandOf = (key: string) => BANDS.find((b) => b.key === key)!;
+const bandForCode = (n: number) => BANDS.find((b) => n >= b.from && n <= b.to);
+
+// CSV import (owner's order, 2026-11-01: "chart of accounts also
+// needs to have an import"). One account per row:
+//   number, name [, type]
+// The number decides the kind via the bands above — a type column,
+// when present, is checked against the number and a disagreement is
+// flagged on the row rather than silently honored. A header row
+// (first cell not a number) is skipped. Comma, semicolon, or tab
+// separated; quoted fields supported.
+function splitCsvLine(line: string): string[] {
+  const delim = line.includes(',') ? ',' : line.includes(';') ? ';' : '\t';
+  const out: string[] = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; } else quoted = false;
+      } else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map((s) => s.trim());
+}
+
+type ImportRow = { code: number | null; codeRaw: string; name: string; fileType: string; verdict: string | null };
+
+function parseImport(text: string, usedCodes: Set<string>, existingNames: Set<string>): ImportRow[] {
+  const rows: ImportRow[] = [];
+  const seenCodes = new Set<string>();
+  const seenNames = new Set<string>();
+  const lines = text.split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    if (!line.trim()) return;
+    const cells = splitCsvLine(line);
+    const codeRaw = (cells[0] ?? '').replace(/[^0-9]/g, '');
+    if (idx === 0 && codeRaw === '') return; // header row
+    const name = cells[1] ?? '';
+    const fileType = (cells[2] ?? '').toLowerCase();
+    const code = codeRaw ? Number(codeRaw) : null;
+    let verdict: string | null = null;
+    if (code === null || !Number.isFinite(code)) verdict = 'No account number — skipped.';
+    else if (!bandForCode(code)) verdict = 'Number is outside the 1000–8999 bands — skipped.';
+    else if (!name) verdict = 'No name — skipped.';
+    else if (usedCodes.has(String(code))) verdict = 'That number is already in your chart — skipped.';
+    else if (existingNames.has(name.toLowerCase())) verdict = 'That name is already in your chart — skipped.';
+    else if (seenCodes.has(String(code))) verdict = 'Same number appears twice in this file — skipped.';
+    else if (seenNames.has(name.toLowerCase())) verdict = 'Same name appears twice in this file — skipped.';
+    else if (fileType && bandForCode(code) && !fileType.includes(bandForCode(code)!.type)) verdict = `Ready — the file calls it "${cells[2]}" but the number ${code} files it as ${bandForCode(code)!.label}; it will be created by the number.`;
+    if (code !== null) seenCodes.add(String(code));
+    if (name) seenNames.add(name.toLowerCase());
+    rows.push({ code, codeRaw, name, fileType: cells[2] ?? '', verdict });
+  });
+  return rows;
+}
 
 export default function ChartOfAccountsWizardPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<'choose' | 'template' | 'custom'>('choose');
+  const [mode, setMode] = useState<'choose' | 'template' | 'custom' | 'import'>('choose');
+  const [importText, setImportText] = useState('');
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [bandKey, setBandKey] = useState('asset-current');
@@ -138,6 +198,8 @@ export default function ChartOfAccountsWizardPage() {
 
   const usedCodes = useMemo(() => new Set(accounts.map((a) => String(parseInt(a.code, 10)))), [accounts]);
   const existingNames = useMemo(() => new Set(accounts.map((a) => a.name.trim().toLowerCase())), [accounts]);
+  const importRows = useMemo(() => parseImport(importText, usedCodes, existingNames), [importText, usedCodes, existingNames]);
+  const importReady = importRows.filter((r) => r.code !== null && (!r.verdict || r.verdict.startsWith('Ready')));
 
   const nextFree = (band: Band, startAt?: number) => {
     let c = Math.max(band.from, startAt ?? band.from);
@@ -213,6 +275,26 @@ export default function ChartOfAccountsWizardPage() {
     setBusy(false);
   }
 
+  async function runImport() {
+    setBusy(true);
+    const out: { code: string; name: string; note: string }[] = [];
+    for (const row of importRows) {
+      if (row.code === null || (row.verdict && !row.verdict.startsWith('Ready'))) {
+        out.push({ code: row.codeRaw || '—', name: row.name || '(unnamed)', note: row.verdict ?? 'Skipped.' });
+        continue;
+      }
+      const band = bandForCode(row.code)!;
+      try {
+        const j = await createOne({ code: String(row.code), name: row.name, account_type: band.type, normal_balance: band.normal });
+        out.push({ code: String(j.code ?? row.code), name: row.name, note: `Created — ${band.label}.` });
+      } catch (e: any) {
+        out.push({ code: String(row.code), name: row.name, note: e.message });
+      }
+    }
+    setResults(out);
+    setBusy(false);
+  }
+
   async function runCustom() {
     setBusy(true);
     try {
@@ -268,7 +350,7 @@ export default function ChartOfAccountsWizardPage() {
       ) : null}
 
       {!loading && !error && !results && mode === 'choose' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
           <button type="button" onClick={() => setMode('template')} className="text-left border border-border rounded-xl bg-card p-4" data-tip="Tick the standard accounts you want and the wizard creates them">
             <h2 className="font-display text-base font-semibold">Start from the basic chart</h2>
             <p className="text-[13px] text-muted-foreground mt-1">The standard set of accounts most shops need — cash, receivables, payables, revenue, costs. Tick the ones you want; anything already in your chart is skipped.</p>
@@ -277,6 +359,59 @@ export default function ChartOfAccountsWizardPage() {
             <h2 className="font-display text-base font-semibold">Add my own account</h2>
             <p className="text-[13px] text-muted-foreground mt-1">One account at a time. You pick what kind it is and which number band it lives in, and name it whatever you like.</p>
           </button>
+          <button type="button" onClick={() => setMode('import')} className="text-left border border-border rounded-xl bg-card p-4" data-tip="Bring a chart from another system — one account per row in a spreadsheet file">
+            <h2 className="font-display text-base font-semibold">Import from a file</h2>
+            <p className="text-[13px] text-muted-foreground mt-1">Moving from another system? Paste or upload a list — one account per row: number, name. The number decides what kind of account it is, and anything already in your chart is skipped, never overwritten.</p>
+          </button>
+        </div>
+      ) : null}
+
+      {!loading && !error && !results && mode === 'import' ? (
+        <div className="border border-border rounded-xl bg-card mt-6">
+          <div className="p-4 border-b border-border">
+            <h2 className="font-display text-base font-semibold">Import accounts</h2>
+            <p className="text-[13px] text-muted-foreground mt-1">
+              One account per row: <span className="font-mono">number, name</span> — a third column naming the type is optional; the number band decides the kind (1000s Assets, 2000s Liabilities, 3000s Equity, 4000s Revenue, 5000s–8000s Expenses &amp; other). A header row is fine. Nothing is created until you press Import, and existing accounts are skipped — never overwritten.
+            </p>
+          </div>
+          <div className="p-4 flex flex-col gap-3">
+            <input
+              type="file"
+              accept=".csv,.tsv,.txt"
+              className="text-[13px]"
+              data-tip="Choose a spreadsheet file (.csv) with one account per row"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) setImportText(await f.text());
+              }}
+            />
+            <textarea
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              rows={8}
+              className="border border-border rounded-lg p-3 font-mono text-[12.5px] w-full bg-background"
+              placeholder={'1010, Cash in Bank\n1200, Accounts Receivable\n4000, Sales Revenue'}
+              data-tip="Or paste the rows straight in — one account per line"
+              aria-label="Paste accounts to import"
+            />
+            {importRows.length > 0 ? (
+              <ul className="flex flex-col gap-1">
+                {importRows.map((r, i) => (
+                  <li key={i} className="text-[13px] flex gap-3">
+                    <span className="font-mono w-14 shrink-0">{r.codeRaw || '—'}</span>
+                    <span className="font-medium">{r.name || '(unnamed)'}</span>
+                    <span className="text-muted-foreground">{r.verdict ?? (r.code !== null ? `Ready — ${bandForCode(r.code)?.label ?? ''}.` : '')}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className="p-4 border-t border-border flex gap-2">
+            <button type="button" className={ghostBtn} onClick={() => setMode('choose')} data-tip="Back to the start">Back</button>
+            <button type="button" className={primaryBtn} style={{ backgroundColor: '#7258e8' }} disabled={busy || importReady.length === 0} onClick={runImport} data-tip="Create every ready account in the list above">
+              {busy ? 'Importing…' : `Import ${importReady.length} account${importReady.length === 1 ? '' : 's'}`}
+            </button>
+          </div>
         </div>
       ) : null}
 
