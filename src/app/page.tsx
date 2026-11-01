@@ -83,14 +83,27 @@ const getHomeFeatured = unstable_cache(
 
 export default async function Home() {
   const featured = await getHomeFeatured();
-  // Home hero image from Website → CMS & Content (hero_image_url).
-  // The .hero-image slot's own stylesheet picture (/hero-main.jpg)
-  // is the fallback: with no saved image the div renders exactly as
-  // before — no style attribute at all.
   const settings = await getWebsiteSettings();
   const heroStyle = settings.heroImageUrl
     ? { backgroundImage: `url("${settings.heroImageUrl}")` }
     : undefined;
+
+  // CMS-managed content — fetch all published blocks + global copy
+  // Falls back to hardcoded values if no CMS data exists (graceful degradation)
+  const { getCmsHero, getCmsCopy } = await import("@/lib/cms/storefront");
+  const { getContentBlocks } = await import("@/lib/cms");
+  const [cmsHero, copy, allBlocks] = await Promise.all([
+    getCmsHero().catch(() => null),
+    getCmsCopy().catch(() => ({} as Record<string, string>)),
+    getContentBlocks({ status: "published", locale: "en-US" }).catch(() => []),
+  ]);
+
+  // Find specific section blocks from the CMS
+  const trustBlock = allBlocks.find(b => b.component_type === "TrustStrip");
+  const editorialBlock = allBlocks.find(b => b.component_type === "EditorialFeature");
+  const newsletterBlock = allBlocks.find(b => b.component_type === "NewsletterSignup");
+  const statementBlock = allBlocks.find(b => b.component_type === "StatementBlock");
+
   return (
     <main>
       <section className="hero">
@@ -98,22 +111,33 @@ export default async function Home() {
         <div className="hero-shade" />
         <div className="hero-copy">
           <div className="eyebrow light">
-            <span className="eyebrow-line" /> A new language for connection
+            <span className="eyebrow-line" /> {copy["hero.eyebrow"] || "A new language for connection"}
           </div>
-          <h1>Some things<br />are better <em>felt.</em></h1>
-          <p>Wear it. Give it. Keep it close. Thoughtful pieces for the people who make your world.</p>
+          <h1>
+            {cmsHero?.headline ? (
+              cmsHero.headline
+            ) : (
+              <>Some things<br />are better <em>felt.</em></>
+            )}
+          </h1>
+          <p>{cmsHero?.subtitle || copy["hero.subtitle"] || "Wear it. Give it. Keep it close. Thoughtful pieces for the people who make your world."}</p>
           <div className="hero-ctas">
-            <Link className="button button-light" href="/shop">Shop the collection <ArrowRight size={16} /></Link>
-            <Link className="hero-secondary" href="/our-story">Discover our world <ArrowUpRight size={15} /></Link>
+            <Link className="button button-light" href={cmsHero?.ctaPrimaryHref || "/shop"}>{cmsHero?.ctaPrimaryLabel || copy["hero.cta_primary"] || "Shop the collection"} <ArrowRight size={16} /></Link>
+            <Link className="hero-secondary" href={cmsHero?.ctaSecondaryHref || "/our-story"}>{cmsHero?.ctaSecondaryLabel || copy["hero.cta_secondary"] || "Discover our world"} <ArrowUpRight size={15} /></Link>
           </div>
         </div>
       </section>
 
       <section className="trust-strip">
-        <div><span className="trust-icon"><Truck size={19} /></span><p><b>Complimentary shipping</b><small>On orders $75 and over</small></p></div>
-        <div><span className="trust-icon"><ShieldCheck size={19} /></span><p><b>Considered quality</b><small>Made for everyday living</small></p></div>
-        <div><span className="trust-icon"><Gift size={19} /></span><p><b>Gift-ready by design</b><small>Meaningful, from the start</small></p></div>
-        <div><span className="trust-icon"><Heart size={19} /></span><p><b>Made around connection</b><small>Because people are the point</small></p></div>
+        {(trustBlock?.props?.items || [
+          { icon: "Truck", title: "Complimentary shipping", sub: "On orders $75 and over" },
+          { icon: "ShieldCheck", title: "Considered quality", sub: "Made for everyday living" },
+          { icon: "Gift", title: "Gift-ready by design", sub: "Meaningful, from the start" },
+          { icon: "Heart", title: "Made around connection", sub: "Because people are the point" },
+        ]).map((item: any, i: number) => {
+          const Icon = { Truck, ShieldCheck, Gift, Heart }[item.icon] || Truck;
+          return <div key={i}><span className="trust-icon"><Icon size={19} /></span><p><b>{item.title}</b><small>{item.sub}</small></p></div>;
+        })}
       </section>
 
       <section className="section shop-section">
