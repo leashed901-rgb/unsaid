@@ -18,9 +18,9 @@ function useCmsData<T>(endpoint: string) {
 function CmsCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0" }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>{title}</h2>
-        {subtitle && <p style={{ fontSize: 12, color: "#706d7c", margin: "4px 0 0" }}>{subtitle}</p>}
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)" }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>{title}</h2>
+        {subtitle && <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: "4px 0 0" }}>{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -28,12 +28,12 @@ function CmsCard({ title, subtitle, children }: { title: string; subtitle?: stri
 }
 
 function EmptyState({ msg }: { msg: string }) {
-  return <div style={{ padding: 40, textAlign: "center", color: "#9b97a8", fontSize: 13 }}>{msg}</div>;
+  return <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)", fontSize: 13 }}>{msg}</div>;
 }
 
 function StatusDot({ status }: { status: string }) {
-  const colors: Record<string, string> = { published: "#007c7d", active: "#007c7d", draft: "#c5bed8", expired: "#c0392b", paused: "#e67e22", scheduled: "#3498db", completed: "#9b97a8" };
-  return <div style={{ width: 8, height: 8, borderRadius: "50%", background: colors[status] || "#c5bed8", flexShrink: 0 }} />;
+  const colors: Record<string, string> = { published: "var(--primary)", active: "var(--primary)", draft: "var(--muted-foreground)", expired: "var(--destructive)", paused: "var(--warning)", scheduled: "var(--info)", completed: "var(--muted-foreground)" };
+  return <div style={{ width: 8, height: 8, borderRadius: "50%", background: colors[status] || "var(--muted-foreground)", flexShrink: 0 }} />;
 }
 
 // ============================================================================
@@ -46,18 +46,18 @@ export function NavigationView() {
       {loading ? <EmptyState msg="Loading…" /> : menus?.length === 0 ? <EmptyState msg="No navigation menus configured." /> : (
         <div>
           {menus.map((menu: any, i: number) => (
-            <div key={menu.id} style={{ padding: "20px 28px", borderBottom: i < menus.length - 1 ? "1px solid #f5f3f8" : "none" }}>
+            <div key={menu.id} style={{ padding: "20px 28px", borderBottom: i < menus.length - 1 ? "1px solid var(--muted)" : "none" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
                 <StatusDot status={menu.status} />
-                <span style={{ fontSize: 14, fontWeight: 700, color: "#171420" }}>{menu.name}</span>
-                <span style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "#9b97a8" }}>{menu.location}</span>
-                <span style={{ fontSize: 11, color: "#9b97a8" }}>{menu.items?.length || 0} items</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: "var(--foreground)" }}>{menu.name}</span>
+                <span style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)" }}>{menu.location}</span>
+                <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{menu.items?.length || 0} items</span>
               </div>
               {menu.items?.length > 0 && (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginLeft: 18 }}>
                   {menu.items.map((item: any) => (
-                    <span key={item.id} style={{ fontSize: 11, padding: "4px 10px", background: "#f7f5fb", borderRadius: 6, color: "#514d70" }}>
-                      {item.label} <span style={{ color: "#9b97a8" }}>→ {item.href}</span>
+                    <span key={item.id} style={{ fontSize: 11, padding: "4px 10px", background: "var(--muted)", borderRadius: 6, color: "var(--foreground)" }}>
+                      {item.label} <span style={{ color: "var(--muted-foreground)" }}>→ {item.href}</span>
                     </span>
                   ))}
                 </div>
@@ -80,11 +80,11 @@ export function MediaLibraryView() {
       {loading ? <EmptyState msg="Loading…" /> : assets?.length === 0 ? <EmptyState msg="No media assets uploaded." /> : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 12, padding: "20px 28px" }}>
           {assets.map((a: any) => (
-            <div key={a.id} style={{ border: "1px solid #e9e6f0", borderRadius: 10, overflow: "hidden" }}>
-              <div style={{ aspectRatio: 1, background: "#f7f5fb", backgroundImage: `url(${a.url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+            <div key={a.id} style={{ border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
+              <div style={{ aspectRatio: 1, background: "var(--muted)", backgroundImage: `url(${a.url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
               <div style={{ padding: "8px 10px" }}>
-                <div style={{ fontSize: 10, fontWeight: 600, color: "#171420", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.alt_text || a.media_id}</div>
-                <div style={{ fontSize: 9, color: "#9b97a8", marginTop: 2 }}>{a.mime_type}</div>
+                <div style={{ fontSize: 10, fontWeight: 600, color: "var(--foreground)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.alt_text || a.media_id}</div>
+                <div style={{ fontSize: 9, color: "var(--muted-foreground)", marginTop: 2 }}>{a.mime_type}</div>
               </div>
             </div>
           ))}
@@ -113,7 +113,7 @@ export function WebsiteSettingsView() {
             <Field label="CSP Mode" value={s.csp_mode || "report-only"} />
           </div>
           {s.maintenance_mode && (
-            <div style={{ padding: "12px 16px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, fontSize: 12, color: "#c0392b" }}>
+            <div style={{ padding: "12px 16px", background: "color-mix(in srgb, var(--destructive) 7%, var(--card))", border: "1px solid color-mix(in srgb, var(--destructive) 45%, var(--card))", borderRadius: 8, fontSize: 12, color: "var(--destructive)" }}>
               ⚠ Maintenance mode is ON — the storefront shows a maintenance message.
             </div>
           )}
@@ -133,13 +133,13 @@ export function OffersView() {
       {loading ? <EmptyState msg="Loading…" /> : offers?.length === 0 ? <EmptyState msg="No offers configured." /> : (
         <div>
           {offers.map((o: any, i: number) => (
-            <div key={o.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < offers.length - 1 ? "1px solid #f5f3f8" : "none" }}>
+            <div key={o.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < offers.length - 1 ? "1px solid var(--muted)" : "none" }}>
               <StatusDot status={o.status} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#171420" }}>{o.name}</div>
-                <div style={{ fontSize: 11, color: "#9b97a8", marginTop: 2 }}>Code: {o.code} · {o.offer_type} · {o.value}% off</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>{o.name}</div>
+                <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>Code: {o.code} · {o.offer_type} · {o.value}% off</div>
               </div>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: o.status === "active" ? "#007c7d" : "#9b97a8" }}>{o.status}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: o.status === "active" ? "var(--primary)" : "var(--muted-foreground)" }}>{o.status}</div>
             </div>
           ))}
         </div>
@@ -163,14 +163,14 @@ export function DesignTokensView() {
             if (catTokens.length === 0) return null;
             return (
               <div key={cat} style={{ marginBottom: 24 }}>
-                <h3 style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".12em", color: "#706d7c", marginBottom: 10 }}>{cat}</h3>
+                <h3 style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".12em", color: "var(--muted-foreground)", marginBottom: 10 }}>{cat}</h3>
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {catTokens.map((t: any) => (
-                    <div key={t.id} style={{ padding: "10px 14px", border: "1px solid #e9e6f0", borderRadius: 8, display: "flex", alignItems: "center", gap: 10 }}>
-                      {t.category === "color" && <div style={{ width: 20, height: 20, borderRadius: 4, background: t.token_value, border: "1px solid #e9e6f0" }} />}
+                    <div key={t.id} style={{ padding: "10px 14px", border: "1px solid var(--border)", borderRadius: 8, display: "flex", alignItems: "center", gap: 10 }}>
+                      {t.category === "color" && <div style={{ width: 20, height: 20, borderRadius: 4, background: t.token_value, border: "1px solid var(--border)" }} />}
                       <div>
-                        <div style={{ fontSize: 11, fontWeight: 600, color: "#171420" }}>{t.token_key}</div>
-                        <div style={{ fontSize: 10, color: "#9b97a8", fontFamily: "monospace" }}>{t.token_value}</div>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--foreground)" }}>{t.token_key}</div>
+                        <div style={{ fontSize: 10, color: "var(--muted-foreground)", fontFamily: "monospace" }}>{t.token_value}</div>
                       </div>
                     </div>
                   ))}
@@ -194,10 +194,10 @@ export function GlobalCopyView() {
       {loading ? <EmptyState msg="Loading…" /> : copy?.length === 0 ? <EmptyState msg="No copy strings configured." /> : (
         <div>
           {copy.map((c: any, i: number) => (
-            <div key={c.id} style={{ display: "flex", gap: 16, padding: "14px 28px", borderBottom: i < copy.length - 1 ? "1px solid #f5f3f8" : "none" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#007c7d", minWidth: 160, fontFamily: "monospace" }}>{c.copy_key}</div>
-              <div style={{ flex: 1, fontSize: 12, color: "#171420" }}>{c.copy_value}</div>
-              <div style={{ fontSize: 10, color: "#9b97a8" }}>{c.locale}</div>
+            <div key={c.id} style={{ display: "flex", gap: 16, padding: "14px 28px", borderBottom: i < copy.length - 1 ? "1px solid var(--muted)" : "none" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--primary)", minWidth: 160, fontFamily: "monospace" }}>{c.copy_key}</div>
+              <div style={{ flex: 1, fontSize: 12, color: "var(--foreground)" }}>{c.copy_value}</div>
+              <div style={{ fontSize: 10, color: "var(--muted-foreground)" }}>{c.locale}</div>
             </div>
           ))}
         </div>
@@ -216,11 +216,11 @@ export function RedirectsView() {
       {loading ? <EmptyState msg="Loading…" /> : redirects?.length === 0 ? <EmptyState msg="No redirects configured." /> : (
         <div>
           {redirects.map((r: any, i: number) => (
-            <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 28px", borderBottom: i < redirects.length - 1 ? "1px solid #f5f3f8" : "none" }}>
-              <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: "#f0fafa", color: "#007c7d" }}>{r.status_code}</span>
-              <span style={{ fontSize: 12, color: "#514d70" }}>{r.from_url}</span>
-              <ExternalLink size={12} style={{ color: "#9b97a8" }} />
-              <span style={{ fontSize: 12, color: "#171420", fontWeight: 600 }}>{r.to_url}</span>
+            <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 28px", borderBottom: i < redirects.length - 1 ? "1px solid var(--muted)" : "none" }}>
+              <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: "var(--accent)", color: "var(--primary)" }}>{r.status_code}</span>
+              <span style={{ fontSize: 12, color: "var(--foreground)" }}>{r.from_url}</span>
+              <ExternalLink size={12} style={{ color: "var(--muted-foreground)" }} />
+              <span style={{ fontSize: 12, color: "var(--foreground)", fontWeight: 600 }}>{r.to_url}</span>
             </div>
           ))}
         </div>
@@ -239,11 +239,11 @@ export function AuditLogView() {
       {loading ? <EmptyState msg="Loading…" /> : entries?.length === 0 ? <EmptyState msg="No audit events yet." /> : (
         <div style={{ maxHeight: 500, overflowY: "auto" }}>
           {entries.map((e: any, i: number) => (
-            <div key={e.id} style={{ display: "flex", gap: 14, padding: "12px 28px", borderBottom: i < entries.length - 1 ? "1px solid #f5f3f8" : "none" }}>
-              <div style={{ fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: "#f7f5fb", color: "#514d70", minWidth: 70, textAlign: "center" }}>{e.action}</div>
+            <div key={e.id} style={{ display: "flex", gap: 14, padding: "12px 28px", borderBottom: i < entries.length - 1 ? "1px solid var(--muted)" : "none" }}>
+              <div style={{ fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 4, background: "var(--muted)", color: "var(--foreground)", minWidth: 70, textAlign: "center" }}>{e.action}</div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: "#171420" }}>{e.entity}{e.entity_id ? `: ${e.entity_id.slice(0, 8)}` : ""}</div>
-                <div style={{ fontSize: 10, color: "#9b97a8", marginTop: 2 }}>{e.user_id || "system"} · {e.ip_address || "—"} · {new Date(e.created_at).toLocaleString()}</div>
+                <div style={{ fontSize: 12, color: "var(--foreground)" }}>{e.entity}{e.entity_id ? `: ${e.entity_id.slice(0, 8)}` : ""}</div>
+                <div style={{ fontSize: 10, color: "var(--muted-foreground)", marginTop: 2 }}>{e.user_id || "system"} · {e.ip_address || "—"} · {new Date(e.created_at).toLocaleString()}</div>
               </div>
             </div>
           ))}
@@ -263,13 +263,13 @@ export function CampaignsView() {
       {loading ? <EmptyState msg="Loading…" /> : campaigns?.length === 0 ? <EmptyState msg="No campaigns configured." /> : (
         <div>
           {campaigns.map((c: any, i: number) => (
-            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < campaigns.length - 1 ? "1px solid #f5f3f8" : "none" }}>
+            <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < campaigns.length - 1 ? "1px solid var(--muted)" : "none" }}>
               <StatusDot status={c.status} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#171420" }}>{c.name}</div>
-                <div style={{ fontSize: 11, color: "#9b97a8", marginTop: 2 }}>{c.campaign_type} · {c.content_block_ids?.length || 0} blocks · {c.start_date ? new Date(c.start_date).toLocaleDateString() : "no start"}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>{c.name}</div>
+                <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>{c.campaign_type} · {c.content_block_ids?.length || 0} blocks · {c.start_date ? new Date(c.start_date).toLocaleDateString() : "no start"}</div>
               </div>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: c.status === "active" ? "#007c7d" : "#9b97a8" }}>{c.status}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: c.status === "active" ? "var(--primary)" : "var(--muted-foreground)" }}>{c.status}</div>
             </div>
           ))}
         </div>
@@ -288,13 +288,13 @@ export function PagesView() {
       {loading ? <EmptyState msg="Loading…" /> : pages?.length === 0 ? <EmptyState msg="No pages configured. Pages are auto-registered when content blocks are placed on routes." /> : (
         <div>
           {pages.map((p: any, i: number) => (
-            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < pages.length - 1 ? "1px solid #f5f3f8" : "none" }}>
+            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 28px", borderBottom: i < pages.length - 1 ? "1px solid var(--muted)" : "none" }}>
               <StatusDot status={p.status} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "#171420" }}>{p.title}</div>
-                <div style={{ fontSize: 11, color: "#9b97a8", marginTop: 2 }}>{p.route} · {p.page_type} · {p.locale}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>{p.title}</div>
+                <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>{p.route} · {p.page_type} · {p.locale}</div>
               </div>
-              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: p.status === "published" ? "#007c7d" : "#9b97a8" }}>{p.status}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: p.status === "published" ? "var(--primary)" : "var(--muted-foreground)" }}>{p.status}</div>
             </div>
           ))}
         </div>
@@ -309,8 +309,8 @@ export function PagesView() {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "#706d7c", marginBottom: 4 }}>{label}</div>
-      <div style={{ fontSize: 13, color: "#171420", fontWeight: 600 }}>{value}</div>
+      <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--muted-foreground)", marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 13, color: "var(--foreground)", fontWeight: 600 }}>{value}</div>
     </div>
   );
 }

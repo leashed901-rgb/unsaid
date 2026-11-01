@@ -48,8 +48,8 @@ export default function WebsiteItemManager({
   const [body, setBody] = useState("");
   const [ctaLabel, setCtaLabel] = useState("");
   const [ctaHref, setCtaHref] = useState("");
-  const [bg, setBg] = useState(kind === "banner" ? "#23212b" : "#ffffff");
-  const [fg, setFg] = useState(kind === "banner" ? "#ffffff" : "#23212b");
+  const [bg, setBg] = useState(kind === "banner" ? "var(--foreground)" : "var(--card)");
+  const [fg, setFg] = useState(kind === "banner" ? "var(--card)" : "var(--foreground)");
   const [imageUrl, setImageUrl] = useState("");
   const [imageSource, setImageSource] = useState("upload");
   const [prompt, setPrompt] = useState("");
@@ -99,8 +99,8 @@ export default function WebsiteItemManager({
     setBody("");
     setCtaLabel("");
     setCtaHref("");
-    setBg(kind === "banner" ? "#23212b" : "#ffffff");
-    setFg(kind === "banner" ? "#ffffff" : "#23212b");
+    setBg(kind === "banner" ? "var(--foreground)" : "var(--card)");
+    setFg(kind === "banner" ? "var(--card)" : "var(--foreground)");
     setImageUrl("");
     setImageSource("upload");
     setPrompt("");

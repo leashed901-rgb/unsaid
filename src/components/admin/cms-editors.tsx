@@ -47,30 +47,30 @@ export function NavigationEditor() {
     setItems(newItems);
   }
 
-  if (loading) return <div style={{ padding: 40, textAlign: "center", color: "#9b97a8" }}>Loading…</div>;
+  if (loading) return <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)" }}>Loading…</div>;
 
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>Navigation Builder</h2>
-          <p style={{ fontSize: 12, color: "#706d7c", margin: "4px 0 0" }}>{menus[0]?.name || "Header Main"} · {items.length} items</p>
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>Navigation Builder</h2>
+          <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: "4px 0 0" }}>{menus[0]?.name || "Header Main"} · {items.length} items</p>
         </div>
-        <button onClick={addItem} style={{ background: "#007c7d", color: "#fff", border: 0, borderRadius: 8, padding: "10px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+        <button onClick={addItem} style={{ background: "var(--primary)", color: "var(--primary-foreground)", border: 0, borderRadius: 8, padding: "10px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
           <Plus size={14} /> Add Link
         </button>
       </div>
 
       <div style={{ padding: "16px 28px" }}>
         {items.map((item, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: i < items.length - 1 ? "1px solid #f5f3f8" : "none" }}>
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: i < items.length - 1 ? "1px solid var(--muted)" : "none" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <button onClick={() => moveItem(i, -1)} disabled={i === 0} style={{ background: "transparent", border: 0, cursor: i === 0 ? "not-allowed" : "pointer", color: "#9b97a8", opacity: i === 0 ? 0.3 : 1 }}><ChevronUp size={14} /></button>
-              <button onClick={() => moveItem(i, 1)} disabled={i === items.length - 1} style={{ background: "transparent", border: 0, cursor: i === items.length - 1 ? "not-allowed" : "pointer", color: "#9b97a8", opacity: i === items.length - 1 ? 0.3 : 1 }}><ChevronDown size={14} /></button>
+              <button onClick={() => moveItem(i, -1)} disabled={i === 0} style={{ background: "transparent", border: 0, cursor: i === 0 ? "not-allowed" : "pointer", color: "var(--muted-foreground)", opacity: i === 0 ? 0.3 : 1 }}><ChevronUp size={14} /></button>
+              <button onClick={() => moveItem(i, 1)} disabled={i === items.length - 1} style={{ background: "transparent", border: 0, cursor: i === items.length - 1 ? "not-allowed" : "pointer", color: "var(--muted-foreground)", opacity: i === items.length - 1 ? 0.3 : 1 }}><ChevronDown size={14} /></button>
             </div>
-            <input value={item.label} onChange={e => updateItem(i, "label", e.target.value)} style={{ flex: 1, padding: "8px 12px", border: "1px solid #e9e6f0", borderRadius: 6, fontSize: 13 }} />
-            <input value={item.href} onChange={e => updateItem(i, "href", e.target.value)} style={{ flex: 1, padding: "8px 12px", border: "1px solid #e9e6f0", borderRadius: 6, fontSize: 13, fontFamily: "monospace" }} />
-            <button onClick={() => removeItem(i)} style={{ background: "transparent", border: 0, color: "#c0392b", cursor: "pointer" }}><Trash2 size={14} /></button>
+            <input value={item.label} onChange={e => updateItem(i, "label", e.target.value)} style={{ flex: 1, padding: "8px 12px", border: "1px solid var(--border)", borderRadius: 6, fontSize: 13 }} />
+            <input value={item.href} onChange={e => updateItem(i, "href", e.target.value)} style={{ flex: 1, padding: "8px 12px", border: "1px solid var(--border)", borderRadius: 6, fontSize: 13, fontFamily: "monospace" }} />
+            <button onClick={() => removeItem(i)} style={{ background: "transparent", border: 0, color: "var(--destructive)", cursor: "pointer" }}><Trash2 size={14} /></button>
           </div>
         ))}
       </div>
@@ -102,28 +102,28 @@ export function DesignTokenEditor() {
 
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0" }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>Design Tokens</h2>
-        <p style={{ fontSize: 12, color: "#706d7c", margin: "4px 0 0" }}>{tokens.length} tokens in {category}</p>
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)" }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>Design Tokens</h2>
+        <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: "4px 0 0" }}>{tokens.length} tokens in {category}</p>
       </div>
 
-      <div style={{ padding: "16px 28px", borderBottom: "1px solid #e9e6f0", display: "flex", gap: 8 }}>
+      <div style={{ padding: "16px 28px", borderBottom: "1px solid var(--border)", display: "flex", gap: 8 }}>
         {categories.map(cat => (
           <button key={cat} onClick={() => setCategory(cat)} style={{
             padding: "6px 14px", borderRadius: 6, fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em",
-            border: category === cat ? "1px solid #007c7d" : "1px solid #e9e6f0", background: category === cat ? "#f0fafa" : "transparent",
-            color: category === cat ? "#007c7d" : "#706d7c", cursor: "pointer",
+            border: category === cat ? "1px solid var(--primary)" : "1px solid var(--border)", background: category === cat ? "var(--accent)" : "transparent",
+            color: category === cat ? "var(--primary)" : "var(--muted-foreground)", cursor: "pointer",
           }}>{cat}</button>
         ))}
       </div>
 
-      {loading ? <div style={{ padding: 40, textAlign: "center", color: "#9b97a8" }}>Loading…</div> : (
+      {loading ? <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)" }}>Loading…</div> : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, padding: "20px 28px" }}>
           {tokens.map((t) => (
-            <div key={t.id} style={{ padding: "14px", border: "1px solid #e9e6f0", borderRadius: 10 }}>
-              {t.category === "color" && <div style={{ width: "100%", height: 32, borderRadius: 6, background: t.token_value, marginBottom: 8, border: "1px solid #e9e6f0" }} />}
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#171420" }}>{t.token_key}</div>
-              <div style={{ fontSize: 10, color: "#9b97a8", fontFamily: "monospace", marginTop: 2 }}>{t.token_value}</div>
+            <div key={t.id} style={{ padding: "14px", border: "1px solid var(--border)", borderRadius: 10 }}>
+              {t.category === "color" && <div style={{ width: "100%", height: 32, borderRadius: 6, background: t.token_value, marginBottom: 8, border: "1px solid var(--border)" }} />}
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--foreground)" }}>{t.token_key}</div>
+              <div style={{ fontSize: 10, color: "var(--muted-foreground)", fontFamily: "monospace", marginTop: 2 }}>{t.token_value}</div>
             </div>
           ))}
         </div>
@@ -148,20 +148,20 @@ export function GlobalCopyEditor() {
 
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <div style={{ padding: "24px 28px", borderBottom: "1px solid #e9e6f0" }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#171420" }}>Global Copy & Translations</h2>
-        <p style={{ fontSize: 12, color: "#706d7c", margin: "4px 0 0" }}>{copy.length} strings · en-US</p>
+      <div style={{ padding: "24px 28px", borderBottom: "1px solid var(--border)" }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--foreground)" }}>Global Copy & Translations</h2>
+        <p style={{ fontSize: 12, color: "var(--muted-foreground)", margin: "4px 0 0" }}>{copy.length} strings · en-US</p>
       </div>
-      <div style={{ padding: "16px 28px", borderBottom: "1px solid #e9e6f0" }}>
-        <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search copy…" style={{ width: "100%", padding: "10px 14px", border: "1px solid #e9e6f0", borderRadius: 8, fontSize: 13, outline: "none" }} />
+      <div style={{ padding: "16px 28px", borderBottom: "1px solid var(--border)" }}>
+        <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search copy…" style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 13, outline: "none" }} />
       </div>
-      {loading ? <div style={{ padding: 40, textAlign: "center", color: "#9b97a8" }}>Loading…</div> : (
+      {loading ? <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)" }}>Loading…</div> : (
         <div style={{ maxHeight: 500, overflowY: "auto" }}>
           {filtered.map((c, i) => (
-            <div key={c.id} style={{ display: "flex", gap: 16, padding: "14px 28px", borderBottom: i < filtered.length - 1 ? "1px solid #f5f3f8" : "none" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#007c7d", minWidth: 180, fontFamily: "monospace" }}>{c.copy_key}</div>
-              <div style={{ flex: 1, fontSize: 12, color: "#171420" }}>{c.copy_value}</div>
-              <div style={{ fontSize: 10, color: "#9b97a8" }}>{c.status}</div>
+            <div key={c.id} style={{ display: "flex", gap: 16, padding: "14px 28px", borderBottom: i < filtered.length - 1 ? "1px solid var(--muted)" : "none" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--primary)", minWidth: 180, fontFamily: "monospace" }}>{c.copy_key}</div>
+              <div style={{ flex: 1, fontSize: 12, color: "var(--foreground)" }}>{c.copy_value}</div>
+              <div style={{ fontSize: 10, color: "var(--muted-foreground)" }}>{c.status}</div>
             </div>
           ))}
         </div>
