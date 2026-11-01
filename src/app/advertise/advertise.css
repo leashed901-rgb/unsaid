@@ -3,7 +3,7 @@
 
 .ad-page{--ad-lavender:#eeeaff;--ad-lavender-deep:#dcd5ff;--ad-purple:#7656df;--ad-purple-dark:#5c3bc6;--ad-ink:#17151f;--ad-muted:#686477;--ad-line:#e5e1ef;--ad-paper:#faf9ff;--ad-serif:Georgia,"Times New Roman",serif;--ad-sans:Inter,Arial,Helvetica,sans-serif;background:var(--ad-paper);color:var(--ad-ink);font-family:var(--ad-sans);line-height:1.55}
 .ad-page *{box-sizing:border-box}
-.ad-page a{color:inherit;text-decoration:none}
+.ad-page a{text-decoration:none}
 
 /* HERO */
 .ad-hero{display:grid;grid-template-columns:1fr 1fr;min-height:650px;background:var(--ad-lavender)}
