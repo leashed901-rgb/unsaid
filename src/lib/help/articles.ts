@@ -938,6 +938,42 @@ HELP_ARTICLES.push(
   },
 );
 
+HELP_ARTICLES.push(
+  {
+    slug: "add-a-customer",
+    title: "Adding a customer, step by step",
+    summary: "The guided way to put a new person in your customer list — who they are, where they live, and a first note so nothing about them is forgotten.",
+    what: [
+      "Every person who buys from you lands in the customer list on their own when they check out. But people also walk in, call, or get recommended by a friend — and those people need adding by hand, or the next order has nothing to attach to.",
+      "The Add step by step guide asks one thing at a time and shows you the finished customer at the end, as proof they're really in. The plain New Customer button does the same saving in one quick form, for when you already know the shape of it.",
+    ],
+    doHere: [
+      "Add a customer with their name and a way to reach them.",
+      "Save their address so checkout and shipping never ask twice.",
+      "Leave a first note — what they're grieving, what they love, what they asked you to check on.",
+      "Set a follow-up date so they don't slip away quietly.",
+    ],
+    tasks: [
+      {
+        title: "Add a customer with the guide",
+        steps: [
+          "Go to CRM → Customers and press “Add step by step”, next to New Customer.",
+          "Step 1 — Who they are: their first name, and an email or a phone number (you need at least one way to reach them).",
+          "Step 2 — Where they live: optional, but worth having. Press Continue either way.",
+          "Step 3 — A first note: anything worth remembering, plus a follow-up date if they asked you to check back. Then press “Add this customer”.",
+          "The last screen shows the customer as they now exist in your list — that's your proof. “Open their profile” takes you straight to them.",
+        ],
+      },
+    ],
+    ifWrong: [
+      "The Continue button won't light up on Step 1? A first name and at least one of email or phone are required — the note under the form says which is missing.",
+      "You added someone twice? Don't delete anything — open one of the profiles and keep the one with the note and address on it; duplicates from checkout merge by email on their own.",
+      "The note didn't save? The customer themselves is safe — open their profile, go to Notes & Activity, and add the note there.",
+    ],
+    keywords: "add new customer step by step guide wizard crm directory first note follow up address",
+  },
+);
+
 export function getArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((a) => a.slug === slug);
 }
