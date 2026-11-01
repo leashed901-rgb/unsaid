@@ -328,7 +328,7 @@ export default async function CatalogAdminPage({
                       <Link
                         className={primaryBtn}
                         data-tip="Open this product in the Design Studio with it already picked, ready to design on."
-                        href={`/admin/studio?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
+                        href={`/admin/studio/new-design?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       >
                         Design now
                       </Link>
