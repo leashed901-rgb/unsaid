@@ -181,7 +181,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "Shipping & returns", href: "/shipping-returns" },
     { label: "Track your order", href: "/track-order" },
     { label: "Size guide", href: "/size-guide" },
-    { label: "Login", href: "/login" },
   ];
   const inspirationsLinks: FooterLink[] = [
     { label: "Funeral homes", href: "/funeral-homes" },
