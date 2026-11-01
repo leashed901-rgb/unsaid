@@ -30,6 +30,16 @@ export function SignupForm({ next }: { next: string }) {
           <form action={formAction}>
             <input type="hidden" name="next" value={next} />
             <div className="auth-field">
+              <label htmlFor="name">Your name</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="What should we call you?"
+              />
+            </div>
+            <div className="auth-field">
               <label htmlFor="email">Email</label>
               <input
                 id="email"

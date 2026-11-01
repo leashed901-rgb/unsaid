@@ -200,15 +200,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   // Admin routes and the marketplace are standalone workspaces — no storefront
   // chrome. The marketplace has its own sidebar + topbar (see marketplace.css)
   // copied verbatim from the user's HTML mockup. The auth pages (login,
-  // signup, and the /advertise advertiser door) likewise render bare, in
-  // the AuthShell pattern.
+  // signup, and the /advertise/get-started onboarding) likewise render bare,
+  // in the AuthShell pattern. /advertise itself is now a public landing page
+  // and gets the full storefront chrome.
   // (pathname is declared above, with the other hooks.)
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/ads") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
-    pathname.startsWith("/advertise") ||
+    pathname.startsWith("/advertise/get-started") ||
     pathname.startsWith("/auth/")
   ) {
     return <>{children}</>;

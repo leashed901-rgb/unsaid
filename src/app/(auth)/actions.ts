@@ -45,6 +45,7 @@ export async function signUp(
 ): Promise<AuthResult> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
   const next = String(formData.get("next") ?? "/admin") || "/admin";
 
   if (!email || !password) {
@@ -54,12 +55,15 @@ export async function signUp(
     return { error: "Password must be at least 8 characters." };
   }
 
+  const displayName = name || email.split("@")[0];
+
   const supabase = await createAuthClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       emailRedirectTo: `${process.env.NEXTAUTH_URL ?? ""}/auth/callback?next=${encodeURIComponent(next)}`,
+      data: { display_name: displayName },
     },
   });
 
@@ -77,7 +81,7 @@ export async function signUp(
         {
           id: data.user.id,
           email: data.user.email ?? email,
-          display_name: email.split("@")[0],
+          display_name: displayName,
         },
         { onConflict: "id" }
       );
