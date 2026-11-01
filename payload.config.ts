@@ -60,11 +60,10 @@ export default buildConfig({
 
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.UNSAID_DATABASE_URL,
-      // Fix the Supabase pooler hostname (stale naming)
-      ...(process.env.UNSAID_DATABASE_URL?.includes("useast-1")
-        ? {}
-        : {}),
+      // Fix the Supabase pooler hostname: stale naming "aws-0-useast-1" doesn't
+      // resolve; the correct hostname is "aws-0-us-east-1" (with hyphens).
+      // Same correction as src/lib/pg.ts.
+      connectionString: (process.env.UNSAID_DATABASE_URL || "").replace("useast-1", "us-east-1"),
     },
     // CRITICAL: push=false means Payload will NOT alter the existing schema.
     // The 68 payload.* tables were created by a previous installation and
