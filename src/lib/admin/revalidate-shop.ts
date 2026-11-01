@@ -17,8 +17,8 @@ export function revalidateShop(): void {
   // tags first so a delete is visible in the same request: "catalog"
   // covers the shop fetchers and the PDP loader, "home-featured" the
   // home page rail.
-  revalidateTag("catalog")
-  revalidateTag("home-featured")
+  revalidateTag("catalog", { expire: 0 })
+  revalidateTag("home-featured", { expire: 0 })
   // Home page may surface featured products / category tiles.
   revalidatePath("/")
   // The shop index + canonical category PLP routes (`/shop/dog`,
