@@ -372,7 +372,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Link href={siteSettings?.privacyPolicyUrl ?? "/help/privacy"}>Privacy</Link>
             <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
             <Link href="/help/accessibility">Accessibility</Link>
-            <Link href="/sitemap">Sitemap</Link>
+            <Link href="/sitemap">Site directory</Link>
+            <Link href="/sitemap.xml">XML map</Link>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PREFERENCES_EVENT))}

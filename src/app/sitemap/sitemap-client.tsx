@@ -1,55 +1,112 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { findNodePathByName, taxonomy, type TaxonomyNode } from "@/lib/taxonomy";
-import { productSlug } from "@/lib/product-slug";
+import { taxonomy, findNodePathByName, type TaxonomyNode } from "@/lib/taxonomy";
 import { helpArticles, ourWorldArticles, relationships } from "@/lib/catalog";
+import "./sitemap-directory.css";
 
-// Only relationships that exist in the taxonomy get a sitemap link —
-// the lib/catalog list still describes "Ride or Die", but no such
-// category exists in the taxonomy or the DB, so its page 404'd.
+// Only relationships that exist in the taxonomy get a sitemap link.
 const relationshipChain = findNodePathByName("Relationships");
 const relationshipSlugs = new Set(
   (relationshipChain?.[relationshipChain.length - 1]?.children ?? []).map((c) => c.slug),
 );
 
-// The non-shop pages of the store, from the app's own route data.
-const PAGE_LINKS: { label: string; href: string }[] = [
-  { label: "Home", href: "/" },
-  { label: "Shop all products", href: "/shop" },
-  { label: "Departments", href: "/departments" },
-  { label: "UnSaid signature", href: "/signature" },
-  { label: "Your bag", href: "/cart" },
-  { label: "Your account", href: "/account" },
-  { label: "How it works", href: "/how-it-works" },
-  { label: "Gift finder", href: "/gift-finder" },
-  { label: "Guides & stories", href: "/guides-stories" },
-  { label: "KinnectAI", href: "/kinnectai" },
-  { label: "Our story", href: "/our-story" },
-  { label: "Corporate gifting", href: "/corporate-gifting" },
-  { label: "Funeral homes", href: "/funeral-homes" },
-  { label: "Senior living", href: "/senior-living" },
-  { label: "Schools & hospitals", href: "/schools-hospitals" },
-  { label: "Wedding planners", href: "/wedding-planners" },
-  { label: "Shipping & returns", href: "/shipping-returns" },
-  { label: "Size guide", href: "/size-guide" },
-  { label: "Track your order", href: "/track-order" },
-  { label: "Contact us", href: "/contact" },
-  { label: "Help & care", href: "/help" },
-  ...helpArticles.map((a) => ({ label: `Help — ${a.title}`, href: `/help/${a.slug}` })),
-  { label: "Relationships", href: "/relationships" },
-  ...relationships
-    .filter((r) => relationshipSlugs.has(r.slug))
-    .map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
-  { label: "Our world", href: "/our-world" },
-  ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
-];
+type SimpleLink = { label: string; href: string };
+type CardGroup = {
+  title: string;
+  subtitle: string;
+  links: SimpleLink[];
+};
 
-// Sitemap explorer — 3-column card grid (Portal-style), UnSaid palette.
-// Each card = a department with its sub-tree of links. A search filter
-// prunes the tree across all levels.
+// Site pages grouped into themed directory cards (real routes only).
+function buildSitePageGroups(collections: { name: string; slug: string }[]): CardGroup[] {
+  const relationshipLinks: SimpleLink[] = [
+    { label: "Relationships", href: "/relationships" },
+    ...relationships
+      .filter((r) => relationshipSlugs.has(r.slug))
+      .map((r) => ({ label: r.name, href: `/relationships/${r.slug}` })),
+  ];
+
+  const ourWorldLinks: SimpleLink[] = [
+    { label: "Our world", href: "/our-world" },
+    ...ourWorldArticles.map((a) => ({ label: a.eyebrow, href: `/our-world/${a.slug}` })),
+  ];
+
+  const helpLinks: SimpleLink[] = [
+    { label: "Contact us", href: "/contact" },
+    { label: "Help & care", href: "/help" },
+    ...helpArticles.map((a) => ({ label: `Help — ${a.title}`, href: `/help/${a.slug}` })),
+    { label: "Shipping & returns", href: "/shipping-returns" },
+    { label: "Size guide", href: "/size-guide" },
+    { label: "Track your order", href: "/track-order" },
+  ];
+
+  const collectionLinks: SimpleLink[] = [
+    { label: "All collections", href: "/collections" },
+    ...collections.map((c) => ({ label: c.name, href: `/collections/${c.slug}` })),
+  ];
+
+  return [
+    {
+      title: "Main navigation",
+      subtitle: `Store · ${8} links`,
+      links: [
+        { label: "Home", href: "/" },
+        { label: "Shop all products", href: "/shop" },
+        { label: "Departments", href: "/departments" },
+        { label: "UnSaid signature", href: "/signature" },
+        { label: "Gift cards", href: "/gift-cards" },
+        { label: "Marketplace", href: "/marketplace" },
+        { label: "Your bag", href: "/cart" },
+        { label: "Your account", href: "/account" },
+      ],
+    },
+    {
+      title: "Discovery",
+      subtitle: "Brand and shopping · 6 links",
+      links: [
+        { label: "How it works", href: "/how-it-works" },
+        { label: "Gift finder", href: "/gift-finder" },
+        { label: "Guides & stories", href: "/guides-stories" },
+        { label: "KinnectAI", href: "/kinnectai" },
+        { label: "Our story", href: "/our-story" },
+        { label: "Corporate gifting", href: "/corporate-gifting" },
+      ],
+    },
+    {
+      title: "Inspirations",
+      subtitle: "Gifting by occasion · 4 links",
+      links: [
+        { label: "Funeral homes", href: "/funeral-homes" },
+        { label: "Senior living", href: "/senior-living" },
+        { label: "Schools & hospitals", href: "/schools-hospitals" },
+        { label: "Wedding planners", href: "/wedding-planners" },
+      ],
+    },
+    {
+      title: "Relationships",
+      subtitle: `Shop by relationship · ${relationshipLinks.length} links`,
+      links: relationshipLinks,
+    },
+    {
+      title: "Our world",
+      subtitle: `Stories and guides · ${ourWorldLinks.length} links`,
+      links: ourWorldLinks,
+    },
+    {
+      title: "Collections",
+      subtitle: `Featured collections · ${collectionLinks.length} links`,
+      links: collectionLinks,
+    },
+    {
+      title: "Help & care",
+      subtitle: `Customer information · ${helpLinks.length} links`,
+      links: helpLinks,
+    },
+  ];
+}
 
 function countNodes(node: TaxonomyNode): number {
   let n = 1;
@@ -57,140 +114,80 @@ function countNodes(node: TaxonomyNode): number {
   return n;
 }
 
-function matchesQuery(node: TaxonomyNode, q: string): boolean {
-  if (!q) return true;
-  if (node.name.toLowerCase().includes(q)) return true;
-  return node.children.some((c) => matchesQuery(c, q));
-}
-
-function filterTree(node: TaxonomyNode, q: string): TaxonomyNode | null {
-  if (!q) return node;
-  const nameMatch = node.name.toLowerCase().includes(q);
-  const kids = node.children
-    .map((c) => filterTree(c, q))
-    .filter((c): c is TaxonomyNode => c !== null);
-  if (nameMatch || kids.length > 0) {
-    return { ...node, children: nameMatch ? node.children : kids };
-  }
-  return null;
-}
-
-// Products nested under their own category — the hierarchy is
-// department, then category, then product, never a flat product list.
-// Products load on demand from the same /api/products endpoint the
-// shop grid uses (same static-to-DB mapping), 32 at a time, with a
-// "view all" link to the category page when there are more.
-function CategoryProducts({ path }: { path: string }) {
-  const [open, setOpen] = useState(false);
-  const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
-  const [total, setTotal] = useState<number | null>(null);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  const load = async (nextPage: number) => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const res = await fetch(`/api/products?path=${encodeURIComponent(path)}&page=${nextPage}&perPage=32`);
-      const data = await res.json();
-      setProducts((prev) => (nextPage === 1 ? data.products ?? [] : [...prev, ...(data.products ?? [])]));
-      setTotal(typeof data.total === "number" ? data.total : null);
-      setPage(nextPage);
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const toggle = () => {
-    if (!open && products.length === 0 && total === null) void load(1);
-    setOpen(!open);
-  };
-
+// Recursive category tree inside a department card.
+function CategoryTree({ node, pathPrefix, depth }: { node: TaxonomyNode; pathPrefix: string; depth: number }) {
   return (
-    <div style={{ marginLeft: 14 }}>
-      <button
-        type="button"
-        onClick={toggle}
-        style={{
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          color: "var(--accent)",
-          font: "inherit",
-          fontSize: 13,
-          padding: "2px 0",
-          textAlign: "left",
-        }}
-      >
-        {open ? "▾" : "▸"} Products{total !== null ? ` (${total})` : ""}
-      </button>
-      {open && (
-        <div style={{ marginLeft: 14 }}>
-          {loading && products.length === 0 && <div style={{ fontSize: 13, color: "#79727f" }}>Loading…</div>}
-          {failed && <div style={{ fontSize: 13, color: "#79727f" }}>Products could not be loaded.</div>}
-          {products.map((p) => (
-            <div key={p.id}>
-              <Link href={`/product/${productSlug(p.name, p.id)}`} className="sub">
-                {p.name}
+    <ul className={depth === 0 ? "sd-category-list" : "sd-category-children"}>
+      {node.children.map((child) => {
+        const childPath = pathPrefix ? `${pathPrefix}/${child.slug}` : child.slug;
+        const hasChildren = child.children.length > 0;
+        if (!hasChildren) {
+          return (
+            <li className="sd-category" key={child.slug + child.name}>
+              <Link className="sd-category-link" href={`/shop/${childPath}`}>
+                <span>{child.name}</span>
+                {child.count > 0 && <span className="sd-product-count">({child.count})</span>}
               </Link>
-            </div>
-          ))}
-          {total !== null && total > products.length && (
-            <div>
-              <button
-                type="button"
-                onClick={() => void load(page + 1)}
-                disabled={loading}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "var(--accent)",
-                  font: "inherit",
-                  fontSize: 13,
-                  padding: "2px 0",
-                  textAlign: "left",
-                }}
-              >
-                {loading ? "Loading…" : `Load more products (${products.length} of ${total})`}
-              </button>
-              {" · "}
-              <Link href={`/shop/${path}`} className="sub">
-                View all {total} in this category
-              </Link>
-            </div>
-          )}
-          {total === 0 && !loading && (
-            <div style={{ fontSize: 13, color: "#79727f" }}>
-              No products here yet — <Link href={`/shop/${path}`}>open the category page</Link>.
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+            </li>
+          );
+        }
+        return (
+          <li className="sd-category" key={child.slug + child.name}>
+            <details className="sd-category-details">
+              <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 0 }}>
+                <span className="sd-chevron" />
+                <Link className="sd-category-link" href={`/shop/${childPath}`}>
+                  <span>{child.name}</span>
+                  {child.count > 0 && <span className="sd-product-count">({child.count})</span>}
+                </Link>
+              </summary>
+              <CategoryTree node={child} pathPrefix={childPath} depth={depth + 1} />
+            </details>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-function SubTree({ node, pathPrefix, depth }: { node: TaxonomyNode; pathPrefix: string; depth: number }) {
+// A single directory card (expandable details with links).
+function DirectoryCard({
+  index,
+  group,
+  searchMatch,
+}: {
+  index: number;
+  group: CardGroup;
+  searchMatch: boolean;
+}) {
+  const idx = String(index + 1).padStart(2, "0");
   return (
-    <>
-      {node.children.map((child) => {
-        const childPath = pathPrefix ? `${pathPrefix}/${child.slug}` : child.slug;
-        return (
-          <div key={child.slug + child.name}>
-            <Link href={`/shop/${childPath}`} className={depth > 0 ? "sub" : ""}>
-              {child.name}
-              {child.count > 0 && <span style={{ color: "#bbb7c3", marginLeft: 6 }}>({child.count})</span>}
-            </Link>
-            <CategoryProducts path={childPath} />
-            {child.children.length > 0 && <SubTree node={child} pathPrefix={childPath} depth={depth + 1} />}
-          </div>
-        );
-      })}
-    </>
+    <article className={`sd-card${searchMatch ? "" : " sd-hidden"}`}>
+      <details className="sd-details">
+        <summary className="sd-card-summary">
+          <span className="sd-card-index">
+            <span className="sd-index-rule" />
+          </span>
+          <span className="sd-card-heading">
+            <span className="sd-card-title">{group.title}</span>
+            <span className="sd-card-subtitle">{group.subtitle}</span>
+          </span>
+          <span className="sd-card-action" aria-hidden="true" />
+        </summary>
+        <div className="sd-card-content">
+          <ul className="sd-simple-links">
+            {group.links.map((l) => (
+              <li key={l.href + l.label}>
+                <Link href={l.href}>
+                  <span>{l.label}</span>
+                  <span className="sd-link-arrow" aria-hidden="true">↗</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    </article>
   );
 }
 
@@ -201,87 +198,132 @@ export function SitemapExplorer({
 }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
+  const groups = useMemo(() => buildSitePageGroups(collections), [collections]);
 
-  const filtered = useMemo(() => {
+  // Refs to all card detail elements — used to auto-expand on search.
+  const cardRefs = useRef<(HTMLDetailsElement | null)[]>([]);
+
+  const filteredGroups = useMemo(() => {
+    if (!q) return groups;
+    return groups
+      .map((g) => ({
+        ...g,
+        links: g.links.filter(
+          (l) => l.label.toLowerCase().includes(q) || l.href.toLowerCase().includes(q),
+        ),
+      }))
+      .filter((g) => g.links.length > 0 || g.title.toLowerCase().includes(q));
+  }, [q, groups]);
+
+  const filteredDepts = useMemo(() => {
     if (!q) return taxonomy;
-    return taxonomy
-      .map((dept) => filterTree(dept, q))
-      .filter((d): d is TaxonomyNode => d !== null);
+    const matchDept = (node: TaxonomyNode): boolean => {
+      if (node.name.toLowerCase().includes(q)) return true;
+      return node.children.some(matchDept);
+    };
+    return taxonomy.filter(matchDept);
   }, [q]);
 
-  const totalCount = useMemo(() => taxonomy.reduce((s, d) => s + countNodes(d), 0), []);
+  const totalLinks = useMemo(
+    () => groups.reduce((s, g) => s + g.links.length, 0) + taxonomy.reduce((s, d) => s + countNodes(d), 0),
+    [groups],
+  );
+
+  // Auto-expand all cards when searching; collapse when cleared.
+  useEffect(() => {
+    cardRefs.current.forEach((el) => {
+      if (el) el.open = !!q;
+    });
+  }, [q]);
 
   return (
-    <main className="sitemap-main">
-      <div className="sitemap-head">
-        <h1>Sitemap</h1>
-        <p>Every department, category, and product on UnSaid — {totalCount} category pages in total. Open a category&apos;s Products list to see its products nested under it.</p>
-      </div>
-
-      <div className="sitemap-search">
-        <Search size={20} style={{ color: "var(--accent)", flexShrink: 0 }} />
-        <input
-          type="text"
-          placeholder="Search the sitemap…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <span className="count">{filtered.length} / {taxonomy.length} DEPTS</span>
-      </div>
-
-      {!q && (
-        <div className="sitemap-grid" style={{ marginBottom: 22 }}>
-          <div className="sitemap-card">
-            <div className="sitemap-card-head">
-              <h2>Pages</h2>
-              <span className="badge">{PAGE_LINKS.length} PAGES</span>
-            </div>
-            <div className="sitemap-card-body">
-              {PAGE_LINKS.map((l) => (
-                <div key={l.href + l.label}>
-                  <Link href={l.href}>{l.label}</Link>
-                </div>
-              ))}
-            </div>
+    <div className="sd-page">
+      <main className="sd-main">
+        {/* INTRO */}
+        <section className="sd-intro">
+          <div>
+            <p className="sd-kicker">UnSaid Memories</p>
+            <h1>Site directory</h1>
           </div>
-          {collections.length > 0 && (
-            <div className="sitemap-card">
-              <div className="sitemap-card-head">
-                <h2>Collections</h2>
-                <span className="badge">{collections.length} COLLECTIONS</span>
-              </div>
-              <div className="sitemap-card-body">
-                {collections.map((c) => (
-                  <div key={c.slug}>
-                    <Link href={`/collections/${c.slug}`}>{c.name}</Link>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+          <span className="sd-meta">{totalLinks} pages across {groups.length} groups + {taxonomy.length} departments</span>
+        </section>
 
-      {filtered.length === 0 ? (
-        <div className="sitemap-empty">
-          No pages match “{query}”.
+        {/* SEARCH */}
+        <div className="sd-tools">
+          <div className="sd-search-wrap">
+            <Search className="sd-search-icon" size={16} />
+            <input
+              className="sd-search"
+              type="text"
+              placeholder="Search the site directory…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search the site directory"
+            />
+          </div>
+          <span className="sd-result-count">
+            {q ? `${filteredGroups.length} + ${filteredDepts.length} sections` : "All pages"}
+          </span>
         </div>
-      ) : (
-        <div className="sitemap-grid">
-          {filtered.map((dept) => (
-            <div key={dept.slug + dept.name} className="sitemap-card">
-              <div className="sitemap-card-head">
-                <Link href={`/shop/${dept.slug}`}><h2>{dept.name}</h2></Link>
-                <span className="badge">{countNodes(dept)} PAGES</span>
-              </div>
-              <div className="sitemap-card-body">
-                <CategoryProducts path={dept.slug} />
-                <SubTree node={dept} pathPrefix={dept.slug} depth={0} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </main>
+
+        {/* SITE PAGES GROUP */}
+        <section className="sd-group-block" aria-labelledby="site-pages-heading">
+          <div className="sd-group-heading">
+            <h2 id="site-pages-heading">Site pages</h2>
+            <span className="sd-rule" />
+          </div>
+          <div className="sd-grid">
+            {filteredGroups.map((g, i) => (
+              <DirectoryCard key={g.title} index={i} group={g} searchMatch />
+            ))}
+          </div>
+        </section>
+
+        {/* DEPARTMENTS GROUP */}
+        <section className="sd-group-block sd-department-block" aria-labelledby="departments-heading">
+          <div className="sd-group-heading">
+            <h2 id="departments-heading">Departments</h2>
+            <span className="sd-rule" />
+          </div>
+          <div className="sd-grid">
+            {filteredDepts.map((dept, i) => {
+              const idx = String(i + 1).padStart(2, "0");
+              const childCount = countNodes(dept);
+              return (
+                <article className="sd-card" key={dept.slug + dept.name}>
+                  <details className="sd-details">
+                    <summary className="sd-card-summary">
+                      <span className="sd-card-index">
+                        <span className="sd-index-rule" />
+                      </span>
+                      <span className="sd-card-heading">
+                        <Link href={`/shop/${dept.slug}`}><span className="sd-card-title">{dept.name}</span></Link>
+                        <span className="sd-card-subtitle">Shop department · {childCount} categories</span>
+                      </span>
+                      <span className="sd-card-action" aria-hidden="true" />
+                    </summary>
+                    <div className="sd-card-content">
+                      <CategoryTree node={dept} pathPrefix={dept.slug} depth={0} />
+                    </div>
+                  </details>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {filteredGroups.length === 0 && filteredDepts.length === 0 && (
+          <div className="sd-empty sd-show">No matching pages for &ldquo;{query}&rdquo;.</div>
+        )}
+
+        {/* FOOTER — links to the XML sitemap */}
+        <footer className="sd-footer">
+          <span>© 2026 <strong>UnSaid</strong> · Site directory</span>
+          <span>
+            <Link href="/sitemap.xml">Site directory XML map ↗</Link>
+          </span>
+        </footer>
+      </main>
+    </div>
   );
 }
