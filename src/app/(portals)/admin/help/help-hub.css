@@ -95,3 +95,22 @@
 .hlp .feature.primary { background: #fff; border-color: #bfe0db; }
 .hlp .wizard-overlay { position: fixed; }
 .hlp a.path-link { text-decoration: none; color: inherit; display: flex; }
+
+/* ── Collision shield (2026-11-01) ─────────────────────────────────
+   Root cause of the "blank Help Center": the storefront stylesheet
+   (src/app/globals.css, loaded on every route) defines BARE global
+   rules for the generic class names this component uses:
+     .hero { aspect-ratio:16/9; width:100%; position:relative;
+             overflow:hidden; color:#fff }
+     .hero h1 { font-family:var(--serif); font-size:clamp(64px,…) }
+     .search-results { display:flex; max-height:60vh; … }
+   The scoped .hlp rules win only the properties they declare, so the
+   globals leaked aspect-ratio + white text into this hero: it
+   rendered as a ~700px white box with white text — a blank page with
+   the content pushed a full screen down. The article pages use
+   help-* prefixed classes, which is why they were never affected.
+   These resets close the leak without changing the component's
+   design: same markup, same scoped rules, globals neutralized. */
+.hlp .hero { aspect-ratio: auto; width: auto; height: auto; position: static; overflow: visible; color: inherit; }
+.hlp .hero h1 { font-family: inherit; font-weight: 700; }
+.hlp .search-results { flex-direction: initial; max-height: none; }
