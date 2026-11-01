@@ -8,6 +8,14 @@ const CUSTOMER_FIELDS: ModalField[] = [
   { name: "email", label: "Email", placeholder: "name@company.com", required: true },
   { name: "phone", label: "Phone", placeholder: "Phone number" },
   { name: "company_name", label: "Company", placeholder: "Company or organization" },
+  // crm_customers requires these four with NO database defaults (a bare
+  // create 502s without them — proven against production 2026-11-01).
+  // Selects pre-fill their first option, matching the CRM's own form
+  // defaults: individual / new_customer / healthy / US.
+  { name: "customer_type", label: "Customer type", type: "select", options: ["individual", "business", "breeder", "rescue", "referral_partner", "staff", "other"] },
+  { name: "lifecycle_stage", label: "Lifecycle stage", type: "select", options: ["new_customer", "new_lead", "active", "vip", "returning", "lapsed", "at_risk", "lost"] },
+  { name: "lifecycle_status", label: "Health", type: "select", options: ["healthy", "at_risk", "inactive"] },
+  { name: "country", label: "Country", type: "select", options: ["US", "CA", "MX", "GB", "IE", "AU", "NZ"] },
 ];
 import "../support.css";
 
