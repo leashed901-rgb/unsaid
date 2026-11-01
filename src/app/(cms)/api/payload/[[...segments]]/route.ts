@@ -10,17 +10,12 @@ import {
   REST_PUT,
 } from "@payloadcms/next/routes";
 
-// @ts-ignore — Payload REST handlers return typed functions that don't
-// match Next.js 16's RouteHandlerConfig constraint. This is a known
-// type compatibility issue between Payload 3.92.1 and Next.js 16.
-export const GET = REST_GET(config);
-// @ts-ignore
-export const POST = REST_POST(config);
-// @ts-ignore
-export const DELETE = REST_DELETE(config);
-// @ts-ignore
-export const PATCH = REST_PATCH(config);
-// @ts-ignore
-export const PUT = REST_PUT(config);
-// @ts-ignore
-export const OPTIONS = REST_OPTIONS(config);
+// Cast to any — Payload REST handlers return typed functions that don't
+// match Next.js 16's RouteHandlerConfig constraint. This is a known type
+// compatibility issue between Payload 3.92.1 and Next.js 16.
+export const GET = REST_GET(config) as any;
+export const POST = REST_POST(config) as any;
+export const DELETE = REST_DELETE(config) as any;
+export const PATCH = REST_PATCH(config) as any;
+export const PUT = REST_PUT(config) as any;
+export const OPTIONS = REST_OPTIONS(config) as any;
