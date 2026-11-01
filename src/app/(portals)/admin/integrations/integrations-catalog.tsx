@@ -153,6 +153,7 @@ export default function IntegrationsCatalog({ services, initialStatuses, supplie
           </div>
           <div className="heading-actions">
             <button className="btn" onClick={() => window.location.reload()}>↻ Refresh status</button>
+            <Link className="btn" href="/admin/integrations/connect" data-tip="The guided way to connect a service — one step at a time, with a live test at the end so you know it worked.">Guided setup</Link>
             <button className="btn primary" onClick={() => document.querySelector<HTMLInputElement>(".intg .search")?.focus()}>＋ Add integration</button>
           </div>
         </div>
