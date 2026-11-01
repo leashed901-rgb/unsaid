@@ -128,7 +128,7 @@ export default async function InventoryPage({
               const low = r.rule && Number(r.on_hand) <= Number(r.rule.reorder_point);
               const catalogId = r.variant?.product_id ? designByVariantProduct.get(String(r.variant.product_id)) : undefined;
               const designHref = catalogId
-                ? `/admin/studio?catalogProduct=${encodeURIComponent(catalogId)}&name=${encodeURIComponent(r.variant?.products?.name || r.variant?.sku || "")}`
+                ? `/admin/studio/new-design?catalogProduct=${encodeURIComponent(catalogId)}&name=${encodeURIComponent(r.variant?.products?.name || r.variant?.sku || "")}`
                 : "/admin/studio";
               return (
                 <tr key={r.id}>
@@ -150,7 +150,7 @@ export default async function InventoryPage({
                   <td style={{ whiteSpace: "nowrap" }}>
                     <InventoryRowActions skuId={r.sku_id} warehouseId={r.warehouse_id} skuLabel={r.variant?.sku || ""} />
                     {" "}
-                    <a className="adm-btn adm-btn-ghost adm-btn-sm" href={designHref} data-tip="Open this product in the Design Studio, pre-picked when its catalog product resolves.">Design</a>
+                    <a className="adm-btn adm-btn-ghost adm-btn-sm" href={designHref} data-tip="Start the guided design flow with this item's product already picked — supplier, project name, and price come first, then the studio opens ready.">Design</a>
                   </td>
                 </tr>
               );
@@ -202,7 +202,7 @@ export default async function InventoryPage({
                   <td>{p.variant_count ?? "—"}</td>
                   <td>{stockByCatalog.get(String(p.id)) || "—"}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    <a className="adm-btn adm-btn-sm" href={`/admin/studio?catalogProduct=${encodeURIComponent(String(p.id))}&name=${encodeURIComponent(p.name || "")}`} data-tip="Open this product in the Design Studio with it already picked, ready to design on.">Design</a>
+                    <a className="adm-btn adm-btn-sm" href={`/admin/studio/new-design?catalogProduct=${encodeURIComponent(String(p.id))}&name=${encodeURIComponent(p.name || "")}`} data-tip="Start the guided design flow with this product already picked — choose the supplier, name the project, set the price, then the studio opens ready.">Design</a>
                   </td>
                 </tr>
               ))}
