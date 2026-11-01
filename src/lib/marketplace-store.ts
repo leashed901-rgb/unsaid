@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { addToCart, fetchCurrentCustomerId } from "./commerce/cart-client";
 
 /**
  * Quick-add product payload. Built from a SupplierProduct + its min price +
@@ -37,7 +38,7 @@ type MarketplaceState = {
   setQuantity: (n: number) => void;
   setStyle: (s: string) => void;
   toggleSaved: (id: string) => void;
-  addToBag: () => void;
+  addToBag: () => Promise<void>;
   showToast: (msg: string) => void;
   setSidebarOpen: (v: boolean) => void;
 };
@@ -70,12 +71,23 @@ export const useMarketplaceStore = create<MarketplaceState>((set, get) => ({
     }
     set({ saved });
   },
-  addToBag: () => {
+  addToBag: async () => {
     const { quickProduct, quantity } = get();
     if (!quickProduct) return;
-    set((s) => ({ cartCount: s.cartCount + quantity }));
-    get().showToast(`${quantity} × ${quickProduct.name} added to bag`);
-    set({ quickProduct: null });
+    try {
+      const customerId = await fetchCurrentCustomerId();
+      await addToCart({
+        customerId,
+        supplier_catalog_product_id: quickProduct.id,
+        quantity,
+      });
+      set((s) => ({ cartCount: s.cartCount + quantity }));
+      get().showToast(`${quantity} × ${quickProduct.name} added to bag`);
+      set({ quickProduct: null });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not add to bag.";
+      get().showToast(msg);
+    }
   },
   showToast: (msg) => {
     if (toastTimer) clearTimeout(toastTimer);

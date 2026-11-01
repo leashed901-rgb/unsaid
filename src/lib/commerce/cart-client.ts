@@ -81,6 +81,7 @@ export async function addToCart(opts: {
   customerId?: string | null;
   product_variant_id?: string | null;
   supplier_catalog_variant_id?: string | null;
+  supplier_catalog_product_id?: string | null;
   design_publication_id?: string | null;
   quantity?: number;
 }): Promise<{ cart_id: string; item: CartItemRow }> {
@@ -93,6 +94,7 @@ export async function addToCart(opts: {
         : { session_id: getCartSessionId() }),
       product_variant_id: opts.product_variant_id ?? undefined,
       supplier_catalog_variant_id: opts.supplier_catalog_variant_id ?? undefined,
+      supplier_catalog_product_id: opts.supplier_catalog_product_id ?? undefined,
       design_publication_id: opts.design_publication_id ?? undefined,
       quantity: opts.quantity ?? 1,
     }),

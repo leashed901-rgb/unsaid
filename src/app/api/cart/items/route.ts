@@ -19,20 +19,37 @@ export async function POST(req: NextRequest) {
   }
 
   const { session_id, customer_id, product_variant_id, supplier_catalog_variant_id, design_publication_id } = body;
+  const supplier_catalog_product_id = body.supplier_catalog_product_id ?? body.supplier_product_id;
   const quantity = Math.max(1, parseInt(body.quantity ?? "1", 10) || 1);
   if (!session_id && !customer_id) {
     return NextResponse.json({ error: "session_id or customer_id required" }, { status: 400 });
   }
-  if (!product_variant_id && !supplier_catalog_variant_id && !design_publication_id) {
-    return NextResponse.json({ error: "product_variant_id, supplier_catalog_variant_id, or design_publication_id required" }, { status: 400 });
+  if (!product_variant_id && !supplier_catalog_variant_id && !design_publication_id && !supplier_catalog_product_id) {
+    return NextResponse.json({ error: "product_variant_id, supplier_catalog_variant_id, supplier_catalog_product_id, or design_publication_id required" }, { status: 400 });
   }
 
   const sb = createServerClient();
 
+  // If a product ID was passed (no variant), resolve the first available variant.
+  let resolvedVariantId = supplier_catalog_variant_id;
+  if (!resolvedVariantId && !product_variant_id && !design_publication_id && supplier_catalog_product_id) {
+    const { data: firstVariant } = await sb
+      .from("supplier_catalog_variants")
+      .select("id, price_snapshot")
+      .eq("supplier_catalog_product_id", supplier_catalog_product_id)
+      .order("price_snapshot", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (!firstVariant) {
+      return NextResponse.json({ error: "no variants found for this product" }, { status: 404 });
+    }
+    resolvedVariantId = firstVariant.id;
+  }
+
   // Resolve price from DB — never trust client amounts (petstore money-as-numbers discipline).
   let unitPrice: number | null = null;
-  if (supplier_catalog_variant_id) {
-    const { data: v } = await sb.from("supplier_catalog_variants").select("price_snapshot").eq("id", supplier_catalog_variant_id).maybeSingle();
+  if (resolvedVariantId) {
+    const { data: v } = await sb.from("supplier_catalog_variants").select("price_snapshot").eq("id", resolvedVariantId).maybeSingle();
     if (!v) return NextResponse.json({ error: "variant not found" }, { status: 404 });
     unitPrice = v.price_snapshot != null ? Number(v.price_snapshot) : null;
     if (unitPrice == null) return NextResponse.json({ error: "variant has no price" }, { status: 400 });
@@ -62,7 +79,7 @@ export async function POST(req: NextRequest) {
   // Upsert: bump quantity if same variant already in cart.
   const match: any = { cart_id: cart.id, tenant_id: PLATFORM_TENANT_ID };
   if (product_variant_id) match.product_variant_id = product_variant_id;
-  if (supplier_catalog_variant_id) match.supplier_catalog_variant_id = supplier_catalog_variant_id;
+  if (resolvedVariantId) match.supplier_catalog_variant_id = resolvedVariantId;
   if (design_publication_id) match.design_publication_id = design_publication_id;
 
   const { data: existing } = await sb.from("cart_items").select("id, quantity").match(match).maybeSingle();
