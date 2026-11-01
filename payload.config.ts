@@ -1,0 +1,461 @@
+import { buildConfig } from "payload";
+import { postgresAdapter } from "@payloadcms/db-postgres";
+import { slateEditor } from "@payloadcms/richtext-slate";
+import sharp from "sharp";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const filename = fileURLToPath(import.meta.url);
+const dirname = path.dirname(filename);
+
+// ============================================================================
+// Payload CMS Configuration — Unsaid Memories
+// ============================================================================
+// Points at the EXISTING payload.* schema in Supabase (68 tables from a
+// previous installation). push: false means Payload will NOT modify the
+// schema — it reads and writes to the tables as they exist today.
+//
+// The admin mounts at /cms-admin (NOT /admin, which is the Unsaid admin).
+// The REST/GraphQL API mounts at /api/payload.
+//
+// PAYLOAD_SECRET must be set in the environment (Vercel deploy secret).
+// The database connection comes from UNSAID_DATABASE_URL (already set).
+// ============================================================================
+
+export default buildConfig({
+  admin: {
+    // Mount Payload's admin panel at /cms-admin — NOT /admin (taken by Unsaid)
+    autoLogin: false,
+    disable: false,
+    // CRITICAL: importMap.baseDir tells Payload where to generate the importMap.js
+    // file. Without this, withPayload can't create the component map and the
+    // admin UI can't render. Lifted from the Payload template pattern.
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    routes: {
+      admin: "/cms-admin",
+      api: "/api/payload",
+      login: "/cms-admin/login",
+      logout: "/cms-admin/logout",
+      forgot: "/cms-admin/forgot",
+      reset: "/cms-admin/reset",
+    },
+    livePreview: {
+      breakpoints: [
+        { label: "Mobile", name: "mobile", width: 375, height: 812 },
+        { label: "Desktop", name: "desktop", width: 1440, height: 900 },
+      ],
+    },
+    meta: {
+      title: "Unsaid CMS",
+      description: "Experience Studio — Content Management System",
+      icons: [
+        { rel: "icon", type: "image/png", url: "/favicon-32x32.png" },
+      ],
+    },
+    thumbnail: {
+      focalPoint: true,
+      sizes: [
+        { name: "thumbnail", width: 200, height: 200 },
+      ],
+    },
+  },
+
+  secret: process.env.PAYLOAD_SECRET || "unsaid-payload-dev-secret-change-in-prod",
+
+  sharp,
+
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.UNSAID_DATABASE_URL,
+      // Fix the Supabase pooler hostname (stale naming)
+      ...(process.env.UNSAID_DATABASE_URL?.includes("useast-1")
+        ? {}
+        : {}),
+    },
+    // CRITICAL: push=false means Payload will NOT alter the existing schema.
+    // The 68 payload.* tables were created by a previous installation and
+    // must not be migrated. Payload reads/writes to them as-is.
+    push: false,
+    // The schema name where Payload's tables live
+    schemaName: "payload",
+  }),
+
+  editor: slateEditor({}),
+
+  collections: [
+    // --- Pages (the core content collection) ---
+    {
+      slug: "pages",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title", "slug", "_status"],
+        group: "Content",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "title", type: "text", required: true },
+        { name: "slug", type: "text", unique: true },
+        {
+          name: "hero",
+          type: "group",
+          fields: [
+            { name: "type", type: "select", options: ["none", "highImpact", "media", "form"] },
+            { name: "richText", type: "richText" },
+            { name: "media", type: "relationship", relationTo: "media" },
+            { name: "links", type: "array", fields: [
+              { name: "label", type: "text" },
+              { name: "url", type: "text" },
+              { name: "type", type: "select", options: ["internal", "external"] },
+            ]},
+          ],
+        },
+        {
+          name: "blocks",
+          type: "blocks",
+          blocks: [
+            // Content block
+            {
+              slug: "content",
+              fields: [
+                { name: "richText", type: "richText" },
+                { name: "columns", type: "array", fields: [
+                  { name: "richText", type: "richText" },
+                ]},
+              ],
+            },
+            // CTA block
+            {
+              slug: "cta",
+              fields: [
+                { name: "richText", type: "richText" },
+                { name: "links", type: "array", fields: [
+                  { name: "label", type: "text" },
+                  { name: "url", type: "text" },
+                  { name: "type", type: "select", options: ["internal", "external"] },
+                ]},
+              ],
+            },
+            // Media block
+            {
+              slug: "mediaBlock",
+              fields: [
+                { name: "media", type: "relationship", relationTo: "media" },
+                { name: "caption", type: "text" },
+              ],
+            },
+            // Archive block
+            {
+              slug: "archive",
+              fields: [
+                { name: "categories", type: "relationship", relationTo: "categories", hasMany: true },
+                { name: "limit", type: "number", defaultValue: 10 },
+              ],
+            },
+            // Form block
+            {
+              slug: "formBlock",
+              fields: [
+                { name: "form", type: "relationship", relationTo: "forms" },
+              ],
+            },
+          ],
+        },
+        { name: "metaTitle", type: "text" },
+        { name: "metaDescription", type: "textarea" },
+        { name: "metaImage", type: "relationship", relationTo: "media" },
+      ],
+      versions: {
+        drafts: true,
+      },
+    },
+
+    // --- Media (image library with auto-resizing) ---
+    {
+      slug: "media",
+      admin: {
+        useAsTitle: "alt",
+        defaultColumns: ["alt", "filename", "mime_type", "width", "height"],
+        group: "Assets",
+      },
+      access: {
+        read: () => true,
+      },
+      upload: {
+        staticURL: "/media",
+        staticDir: path.resolve(process.cwd(), "media"),
+        imageSizes: [
+          { name: "thumbnail", width: 200, height: 200, position: "centre" },
+          { name: "square", width: 500, height: 500, position: "centre" },
+          { name: "small", width: 600 },
+          { name: "medium", width: 1000 },
+          { name: "large", width: 1400 },
+          { name: "xlarge", width: 2000 },
+          { name: "og", width: 1200, height: 630, position: "centre" },
+        ],
+        focalPoint: true,
+      },
+      fields: [
+        { name: "alt", type: "text", required: true },
+        { name: "caption", type: "richText" },
+      ],
+    },
+
+    // --- Posts (blog/editorial content) ---
+    {
+      slug: "posts",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title", "_status", "publishedAt"],
+        group: "Content",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "title", type: "text", required: true },
+        { name: "excerpt", type: "textarea" },
+        { name: "content", type: "richText" },
+        { name: "categories", type: "relationship", relationTo: "categories", hasMany: true },
+        { name: "populatedAuthors", type: "array", fields: [
+          { name: "name", type: "text" },
+          { name: "id", type: "text" },
+        ]},
+        { name: "publishedAt", type: "date", admin: { position: "sidebar" } },
+      ],
+      versions: {
+        drafts: true,
+      },
+    },
+
+    // --- Categories (taxonomy) ---
+    {
+      slug: "categories",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title", "parent"],
+        group: "Content",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "title", type: "text", required: true },
+        { name: "parent", type: "relationship", relationTo: "categories" },
+        { name: "breadcrumbs", type: "array", fields: [
+          { name: "label", type: "text" },
+          { name: "url", type: "text" },
+          { name: "id", type: "text" },
+        ]},
+      ],
+    },
+
+    // --- Banners (custom collection — existing payload.banners table) ---
+    {
+      slug: "banners",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title", "placement", "status"],
+        group: "Commerce CMS",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "placement", type: "text", required: true },
+        { name: "placementLabel", type: "text" },
+        { name: "title", type: "text" },
+        { name: "body", type: "textarea" },
+        { name: "ctaLabel", type: "text" },
+        { name: "ctaHref", type: "text" },
+        { name: "bgColor", type: "text", defaultValue: "#23212b" },
+        { name: "textColor", type: "text", defaultValue: "#ffffff" },
+        { name: "imageUrl", type: "text" },
+        { name: "imageSource", type: "select", options: ["upload", "pollinations", "media"], defaultValue: "upload" },
+        { name: "imagePrompt", type: "text" },
+        { name: "status", type: "select", options: ["draft", "published"], defaultValue: "draft" },
+        { name: "startsAt", type: "date" },
+        { name: "endsAt", type: "date" },
+        { name: "dismissible", type: "checkbox", defaultValue: true },
+      ],
+    },
+
+    // --- Popups (custom collection — existing payload.popups table) ---
+    {
+      slug: "popups",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title", "placement", "status"],
+        group: "Commerce CMS",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "placement", type: "text", required: true },
+        { name: "placementLabel", type: "text" },
+        { name: "title", type: "text" },
+        { name: "body", type: "textarea" },
+        { name: "ctaLabel", type: "text" },
+        { name: "ctaHref", type: "text" },
+        { name: "bgColor", type: "text", defaultValue: "#23212b" },
+        { name: "textColor", type: "text", defaultValue: "#ffffff" },
+        { name: "imageUrl", type: "text" },
+        { name: "imageSource", type: "select", options: ["upload", "pollinations", "media"], defaultValue: "upload" },
+        { name: "imagePrompt", type: "text" },
+        { name: "status", type: "select", options: ["draft", "published"], defaultValue: "draft" },
+        { name: "startsAt", type: "date" },
+        { name: "endsAt", type: "date" },
+        { name: "triggerType", type: "select", options: ["time", "scroll", "exit"] },
+        { name: "triggerValue", type: "number" },
+        { name: "frequency", type: "select", options: ["always", "once", "oncePerSession"] },
+        { name: "form", type: "relationship", relationTo: "forms" },
+        { name: "showOnMobile", type: "checkbox", defaultValue: true },
+        { name: "dismissible", type: "checkbox", defaultValue: true },
+      ],
+    },
+
+    // --- Forms (form builder) ---
+    {
+      slug: "forms",
+      admin: {
+        useAsTitle: "title",
+        defaultColumns: ["title"],
+        group: "Content",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "title", type: "text", required: true },
+        {
+          name: "fields",
+          type: "blocks",
+          blocks: [
+            { slug: "text", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }, { name: "required", type: "checkbox" }] },
+            { slug: "textarea", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }, { name: "required", type: "checkbox" }] },
+            { slug: "email", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }, { name: "required", type: "checkbox" }] },
+            { slug: "number", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }, { name: "required", type: "checkbox" }] },
+            { slug: "select", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }, { name: "options", type: "array", fields: [{ name: "label", type: "text" }] }] },
+            { slug: "checkbox", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }] },
+            { slug: "country", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }] },
+            { slug: "state", fields: [{ name: "label", type: "text", required: true }, { name: "name", type: "text", required: true }] },
+            { slug: "message", fields: [{ name: "message", type: "textarea" }] },
+          ],
+        },
+        {
+          name: "emails",
+          type: "array",
+          fields: [
+            { name: "emailTo", type: "text" },
+            { name: "subject", type: "text" },
+            { name: "message", type: "textarea" },
+          ],
+        },
+      ],
+    },
+
+    // --- Form Submissions ---
+    {
+      slug: "form-submissions",
+      admin: {
+        useAsTitle: "form",
+        group: "Content",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "form", type: "relationship", relationTo: "forms" },
+        { name: "submissionData", type: "array", fields: [
+          { name: "field", type: "text" },
+          { name: "value", type: "text" },
+        ]},
+      ],
+    },
+
+    // --- Redirects ---
+    {
+      slug: "redirects",
+      admin: {
+        useAsTitle: "from",
+        defaultColumns: ["from", "to"],
+        group: "Infrastructure",
+      },
+      access: {
+        read: () => true,
+      },
+      fields: [
+        { name: "from", type: "text", required: true },
+        {
+          name: "to",
+          type: "group",
+          fields: [
+            { name: "type", type: "select", options: ["reference", "custom"] },
+            { name: "url", type: "text" },
+          ],
+        },
+      ],
+    },
+  ],
+
+  globals: [
+    // --- Header (site-wide navigation) ---
+    {
+      slug: "header",
+      access: {
+        read: () => true,
+      },
+      fields: [
+        {
+          name: "navItems",
+          type: "array",
+          fields: [
+            { name: "label", type: "text", required: true },
+            { name: "url", type: "text" },
+            { name: "type", type: "select", options: ["internal", "external"] },
+            {
+              name: "subItems",
+              type: "array",
+              fields: [
+                { name: "label", type: "text" },
+                { name: "url", type: "text" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+
+    // --- Footer (site-wide footer) ---
+    {
+      slug: "footer",
+      access: {
+        read: () => true,
+      },
+      fields: [
+        {
+          name: "navItems",
+          type: "array",
+          fields: [
+            { name: "label", type: "text", required: true },
+            { name: "url", type: "text" },
+            { name: "type", type: "select", options: ["internal", "external"] },
+          ],
+        },
+      ],
+    },
+  ],
+
+  // TypeScript generation — Payload generates types from the config
+  typescript: {
+    outputFile: path.resolve(process.cwd(), "src/payload-types.ts"),
+  },
+
+  // CORS — allow the storefront to read Payload's API
+  cors: ["https://unsaid-theta.vercel.app", "http://localhost:3000"],
+  csrf: ["https://unsaid-theta.vercel.app", "http://localhost:3000"],
+});

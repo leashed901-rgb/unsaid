@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 
 // On Vercel, `output: "standalone"` is unnecessary and the custom `cp`
 // commands in the build script would fail. We only enable standalone for
@@ -49,4 +50,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig, {
+  // The Payload config path relative to the project root
+  // withPayload will handle loading it
+});
