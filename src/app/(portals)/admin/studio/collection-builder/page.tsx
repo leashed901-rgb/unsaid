@@ -12,10 +12,6 @@ export default function CollectionBuilderPage() {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight">Collection Builder</h1>
-        <p className="mt-1 text-muted-foreground">
-          Select designs, name the collection, and publish — everything ships
-          together when it shares one supplier.
-        </p>
       </div>
       <CollectionBuilderClient />
     </div>

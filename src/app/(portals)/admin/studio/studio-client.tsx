@@ -12,6 +12,7 @@
  */
 
 import dynamic from "next/dynamic";
+import StudioWindowShell from "./studio-window";
 
 const DesignStudio = dynamic(() => import("./design-studio"), {
   ssr: false,
@@ -33,5 +34,12 @@ const DesignStudio = dynamic(() => import("./design-studio"), {
 });
 
 export default function StudioClient() {
-  return <DesignStudio />;
+  // The window shell owns the pop-out modes (float / full / split /
+  // docked). It wraps the studio in a byte-stable tree and only
+  // restyles its frame, so the studio inside is never remounted.
+  return (
+    <StudioWindowShell>
+      <DesignStudio />
+    </StudioWindowShell>
+  );
 }

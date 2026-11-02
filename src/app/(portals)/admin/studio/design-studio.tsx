@@ -33,6 +33,8 @@ import {
   stageSpecForSide,
   type CanvasEditorHandle,
 } from "./canvas-editor";
+import { PictureInPicture2 } from "lucide-react";
+import { useStudioWindow } from "./studio-window";
 import GangSheetEditor, { GANG_SIZES, type GangSheetHandle } from "./gang-sheet";
 import { CanvasBottomRailControls } from "./canvas-bottom-rail";
 import {
@@ -488,6 +490,8 @@ export default function DesignStudio() {
   const [saveStatus, setSaveStatus] = useState("New design — pick a product to begin");
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+
+  const studioWindow = useStudioWindow();
 
   const editorRef = useRef<CanvasEditorHandle>(null);
   const templateMeta = catalogDetail?.template ?? null;
@@ -2537,6 +2541,25 @@ export default function DesignStudio() {
         <button className="btn btn-ghost btn-sm" onClick={newDesign} data-tip="Start a fresh, empty design. The one you're looking at stays saved.">＋ New</button>
         <button className="btn btn-ghost btn-sm" onClick={openDesignList} data-tip="Open one of your saved designs and carry on where you left off.">↥ <span>Open project</span></button>
         <button className="btn btn-ghost btn-sm" onClick={() => saveDesign()} data-tip="Save this design exactly as it looks now, so you can leave and come back to it at any time.">↧ <span>Save design</span></button>
+        {studioWindow.mode === "docked" ? (
+          <button
+            className="btn btn-sm"
+            style={{ background: "#0a6400", border: "1px solid #0a6400", color: "#ffffff" }}
+            onClick={() => studioWindow.setMode("float")}
+            data-tip="Pop the studio out of the page into its own window — drag it anywhere, make it the full screen, or split it side by side with the page. Your design stays exactly as it is."
+          >
+            <PictureInPicture2 size={14} color="#ffffff" aria-hidden="true" /> Pop out
+          </button>
+        ) : (
+          <button
+            className="btn btn-sm"
+            style={{ background: "#ffffff", border: "1px solid #dcdce4", color: "#171420" }}
+            onClick={() => studioWindow.setMode("docked")}
+            data-tip="Put the studio back in its tab, exactly as it was."
+          >
+            <PictureInPicture2 size={14} color="#171420" aria-hidden="true" /> Dock back
+          </button>
+        )}
         <button className="btn btn-primary btn-sm" disabled={publishLaunchBusy} onClick={() => { setRightTab("review"); void launchPublishWizard(); }} data-tip="Open the Publish wizard — the final checks and publishing for this design, one step at a time. Your current design is saved first. Nothing goes on sale until the wizard's last step.">Review & publish ↗</button>
       </header>
 

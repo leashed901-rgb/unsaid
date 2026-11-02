@@ -996,12 +996,6 @@ export default function PublishWizard() {
     <div className="pw-wrap">
       <div className="pw-head">
         <h1>Publish this design</h1>
-        <p>
-          Publishing, one step at a time. First we confirm the product, then the
-          artwork is checked against the supplier&apos;s real print requirements —
-          a step that fails cannot be skipped. Nothing goes on sale until the
-          last step.
-        </p>
       </div>
 
       <ol className="pw-steps" aria-label="Publish steps">

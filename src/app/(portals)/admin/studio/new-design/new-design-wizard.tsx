@@ -665,11 +665,6 @@ export default function NewDesignWizard() {
     <div className="ndw-wrap">
       <div className="ndw-head">
         <h1>New design</h1>
-        <p>
-          Start a design the guided way — one decision at a time. First, what kind of
-          product do you want to design on? Then you will pick the supplier, file the
-          design where it belongs, and the canvas opens with everything already chosen.
-        </p>
       </div>
 
       <ol className="ndw-steps" aria-label="New design steps">
