@@ -9,32 +9,25 @@ import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { useTenantLocations } from '@/lib/useTenantLocations';
 import { QuickActionProvider } from '@/providers/QuickActionProvider';
 import TenantSubscriptionGate from '@/components/portal/TenantSubscriptionGate';
-import AdminShell from '@/components/admin/AdminShell';
+import GlobalShell from '@/components/admin/GlobalShell';
 import { ADMIN_NAV_TREE } from '@/lib/admin/nav-tree';
 import type { ModuleCode } from '@/lib/admin/modules';
 import './admin.css';
 import './fabric-shell.css';
 
-// ── Admin shell (built NEW to the owner's spec, 2026-10-31) ─────
-// ONE chrome for the whole admin OS — no sidebar, no brand logo:
+// ── Admin shell (owner's Global Shell design, 2026-11-02) ───────
+// ONE chrome for the whole admin OS: GlobalShell, converted flat
+// from the owner's Global_Shell__2.html mockup — 52px topbar + 44px
+// tabstrip, 72px main rail with the bottom pin bar, 260px side rail,
+// the Enterprise Navigation Hub flyout, and the Universal Create
+// flyout, all driven by the manifest in lib/admin/global-manifest.
+// The tab system is the point: a domain tab is never discarded, and
+// returning to it restores that domain's last-visited route.
 //
-//   • AdminShell topbar — the HAMBURGER is the first element, sitting
-//     EXACTLY where the UnSaid image and icon sat (both deleted). It
-//     opens the 14-PANEL FLYOUT (NavFlyout): the routes the deleted
-//     sidebar carried are the flyout's buttons now. Workspace tabs
-//     and the breadcrumb live in the same topbar. No Learn / POS /
-//     Marketplace pills anywhere.
-//
-//   • ModuleFrame — the SINGLE per-module framer. Landing on a
-//     module page shows that module's name and ONLY that module's
-//     children as its on-page navigation ("only orders", "only
-//     account"). Routes outside any module render bare — the
-//     flyout is their navigation.
-//
-// The double sidebar is fixed by construction: the imported AAPAWZ
-// portal Sidebar + Header are retired from this layout (they stay on
-// disk but are no longer mounted by any route in the admin OS).
-// ModuleFrame is the ONE framer, so no route can render two sidebars.
+// The previous chrome (AdminShell + ModuleFrame + NavFlyout) is
+// retired from this layout — the components stay on disk but are no
+// longer mounted by any route in the admin OS. GlobalShell is the
+// ONE framer, so no route can render two sidebars.
 //
 // Portal model (owner doctrine, dropship e-commerce): exactly TWO
 // portals exist — the ADMIN OS (this layout, /admin/*) and the
@@ -187,7 +180,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // satisfies the modal's callback contract.
   const handleAddCustomer = (_newCust: Partial<Customer>) => {};
 
-  // AdminShell (flyout + module frames) filter: owner and fail-open
+  // Shell filter (computed as before; GlobalShell accepts the same
+  // prop for interface parity): owner and fail-open
   // states pass null (show everything); otherwise the section-level
   // codes the user's grants carry. If none of the grants map to a
   // section code, fail open rather than render an empty menu.
@@ -202,13 +196,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <QuickActionProvider>
     <TenantSubscriptionGate />
-    <AdminShell
+    <GlobalShell
       allowedModules={shellAllowedModules}
       email={currentUser.email ?? null}
       role={isOwner ? 'Platform Admin' : currentUser.role ?? null}
     >
       {children}
-    </AdminShell>
+    </GlobalShell>
 
       <QuickActionModals
         activeModal={activeModal}
@@ -218,11 +212,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         onNavigateSection={navigate}
       />
 
-      {/* No sidebar renders here — the left rail and the UnSaid
-          brand block are DELETED from this chrome (owner order,
-          2026-10-31). AdminShell is the one chrome (hamburger +
-          14-panel flyout + tabs) and ModuleFrame is the one framer
-          (each module page shows only its own children). */}
+      {/* GlobalShell is the one chrome: the tabstrip, the main
+          rail, and the side rail are the only navigation surfaces
+          in the admin OS (owner's Global Shell design, 2026-11-02). */}
     </QuickActionProvider>
   );
 }
