@@ -10,6 +10,12 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const router = useRouter();
   const [intent, setIntent] = useState("");
+  const [bizName, setBizName] = useState("");
+  const [website, setWebsite] = useState("");
+  const [acctName, setAcctName] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("editor");
+  const [inviteNote, setInviteNote] = useState("");
   const [orgType, setOrgType] = useState("");
 
   return (
@@ -52,11 +58,11 @@ export default function Onboarding() {
         <div>
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">Business information</h2>
           <div className="space-y-4">
-            <FormField label="Business name"><input className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
+            <FormField label="Business name"><input value={bizName} onChange={(e) => setBizName(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
             <FormField label="Industry"><select className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900"><option>Music &amp; Entertainment</option><option>Technology</option><option>Retail</option></select></FormField>
             <div className="grid grid-cols-2 gap-4">
               <FormField label="Country"><input defaultValue="United States" className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
-              <FormField label="Website"><input placeholder="https://..." className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
+              <FormField label="Website"><input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
             </div>
           </div>
         </div>
@@ -66,7 +72,7 @@ export default function Onboarding() {
         <div>
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">Advertiser account</h2>
           <div className="space-y-4">
-            <FormField label="Account name"><input className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
+            <FormField label="Account name"><input value={acctName} onChange={(e) => setAcctName(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
             <div className="grid grid-cols-2 gap-4">
               <FormField label="Time zone"><select className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900"><option>America/Chicago</option><option>America/New_York</option><option>America/Los_Angeles</option></select></FormField>
               <FormField label="Currency"><select className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900"><option>USD</option><option>EUR</option><option>GBP</option></select></FormField>
@@ -92,10 +98,16 @@ export default function Onboarding() {
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">Invite team members</h2>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <FormField label="Email"><input placeholder="colleague@company.com" className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
-              <FormField label="Role"><select className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900"><option>Admin</option><option>Editor</option><option>Viewer</option></select></FormField>
+              <FormField label="Email"><input value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="colleague@company.com" className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900" /></FormField>
+              <FormField label="Role"><select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-900"><option value="admin">Admin</option><option value="editor">Editor</option><option value="viewer">Viewer</option></select></FormField>
             </div>
-            <button className="text-sm font-medium text-neutral-600">+ Add another member</button>
+            <button onClick={() => {
+              if (!inviteEmail.trim()) return;
+              fetch("/api/ads/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: inviteEmail.trim(), role: inviteRole }) })
+                .then((r) => { setInviteNote(r.ok ? `Invited ${inviteEmail.trim()}.` : "Couldn't send that invite."); if (r.ok) setInviteEmail(""); })
+                .catch(() => setInviteNote("Couldn't send that invite."));
+            }} className="text-sm font-medium text-neutral-600">+ Invite this member</button>
+            {inviteNote && <p className="text-sm text-neutral-600">{inviteNote}</p>}
           </div>
         </div>
       )}
@@ -105,7 +117,12 @@ export default function Onboarding() {
         {step < steps.length - 1 ? (
           <Button onClick={() => setStep(step + 1)}>Continue</Button>
         ) : (
-          <Button onClick={() => router.push("/ads")}>Go to Ad Center</Button>
+          <Button onClick={async () => {
+            const display = acctName.trim() || bizName.trim();
+            if (display) await fetch("/api/ads/account", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ display_name: display }) }).catch(() => {});
+            if (bizName.trim()) await fetch("/api/ads/verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_name: bizName.trim(), website: website.trim(), kind: orgType || "advertiser" }) }).catch(() => {});
+            router.push("/ads");
+          }}>Go to Ad Center</Button>
         )}
       </div>
     </div>

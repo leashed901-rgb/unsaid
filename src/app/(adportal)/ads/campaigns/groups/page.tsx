@@ -38,7 +38,7 @@ export default function AdGroupsPage() {
 
       <FilterBar searchPlaceholder="Search adgroups…" onSearch={setSearch} filters={[
           { label: "Status", options: ["Active", "Paused", "Draft"] },
-          { label: "Campaign", options: ["Summer Launch 2026", "Brand Awareness Push"] }
+          { label: "Campaign", options: ["All campaigns"] }
       ]} />
 
       <BulkActionToolbar selectedCount={selected.size} actions={[

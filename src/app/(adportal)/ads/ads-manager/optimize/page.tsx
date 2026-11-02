@@ -1,69 +1,48 @@
 "use client";
 
-import { useState } from "react";
-import { PageHeader, TabBar, MetricCard, Button } from "@/components/ads/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-export default function OptimizePage() {
+export default function Page() {
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [byCampaign, setByCampaign] = useState<any[]>([]);
+  const [creatives, setCreatives] = useState<any[]>([]);
   const [tab, setTab] = useState(0);
-
-  const recommendations = {
-    budget: [
-      { id: "b1", campaign: "Summer Launch 2025", action: "Increase daily budget by 20%", reason: "Campaign is pacing 92% with strong ROAS of 4.2x", impact: "High" },
-      { id: "b2", campaign: "Brand Awareness Q2", action: "Shift budget to weekends", reason: "Weekend CPM is 30% lower with similar reach", impact: "Medium" },
-      { id: "b3", campaign: "Podcast Discovery", action: "Reduce budget by 10%", reason: "CPA has increased 25% over last 7 days", impact: "Medium" },
-    ],
-    delivery: [
-      { id: "d1", campaign: "New Artist Promo", action: "Expand audience targeting", reason: "Current audience too narrow — delivery limited", impact: "High" },
-      { id: "d2", campaign: "Summer Launch 2025", action: "Add podcast placements", reason: "Untapped inventory with low competition", impact: "Medium" },
-    ],
-    audience: [
-      { id: "a1", campaign: "Brand Awareness Q2", action: "Add 25-34 age segment", reason: "Best performing segment not fully captured", impact: "High" },
-      { id: "a2", campaign: "Podcast Discovery", action: "Include lookalike audience", reason: "Similar users convert 2x better than broad", impact: "High" },
-    ],
-    creative: [
-      { id: "c1", campaign: "Summer Launch 2025", action: "Test video variant", reason: "Audio-only ads underperforming vs video in this segment", impact: "High" },
-      { id: "c2", campaign: "Brand Awareness Q2", action: "Refresh companion image", reason: "Current creative showing fatigue — 14 days live", impact: "Medium" },
-    ],
-  };
-
-  const currentRecs = tab === 0 ? recommendations.budget : tab === 1 ? recommendations.delivery : tab === 2 ? recommendations.audience : recommendations.creative;
-
+  useEffect(() => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : { campaigns: [] })).then((d) => setCampaigns(d.campaigns ?? [])).catch(() => {});
+    fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => setByCampaign(d?.byCampaign ?? [])).catch(() => {});
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] })).then((d) => setCreatives(d.creatives ?? [])).catch(() => {});
+  }, []);
+  const perf = new Map(byCampaign.map((c: any) => [String(c.id), c]));
+  const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  const recs: Record<string, string[]> = { budget: [], delivery: [], audience: [], creative: [] };
+  for (const c of campaigns) {
+    const a = perf.get(String(c.id));
+    if (c.status === "active" && !(a?.impressions > 0)) recs.delivery.push(`${c.name} is active but recorded no delivery in the last 30 days — check that its creatives are approved and its group is active.`);
+    if (c.status === "paused" && Number(c.lifetime_budget_cents ?? 0) > Number(c.lifetime_spend_cents ?? 0)) recs.budget.push(`${c.name} is paused with ${money((Number(c.lifetime_budget_cents ?? 0) - Number(c.lifetime_spend_cents ?? 0)) / 100)} of lifetime budget unspent.`);
+    if (c.status === "active" && a && a.impressions > 0 && a.clicks === 0) recs.creative.push(`${c.name} delivered ${Number(a.impressions).toLocaleString("en-US")} impressions with no clicks — the creative or its call to action is the first thing to look at.`);
+  }
+  const pending = creatives.filter((x) => x.status === "pending_review" || x.status === "in_review");
+  if (pending.length) recs.creative.push(`${pending.length} creative${pending.length === 1 ? " is" : "s are"} waiting in review — nothing runs until they're approved.`);
+  const TABS = ["Budget", "Delivery", "Audience", "Creative"];
+  const keys = ["budget", "delivery", "audience", "creative"];
+  const current = recs[keys[tab]];
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <PageHeader
-        title="Optimize"
-        description="AI-powered recommendations to improve campaign performance."
-        breadcrumbs={[{ label: "Ads Manager", href: "/ads/ads-manager" }, { label: "Optimize" }]}
-      />
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <MetricCard label="Budget" value="3" delta="recommendations" deltaType="neutral" />
-        <MetricCard label="Delivery" value="2" delta="recommendations" deltaType="neutral" />
-        <MetricCard label="Audience" value="2" delta="recommendations" deltaType="neutral" />
-        <MetricCard label="Creative" value="2" delta="recommendations" deltaType="neutral" />
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Optimize</h1>
+        <p className="mt-1 text-sm text-neutral-500">Recommendations computed from your real campaigns, delivery and creatives — refreshed from the records, not a static list.</p>
       </div>
-
-      <TabBar tabs={["Budget", "Delivery", "Audience", "Creative"]} active={tab} onChange={setTab} />
-
-      <div className="space-y-4">
-        {currentRecs.map((rec) => (
-          <div key={rec.id} className="rounded-xl border border-neutral-100 bg-white p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-medium text-neutral-400">{rec.campaign}</span>
-                <p className="mt-1 text-sm font-semibold text-neutral-900">{rec.action}</p>
-                <p className="mt-1 text-sm text-neutral-500">{rec.reason}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  rec.impact === "High" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-                }`}>
-                  {rec.impact} impact
-                </span>
-                <Button variant="secondary" onClick={() => {}}>Apply</Button>
-              </div>
-            </div>
-          </div>
+      <div className="mb-4 flex gap-2">
+        {TABS.map((t, i) => (
+          <button key={t} onClick={() => setTab(i)} className={`rounded-full px-4 py-2 text-sm font-medium ${tab === i ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"}`}>{t} ({recs[keys[i]].length})</button>
+        ))}
+      </div>
+      <div className="space-y-2">
+        {tab === 2 && <p className="text-sm text-neutral-500">No audience recommendations — audience-level delivery isn't recorded, so there's nothing honest to recommend from.</p>}
+        {tab !== 2 && current.length === 0 && <p className="text-sm text-neutral-500">Nothing under {TABS[tab]} right now — your campaigns don't show the conditions this tab watches for.</p>}
+        {tab !== 2 && current.map((r, i) => (
+          <div key={i} className="rounded-xl border border-neutral-100 bg-white p-4 text-sm text-neutral-700">{r}</div>
         ))}
       </div>
     </div>

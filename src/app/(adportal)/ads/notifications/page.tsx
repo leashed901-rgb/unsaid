@@ -1,48 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-const notifications = [
-          { id: "1", title: "Campaign budget depleted", type: "Issue", status: "active", date: "Aug 12, 2026" },
-          { id: "2", title: "New feature: AI Creative Studio", type: "Feature", status: "draft", date: "Aug 11, 2026" },
-          { id: "3", title: "Invoice INV-2026-08 ready", type: "Announcement", status: "completed", date: "Aug 10, 2026" },
-          { id: "4", title: "Policy violation on Ad #4321", type: "Issue", status: "rejected", date: "Aug 9, 2026" }
-];
-
-export default function NotificationCenterPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === notifications.length ? new Set() : new Set(notifications.map((item: any) => item.id))); };
-
+export default function Page() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [unread, setUnread] = useState(0);
+  const load = () => { fetch("/api/ads/notifications").then((r) => (r.ok ? r.json() : { notifications: [], unread: 0 })).then((d) => { setRows(d.notifications ?? []); setUnread(d.unread ?? 0); }).catch(() => {}); };
+  useEffect(load, []);
+  const markAll = () => { fetch("/api/ads/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) }).then(() => load()).catch(() => {}); };
   return (
     <div>
-      <PageHeader title="Notification Center" description="View and manage all account notifications and alerts."  />
-
-      <FilterBar searchPlaceholder="Search notifications…" onSearch={setSearch} filters={[
-          { label: "Type", options: ["Issue", "Announcement", "Feature", "Ticket", "Promotion"] }
-      ]} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-          { label: "Mark read", onClick: () => {} },
-          { label: "Dismiss", onClick: () => {}, variant: "danger" as const }
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "title", label: "Notification", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "type", label: "Type" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
-          { key: "date", label: "Date" }
-        ]}
-        data={notifications}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Notifications</h1>
+          <p className="mt-1 text-sm text-neutral-500">{unread} unread of {rows.length} on this account.</p>
+        </div>
+        <button onClick={markAll} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Mark all read</button>
+      </div>
+      <div className="space-y-2">
+        {rows.length === 0 && <p className="text-sm text-neutral-500">No notifications yet.</p>}
+        {rows.map((n) => (
+          <div key={n.id} className={`rounded-xl border bg-white p-4 ${n.read_at ? "border-neutral-100" : "border-neutral-300"}`}>
+            <p className="text-sm font-medium text-neutral-900">{n.title ?? n.type ?? "Notification"}</p>
+            <p className="mt-0.5 text-sm text-neutral-600">{n.body ?? n.message ?? ""}</p>
+            <p className="mt-1 text-xs text-neutral-400">{n.type ?? ""}{n.created_at ? ` · ${new Date(n.created_at).toLocaleString("en-US")}` : ""}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

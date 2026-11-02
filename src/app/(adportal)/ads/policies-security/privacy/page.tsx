@@ -1,56 +1,23 @@
 "use client";
 
-import { PageHeader, MetricCard, Button, FormField } from "@/components/ads/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-export default function PrivacyPage() {
+
+export default function Page() {
+  const [leads, setLeads] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/ads/leads").then((r) => (r.ok ? r.json() : { leads: [] })).then((d) => setLeads(d.leads ?? [])).catch(() => {}); }, []);
+  const sources = new Set(leads.map((l) => l.source).filter(Boolean));
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <PageHeader
-        title="Privacy & Data Policies"
-        description="Manage data collection, user consent, and privacy compliance for your advertising."
-        breadcrumbs={[{ label: "Policies & Security", href: "/ads/policies-security" }, { label: "Privacy" }]}
-      />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MetricCard label="Consent Rate" value="94.2%" delta="+1.2% vs last month" deltaType="positive" />
-        <MetricCard label="Data Retention" value="90 days" delta="default period" deltaType="neutral" />
-        <MetricCard label="Active Data Sources" value="7" delta="connected" deltaType="neutral" />
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Privacy & Data Policies</h1>
+        <p className="mt-1 text-sm text-neutral-500">What data this system collects for ads, and what it doesn't.</p>
       </div>
-      <div className="space-y-6">
-        <div className="rounded-xl border border-neutral-100 bg-white p-6">
-          <h3 className="text-sm font-semibold text-neutral-900 mb-4">Data Collection Policies</h3>
-          <div className="space-y-3">
-            {[
-              { policy: "First-party cookie consent", status: true },
-              { policy: "Third-party tracking disclosure", status: true },
-              { policy: "Retargeting opt-out compliance", status: true },
-              { policy: "Cross-device identification consent", status: false },
-              { policy: "Location data collection", status: true },
-            ].map((item) => (
-              <div key={item.policy} className="flex items-center justify-between rounded-lg border border-neutral-50 px-4 py-3">
-                <span className="text-sm text-neutral-700">{item.policy}</span>
-                <span className={`text-xs font-medium ${item.status ? "text-emerald-600" : "text-amber-600"}`}>
-                  {item.status ? "Enabled" : "Disabled"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-xl border border-neutral-100 bg-white p-6">
-          <h3 className="text-sm font-semibold text-neutral-900 mb-4">Data Retention Settings</h3>
-          <div className="space-y-3">
-            <FormField label="User Data Retention Period">
-              <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-                <option>30 days</option><option>60 days</option><option>90 days</option><option>180 days</option><option>365 days</option>
-              </select>
-            </FormField>
-            <FormField label="Audience Data Retention Period">
-              <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-                <option>30 days</option><option>60 days</option><option>90 days</option><option>180 days</option>
-              </select>
-            </FormField>
-            <Button>Save Settings</Button>
-          </div>
-        </div>
+      <div className="max-w-3xl space-y-3 rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
+        <p>Delivery data is aggregates: impressions, clicks and spend per campaign and per placement. The system does not record per-person exposure, build audience profiles from delivery, or collect demographic breakdowns of listeners.</p>
+        <p>Lead captures are the personal data ads produce — name, email and phone as given on the form — stored on the lead record with its source ({sources.size} source{sources.size === 1 ? "" : "s"} on record, {leads.length} leads). They are visible under <Link href="/ads/leads" className="font-medium text-neutral-900 underline">Leads Center</Link> and exportable from there.</p>
+        <p>Data retention periods aren't configurable settings in this system — the consent-rate and retention controls that used to be shown on this page weren't connected to anything, so they've been replaced by the facts above.</p>
       </div>
     </div>
   );

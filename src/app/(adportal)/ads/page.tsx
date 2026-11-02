@@ -2,17 +2,46 @@
 
 import Link from "next/link";
 import { MetricCard, StatusBadge, DataTable, PageHeader, FilterBar, BulkActionToolbar } from "@/components/ads/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const campaigns = [
-  { id: "1", name: "Summer Launch 2026", status: "active" as const, objective: "Conversions", spend: "$2,450", results: "1,230 clicks", resultsNum: 1230, date: "Jul 15 – Aug 12", budget: "$100/day", delivery: "On track" },
-  { id: "2", name: "Brand Awareness Push", status: "active" as const, objective: "Awareness", spend: "$890", results: "45K impressions", resultsNum: 45000, date: "Aug 1 – Aug 31", budget: "$30/day", delivery: "On track" },
-  { id: "3", name: "Catalog Carousel Test", status: "paused" as const, objective: "Conversions", spend: "$340", results: "89 clicks", resultsNum: 89, date: "Jun 20 – Jul 5", budget: "$20/day", delivery: "Paused" },
-  { id: "4", name: "Artist Spotlight Q3", status: "draft" as const, objective: "Consideration", spend: "$0", results: "—", resultsNum: 0, date: "Not set", budget: "Not set", delivery: "—" },
-  { id: "5", name: "Holiday Promo 2025", status: "completed" as const, objective: "Sales", spend: "$12,400", results: "4,200 purchases", resultsNum: 4200, date: "Dec 1 – Dec 31", budget: "$400/day", delivery: "Completed" },
-];
+
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const fmtN = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
+const badgeFor = (st: string) => (["active", "paused", "draft", "completed", "pending_review", "rejected", "in_review"].includes(st) ? st : "draft");
 
 export default function AdsDashboard() {
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [totals, setTotals] = useState<any>(null);
+  const [byCampaign, setByCampaign] = useState<any[]>([]);
+  const load = () => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : null)).then((d) => setCampaigns(d?.campaigns ?? [])).catch(() => {});
+    fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { setTotals(d.totals); setByCampaign(d.byCampaign ?? []); } }).catch(() => {});
+  };
+  useEffect(load, []);
+  const perf = new Map(byCampaign.map((c: any) => [String(c.id), c]));
+  const rows = campaigns.map((c) => {
+    const a = perf.get(String(c.id));
+    const clicks = a?.clicks ?? 0;
+    return {
+      id: String(c.id), name: c.name, status: badgeFor(c.status) as any, rawStatus: c.status,
+      objective: a?.objective ?? c.tier_code ?? "—",
+      budget: c.lifetime_budget_cents && Number(c.lifetime_budget_cents) > 0 ? `${money(Number(c.lifetime_budget_cents) / 100)} total` : c.daily_budget_cents ? `${money(Number(c.daily_budget_cents) / 100)}/day` : "—",
+      spend: money(a?.spend ?? 0),
+      results: clicks > 0 ? `${fmtN(clicks)} clicks` : "—",
+      delivery: c.status === "active" ? "Delivering" : c.status === "paused" ? "Paused" : c.status === "draft" ? "—" : c.status,
+    };
+  });
+  const bulk = (kind: string) => {
+    const ids = [...selected];
+    Promise.all(ids.map((id) => {
+      const row = rows.find((r) => r.id === id);
+      if (kind === "delete") return fetch(`/api/ads/campaigns/${id}`, { method: "DELETE" });
+      if (kind === "duplicate") return fetch(`/api/ads/campaigns/${id}/duplicate`, { method: "POST" });
+      if (kind === "pause" && row?.rawStatus === "active") return fetch(`/api/ads/campaigns/${id}/pause`, { method: "POST" });
+      if (kind === "resume" && (row?.rawStatus === "paused" || row?.rawStatus === "approved")) return fetch(`/api/ads/campaigns/${id}/launch`, { method: "POST" });
+      return Promise.resolve(null);
+    })).then(() => { setSelected(new Set()); load(); }).catch(() => load());
+  };
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const toggleSelect = (id: string) => {
     const next = new Set(selected);
@@ -20,8 +49,8 @@ export default function AdsDashboard() {
     setSelected(next);
   };
   const toggleAll = () => {
-    if (selected.size === campaigns.length) setSelected(new Set());
-    else setSelected(new Set(campaigns.map(c => c.id)));
+    if (selected.size === rows.length) setSelected(new Set());
+    else setSelected(new Set(rows.map((c) => c.id)));
   };
 
   return (
@@ -39,27 +68,27 @@ export default function AdsDashboard() {
 
       {/* KPI row */}
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Spend" value="$3,680" delta="+12% vs last period" deltaType="positive" />
-        <MetricCard label="Impressions" value="142K" delta="+8%" deltaType="positive" />
-        <MetricCard label="CTR" value="1.24%" delta="+0.05%" deltaType="positive" />
-        <MetricCard label="CPA" value="$2.99" delta="-$0.21" deltaType="positive" />
+        <MetricCard label="Spend" value={totals ? money(totals.spend) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Impressions" value={totals ? fmtN(totals.impressions) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="CTR" value={totals ? `${((totals.ctr ?? 0) * 100).toFixed(2)}%` : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Cost per lead" value={totals && totals.cpa ? money(totals.cpa) : "—"} delta={totals && totals.cpa ? "per captured lead" : "no leads captured"} deltaType="neutral" />
       </div>
 
       {/* Delivery health */}
       <div className="mb-6 grid grid-cols-3 gap-4">
-        <MetricCard label="Active campaigns" value="2" />
-        <MetricCard label="Total results" value="1,319" delta="+6%" deltaType="positive" />
-        <MetricCard label="ROAS" value="3.4x" delta="+0.2x" deltaType="positive" />
+        <MetricCard label="Active campaigns" value={String(campaigns.filter((c) => c.status === "active").length)} />
+        <MetricCard label="Total clicks" value={totals ? fmtN(totals.clicks) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="ROAS" value="—" delta="no revenue source connected" deltaType="neutral" />
       </div>
 
       {/* Bulk actions */}
       <BulkActionToolbar
         selectedCount={selected.size}
         actions={[
-          { label: "Pause", onClick: () => {} },
-          { label: "Resume", onClick: () => {} },
-          { label: "Duplicate", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" },
+          { label: "Pause", onClick: () => bulk("pause") },
+          { label: "Resume", onClick: () => bulk("resume") },
+          { label: "Duplicate", onClick: () => bulk("duplicate") },
+          { label: "Delete", onClick: () => bulk("delete"), variant: "danger" },
         ]}
       />
 
@@ -72,9 +101,9 @@ export default function AdsDashboard() {
           { key: "budget", label: "Budget" },
           { key: "spend", label: "Spend", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
           { key: "results", label: "Results" },
-          { key: "delivery", label: "Delivery", render: (v: string) => <span className={v === "On track" ? "text-emerald-600" : "text-neutral-500"}>{v}</span> },
+          { key: "delivery", label: "Delivery", render: (v: string) => <span className={v === "Delivering" ? "text-emerald-600" : "text-neutral-500"}>{v}</span> },
         ]}
-        data={campaigns}
+        data={rows}
         selectable
         selected={selected}
         onToggleSelect={toggleSelect}

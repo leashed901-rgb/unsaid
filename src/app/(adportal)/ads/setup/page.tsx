@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PageHeader, Button, FormField } from "@/components/ads/ui";
 
@@ -51,22 +51,31 @@ export default function SetupPage() {
   const [verifyPayments, setVerifyPayments] = useState(false);
 
   // Step 6 state
-  const [members, setMembers] = useState<{ email: string; status: "active" | "pending" | "removed" }[]>([
-    { email: "you@company.com", status: "active" },
-  ]);
+  const [members, setMembers] = useState<{ id?: string; email: string; status: "active" | "pending" | "removed" }[]>([]);
+  const loadTeam = () => {
+    fetch("/api/ads/team").then((r) => (r.ok ? r.json() : { members: [] }))
+      .then((d) => setMembers((d.members ?? []).map((m: any) => ({
+        id: m.id,
+        email: m.invited_email ?? m.user_id ?? m.id,
+        status: (m.status === "removed" ? "removed" : m.status === "active" ? "active" : "pending") as "active" | "pending" | "removed",
+      })))).catch(() => {});
+  };
+  useEffect(loadTeam, []);
   const [inviteEmail, setInviteEmail] = useState("");
   const [memberFilter, setMemberFilter] = useState<"active" | "pending" | "removed" | "all">("all");
   const [memberSearch, setMemberSearch] = useState("");
 
   const addMember = () => {
-    if (inviteEmail && !members.find((m) => m.email === inviteEmail)) {
-      setMembers([...members, { email: inviteEmail, status: "pending" }]);
-      setInviteEmail("");
-    }
+    if (!inviteEmail || members.find((m) => m.email === inviteEmail)) return;
+    fetch("/api/ads/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: inviteEmail, role: "editor" }) })
+      .then((r) => { if (r.ok) { setInviteEmail(""); loadTeam(); } })
+      .catch(() => {});
   };
 
   const removeMember = (email: string) => {
-    setMembers(members.map((m) => m.email === email ? { ...m, status: "removed" as const } : m));
+    const m = members.find((x) => x.email === email);
+    if (!m?.id) return;
+    fetch(`/api/ads/team?id=${m.id}`, { method: "DELETE" }).then(() => loadTeam()).catch(() => {});
   };
 
   const filteredMembers = members
@@ -397,7 +406,7 @@ export default function SetupPage() {
                       <p className="text-xs text-neutral-500 capitalize">{member.status}</p>
                     </div>
                   </div>
-                  {member.status !== "removed" && member.email !== "you@company.com" && (
+                  {member.status !== "removed" && (
                     <button
                       onClick={() => removeMember(member.email)}
                       className="text-xs font-medium text-red-600 hover:text-red-700"
@@ -425,7 +434,17 @@ export default function SetupPage() {
               <Button onClick={() => setStep(Math.min(STEPS.length - 1, step + 1))}>Continue</Button>
             </>
           ) : (
-            <Button onClick={() => window.location.href = "/ads/dashboard"}>Complete Setup</Button>
+            <Button onClick={() => {
+              const finish = async () => {
+                const display = accountName.trim() || businessName.trim();
+                if (display) await fetch("/api/ads/account", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ display_name: display }) }).catch(() => {});
+                const gen = await fetch("/api/ads/settings?kind=general").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+                await fetch("/api/ads/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "general", settings: { ...(gen?.settings ?? {}), timezone, currency } }) }).catch(() => {});
+                if (businessName.trim()) await fetch("/api/ads/verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ business_name: businessName.trim(), website: website.trim(), kind: accountType, notes: [industry, country].filter(Boolean).join(" · ") }) }).catch(() => {});
+                window.location.href = "/ads/dashboard";
+              };
+              void finish();
+            }}>Complete Setup</Button>
           )}
         </div>
       </div>

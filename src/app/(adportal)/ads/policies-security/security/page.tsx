@@ -1,61 +1,31 @@
 "use client";
 
-import { PageHeader, MetricCard, DataTable, StatusBadge, Button, FormField } from "@/components/ads/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
 
-const securityEvents = [
-  { id: "se1", event: "Login from new device", detail: "iPhone — San Francisco, CA", time: "2 hr ago", severity: "info" as const },
-  { id: "se2", event: "API key rotated", detail: "Campaign Management API", time: "1 day ago", severity: "info" as const },
-  { id: "se3", event: "Failed login attempt", detail: "Unknown IP — 192.168.1.45", time: "3 days ago", severity: "warning" as const },
-];
+export default function Page() {
 
-const columns = [
-  { key: "event", label: "Event" },
-  { key: "detail", label: "Detail" },
-  { key: "time", label: "Time" },
-  { key: "severity", label: "Severity", render: (v: string) => (
-    <span className={`text-xs font-medium ${v === "warning" ? "text-amber-600" : "text-blue-600"}`}>{v}</span>
-  )},
-];
-
-export default function SecurityPage() {
+  const [verif, setVerif] = useState<any>(null);
+  const [creatives, setCreatives] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/verification").then((r) => (r.ok ? r.json() : null)).then(setVerif).catch(() => {});
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] })).then((d) => setCreatives(d.creatives ?? [])).catch(() => {});
+  }, []);
+  const rejected = creatives.filter((c) => c.status === "rejected").length;
+  const pending = creatives.filter((c) => c.status === "pending_review" || c.status === "in_review").length;
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <PageHeader
-        title="Security"
-        description="Manage account security, API access, and review security events."
-        breadcrumbs={[{ label: "Policies & Security", href: "/ads/policies-security" }, { label: "Security" }]}
-      />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MetricCard label="Security Score" value="A+" delta="All checks passed" deltaType="positive" />
-        <MetricCard label="Two-Factor Auth" value="On" delta="for all team members" deltaType="positive" />
-        <MetricCard label="API Keys" value="3" delta="active" deltaType="neutral" />
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Security</h1>
+        <p className="mt-1 text-sm text-neutral-500">The security state of this ad account, from its real records.</p>
       </div>
-      <div className="space-y-6">
-        <div className="rounded-xl border border-neutral-100 bg-white p-6">
-          <h3 className="text-sm font-semibold text-neutral-900 mb-4">Security Settings</h3>
-          <div className="space-y-3">
-            {[
-              { setting: "Two-factor authentication", desc: "Require 2FA for all team members", enabled: true },
-              { setting: "IP allowlist", desc: "Restrict access to approved IP ranges", enabled: false },
-              { setting: "Session timeout", desc: "Auto-logout after 30 minutes of inactivity", enabled: true },
-              { setting: "API key rotation", desc: "Require key rotation every 90 days", enabled: true },
-            ].map((item) => (
-              <div key={item.setting} className="flex items-center justify-between rounded-lg border border-neutral-50 px-4 py-3">
-                <div>
-                  <p className="text-sm font-medium text-neutral-900">{item.setting}</p>
-                  <p className="text-xs text-neutral-500">{item.desc}</p>
-                </div>
-                <span className={`text-xs font-medium ${item.enabled ? "text-emerald-600" : "text-neutral-400"}`}>
-                  {item.enabled ? "Enabled" : "Disabled"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h3 className="text-sm font-semibold text-neutral-900 mb-3">Recent Security Events</h3>
-          <DataTable columns={columns} data={securityEvents} />
-        </div>
+      <div className="max-w-2xl space-y-2 rounded-xl border border-neutral-100 bg-white p-6 text-sm">
+        <div className="flex justify-between"><span className="text-neutral-500">Business verification</span><span className="font-medium text-neutral-900">{verif ? (verif.verified ? "Verified" : verif.latest ? `Application ${verif.latest.status}` : "Not started") : "…"}</span></div>
+        <div className="flex justify-between"><span className="text-neutral-500">Two-factor authentication</span><span className="font-medium text-neutral-900">Managed by your identity provider</span></div>
+        <div className="flex justify-between"><span className="text-neutral-500">Advertiser API keys</span><span className="font-medium text-neutral-900">None — no ads key store exists</span></div>
+        <p className="pt-3 text-xs text-neutral-400">The "A+ score", "2FA On for all members" and "3 active API keys" that used to be shown here weren't read from anywhere.</p>
+        <p className="pt-1"><Link href="/ads/settings/security" className="font-medium text-neutral-900 underline">Security in Settings</Link></p>
       </div>
     </div>
   );

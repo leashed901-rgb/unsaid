@@ -1,8 +1,17 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { PageHeader, CardGrid, MetricCard } from "@/components/ads/ui";
 
 export default function AdsManagerPage() {
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [totals, setTotals] = useState<any>(null);
+  useEffect(() => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : null)).then((d) => setCampaigns(d?.campaigns ?? [])).catch(() => {});
+    fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => setTotals(d?.totals ?? null)).catch(() => {});
+  }, []);
+  const fmtN = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
+  const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
   return (
     <div className="mx-auto max-w-7xl p-6">
       <PageHeader
@@ -11,10 +20,10 @@ export default function AdsManagerPage() {
       />
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Active Campaigns" value="24" delta="+3 this week" deltaType="positive" />
-        <MetricCard label="Total Spend" value="$12,840" delta="$2,100 today" deltaType="neutral" prefix="$" />
-        <MetricCard label="Impressions" value="1.2M" delta="+12% vs last period" deltaType="positive" />
-        <MetricCard label="Avg. CPM" value="$10.70" delta="-0.5% vs last period" deltaType="positive" prefix="$" />
+        <MetricCard label="Active Campaigns" value={String(campaigns.filter((c) => c.status === "active").length)} delta={`of ${campaigns.length} total`} deltaType="neutral" />
+        <MetricCard label="Total Spend" value={totals ? money(totals.spend) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Impressions" value={totals ? fmtN(totals.impressions) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Avg. CPM" value={totals && totals.impressions > 0 ? `$${((totals.spend / totals.impressions) * 1000).toFixed(2)}` : "—"} delta="derived from spend and impressions" deltaType="neutral" />
       </div>
 
       <h2 className="mb-4 text-lg font-semibold text-neutral-900">Quick Actions</h2>

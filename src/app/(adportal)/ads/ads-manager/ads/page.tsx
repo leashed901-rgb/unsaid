@@ -1,47 +1,33 @@
 "use client";
 
-import { useState } from "react";
-import { PageHeader, FilterBar, DataTable, StatusBadge, Button } from "@/components/ads/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const ads = [
-  { id: "a1", name: "Summer Anthem — Audio", adGroup: "Young Music Fans", type: "Audio", status: "active" as const, impressions: "120K", clicks: "3.5K", ctr: "2.92%" },
-  { id: "a2", name: "Brand Story — Video", adGroup: "Broad Reach — US", type: "Video", status: "active" as const, impressions: "340K", clicks: "2.1K", ctr: "0.62%" },
-  { id: "a3", name: "New Release Display", adGroup: "Retargeting Pool", type: "Display", status: "paused" as const, impressions: "42K", clicks: "1.8K", ctr: "4.29%" },
-  { id: "a4", name: "Podcast Promo — Audio", adGroup: "Podcast Listeners 25-44", type: "Audio", status: "active" as const, impressions: "78K", clicks: "1.9K", ctr: "2.44%" },
-  { id: "a5", name: "Holiday Sale — Companion", adGroup: "Young Music Fans", type: "Companion", status: "draft" as const, impressions: "—", clicks: "—", ctr: "—" },
-];
-
-const columns = [
-  { key: "name", label: "Ad" },
-  { key: "adGroup", label: "Ad Group" },
-  { key: "type", label: "Type" },
-  { key: "status", label: "Status", render: (_: any, row: any) => <StatusBadge status={row.status} /> },
-  { key: "impressions", label: "Impressions" },
-  { key: "clicks", label: "Clicks" },
-  { key: "ctr", label: "CTR" },
-];
-
-export default function AdsListPage() {
-  const [search, setSearch] = useState("");
-  const filtered = ads.filter((a) => a.name.toLowerCase().includes(search.toLowerCase()));
-
+export default function Page() {
+  const [rows, setRows] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] })).then((d) => setRows(d.creatives ?? [])).catch(() => {}); }, []);
   return (
-    <div className="mx-auto max-w-7xl p-6">
-      <PageHeader
-        title="Ads"
-        description="Manage all your ad creatives and their delivery."
-        breadcrumbs={[{ label: "Ads Manager", href: "/ads/ads-manager" }, { label: "Ads" }]}
-        actions={<Button>+ Create Ad</Button>}
-      />
-      <FilterBar
-        searchPlaceholder="Search ads…"
-        onSearch={setSearch}
-        filters={[
-          { label: "Type", options: ["Audio", "Video", "Display", "Companion"] },
-          { label: "Status", options: ["Active", "Paused", "Draft"] },
-        ]}
-      />
-      <DataTable columns={columns} data={filtered} />
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Ads</h1>
+        <p className="mt-1 text-sm text-neutral-500">The individual ads — creatives — across your campaigns.</p>
+      </div>
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead><tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400"><th className="px-4 py-3">Ad</th><th className="px-4 py-3">Campaign</th><th className="px-4 py-3">Headline</th><th className="px-4 py-3">Status</th></tr></thead>
+          <tbody>
+            {rows.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-sm text-neutral-500">No ads yet.</td></tr>}
+            {rows.map((c) => (
+              <tr key={c.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/creatives/library/${c.id}`} className="font-medium text-neutral-900 hover:underline">{c.name}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.campaign_name ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.headline ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
