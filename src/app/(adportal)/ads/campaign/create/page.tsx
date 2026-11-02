@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const objectives = [
@@ -22,6 +22,55 @@ export default function CampaignCreatePage() {
   const [name, setName] = useState("");
   const [budget, setBudget] = useState("");
   const [budgetType, setBudgetType] = useState("daily");
+  const [specialCategory, setSpecialCategory] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const [placementKeys, setPlacementKeys] = useState<string[]>([]);
+  const [estimateText, setEstimateText] = useState("");
+  const [note, setNote] = useState("");
+  const [publishing, setPublishing] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/ads/placements").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.placements) setPlacementKeys(d.placements.map((pl: { key: string }) => pl.key)); })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const b = Number(budget || 0);
+    if (!(b > 0) || placementKeys.length === 0) { setEstimateText(""); return; }
+    const days = budgetType === "daily" ? 1 : 30;
+    const t = setTimeout(() => {
+      fetch("/api/ads/estimates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget: b, days, placement_keys: placementKeys }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const imp = d?.estimate?.impressions;
+          if (!imp) return;
+          const fmt = (n: number) => (n >= 1_000 ? (n / 1_000).toFixed(1) + "K" : String(Math.round(n)));
+          setEstimateText(`~${fmt(Number(imp.low))}–${fmt(Number(imp.high))} impressions per ${budgetType === "daily" ? "day" : "campaign"}`);
+        })
+        .catch(() => {});
+    }, 400);
+    return () => clearTimeout(t);
+  }, [budget, budgetType, placementKeys]);
+
+  const publish = () => {
+    setNote("");
+    setPublishing(true);
+    const cents = Math.round(Number(budget || 0) * 100);
+    const body: Record<string, unknown> = { name: name.trim(), special_category: specialCategory || null };
+    if (budgetType === "daily") body.daily_budget_cents = cents; else body.lifetime_budget_cents = cents;
+    if (startsAt) body.starts_at = new Date(startsAt).toISOString();
+    if (endsAt) body.ends_at = new Date(endsAt).toISOString();
+    fetch("/api/ads/campaigns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "create_failed"); return d; })
+      .then(async (d) => {
+        const cid = d.campaign_id;
+        if (cid) await fetch(`/api/ads/campaigns/${cid}/launch`, { method: "POST" }).catch(() => {});
+        router.push(cid ? `/ads/campaigns/${cid}` : "/ads/campaigns");
+      })
+      .catch((e) => { setNote("Couldn't publish: " + String(e?.message || "unknown error")); setPublishing(false); });
+  };
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -115,12 +164,12 @@ export default function CampaignCreatePage() {
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-medium text-neutral-700">Special ad categories</label>
-              <select className="h-11 w-full rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none">
-                <option>None</option>
-                <option>Housing</option>
-                <option>Credit</option>
-                <option>Employment</option>
-                <option>Political</option>
+              <select value={specialCategory} onChange={(e) => setSpecialCategory(e.target.value)} className="h-11 w-full rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none">
+                <option value="">None</option>
+                <option value="housing">Housing</option>
+                <option value="credit">Credit</option>
+                <option value="employment">Employment</option>
+                <option value="social_issues">Political</option>
               </select>
             </div>
             <div className="flex items-center justify-between rounded-lg border border-neutral-100 px-4 py-3">
@@ -187,10 +236,14 @@ export default function CampaignCreatePage() {
               <div className="flex gap-3">
                 <input
                   type="date"
+                  value={startsAt}
+                  onChange={(e) => setStartsAt(e.target.value)}
                   className="h-11 flex-1 rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none"
                 />
                 <input
                   type="date"
+                  value={endsAt}
+                  onChange={(e) => setEndsAt(e.target.value)}
                   className="h-11 flex-1 rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none"
                 />
               </div>
@@ -199,7 +252,7 @@ export default function CampaignCreatePage() {
               <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3">
                 <p className="text-xs font-medium text-emerald-800">Estimated results</p>
                 <p className="mt-1 text-sm text-emerald-700">
-                  ~{Math.round(Number(budget) * (budgetType === "daily" ? 12 : 10))}–{Math.round(Number(budget) * (budgetType === "daily" ? 18 : 15))} impressions per {budgetType === "daily" ? "day" : "campaign"}
+                  {estimateText || "Estimating…"}
                 </p>
               </div>
             )}
@@ -275,6 +328,8 @@ export default function CampaignCreatePage() {
         </div>
       )}
 
+      {note && step === 4 && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{note}</div>}
+
       {/* Step 4: Creative */}
       {step === 4 && (
         <div>
@@ -307,8 +362,9 @@ export default function CampaignCreatePage() {
           <div className="mt-8 flex justify-between">
             <button onClick={() => setStep(3)} className="h-10 rounded-lg border border-neutral-200 px-6 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50">Back</button>
             <button
-              onClick={() => router.push("/ads")}
-              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+              onClick={publish}
+              disabled={publishing}
+              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
             >
               Publish campaign
             </button>
