@@ -1,54 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-export default function PlacementsAndInventoryPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === 5 ? new Set() : new Set(["1","2","3","4","5"].map(String))); };
+export default function Page() {
 
+  const [inv, setInv] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/inventory").then((r) => (r.ok ? r.json() : null)).then(setInv).catch(() => {}); }, []);
+  const placements: any[] = inv?.placements ?? [];
+  const shown = placements;
   return (
     <div>
-      <PageHeader title="Placements & Inventory" description="Review placement performance and manage inventory allocation." />
-
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Total impressions" value="142K" delta="+8%" deltaType="positive" />
-        <MetricCard label="In-Feed Audio" value="68K" />
-        <MetricCard label="In-Feed Video" value="42K" />
-        <MetricCard label="Top Feed" value="32K" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Placements & Inventory</h1>
+        <p className="mt-1 text-sm text-neutral-500">The active rate card's placements and what each tier pays on them.</p>
       </div>
-
-      <FilterBar searchPlaceholder="Search…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-        { label: "Pause", onClick: () => {} },
-        { label: "Resume", onClick: () => {} },
-        { label: "Delete", onClick: () => {}, variant: "danger" as const },
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "placement", label: "Placement", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "impressions", label: "Impressions" },
-          { key: "clicks", label: "Clicks" },
-          { key: "ctr", label: "CTR" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> }
-        ]}
-        data={[
-            { id: "1", placement: "In-Feed Audio", impressions: "68K", clicks: "890", ctr: "1.31%", status: "active" },
-            { id: "2", placement: "In-Feed Video", impressions: "42K", clicks: "520", ctr: "1.24%", status: "active" },
-            { id: "3", placement: "Top Feed", impressions: "32K", clicks: "410", ctr: "1.28%", status: "active" },
-            { id: "4", placement: "Search Ads", impressions: "12K", clicks: "180", ctr: "1.50%", status: "active" },
-            { id: "5", placement: "Catalog Ads", impressions: "8K", clicks: "95", ctr: "1.19%", status: "paused" },
-        ]}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Rate card</p><p className="mt-1 text-lg font-bold text-neutral-900">{inv?.rate_card?.name ?? "—"}</p></div>
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Placements</p><p className="mt-1 text-2xl font-bold text-neutral-900">{placements.length}</p></div>
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Tiers</p><p className="mt-1 text-2xl font-bold text-neutral-900">{(inv?.tiers ?? []).length}</p></div>
+      </div>
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead><tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400"><th className="px-4 py-3">Placement</th><th className="px-4 py-3">Max per page</th><th className="px-4 py-3">Rates (CPM by tier)</th></tr></thead>
+          <tbody>
+            {shown.length === 0 && <tr><td colSpan={3} className="px-4 py-6 text-sm text-neutral-500">No placements on the active rate card.</td></tr>}
+            {shown.map((p) => (
+              <tr key={p.code} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm font-medium text-neutral-900">{p.name}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{p.max_per_page ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{Object.entries(p.rates ?? {}).map(([t2, c]) => `${t2}: $${(Number(c) / 100).toFixed(2)}`).join(" · ") || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
