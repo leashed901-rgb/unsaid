@@ -84,13 +84,11 @@ export async function GET(req: NextRequest) {
               cc.first_name AS customer_first_name, cc.last_name AS customer_last_name, cc.email AS customer_email,
               COALESCE(pm.name, 'Other') AS tender_name,
               s.display_name AS staff_name,
-              b."dogName" AS pet_name
+              NULL::text AS pet_name
        FROM public.commerce_payments cp
        LEFT JOIN public.crm_customers cc ON cc.id = cp.customer_id
        LEFT JOIN public.commerce_payment_methods pm ON pm.id = cp.payment_method_id
        LEFT JOIN public.crm_staff s ON s.id = cp.staff_id
-       LEFT JOIN public.commerce_sales cs ON cs.id = cp.sale_id
-       LEFT JOIN public.bookings b ON b.id::text = cs.appointment_id::text
        WHERE cp.tenant_id = $1
        ORDER BY cp.created_at DESC LIMIT $2`,
       [tenant, limit],
