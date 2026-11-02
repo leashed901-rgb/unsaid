@@ -13,6 +13,7 @@
  * png-encode) because a full-size canvas cannot exist in a browser.
  */
 
+import { canvasImageSrc } from "@/lib/image-proxy";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Image as KImage, Layer, Rect, Stage, Transformer } from "react-konva";
 import type Konva from "konva";
@@ -36,7 +37,7 @@ function useHtmlImage(src: string | null): HTMLImageElement | null {
     el.crossOrigin = "anonymous";
     el.onload = () => setImg(el);
     el.onerror = () => setImg(null);
-    el.src = src;
+    el.src = canvasImageSrc(src);
     return () => { el.onload = null; el.onerror = null; };
   }, [src]);
   return img;
@@ -48,7 +49,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     el.crossOrigin = "anonymous";
     el.onload = () => resolve(el);
     el.onerror = () => reject(new Error("image failed to load"));
-    el.src = src;
+    el.src = canvasImageSrc(src);
   });
 }
 

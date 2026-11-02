@@ -40,6 +40,7 @@
  * the whole file rather than littering disable comments. */
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import { canvasImageSrc } from "@/lib/image-proxy";
 import React, {
   forwardRef,
   useCallback,
@@ -1035,7 +1036,7 @@ function useStageShading(sourceUrl: string | null): {
     img.onerror = () => {
       if (!cancelled) setState({ photo: null, shading: null });
     };
-    img.src = sourceUrl;
+    img.src = canvasImageSrc(sourceUrl);
     return () => {
       cancelled = true;
     };
@@ -1063,7 +1064,7 @@ function StageFrameImage({
    */
   blend?: "multiply";
 }) {
-  const [img] = useImage(url, "anonymous");
+  const [img] = useImage(canvasImageSrc(url), "anonymous");
   if (!img) return null;
   return (
     <KonvaImage
@@ -1124,7 +1125,7 @@ function StageAreaGuide({
 
 /* Supplier product photo as the mockup layer (contain-fit in stage). */
 function MockupPhoto({ url }: { url: string }) {
-  const [img] = useImage(url, "anonymous");
+  const [img] = useImage(canvasImageSrc(url), "anonymous");
   if (!img) return null;
   const maxW = STAGE_WIDTH - 24;
   const maxH = STAGE_HEIGHT - 24;
@@ -1684,7 +1685,7 @@ function ImageNodeView({
 }: NodeRendererProps & { node: ImageNode }) {
   const ref = useRef<Konva.Image>(null);
   const groupRef = useRef<Konva.Group>(null);
-  const [img] = useImage(node.src, "anonymous");
+  const [img] = useImage(canvasImageSrc(node.src), "anonymous");
   const masked = !!node.mask;
   useEffect(() => {
     // With a mask, the wrapping GROUP is the interactive/transformable

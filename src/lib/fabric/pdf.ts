@@ -1,3 +1,5 @@
+import { canvasImageSrc } from "@/lib/image-proxy";
+
 /**
  * Print-ready PDF — a single-page PDF at the design's exact physical
  * size (spec px ÷ DPI = inches), carrying the print artwork as an
@@ -18,7 +20,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = src;
+    img.src = canvasImageSrc(src);
   });
 }
 

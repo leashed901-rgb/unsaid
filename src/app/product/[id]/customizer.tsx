@@ -21,6 +21,7 @@
  * fee anywhere in the data, so Base Cost is simply the variant price.
  */
 
+import { canvasImageSrc } from "@/lib/image-proxy";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Konva from "konva";
 import {
@@ -57,7 +58,7 @@ const STAGE_H = 500;
 /* ------------------------------------------------------------------ */
 
 function ArtImage({ node }: { node: ImageNode }) {
-  const [img] = useImage(node.src, "anonymous");
+  const [img] = useImage(canvasImageSrc(node.src), "anonymous");
   if (!img) return null;
   return (
     <KonvaImage
@@ -198,7 +199,7 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = src;
+    img.src = canvasImageSrc(src);
   });
 }
 

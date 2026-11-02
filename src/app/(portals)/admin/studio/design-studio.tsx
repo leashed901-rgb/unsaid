@@ -20,6 +20,7 @@
  *      for SVG → print-file conversion.
  */
 
+import { canvasImageSrc } from "@/lib/image-proxy";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import "./studio-fabric.css";
@@ -784,7 +785,7 @@ export default function DesignStudio() {
       setGangSel(item.id);
     };
     img.onerror = () => toast("That picture could not be loaded onto the sheet.");
-    img.src = src;
+    img.src = canvasImageSrc(src);
   }, [activeSheet, patchSheet, toast]);
 
 
@@ -1734,7 +1735,7 @@ export default function DesignStudio() {
       // 2x render rather than refusing the export outright.
       const img = new window.Image();
       img.crossOrigin = "anonymous";
-      const loaded = await new Promise<boolean>((resolve) => { img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = annotation.imageSrc; });
+      const loaded = await new Promise<boolean>((resolve) => { img.onload = () => resolve(true); img.onerror = () => resolve(false); img.src = canvasImageSrc(annotation.imageSrc); });
       const ratio = loaded && img.naturalWidth > 0 ? img.naturalWidth / rect.width : 2;
       const png = await editorRef.current.exportRegionPng(rect, ratio, { includeBackground: true });
       if (!png) throw new Error("The annotated page could not be rendered.");
