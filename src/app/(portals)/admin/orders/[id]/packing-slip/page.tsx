@@ -33,7 +33,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
   const shipTo = (addresses || []).find((a: any) => a.address_type === "shipping") || (addresses || [])[0];
 
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="fabric-page-head fabric-no-print">
         <h1>Packing Slip — {order.order_number}</h1>
         <p><PrintButton /></p>
@@ -44,7 +44,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
             <div style={{ fontWeight: 700, fontSize: 18 }}>UnSaid Memories</div>
             <div style={{ fontSize: 13 }}>Packing slip · {order.order_number}</div>
             <div style={{ fontSize: 13 }}>{order.order_date ? new Date(order.order_date).toLocaleString() : ""}</div>
-            {order.is_rush && <div className="fabric-pill red">RUSH</div>}
+            {order.is_rush && <div><span className="adm-badge adm-badge-red">RUSH</span></div>}
           </div>
           {shipTo && (
             <div style={{ fontSize: 13, textAlign: "right" }}>

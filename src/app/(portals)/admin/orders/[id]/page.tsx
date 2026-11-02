@@ -18,12 +18,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   const allowed = ORDER_TRANSITIONS[order.status] || [];
 
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="fabric-page-head">
         <h1>Order {order.order_number}</h1>
         <p>
-          <span className="fabric-pill purple" data-tip="Where this order is right now in its journey. Use the Actions box (right side) to move it forward.">{order.status}</span>{" "}
-          {order.is_rush && <span className="fabric-pill red" data-tip="Rush order — the customer paid for speed. Handle this one first.">RUSH</span>}{" "}
+          <span className="adm-badge" data-tip="Where this order is right now in its journey. Use the Actions box (right side) to move it forward.">{order.status}</span>{" "}
+          {order.is_rush && <span className="adm-badge adm-badge-red" data-tip="Rush order — the customer paid for speed. Handle this one first.">RUSH</span>}{" "}
           placed {order.order_date ? new Date(order.order_date).toLocaleString() : "—"}
           {order.sla_due_at ? ` · SLA ${new Date(order.sla_due_at).toLocaleString()}` : ""}
         </p>
@@ -47,7 +47,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                     <td>{Number(l.quantity_shipped || 0)}</td>
                     <td>{money(l.unit_price)}</td>
                     <td style={{ fontWeight: 600 }}>{money(l.line_total)}</td>
-                    <td><span className="fabric-pill gray">{l.status}</span></td>
+                    <td><span className="adm-badge">{l.status}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -61,11 +61,11 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             {fulfillments.map((f: any) => (
               <div key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee" }}>
                 <span className="font-mono text-xs">{f.fulfillment_number}</span>
-                <span className="fabric-pill blue">{f.status}</span>
+                <span className="adm-badge">{f.status}</span>
                 <span style={{ fontSize: 13 }}>{(f.method || "ship").replace(/_/g, " ")}</span>
                 <span style={{ flex: 1 }} />
-                <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Packing slip</Link>
-                <Link href="/admin/fulfillment" className="adm-btn adm-btn-sm" data-tip="Open the packing queue — every order being picked and packed, in one list.">Queue</Link>
+                <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm adm-btn-ghost" data-tip="Print the packing slip — the paper that goes inside this parcel.">Packing slip</Link>
+                <Link href="/admin/fulfillment" className="adm-btn adm-btn-sm adm-btn-ghost" data-tip="Open the packing queue — every order being picked and packed, in one list.">Queue</Link>
               </div>
             ))}
             {shipments.map((s: any) => (
@@ -87,7 +87,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             )}
             {supplierFulfillment.map((f: any) => (
               <div key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #eee", fontSize: 13 }}>
-                <span className="fabric-pill purple">{f.status}</span>
+                <span className="adm-badge">{f.status}</span>
                 <span>Provider order: {f.supplier_order_external_id || "—"}</span>
                 {f.tracking_number && <span>Tracking: {f.tracking_url ? <a href={f.tracking_url} target="_blank" rel="noreferrer">{f.tracking_number}</a> : f.tracking_number}</span>}
                 {f.cost != null && <span>Cost {money(f.cost)}</span>}
@@ -123,7 +123,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               <h2 className="fabric-section-title">Returns</h2>
               {returns.map((r: any) => (
                 <div key={r.id} style={{ fontSize: 13, padding: "4px 0" }}>
-                  {r.rma_number} · <span className="fabric-pill amber">{r.status}</span> · {r.reason_code || ""}
+                  {r.rma_number} · <span className="adm-badge adm-badge-amber">{r.status}</span> · {r.reason_code || ""}
                   {" "}<Link href="/admin/returns">Open in Returns</Link>
                 </div>
               ))}
@@ -169,9 +169,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <h2 className="fabric-section-title">Actions</h2>
             <OrderTransition orderId={order.id} current={order.status} allowed={allowed} />
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-              <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm" data-tip="Print the packing slip — the paper that goes inside this parcel.">Print packing slip</Link>
-              <Link href="/admin/shipping" className="adm-btn adm-btn-sm" data-tip="Go to Shipping to record this parcel's label and tracking number.">Create shipping label</Link>
-              <Link href="/admin/returns" className="adm-btn adm-btn-sm" data-tip="Open Returns — handle items customers sent back, and any problems with this order.">Returns & issues</Link>
+              <Link href={`/admin/orders/${order.id}/packing-slip`} className="adm-btn adm-btn-sm adm-btn-ghost" data-tip="Print the packing slip — the paper that goes inside this parcel.">Print packing slip</Link>
+              <Link href="/admin/shipping" className="adm-btn adm-btn-sm adm-btn-ghost" data-tip="Go to Shipping to record this parcel's label and tracking number.">Create shipping label</Link>
+              <Link href="/admin/returns" className="adm-btn adm-btn-sm adm-btn-ghost" data-tip="Open Returns — handle items customers sent back, and any problems with this order.">Returns & issues</Link>
             </div>
           </div>
         </div>

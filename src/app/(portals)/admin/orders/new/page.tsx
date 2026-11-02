@@ -17,10 +17,9 @@ export default async function NewOrderPage() {
     price: Number(v.price || 0),
   }));
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="fabric-page-head">
         <h1>Create Order</h1>
-        <p>Manual order — lands in the ERP queue as pending, with a status-history record.</p>
       </div>
       <div className="adm-card">
         <CreateOrderForm variants={options} />

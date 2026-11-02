@@ -124,19 +124,11 @@ export default function CatalogBundlesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [font-family:Inter,system-ui,sans-serif]">
       <div>
-        <Link href="/admin/catalog" className="inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-2">
-          <ArrowLeft className="size-4" /> Catalog
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Package className="size-6" /> Bundles &amp; Variant Groups
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Bundle definitions with live price/stock rollups from their component rows, and the
-          international layer on product variants. Bundle definitions do not by themselves put a
-          bundle on sale — they are the catalog definition the storefront reads.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}
@@ -160,7 +152,7 @@ export default function CatalogBundlesPage() {
                 {bundles.map((b) => (
                   <tr key={b.id} className={selected?.id === b.id ? 'bg-muted/40' : ''}>
                     <td className="px-5 py-3"><span className="font-medium">{b.name}</span><span className="block text-[12px] text-muted-foreground font-mono">{b.slug}</span></td>
-                    <td className="px-5 py-3 capitalize">{b.status}</td>
+                    <td className="px-5 py-3"><span className="adm-badge capitalize">{b.status}</span></td>
                     <td className="px-5 py-3">{b.component_count}</td>
                     <td className="px-5 py-3">${Number(b.price_rollup ?? 0).toFixed(2)}</td>
                     <td className="px-5 py-3">{b.stock_rollup === null ? '—' : b.stock_rollup}</td>
@@ -181,7 +173,7 @@ export default function CatalogBundlesPage() {
               </select>
             </label>
           </div>
-          <button onClick={createBundle} disabled={!createForm.name.trim()} className="mt-3 rounded-lg border border-border bg-card px-4 py-2 text-[13px] font-medium text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 disabled:opacity-50">Create bundle</button>
+          <button onClick={createBundle} disabled={!createForm.name.trim()} className="mt-3 rounded-lg border border-[#0a6400] bg-[#0a6400] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#108000] disabled:opacity-50" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}>Create bundle</button>
         </div>
       </section>
 

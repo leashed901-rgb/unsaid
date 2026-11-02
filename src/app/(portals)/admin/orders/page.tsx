@@ -381,15 +381,22 @@ export default function OrdersPage() {
   if (loading) return <div className="">Loading orders...</div>;
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-6 [font-family:Inter,system-ui,sans-serif]">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-        <p className="text-sm text-muted-foreground mt-1">{orders.length} orders — ERP ledger (authoritative){sourceCounts ? ` · ${sourceCounts.erp} ERP + ${sourceCounts.commerce} manual retail + ${sourceCounts.storefront} storefront awaiting an ERP twin` : ''}. Every paid order still needs its manual push in the Orders module — nothing here submits to a supplier on its own.</p>
+        <span className="adm-badge">{orders.length} orders</span>
+        {sourceCounts && (
+          <>
+            <span className="adm-badge">{sourceCounts.erp} ERP</span>
+            <span className="adm-badge">{sourceCounts.commerce} manual retail</span>
+            <span className="adm-badge">{sourceCounts.storefront} storefront</span>
+          </>
+        )}
       </div>
 
       {/* Quick actions — tree §4 order actions */}
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={doCreateOrder} className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">+ Create Order</button>
+        <button onClick={doCreateOrder} className="rounded border border-[#0a6400] bg-[#0a6400] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#108000]">+ Create Order</button>
         <a href="/admin/orders/order-problem" data-tip="Something wrong with an order? This guide finds the order, asks what happened, and opens a support case with everything attached." className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted">Report a problem</a>
         <button onClick={doCreatePo} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Create PO</button>
         <button onClick={doRestock} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Restock</button>
@@ -456,7 +463,7 @@ export default function OrdersPage() {
               </div>
               <div className="flex justify-end gap-2 pt-4">
                 <button onClick={() => setShowCreateModal(false)} className="rounded border border-border px-4 py-2 text-sm">Cancel</button>
-                <button onClick={submitCreateOrder} className="rounded border border-border bg-card px-4 py-2 text-sm font-semibold text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">Create Order</button>
+                <button onClick={submitCreateOrder} className="rounded border border-[#0a6400] bg-[#0a6400] px-4 py-2 text-sm font-semibold text-white hover:bg-[#108000]">Create Order</button>
               </div>
             </div>
           </div>
@@ -476,9 +483,12 @@ export default function OrdersPage() {
         ))}
       </div>
 
+      <div className="border border-border rounded-lg overflow-hidden">
       {/* C1 oversight — search (buyer / SKU / item · seller) + SLA facets.
-          Facet counts come from the API over the tenant's whole population. */}
-      <div className="flex flex-wrap items-center gap-2">
+          Facet counts come from the API over the tenant's whole population.
+          The band sits above the table inside the same frame (the one
+          list pattern). */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
@@ -507,14 +517,13 @@ export default function OrdersPage() {
           <button
             key={f.id || 'all'}
             onClick={() => pickFacet(f.id)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${facet === f.id ? 'bg-brand-teal/10 text-brand-teal' : 'bg-muted hover:bg-muted/70'}`}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${facet === f.id ? 'bg-[#0a6400]/10 text-[#0a6400]' : 'bg-muted hover:bg-muted/70'}`}
           >
             {f.label}{facetCounts ? ` (${f.id === '' ? facetCounts.all : facetCounts[f.id as 'sla_breach' | 'late' | 'stuck']})` : ''}
           </button>
         ))}
       </div>
 
-      <div className="border border-border rounded-lg overflow-hidden">
         <div className="adm-table-wrap"><table className="adm-table">
           <thead>
             <tr>
@@ -536,7 +545,7 @@ export default function OrdersPage() {
               const sla = slaInfo(o);
               return (
                 <tr key={o.id} className="border-t border-border hover:bg-muted/50">
-                  <td className="p-3 font-mono text-xs"><a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="underline decoration-dotted underline-offset-4 hover:text-foreground" title="View order details">{o.orderNumber || o.id.slice(0, 8)}</a><div className="text-[10px] text-muted-foreground">{o.source === 'erp' ? 'ERP ledger' : o.source === 'storefront' ? 'Storefront · no ERP twin yet' : o.source === 'commerce' ? 'Manual retail' : ''}</div></td>
+                  <td className="p-3 font-mono text-xs"><a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="underline decoration-dotted underline-offset-4 hover:text-foreground" title="View order details">{o.orderNumber || o.id.slice(0, 8)}</a><div className="text-[10px] text-muted-foreground">{o.source === 'erp' ? 'ERP ledger' : o.source === 'storefront' ? 'Storefront' : o.source === 'commerce' ? 'Manual retail' : ''}</div></td>
                   <td className="p-3">
                     <div className="font-medium">{o.customerName || o.email || '—'}</div>
                   </td>
@@ -553,7 +562,7 @@ export default function OrdersPage() {
                             print from the design FILES, never this JSON. */}
                         {o.items.some(i => i.designSnapshot != null) && (
                           <details className="mt-1">
-                            <summary className="cursor-pointer text-brand-teal">Design snapshot{o.items.filter(i => i.designSnapshot != null).length > 1 ? `s (${o.items.filter(i => i.designSnapshot != null).length})` : ''} on file (read-only)</summary>
+                            <summary className="cursor-pointer text-[#0077c5]">Design snapshot{o.items.filter(i => i.designSnapshot != null).length > 1 ? `s (${o.items.filter(i => i.designSnapshot != null).length})` : ''} on file (read-only)</summary>
                             <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-2 text-[10px] text-muted-foreground">{(() => { try { const s = JSON.stringify(o.items.find(i => i.designSnapshot != null)?.designSnapshot, null, 2) || ''; return s.length > 2000 ? s.slice(0, 2000) + '… (truncated)' : s; } catch { return 'Unrenderable snapshot.'; } })()}</pre>
                           </details>
                         )}
@@ -563,7 +572,7 @@ export default function OrdersPage() {
                   <td className="p-3 font-semibold">{o.totalAmount}</td>
                   <td className="p-3 text-xs">{o.fulfillmentMethod || '—'}</td>
                   <td className="p-3">
-                    <span className={`px-2 py-1 rounded text-xs font-semibold ${o.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'adm-badge adm-badge-amber'}`}>
+                    <span className={`adm-badge ${o.paymentStatus === 'paid' ? 'adm-badge-green' : 'adm-badge-amber'}`}>
                       {o.paymentStatus || o.status}
                     </span>
                   </td>
@@ -577,7 +586,7 @@ export default function OrdersPage() {
                         <option value="cancelled">Cancelled</option>
                       </select>
                     ) : (
-                      <span className={`px-2 py-1 rounded text-xs ${o.fulfillmentStatus === 'delivered' ? 'bg-green-100 text-green-700' : 'bg-muted'}`}>
+                      <span className={`adm-badge ${o.fulfillmentStatus === 'delivered' ? 'adm-badge-green' : ''}`}>
                         {o.fulfillmentStatus}
                       </span>
                     )}
@@ -601,7 +610,7 @@ export default function OrdersPage() {
                   <td className="p-3">
                     {editingId === o.id ? (
                       <div className="flex gap-2">
-                        <button onClick={() => updateOrder(o.id)} className="text-green-600 hover:underline text-xs">Save</button>
+                        <button onClick={() => updateOrder(o.id)} className="text-[#0a6400] hover:underline text-xs font-semibold">Save</button>
                         <button onClick={() => setEditingId(null)} className="text-muted-foreground text-xs">Cancel</button>
                       </div>
                     ) : (<>
@@ -615,28 +624,27 @@ export default function OrdersPage() {
                           their webhook twin lands. */}
                       {o.source === 'erp' || o.source === 'storefront' ? (
                         <div className="flex flex-wrap gap-2">
-                          <a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="text-xs underline" title="View order details">View</a>
-                          <span className="text-xs text-muted-foreground">{o.source === 'erp' ? 'Work it on its detail page — transition, notes, supplier push.' : 'No ERP twin yet — paid orders gain one via the Stripe webhook.'}</span>
+                          <a href={o.detailHref || `/admin/order-details?id=${o.id}`} className="text-xs text-[#0077c5] underline" title="View order details">View</a>
                         </div>
                       ) : (
                       <div className="flex flex-wrap gap-2">
-                        <button onClick={() => { setEditingId(o.id); setEditForm({ fulfillment_status: o.fulfillmentStatus || 'pending', tracking_number: o.trackingNumber || '', carrier: o.carrier || '' }); }} className="text-brand-teal hover:underline text-xs">Edit</button>
-                        <a href={`/admin/order-details?id=${o.id}`} className="text-xs underline" title="View order details">View</a>
-                        <button onClick={() => doSlip(o.id)} className="text-xs underline" title="Packing slip">Slip</button>
-                        <button onClick={() => doLabel(o.id)} className="text-xs underline" title="Shipping label">Label</button>
+                        <button onClick={() => { setEditingId(o.id); setEditForm({ fulfillment_status: o.fulfillmentStatus || 'pending', tracking_number: o.trackingNumber || '', carrier: o.carrier || '' }); }} className="text-[#0077c5] hover:underline text-xs">Edit</button>
+                        <a href={`/admin/order-details?id=${o.id}`} className="text-xs text-[#0077c5] underline" title="View order details">View</a>
+                        <button onClick={() => doSlip(o.id)} className="text-xs text-[#0077c5] underline" title="Packing slip">Slip</button>
+                        <button onClick={() => doLabel(o.id)} className="text-xs text-[#0077c5] underline" title="Shipping label">Label</button>
                         {!['delivered', 'cancelled'].includes((o.fulfillmentStatus || '').toLowerCase()) && (o.status || '').toLowerCase() !== 'cancelled' && (
-                          <button onClick={() => { setRerouteOrder({ id: o.id, label: `#${o.id.slice(0, 8)}` }); setRerouteForm({ street1: '', city: '', state: '', zip: '', carrier: '', service: '', reason: '' }); }} className="text-xs underline" title="Reroute shipment — void the current label and reissue to a new address or carrier (C2)">Reroute</button>
+                          <button onClick={() => { setRerouteOrder({ id: o.id, label: `#${o.id.slice(0, 8)}` }); setRerouteForm({ street1: '', city: '', state: '', zip: '', carrier: '', service: '', reason: '' }); }} className="text-xs text-[#0077c5] underline" title="Reroute shipment — void the current label and reissue to a new address or carrier (C2)">Reroute</button>
                         )}
                         <button onClick={() => doEscalate(o)} className="text-xs underline text-amber-700" title="Escalate to Trust & Safety — opens an order case + a T&S investigation (C2)">Escalate T&amp;S</button>
-                        <button onClick={() => doResendAlert(o.id)} className="text-xs underline" title="Resend alert">Alert</button>
+                        <button onClick={() => doResendAlert(o.id)} className="text-xs text-[#0077c5] underline" title="Resend alert">Alert</button>
                         {(o.fulfillmentMethod || '').toLowerCase().includes('pickup') && o.fulfillmentStatus !== 'delivered' && (
-                          <button onClick={() => doHandoff(o.id)} className="text-xs underline text-green-600" title="Mark as handed off">Handoff</button>
+                          <button onClick={() => doHandoff(o.id)} className="text-xs underline text-[#0a6400]" title="Mark as handed off">Handoff</button>
                         )}
                         {!['delivered', 'cancelled'].includes((o.fulfillmentStatus || '').toLowerCase()) && (o.status || '').toLowerCase() !== 'cancelled' && (
                           <button onClick={() => doCancel(o)} className="text-xs underline text-red-600" title="Force cancel this order (C2)">Cancel</button>
                         )}
                         {(o.paymentStatus || '').toLowerCase() !== 'refunded' && (o.status || '').toLowerCase() !== 'refunded' && (
-                          <button onClick={() => doRefund(o)} className="text-xs underline" title="Force refund via the finance refund spine (C2)">Refund</button>
+                          <button onClick={() => doRefund(o)} className="text-xs text-[#0077c5] underline" title="Force refund via the finance refund spine (C2)">Refund</button>
                         )}
                       </div>
                       )}
@@ -705,7 +713,7 @@ export default function OrdersPage() {
             </div>
             <div className="flex justify-end gap-2 mt-5">
               <button onClick={() => setRerouteOrder(null)} className="rounded border px-4 py-2 text-sm">Cancel</button>
-              <button onClick={doReroute} disabled={rerouting} className="rounded border border-border bg-card px-4 py-2 text-sm font-semibold text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 disabled:opacity-50">
+              <button onClick={doReroute} disabled={rerouting} className="rounded border border-[#0a6400] bg-[#0a6400] px-4 py-2 text-sm font-semibold text-white hover:bg-[#108000] disabled:opacity-50">
                 {rerouting ? 'Rerouting…' : 'Void & reissue label'}
               </button>
             </div>

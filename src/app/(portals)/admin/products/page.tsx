@@ -113,19 +113,17 @@ export default async function AdminProductsPage({
   const bandInput = "w-64 rounded border border-border bg-card p-1.5 text-xs";
   const bandSelect = "rounded border border-border bg-card p-1.5 text-xs";
   const bandBtn = "rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted";
-  const primaryBtn = "rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground";
+  const primaryBtn = "rounded-lg border border-[#0a6400] bg-[#0a6400] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#108000]";
   const rowBtn = "rounded border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-muted";
   const chip = "inline-block rounded px-2 py-1 text-xs font-semibold";
 
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="prd-page-head">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Products</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          {result.total.toLocaleString()} products — everything on your shop. The ones you have
-          designed and published are the ones selling; every other row is a blank one click from
-          the studio.
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
+          <span className="adm-badge">{result.total.toLocaleString()} products</span>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -183,6 +181,7 @@ export default async function AdminProductsPage({
           <Link
             href="/admin/studio/new-design"
             className={`${primaryBtn} ml-auto`}
+            style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
             data-tip="Start a brand-new design the guided way — pick a category, then a subcategory, then the product, one step at a time."
           >
             + New Design
@@ -216,16 +215,16 @@ export default async function AdminProductsPage({
                     {p.category_path.join(" › ") || "No shelf yet"}
                     {p.supplier_name ? ` · ${p.supplier_name}` : ""}
                   </div>
-                  {p.edited && <span className={`${chip} bg-[#e0f2f2] text-[#00595a]`}>Edited by you</span>}
-                  {p.is_hidden && <span className={`${chip} bg-muted`}>Hidden from shop</span>}
+                  {p.edited && <span className="adm-badge">Edited by you</span>}
+                  {p.is_hidden && <span className="adm-badge">Hidden from shop</span>}
                 </td>
                 <td className="p-3">
                   {p.design_status === "published" ? (
-                    <span className={`${chip} bg-green-100 text-green-700`}>Published</span>
+                    <span className="adm-badge adm-badge-green">Published</span>
                   ) : p.design_status === "designed" ? (
-                    <span className={`${chip} adm-badge adm-badge-amber`}>Designed</span>
+                    <span className="adm-badge adm-badge-amber">Designed</span>
                   ) : (
-                    <span className={`${chip} bg-muted`}>Not designed</span>
+                    <span className="adm-badge">Not designed</span>
                   )}
                   {p.published_product && p.published_product.status !== "published" && (
                     <div className="mt-1 text-xs">
@@ -251,6 +250,7 @@ export default async function AdminProductsPage({
                     <Link
                       href={`/admin/studio/new-design?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       className={primaryBtn}
+                      style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
                       data-tip="Open this product in the Design Studio with it already picked, ready to design on."
                     >
                       Design now

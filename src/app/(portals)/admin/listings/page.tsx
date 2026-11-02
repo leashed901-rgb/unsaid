@@ -135,18 +135,12 @@ export default function ListingsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [font-family:Inter,system-ui,sans-serif]">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Store className="size-6" /> Seller Listings — Catalog Review
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-            Seller listing submissions land here as Pending review. Approving puts the listing live on the
-            seller&apos;s storefront and the product page; rejecting records the decision and sends the seller
-            the reason. Suppressing hides an approved listing from every public face while keeping the record —
-            the seller sees the recorded reason on their suppression page.
-          </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
@@ -247,7 +241,8 @@ export default function ListingsPage() {
                             <button
                               onClick={() => decide(l, formFor.action)}
                               disabled={busy || (formFor.action === 'reject' && !reason.trim())}
-                              className="px-3 py-1.5 border border-border bg-card text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 rounded-lg text-[12px] font-semibold disabled:opacity-50 cursor-pointer"
+                              className="px-3 py-1.5 border border-[#0a6400] bg-[#0a6400] text-white hover:bg-[#108000] rounded-lg text-[12px] font-semibold disabled:opacity-50 cursor-pointer"
+                              style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
                             >
                               {busy ? 'Recording…' : formFor.action === 'reject' ? 'Record rejection' : 'Record suppression'}
                             </button>
@@ -280,7 +275,8 @@ export default function ListingsPage() {
                           <button
                             onClick={() => decide(l, 'approve')}
                             disabled={busy}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-[12px] font-semibold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer mr-2"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0a6400] text-white rounded-lg text-[12px] font-semibold hover:bg-[#108000] disabled:opacity-50 cursor-pointer mr-2"
+                            style={{ background: "#0a6400", color: "#fff" }}
                           >
                             <Check className="size-3.5" /> Approve
                           </button>

@@ -136,7 +136,7 @@ export default async function CatalogAdminPage({
           <span className="inline-flex flex-wrap items-baseline gap-1.5">
             <Link
               href={href({ categoryId: n.id, page: 1 })}
-              className={params.categoryId === n.id ? "font-bold text-[#00595a] no-underline" : "no-underline"}
+              className={params.categoryId === n.id ? "font-bold text-[#0077c5] no-underline" : "no-underline"}
               data-tip={`Show the products on “${n.name}” and every shelf under it — the same shelves shoppers see.`}
             >
               {n.name}
@@ -169,33 +169,33 @@ export default async function CatalogAdminPage({
   const bandInput = "w-64 rounded border border-border bg-card p-1.5 text-xs";
   const bandSelect = "rounded border border-border bg-card p-1.5 text-xs";
   const bandBtn = "rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted";
-  const primaryBtn = "rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground";
+  const primaryBtn = "rounded-lg border border-[#0a6400] bg-[#0a6400] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#108000]";
   const rowBtn = "rounded border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-muted";
   const chip = "inline-block rounded px-2 py-1 text-xs font-semibold";
 
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="prd-page-head">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Product Catalog</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          {result.total.toLocaleString()} products — every item on your shop, on the same shelves
-          shoppers see{activeCategory ? <> · shelf: <strong>{activeCategory.name}</strong></> : ""}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Product Catalog</h1>
+          <span className="adm-badge">{result.total.toLocaleString()} products</span>
+          {activeCategory && <span className="adm-badge">Shelf: {activeCategory.name}</span>}
+        </div>
       </div>
 
       <div className="grid grid-cols-[260px_1fr] items-start gap-4">
-        <div className="rounded-lg border border-border bg-card">
-          <div className="font-display mb-1.5 text-[15px] font-bold">Categories</div>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="mb-1.5 text-[15px] font-bold">Categories</div>
           <ul className="m-0 list-none pl-3.5">
             <li className="text-[13px] leading-7">
-              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "font-bold text-[#00595a] no-underline" : "no-underline"} data-tip="Show every product, whatever shelf it sits on.">
+              <Link href={href({ categoryId: "", page: 1 })} className={!params.categoryId ? "font-bold text-[#0077c5] no-underline" : "no-underline"} data-tip="Show every product, whatever shelf it sits on.">
                 All products
               </Link>
             </li>
           </ul>
           <TreeNodes nodes={tree.nodes} depth={0} />
           <div className="mt-3.5">
-            <div className="font-display mb-1.5 text-[15px] font-bold">Create category</div>
+            <div className="mb-1.5 text-[15px] font-bold">Create category</div>
             <CreateCategoryForm parents={categoryOptions} />
           </div>
         </div>
@@ -283,8 +283,8 @@ export default async function CatalogAdminPage({
                     {p.originalName && (
                       <div className="text-xs text-muted-foreground">Supplier calls it: {p.originalName}</div>
                     )}
-                    {p.edited && <span className={`${chip} bg-[#e0f2f2] text-[#00595a]`}>Edited by you</span>}
-                    {p.is_hidden && <span className={`${chip} bg-muted`}>Hidden from shop</span>}
+                    {p.edited && <span className="adm-badge">Edited by you</span>}
+                    {p.is_hidden && <span className="adm-badge">Hidden from shop</span>}
                     {p.description && (
                       <div className="max-w-[340px] text-xs text-muted-foreground">{p.description.slice(0, 140)}</div>
                     )}
@@ -308,11 +308,11 @@ export default async function CatalogAdminPage({
                   <td className="p-3">{p.variant_count} variants</td>
                   <td className="p-3">
                     {p.design_status === "published" ? (
-                      <span className={`${chip} bg-green-100 text-green-700`}>Designed · Published</span>
+                      <span className="adm-badge adm-badge-green">Designed · Published</span>
                     ) : p.design_status === "designed" ? (
-                      <span className={`${chip} adm-badge adm-badge-amber`}>Designed</span>
+                      <span className="adm-badge adm-badge-amber">Designed</span>
                     ) : (
-                      <span className={`${chip} bg-muted`}>Not designed</span>
+                      <span className="adm-badge">Not designed</span>
                     )}
                     {p.published_product && (
                       <div className="mt-1 text-xs">
@@ -327,6 +327,7 @@ export default async function CatalogAdminPage({
                     <div className="flex flex-wrap gap-1.5">
                       <Link
                         className={primaryBtn}
+                        style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
                         data-tip="Open this product in the Design Studio with it already picked, ready to design on."
                         href={`/admin/studio/new-design?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       >

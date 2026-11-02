@@ -7,10 +7,9 @@ export const dynamic = "force-dynamic";
 export default async function OpsReportPage() {
   const report = await opsReport();
   return (
-    <div>
+    <div className="[font-family:Inter,system-ui,sans-serif]">
       <div className="fabric-page-head">
         <h1>Operations Reporting</h1>
-        <p>Generated {new Date(report.generatedAt).toLocaleString()}</p>
       </div>
 
       <div className="adm-grid adm-grid-4">
@@ -40,8 +39,9 @@ export default async function OpsReportPage() {
             ))}
           </tbody>
         </table>
-        <div style={{ marginTop: 12 }}>
-          <a href="/api/admin/erp/reports?format=csv" className="adm-btn">Export Ledger (CSV)</a>
+        <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12 }}>
+          <a href="/api/admin/erp/reports?format=csv" className="adm-btn" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}>Export Ledger (CSV)</a>
+          <span style={{ fontSize: 12, color: "#55565e" }}>Generated {new Date(report.generatedAt).toLocaleString()}</span>
         </div>
       </div>
     </div>

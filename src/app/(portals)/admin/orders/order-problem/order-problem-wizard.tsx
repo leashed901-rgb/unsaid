@@ -130,7 +130,6 @@ export default function OrderProblemWizard() {
     <div className="opw-wrap">
       <header className="opw-head">
         <h1>Something&apos;s wrong with an order</h1>
-        <p>Find the order, say what happened, and a support case opens with everything attached — so whoever picks it up starts with the whole story.</p>
       </header>
 
       <ol className="opw-steps" aria-label="Order problem steps">
