@@ -41,7 +41,7 @@ export default async function SupportQueuesPage({ searchParams }: { searchParams
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Queues &amp; workload</h1><div className="sub">Prioritize incoming work and balance capacity across teams.</div></div>
+        <div><h1>Queues &amp; workload</h1></div>
         <div className="actions"><CreateModalButton label="＋ Create ticket" title="New ticket" fields={NEW_TICKET_FIELDS} endpoint="/api/admin/support/tickets" /></div>
       </div>
       <div className="metric-grid">

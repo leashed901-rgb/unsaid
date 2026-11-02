@@ -10,7 +10,7 @@ export default async function CmsBlockSchemasPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Content Blocks JSON Schema" sub="Schema definitions, node types, field validation" />
+      <PageHead title="Content Blocks JSON Schema" />
       <BlockSchemasView />
     </div>
   );

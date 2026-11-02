@@ -170,10 +170,6 @@ export default function EstimatesSalesOrdersPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Estimates &amp; Sales Orders</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Quotes and how much of each has been invoiced. {estimates.length} estimate(s)
-            {summary ? <> · {fmt(summary.pipelineTotal)} still in the pipeline</> : null}.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, customer, status…"

@@ -15,7 +15,7 @@ export default async function BrandPage() {
 
   return (
     <div>
-      <PageHead title="Brand & Identity" sub="The brand record for this store — logo, wordmark and colors used across the storefront, emails and documents." />
+      <PageHead title="Brand & Identity" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
           <h2>Brand settings</h2>

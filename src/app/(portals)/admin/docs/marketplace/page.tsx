@@ -113,13 +113,6 @@ function MarketplaceMode() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <ScrollText className="size-6" /> Marketplace Policy Mode
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-          Draft marketplace seller policies here — the one authoring surface. Drafts write through the
-          marketplace governance API into the enforcement store (seller_policies); review, legal
-          sign-off, precedence, publish, and acceptances stay on the{' '}
-          <Link href="/admin/policies/marketplace" className="underline underline-offset-2 font-medium">governance desk</Link>,
-          where the text you author here is what gets signed off and published.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

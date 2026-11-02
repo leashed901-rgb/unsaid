@@ -99,11 +99,6 @@ export default function BackupsSettingsPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-bold mb-1">Backups</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Nightly snapshots of this shop's data — customers, pets, appointments, orders, invoices,
-        payments, the books, and inventory — archived as a single downloadable file. Archives are
-        stored privately and downloads are signed links that expire after one hour.
-      </p>
 
       {msg && <p className="text-sm mb-4 p-2 border border-border rounded bg-muted">{msg}</p>}
 

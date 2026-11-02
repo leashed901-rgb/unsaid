@@ -29,7 +29,7 @@ export default async function CheckoutsPage() {
   const gross = round2(rows.reduce((s, r) => s + Number(r.total || 0), 0));
   return (
     <div>
-      <PageHead title="Checkouts" sub="Every storefront checkout and its payment state, reconciled against the receipt register." />
+      <PageHead title="Checkouts" />
       <Kpis items={[
         { label: "Checkouts", value: String(rows.length) },
         { label: "Gross Checkout Value", value: money(gross) },

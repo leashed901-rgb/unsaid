@@ -119,11 +119,6 @@ function AppealsInner() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Scale className="size-6" /> Appeals
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Appeals of enforcement actions, by the tree&apos;s types. Sellers file four types from the
-          seller portal; privacy appeals file from the customer portal and link their privacy
-          request by reference.
-        </p>
       </div>
 
       <TrustSafetyNav />

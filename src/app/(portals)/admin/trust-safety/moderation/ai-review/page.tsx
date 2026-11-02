@@ -121,11 +121,6 @@ export default function AiReviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Bot className="size-6" /> AI Content Review
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The review_moderation function&apos;s proposals over pending shop reviews — signals and a
-          recommendation, recorded per review. Nothing executes itself: applying a proposal takes
-          its recommended action on the review; dismissing records your override.
-        </p>
       </div>
 
       <TrustSafetyNav />

@@ -10,7 +10,7 @@ export default async function CmsBlocksPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Content Blocks" sub="Create and manage reusable content components" />
+      <PageHead title="Content Blocks" />
       <ContentBlocksEditor />
     </div>
   );

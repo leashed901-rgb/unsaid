@@ -14,7 +14,6 @@ export default async function NotificationsPage() {
     <div>
       <div className="fabric-page-head">
         <h1>My notifications</h1>
-        <p>Assignments, SLA warnings and escalations addressed to you{identity ? ` (${identity.displayName || identity.email})` : ""}.</p>
       </div>
       <div className="ts-card">
         {!identity && <div className="ts-empty">Sign in with a staff account to see your notifications.</div>}

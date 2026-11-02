@@ -53,7 +53,7 @@ export default async function WebsiteContentPage() {
   );
   return (
     <div>
-      <PageHead title="Content" sub="Pages, menus, redirects, forms and media from Payload — read live. Redirects and menu items are editable here." />
+      <PageHead title="Content" />
       {loadFailed && <div className="adm-card"><p className="adm-help">Some sections could not be loaded from the database right now — empty tables below may mean the database was unreachable, not that the content is missing.</p></div>}
       <div style={{ display: "grid", gap: 16, marginBottom: 16 }}>
         <ContentAddForms />

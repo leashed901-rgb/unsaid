@@ -65,11 +65,6 @@ export default function AdminOnboardingQueuePage() {
         <ClipboardList className="size-6" style={{ color: "oklch(0.64 0.088 66)" }} aria-hidden="true" />
         Onboarding cases
       </h1>
-      <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-        One engine for every partner type — sellers, groomers, pharmacies, vets, manufacturers and
-        franchises move through the same gates (G0–G14). Open a case to review its gates, record
-        decisions, approve at G13 and activate at G14.
-      </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <label className="text-sm">

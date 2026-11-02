@@ -167,12 +167,6 @@ export default function AdminDocsEditor({ params }: { params: Promise<{ id: stri
             <StatusPill status={article.status} />
             <TypeBadge t={article.content_type} />
           </h1>
-          <p className="text-[12.5px] text-muted-foreground mt-1">
-            {saveState === 'saving' && 'Saving…'}
-            {saveState === 'saved' && `All changes saved${lastSaved ? ` at ${lastSaved}` : ''} (autosaves every 30s)`}
-            {saveState === 'dirty' && 'Unsaved changes — autosaves every 30s'}
-            {saveState === 'clean' && 'No unsaved changes'}
-          </p>
         </div>
         <div className="flex gap-2 flex-wrap">
           {liveUrl && (

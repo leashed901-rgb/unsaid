@@ -10,7 +10,7 @@ export default async function CmsPropValidatorsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Component Prop Validators" sub="Storefront contracts, Zod schemas, prop validation" />
+      <PageHead title="Component Prop Validators" />
       <PropValidatorsView />
     </div>
   );

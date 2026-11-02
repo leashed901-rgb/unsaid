@@ -10,7 +10,7 @@ export default async function CmsEdgeOptimizationPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Edge Image Optimization" sub="Responsive CDN profiles, format conversion, lazy load" />
+      <PageHead title="Edge Image Optimization" />
       <EdgeOptimizationView />
     </div>
   );

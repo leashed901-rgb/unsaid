@@ -76,10 +76,6 @@ export default function ReviewModerationPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <MessageSquareWarning className="size-6" /> Content Moderation
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Shop product reviews land hidden (pending) when a customer submits them. Approving a review
-          publishes it to the product page; rejecting keeps it hidden and records the decision.
-        </p>
       </div>
 
       <TrustSafetyNav />

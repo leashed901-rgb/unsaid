@@ -58,9 +58,6 @@ export default function CatalogItemsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Catalog &amp; Item Records</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every sellable item with its stock, cost, price and margin. {items.length} variant record(s) across {new Set(items.map((i) => i.productId)).size} product(s).
-          </p>
         </div>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search SKU, barcode, item…"
           className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />

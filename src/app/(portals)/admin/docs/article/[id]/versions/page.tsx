@@ -102,10 +102,6 @@ export default function AdminDocsVersions({ params }: { params: Promise<{ id: st
         <h1 className="text-2xl font-semibold tracking-tight mt-1 flex items-center gap-2 flex-wrap">
           Version history {status && <StatusPill status={status} />}
         </h1>
-        {title && <p className="text-[13px] text-muted-foreground mt-1">{title}</p>}
-        <p className="text-[12.5px] text-muted-foreground mt-1">
-          Restoring copies a version into a <b>new draft</b> — version rows are never rewritten or deleted.
-        </p>
       </div>
 
       {error && <p className="text-[13px] text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">{error}</p>}

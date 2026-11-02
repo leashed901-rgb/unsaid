@@ -40,7 +40,6 @@ export default async function AdminUsersPage() {
     <div>
       <PageHead
         title="Admin Users"
-        sub="Staff accounts for the admin center — roles, 2FA, status and module access."
       >
         <input
           type="search"

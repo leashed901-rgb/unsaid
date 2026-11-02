@@ -128,9 +128,6 @@ export default function TrustSafetyPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <ShieldAlert className="size-6" /> Trust & Safety
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Marketplace policy enforcement — violations, appeals, investigations, policies, and moderation.
-          </p>
         </div>
       </div>
 

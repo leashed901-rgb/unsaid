@@ -10,7 +10,7 @@ export default async function CmsFallbackPagesPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Fallback Pages & Error Handling" sub="404/500 config, error page templates, redirect rules" />
+      <PageHead title="Fallback Pages & Error Handling" />
       <FallbackPagesView />
     </div>
   );

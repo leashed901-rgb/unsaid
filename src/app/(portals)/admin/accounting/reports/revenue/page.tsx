@@ -45,9 +45,6 @@ export default function RevenueReportPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Revenue Report</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Gross receipts by day, week, and month — against payouts, refunds, and chargebacks.
-        </p>
       </div>
       <StatementNav active="/admin/accounting/reports/revenue" />
 

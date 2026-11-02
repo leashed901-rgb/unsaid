@@ -316,12 +316,6 @@ export default function ConnectWizard() {
     <div className="csw-wrap">
       <div className="csw-head">
         <h1>Connect a service</h1>
-        <p>
-          Connect one service at a time, in plain steps: pick it, see what it
-          does and what to have ready, then paste its key. The key is saved in
-          the same locked store as the Connections &amp; Keys page — this guide
-          and that page always show the same thing.
-        </p>
       </div>
 
       <ol className="csw-steps" aria-label="Connect a service steps">

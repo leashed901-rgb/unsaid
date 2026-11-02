@@ -67,10 +67,6 @@ export default function ReinstatementsPage() {
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
           <RotateCcw className="size-6" /> Reinstatements
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Reinstatement requests are seller appeals of type &lsquo;reinstatement&rsquo;. Approving one returns the
-          seller to approved and is written to the seller audit log; the seller is notified either way.
-        </p>
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
           <Link href="/admin/sellers" className="text-[13px] font-medium underline underline-offset-2">Seller Management</Link>
           <Link href="/admin/sellers/review-queue" className="text-[13px] font-medium underline underline-offset-2">Seller Review Queue</Link>

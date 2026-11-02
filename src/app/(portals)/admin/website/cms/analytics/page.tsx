@@ -9,7 +9,7 @@ export default async function CmsAnalyticsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Storefront Analytics & Heatmap" sub="Component heatmap, impressions, clicks, conversion" />
+      <PageHead title="Storefront Analytics & Heatmap" />
       <div style={{ padding: 28 }}><h2>Storefront Analytics &amp; Heatmap</h2><p style={{ color: "var(--muted-foreground)" }}>This page is not built yet.</p></div>
     </div>
   );

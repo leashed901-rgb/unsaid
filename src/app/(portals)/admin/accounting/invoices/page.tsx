@@ -175,10 +175,6 @@ export default function InvoicesBillingPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Invoices &amp; Billing</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every invoice and what is still owed on it. {invoices.length} invoice(s)
-            {summary ? <> · {fmt(summary.openBalance)} open{summary.needsAttention ? <> · {fmt(summary.overdueBalance)} overdue</> : null}</> : null}.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, customer, status…"

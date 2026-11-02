@@ -76,10 +76,6 @@ export default function ForumModerationPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <MessagesSquare className="size-6" /> Forum Moderation
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Seller community forum threads and replies. Hide or remove a thread, or moderate a single
-          reply without touching its thread. Every action is written to the seller audit log.
-        </p>
       </div>
 
       <TrustSafetyNav />

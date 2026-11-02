@@ -267,13 +267,6 @@ export default function SellerTaxPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <FileText className="size-6" /> Tax Oversight
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          E3 — W-9 collection and 1099-K records per seller. A manually recorded issued 1099-K needs the
-          issued form&apos;s URL; 1099-K generation (below) computes each seller&apos;s gross from recorded
-          seller orders and produces the form in-platform. The platform does not file with the IRS —
-          generated forms state that on their face. Sales-tax remittance filings (platform-level) and
-          seller tax exemptions are managed in the sections below.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

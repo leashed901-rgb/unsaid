@@ -10,7 +10,7 @@ export default async function CmsMegaMenuBuilderPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Mega Menu Builder" sub="Header mega menu columns, slots, featured content" />
+      <PageHead title="Mega Menu Builder" />
       <MegaMenuBuilderView />
     </div>
   );

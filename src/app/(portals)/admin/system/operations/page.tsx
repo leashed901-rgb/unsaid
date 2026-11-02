@@ -29,7 +29,7 @@ export default async function OperationsPage() {
 
   return (
     <div>
-      <PageHead title="Operations Settings" sub="How orders are fulfilled by default: warehouse, SLA, rush handling and shipping profiles." />
+      <PageHead title="Operations Settings" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
           <h2>Fulfillment rules</h2>

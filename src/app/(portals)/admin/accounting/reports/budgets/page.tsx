@@ -129,9 +129,6 @@ export default function BudgetsForecastsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Budgets &amp; Forecasts</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            What was planned versus what the posted journals actually did — plus how long the cash lasts at the current burn.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <select value={selectedId} onChange={(e) => { setSelectedId(e.target.value); load(e.target.value); }} className="bg-background border border-input rounded-lg px-3 h-9 text-[13px]">

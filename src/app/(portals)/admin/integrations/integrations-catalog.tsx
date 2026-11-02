@@ -148,9 +148,7 @@ export default function IntegrationsCatalog({ services, initialStatuses, supplie
       <main className="shell">
         <div className="heading">
           <div>
-            <div className="eyebrow">Platform administration</div>
             <h1>Integrations</h1>
-            <div className="sub">Connect your infrastructure, commerce, content, communications, and AI services. Monitor every connection from one place.</div>
           </div>
           <div className="heading-actions">
             <button className="btn" onClick={() => window.location.reload()}>↻ Refresh status</button>

@@ -14,7 +14,6 @@ export default async function AppealsPage({ searchParams }: { searchParams: Prom
     <div>
       <div className="fabric-page-head">
         <h1>Appeals</h1>
-        <p>Accounts appeal violations here. Granting an appeal dismisses the underlying violation; every decision records who decided and when.</p>
       </div>
       <form className="ts-row" method="get" style={{ marginBottom: 12 }}>
         <select className="ts-select" name="status" defaultValue={sp.status ?? ""} style={{ width: 200 }}>

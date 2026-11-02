@@ -73,7 +73,6 @@ export default function PolicyVersionsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <History className="size-6" /> Policy Version History
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">Published versions of marketplace policies, from the live version store.</p>
         </div>
         <Link href="/admin/policies"
           className="px-4 py-2 border border-border rounded-lg text-[13px] font-semibold hover:bg-muted cursor-pointer">

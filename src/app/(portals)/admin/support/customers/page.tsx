@@ -58,7 +58,7 @@ export default async function SupportCustomersPage({ searchParams }: { searchPar
 
   return (
     <div className="sup"><div className="content">
-      <div className="pagehead"><div><h1>Customers</h1><div className="sub">Customer profiles, account context and interaction history — the same customer records the CRM keeps.</div></div>
+      <div className="pagehead"><div><h1>Customers</h1></div>
         <div className="actions"><CreateModalButton label="＋ Create customer" title="Create customer" fields={CUSTOMER_FIELDS} endpoint="/api/admin/crm/customers" /></div>
       </div>
       <form className="toolbar" method="get">

@@ -59,11 +59,6 @@ export default function SupplierOrdersPage() {
         <Truck className="size-5 text-muted-foreground" />
         <h1 className="text-2xl font-semibold tracking-tight">Supplier Orders</h1>
       </div>
-      <p className="text-[13px] text-muted-foreground max-w-2xl">
-        Paid dropship orders land here, one per supplier. CJ and Kole orders can be pushed to the supplier
-        automatically when their API keys are set; otherwise open the supplier, place the order with the customer&apos;s
-        address, then paste back their order number. When tracking arrives, mark it shipped and the customer is emailed.
-      </p>
       <div className="flex gap-2">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}

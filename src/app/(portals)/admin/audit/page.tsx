@@ -86,10 +86,6 @@ export default function AuditPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <ScrollText className="size-6" /> Audit Log
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Immutable record of admin and system actions
-            {source ? <span className="font-mono"> · source: {source}</span> : ''}.
-          </p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center border border-border rounded-lg overflow-hidden" role="tablist" aria-label="Audit source">

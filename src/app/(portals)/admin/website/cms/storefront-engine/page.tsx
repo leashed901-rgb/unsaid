@@ -10,7 +10,7 @@ export default async function CmsStorefrontEnginePage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Storefront Engine & Canonical SEO" sub="Rendering engine, canonical URLs, JSON-LD, robots.txt" />
+      <PageHead title="Storefront Engine & Canonical SEO" />
       <StorefrontEngineView />
     </div>
   );

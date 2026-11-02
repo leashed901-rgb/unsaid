@@ -125,10 +125,6 @@ export default function PaymentsSettlementsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Payments &amp; Settlements</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Money in from customers, and what the processors actually settled after fees.
-            {summary ? <> {summary.receiptsCount} payment(s) totaling {fmt(summary.receiptsTotal)} received.</> : null}
-          </p>
           <Link href="/admin/payments/reconciliation" className="inline-flex items-center gap-1.5 text-[12.5px] underline mt-1">
             <Scale className="size-3.5" /> Stripe Reconciliation — commerce payments vs Stripe charges vs webhook events
           </Link>

@@ -165,12 +165,6 @@ export default function CatalogReviewPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <LibraryBig className="size-6" /> Catalog Review
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-            Review state is recorded on each item. Seller-submitted products are born in Pending review;
-            approving or rejecting records the decision on the item, and suppressing withdraws it from the
-            seller&apos;s public storefront and product-page attribution. The main shop catalog is governed
-            by each item&apos;s active / ecommerce flags in Catalog admin, not by review state.
-          </p>
         </div>
         <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
           <Search className="size-4 text-muted-foreground" />

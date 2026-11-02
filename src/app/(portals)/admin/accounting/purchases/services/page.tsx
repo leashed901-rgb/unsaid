@@ -111,9 +111,6 @@ export default function ServiceItemsRatesPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Service Items & Rates</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            The service catalog as the books carry it — what the business sells and what it buys, with the margin the ledger actually shows.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, name…" className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />

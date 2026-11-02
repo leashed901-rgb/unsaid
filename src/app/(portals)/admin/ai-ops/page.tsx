@@ -50,9 +50,6 @@ export default function AiOpsOverviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Activity className="size-6" /> AI Ops
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Observability for AI models, prompts, evaluations, incidents, and spend.
-        </p>
       </div>
 
       {loading ? (

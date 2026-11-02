@@ -10,7 +10,7 @@ export default async function CmsWebVitalsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Core Web Vitals & Performance" sub="LCP, CLS, INP benchmarks, payload budget, diagnostics" />
+      <PageHead title="Core Web Vitals & Performance" />
       <WebVitalsView />
     </div>
   );

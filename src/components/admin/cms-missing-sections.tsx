@@ -105,14 +105,6 @@ const T = {
   idle: "var(--muted-foreground)",
 };
 
-const EYE_LABEL: React.CSSProperties = {
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: ".15em",
-  textTransform: "uppercase",
-  color: T.primary,
-};
-
 type StatusTone = "ok" | "warn" | "bad" | "info" | "idle";
 const TONE_BG: Record<StatusTone, string> = {
   ok: "var(--accent)",
@@ -206,15 +198,16 @@ function Chip({
   );
 }
 
+/* Clean page titles (owner's order, 2026-11-02): the title stands
+   alone — no eyebrow/crumb line above the H1 and no description
+   paragraph under it; the breadcrumb lives in the shell header. The
+   eyebrow/subtitle props were removed here, from Shell, and at every
+   call site. */
 function SectionHead({
-  eyebrow,
   title,
-  subtitle,
   actions,
 }: {
-  eyebrow?: string;
   title: string;
-  subtitle?: string;
   actions?: React.ReactNode;
 }) {
   return (
@@ -230,7 +223,6 @@ function SectionHead({
       }}
     >
       <div style={{ minWidth: 0, flex: 1 }}>
-        {eyebrow && <div style={EYE_LABEL}>{eyebrow}</div>}
         <h1
           style={{
             fontSize: 22,
@@ -242,19 +234,6 @@ function SectionHead({
         >
           {title}
         </h1>
-        {subtitle && (
-          <p
-            style={{
-              fontSize: 12,
-              color: T.subtle,
-              margin: "6px 0 0",
-              maxWidth: 680,
-              lineHeight: 1.5,
-            }}
-          >
-            {subtitle}
-          </p>
-        )}
       </div>
       {actions && (
         <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
@@ -302,21 +281,17 @@ function ActionBtn({
 }
 
 function Shell({
-  eyebrow,
   title,
-  subtitle,
   actions,
   children,
 }: {
-  eyebrow?: string;
   title: string;
-  subtitle?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="adm-card" style={{ padding: 0 }}>
-      <SectionHead eyebrow={eyebrow} title={title} subtitle={subtitle} actions={actions} />
+      <SectionHead title={title} actions={actions} />
       {children}
     </div>
   );
@@ -676,9 +651,7 @@ export function AudienceTargetingView() {
 
   return (
     <Shell
-      eyebrow="Experience Studio / Audience Engine"
       title="Audience Targeting, Segmentation & Trigger Logic"
-      subtitle="Granular criteria evaluation, edge payload resolution, and modal display gating parameters."
       actions={
         <>
           <ActionBtn icon={CheckCircle2}>Validate Edge Segments</ActionBtn>
@@ -1159,9 +1132,7 @@ export function BannersView() {
 
   return (
     <Shell
-      eyebrow="Orchestration / Banners & Pop-ups"
       title="Banners, Announcement Bars & Modals"
-      subtitle="Configure scheduled site strips, contextual slide-ins, and conversion modal pop-ups across tenant surfaces."
       actions={
         <>
           <ActionBtn icon={Plus}>Create New Placement</ActionBtn>
@@ -1344,9 +1315,7 @@ export function WebVitalsView() {
 
   return (
     <Shell
-      eyebrow="Telemetry / Synthetics / RUM"
       title="Core Web Vitals & Edge Performance Benchmarks"
-      subtitle="Real-user monitoring (RUM) metrics and synthetic edge Lighthouse audits across storefront routes."
       actions={
         <>
           <ActionBtn icon={Filter}>Filter Segment</ActionBtn>
@@ -1503,9 +1472,7 @@ export function EdgeOptimizationView() {
 
   return (
     <Shell
-      eyebrow="Pipeline Configuration / CDN Varnish 7.4.2"
       title="Edge Image Optimization & Responsive CDN Profiles"
-      subtitle="On-the-fly WebP/AVIF transcode profiles, responsive srcset breakpoints, and visual quality compression presets calculated at regional egress edges."
       actions={<ActionBtn icon={Plus} primary>New Variant Profile</ActionBtn>}
     >
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,3fr) minmax(0,2fr)", gap: 0 }}>
@@ -1801,9 +1768,7 @@ export function FunnelView() {
 
   return (
     <Shell
-      eyebrow="Storefront Analytics Studio / STAGE_CHECKOUT_V3"
       title="Funnel Conversion & Drop-off Telemetry"
-      subtitle="Granular step-through analysis across storefront browse-to-purchase pathways and checkout barriers."
       actions={
         <>
           <ActionBtn icon={Eye}>Switch Log View</ActionBtn>
@@ -2094,9 +2059,7 @@ export function IntegrationsView() {
 
   return (
     <Shell
-      eyebrow="Storefront Core / System Configuration / Integrations"
       title="Integrations, API Keys & Webhook Gateways"
-      subtitle="Connect headless commerce engines, CMS sync webhooks, translation pipelines, and tag managers to your edge deployment layer."
       actions={
         <>
           <ActionBtn icon={Plus}>Register New Integration</ActionBtn>
@@ -2346,9 +2309,7 @@ export function MobileDrawerView() {
 
   return (
     <Shell
-      eyebrow="Mobile Orchestration"
       title="Mobile App Drawer & Slide-out Navigation"
-      subtitle="Configure hamburger drawer accordion hierarchy, quick-action utility pills, and sticky bottom navigation bars for 390px mobile viewports."
       actions={
         <>
           <ActionBtn icon={Plus}>Add Node</ActionBtn>
@@ -2616,9 +2577,7 @@ export function LocalesView() {
 
   return (
     <Shell
-      eyebrow="Internationalization / Edge Routing"
       title="Regional Locales & Currency Matrix"
-      subtitle="Manage storefront internationalization, localized routing sub-paths, automated currency conversions, and regional pricing tiers across edge CDN deployments."
       actions={
         <>
           <ActionBtn icon={Plus}>Add Target Region</ActionBtn>
@@ -2820,9 +2779,7 @@ export function StorefrontEngineView() {
 
   return (
     <Shell
-      eyebrow="Storefront Core / Canonical SEO"
       title="Storefront Engine & Canonical SEO"
-      subtitle="Production namespace configuration for crawler indexing, social graphs, and crawler directives."
       actions={
         <>
           <ActionBtn icon={Check}>Validate Directives</ActionBtn>
@@ -3158,9 +3115,7 @@ export function PropValidatorsView() {
 
   return (
     <Shell
-      eyebrow="Storefront Contracts / Zod Validation"
       title="Component Prop Validators & Storefront Contracts"
-      subtitle="Runtime TypeScript interface validation, Zod contract rules, and automated fallback props for headless React/Next.js storefront components. Guards edge renderers from payload poisoning and undefined property panic."
       actions={
         <>
           <ActionBtn icon={Filter}>Filter Mode</ActionBtn>
@@ -3367,9 +3322,7 @@ export function BlockSchemasView() {
 
   return (
     <Shell
-      eyebrow="Payload Node / Schema Registry"
       title="Content Blocks JSON Schema & Node Definitions"
-      subtitle="Declare headless Payload CMS schemas, strict TypeScript prop validation models, and repeatable visual layout slots."
       actions={<ActionBtn icon={Plus} primary>New Schema Node</ActionBtn>}
     >
       {/* Active schema selector */}
@@ -3632,9 +3585,7 @@ export function SlotCatalogView() {
 
   return (
     <Shell
-      eyebrow="Storefront Slots / Component Catalog"
       title="Content Blocks Slot Catalog"
-      subtitle="Reusable layout slots registered against the storefront viewport graph — wire them into any page route."
       actions={
         <>
           <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
@@ -3878,9 +3829,7 @@ export function FooterBuilderView() {
 
   return (
     <Shell
-      eyebrow="Storefront Orchestration / Footer Builder"
       title="Footer Columns & Utility Navigation Builder"
-      subtitle="Manage multi-column global desktop footer schemas, contextual utility bar links (Help, Stores, Currency, Order Tracking), and regional legal compliance matrices."
       actions={
         <>
           <ActionBtn icon={Plus}>+ Add Footer Column</ActionBtn>
@@ -4086,9 +4035,7 @@ export function VolumeTiersView() {
 
   return (
     <Shell
-      eyebrow="Discounts & Offers / Volume Tier Matrix"
       title="Volume Tier Matrix & Bundle Rules"
-      subtitle="Configure quantity break incentives, wholesale threshold matrices, and stackability guardrails."
       actions={
         <>
           <ActionBtn icon={Tag}>Promotions & Codes</ActionBtn>
@@ -4350,9 +4297,7 @@ export function FallbackPagesView() {
 
   return (
     <Shell
-      eyebrow="Edge Resilience / Fallback Pages & Redirects"
       title="Fallback Pages, Error Handling & URL Redirects"
-      subtitle="Configure deterministic CDN edge rewrites, zero-latency 301/302 routing rules, and decoupled error templates for high-availability headless storefront clusters."
       actions={
         <>
           <ActionBtn icon={Upload}>Import CSV</ActionBtn>
@@ -4557,9 +4502,7 @@ export function LocaleSyncView() {
 
   return (
     <Shell
-      eyebrow="i18n Engine / Translation Sync"
       title="Global Copy & Locale Translation Sync"
-      subtitle="Crowdin pipeline orchestration, webhook dispatch telemetry, and per-locale coverage analytics across the storefront bundle."
       actions={
         <>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -4754,9 +4697,7 @@ export function MediaTaxonomyView() {
 
   return (
     <Shell
-      eyebrow="Storefront CDN / Storage Governance"
       title="Media Library Taxonomy & CDN Storage"
-      subtitle="Folder hierarchy, cloud storage quota, asset pipeline optimization, and CDN variant profiles."
       actions={
         <>
           <ActionBtn icon={Upload}>Upload High-Res Assets</ActionBtn>
@@ -5059,9 +5000,7 @@ export function MegaMenuBuilderView() {
 
   return (
     <Shell
-      eyebrow="Storefront Navigation / Mega Menu Builder"
       title="Menus, Navigation Header & Mega Menu Builder"
-      subtitle="Drag-to-rearrange nested taxonomy, bind lookbook slot cards to mega-menu columns, and compile navigation JSON for the storefront renderer."
       actions={
         <>
           <ActionBtn icon={Plus}>Add Root Menu</ActionBtn>
@@ -5394,9 +5333,7 @@ export function StorefrontPreviewView() {
 
   return (
     <Shell
-      eyebrow="Payload CMS Gateway / Content Experience Studio"
       title="Storefront Content Experience Studio"
-      subtitle="Manage storefront navigation, contextual banners, hero blocks, and promotional discount messaging with continuous release validation."
       actions={
         <>
           <ActionBtn icon={Calendar}>Schedule Release</ActionBtn>

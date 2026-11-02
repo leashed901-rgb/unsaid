@@ -196,9 +196,6 @@ export default function FulfillmentPage() {
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
               <Package className="size-6" /> Fulfillment Queue
             </h1>
-            <p className="text-[13px] text-muted-foreground mt-1 mb-3">
-              Track every order from unfulfilled to dispatched. Select a stage to see orders in that queue.
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <button onClick={doBatchSlips} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Batch Slips</button>

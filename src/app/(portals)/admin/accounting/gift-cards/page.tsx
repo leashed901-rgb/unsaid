@@ -133,9 +133,6 @@ export default function GiftCardsStoreCreditPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Gift Cards &amp; Store Credit</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Money you owe customers until they spend it. {summary ? <>{summary.total} card(s) · {fmt(summary.outstanding)} still outstanding.</> : null}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, email, status…"

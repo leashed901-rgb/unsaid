@@ -113,9 +113,6 @@ export default function ApprovalsPaymentRunsPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Approvals & Payment Runs</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Bills wait here for approval, then go out in a payment run — with early-payment discounts captured bill by bill.
-        </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 py-4">

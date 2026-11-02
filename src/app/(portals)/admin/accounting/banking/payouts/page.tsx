@@ -18,7 +18,7 @@ export default async function PayoutsPage() {
   const reconRate = (txns || []).length ? Math.round((matched / (txns || []).length) * 100) : 0;
   return (
     <div>
-      <PageHead title="Payouts & Reconciliation" sub="Money out to vendors, Stripe money in, and how much of the bank feed is reconciled." />
+      <PageHead title="Payouts & Reconciliation" />
       <Kpis items={[
         { label: "Vendor Payouts", value: money(round2(pays.reduce((s, p) => s + Number(p.amount), 0))), foot: `${pays.length} payments` },
         { label: "Stripe Receipts", value: money(stripeIn), foot: `${(receipts || []).length} ecommerce payments` },

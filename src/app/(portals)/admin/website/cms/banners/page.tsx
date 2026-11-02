@@ -10,7 +10,7 @@ export default async function CmsBannersPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Banners & Announcement Bars" sub="Banner management, announcement bars, modal config" />
+      <PageHead title="Banners & Announcement Bars" />
       <BannersView />
     </div>
   );

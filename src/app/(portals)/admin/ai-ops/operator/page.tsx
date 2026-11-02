@@ -131,12 +131,6 @@ export default function AiOpsOperatorPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Radar className="size-6" /> The Operator
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-            The AI works here — it does not just answer. The scanner evaluates recorded facts and lands
-            detections with their evidence and the policy each one cites; a human applies the governed
-            responses. Directed actions execute from a click. Every act is recorded on an ai_tasks row
-            and audited. No detection moves money; a payout freeze is the Trust Center case state.
-          </p>
         </div>
         <Button onClick={runScan} disabled={scanning || loading}>
           <Play className="size-4 mr-2" /> {scanning ? 'Scanning…' : 'Run fraud scan'}

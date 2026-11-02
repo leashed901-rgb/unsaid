@@ -74,11 +74,6 @@ export default function SpecVaultPage() {
 
       <div className="border-b border-border mt-3 pb-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight">CAD Spec Vault — print-spec files of record</h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-          Every design&rsquo;s print-ready files of record — placement, dimensions, DPI and version — plus the
-          studio assets stored for it. There are no CAD files in this data: no DXF, STEP or DWG file has ever
-          been uploaded, so nothing here is presented as CAD — every file is labeled as what it actually is.
-        </p>
         <p className="text-[12.5px] text-muted-foreground mt-2">
           {totals.designs} design(s) · {totals.printFiles} print file(s) of record · {totals.assets} studio asset(s).
         </p>

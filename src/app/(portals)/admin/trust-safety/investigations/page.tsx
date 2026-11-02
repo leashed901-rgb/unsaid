@@ -243,7 +243,6 @@ export default function InvestigationsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <FileSearch className="size-6" /> Investigations
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">Deep-dive cases into seller conduct, by the tree&apos;s types — opened from this desk or from a violation row, worked from the live queue.</p>
       </div>
 
       <TrustSafetyNav />

@@ -95,12 +95,6 @@ export default function PrintingSettingsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-1">Printing Settings</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Receipts, shipping labels, and documents print on the printer attached to the device
-        you're using — the app sends each document to this device's print dialog, formatted for
-        the paper chosen below. There's no printer list here on purpose: web apps can't detect
-        printers, so the dialog is where the device's printer gets picked.
-      </p>
 
       {msg && <p className="text-sm mb-4 p-2 border border-border rounded bg-muted">{msg}</p>}
 

@@ -175,7 +175,6 @@ export default function LeadsPage() {
           <h1 className="text-xl font-bold flex items-center gap-2">
             <UserPlus className="h-5 w-5" /> Leads
           </h1>
-          <p className="text-sm text-neutral-500">Partner applications and inbound leads with follow-up workflow.</p>
         </div>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />

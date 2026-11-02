@@ -112,10 +112,6 @@ export default function FranchiseSignupPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold">Franchise Signup</h1>
-      <p className="text-sm text-muted-foreground mt-1 mb-6">
-        Onboard a new franchise shop. This creates their tenant, business record, agreement,
-        primary location, and owner login — all under the UnSaid Memories master tenant.
-      </p>
 
       {error && (
         <div className="mb-4 p-3 rounded-lg adm-badge adm-badge-red text-sm dark:bg-red-950 dark:text-red-200">{error}</div>

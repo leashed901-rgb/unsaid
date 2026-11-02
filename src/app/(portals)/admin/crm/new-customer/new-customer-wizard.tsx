@@ -105,7 +105,6 @@ export default function NewCustomerWizard() {
     <div className="ncw-wrap">
       <header className="ncw-head">
         <h1>Add a customer</h1>
-        <p>Three short steps and they&apos;re in your customer list — with a first note, so whatever they told you isn&apos;t forgotten.</p>
       </header>
 
       <ol className="ncw-steps" aria-label="Add a customer steps">

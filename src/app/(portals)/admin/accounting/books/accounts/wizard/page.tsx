@@ -321,10 +321,6 @@ export default function ChartOfAccountsWizardPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Chart of Accounts Wizard</h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-2xl">
-          Build your chart of accounts step by step. Start from the basic chart and keep what fits, or add your own
-          accounts — name them whatever you like and put them in the number band where they belong.
-        </p>
       </div>
 
       {loading ? <p className="text-[13px] text-muted-foreground mt-6">Loading your chart…</p> : null}

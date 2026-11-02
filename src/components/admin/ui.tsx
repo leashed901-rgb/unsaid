@@ -4,18 +4,19 @@ import type { ReactNode } from "react";
 
 export function PageHead({
   title,
-  sub,
   children,
 }: {
   title: string;
-  sub?: string;
   children?: ReactNode;
 }) {
+  /* Clean page titles (owner's order, 2026-11-02): the title stands
+     alone — no description/subtitle paragraph under the H1, and the
+     breadcrumb lives in the shell header, never on the page. The old
+     `sub` prop was removed here and at every call site. */
   return (
     <div className="adm-page-head">
       <div>
         <h1>{title}</h1>
-        {sub && <p>{sub}</p>}
       </div>
       {children && <div className="adm-page-actions">{children}</div>}
     </div>

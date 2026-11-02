@@ -20,7 +20,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   const url = `/api/admin/accounting/invoices/${id}`;
   return (
     <div>
-      <PageHead title={`Invoice ${inv.invoice_number}`} sub={`${custName(inv.crm_customers)} · issued ${fmtDate(inv.invoice_date)} · due ${fmtDate(inv.due_date)}`}>
+      <PageHead title={`Invoice ${inv.invoice_number}`} >
         <span className="acct-row-actions">
           {inv.status === "draft" ? <ApiButton url={url} body={{ action: "send" }} className="adm-btn">Send Invoice</ApiButton> : null}
           {["sent", "partially_paid"].includes(inv.status) ? <ApiButton url={url} body={{ action: "mark_paid" }} className="adm-btn">Mark as Paid</ApiButton> : null}

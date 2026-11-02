@@ -72,11 +72,6 @@ export default function MessageFlagsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Flag className="size-6" /> Message Flag Review
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Messages flagged from the conversation surfaces queue here — today the customer support
-          thread writes flags (Report on a salon message). Dismiss or mark Actioned; every decision
-          is recorded with its reviewer.
-        </p>
       </div>
 
       <TrustSafetyNav />

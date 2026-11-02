@@ -23,7 +23,7 @@ export default async function EcommerceCollectionsPage() {
 
   return (
     <div>
-      <PageHead title="Product Collections" sub="Storefront collections — group products for occasions, relationships and seasons; shoppers browse and buy by collection." />
+      <PageHead title="Product Collections" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-table-wrap">
           <table className="adm-table">

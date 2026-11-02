@@ -31,7 +31,7 @@ export default async function PublishingPage() {
 
   return (
     <div>
-      <PageHead title="Product Publishing" sub={`${counts.published} published · ${counts.draft} drafts · ${counts.other} other — publishing is an explicit action; designing a product never makes it public on its own.`} />
+      <PageHead title="Product Publishing" />
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>

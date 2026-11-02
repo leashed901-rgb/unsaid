@@ -22,7 +22,7 @@ export default async function CustomerAccountsPage() {
   const url = "/api/admin/accounting/customers";
   return (
     <div>
-      <PageHead title="Customer Accounts" sub="Every customer on the books, with their live accounts-receivable balance from open invoices." />
+      <PageHead title="Customer Accounts" />
       <Card title="New Customer Account">
         <MiniForm url={url} submitLabel="Create Customer" fields={[
           { name: "legal_name", label: "Customer / company name", required: true },

@@ -108,7 +108,6 @@ export default async function InventoryPage({
     <div>
       <PageHead
         title="Inventory"
-        sub={`${rows.length} stock balances · ${catalog.total} catalog products · every change writes a movement record`}
       />
 
       {/* Stock balances search */}

@@ -15,7 +15,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   if (!r) notFound();
   return (
     <div>
-      <PageHead title={`Receipt ${r.receipt_number}`} sub="Print this page for a paper receipt (browser print)." />
+      <PageHead title={`Receipt ${r.receipt_number}`} />
       <Card title="UnSaid Memories — Payment Receipt">
         <table className="adm-table acct-table">
           <tbody>

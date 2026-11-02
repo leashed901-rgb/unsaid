@@ -33,7 +33,6 @@ export default async function ModerationPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Moderation</h1>
-        <p>Supplier catalog products held in quarantine before they can reach the storefront — release them, remove them, or send them back for recategorization.</p>
       </div>
       <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}><h3 style={{ padding: "16px 16px 0" }}>Awaiting review ({open.length})</h3>{render(open, true)}</div>
       <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}><h3 style={{ padding: "16px 16px 0" }}>Resolved ({resolved.length})</h3>{render(resolved, true)}</div>

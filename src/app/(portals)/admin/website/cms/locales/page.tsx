@@ -10,7 +10,7 @@ export default async function CmsLocalesPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Regional Locales & Currency" sub="Locale matrix, currency exchange, Geo-IP simulation" />
+      <PageHead title="Regional Locales & Currency" />
       <LocalesView />
     </div>
   );

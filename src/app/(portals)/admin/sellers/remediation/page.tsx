@@ -143,11 +143,6 @@ export default function RemediationPlansPage() {
           <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
             <ClipboardList className="size-6" /> Remediation plans
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Seller performance remediation (A4) — put a seller on a plan tied to the KPI or violation that
-            triggered it, with requirements and a deadline. Plans past their deadline expire on the record.
-            Source: seller_remediation_plans.
-          </p>
         </div>
         <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">
           <Plus className="w-3.5 h-3.5" /> New plan

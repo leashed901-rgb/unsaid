@@ -115,9 +115,6 @@ export default function BankFeedsTriagePage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Bank Feeds &amp; Triage</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Match bank transactions to the journal entries already in the books. Suggested matches are computed from amounts and dates — they are suggestions until you confirm them.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)} className="bg-background border border-input rounded-lg px-3 h-9 text-[13px]">

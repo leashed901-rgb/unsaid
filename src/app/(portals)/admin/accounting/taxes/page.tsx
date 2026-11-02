@@ -161,10 +161,6 @@ export default function SalesTaxNexusPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Sales Tax &amp; Nexus</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Where your sales have created a tax obligation, computed from your real orders — trailing 12 months
-            {totals ? <> · {fmt(totals.trailing12Volume)} shipped into {totals.statesWithSales} state(s)</> : null}.
-          </p>
         </div>
         <button type="button" onClick={runAudit} data-tip="Recomputes every state's volume against its statutory benchmark right now"
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#7258e8] text-white text-[13px] font-medium">

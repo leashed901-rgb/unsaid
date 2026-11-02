@@ -27,9 +27,6 @@ export default function BalanceSheetPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Balance Sheet</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Comparative — as of the end of {effPeriod ? monthLabel(effPeriod) : '…'} against the prior month end, from the posted general ledger.
-          </p>
         </div>
         {effPeriod ? <PeriodPicker period={effPeriod} onChange={setPeriod} /> : null}
       </div>

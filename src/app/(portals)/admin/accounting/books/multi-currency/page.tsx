@@ -81,9 +81,6 @@ export default function MultiCurrencyPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Multi-currency</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            The currencies the books can carry, the exchange rates used to translate them, and what the business is exposed to in each one.
-          </p>
         </div>
         <button
           disabled={busy}

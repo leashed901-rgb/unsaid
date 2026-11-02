@@ -139,9 +139,6 @@ export default function DepositsClearingPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Deposits &amp; Clearing</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Bundle the day&apos;s received payments into a bank deposit, see the batches processors have finalized, and manage customer deposits held on account.
-        </p>
       </div>
 
       <div className="mt-4">

@@ -45,10 +45,6 @@ export default async function SocialAccountsPage({
     <div>
       <div className="fabric-page-head">
         <h1>Social accounts</h1>
-        <p>
-          Connect each network once with its own OAuth sign-in — the same pattern Postiz uses.
-          Tokens are stored encrypted on the server and never shown here.
-        </p>
       </div>
       <Subnav />
       {params.connected && <div className="int-banner ok">{params.connected}</div>}

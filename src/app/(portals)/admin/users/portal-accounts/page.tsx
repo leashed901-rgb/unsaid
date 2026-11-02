@@ -47,7 +47,6 @@ export default async function PortalAccountsPage() {
     <div>
       <PageHead
         title="Customer Portal Accounts"
-        sub={`${customers.length} storefront account${customers.length === 1 ? "" : "s"} — sign-in accounts only; customer records live in CRM.`}
       />
       <div className="adm-table-wrap">
         <table className="adm-table">

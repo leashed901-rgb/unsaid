@@ -64,9 +64,6 @@ export default function InventoryWarehousesPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Warehouses &amp; Locations</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every facility that holds stock, its zones and bins. {warehouses.length} {warehouses.length === 1 ? 'facility' : 'facilities'} on record.
-          </p>
         </div>
         <button type="button" onClick={() => setShowForm((s) => !s)} data-tip="Adds a new warehouse or facility record"
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#7258e8] text-white text-[13px] font-medium">

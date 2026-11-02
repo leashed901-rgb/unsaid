@@ -83,10 +83,6 @@ export default function AdminDocsSectionNew() {
         <h1 className="text-2xl font-semibold tracking-tight mt-1 flex items-center gap-2">
           <FolderPlus className="size-6" /> New Section
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Sections are grouping nodes. Every section gets an overview article (EVERY-NODE pattern) —
-          create the article from the section page after this.
-        </p>
       </div>
 
       {error && <p className="text-[13px] text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5">{error}</p>}

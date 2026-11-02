@@ -496,9 +496,6 @@ export default function UsersPermissionsPage() {
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Users & Permissions</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Pick a role first — the matching permission editor appears. Owners bypass all checks.
-          </p>
         </div>
         <button onClick={startCreate} className="px-4 py-2 bg-primary text-primary-foreground rounded text-sm font-medium">
           + New user

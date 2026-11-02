@@ -106,9 +106,6 @@ export default function ChartOfAccountsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Chart of Accounts</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            The numbered general-ledger chart — 1000s are assets, 2000s liabilities, 3000s equity, 4000s revenue, 5000s and up are costs. {accounts.length} account(s) on the books — every journal line posts to one of these.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <a

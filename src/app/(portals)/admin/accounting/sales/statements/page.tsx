@@ -29,7 +29,7 @@ export default async function StatementsPage({ searchParams }: { searchParams: P
   });
   return (
     <div>
-      <PageHead title="Customer Statements" sub={cust ? `Statement of account for ${cust.display} — print-ready.` : "Pick a customer."} />
+      <PageHead title="Customer Statements" />
       <div className="acct-filterbar">
         {named.map((c: any) => (
           <a key={c.id} href={`/admin/accounting/sales/statements?customer=${c.id}`} className={selected === c.id ? "active" : ""}>{c.display}</a>

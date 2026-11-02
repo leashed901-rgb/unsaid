@@ -11,7 +11,6 @@ export default async function OpsPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Operations — queue health</h1>
-        <p>Background-job and queue health for the desk. Read-only: failed ingest and dead letters surface here; retries run from the owning module.</p>
       </div>
       <div className="ts-kpis">
         <div className="ts-kpi"><div className="l">Open tickets</div><div className="v">{h.openTotal}</div><div className="f">open + pending</div></div>

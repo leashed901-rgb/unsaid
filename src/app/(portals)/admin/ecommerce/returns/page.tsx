@@ -25,7 +25,7 @@ export default async function EcommerceReturnsPage() {
 
   return (
     <div>
-      <PageHead title="Ecommerce Returns" sub="Return authorizations for storefront orders — worked in the Orders module, summarized here with the policy shoppers read." />
+      <PageHead title="Ecommerce Returns" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-table-wrap">
           <table className="adm-table">

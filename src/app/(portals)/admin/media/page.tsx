@@ -104,10 +104,6 @@ export default function MediaLibraryPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <ImageIcon className="size-6" /> Media Library
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every image in the <span className="font-mono text-[12px]">cms-media</span> bucket — the store the
-            admin upload proxy writes to. Copy a URL to use it anywhere; deleting removes the object for good.
-          </p>
         </div>
         <div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden"

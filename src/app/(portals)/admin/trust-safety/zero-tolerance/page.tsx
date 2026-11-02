@@ -85,10 +85,6 @@ export default function ZeroTolerancePage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <OctagonAlert className="size-6" /> Zero Tolerance Queue
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Critical-severity violations that are still live — the zero tolerance band of the
-          violations store. Nothing here waits behind lower-severity work.
-        </p>
       </div>
 
       <TrustSafetyNav />

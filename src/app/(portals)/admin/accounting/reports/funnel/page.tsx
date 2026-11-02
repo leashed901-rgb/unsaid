@@ -47,9 +47,6 @@ export default function FunnelPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Financial Funnel &amp; Revenue Attrition</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Dynamic valuation of uncaptured potential alongside progression through payment and fulfillment — built from order records, labeled by source.
-        </p>
       </div>
       <StatementNav active="/admin/accounting/reports/funnel" />
 

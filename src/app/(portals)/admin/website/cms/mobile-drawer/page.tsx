@@ -10,7 +10,7 @@ export default async function CmsMobileDrawerPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Mobile App Drawer & Slide-out" sub="Mobile navigation drawer, slide-out menu config" />
+      <PageHead title="Mobile App Drawer & Slide-out" />
       <MobileDrawerView />
     </div>
   );

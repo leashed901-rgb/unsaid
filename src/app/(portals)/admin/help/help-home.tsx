@@ -76,9 +76,7 @@ export default function HelpHome() {
       <main>
         <div className="hero">
           <div>
-            <div className="eyebrow">Help &amp; learning</div>
             <h1>Help Center</h1>
-            <p className="intro">A calmer way to learn Unsaid. Start with a short guided tour, follow a step-by-step tutorial, or look up one specific task when you need it.</p>
           </div>
           <div className="search-wrap">
             <span>⌕</span>

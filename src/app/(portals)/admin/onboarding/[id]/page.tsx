@@ -146,11 +146,6 @@ export default function AdminOnboardingCasePage() {
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-bold">{c.applicant_name || c.business_name || c.applicant_email || c.id}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {c.type} · {c.applicant_email || "no email on case"}{c.applicant_phone ? ` · ${c.applicant_phone}` : ""}
-            {c.business_name && c.applicant_name ? ` · ${c.business_name}` : ""}
-            {c.source_application_id ? ` · source application ${c.source_application_id}` : ""}
-          </p>
         </div>
         <span className="rounded-full bg-neutral-100 px-3 py-1 text-sm font-semibold">{state}</span>
       </div>

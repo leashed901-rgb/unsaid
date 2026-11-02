@@ -10,7 +10,7 @@ export default async function CmsAuditPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Audit History & Security" sub="Security stream, change history, action log" />
+      <PageHead title="Audit History & Security" />
       <AuditLogView />
     </div>
   );

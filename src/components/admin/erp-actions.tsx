@@ -61,7 +61,7 @@ export function OrderTransition({ orderId, current, allowed }: { orderId: string
         <select className="adm-select" value={to} onChange={(e) => setTo(e.target.value)} data-tip="Pick the order's next stage — for example, from “confirmed” to “in production” when the printer starts work.">
           {allowed.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
         </select>
-        <button className="adm-btn" disabled={busy || !to} data-tip="Move this order to the stage you picked. The order's history keeps a record of every move."
+        <button className="adm-btn" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} disabled={busy || !to} data-tip="Move this order to the stage you picked. The order's history keeps a record of every move."
           onClick={() => run(() => post(`/api/admin/erp/orders/${orderId}`, { action: "transition", to }), `Order moved to ${to}.`)}>
           Apply
         </button>
@@ -95,7 +95,7 @@ export function SupplierPush({ orderId, fulfillments }: { orderId: string; fulfi
   return (
     <div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button className="adm-btn" disabled={busy} data-tip="Send this order to the printing suppliers. Printful orders start as drafts — nothing is printed and nothing is charged until you press Confirm."
+        <button className="adm-btn" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} disabled={busy} data-tip="Send this order to the printing suppliers. Printful orders start as drafts — nothing is printed and nothing is charged until you press Confirm."
           onClick={() => run(async () => {
             const r = await post(`/api/admin/erp/orders/${orderId}/push`, { action: "push" });
             setDetail(JSON.stringify(r, null, 2));
@@ -304,7 +304,7 @@ export function CatalogStatusToggle({ productId, status }: { productId: string; 
   const next = status === "published" ? "draft" : "published";
   return (
     <span>
-      <button className="adm-btn adm-btn-sm" disabled={busy}
+      <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
         data-tip={status === "published" ? "Hide this product from the shop. It stays in your list — nothing is deleted, and you can publish it again any time." : "Publish this product so shoppers can see it and buy it."}
         onClick={() => run(() => post(`/api/admin/erp/catalog`, { productId, status: next }), `Product ${next === "published" ? "published" : "hidden (draft)"}.`)}>
         {status === "published" ? "Hide" : "Publish"}
@@ -321,7 +321,7 @@ export function CatalogNameEditor({ productId, name, brand }: { productId: strin
   const [v, setV] = useState({ name, brand: brand ?? "" });
   if (!open) {
     return (
-      <button className="adm-btn adm-btn-sm" disabled={busy}
+      <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy}
         data-tip="Rename this product — the new name is what shoppers see in the shop."
         onClick={() => setOpen(true)}>
         Edit
@@ -332,7 +332,7 @@ export function CatalogNameEditor({ productId, name, brand }: { productId: strin
     <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
       <input className="adm-input" style={{ width: 220 }} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} aria-label="Product name" />
       <input className="adm-input" style={{ width: 120 }} value={v.brand} onChange={(e) => setV({ ...v, brand: e.target.value })} placeholder="Brand" aria-label="Brand" />
-      <button className="adm-btn adm-btn-sm adm-btn" disabled={busy || !v.name.trim()}
+      <button className="adm-btn adm-btn-sm" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} disabled={busy || !v.name.trim()}
         onClick={() => run(async () => {
           const res = await fetch(`/api/admin/erp/catalog/${productId}`, {
             method: "PATCH", headers: { "Content-Type": "application/json" },
@@ -344,7 +344,7 @@ export function CatalogNameEditor({ productId, name, brand }: { productId: strin
         }, "Product updated.")}>
         Save
       </button>
-      <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+      <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
       <Feedback error={error} ok={ok} />
     </span>
   );
@@ -368,7 +368,7 @@ export function CatalogCollectionAssign({ productId, collections, assigned }: {
           <option key={c.id} value={c.id}>{c.name}{assigned.includes(c.id) ? " ✓" : ""}</option>
         ))}
       </select>
-      <button className="adm-btn adm-btn-sm" disabled={busy || !collectionId}
+      <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy || !collectionId}
         onClick={() => run(async () => {
           const res = await fetch("/api/admin/erp/catalog/collection", {
             method: inCollection ? "DELETE" : "POST",
@@ -397,7 +397,7 @@ export function CreateCategoryForm({ parents }: { parents: { id: string; label: 
           <option value="">Top level</option>
           {parents.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <button className="adm-btn" disabled={busy || !name.trim()} data-tip="Create this category — a shelf in your shop that products sit on, like “Mugs” or “Wall Art”."
+        <button className="adm-btn" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} disabled={busy || !name.trim()} data-tip="Create this category — a shelf in your shop that products sit on, like “Mugs” or “Wall Art”."
           onClick={() => run(async () => {
             const res = await fetch(`/api/admin/categories`, {
               method: "POST", headers: { "Content-Type": "application/json" },
@@ -578,7 +578,7 @@ export function CreateOrderForm({ variants }: { variants: { id: string; label: s
         </div>
       </div>
       <div style={{ marginTop: 12 }}>
-        <button className="adm-btn" disabled={busy || !email || !skuId} data-tip="Create this order. It lands in the Orders list just like an order from the shop's website."
+        <button className="adm-btn" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} disabled={busy || !email || !skuId} data-tip="Create this order. It lands in the Orders list just like an order from the shop's website."
           onClick={() => run(async () => {
             const variant = variants.find((v) => v.id === skuId);
             const r = await post(`/api/admin/erp/orders`, {
@@ -597,7 +597,7 @@ export function CreateOrderForm({ variants }: { variants: { id: string; label: s
 
 export function PrintButton() {
   return (
-    <button className="adm-btn fabric-no-print" onClick={() => window.print()} data-tip="Print the packing slip — the paper that goes inside the parcel so the customer knows what's in the box.">
+    <button className="adm-btn fabric-no-print" style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }} onClick={() => window.print()} data-tip="Print the packing slip — the paper that goes inside the parcel so the customer knows what's in the box.">
       Print packing slip
     </button>
   );

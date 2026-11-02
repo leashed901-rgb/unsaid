@@ -129,9 +129,6 @@ export default function SellerFeedPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Package className="size-6" /> Seller Feed
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Every seller feed lands here — review, approve, reject, or suspend items. Trust Center can monitor sellers from this queue.
-        </p>
       </div>
 
       <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-card w-fit">

@@ -13,7 +13,6 @@ export default async function FraudPage({ searchParams }: { searchParams: Promis
     <div>
       <div className="fabric-page-head">
         <h1>Fraud review</h1>
-        <p>Investigations into payment fraud, chargeback patterns, and account takeover. Findings close the case and stay on the record.</p>
       </div>
       <CreateCaseForm kind="investigation" />
       <form className="ts-row" method="get" style={{ margin: "12px 0" }}>

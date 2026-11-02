@@ -88,9 +88,6 @@ export default function EntitiesPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Entities &amp; Consolidation</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The companies the books cover, what they owe each other, and the consolidated picture with intercompany amounts eliminated.
-        </p>
       </div>
 
       {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mt-4">{error}</div>}

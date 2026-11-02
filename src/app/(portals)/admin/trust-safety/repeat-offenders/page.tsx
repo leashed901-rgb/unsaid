@@ -43,14 +43,6 @@ export default function RepeatOffendersPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Repeat className="size-6" /> Repeat Offenders
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Violations rolled up per seller from the violations store. A seller with {threshold} or more
-          violations is flagged a repeat offender. Work individual cases in the{' '}
-          <Link href="/admin/trust-safety/violations" className="underline underline-offset-2">
-            violations queue
-          </Link>
-          .
-        </p>
       </div>
 
       <TrustSafetyNav />

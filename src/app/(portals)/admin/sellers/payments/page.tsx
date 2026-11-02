@@ -164,12 +164,6 @@ export default function SellerPaymentsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <Wallet className="size-6" /> Seller Payments
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          A5 — each seller&apos;s payment standing: wallet balances, held reserves, payout records, fee
-          coverage, statements, and tax documents. Fee schedules are managed at{' '}
-          <Link href="/admin/fees" className="underline underline-offset-2">Fees</Link>; payout review at{' '}
-          <Link href="/admin/payouts" className="underline underline-offset-2">Payout Management</Link>.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

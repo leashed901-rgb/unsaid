@@ -107,17 +107,6 @@ export default function FeesPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Percent className="size-6" /> Fee Structure
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            E2 · Fee Management — the marketplace fee schedules: referral, fulfillment, storage,
-            advertising, and payment processing. A schedule with no seller applies platform-wide;
-            effective dates version a change so past orders keep their history. All five types are
-            applied by the earnings accrual (Payout Management) on delivered orders: referral,
-            fulfillment, advertising, and payment processing charge per order (rate % of the order
-            total, else the flat amount per order), and storage charges once per accrual run
-            (rate % of the run&apos;s gross, else the flat amount once). A type with no active
-            schedule charges nothing, and category-scoped schedules are not applied to whole-order
-            accrual — the table below marks which schedules the accrual actually applies.
-          </p>
         </div>
         <button
           onClick={() => setShowForm((v) => !v)}

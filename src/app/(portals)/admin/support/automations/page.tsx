@@ -16,7 +16,7 @@ export default async function SupportAutomationsPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Automations</h1><div className="sub">Rules, triggers and AI-assisted workflows across the support lifecycle.</div></div>
+        <div><h1>Automations</h1></div>
         <div className="actions">
           <CreateModalButton label="＋ Create automation" title="Create automation" endpoint="/api/admin/support/automations" fields={[
             { name: "name", label: "Name", placeholder: "Automation name", required: true },

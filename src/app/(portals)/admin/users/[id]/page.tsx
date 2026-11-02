@@ -33,7 +33,6 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
     <div>
       <PageHead
         title={member.display_name || member.email || "Staff member"}
-        sub={`${member.email ?? ""} · staff since ${fmtDate(member.created_at)}`}
       >
         <Link className="adm-btn adm-btn-ghost" href="/admin/users" data-tip="Back to the full list of staff accounts.">← All users</Link>
         {ctx.portalUserId !== member.id && <StaffStatusButton id={member.id} isActive={member.is_active} />}

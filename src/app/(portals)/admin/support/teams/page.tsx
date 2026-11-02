@@ -22,7 +22,7 @@ export default async function SupportTeamsPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Teams &amp; routing</h1><div className="sub">Manage skills, capacity, assignment rules and team coverage.</div></div>
+        <div><h1>Teams &amp; routing</h1></div>
         <div className="actions">
           <CreateModalButton label="＋ Add team" title="Create team" endpoint="/api/admin/support/teams" fields={[
             { name: "name", label: "Team name", placeholder: "Team name", required: true },

@@ -30,9 +30,6 @@ export default function TrialBalancePage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Trial Balance</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Comparative — balances as of the end of {effPeriod ? monthLabel(effPeriod) : '…'} and the prior month end, from posted journal lines.
-          </p>
         </div>
         {effPeriod ? <PeriodPicker period={effPeriod} onChange={setPeriod} /> : null}
       </div>

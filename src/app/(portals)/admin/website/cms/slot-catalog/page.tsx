@@ -10,7 +10,7 @@ export default async function CmsSlotCatalogPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Content Blocks Slot Catalog" sub="Slot definitions, placement rules, allowed components" />
+      <PageHead title="Content Blocks Slot Catalog" />
       <SlotCatalogView />
     </div>
   );

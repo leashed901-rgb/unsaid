@@ -187,10 +187,6 @@ export default function CategoriesPage() {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Categories</h1>
-          <p className="text-sm text-neutral-500">
-            The canonical storefront taxonomy (taxonomy_nodes) — the same tree the shop category pages and the
-            seller catalog read. Changes here are the changes customers see.
-          </p>
         </div>
         <button onClick={() => startCreate('')} className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5">
           + New category

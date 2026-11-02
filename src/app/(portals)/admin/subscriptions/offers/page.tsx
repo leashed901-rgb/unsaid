@@ -159,11 +159,6 @@ export default function AdminSubscriptionOffersPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <div>
         <h1 className="text-2xl font-semibold">Subscription Offers</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The platform subscriptions offered in My Account — for customers, sellers, healthcare
-          practices, and employees. Offers you create here are per-tenant records; nothing is
-          published until you activate it.
-        </p>
       </div>
 
       {error && (

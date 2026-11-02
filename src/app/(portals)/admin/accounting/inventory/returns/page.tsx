@@ -68,9 +68,6 @@ export default function InventoryReturnsPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Returns / RMA</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Every return authorization, its stage, and its disposition. Receiving a return restocks the sellable lines back into inventory.
-        </p>
       </div>
 
       <div className="mt-4">

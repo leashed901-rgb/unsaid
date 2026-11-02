@@ -105,11 +105,6 @@ export default function PayoutDelayPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-2">
           <Hourglass className="size-6" /> Payout Delay & Cases
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-          The payout control for the marketplace money model: the platform receives buyer payments as the
-          seller&apos;s agent (Merchant of Record), strips its fee, and the net lands in the seller&apos;s
-          Stripe Express account — locked by a payout delay of 3, 5, or 7 days set by the seller&apos;s tier.
-        </p>
       </div>
 
       <TrustSafetyNav />

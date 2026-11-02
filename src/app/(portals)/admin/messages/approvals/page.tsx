@@ -164,13 +164,6 @@ export default function SupportApprovalsPage() {
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       </div>
-      <p className="mt-1 text-[13px] leading-snug text-neutral-500">
-        External actions requested from support tickets — refunds, store credits, listing takedowns,
-        account changes — recorded on support_actions and executed only on approval.
-        {thresholdCents != null
-          ? ` Money actions at or above $${(thresholdCents / 100).toFixed(2)} wait here for an approver; below the line they execute on request and appear under Recently decided.`
-          : ''}
-      </p>
       {notice && (
         <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-800">{notice}</div>
       )}

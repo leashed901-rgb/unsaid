@@ -237,6 +237,39 @@ function navTarget(route: string): string {
   return cut >= 0 ? route.slice(0, cut) || "/admin" : route;
 }
 
+function humanizeSegment(seg: string): string {
+  let decoded = seg;
+  try { decoded = decodeURIComponent(seg); } catch { /* keep raw */ }
+  const words = decoded.replace(/[-_]+/g, " ").trim();
+  if (!words) return "";
+  return words.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/* Header breadcrumb (owner's order, 2026-11-02): the trail lives in
+   the topbar — tenant (the switcher is the root) / Domain / Group /
+   Page — never on the page. Domain/Group/Page labels come from the
+   manifest via matchPath. A page nested below a manifest route, and
+   a route outside the manifest entirely, fall back to the humanized
+   final pathname segment. When nothing can be determined, no trail
+   renders rather than a guessed one. */
+function buildCrumbs(pathname: string, matched: RouteMatch | null): string[] {
+  if (matched) {
+    const parts = [MANIFEST[matched.domain].label, matched.route.group];
+    if (matched.route.route === pathname || matched.route.route.includes("[")) {
+      if (matched.route.label !== matched.route.group) parts.push(matched.route.label);
+    } else {
+      const last = pathname.split("/").filter(Boolean).pop() ?? "";
+      const h = humanizeSegment(last);
+      if (h && h !== matched.route.group) parts.push(h);
+    }
+    return parts.filter(Boolean);
+  }
+  const segs = pathname.split("/").filter(Boolean);
+  if (segs.length < 2 || segs[0] !== "admin") return [];
+  const h = humanizeSegment(segs[segs.length - 1]);
+  return h ? [h] : [];
+}
+
 interface RouteMatch { domain: DomainKey; route: FlatRoute }
 
 function matchPath(pathname: string): RouteMatch | null {
@@ -707,6 +740,7 @@ export default function GlobalShell({
 
   const initials = (email ?? "").replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase() || "A";
   const domain = MANIFEST[activeDomain];
+  const crumbs = buildCrumbs(pathname, matched);
   const closedDomains = RAIL_ORDER.filter((k) => !openTabs.includes(k));
 
   /* ── BARE frames: only ?embed=1 frames render without chrome.
@@ -747,6 +781,30 @@ export default function GlobalShell({
               <span>ManageKube LLC — Unsaid</span>
               <MIcon name="arrow_drop_down" size={16} />
             </button>
+            {crumbs.length > 0 ? (
+              <nav className="gs-crumbs" aria-label="Breadcrumb">
+                {crumbs.flatMap((c, i) => {
+                  const last = i === crumbs.length - 1;
+                  const seg = (
+                    <span
+                      key={`c${i}`}
+                      className={`gs-crumb${last ? " current" : ""}`}
+                      {...(last ? { "aria-current": "page" as const } : {})}
+                    >
+                      {c}
+                    </span>
+                  );
+                  return i === 0
+                    ? [seg]
+                    : [
+                        <span key={`s${i}`} className="gs-crumb-sep" aria-hidden="true">
+                          <MIcon name="chevron_right" size={14} />
+                        </span>,
+                        seg,
+                      ];
+                })}
+              </nav>
+            ) : null}
           </div>
           <div className="gs-search" ref={searchWrapRef}>
             <div className="gs-search-inner">

@@ -10,7 +10,7 @@ export default async function CmsMediaTaxonomyPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Media Taxonomy & CDN Storage" sub="Media categories, tags, CDN storage profiles" />
+      <PageHead title="Media Taxonomy & CDN Storage" />
       <MediaTaxonomyView />
     </div>
   );

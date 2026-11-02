@@ -86,9 +86,6 @@ export default function InventoryFulfillmentPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Dropship / Supplier Fulfillment</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Print-on-demand orders wait here as supplier drafts until you send them. Sending is one click per order — nothing leaves automatically.
-        </p>
       </div>
 
       <div className="mt-4">

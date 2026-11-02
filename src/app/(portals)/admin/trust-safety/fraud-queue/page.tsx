@@ -67,11 +67,6 @@ export default function FraudQueuePage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Radar className="size-6" /> Fraud Queue
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The AI operator&apos;s fraud detections and the cases their responses opened — the same
-          records as the operator desk, homed here in Trust &amp; Safety. Responses (open case,
-          freeze payout, notify, temporary suspension) are applied at the operator desk.
-        </p>
       </div>
 
       <TrustSafetyNav />

@@ -212,11 +212,6 @@ export default function SellerDetailPage() {
               <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                 <Store className="size-6" /> {seller.display_name}
               </h1>
-              <p className="text-[13px] text-muted-foreground mt-1">
-                {seller.legal_name && seller.legal_name !== seller.display_name ? `${seller.legal_name} · ` : ''}
-                {seller.slug ? `@${seller.slug}` : 'No store slug'} · Seller since{' '}
-                {seller.created_at ? new Date(seller.created_at).toLocaleDateString() : '—'}
-              </p>
             </div>
             <div className="flex items-center gap-2">
               <SellerStatusBadge status={seller.status} />

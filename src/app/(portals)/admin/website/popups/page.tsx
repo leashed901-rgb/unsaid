@@ -22,7 +22,7 @@ export default async function WebsitePopupsPage() {
   const placements = await listPlacements();
   return (
     <div>
-      <PageHead title="Pop-ups" sub="A pop-up appears on its page only, on the trigger you choose — once per visit, once a day, or every view." />
+      <PageHead title="Pop-ups" />
       {loadError && <div className="adm-card"><p className="adm-help">Pop-ups could not be loaded right now ({loadError}). The form below still saves through the API when the database is reachable.</p></div>}
       <WebsiteItemManager kind="popup" items={rows} placements={placements} />
     </div>

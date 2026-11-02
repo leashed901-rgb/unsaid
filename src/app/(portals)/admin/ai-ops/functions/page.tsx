@@ -88,13 +88,6 @@ export default function AiFunctionsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Bot className="size-6" /> AI Functions
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          AI is a layer across every surface of this platform — the front door, booking, tele-triage,
-          telemedicine, the classroom, the knowledge base, referrals, the nightly report, and the desks
-          (support, onboarding, DMCA, brand opt-outs, catalog, reviews). This is that layer's operations
-          home. Every item here is a proposal, a draft, or a recorded check — the human at each
-          function's desk takes the consequential act.
-        </p>
       </div>
 
       {error && <p className="text-[13px] text-destructive">{error}</p>}

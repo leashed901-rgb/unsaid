@@ -10,7 +10,7 @@ export default async function CmsMediaPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Media Library & CDN Optimizer" sub="Images, CDN optimization, responsive profiles" />
+      <PageHead title="Media Library & CDN Optimizer" />
       <MediaLibraryView />
     </div>
   );

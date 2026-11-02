@@ -184,10 +184,6 @@ export default function PolicyEditorPage() {
         <FileEdit className="h-6 w-6 text-neutral-700" />
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Policy editor</h1>
-          <p className="text-sm text-neutral-500">
-            Draft, edit and move marketplace seller policies through review, legal sign-off and publish.
-            Saves write through the governed policies API and are audit-trailed.
-          </p>
         </div>
       </div>
 

@@ -95,7 +95,7 @@ export function ListingEditor({
   if (!open) {
     return (
       <button
-        className="adm-btn adm-btn-sm"
+        className="adm-btn adm-btn-sm adm-btn-ghost"
         disabled={busy}
         data-tip="Change this listing — its name, the words shoppers read, its price, or which shelf it sits on. Your changes are what shoppers see, and they stay yours even when the supplier updates their catalog."
         onClick={() => setOpen(true)}
@@ -162,7 +162,8 @@ export function ListingEditor({
       </label>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button
-          className="adm-btn adm-btn-sm adm-btn"
+          className="adm-btn adm-btn-sm"
+          style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
           disabled={busy || !v.name.trim()}
           onClick={() =>
             run(
@@ -179,12 +180,12 @@ export function ListingEditor({
         >
           Save listing
         </button>
-        <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
+        <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy} onClick={() => setOpen(false)}>
           Cancel
         </button>
         {edited && (
           <button
-            className="adm-btn adm-btn-sm"
+            className="adm-btn adm-btn-sm adm-btn-ghost"
             disabled={busy}
             data-tip="Throw away your edits and go back to exactly what the supplier sends for this listing."
             onClick={() =>
@@ -230,9 +231,8 @@ export function CategoryEditor({
   if (!open) {
     return (
       <button
-        className="adm-btn adm-btn-sm"
+        className="cursor-pointer text-xs font-semibold text-[#0077c5] underline"
         disabled={busy}
-        style={{ padding: "2px 8px", fontSize: 12 }}
         data-tip={`Change “${category.name}” — its name, its words, where it sits, or turn it off so shoppers stop seeing it.`}
         onClick={() => setOpen(true)}
       >
@@ -300,7 +300,8 @@ export function CategoryEditor({
       </label>
       <div style={{ display: "flex", gap: 6 }}>
         <button
-          className="adm-btn adm-btn-sm adm-btn"
+          className="adm-btn adm-btn-sm"
+          style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
           disabled={busy || !v.name.trim()}
           onClick={() =>
             run(
@@ -318,7 +319,7 @@ export function CategoryEditor({
         >
           Save category
         </button>
-        <button className="adm-btn adm-btn-sm" disabled={busy} onClick={() => setOpen(false)}>
+        <button className="adm-btn adm-btn-sm adm-btn-ghost" disabled={busy} onClick={() => setOpen(false)}>
           Cancel
         </button>
       </div>

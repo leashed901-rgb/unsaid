@@ -84,7 +84,7 @@ export default async function SupportDashboardPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Operations dashboard</h1><div className="sub">A live view of service health, team workload and customer experience — computed from the real ticket book.</div></div>
+        <div><h1>Operations dashboard</h1></div>
         <div className="actions">
           <Link className="btn" href="/admin/support/queues">Review queues</Link>
           <CreateModalButton label="＋ New ticket" title="New ticket" fields={NEW_TICKET_FIELDS} endpoint="/api/admin/support/tickets" />

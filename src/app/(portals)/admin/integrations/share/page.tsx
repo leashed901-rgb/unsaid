@@ -19,7 +19,6 @@ export default async function ShareIndexPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Share a product</h1>
-        <p>Pick a published product to share to your connected social accounts — now, or on the calendar.</p>
       </div>
       <Subnav />
       <div style={{ margin: "0 0 16px" }}>

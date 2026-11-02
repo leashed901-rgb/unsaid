@@ -26,7 +26,7 @@ export default async function SupportProfilePage() {
 
   return (
     <div className="sup"><div className="content">
-      <div className="pagehead"><div><h1>My profile &amp; status</h1><div className="sub">Personal availability, skills and workspace preferences.</div></div></div>
+      <div className="pagehead"><div><h1>My profile &amp; status</h1></div></div>
       {!staff ? (
         <div className="card"><div className="empty">Your sign-in has no staff profile, so there is no support profile to show. An administrator can add you to a support team.</div></div>
       ) : (

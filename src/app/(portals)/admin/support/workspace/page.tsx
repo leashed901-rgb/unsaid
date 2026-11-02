@@ -18,7 +18,7 @@ export default async function WorkspaceEntryPage() {
   if (open[0]) redirect(`/admin/support/${open[0].id}`);
   return (
     <div className="sup"><div className="content">
-      <div className="pagehead"><div><h1>Agent workspace</h1><div className="sub">One place for every customer conversation, channel and action.</div></div></div>
+      <div className="pagehead"><div><h1>Agent workspace</h1></div></div>
       <div className="card"><div className="empty">No open tickets right now — the workspace opens on the most urgent ticket when one arrives. <Link href="/admin/support/queues" style={{ color: "#087b73", fontWeight: 700 }}>Open the queues →</Link></div></div>
     </div></div>
   );

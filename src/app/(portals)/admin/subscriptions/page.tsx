@@ -55,9 +55,6 @@ export default function SubscriptionsPage() {
             <Repeat className="size-6" />
             Subscriptions
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Manage recurring billing plans — grooming memberships, supply boxes, wellness plans.
-          </p>
         </div>
         <button className="px-4 py-2 border border-border bg-card text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 rounded-lg text-[13px] font-semibold flex items-center gap-2 cursor-pointer">
           <Plus className="size-4" />

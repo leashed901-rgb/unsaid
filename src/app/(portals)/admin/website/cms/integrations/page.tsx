@@ -10,7 +10,7 @@ export default async function CmsIntegrationsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Integrations & API Keys" sub="Webhook gateways, API key management, provider config" />
+      <PageHead title="Integrations & API Keys" />
       <IntegrationsView />
     </div>
   );

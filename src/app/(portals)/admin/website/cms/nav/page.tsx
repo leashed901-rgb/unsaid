@@ -10,7 +10,7 @@ export default async function CmsNavPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Storefront Menus & Navigation" sub="Header menus, mega menu builder, mobile drawer" />
+      <PageHead title="Storefront Menus & Navigation" />
       <NavigationEditor />
     </div>
   );

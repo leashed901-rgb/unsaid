@@ -60,9 +60,6 @@ export default function ReconciliationPage() {
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
           <Scale className="size-6" /> Stripe Reconciliation
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          commerce_payments vs Stripe charges vs commerce_webhook_events, compared row by row for the period.
-        </p>
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
           <Link href="/admin/payments" className="text-[13px] font-medium underline underline-offset-2">Payments</Link>
           <Link href="/admin/refunds" className="text-[13px] font-medium underline underline-offset-2">Refunds &amp; Disputes</Link>

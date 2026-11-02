@@ -144,7 +144,7 @@ export default function SellersPage() {
 
   return (
     <div>
-      <PageHead title="Seller Management" sub="Review marketplace seller applications and manage seller accounts.">
+      <PageHead title="Seller Management" >
         <button className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => router.push('/admin/sellers/feed')}>Seller Feed</button>
       </PageHead>
 

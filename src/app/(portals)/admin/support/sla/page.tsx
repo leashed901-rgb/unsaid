@@ -16,7 +16,7 @@ export default async function SupportSlaPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>SLA policies</h1><div className="sub">Set response and resolution targets by customer, priority and channel.</div></div>
+        <div><h1>SLA policies</h1></div>
         <div className="actions">
           <CreateModalButton label="＋ New policy" title="Create SLA policy" endpoint="/api/admin/support/sla-policies" fields={[
             { name: "name", label: "Policy name", placeholder: "Policy name", required: true },

@@ -58,9 +58,6 @@ export default function InventoryShippingPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Shipping Rates &amp; Carriers</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Carrier connections and the shipments they have carried. Rates are quoted live by the carrier when a label is bought — there is no stored rate card to drift out of date.
-        </p>
       </div>
 
       <div className="mt-4">

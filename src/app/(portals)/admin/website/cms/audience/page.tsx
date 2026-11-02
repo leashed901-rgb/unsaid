@@ -10,7 +10,7 @@ export default async function CmsAudiencePage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Audience Targeting & Segments" sub="Segmentation rules, trigger logic, audience builder" />
+      <PageHead title="Audience Targeting & Segments" />
       <AudienceTargetingView />
     </div>
   );

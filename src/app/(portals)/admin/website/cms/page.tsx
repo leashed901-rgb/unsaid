@@ -23,7 +23,6 @@ export default async function WebsiteCmsPage({
     <div>
       <PageHead
         title="CMS & Content"
-        sub="The Experience Studio — manage every piece of content on your storefront."
       />
       <CmsDashboard />
     </div>

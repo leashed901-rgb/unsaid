@@ -18,7 +18,7 @@ export default async function InvitationsPage() {
 
   return (
     <div>
-      <PageHead title="Pending Invitations" sub="Invitations that have been sent but not yet accepted." />
+      <PageHead title="Pending Invitations" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div style={{ display: "grid", gap: 16 }}>
           <div className="adm-table-wrap">

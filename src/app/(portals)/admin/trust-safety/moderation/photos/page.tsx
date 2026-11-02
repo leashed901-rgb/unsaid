@@ -75,10 +75,6 @@ export default function PhotoModerationPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <ImageIcon className="size-6" /> Photo Moderation
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Photos sellers attach to marketplace listings. Approve or reject each photo; the decision,
-          reviewer, and time are recorded on the photo and in the seller audit log.
-        </p>
       </div>
 
       <TrustSafetyNav />

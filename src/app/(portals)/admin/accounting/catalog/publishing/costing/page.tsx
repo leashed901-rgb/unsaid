@@ -64,14 +64,6 @@ export default function CostRollupPage() {
 
       <div className="border-b border-border mt-3 pb-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Supplier Cost Rollup</h1>
-        <p className="text-[13px] text-muted-foreground mt-1 max-w-3xl">
-          Opened by the BOM Cost Rollup button — and titled as what it is: there is no materials bill of
-          materials in this data. A print-on-demand design&rsquo;s materials are the supplier&rsquo;s blank and
-          its print, costed by the supplier, so this view rolls up the supplier costs of record per design:
-          the average catalog price snapshot for the supplier product each design was built on — the same
-          cost and margin math as the publishing page — plus the captured per-variant base costs where the
-          studio has harvested them.
-        </p>
       </div>
 
       {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mt-4">{error}</div>}

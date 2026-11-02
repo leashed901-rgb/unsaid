@@ -94,10 +94,6 @@ export default function ABTestsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <FlaskConical className="size-6" /> A/B Tests
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Prompt experiments. Assignment is deterministic — the same subject always lands in the same
-          variant — and counts below are counted from recorded assignments, never estimated.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

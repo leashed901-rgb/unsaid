@@ -193,10 +193,6 @@ export default function ShippingSettingsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-1">Shipping Settings</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Carrier credentials for the shipping label flow. Stored in the app_settings table —
-        changes take effect within ~5 minutes without a deploy. Values are never displayed in full.
-      </p>
 
       {msg && <p className="text-sm mb-4 p-2 border border-border rounded bg-muted">{msg}</p>}
 

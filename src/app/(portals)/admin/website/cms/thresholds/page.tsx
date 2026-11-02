@@ -9,7 +9,7 @@ export default async function CmsThresholdsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Cart Threshold & Progress Engine" sub="Free shipping bars, tiered progress, reward engine" />
+      <PageHead title="Cart Threshold & Progress Engine" />
       <div style={{ padding: 28 }}><h2>Cart Threshold &amp; Progress Engine</h2><p style={{ color: "var(--muted-foreground)" }}>This page is not built yet.</p></div>
     </div>
   );

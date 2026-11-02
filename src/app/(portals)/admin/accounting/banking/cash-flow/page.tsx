@@ -113,9 +113,6 @@ export default function CashFlowForecastingPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Cash Flow &amp; Forecasting</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Projected from the real books: open customer invoices and recurring billing come in, open vendor bills go out, starting from today&apos;s ledger cash balance of {fmt(startingCash)}.
-        </p>
       </div>
 
       <div className="py-4 flex flex-col gap-4">

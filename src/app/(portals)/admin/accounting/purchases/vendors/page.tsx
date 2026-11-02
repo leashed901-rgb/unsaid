@@ -115,9 +115,6 @@ export default function VendorsSuppliersPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Vendors & Suppliers</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Master supplier directory with 1099 compliance tracking, W-9 status, payment terms, and live open balances.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <input

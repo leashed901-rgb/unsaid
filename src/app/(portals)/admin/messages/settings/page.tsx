@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, LifeBuoy, Plus, RefreshCw, X } from 'lucide-react';
+import { LifeBuoy, Plus, RefreshCw, X } from 'lucide-react';
 
 // ============================================================================
 // Support Configuration — the §10 management surfaces (Sunny's tree §10,
@@ -609,10 +608,6 @@ export default function SupportConfigPage() {
   return (
     <div className="mx-auto max-w-6xl lg:">
       <div className="mb-4 flex items-center gap-3">
-        <Link href="/admin/messages" className="flex items-center gap-1 text-[13px] text-neutral-500 hover:text-neutral-700">
-          <ArrowLeft className="h-4 w-4" /> Support Desk
-        </Link>
-        <span className="text-neutral-300">/</span>
         <h1 className="flex items-center gap-2 text-sm font-semibold text-neutral-800">
           <LifeBuoy className="h-4 w-4 text-orange-600" /> Support Configuration
         </h1>
@@ -620,14 +615,6 @@ export default function SupportConfigPage() {
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       </div>
-
-      <p className="mb-4 max-w-3xl text-[13px] leading-relaxed text-neutral-500">
-        These are the §10 configuration tables the routing, SLA, escalation, and automation engines read.
-        Until rows exist here, the engines run inert. Changes are tenant-scoped, permission-gated, and
-        written to the admin-configuration change log.
-        {data && !data.masterActor && ' You are on a tenant desk: master defaults show read-only — refine one by adding a tenant row that refines it.'}
-        {data?.masterActor && ' You are on the master desk: you can author the platform defaults every tenant inherits.'}
-      </p>
 
       <div className="mb-4 flex flex-wrap gap-1 border-b border-neutral-200">
         {TABS.map((t) => (

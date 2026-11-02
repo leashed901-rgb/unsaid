@@ -30,10 +30,6 @@ export default function AdminProfilePage() {
           <UserCog className="size-5" />
           Personal Settings
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Settings for your own account — they follow you across every portal
-          you sign in to.
-        </p>
       </div>
 
       <section className="rounded-lg border bg-card">

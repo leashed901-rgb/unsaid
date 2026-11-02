@@ -28,7 +28,6 @@ export default async function ConfigPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Configuration</h1>
-        <p>Teams, SLA policies, routing, escalation, automations, templates — the tables the engines read. Changes take effect on the next intake or evaluation.</p>
       </div>
       <ConfigSection resource="teams" title="Teams" rows={teams.data ?? []} fields={[
         { key: "code", label: "Code" }, { key: "name", label: "Name" }, { key: "description", label: "Description" },

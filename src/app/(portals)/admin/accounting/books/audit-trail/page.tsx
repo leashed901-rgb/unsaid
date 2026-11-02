@@ -54,9 +54,6 @@ export default function AuditTrailPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Audit Trail &amp; Activity</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every recorded change to the books, in order, with what it looked like before and after. {events.length} event(s) shown.
-          </p>
         </div>
         <form
           className="flex gap-2"

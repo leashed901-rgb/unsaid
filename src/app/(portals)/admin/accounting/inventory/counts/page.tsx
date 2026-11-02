@@ -74,9 +74,6 @@ export default function InventoryCountsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Stock Counts</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Count batches, their progress, and the variance they found. {sessions.length} batch(es) on record.
-          </p>
         </div>
         <button type="button" onClick={() => setShowForm((s) => !s)} data-tip="Schedules a new stock count batch for a warehouse"
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#7258e8] text-white text-[13px] font-medium">

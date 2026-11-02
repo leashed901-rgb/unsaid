@@ -36,7 +36,7 @@ export default async function LocationsPage() {
 
   return (
     <div>
-      <PageHead title="Locations & Branches" sub="Warehouses and branches: services, staff, inventory, taxes and terminals are managed per location in their modules." />
+      <PageHead title="Locations & Branches" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-table-wrap">
           <table className="adm-table">

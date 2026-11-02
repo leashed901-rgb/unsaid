@@ -54,11 +54,6 @@ export default function FranchiseListPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Store className="size-6" /> Franchises
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            The franchise network: every franchise tenant, its owner, domain, website template,
-            and agreement. Franchise owners run their own business from their tenant panel —
-            this surface manages the network itself, so it is master-only.
-          </p>
         </div>
         <Link
           href="/admin/franchise/signup"

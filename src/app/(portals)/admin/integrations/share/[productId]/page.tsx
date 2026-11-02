@@ -77,11 +77,6 @@ export default async function ShareProductPage({
     <div>
       <div className="fabric-page-head">
         <h1>Share “{product.name}”</h1>
-        <p>
-          Status: {product.status}.{" "}
-          {product.status !== "published" &&
-            "This product is not published yet — posts can be drafted and scheduled, and will only make sense once it is live."}
-        </p>
       </div>
       <Subnav />
       <ShareComposer

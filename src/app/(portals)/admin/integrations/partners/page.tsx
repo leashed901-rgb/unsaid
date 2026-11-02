@@ -23,10 +23,6 @@ export default async function PartnersPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Partner portals</h1>
-        <p>
-          Push published products to partner storefronts and showcases. A push posts the product
-          payload to the portal&apos;s ingest endpoint and is always recorded here.
-        </p>
       </div>
       <Subnav />
       <PartnersClient

@@ -10,7 +10,7 @@ export default async function CmsVolumeTiersPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Volume Tier Matrix & Bundle Rules" sub="Quantity-based pricing, bundle discounts, tier calculator" />
+      <PageHead title="Volume Tier Matrix & Bundle Rules" />
       <VolumeTiersView />
     </div>
   );

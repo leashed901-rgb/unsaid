@@ -32,7 +32,7 @@ export default async function AuditPage() {
 
   return (
     <div>
-      <PageHead title="Audit & Data Governance" sub="Every permission and account change is written to the audit log; retention and deletion handling are set here." />
+      <PageHead title="Audit & Data Governance" />
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
         <div className="adm-card"><div className="adm-kpi-label">Audit events (latest 100)</div><div className="adm-kpi-value">{(log ?? []).length}</div></div>
         <div className="adm-card"><div className="adm-kpi-label">Grants</div><div className="adm-kpi-value">{byType.get("grant") ?? 0}</div></div>

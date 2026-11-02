@@ -85,9 +85,6 @@ export default function PeriodClosePage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Period Close &amp; Locks</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The fiscal calendar the books run on. A period closes only when every required item on its close checklist is done — after that, nothing can post into it.
-        </p>
       </div>
 
       {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mt-4">{error}</div>}

@@ -52,9 +52,6 @@ export default function RevenueBridgePage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Gross-to-Net Revenue Bridge</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Forensic waterfall tracking revenue leakage between checkout capture and recognized top-line revenue — every stage tied to its source records and its GL destination.
-          </p>
         </div>
         <button type="button" onClick={exportCsv} disabled={!data} data-tip="Downloads this waterfall as a CSV file"
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border bg-card text-[13px] font-medium disabled:opacity-50">

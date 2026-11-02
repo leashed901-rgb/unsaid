@@ -108,10 +108,6 @@ export default function PolicyPrecedencePage() {
         <ListOrdered className="h-6 w-6 text-neutral-700" />
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Policy precedence</h1>
-          <p className="text-sm text-neutral-500">
-            The precedence matrix over marketplace seller policies: lower numbers govern first, and a policy
-            may be recorded as overriding another. Writes go through the governed policies API.
-          </p>
         </div>
       </div>
 

@@ -194,12 +194,6 @@ export default function SocialPostWizard({
     <div className="spw-wrap">
       <div className="spw-head">
         <h1>Create a social post</h1>
-        <p>
-          One post, a few steps at a time: pick what you are sharing, write it
-          once and see it shaped for every network, then choose where it goes.
-          Choosing when it goes out — and sending it — arrive in the next
-          checkpoint; nothing is posted from this page yet.
-        </p>
       </div>
 
       <ol className="spw-steps" aria-label="Social post steps">

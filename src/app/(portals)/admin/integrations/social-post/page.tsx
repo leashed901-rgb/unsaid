@@ -107,10 +107,6 @@ export default async function SocialPostWizardPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Create a social post</h1>
-        <p>
-          One post, written once, shaped for every network you send it to —
-          a few steps at a time.
-        </p>
       </div>
       <Subnav />
       <SocialPostWizard

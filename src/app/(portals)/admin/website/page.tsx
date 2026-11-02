@@ -19,7 +19,7 @@ export default async function WebsiteSettingsPage() {
 
   return (
     <div>
-      <PageHead title="Website Settings" sub="The public storefront's identity: domain, SEO defaults and privacy copy." />
+      <PageHead title="Website Settings" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
           <h2>Site &amp; SEO</h2>

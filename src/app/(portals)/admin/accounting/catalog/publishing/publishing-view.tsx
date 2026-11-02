@@ -234,9 +234,6 @@ export default function PublishingView({ stage }: { stage: StageFilter }) {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Product Design &amp; Publishing</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            The money side of the studio: {published} published design(s) of {pubs.length} publication record(s) · {totals.designs} design(s) in the studio, {totals.withPrintFile} with a print file.
-          </p>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <Link href="/admin/studio/new-design"

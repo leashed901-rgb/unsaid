@@ -54,7 +54,7 @@ export default async function SupportWorkspacePage({ params }: { params: Promise
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Agent workspace</h1><div className="sub">One place for every customer conversation, channel and action.</div></div>
+        <div><h1>Agent workspace</h1></div>
         <div className="actions"><Link className="btn" href="/admin/support/queues">← All queues</Link></div>
       </div>
       <div className="workspace">

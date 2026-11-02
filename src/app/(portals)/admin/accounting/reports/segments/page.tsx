@@ -60,9 +60,6 @@ export default function SegmentsPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Dimensions &amp; Segment P&amp;L</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The same ledger, sliced different ways — by sales channel, product line, business unit or location — so you can see which parts of the business make the money. Built from {totals.lines} posted journal line(s).
-        </p>
       </div>
 
       {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive mt-4">{error}</div>}

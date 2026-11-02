@@ -26,7 +26,7 @@ export default async function SupportChannelsPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Channels &amp; voice</h1><div className="sub">Connect customer channels and configure contact-center capabilities.</div></div>
+        <div><h1>Channels &amp; voice</h1></div>
         <div className="actions">
           <CreateModalButton label="＋ Connect channel" title="Connect a channel" endpoint="/api/admin/support/channels" fields={[
             { name: "code", label: "Channel type", type: "select", options: ["email", "chat", "whatsapp", "voice", "sms", "social"] },

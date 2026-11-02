@@ -10,7 +10,7 @@ export default async function CmsPagesPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Pages & Routes" sub="Page definitions, SEO config, layout templates" />
+      <PageHead title="Pages & Routes" />
       <PagesView />
     </div>
   );

@@ -10,7 +10,7 @@ export default async function CmsOffersPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Discount Offers" sub="Promo codes, offer types, usage limits, scheduling" />
+      <PageHead title="Discount Offers" />
       <OffersView />
     </div>
   );

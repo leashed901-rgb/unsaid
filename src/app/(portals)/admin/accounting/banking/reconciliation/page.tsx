@@ -152,9 +152,6 @@ export default function ReconciliationPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Reconciliation</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Tick what cleared on both sides — the bank transactions and the journal lines in the books — until the difference reads zero, then finish and lock the cycle.
-          </p>
         </div>
         <select
           value={accountId}

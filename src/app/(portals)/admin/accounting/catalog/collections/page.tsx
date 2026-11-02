@@ -97,9 +97,6 @@ export default function CatalogCollectionsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Product Catalog Collections</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Collections are views over the one catalog. {rows.length} collection(s) · {fmt(rows.reduce((s, c) => s + c.mtdGmv, 0))} GMV this month across all of them.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search collections…"

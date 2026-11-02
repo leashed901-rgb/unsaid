@@ -11,7 +11,6 @@ export default async function PoliciesPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Policy management</h1>
-        <p>The rules violations are judged against. Every edit bumps the version — enforcement cites the version in force.</p>
       </div>
       <PolicyManager policies={policies} migrationPending={migrationPending} />
     </div>

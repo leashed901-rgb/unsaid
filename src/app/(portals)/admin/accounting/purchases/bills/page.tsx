@@ -132,9 +132,6 @@ export default function BillsExpensesPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Bills & Expenses</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Accounts payable commitments — vendor bills, due dates, PO references, and what has been paid against each.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search bill #, vendor, PO ref…" className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />

@@ -17,7 +17,6 @@ export default async function AdminCollectionsPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Collections</h1>
-        <p>{count || 0} collections</p>
       </div>
 
       <div className="fabric-toolbar">

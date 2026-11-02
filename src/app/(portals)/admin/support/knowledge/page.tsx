@@ -25,7 +25,7 @@ export default async function SupportKnowledgePage({ searchParams }: { searchPar
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Knowledge base</h1><div className="sub">Publish trusted answers for customers and internal teams.</div></div>
+        <div><h1>Knowledge base</h1></div>
         <div className="actions">
           <Link className="btn" href="/admin/help">Help center preview</Link>
           <CreateModalButton label="＋ New article" title="New knowledge article" endpoint="/api/admin/support/kb" fields={[

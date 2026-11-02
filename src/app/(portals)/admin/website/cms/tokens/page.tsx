@@ -10,7 +10,7 @@ export default async function CmsTokensPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Global Copy & Design Tokens" sub="Colors, typography, spacing, translatable copy" />
+      <PageHead title="Global Copy & Design Tokens" />
       <DesignTokenEditor />
     </div>
   );

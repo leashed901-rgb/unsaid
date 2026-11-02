@@ -15,7 +15,6 @@ export default async function VerificationPage({ searchParams }: { searchParams:
     <div>
       <div className="fabric-page-head">
         <h1>Identity &amp; business verification</h1>
-        <p>Every account that sells, publishes, or gets paid passes here first. Decisions are recorded with reviewer and time.</p>
       </div>
       <form className="ts-row" method="get" style={{ marginBottom: 12 }}>
         <select className="ts-select" name="status" defaultValue={sp.status ?? ""} style={{ width: 200 }}>

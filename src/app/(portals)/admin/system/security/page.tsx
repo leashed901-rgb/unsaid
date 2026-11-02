@@ -31,7 +31,7 @@ export default async function SecurityPage() {
 
   return (
     <div>
-      <PageHead title="Security & 2FA" sub="Two-factor authentication status, login and security events, and impersonation sessions." />
+      <PageHead title="Security & 2FA" />
       <div className="adm-grid adm-grid-3" style={{ marginBottom: 16 }}>
         <div className="adm-card"><div className="adm-kpi-label">Staff with 2FA enabled</div><div className="adm-kpi-value">{withMfa} / {staff.length}</div><div className="adm-kpi-foot">Authenticator-app factors on the auth account</div></div>
         <div className="adm-card"><div className="adm-kpi-label">Active impersonation sessions</div><div className="adm-kpi-value">{(sessions ?? []).filter((s) => s.status === "active").length}</div><div className="adm-kpi-foot">Support investigations in progress</div></div>

@@ -109,7 +109,6 @@ export default function ViolationsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Flag className="size-6" /> Violations
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">Policy violation reports against sellers.</p>
       </div>
 
       <TrustSafetyNav />

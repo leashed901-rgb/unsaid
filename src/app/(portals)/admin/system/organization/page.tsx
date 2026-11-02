@@ -19,7 +19,7 @@ export default async function OrganizationPage() {
 
   return (
     <div>
-      <PageHead title="Organization" sub="Business profile for this store — the legal/operating identity every module uses." />
+      <PageHead title="Organization" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
           <h2>Business profile</h2>

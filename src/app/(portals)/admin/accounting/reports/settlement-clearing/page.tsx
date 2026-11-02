@@ -64,9 +64,6 @@ export default function SettlementClearingPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Settlement &amp; Clearing Reconciler</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Every charge&apos;s path from gross authorized to the bank: processor fees, escrow reserve, net in-clearing — tied to the payout it rode in on.
-          </p>
         </div>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order ref, gateway, state…"
           className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />

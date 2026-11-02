@@ -181,10 +181,6 @@ export default function SellerVerificationPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-2">
           <ShieldCheck className="size-6" /> Seller Verification
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Decide the verification filings and brand authorizations sellers submit from their portal.
-          Decisions are stamped on the record the seller reads — there is no separate notification step for tasks.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

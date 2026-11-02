@@ -16,7 +16,7 @@ export default async function DocumentsPage() {
 
   return (
     <div>
-      <PageHead title="Document Center" sub="Guides, policies and disclaimers for the store — one place, always the current text." />
+      <PageHead title="Document Center" />
       <DocumentCenterEditor initial={{ guides: docs.guides ?? [], policies: docs.policies ?? [], disclaimers: docs.disclaimers ?? [] }} />
     </div>
   );

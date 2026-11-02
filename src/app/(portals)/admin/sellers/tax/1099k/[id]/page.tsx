@@ -75,7 +75,6 @@ export default function Generated1099KPage({ params }: { params: Promise<{ id: s
           <div className="flex items-start justify-between border-b border-border pb-4">
             <div>
               <h1 className="text-[18px] font-bold">Form 1099-K</h1>
-              <p className="text-[12px] text-muted-foreground">Payment Card and Third Party Network Transactions</p>
             </div>
             <div className="text-right">
               <p className="text-[12px] text-muted-foreground">Tax year</p>

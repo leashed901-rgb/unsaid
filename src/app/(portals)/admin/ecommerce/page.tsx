@@ -40,7 +40,7 @@ export default async function EcommerceOverviewPage() {
 
   return (
     <div>
-      <PageHead title="Ecommerce" sub="The storefront operation: collections, publishing, orders, shipping, taxes and returns." />
+      <PageHead title="Ecommerce" />
       <div className="adm-grid adm-grid-4" style={{ marginBottom: 16 }}>
         <Kpi label="Collections" value={(collections.data ?? []).length} foot="Storefront groupings" tip="How many collections your shop has — the grouped shelves shoppers browse." />
         <Kpi label="Published Products" value={published} foot={`${drafts} drafts waiting`} tip="Products live in the shop right now, ready for shoppers to buy." />

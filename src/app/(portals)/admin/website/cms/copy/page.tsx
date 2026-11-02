@@ -10,7 +10,7 @@ export default async function CmsCopyPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Global Copy Editor" sub="Translatable strings, context, status management" />
+      <PageHead title="Global Copy Editor" />
       <GlobalCopyEditor />
     </div>
   );

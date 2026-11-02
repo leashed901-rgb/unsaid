@@ -26,7 +26,7 @@ export default async function GeneralLedgerPage({ searchParams }: { searchParams
   });
   return (
     <div>
-      <PageHead title="General Ledger" sub={acct ? `${acct.code} · ${acct.name} — running balance ${money(running)}` : "Select an account."} />
+      <PageHead title="General Ledger" />
       <div className="acct-filterbar">
         {accounts.filter((a: any) => a.is_active).map((a: any) => (
           <a key={a.id} href={`/admin/accounting/books/ledger?account=${a.id}`} className={selected === a.id ? "active" : ""}>{a.code} {a.name}</a>

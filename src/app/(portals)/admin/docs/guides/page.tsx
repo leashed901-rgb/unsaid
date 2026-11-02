@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { hcAdminDocs } from "@/lib/help-center/data";
 
 export const metadata: Metadata = {
@@ -16,20 +16,8 @@ export default function AdminGuidesPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/admin/docs" className="flex items-center gap-1 hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" /> Document Center
-        </Link>
-        <ChevronRight className="h-3 w-3" />
-        <span className="text-foreground">Guides</span>
-      </nav>
-
-      <div className="mt-6">
+      <div>
         <h1 className="text-3xl font-semibold tracking-tight">Admin Guides</h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          Operating guides for the admin team: the admin portal, marketplace
-          operations and the company&rsquo;s regulatory compliance duties.
-        </p>
       </div>
 
       <div className="mt-8 divide-y divide-border border-y border-border">

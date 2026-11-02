@@ -92,7 +92,6 @@ export default function VendorsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Package className="size-6" /> Vendors
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">Manage supplier contacts and purchase order terms.</p>
         </div>
         <button onClick={() => { setEditing(null); setForm({ name: '', code: '', email: '', phone: '', website: '', contactName: '', paymentTerms: 'NET 30' }); setShowForm(true); }}
           className="px-4 py-2 border border-border bg-card text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 rounded-lg text-[13px] font-semibold flex items-center gap-2 cursor-pointer">

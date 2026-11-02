@@ -123,11 +123,6 @@ export default function ImpersonationPage() {
           <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
       </div>
-      <p className="text-sm text-muted-foreground mb-4">
-        K1 · Admin Tools — every impersonation is a governed record in <code>admin_impersonation_sessions</code>: who,
-        whom, why, and for how long.
-      </p>
-
       <div className="flex items-start gap-2 text-sm border rounded p-3 mb-5 bg-muted/40">
         <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
         <span>

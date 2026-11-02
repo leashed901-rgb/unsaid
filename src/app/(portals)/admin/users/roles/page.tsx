@@ -34,7 +34,6 @@ export default async function RolesPage() {
     <div>
       <PageHead
         title="Roles & Permissions"
-        sub="The permissions matrix: which staff member can do what, per module. Super Admin and Owner roles hold full access; everyone else holds exactly the grants below."
       />
       <div className="adm-card" style={{ marginBottom: 16 }}>
         <h2>Permission matrix</h2>

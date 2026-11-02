@@ -10,7 +10,7 @@ export default async function CmsFunnelPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Funnel Conversion & Telemetry" sub="Browse-to-confirmation sequence, drop-off analytics" />
+      <PageHead title="Funnel Conversion & Telemetry" />
       <FunnelView />
     </div>
   );

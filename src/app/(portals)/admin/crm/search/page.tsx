@@ -10,7 +10,6 @@ export default function CrmSearchPage() {
       <div className="crm-head">
         <div>
           <h1>Global search</h1>
-          <p>One search across customers, orders, payments, invoices, documents, and messages.</p>
         </div>
       </div>
       <GlobalSearch />

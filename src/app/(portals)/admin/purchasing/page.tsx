@@ -30,7 +30,6 @@ export default async function PurchasingPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Purchasing</h1>
-        <p>{bills.length} purchase orders · {vendors.length} vendors · receiving posts stock with movement records</p>
       </div>
 
       <div className="adm-card" style={{ marginBottom: 16 }}>

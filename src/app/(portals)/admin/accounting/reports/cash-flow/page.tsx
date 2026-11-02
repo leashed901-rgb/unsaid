@@ -31,9 +31,6 @@ export default function CashFlowPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Cash Flow Statement</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Where cash came from and where it went in {effPeriod ? monthLabel(effPeriod) : '…'} — derived from the posted journal, entry by entry.
-          </p>
         </div>
         {effPeriod ? <PeriodPicker period={effPeriod} onChange={setPeriod} /> : null}
       </div>

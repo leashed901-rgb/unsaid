@@ -10,7 +10,7 @@ export default async function CmsLocaleSyncPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Locale Translation Sync" sub="Translation confidence, worker status, sync engine" />
+      <PageHead title="Locale Translation Sync" />
       <LocaleSyncView />
     </div>
   );

@@ -16,7 +16,7 @@ export default async function SupportFormsPage() {
   return (
     <div className="sup"><div className="content">
       <div className="pagehead">
-        <div><h1>Ticket forms</h1><div className="sub">Design intake forms and guided agent workflows for different request types.</div></div>
+        <div><h1>Ticket forms</h1></div>
         <div className="actions">
           <CreateModalButton label="＋ Create form" title="Create ticket form" endpoint="/api/admin/support/forms" fields={[
             { name: "name", label: "Form name", placeholder: "Form name", required: true },

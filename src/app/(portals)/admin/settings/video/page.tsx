@@ -201,10 +201,6 @@ export default function VideoSettingsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-1">Telemedicine Video Settings</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Plug in the video provider this tenant uses for telemedicine visits. Credentials are
-        stored for this tenant only and are never shown again after they are saved.
-      </p>
 
       {msg && <p className="text-sm mb-4 p-2 border border-border rounded bg-muted">{msg}</p>}
 

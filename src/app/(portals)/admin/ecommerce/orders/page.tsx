@@ -24,7 +24,7 @@ export default async function EcommerceOrdersPage() {
 
   return (
     <div>
-      <PageHead title="Ecommerce Orders" sub={`Latest 100 storefront orders · ${fmtMoney(gross)} gross. Fulfillment, holds and supplier submission live in the Orders module.`}>
+      <PageHead title="Ecommerce Orders" >
         <Link className="adm-btn" href="/admin/orders" data-tip="Go to the Orders module — the working queue where orders are packed, sent to printers, and tracked.">Open Orders Module</Link>
       </PageHead>
       <div className="adm-table-wrap">

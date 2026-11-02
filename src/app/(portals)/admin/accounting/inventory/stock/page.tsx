@@ -104,9 +104,6 @@ export default function InventoryStockPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Stock on Hand</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            {rows.length} stock balance(s) · {fmt(totalValue)} in stock value at balance cost.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search SKU, item, warehouse…"

@@ -23,7 +23,7 @@ export default async function EcommerceShippingPage() {
 
   return (
     <div>
-      <PageHead title="Shipping Settings" sub="Rate cards the storefront prices shipping from. Edit costs and delivery windows inline; exactly one profile is the default." />
+      <PageHead title="Shipping Settings" />
       <div className="adm-table-wrap">
         <table className="adm-table">
           <thead>

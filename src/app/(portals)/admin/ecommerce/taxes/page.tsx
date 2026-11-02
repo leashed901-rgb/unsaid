@@ -15,7 +15,7 @@ export default async function EcommerceTaxesPage() {
 
   return (
     <div>
-      <PageHead title="Ecommerce Taxes" sub="Storefront tax posture — collection mode, default rate fallback and where tax is collected." />
+      <PageHead title="Ecommerce Taxes" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div className="adm-card">
           <h2>Tax settings</h2>

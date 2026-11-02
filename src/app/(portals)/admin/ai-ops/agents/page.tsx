@@ -90,10 +90,6 @@ export default function AiAgentsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <Bot className="size-6" /> AI Agents &amp; MCP Connections
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The registry of AI agents that act in the platform, and the MCP servers registered with it.
-          An MCP connection reads <em>connected</em> only after a probe actually reached it.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

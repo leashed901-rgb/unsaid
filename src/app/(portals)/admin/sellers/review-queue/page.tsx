@@ -110,10 +110,6 @@ export default function SellerReviewQueuePage() {
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
           <ClipboardCheck className="size-6" /> Seller Review Queue
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          Every seller decision waiting in one place: applications, verification filings, and listing reviews.
-          Verification and listing decisions are recorded on their own desks — each section deep-links there.
-        </p>
         <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
           <Link href="/admin/sellers" className="text-[13px] font-medium underline underline-offset-2">Seller Management</Link>
           <Link href="/admin/sellers/reinstatements" className="text-[13px] font-medium underline underline-offset-2">Reinstatements (A3)</Link>

@@ -102,9 +102,6 @@ export default function AiIncidentsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <AlertTriangle className="size-6" /> AI Incidents
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Track failures, degradations, and anomalous AI behavior.
-          </p>
         </div>
         <button onClick={() => setShowForm(v => !v)} className="px-4 py-2 border border-border bg-card text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 rounded-lg text-[13px] font-semibold flex items-center gap-2 cursor-pointer">
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />} Report Incident

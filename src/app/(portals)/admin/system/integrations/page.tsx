@@ -25,7 +25,7 @@ export default async function IntegrationsPage() {
 
   return (
     <div>
-      <PageHead title="Integrations" sub="Connected services for this store. Keys live in the deployment environment — this page shows presence and health, never values." />
+      <PageHead title="Integrations" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         {PROVIDERS.map((p) => {
           const supplier = p.supplierSlug ? bySlug.get(p.supplierSlug) : undefined;

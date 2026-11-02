@@ -10,7 +10,7 @@ export default async function CmsFooterBuilderPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Footer Columns & Utility Nav" sub="Footer column builder, utility navigation links" />
+      <PageHead title="Footer Columns & Utility Nav" />
       <FooterBuilderView />
     </div>
   );

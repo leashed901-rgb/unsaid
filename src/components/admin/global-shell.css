@@ -53,7 +53,7 @@
   display: flex; align-items: center; justify-content: space-between;
   border-bottom: 1px solid var(--gs-surface-dim);
 }
-.gs-topbar-left { display: flex; align-items: center; gap: 12px; }
+.gs-topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .gs-icon-btn {
   width: 32px; height: 32px; flex: none;
   display: flex; align-items: center; justify-content: center;
@@ -70,6 +70,21 @@
   transition: background-color .15s;
 }
 .gs-tenant-btn:hover { background: var(--gs-surface-container); }
+/* Header breadcrumb (owner's order, 2026-11-02): tenant / Domain /
+   Group / Page in the topbar's left cluster, after the tenant
+   switcher. Labels are always dark ink; only the separators are
+   muted. The trail truncates (ellipsis) before it can squeeze the
+   search input, and drops out at the shell's 1280px step, where the
+   date already hides. */
+.gs-crumbs {
+  display: flex; align-items: center; gap: 2px;
+  min-width: 0; max-width: 38vw; overflow: hidden; white-space: nowrap;
+  font-size: 12px; line-height: 16px; color: var(--gs-on-surface);
+}
+.gs-crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gs-crumb.current { font-weight: 600; }
+.gs-crumb-sep { display: flex; flex: none; color: var(--gs-outline); }
+@media (max-width: 1279px) { .gs-crumbs { display: none; } }
 .gs-search { flex: 1; max-width: 520px; margin: 0 24px; }
 .gs-search-inner { position: relative; display: flex; align-items: center; width: 100%; }
 .gs-search-icon {

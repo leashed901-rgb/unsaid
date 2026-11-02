@@ -12,7 +12,7 @@ export default async function HealthPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="System Health" sub="System status across the API, database, authentication, website, customer portal, payments, email, background jobs and backups — probed live, never cached." />
+      <PageHead title="System Health" />
       <HealthPanel />
       <div className="adm-grid adm-grid-3" style={{ marginTop: 16 }}>
         <div className="adm-card">

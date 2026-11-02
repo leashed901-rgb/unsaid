@@ -9,7 +9,7 @@ export default async function CmsVersionsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Version Revisions & Rollback" sub="Revision history, rollback studio, environment diff" />
+      <PageHead title="Version Revisions & Rollback" />
       <div style={{ padding: 28 }}><h2>Version Revisions &amp; Rollback</h2><p style={{ color: "var(--muted-foreground)" }}>This page is not built yet.</p></div>
     </div>
   );

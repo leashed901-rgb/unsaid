@@ -58,11 +58,6 @@ export default function AdminAcceptancesPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <ClipboardCheck className="size-6" /> Acceptance Tracking
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          H3 — who has accepted what, from the two real acceptance stores. Seller acceptances are
-          counted per marketplace policy (with staleness against the current version); the CMS
-          registry is grouped by the accepting identity&apos;s audience.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

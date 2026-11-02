@@ -46,7 +46,7 @@ export default async function SystemOverviewPage() {
 
   return (
     <div>
-      <PageHead title="System" sub="Organization, access, settings, integrations, health and governance for this store." />
+      <PageHead title="System" />
       {bad.length > 0 && (
         <div className="adm-alert adm-alert-error">
           {bad.length} health check{bad.length === 1 ? "" : "s"} need attention: {bad.map((c) => c.label).join(", ")}.{" "}

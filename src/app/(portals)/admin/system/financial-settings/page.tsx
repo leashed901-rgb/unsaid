@@ -25,7 +25,7 @@ export default async function FinancialSettingsPage() {
 
   return (
     <div>
-      <PageHead title="Financial Settings" sub="Currencies, payment setup and the deposit/refund policies the accounting module enforces." />
+      <PageHead title="Financial Settings" />
       <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
         <div style={{ display: "grid", gap: 16 }}>
           <div className="adm-card">

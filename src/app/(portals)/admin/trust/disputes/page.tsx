@@ -21,7 +21,6 @@ export default async function DisputesPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Disputes &amp; chargebacks</h1>
-        <p>Chargeback and payment-dispute cases from the desk, with the money actions attached. Refund exposure in flight: {fmtMoney(exposure)}.</p>
       </div>
       <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}>
         {(tickets ?? []).length === 0 ? <div className="ts-empty">No open dispute cases.</div> : (

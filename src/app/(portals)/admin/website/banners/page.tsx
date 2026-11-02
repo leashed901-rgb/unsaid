@@ -23,7 +23,7 @@ export default async function WebsiteBannersPage() {
   const placements = await listPlacements();
   return (
     <div>
-      <PageHead title="Banners" sub="A banner lives on exactly one page, in the page's own top strip — never boxed, never stacked on the global strip." />
+      <PageHead title="Banners" />
       {loadError && <div className="adm-card"><p className="adm-help">Banners could not be loaded right now ({loadError}). The form below still saves through the API when the database is reachable.</p></div>}
       <WebsiteItemManager kind="banner" items={rows} placements={placements} />
     </div>

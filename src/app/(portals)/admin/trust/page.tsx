@@ -22,7 +22,6 @@ export default async function TrustOverviewPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Trust &amp; Safety</h1>
-        <p>Verification, risk, disputes, fraud, policy, compliance, moderation — one desk, full audit trail.</p>
       </div>
       <div className="ts-kpis">
         {cards.map((c) => (

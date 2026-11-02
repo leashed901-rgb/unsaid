@@ -123,9 +123,6 @@ export default function JournalEntriesPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Journal Entries</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Balanced double-entry postings. {entries.length} {entries.length === 1 ? 'entry' : 'entries'} in the register — the engine refuses any entry whose debits do not equal its credits.
-          </p>
         </div>
         <input
           value={search}

@@ -37,10 +37,6 @@ export default function AccountingOverviewPage() {
     <div className="flex flex-col w-full bg-background text-foreground">
       <div className="border-b border-border">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Accounting</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          The money books — live figures from the AR ledger and gift-card liability.
-          Use the sidebar to navigate to each surface.
-        </p>
       </div>
       <div className="space-y-6">
         {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm text-destructive">{error}</div>}

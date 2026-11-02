@@ -13,7 +13,6 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
     <div>
       <div className="fabric-page-head">
         <h1>Customer &amp; listing risk</h1>
-        <p>Violations against accounts and listings, and the abuse-score board for support contacts. (Unsaid has no seller portal — cases attach to the customer or partner account and the listing.)</p>
       </div>
       <CreateCaseForm kind="violation" />
       <form className="ts-row" method="get" style={{ margin: "12px 0" }}>

@@ -13,7 +13,6 @@ export default async function CompliancePage() {
     <div>
       <div className="fabric-page-head">
         <h1>Compliance documents — DMCA</h1>
-        <p>Takedown notices, counter-notices, strikes, and the takedown log. Actioning a notice takes the listing down, records a strike, and writes the log.</p>
       </div>
       <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}>
         <h3 style={{ padding: "16px 16px 0" }}>Takedown notices ({notices.length})</h3>

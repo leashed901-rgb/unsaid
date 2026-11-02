@@ -10,7 +10,7 @@ export default async function CmsStorefrontPreviewPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Storefront Preview" sub="Live storefront preview with CMS content" />
+      <PageHead title="Storefront Preview" />
       <StorefrontPreviewView />
     </div>
   );

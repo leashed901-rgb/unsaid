@@ -30,9 +30,7 @@ export default async function IntegrationActivityPage() {
       <main className="shell">
         <div className="heading">
           <div>
-            <div className="eyebrow">Platform administration</div>
             <h1>Activity log</h1>
-            <div className="sub">Every credential saved to the Connections vault, newest first. Key values are never shown — only that a key changed.</div>
           </div>
         </div>
         <nav className="tabs" aria-label="Integration sections">

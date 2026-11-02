@@ -49,7 +49,6 @@ export default function PoliciesPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <ScrollText className="size-6" /> Policies
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">Manage the policies published across the marketplace.</p>
         </div>
         <div className="flex items-center gap-2">
           <button

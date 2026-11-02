@@ -10,7 +10,7 @@ export default async function CmsCampaignsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="Campaign Scheduling" sub="Campaign calendar, deployment timeline, scheduling" />
+      <PageHead title="Campaign Scheduling" />
       <CampaignsView />
     </div>
   );

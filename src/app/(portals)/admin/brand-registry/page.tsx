@@ -306,11 +306,6 @@ export default function BrandRegistryPage() {
         <Tag className="h-5 w-5 text-orange-600" />
         <h1 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">Brand Registry</h1>
       </div>
-      <p className="mb-4 text-sm text-neutral-500">
-        Every brand sellers can declare against at onboarding. Authorization decisions are recorded at the{' '}
-        <a className="text-orange-700 underline" href="/admin/sellers/verification">verification desk</a> — this
-        registry is the whole-record view behind those decisions.
-      </p>
 
       <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
         <strong>Brand opt-out list: established.</strong> {optOutNote}

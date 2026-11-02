@@ -74,15 +74,9 @@ export function CmsDashboard() {
     <div className="adm-card" style={{ padding: 0 }}>
       {/* Header */}
       <div style={{ padding: "28px 32px", borderBottom: "1px solid var(--border)" }}>
-        <div className="eyebrow" style={{ color: "var(--primary)", fontSize: 10, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", marginBottom: 8 }}>
-          Experience Studio
-        </div>
         <h1 style={{ fontSize: 28, fontWeight: 700, margin: 0, color: "var(--foreground)", letterSpacing: "-.03em" }}>
           Content Management System
         </h1>
-        <p style={{ color: "var(--muted-foreground)", fontSize: 14, margin: "8px 0 0", maxWidth: 600 }}>
-          Manage every piece of content on your storefront — from hero blocks and navigation to offers, campaigns, and design tokens.
-        </p>
       </div>
 
       {/* Stats */}

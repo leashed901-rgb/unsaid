@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight } from "lucide-react";
 import { hcAdminDocs } from "@/lib/help-center/data";
 import { HCDocumentBody } from "@/components/help-center/body";
 
@@ -31,21 +30,8 @@ export default async function AdminGuidePage({ params }: { params: Promise<Param
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/admin/docs" className="flex items-center gap-1 hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" /> Document Center
-        </Link>
-        <ChevronRight className="h-3 w-3" />
-        <Link href="/admin/docs/guides" className="hover:text-foreground">
-          Guides
-        </Link>
-        <ChevronRight className="h-3 w-3" />
-        <span className="text-foreground">{doc.title}</span>
-      </nav>
-
-      <article className="mt-6 max-w-3xl">
+      <article className="max-w-3xl">
         <h1 className="text-3xl font-semibold tracking-tight">{doc.title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{doc.sectionTitle}</p>
 
         <div className="mt-6">
           <HCDocumentBody body={doc.body.replace(/^\s*#[^\n]*\n+/, "")} tone="portal" />

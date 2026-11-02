@@ -11,7 +11,6 @@ export default async function AuditPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Trust &amp; Safety audit log</h1>
-        <p>Permission changes, DMCA takedowns and restorations, and trust-and-safety ticket activity — merged into one record.</p>
       </div>
       <div className="ts-card" style={{ padding: 0, overflow: "hidden" }}>
         {rows.length === 0 ? <div className="ts-empty">No audit entries yet.</div> : (

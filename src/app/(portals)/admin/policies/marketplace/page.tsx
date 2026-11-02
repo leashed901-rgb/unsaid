@@ -193,11 +193,6 @@ export default function AdminMarketplacePoliciesPage() {
         <h1 className="flex items-center gap-2 text-2xl font-bold text-neutral-900">
           <ScrollText className="h-6 w-6" /> Marketplace Policies
         </h1>
-        <p className="mt-1 max-w-3xl text-sm text-neutral-500">
-          The governance rules sellers read and accept — authoring, precedence, and
-          acceptance tracking. Site policies live at Policies; Document Center articles
-          are authored separately.
-        </p>
       </div>
 
       {error ? (

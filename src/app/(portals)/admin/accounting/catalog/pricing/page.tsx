@@ -84,9 +84,6 @@ export default function CatalogPricingPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Pricing, Bundles &amp; Units</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Contract price books, product bundles, and the margin guard. {books.length} price book(s) · {bundles.length} bundle(s).
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setShowBundleForm((s) => !s)} data-tip="Creates a new product bundle; add its component items afterwards"

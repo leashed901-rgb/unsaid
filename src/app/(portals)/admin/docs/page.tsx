@@ -141,10 +141,6 @@ export default function AdminDocsIndex() {
           <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
             <BookOpen className="size-6" /> Document Center
           </h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            {ownArticles.length} article{ownArticles.length === 1 ? '' : 's'} · {sections.length} sections.
-            Every section gets an overview article — [empty] marks sections still waiting for one.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <Link href="/admin/docs/guides"

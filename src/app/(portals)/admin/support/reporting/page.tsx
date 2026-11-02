@@ -29,7 +29,6 @@ export default async function ReportingPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Reporting — last {r.windowDays} days</h1>
-        <p>Real rollups computed live from support_tickets — volume, response times, SLA attainment, CSAT.</p>
       </div>
       <div className="ts-kpis">
         <div className="ts-kpi"><div className="l">Ticket volume</div><div className="v">{r.volume}</div><div className="f">created in window</div></div>

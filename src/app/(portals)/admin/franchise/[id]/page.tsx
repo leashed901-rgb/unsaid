@@ -175,10 +175,6 @@ export default function FranchiseDetailPage() {
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
           <Store className="size-6" /> {t.name}
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          {t.slug} · franchise tenant · {data.staffCount} active staff · agreement {data.agreement?.status || '—'}
-          {data.agreement?.royalty_rate != null ? ` · royalty ${data.agreement.royalty_rate}` : ''}
-        </p>
       </div>
 
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">{error}</div>}

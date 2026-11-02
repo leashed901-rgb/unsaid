@@ -81,7 +81,6 @@ export default function AdminDocsSection({ params }: { params: Promise<{ domain:
             <span className="text-orange-600 text-lg">{section.number}</span>{section.title}
             
           </h1>
-          {section.description && <p className="text-[13px] text-muted-foreground mt-1 max-w-2xl">{section.description}</p>}
         </div>
         <button onClick={() => { setCreating(true); setFormError(''); }}
           className="px-4 py-2 bg-orange-600 text-white rounded-lg text-[13px] font-semibold hover:bg-orange-700 flex items-center gap-1.5 cursor-pointer">

@@ -184,10 +184,6 @@ export default function CustomersAccountsPage() {
       <div className="border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Customers &amp; Accounts</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Who owes what, how much credit they have left, and who needs a nudge. {customers.length} AR customer(s) · {fmt(totalOpen)} open
-            {totalOverdue > 0 ? <> · {fmt(totalOverdue)} overdue</> : null}.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number, name, email…"

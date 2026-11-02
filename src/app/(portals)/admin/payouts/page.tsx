@@ -252,12 +252,6 @@ export default function PayoutsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2 mt-3">
           <Banknote className="size-6" /> Payout Management
         </h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          E1 — every seller payout in this tenant, in schedule order. Approvals, holds, releases, and
-          cancellations are records on the payout. Disbursement runs on the decided money model
-          (agency model, Stripe Connect Express, destination charges, delay 3/5/7 days by performance
-          score) from the Admin Trust Center — this desk never marks a payout paid.
-        </p>
       </div>
 
       {error && <div className="text-[13px] text-red-600">{error}</div>}

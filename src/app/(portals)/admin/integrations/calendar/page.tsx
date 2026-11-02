@@ -10,10 +10,6 @@ export default function CalendarPage() {
     <div>
       <div className="fabric-page-head">
         <h1>Calendar & queue</h1>
-        <p>
-          Every scheduled post, on the calendar and in the queue. Drag a post to another day to
-          reschedule it; the publisher picks up due posts automatically.
-        </p>
       </div>
       <Subnav />
       <CalendarClient />

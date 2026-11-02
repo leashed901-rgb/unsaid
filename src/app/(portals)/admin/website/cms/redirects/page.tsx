@@ -10,7 +10,7 @@ export default async function CmsRedirectsPage() {
   if (!ctx) return <StaffDenied />;
   return (
     <div>
-      <PageHead title="URL Redirects" sub="301/302/307/308 redirects, active management" />
+      <PageHead title="URL Redirects" />
       <RedirectsView />
     </div>
   );

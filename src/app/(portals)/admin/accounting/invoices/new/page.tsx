@@ -12,7 +12,7 @@ export default async function NewInvoicePage() {
   const due = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   return (
     <div>
-      <PageHead title="New Invoice" sub="Creates a draft. Sending it posts DR Accounts Receivable / CR Sales + Tax." />
+      <PageHead title="New Invoice" />
       <Card title="Invoice Details">
         <LinesForm
           url="/api/admin/accounting/invoices"
