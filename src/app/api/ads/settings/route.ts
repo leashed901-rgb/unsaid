@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  * GET ?kind= returns one document; without kind, all of them.
  * PUT { kind, settings } upserts the document.
  */
-const KINDS = ["targeting_defaults", "marketing", "branding", "notifications", "companion", "general", "audience_controls", "brand_safety"];
+const KINDS = ["targeting_defaults", "marketing", "branding", "notifications", "companion", "general", "audience_controls", "brand_safety", "billing"];
 
 async function accountFor(user: Parameters<typeof ensureDeveloperContext>[0]) {
   const ctx = await ensureDeveloperContext(user);

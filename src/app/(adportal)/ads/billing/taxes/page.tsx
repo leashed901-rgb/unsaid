@@ -1,31 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { PageHeader, Button, TabBar, FormField, StatusToggle } from "@/components/ads/ui";
-import { useState } from "react";
-
-export default function TaxesPage() {
+export default function Page() {
   return (
     <div>
-      <PageHeader title="Taxes" description="Manage tax profile and view tax documents." />
-      <div className="max-w-2xl space-y-5">
-        <FormField label="Tax ID"
-          description="Federal tax identification number.">
-          <input type="text" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
-        </FormField>
-        <FormField label="Tax classification">
-          <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-            ['<option>LLC</option>', '<option>Corporation</option>', '<option>Sole Proprietor</option>', '<option>Partnership</option>', '<option>Non-profit</option>']
-          </select>
-        </FormField>
-        <FormField label="Filing status">
-          <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-            ['<option>Up to date</option>', '<option>Pending</option>', '<option>Exempt</option>']
-          </select>
-        </FormField>
-        <div className="pt-4">
-          <Button>Save</Button>
-        </div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Taxes</h1>
+        <p className="mt-1 text-sm text-neutral-500">Manage tax profile and view tax documents.</p>
+      </div>
+      <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
+        <p>No tax profile or tax documents are stored for ad accounts in this system — charges are recorded at their full amount in <a className="font-medium text-neutral-900 underline" href="/ads/billing/transactions">Transactions</a>, with no tax line items. The tax forms listed here before were sample data.</p>
       </div>
     </div>
   );

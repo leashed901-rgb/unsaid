@@ -1,42 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
+import { PageHeader, MetricCard } from "@/components/ads/ui";
 
-const credits = [
-          { id: "1", name: "Welcome credit", type: "Promotional", amount: "$500.00", expires: "Dec 31, 2026", status: "active" },
-          { id: "2", name: "Spend match Q3", type: "Match", amount: "$250.00", expires: "Sep 30, 2026", status: "active" },
-          { id: "3", name: "Rebate — Q2 overperformance", type: "Rebate", amount: "$75.00", expires: "No expiry", status: "completed" }
-];
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export default function CreditsRebatesAndPromotionsPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === credits.length ? new Set() : new Set(credits.map((item: any) => item.id))); };
-
+export default function Page() {
+  const [rebates, setRebates] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/rebates").then((r) => (r.ok ? r.json() : null)).then((d) => setRebates(d?.rebates ?? [])).catch(() => {});
+  }, []);
+  const active = rebates.filter((r) => r.status === "active");
+  const fixedTotal = active.filter((r) => r.amount != null).reduce((s, r) => s + Number(r.amount), 0);
   return (
     <div>
-      <PageHeader title="Credits, Rebates & Promotions" description="View ad credits, rebate offers, and promotional balances."  />
-
-      <FilterBar searchPlaceholder="Search credits…" onSearch={setSearch} />
-
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Credit", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "type", label: "Type" },
-          { key: "amount", label: "Amount" },
-          { key: "expires", label: "Expires" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> }
-        ]}
-        data={credits}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <PageHeader title="Credits, Rebates & Promotions" description="Ad credits, rebate offers, and promotional balances on your account." />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <MetricCard label="Active offers" value={String(active.length)} />
+        <MetricCard label="Fixed-amount value active" value={money(fixedTotal)} />
+        <MetricCard label="Percent offers active" value={String(active.filter((r) => r.percent != null).length)} />
+      </div>
+      <div className="space-y-3">
+        {rebates.length === 0 && (
+          <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">No credits or rebates on this account. The welcome-credit style offers that used to be listed here were sample data — real offers appear when they're issued to your account.</div>
+        )}
+        {rebates.map((r) => (
+          <div key={r.id} className="flex items-center justify-between rounded-xl border border-neutral-100 bg-white p-5">
+            <div>
+              <p className="text-sm font-semibold text-neutral-900">{r.name}</p>
+              <p className="mt-0.5 text-xs text-neutral-500">{r.rebate_type} · {r.status}{r.campaign_name ? ` · ${r.campaign_name}` : ""}{r.ends_at ? ` · expires ${new Date(r.ends_at).toLocaleDateString("en-US")}` : ""}</p>
+            </div>
+            <span className="text-sm font-medium text-neutral-900">{r.amount != null ? money(r.amount) : r.percent != null ? `${r.percent}%` : "—"}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-sm"><Link href="/ads/billing/rebates" className="font-medium text-neutral-900 underline">Manage rebates</Link></p>
     </div>
   );
 }
