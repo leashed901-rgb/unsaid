@@ -1,32 +1,78 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [locations, setLocations] = useState("");
+  const [languages, setLanguages] = useState("");
+  const [ageRange, setAgeRange] = useState("");
+  const [gender, setGender] = useState("");
+  const [devices, setDevices] = useState<string[]>([]);
+  const [note, setNote] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!params?.id) return;
+    fetch(`/api/ads/audiences/${params.id}`).then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const a = d?.audience ?? d;
+        if (!a) return;
+        const t = a.targeting ?? {};
+        setName(a.name ?? "");
+        setLocations((t.locations ?? []).join(", "));
+        setLanguages((t.languages ?? []).join(", "));
+        setAgeRange(t.age_range ?? "");
+        setGender(t.gender ?? "");
+        setDevices(t.devices ?? []);
+        setLoaded(true);
+      }).catch(() => {});
+  }, [params?.id]);
+  const save = () => {
+    setNote("");
+    const targeting: Record<string, unknown> = {};
+    const locs = locations.split(",").map((x) => x.trim()).filter(Boolean);
+    if (locs.length) targeting.locations = locs;
+    const langs = languages.split(",").map((x) => x.trim()).filter(Boolean);
+    if (langs.length) targeting.languages = langs;
+    if (ageRange.trim()) targeting.age_range = ageRange.trim();
+    if (gender) targeting.gender = gender;
+    if (devices.length) targeting.devices = devices;
+    fetch(`/api/ads/audiences/${params.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim(), targeting }) })
+      .then(async (r) => { if (!r.ok) throw new Error(((await r.json().catch(() => ({}))).error) || "save_failed"); router.push(`/ads/audiences/${params.id}`); })
+      .catch((e) => setNote("Couldn't save: " + String(e?.message || "unknown error")));
+  };
+  const inputCls = "w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none";
+  if (!loaded) return <div><h1 className="text-2xl font-bold tracking-tight text-neutral-900">Edit Audience</h1><p className="mt-1 text-sm text-neutral-500">Loading…</p></div>;
   return (
-    <div>
-      <PageHeader title="Edit" description="Manage and configure edit." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Audiences", href: "/ads/src/app/ads/audiences" }, { label: "Details", href: "/ads/src/app/ads/audiences/[id]" }, { label: "Edit" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Edit Audience</h1>
+        <p className="mt-1 text-sm text-neutral-500">Update the audience's name and targeting facets.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {note && <div className="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">{note}</div>}
+      <div className="space-y-5 rounded-xl border border-neutral-100 bg-white p-6">
+        <div><label className="mb-1 block text-sm font-medium text-neutral-700">Name</label><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></div>
+        <div><label className="mb-1 block text-sm font-medium text-neutral-700">Locations (comma-separated)</label><input value={locations} onChange={(e) => setLocations(e.target.value)} className={inputCls} /></div>
+        <div><label className="mb-1 block text-sm font-medium text-neutral-700">Languages (comma-separated codes)</label><input value={languages} onChange={(e) => setLanguages(e.target.value)} className={inputCls} /></div>
+        <div className="flex gap-4">
+          <div className="flex-1"><label className="mb-1 block text-sm font-medium text-neutral-700">Age range</label><input value={ageRange} onChange={(e) => setAgeRange(e.target.value)} className={inputCls} /></div>
+          <div className="flex-1"><label className="mb-1 block text-sm font-medium text-neutral-700">Gender</label><input value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls} /></div>
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-neutral-700">Devices</label>
+          <div className="flex gap-2">
+            {["mobile", "tablet", "desktop"].map((d) => (
+              <button key={d} onClick={() => setDevices((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))} className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize ${devices.includes(d) ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d}</button>
+            ))}
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <button onClick={save} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Save changes</button>
+        </div>
+      </div>
     </div>
   );
 }

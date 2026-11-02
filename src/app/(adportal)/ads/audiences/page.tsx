@@ -1,19 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader, FilterBar, DataTable, StatusBadge, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const audiences = [
-  { id: "1", name: "Broad US 18-55", type: "Demographic", size: "~42M", status: "ready" as const, lookalike: "1% → ~2.1M", updated: "Aug 10, 2026" },
-  { id: "2", name: "Custom — Past Purchasers", type: "Custom", size: "~12K", status: "ready" as const, lookalike: "1% → ~520K", updated: "Aug 8, 2026" },
-  { id: "3", name: "Lookalike — Purchasers 1%", type: "Lookalike", size: "~2.1M", status: "ready" as const, lookalike: "—", updated: "Aug 5, 2026" },
-  { id: "4", name: "Artist Affinity — EDM", type: "Artist Affinity", size: "~890K", status: "ready" as const, lookalike: "1% → ~4.2M", updated: "Aug 1, 2026" },
-  { id: "5", name: "Music Behavior — Streamers", type: "Music Behavior", size: "~18M", status: "ready" as const, lookalike: "—", updated: "Jul 30, 2026" },
-  { id: "6", name: "Exclude — Employees", type: "Exclusion", size: "~450", status: "ready" as const, lookalike: "—", updated: "Jul 28, 2026" },
-];
+
+type Aud = { id: string; name: string; targeting: any; size: number | null; reach: number | null; updated_at: string };
+const fmtN = (n: number | null | undefined) => (n == null ? "—" : n >= 1_000_000 ? `~${(n / 1_000_000).toFixed(1)}M` : n >= 1_000 ? `~${(n / 1_000).toFixed(0)}K` : String(n));
+const typeOf = (t: any) => (!t ? "Custom" : t.age_range || t.gender ? "Demographic" : (t.locations ?? []).length ? "Location" : (t.languages ?? []).length ? "Language" : "Custom");
 
 export default function AudiencesPage() {
+  const [audiences, setAudiences] = useState<Aud[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const load = () => {
+    fetch("/api/ads/audiences").then((r) => (r.ok ? r.json() : Promise.reject(new Error("audiences_unavailable"))))
+      .then((d) => setAudiences(d.audiences ?? []))
+      .catch(() => setLoadFailed(true));
+  };
+  useEffect(load, []);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
@@ -23,7 +27,7 @@ export default function AudiencesPage() {
     <div>
       <PageHeader
         title="Audiences"
-        description="Create and manage reusable audiences — custom, lookalike, artist affinity, demographics."
+        description="Your saved audiences — reusable targeting sets built from locations, languages, devices, age and gender."
         actions={<Link href="/ads/audiences/create"><Button>Create Audience</Button></Link>}
       />
 
@@ -31,30 +35,39 @@ export default function AudiencesPage() {
         searchPlaceholder="Search audiences…"
         onSearch={setSearch}
         filters={[
-          { label: "Type", options: ["Custom", "Lookalike", "Demographic", "Artist Affinity", "Music Behavior", "Exclusion"] },
-          { label: "Status", options: ["Ready", "Building", "Expired"] },
+          { label: "Facet", options: ["Location", "Language", "Age", "Gender"] },
         ]}
       />
 
       <BulkActionToolbar
         selectedCount={selected.size}
         actions={[
-          { label: "Create lookalike", onClick: () => {} },
-          { label: "Export", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" },
+          { label: "Export", onClick: () => {
+              const rows = audiences.filter((a) => selected.has(a.id));
+              const csv = ["Name,Size,Reach,Updated", ...rows.map((a) => [a.name, a.size ?? "", a.reach ?? "", a.updated_at].join(","))].join("\n");
+              const a2 = document.createElement("a");
+              a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+              a2.download = "audiences.csv";
+              a2.click();
+              URL.revokeObjectURL(a2.href);
+            } },
+          { label: "Delete", variant: "danger", onClick: () => {
+              Promise.all(audiences.filter((a) => selected.has(a.id)).map((a) => fetch(`/api/ads/audiences/${a.id}`, { method: "DELETE" }).catch(() => {})))
+                .then(() => { setSelected(new Set()); load(); });
+            } },
         ]}
       />
 
       <DataTable
         columns={[
-          { key: "name", label: "Audience", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
+          { key: "name", label: "Audience", render: (v: string, row: any) => <Link href={`/ads/audiences/${row.id}`} className="font-medium text-neutral-900 hover:underline">{v}</Link> },
           { key: "type", label: "Type" },
           { key: "size", label: "Size", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
           { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
           { key: "lookalike", label: "Lookalike" },
           { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
         ]}
-        data={audiences}
+        data={loadFailed ? [] : audiences.filter((a) => a.name.toLowerCase().includes(search.toLowerCase())).map((a) => ({ ...a, type: typeOf(a.targeting), size: fmtN(a.size ?? a.reach), lookalike: "—", status: "ready" as const, updated: new Date(a.updated_at).toLocaleDateString("en-US") }))}
         selectable
         selected={selected}
         onToggleSelect={toggleSelect}

@@ -1,32 +1,30 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+
+  const [auds, setAuds] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/audiences").then((r) => (r.ok ? r.json() : { audiences: [] }))
+      .then((d) => setAuds(d.audiences ?? [])).catch(() => {});
+  }, []);
+  const withReach = auds.filter((a) => a.reach != null);
+  const totalReach = withReach.reduce((s, a) => s + Number(a.reach), 0);
   return (
     <div>
-      <PageHeader title="Insights" description="Manage and configure insights." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Audiences", href: "/ads/src/app/ads/audiences" }, { label: "Insights" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Insights</h1>
+        <p className="mt-1 text-sm text-neutral-500">What your saved audiences look like in aggregate — computed from the audience records themselves.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <MetricCard label="Saved audiences" value={String(auds.length)} delta="on this account" deltaType="neutral" />
+        <MetricCard label="Combined recorded reach" value={withReach.length ? totalReach.toLocaleString("en-US") : "—"} delta={withReach.length ? `summed over ${withReach.length} audiences with reach recorded` : "no reach recorded yet"} deltaType="neutral" />
+        <MetricCard label="With demographic facets" value={String(auds.filter((a) => a.targeting?.age_range || a.targeting?.gender).length)} delta="age or gender set" deltaType="neutral" />
+      </div>
+      <p className="mt-4 text-xs text-neutral-400">Population-level audience insights (who listens, by artist or behavior) aren't collected by this system — see Artist Affinity and Music Behavior for what exists.</p>
     </div>
   );
 }
