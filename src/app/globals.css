@@ -2229,3 +2229,24 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
   .shop-sort{max-width:100%}
   .shop-perpage{margin-left:auto}
 }
+
+/* ── FAQ page (full-bleed) ───────────────────────────────────────
+   /help/faq — the single help surface. Full-bleed (no BrandPage
+   wrapper). Reuses .brand-faq accordion styles from the brand pages
+   but lays them out edge-to-edge with generous section spacing. */
+.faq-main{background:#fff;min-height:100vh}
+.faq-hero{padding:clamp(60px,10vw,120px) 7.2% clamp(40px,6vw,70px);background:linear-gradient(135deg,#f3edfa 0%,#e9def7 55%,#f0e4f5 100%)}
+.faq-hero-inner{max-width:760px}
+.faq-hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(42px,5vw,66px);line-height:.99;letter-spacing:-.045em;margin:17px 0 20px}
+.faq-hero h1 em{color:#8d78b4}
+.faq-hero p{font-size:14px;line-height:1.8;color:#706b77;max-width:520px;margin:0}
+.faq-section{padding:clamp(40px,5vw,60px) 7.2%}
+.faq-section-head{margin-bottom:30px}
+.faq-section-head .eyebrow{display:block;text-transform:uppercase;letter-spacing:.15em;font-size:10px;font-weight:700;color:#82768e;line-height:1.5}
+.faq-section-head h2{font-family:var(--serif);font-size:clamp(28px,3vw,38px);font-weight:400;letter-spacing:-.03em;margin:8px 0 0}
+.faq-contact-band{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:clamp(40px,5vw,60px) 7.2%;border-top:1px solid var(--line);background:#faf9ff}
+.faq-contact-band>div{display:flex;align-items:flex-start;gap:14px}
+.faq-contact-band .help-contact-icon{width:40px;height:40px;border:1px solid #e7e1ef;border-radius:50%;display:grid;place-items:center;color:#7e6a9d;flex-shrink:0}
+.faq-contact-band b{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
+.faq-contact-band small{font-size:12px;color:#77727e;line-height:1.6}
+@media(max-width:560px){.faq-contact-band{grid-template-columns:1fr;gap:20px}}
