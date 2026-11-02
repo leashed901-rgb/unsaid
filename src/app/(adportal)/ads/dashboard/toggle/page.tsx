@@ -1,32 +1,43 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const load = () => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : { campaigns: [] }))
+      .then((d) => setCampaigns(d.campaigns ?? [])).catch(() => {});
+  };
+  useEffect(load, []);
+  const flip = (c: any) => {
+    const call = c.status === "active"
+      ? fetch(`/api/ads/campaigns/${c.id}/pause`, { method: "POST" })
+      : (c.status === "paused" || c.status === "approved")
+        ? fetch(`/api/ads/campaigns/${c.id}/launch`, { method: "POST" })
+        : Promise.resolve(null);
+    Promise.resolve(call).then(() => load()).catch(() => load());
+  };
   return (
     <div>
-      <PageHeader title="Toggle" description="Manage and configure toggle." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Dashboard", href: "/ads/src/app/ads/dashboard" }, { label: "Toggle" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Campaign Toggles</h1>
+        <p className="mt-1 text-sm text-neutral-500">Switch campaigns on and off. On = active; off = paused. Drafts and ended campaigns can't be toggled from here — drafts launch from their campaign page.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="space-y-2">
+        {campaigns.length === 0 && <p className="text-sm text-neutral-500">No campaigns yet.</p>}
+        {campaigns.map((c) => (
+          <div key={c.id} className="flex items-center justify-between rounded-xl border border-neutral-100 bg-white p-4">
+            <div>
+              <Link href={`/ads/campaigns/${c.id}`} className="text-sm font-medium text-neutral-900 hover:underline">{c.name}</Link>
+              <p className="text-xs text-neutral-500">{c.status}</p>
+            </div>
+            <button onClick={() => flip(c)} disabled={!(c.status === "active" || c.status === "paused" || c.status === "approved")} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-30 ${c.status === "active" ? "bg-emerald-500" : "bg-neutral-200"}`}>
+              <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${c.status === "active" ? "translate-x-5" : "translate-x-0.5"}`} />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

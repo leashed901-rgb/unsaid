@@ -1,32 +1,55 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+
+const ALL = [
+  { key: "name", label: "Campaign" },
+  { key: "status", label: "Status" },
+  { key: "objective", label: "Objective" },
+  { key: "budget", label: "Budget" },
+  { key: "spend", label: "Spend" },
+  { key: "results", label: "Results" },
+  { key: "ctr", label: "CTR" },
+  { key: "clickers", label: "Clickers" },
+  { key: "roas", label: "ROAS" },
+];
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [visible, setVisible] = useState<string[]>(ALL.map((c) => c.key));
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    fetch("/api/ads/settings?kind=general").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { const cols = d?.settings?.dashboard_columns; if (Array.isArray(cols) && cols.length) setVisible(cols); })
+      .catch(() => {});
+  }, []);
+  const toggle = (k: string) => setVisible((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+  const save = () => {
+    setNote("");
+    fetch("/api/ads/settings?kind=general").then((r) => (r.ok ? r.json() : null))
+      .then((d) => fetch("/api/ads/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "general", settings: { ...(d?.settings ?? {}), dashboard_columns: visible } }) }))
+      .then(async (r) => { if (!r.ok) throw new Error("save_failed"); setNote("Saved — the Dashboard table uses these columns."); })
+      .catch(() => setNote("Couldn't save."));
+  };
   return (
-    <div>
-      <PageHeader title="Columns" description="Manage and configure columns." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Dashboard", href: "/ads/src/app/ads/dashboard" }, { label: "Columns" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Columns</h1>
+        <p className="mt-1 text-sm text-neutral-500">Which columns the Dashboard campaign table shows. Stored on your account; the Dashboard reads it.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {note && <div className="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">{note}</div>}
+      <div className="space-y-2 rounded-xl border border-neutral-100 bg-white p-6">
+        {ALL.map((c) => (
+          <div key={c.key} className="flex items-center justify-between py-1.5">
+            <span className="text-sm font-medium text-neutral-700">{c.label}</span>
+            <button onClick={() => toggle(c.key)} className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${visible.includes(c.key) ? "bg-emerald-500" : "bg-neutral-200"}`}>
+              <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${visible.includes(c.key) ? "translate-x-5" : "translate-x-0.5"}`} />
+            </button>
+          </div>
+        ))}
+        <div className="flex justify-end pt-3">
+          <button onClick={save} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Save columns</button>
+        </div>
+      </div>
     </div>
   );
 }

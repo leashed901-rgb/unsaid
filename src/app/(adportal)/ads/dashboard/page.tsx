@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   PageHeader, MetricCard, DataTable, StatusBadge, StatusToggle, TabBar, Button,
@@ -28,13 +28,6 @@ import {
 
 const SECTIONS = ["Campaigns", "Audience", "Tools", "Analytics", "Management", "GMV Max", "Settings"];
 
-const campaigns = [
-  { id: "1", name: "Summer Launch 2026", status: "active" as const, objective: "Conversions", budget: "$100/day", spend: "$2,450", results: "1,230 clicks", ctr: "2.1%", clickers: "1,230", roas: "3.4x", on: true },
-  { id: "2", name: "Brand Awareness Push", status: "active" as const, objective: "Awareness", budget: "$30/day", spend: "$890", results: "45K impressions", ctr: "0.8%", clickers: "360", roas: "2.1x", on: true },
-  { id: "3", name: "Catalog Carousel Test", status: "paused" as const, objective: "Conversions", budget: "$20/day", spend: "$340", results: "89 clicks", ctr: "0.5%", clickers: "89", roas: "1.8x", on: false },
-  { id: "4", name: "Retargeting — Site Visitors", status: "active" as const, objective: "Conversions", budget: "$50/day", spend: "$1,120", results: "340 conversions", ctr: "1.9%", clickers: "570", roas: "5.2x", on: true },
-  { id: "5", name: "Audio Discovery Campaign", status: "draft" as const, objective: "Awareness", budget: "$25/day", spend: "$0", results: "—", ctr: "—", clickers: "—", roas: "—", on: false },
-];
 
 const ALL_COLUMNS = [
   { key: "name", label: "Campaign" },
@@ -56,16 +49,63 @@ const BREAKDOWN_OPTIONS = [
   { key: "device", label: "Device" },
 ];
 
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const fmtN = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
+const badgeFor = (st: string) => (["active", "paused", "draft", "completed", "pending_review", "rejected", "in_review"].includes(st) ? st : "draft");
+
 export default function DashboardPage() {
   const [section, setSection] = useState(0);
-  const [campaignToggles, setCampaignToggles] = useState<Record<string, boolean>>(
-    Object.fromEntries(campaigns.map((c) => [c.id, c.on]))
-  );
+  const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [totals, setTotals] = useState<any>(null);
+  const [byCampaign, setByCampaign] = useState<any[]>([]);
+  const [byPlacement, setByPlacement] = useState<any[]>([]);
+  const [audiences, setAudiences] = useState<any[]>([]);
+  const [search, setSearch] = useState("");
+  const load = () => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : null)).then((d) => setCampaigns(d?.campaigns ?? [])).catch(() => {});
+    fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { setTotals(d.totals); setByCampaign(d.byCampaign ?? []); setByPlacement(d.byPlacement ?? []); } }).catch(() => {});
+    fetch("/api/ads/audiences").then((r) => (r.ok ? r.json() : null)).then((d) => setAudiences(d?.audiences ?? [])).catch(() => {});
+    fetch("/api/ads/settings?kind=general").then((r) => (r.ok ? r.json() : null)).then((d) => { const cols = d?.settings?.dashboard_columns; if (Array.isArray(cols) && cols.length) setVisibleCols(cols); }).catch(() => {});
+  };
+  useEffect(load, []);
+  const perf = new Map(byCampaign.map((c: any) => [String(c.id), c]));
+  const rows = campaigns.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())).map((c) => {
+    const a = perf.get(String(c.id));
+    const imps = a?.impressions ?? 0;
+    const clicks = a?.clicks ?? 0;
+    return {
+      id: String(c.id), name: c.name, status: badgeFor(c.status) as any, rawStatus: c.status,
+      objective: a?.objective ?? c.tier_code ?? "—",
+      budget: c.lifetime_budget_cents && Number(c.lifetime_budget_cents) > 0 ? `${money(Number(c.lifetime_budget_cents) / 100)} total` : c.daily_budget_cents ? `${money(Number(c.daily_budget_cents) / 100)}/day` : "—",
+      spend: money(a?.spend ?? 0),
+      results: imps > 0 ? `${fmtN(clicks)} clicks` : "—",
+      ctr: imps > 0 ? `${((clicks / imps) * 100).toFixed(2)}%` : "—",
+      clickers: clicks > 0 ? fmtN(clicks) : "—",
+      roas: "—",
+      on: c.status === "active",
+    };
+  });
+  const campaignToggles: Record<string, boolean> = Object.fromEntries(rows.map((r) => [r.id, r.on]));
   const [visibleCols, setVisibleCols] = useState(ALL_COLUMNS.map((c) => c.key));
   const [breakdown, setBreakdown] = useState("");
 
   const toggleCampaign = (id: string) => {
-    setCampaignToggles((prev) => ({ ...prev, [id]: !prev[id] }));
+    const row = rows.find((r) => r.id === id);
+    if (!row) return;
+    const call = row.rawStatus === "active"
+      ? fetch(`/api/ads/campaigns/${id}/pause`, { method: "POST" })
+      : (row.rawStatus === "paused" || row.rawStatus === "approved")
+        ? fetch(`/api/ads/campaigns/${id}/launch`, { method: "POST" })
+        : Promise.resolve(null);
+    Promise.resolve(call).then(() => load()).catch(() => load());
+  };
+  const exportCSV = () => {
+    const csv = ["Campaign,Status,Budget,Spend,Clicks,CTR", ...rows.map((r) => [r.name, r.rawStatus, r.budget, r.spend, r.clickers, r.ctr].join(","))].join("\n");
+    const a2 = document.createElement("a");
+    a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a2.download = "dashboard-campaigns.csv";
+    a2.click();
+    URL.revokeObjectURL(a2.href);
   };
 
   return (
@@ -89,16 +129,16 @@ export default function DashboardPage() {
         <div>
           {/* KPI Scorecards */}
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard label="Total Spend" value="$4,800" delta="+12% vs last 30d" deltaType="negative" prefix="$" />
-            <MetricCard label="Impressions" value="187K" delta="+8% vs last 30d" deltaType="positive" />
-            <MetricCard label="Clicks" value="2,659" delta="+15% vs last 30d" deltaType="positive" />
-            <MetricCard label="Conversions" value="526" delta="+22% vs last 30d" deltaType="positive" />
+            <MetricCard label="Total Spend" value={totals ? money(totals.spend) : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="Impressions" value={totals ? fmtN(totals.impressions) : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="Clicks" value={totals ? fmtN(totals.clicks) : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="Reach" value={totals ? fmtN(totals.reach) : "—"} delta="last 30 days" deltaType="neutral" />
           </div>
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard label="CTR" value="1.42%" delta="+0.12pp" deltaType="positive" />
-            <MetricCard label="CPA" value="$9.12" delta="-$1.40" deltaType="positive" prefix="$" />
-            <MetricCard label="ROAS" value="3.6x" delta="+0.4x" deltaType="positive" />
-            <MetricCard label="Active Campaigns" value="3" delta="of 5 total" deltaType="neutral" />
+            <MetricCard label="CTR" value={totals ? `${((totals.ctr ?? 0) * 100).toFixed(2)}%` : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="Cost per lead" value={totals && totals.cpa ? money(totals.cpa) : "—"} delta={totals && totals.cpa ? "per captured lead" : "no leads captured"} deltaType="neutral" />
+            <MetricCard label="ROAS" value="—" delta="no revenue source connected" deltaType="neutral" />
+            <MetricCard label="Active Campaigns" value={String(campaigns.filter((c) => c.status === "active").length)} delta={`of ${campaigns.length} total`} deltaType="neutral" />
           </div>
 
           {/* ─── Campaign Performance Table ─── */}
@@ -107,6 +147,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex-1 min-w-[200px]">
                 <FilterBar
+                  onSearch={setSearch}
                   searchPlaceholder="Search campaigns…"
                   filters={[
                     { label: "Status", options: ["Active", "Paused", "Draft"] },
@@ -117,15 +158,15 @@ export default function DashboardPage() {
               <CustomColumns allColumns={ALL_COLUMNS} visibleKeys={visibleCols} onChange={setVisibleCols} />
               <BreakdownSelector options={BREAKDOWN_OPTIONS} selected={breakdown} onChange={setBreakdown} />
               <ExportButton
-                onExportCSV={() => alert("Exporting campaigns as CSV…")}
-                onExportPDF={() => alert("Exporting campaigns as PDF…")}
+                onExportCSV={exportCSV}
+                onExportPDF={() => window.print()}
               />
             </div>
 
             {/* Campaign Count Display */}
             <div className="flex items-center justify-between">
               <p className="text-sm text-neutral-500">
-                <span className="font-medium text-neutral-900">{campaigns.length}</span> campaigns
+                <span className="font-medium text-neutral-900">{rows.length}</span> campaigns
               </p>
               <Link href="/ads/ads-manager/campaigns" className="text-xs font-medium text-neutral-500 hover:text-neutral-700">
                 View all in Ads Manager →
@@ -152,19 +193,46 @@ export default function DashboardPage() {
                 { key: "_actions" as const, label: "", render: (_: string, row: typeof campaigns[0]) => (
                   <div className="flex items-center gap-2">
                     <ActionsDropdown actions={[
-                      { label: "Edit", onClick: () => {} },
-                      { label: "Duplicate", onClick: () => {} },
-                      { label: "Pause", onClick: () => toggleCampaign(row.id) },
-                      { label: "Delete", onClick: () => {}, variant: "danger" as const },
+                      { label: "Edit", onClick: () => { window.location.href = `/ads/campaigns/${row.id}/edit`; } },
+                      { label: "Duplicate", onClick: () => { fetch(`/api/ads/campaigns/${row.id}/duplicate`, { method: "POST" }).then(() => load()).catch(() => {}); } },
+                      { label: row.on ? "Pause" : "Resume", onClick: () => toggleCampaign(row.id) },
+                      { label: "Delete", variant: "danger" as const, onClick: () => { fetch(`/api/ads/campaigns/${row.id}`, { method: "DELETE" }).then(() => load()).catch(() => {}); } },
                     ]} />
                     <Link href="/ads/analytics/reports" className="text-xs font-medium text-neutral-500 hover:text-neutral-700">View Report</Link>
                   </div>
                 )},
               ].filter(Boolean)}
-              data={campaigns}
-              rowHref={(row) => `/ads/ads-manager/campaigns/${row.id}`}
+              data={rows}
+              rowHref={(row) => `/ads/campaigns/${row.id}`}
             />
           </div>
+          {breakdown && breakdown !== "placement" && (
+            <p className="text-sm text-neutral-500">Breakdown by {breakdown} isn't collected by this system — delivery is recorded per campaign and per placement, so the campaign table above is the finest real cut.</p>
+          )}
+          {breakdown === "placement" && (
+            <div className="rounded-xl border border-neutral-100 bg-white">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400">
+                    <th className="px-4 py-3">Placement</th>
+                    <th className="px-4 py-3">Impressions</th>
+                    <th className="px-4 py-3">Clicks</th>
+                    <th className="px-4 py-3">Spend</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {byPlacement.map((bp: any) => (
+                    <tr key={bp.placement} className="border-b border-neutral-50">
+                      <td className="px-4 py-3 text-sm font-medium text-neutral-900">{bp.placement}</td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">{fmtN(bp.impressions)}</td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">{fmtN(bp.clicks)}</td>
+                      <td className="px-4 py-3 text-sm text-neutral-700">{money(bp.spend)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -172,10 +240,10 @@ export default function DashboardPage() {
       {section === 1 && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard label="Total Audiences" value="24" delta="+3 this month" deltaType="positive" />
-            <MetricCard label="Custom Audiences" value="12" />
-            <MetricCard label="Lookalike Audiences" value="8" />
-            <MetricCard label="Total Reach" value="2.4M" />
+            <MetricCard label="Total Audiences" value={String(audiences.length)} delta="saved on this account" deltaType="neutral" />
+            <MetricCard label="Custom Audiences" value={String(audiences.length)} delta="every saved audience is a custom set" deltaType="neutral" />
+            <MetricCard label="Lookalike Audiences" value="—" delta="lookalikes aren't a feature here" deltaType="neutral" />
+            <MetricCard label="Total Reach" value={audiences.some((a) => a.reach != null) ? fmtN(audiences.reduce((sum, a) => sum + (Number(a.reach) || 0), 0)) : "—"} delta="summed recorded reach" deltaType="neutral" />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
@@ -217,10 +285,10 @@ export default function DashboardPage() {
       {section === 3 && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard label="Impressions" value="187K" delta="+8%" deltaType="positive" />
-            <MetricCard label="CTR" value="1.42%" delta="+0.12pp" deltaType="positive" />
-            <MetricCard label="Conversions" value="526" delta="+22%" deltaType="positive" />
-            <MetricCard label="ROAS" value="3.6x" delta="+0.4x" deltaType="positive" />
+            <MetricCard label="Impressions" value={totals ? fmtN(totals.impressions) : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="CTR" value={totals ? `${((totals.ctr ?? 0) * 100).toFixed(2)}%` : "—"} delta="last 30 days" deltaType="neutral" />
+            <MetricCard label="Leads captured" value={totals ? fmtN(totals.leads ?? 0) : "—"} delta="conversion events aren't recorded" deltaType="neutral" />
+            <MetricCard label="ROAS" value="—" delta="no revenue source connected" deltaType="neutral" />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
@@ -263,10 +331,10 @@ export default function DashboardPage() {
       {section === 5 && (
         <div>
           <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <MetricCard label="GMV Total" value="$128,400" delta="+18% vs last 30d" deltaType="positive" prefix="$" />
-            <MetricCard label="ROAS" value="4.2x" delta="+0.6x" deltaType="positive" />
-            <MetricCard label="Avg. Order Value" value="$67.20" delta="+$4.30" deltaType="positive" prefix="$" />
-            <MetricCard label="Conv. Rate" value="3.8%" delta="+0.3pp" deltaType="positive" />
+            <MetricCard label="GMV Total" value="—" delta="no commerce feed connected" deltaType="neutral" />
+            <MetricCard label="ROAS" value="—" delta="no revenue source connected" deltaType="neutral" />
+            <MetricCard label="Avg. Order Value" value="—" delta="no commerce feed connected" deltaType="neutral" />
+            <MetricCard label="Conv. Rate" value="—" delta="conversion events aren't recorded" deltaType="neutral" />
           </div>
           <div className="rounded-xl border border-neutral-100 bg-white p-6">
             <h3 className="text-sm font-semibold text-neutral-900 mb-4">GMV Max Performance</h3>

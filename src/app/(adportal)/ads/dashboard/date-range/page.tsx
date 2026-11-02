@@ -1,32 +1,38 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
+
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const fmtN = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [days, setDays] = useState(30);
+  const [t, setT] = useState<any>(null);
+  useEffect(() => {
+    fetch(`/api/ads/analytics?days=${days}`).then((r) => (r.ok ? r.json() : null))
+      .then((d) => setT(d?.totals ?? null)).catch(() => {});
+  }, [days]);
   return (
     <div>
-      <PageHeader title="Date Range" description="Manage and configure date range." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Dashboard", href: "/ads/src/app/ads/dashboard" }, { label: "Date Range" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Date Range</h1>
+          <p className="mt-1 text-sm text-neutral-500">Delivery totals for a window — pick the window and the numbers follow.</p>
+        </div>
+        <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-10 rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none">
+          <option value={7}>Last 7 days</option>
+          <option value={30}>Last 30 days</option>
+          <option value={90}>Last 90 days</option>
+          <option value={365}>Last 365 days</option>
+        </select>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        <MetricCard label="Impressions" value={t ? fmtN(t.impressions) : "—"} />
+        <MetricCard label="Clicks" value={t ? fmtN(t.clicks) : "—"} />
+        <MetricCard label="Spend" value={t ? money(t.spend) : "—"} />
+        <MetricCard label="Reach" value={t ? fmtN(t.reach) : "—"} />
+      </div>
     </div>
   );
 }
