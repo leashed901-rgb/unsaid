@@ -262,6 +262,17 @@
 .gs-route-btn:hover { color: var(--gs-on-surface); background: var(--gs-surface-low); }
 .gs-route-btn.active { background: var(--gs-qb-active); color: #ffffff; font-weight: 500; }
 .gs-route-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Dashboard Queues live counts (DASHBOARD_VIEW.html) — the only badges
+   on the revamp siderail: group total in the error-container tint, the
+   Attention route in solid error red, the other two routes neutral. */
+.gs-count-pill {
+  flex: none; font-size: 10px; line-height: 14px; font-weight: 700;
+  padding: 1px 6px; border-radius: 999px;
+  background: var(--gs-surface-container); color: var(--gs-on-surface-variant);
+}
+.gs-count-pill-alert { background: #ba1a1a; color: #ffffff; }
+.gs-count-pill-group { background: #ffdad6; color: #93000a; }
+.gs-route-btn.active .gs-count-pill { background: rgba(255, 255, 255, .25); color: #ffffff; }
 .gs-side-foot {
   flex: none; border-top: 1px solid var(--gs-surface-dim); padding: 12px;
   background: var(--gs-surface-bright);

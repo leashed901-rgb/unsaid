@@ -86,13 +86,25 @@ export async function GET(req: NextRequest) {
   const tenant = resolveTenantId(req);
 
   const result = await withPg(async (client) => {
-    const saved = await client.query(
-      `SELECT id::text AS id, name, report_type, definition, created_at, updated_at
-         FROM public.seller_report_definitions
-        WHERE tenant_id = $1::uuid AND seller_id IS NULL AND report_type = 'admin_saved_query'
-        ORDER BY created_at DESC`,
-      [tenant],
-    );
+    // Saved-queries store — fail-soft until seller_report_definitions is
+    // created in this database (42P01), the same pattern the export-runs
+    // read below already uses: the explorer's builder/governance face
+    // must load with an empty saved list rather than 503 wholesale.
+    // Saving still requires the table — see
+    // notes/dashboard-view-gaps-2026-11-02.md (#4).
+    let savedRows: any[] = [];
+    try {
+      const saved = await client.query(
+        `SELECT id::text AS id, name, report_type, definition, created_at, updated_at
+           FROM public.seller_report_definitions
+          WHERE tenant_id = $1::uuid AND seller_id IS NULL AND report_type = 'admin_saved_query'
+          ORDER BY created_at DESC`,
+        [tenant],
+      );
+      savedRows = saved.rows;
+    } catch (e: any) {
+      if (e?.code !== "42P01") throw e;
+    }
     const cols = await client.query(
       `SELECT table_name, column_name, data_type FROM information_schema.columns
         WHERE table_schema = 'public' AND table_name = ANY($1::text[])
@@ -121,7 +133,7 @@ export async function GET(req: NextRequest) {
       // Runs store not applied yet (42P01) reads as no runs; real failures surface.
       if (e?.code !== "42P01") throw e;
     }
-    return { saved: saved.rows, cols: cols.rows, trail: trail.rows, exportRuns };
+    return { saved: savedRows, cols: cols.rows, trail: trail.rows, exportRuns };
   });
 
   if (!result) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });

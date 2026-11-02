@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Megaphone, RefreshCw, Info } from 'lucide-react';
+import { ViewHeader, timeAgo, initialsOf } from '@/components/admin/ViewHeader';
 
 type Customer = { id: string; name: string; email: string | null };
 type Broadcast = { title: string; body: string | null; link: string | null; createdAt: string; recipients: number; readCount: number };
@@ -9,7 +10,7 @@ type Broadcast = { title: string; body: string | null; link: string | null; crea
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-export default function CustomerBroadcastPage() {
+function CustomerBroadcastComposer() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [population, setPopulation] = useState(0);
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
@@ -186,6 +187,90 @@ export default function CustomerBroadcastPage() {
           </tbody>
         </table></div>
       )}
+    </div>
+  );
+}
+
+// ============================================================================
+// Customer Notifications (owner's DASHBOARD_VIEW.html, View 6) — folded
+// above the customer broadcast composer, which keeps its own section
+// below, unchanged. The event list + unread count read
+// customer_notifications through /api/admin/dashboard/views — the same
+// store the composer writes to, and the same count the shell siderail's
+// Queues badge shows.
+// ============================================================================
+
+type CustItem = { id: string; type: string; title: string; body: string; at: string | null; read: boolean };
+
+export default function CustomerNotificationsPage() {
+  const [items, setItems] = useState<CustItem[]>([]);
+  const [unread, setUnread] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/dashboard/views', { cache: 'no-store' });
+        const j = await res.json().catch(() => ({}));
+        if (res.ok) {
+          setItems(j.data?.customers?.items ?? []);
+          setUnread(j.data?.customers?.unread ?? 0);
+        }
+      } catch { /* honest empty state below */ }
+      finally { setLoading(false); }
+    })();
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ViewHeader
+        group="Queues"
+        view="Customer Notifications"
+        title="Customer Notifications"
+        sub="Client inquiries, address update requests, and automated dispatch receipts (/notifications/customers)."
+      >
+        <a href="#customer-broadcasts" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
+          Batch Send Status
+        </a>
+      </ViewHeader>
+
+      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
+          <span className="font-semibold text-sm">Incoming Customer Events &amp; Direct Requests</span>
+          <span className="text-xs text-muted-foreground font-mono">{unread} Unread</span>
+        </div>
+        <div className="divide-y divide-border text-sm">
+          {loading ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground">Loading customer events…</p>
+          ) : items.length === 0 ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground">
+              No customer notifications recorded yet — events land in customer_notifications and appear here as they are written.
+            </p>
+          ) : (
+            items.map((c) => (
+              <div key={c.id} className="px-5 py-4 flex items-center justify-between hover:bg-muted/40 gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0" style={{ backgroundColor: 'rgba(10,100,0,0.1)', color: '#0a6400' }}>
+                    {initialsOf(c.title)}
+                  </span>
+                  <div className="min-w-0">
+                    <span className={`font-semibold block truncate ${c.read ? '' : ''}`}>{c.title}</span>
+                    <p className="text-xs text-muted-foreground truncate">{c.body || c.type}</p>
+                  </div>
+                </div>
+                <span className="flex items-center gap-2 shrink-0">
+                  {!c.read ? <span className="w-2 h-2 rounded-full" style={{ backgroundColor: '#ba1a1a' }} title="Unread" /> : null}
+                  <span className="text-xs text-muted-foreground font-mono">{timeAgo(c.at)}</span>
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      <div id="customer-broadcasts" className="border-t border-border pt-6">
+        <CustomerBroadcastComposer />
+      </div>
     </div>
   );
 }

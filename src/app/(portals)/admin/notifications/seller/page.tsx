@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Megaphone, Send, Loader2, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Megaphone, Send, Loader2, RefreshCw, CheckCircle2, AlertCircle, BadgeCheck } from 'lucide-react';
+import { ViewHeader, timeAgo, initialsOf } from '@/components/admin/ViewHeader';
 
 // ============================================================================
 // Admin · Notifications · Sellers (K3) — the seller broadcast composer.
@@ -35,7 +37,7 @@ const when = (iso: string) =>
     minute: '2-digit',
   });
 
-export default function AdminSellerNotificationsPage() {
+function SellerBroadcastComposer() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
   const [loading, setLoading] = useState(true);
@@ -293,6 +295,130 @@ export default function AdminSellerNotificationsPage() {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// Seller Notifications (owner's DASHBOARD_VIEW.html, View 7) — folded
+// above the seller broadcast composer, which keeps its own section
+// below, unchanged. The alert list reads seller_performance_alerts
+// (open) + pending verification_tasks through
+// /api/admin/dashboard/views — the same sources the shell siderail's
+// Seller Notifs badge counts. Performance rows acknowledge through the
+// existing A4 API (/api/admin/sellers/performance-alerts); verification
+// rows link to the verification surface. The composer's own store
+// (seller_notifications) does not exist in the live database — that is
+// gap list #6, and it predates this fold.
+// ============================================================================
+
+type SellerItem = {
+  id: string; kind: 'performance' | 'verification';
+  title: string; detail: string; at: string | null;
+  actionLabel: string; actionApiId: string | null; href: string;
+};
+
+export default function AdminSellerNotificationsPage() {
+  const [items, setItems] = useState<SellerItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [ackNote, setAckNote] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/dashboard/views', { cache: 'no-store' });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setItems(j.data?.sellers?.items ?? []);
+        setTotal(j.data?.counts?.sellers ?? 0);
+      }
+    } catch { /* honest empty state below */ }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const acknowledge = async (apiId: string) => {
+    setAckNote(null);
+    try {
+      const res = await fetch('/api/admin/sellers/performance-alerts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'acknowledge', alert_id: apiId }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j.error) throw new Error(j.error || 'Acknowledge failed');
+      setAckNote('Alert acknowledged.');
+      await load();
+    } catch (e) {
+      setAckNote(e instanceof Error ? e.message : 'Acknowledge failed');
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ViewHeader
+        group="Queues"
+        view="Seller Notifications"
+        title="Seller Notifications"
+        sub="Marketplace creator payouts, tax 1099-K compliance, and brand approvals (/notifications/seller)."
+      >
+        <Link href="/admin/payouts" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
+          Payout Approval Queue
+        </Link>
+      </ViewHeader>
+
+      {ackNote ? <p className="text-[13px]">{ackNote}</p> : null}
+
+      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
+          <span className="font-semibold text-sm">Marketplace Partner &amp; Creator Alerts</span>
+          <span className="text-xs text-muted-foreground font-mono">{total} Alerts</span>
+        </div>
+        <div className="divide-y divide-border text-sm">
+          {loading ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground flex items-center gap-2"><Loader2 className="size-4 animate-spin" /> Loading seller alerts…</p>
+          ) : items.length === 0 ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground">
+              No open seller alerts — performance alerts (seller_performance_alerts) and pending verifications (verification_tasks) appear here as they are recorded.
+            </p>
+          ) : (
+            items.map((s) => (
+              <div key={s.id} className="px-5 py-4 flex items-center justify-between hover:bg-muted/40 gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0"
+                    style={{ backgroundColor: s.kind === 'performance' ? '#6b1e28' : '#0e5e6f' }}
+                  >
+                    {s.kind === 'performance' ? initialsOf(s.title) : <BadgeCheck size={16} />}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-semibold block truncate">{s.title}</span>
+                    <p className="text-xs text-muted-foreground truncate">{s.detail}{s.at ? ` · ${timeAgo(s.at)}` : ''}</p>
+                  </div>
+                </div>
+                {s.actionApiId ? (
+                  <button
+                    type="button"
+                    onClick={() => acknowledge(s.actionApiId!)}
+                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white shrink-0"
+                  >
+                    {s.actionLabel}
+                  </button>
+                ) : (
+                  <Link href={s.href} className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white shrink-0">
+                    {s.actionLabel}
+                  </Link>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <SellerBroadcastComposer />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import {
   ShoppingCart, CircleDollarSign, TrendingUp, UserPlus, Package,
   Ticket, Boxes, Receipt, Truck, BarChart3, Palette, TriangleAlert,
 } from 'lucide-react';
+import { ViewHeader } from '@/components/admin/ViewHeader';
 
 // /admin/dashboard — the Unsaid dashboard (owner's order, 2026-11-01:
 // the imported salon dashboard — today's appointments, booking
@@ -19,6 +20,7 @@ import {
 // DashboardView.tsx stays on disk untouched; this route no longer
 // composes it.
 
+type Exec = { ytdRevenue: number; ytdDeltaPct: number | null; margin: { computable: boolean } };
 type Kpis = {
   ordersToday?: number; todayRevenue?: number; mtdRevenue?: number;
   newCustomers30d?: number; lowInventoryCount?: number;
@@ -44,6 +46,7 @@ function Tile({ icon: Icon, label, value, sub, tip }: { icon: any; label: string
 
 export default function DashboardPage() {
   const [kpis, setKpis] = useState<Kpis | null>(null);
+  const [exec, setExec] = useState<Exec | null>(null);
   const [ytd, setYtd] = useState<Ytd | null>(null);
   const [recent, setRecent] = useState<RecentOrder[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -51,11 +54,13 @@ export default function DashboardPage() {
   useEffect(() => {
     (async () => {
       try {
-        const [kRes, yRes, oRes] = await Promise.all([
+        const [kRes, yRes, oRes, vRes] = await Promise.all([
           fetch('/api/admin/dashboard/kpis', { cache: 'no-store' }),
           fetch('/api/admin/dashboard/ytd', { cache: 'no-store' }),
           fetch('/api/admin/erp/orders?limit=8', { cache: 'no-store' }),
+          fetch('/api/admin/dashboard/views', { cache: 'no-store' }),
         ]);
+        if (vRes.ok) setExec((await vRes.json()).data?.executive ?? null);
         if (kRes.ok) setKpis((await kRes.json()).data ?? {});
         else setError('Some dashboard numbers could not be loaded.');
         if (yRes.ok) setYtd((await yRes.json()).data ?? null);
@@ -74,9 +79,79 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col w-full bg-background text-foreground">
-      <div className="border-b border-border">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">{today} — the shop at a glance. Every number here is live from your orders, invoices, and books.</p>
+      {/* Executive GMV & Margins view (owner's DASHBOARD_VIEW.html, View 2),
+          folded onto this page's existing wiring. Gross Revenue (YTD) is
+          live from erp_orders via /api/admin/dashboard/views; the margin
+          tiles and the category margin table render honest states —
+          margins are not computable from the live schema (no line-item
+          costs on the order ledger; see the dashboard gap list). The FY
+          selector and Export Executive Pack buttons from the mock are
+          omitted for the same reason: no backend exists for them yet. */}
+      <ViewHeader
+        group="Overview"
+        view="Executive GMV & Margins"
+        title="Executive GMV & Margins"
+        sub="Authoritative revenue, margin bridge, and production unit economics (/dashboard)."
+      >
+        <Link href="/admin/accounting/reports/revenue" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 inline-flex items-center gap-1.5" data-tip="Open the revenue report for the full breakdown">
+          <BarChart3 size={16} /> Reports
+        </Link>
+      </ViewHeader>
+      <p className="text-[13px] text-muted-foreground mt-2">{today} — the shop at a glance. Every number here is live from your orders, invoices, and books.</p>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-5">
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Gross Revenue (YTD)</span>
+          <div className="text-3xl font-bold mt-2">{exec ? money(exec.ytdRevenue) : '—'}</div>
+          <p className="text-xs font-medium mt-1" style={{ color: '#0a6400' }}>
+            {exec?.ytdDeltaPct != null
+              ? `▲ ${exec.ytdDeltaPct >= 0 ? '+' : ''}${exec.ytdDeltaPct}% vs prior year`
+              : 'Order value placed this year (erp_orders, non-cancelled)'}
+          </p>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Net Contribution Margin</span>
+          <div className="text-3xl font-bold mt-2 text-muted-foreground">—</div>
+          <p className="text-xs text-muted-foreground font-medium mt-1">Not computable yet — no cost basis on the order ledger (gap list #1)</p>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Cost of Goods (POD Blanks)</span>
+          <div className="text-3xl font-bold mt-2 text-muted-foreground">—</div>
+          <p className="text-xs text-muted-foreground font-medium mt-1">Not computable yet — supplier variants carry no cost column (gap list #1)</p>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Net Operating Profit</span>
+          <div className="text-3xl font-bold mt-2 text-muted-foreground">—</div>
+          <p className="text-xs text-muted-foreground font-medium mt-1">Follows the margin bridge once costs land (gap list #1)</p>
+        </div>
+      </div>
+
+      <div className="bg-card rounded-xl border border-border p-5 shadow-sm mt-4">
+        <h2 className="text-sm font-bold mb-4">Margin Breakdown by Product Category</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-muted/40 text-[11px] text-muted-foreground uppercase font-semibold">
+              <tr>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3 text-right">Units Sold</th>
+                <th className="px-4 py-3 text-right">Gross GMV</th>
+                <th className="px-4 py-3 text-right">Blank Base Cost</th>
+                <th className="px-4 py-3 text-right">Shipping &amp; Fees</th>
+                <th className="px-4 py-3 text-right">Net Profit</th>
+                <th className="px-4 py-3 text-right">Margin %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colSpan={7} className="px-4 py-4 text-[13px] text-muted-foreground">
+                  No category margin rows yet — computing them needs line-item costs joined to the order ledger,
+                  which the live schema does not carry (erp_orders has no items table; supplier_catalog_variants
+                  has no cost column). See gap list #1 for what has to be built.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {error ? (

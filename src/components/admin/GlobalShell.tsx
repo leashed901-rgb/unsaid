@@ -206,6 +206,19 @@ const CONNECTED_NODES = ["Printful US API", "Printify Global", "Gelato POD Routi
 const TABS_KEY = "uns.admin.tabs.v1";
 const LAST_ROUTES_KEY = "uns.admin.last-routes.v1";
 
+/* Dashboard Queues counts (owner's DASHBOARD_VIEW.html, 2026-11-02):
+   his view file's sidebar carries LIVE counts on the Dashboard domain's
+   Queues group and its three routes — the one place the revamp's
+   no-badge siderail gains badges. Counts come from
+   /api/admin/dashboard/views (the same payload the three queue pages
+   render from, so rail and pages always agree) and are keyed here by
+   route; the manifest itself is unchanged. */
+const QUEUE_COUNT_ROUTES: Record<string, "attention" | "customers" | "sellers"> = {
+  "/admin/notifications": "attention",
+  "/admin/notifications/customers": "customers",
+  "/admin/notifications/seller": "sellers",
+};
+
 type FlatRoute = ManifestRoute & { group: string };
 
 function flatRoutes(domain: DomainKey): FlatRoute[] {
@@ -282,6 +295,7 @@ export default function GlobalShell({
   const [createOpen, setCreateOpen] = useState(false);
   const [hubQuery, setHubQuery] = useState("");
   const [createQuery, setCreateQuery] = useState("");
+  const [queueCounts, setQueueCounts] = useState<{ attention: number; customers: number; sellers: number } | null>(null);
   const [tabMenuOpen, setTabMenuOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [today, setToday] = useState<string | null>(null);
@@ -351,6 +365,16 @@ export default function GlobalShell({
     if (!hydrated) return;
     try { window.localStorage.setItem(LAST_ROUTES_KEY, JSON.stringify(lastRoutes)); } catch { /* ignore */ }
   }, [lastRoutes, hydrated]);
+
+  /* ── Dashboard Queues counts: refresh on every navigation ── */
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/dashboard/views", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (live && j?.data?.counts) setQueueCounts(j.data.counts); })
+      .catch(() => { /* no counts → no pills; the rail renders as the revamp left it */ });
+    return () => { live = false; };
+  }, [pathname]);
 
   /* ── derive domain + remember the route ── */
   useEffect(() => {
@@ -698,6 +722,12 @@ export default function GlobalShell({
                         <MIcon name={g.icon ?? GROUP_BADGE_DEFAULT_ICON} size={14} />
                       </span>
                       <span className="gs-group-name">{g.group}</span>
+                      {activeDomain === "dashboard" && g.group === "Queues" && queueCounts
+                        && queueCounts.attention + queueCounts.customers + queueCounts.sellers > 0 ? (
+                        <span className="gs-count-pill gs-count-pill-group">
+                          {queueCounts.attention + queueCounts.customers + queueCounts.sellers}
+                        </span>
+                      ) : null}
                     </span>
                     <span className={`gs-group-chevron${open ? " open" : ""}`}>
                       <MIcon name="expand_more" size={18} />
@@ -713,6 +743,12 @@ export default function GlobalShell({
                           onClick={() => goToRoute(r.route)}
                         >
                           <span className="gs-route-label">{r.label}</span>
+                          {activeDomain === "dashboard" && queueCounts && QUEUE_COUNT_ROUTES[r.route]
+                            && queueCounts[QUEUE_COUNT_ROUTES[r.route]] > 0 ? (
+                            <span className={`gs-count-pill${r.route === "/admin/notifications" ? " gs-count-pill-alert" : ""}`}>
+                              {queueCounts[QUEUE_COUNT_ROUTES[r.route]]}
+                            </span>
+                          ) : null}
                         </button>
                       ))}
                     </div>
