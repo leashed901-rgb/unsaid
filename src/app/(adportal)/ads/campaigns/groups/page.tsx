@@ -1,18 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
 
-const adgroups = [
-          { id: "1", name: "AG — Summer Launch", campaign: "Summer Launch 2026", status: "active", budget: "$50/day", results: "620 clicks" },
-          { id: "2", name: "AG — Brand Push", campaign: "Brand Awareness Push", status: "active", budget: "$30/day", results: "22K impr." },
-          { id: "3", name: "AG — Catalog Test", campaign: "Catalog Carousel Test", status: "paused", budget: "$20/day", results: "45 clicks" }
-];
+type GroupRow = { id: string; name: string; campaign: string; status: string; budget: string; results: string };
 
 export default function AdGroupsPage() {
+  const [adgroups, setAdgroups] = useState<GroupRow[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : { campaigns: [] }))
+      .then(async (cd) => {
+        const out: GroupRow[] = [];
+        for (const c of (cd.campaigns ?? []) as { id: string; name: string }[]) {
+          const gd = await fetch(`/api/ads/campaigns/${c.id}/groups`).then((r) => (r.ok ? r.json() : { groups: [] })).catch(() => ({ groups: [] }));
+          for (const g of gd.groups ?? []) {
+            out.push({
+              id: String(g.id), name: g.name, campaign: c.name,
+              status: ["active", "paused", "draft"].includes(g.status) ? g.status : "draft",
+              budget: "—",
+              results: Number(g.creative_count ?? 0) > 0 ? `${g.creative_count} creatives` : "—",
+            });
+          }
+        }
+        setAdgroups(out);
+      }).catch(() => {});
+  }, []);
   const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
   const toggleAll = () => { setSelected(selected.size === adgroups.length ? new Set() : new Set(adgroups.map((item: any) => item.id))); };
 
@@ -39,8 +55,9 @@ export default function AdGroupsPage() {
           { key: "budget", label: "Budget" },
           { key: "results", label: "Results" }
         ]}
-        data={adgroups}
+        data={adgroups.filter((g) => g.name.toLowerCase().includes(search.toLowerCase()))}
         selectable
+        rowHref={(row) => `/ads/campaigns/groups/${row.id}`}
         selected={selected}
         onToggleSelect={toggleSelect}
         onToggleAll={toggleAll}

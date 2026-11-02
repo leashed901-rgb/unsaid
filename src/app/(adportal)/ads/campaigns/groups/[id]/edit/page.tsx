@@ -1,32 +1,60 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { PageHeader, Button, FormField } from "@/components/ads/ui";
+
+type Group = { id: string; name: string; status: string; campaign_name: string };
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const [group, setGroup] = useState<Group | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState("active");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!params?.id) return;
+    fetch(`/api/ads/groups/${params.id}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("nf"))))
+      .then((d) => { setGroup(d.group); setName(d.group.name); setStatus(d.group.status); })
+      .catch(() => setMissing(true));
+  }, [params?.id]);
+
+  if (missing) return <div><PageHeader title="Ad group not found" description="This ad group doesn't exist or isn't on your account." /></div>;
+  if (!group) return <div><PageHeader title="Edit Ad Group" description="Loading…" /></div>;
+
+  const save = () => {
+    setNote("");
+    if (!name.trim()) { setNote("The ad group needs a name."); return; }
+    setSaving(true);
+    fetch(`/api/ads/groups/${group.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim(), status }) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "save_failed"); router.push(`/ads/campaigns/groups/${group.id}`); })
+      .catch((e) => { setNote("Couldn't save: " + String(e?.message || "unknown error")); setSaving(false); });
+  };
+
   return (
-    <div>
-      <PageHeader title="Edit" description="Manage and configure edit." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Campaigns", href: "/ads/src/app/ads/campaigns" }, { label: "Groups", href: "/ads/src/app/ads/campaigns/groups" }, { label: "Details", href: "/ads/src/app/ads/campaigns/groups/[id]" }, { label: "Edit" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="Edit Ad Group" description={`${group.name} · in ${group.campaign_name}`} />
+      {note && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{note}</div>}
+      <div className="space-y-5 rounded-xl border border-neutral-100 bg-white p-6">
+        <FormField label="Ad group name">
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+        </FormField>
+        <FormField label="Status">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+          </select>
+        </FormField>
+        <div className="flex justify-end gap-3 pt-2">
+          <Button variant="secondary" onClick={() => router.push(`/ads/campaigns/groups/${group.id}`)}>Cancel</Button>
+          <Button onClick={save} disabled={saving}>Save Changes</Button>
+        </div>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
     </div>
   );
 }
