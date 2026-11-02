@@ -1,45 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-const forms = [
-          { id: "1", name: "Summer Lead Form", campaign: "Summer Launch 2026", submissions: "48", status: "active", created: "Jul 15, 2026" },
-          { id: "2", name: "Brand Interest Form", campaign: "Brand Awareness Push", submissions: "22", status: "active", created: "Aug 1, 2026" }
-];
+export default function Page() {
 
-export default function InstantFormsPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === forms.length ? new Set() : new Set(forms.map((item: any) => item.id))); };
-
+  const [leads, setLeads] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/leads").then((r) => (r.ok ? r.json() : { leads: [] })).then((d) => setLeads(d.leads ?? [])).catch(() => {});
+  }, []);
+  const forms = leads.filter((l) => /form/i.test(l.source ?? ""));
+  const bySource = new Map<string, number>();
+  for (const l of forms) bySource.set(l.source, (bySource.get(l.source) ?? 0) + 1);
   return (
     <div>
-      <PageHeader title="Instant Forms" description="Create and manage lead-generation forms." actions={<Link href="/ads/leads/instant-forms/create"><Button>Create Form</Button></Link>} />
-
-      <FilterBar searchPlaceholder="Search forms…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-          { label: "Preview", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" as const }
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Form", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "campaign", label: "Campaign" },
-          { key: "submissions", label: "Submissions" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
-          { key: "created", label: "Created" }
-        ]}
-        data={forms}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Instant Forms</h1>
+        <p className="mt-1 text-sm text-neutral-500">Lead forms attached to ads, and what they have captured.</p>
+      </div>
+      <div className="max-w-2xl space-y-4">
+        <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
+          <p>Captured leads from form sources: <span className="font-medium text-neutral-900">{forms.length}</span>.</p>
+          {[...bySource.entries()].map(([s, n]) => (
+            <div key={s} className="mt-2 flex justify-between"><span className="text-neutral-500">{s}</span><span className="font-medium text-neutral-900">{n}</span></div>
+          ))}
+          <p className="mt-4">One thing to know: the capture endpoint behind lead forms is live, but no form trigger is wired into the current (v2) campaign builder — attaching a lead form to a new campaign is a product decision that hasn't been built yet, so this page reports captures rather than offering a form builder that wouldn't connect to anything.</p>
+          <p className="mt-3"><Link href="/ads/leads" className="font-medium text-neutral-900 underline">See the captured leads</Link></p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,75 +1,52 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { PageHeader, FilterBar, DataTable, StatusBadge, BulkActionToolbar, Button } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
+const nameOf = (l: any) => [l.first_name, l.last_name].filter(Boolean).join(" ") || l.email || "Unnamed lead";
 
-const leads = [
-  { id: "1", name: "Sarah Chen", email: "sarah@example.com", source: "Instant Form", campaign: "Summer Launch 2026", status: "New", created: "Aug 12, 2026", value: "$120" },
-  { id: "2", name: "Marcus Johnson", email: "marcus@example.com", source: "Direct Message", campaign: "Brand Awareness Push", status: "Contacted", created: "Aug 11, 2026", value: "$85" },
-  { id: "3", name: "Emily Rodriguez", email: "emily@example.com", source: "Website Form", campaign: "Summer Launch 2026", status: "Qualified", created: "Aug 10, 2026", value: "$200" },
-  { id: "4", name: "David Kim", email: "david@example.com", source: "Instant Form", campaign: "Summer Launch 2026", status: "New", created: "Aug 9, 2026", value: "$95" },
-  { id: "5", name: "Priya Patel", email: "priya@example.com", source: "Direct Message", campaign: "Brand Awareness Push", status: "Disqualified", created: "Aug 8, 2026", value: "$0" },
-];
+export default function Page() {
 
-const statusColor: Record<string, string> = { New: "bg-blue-50 text-blue-700", Contacted: "bg-amber-50 text-amber-700", Qualified: "bg-emerald-50 text-emerald-700", Disqualified: "bg-neutral-100 text-neutral-500" };
-
-export default function LeadsCenterPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === leads.length ? new Set() : new Set(leads.map(l => l.id))); };
-
+  const [leads, setLeads] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/leads").then((r) => (r.ok ? r.json() : { leads: [] })).then((d) => setLeads(d.leads ?? [])).catch(() => {});
+  }, []);
+  const [q, setQ] = useState("");
+  const shown = leads.filter((l) => `${nameOf(l)} ${l.email ?? ""} ${l.campaign_name ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
-      <PageHeader
-        title="Leads Center"
-        description="Filter, search, export, respond to, and qualify leads."
-        actions={
-          <div className="flex gap-2">
-            <Button variant="secondary">Export CSV</Button>
-            <Link href="/ads/leads/instant-forms"><Button variant="secondary">Create Form</Button></Link>
-          </div>
-        }
-      />
-
-      <FilterBar
-        searchPlaceholder="Search leads…"
-        onSearch={setSearch}
-        filters={[
-          { label: "Status", options: ["New", "Contacted", "Qualified", "Disqualified"] },
-          { label: "Source", options: ["Instant Form", "Direct Message", "Website Form"] },
-          { label: "Campaign", options: ["Summer Launch 2026", "Brand Awareness Push"] },
-        ]}
-      />
-
-      <BulkActionToolbar
-        selectedCount={selected.size}
-        actions={[
-          { label: "Mark contacted", onClick: () => {} },
-          { label: "Mark qualified", onClick: () => {} },
-          { label: "Disqualify", onClick: () => {}, variant: "danger" },
-          { label: "Export", onClick: () => {} },
-        ]}
-      />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Lead", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "email", label: "Email" },
-          { key: "source", label: "Source" },
-          { key: "campaign", label: "Campaign" },
-          { key: "status", label: "Status", render: (v: string) => <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusColor[v] ?? "bg-neutral-100 text-neutral-500"}`}>{v}</span> },
-          { key: "value", label: "Value", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "created", label: "Created", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={leads}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-        rowHref={(row) => `/ads/leads/${row.id}`}
-      />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Leads Center</h1>
+        <p className="mt-1 text-sm text-neutral-500">People captured by your ads — from instant forms, website forms and messages, newest first.</p>
+      </div>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search leads…" className="mb-4 h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none" />
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400">
+              <th className="px-4 py-3">Lead</th>
+              <th className="px-4 py-3">Contact</th>
+              <th className="px-4 py-3">Source</th>
+              <th className="px-4 py-3">Campaign</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Captured</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-sm text-neutral-500">No leads captured yet.</td></tr>}
+            {shown.map((l) => (
+              <tr key={l.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/leads/${l.id}`} className="font-medium text-neutral-900 hover:underline">{nameOf(l)}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{l.email ?? l.phone ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{l.source ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{l.campaign_name ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{l.status ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{l.created_at ? new Date(l.created_at).toLocaleDateString("en-US") : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-xs text-neutral-400">Lead statuses are recorded at capture; there is no status-update endpoint behind this list yet, so the bulk status actions that used to sit here (which saved nothing) have been removed rather than left as decoration.</p>
     </div>
   );
 }

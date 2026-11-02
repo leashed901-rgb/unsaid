@@ -1,34 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { PageHeader, Button, TabBar, FormField, StatusToggle } from "@/components/ads/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function MessagingSettingsPage() {
+const nameOf = (l: any) => [l.first_name, l.last_name].filter(Boolean).join(" ") || l.email || "Unnamed lead";
+export default function Page() {
+
+  const [leads, setLeads] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/leads").then((r) => (r.ok ? r.json() : { leads: [] })).then((d) => setLeads(d.leads ?? [])).catch(() => {});
+  }, []);
   return (
     <div>
-      <PageHeader title="Messaging Settings" description="Configure messaging preferences and assistant behavior." />
-      <div className="max-w-2xl space-y-5">
-        <FormField label="Auto-reply enabled">
-          <StatusToggle active={false} onToggle={() => {}} />
-        </FormField>
-        <FormField label="Response time target">
-          <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-            ['<option>1 hour</option>', '<option>4 hours</option>', '<option>24 hours</option>', '<option>48 hours</option>']
-          </select>
-        </FormField>
-        <FormField label="Message assistant"
-          description="AI assistant responds to common questions automatically.">
-          <StatusToggle active={false} onToggle={() => {}} />
-        </FormField>
-        <FormField label="Business hours"
-          description="e.g. Mon-Fri 9am-6pm EST">
-          <input type="text" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
-        </FormField>
-        <div className="pt-4">
-          <Button>Save</Button>
-        </div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Messaging</h1>
+        <p className="mt-1 text-sm text-neutral-500">Reach a lead through the contact details they gave.</p>
       </div>
+      <div className="space-y-2">
+        {leads.length === 0 && <p className="text-sm text-neutral-500">No leads captured yet.</p>}
+        {leads.map((l) => (
+          <div key={l.id} className="flex items-center justify-between rounded-xl border border-neutral-100 bg-white p-4">
+            <div>
+              <p className="text-sm font-medium text-neutral-900">{nameOf(l)}</p>
+              <p className="text-xs text-neutral-500">{l.source ?? ""} · {l.status ?? ""}</p>
+            </div>
+            <div className="flex gap-2 text-xs">
+              {l.email && <a href={`mailto:${l.email}`} className="rounded-full bg-neutral-100 px-3 py-1.5 font-medium text-neutral-700 hover:bg-neutral-200">Email</a>}
+              {l.phone && <a href={`tel:${l.phone}`} className="rounded-full bg-neutral-100 px-3 py-1.5 font-medium text-neutral-700 hover:bg-neutral-200">Call</a>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-xs text-neutral-400">There's no in-portal message thread — contact runs through the email address or phone number the lead provided.</p>
     </div>
   );
 }
