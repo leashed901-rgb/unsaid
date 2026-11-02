@@ -1,21 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const creatives = [
-  { id: "1", name: "Summer Hero Image", type: "Image", format: "1200×628", status: "approved" as const, campaign: "Summer Launch 2026", updated: "Aug 10, 2026", tags: "summer, hero" },
-  { id: "2", name: "Brand Audio 30s", type: "Audio", format: "30s MP3", status: "approved" as const, campaign: "Brand Awareness Push", updated: "Aug 8, 2026", tags: "brand, audio" },
-  { id: "3", name: "Carousel Product 1", type: "Image", format: "1080×1080", status: "approved" as const, campaign: "Catalog Carousel Test", updated: "Aug 6, 2026", tags: "product, carousel" },
-  { id: "4", name: "Companion Banner — Retarget", type: "Image", format: "300×250", status: "in_review" as const, campaign: "Retargeting — Site Visitors", updated: "Aug 5, 2026", tags: "retarget, companion" },
-  { id: "5", name: "Video Teaser 15s", type: "Video", format: "15s MP4", status: "approved" as const, campaign: "Summer Launch 2026", updated: "Aug 4, 2026", tags: "video, teaser" },
-  { id: "6", name: "Logo — White BG", type: "Image", format: "200×200", status: "approved" as const, campaign: "—", updated: "Jul 30, 2026", tags: "logo" },
-];
+type CreativeRow = { id: string; name: string; type: string; format: string; status: string; campaign: string; tags: string; updated: string };
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 export default function CreativesPage() {
+  const [creatives, setCreatives] = useState<CreativeRow[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
+
+  const load = () => {
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] }))
+      .then((d) => setCreatives(((d.creatives ?? []) as any[]).map((c) => ({
+        id: String(c.id), name: c.name,
+        type: c.type ? c.type.charAt(0).toUpperCase() + c.type.slice(1) : "Image",
+        format: c.width && c.height ? `${c.width}×${c.height}` : "—",
+        status: c.status, campaign: c.campaign_name ?? "—", tags: "—",
+        updated: c.updated_at ? fmtDate(c.updated_at) : "—",
+      })))).catch(() => {});
+  };
+  useEffect(load, []);
+
+  const counts = {
+    total: creatives.length,
+    approved: creatives.filter((c) => c.status === "approved" || c.status === "active").length,
+    review: creatives.filter((c) => c.status === "pending_review" || c.status === "in_review").length,
+    rejected: creatives.filter((c) => c.status === "rejected").length,
+  };
+
+  const deleteSelected = () => {
+    Promise.all([...selected].map((id) => fetch(`/api/ads/creatives/${id}`, { method: "DELETE" }).catch(() => {})))
+      .then(() => { setSelected(new Set()); load(); });
+  };
   const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
   const toggleAll = () => { setSelected(selected.size === creatives.length ? new Set() : new Set(creatives.map(c => c.id))); };
 
@@ -34,10 +54,10 @@ export default function CreativesPage() {
       />
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Total Creatives" value="6" />
-        <MetricCard label="Approved" value="5" deltaType="positive" />
-        <MetricCard label="In Review" value="1" deltaType="neutral" />
-        <MetricCard label="Rejected" value="0" deltaType="positive" />
+        <MetricCard label="Total Creatives" value={String(counts.total)} />
+        <MetricCard label="Approved" value={String(counts.approved)} deltaType="positive" />
+        <MetricCard label="In Review" value={String(counts.review)} deltaType="neutral" />
+        <MetricCard label="Rejected" value={String(counts.rejected)} deltaType="positive" />
       </div>
 
       <FilterBar
@@ -52,10 +72,7 @@ export default function CreativesPage() {
       <BulkActionToolbar
         selectedCount={selected.size}
         actions={[
-          { label: "Download", onClick: () => {} },
-          { label: "Add to Campaign", onClick: () => {} },
-          { label: "Archive", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" },
+          { label: "Delete", onClick: deleteSelected, variant: "danger" },
         ]}
       />
 
@@ -69,7 +86,7 @@ export default function CreativesPage() {
           { key: "tags", label: "Tags", render: (v: string) => <span className="text-xs text-neutral-400">{v}</span> },
           { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
         ]}
-        data={creatives}
+        data={creatives.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))}
         selectable
         selected={selected}
         onToggleSelect={toggleSelect}

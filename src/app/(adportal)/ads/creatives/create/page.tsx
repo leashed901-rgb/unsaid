@@ -1,13 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageHeader, FormField, Button } from "@/components/ads/ui";
 
 export default function CreateCreativePage() {
+  const router = useRouter();
   const [adType, setAdType] = useState("audio");
   const [name, setName] = useState("");
   const [cta, setCta] = useState("Learn More");
   const [destination, setDestination] = useState("");
+  const [campaigns, setCampaigns] = useState<{ id: string; name: string }[]>([]);
+  const [campaignId, setCampaignId] = useState("");
+  const [assetUrl, setAssetUrl] = useState("");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : { campaigns: [] }))
+      .then((d) => { const list = d.campaigns ?? []; setCampaigns(list); if (list[0]) setCampaignId(list[0].id); })
+      .catch(() => {});
+  }, []);
+
+  const create = (stay: boolean) => {
+    setNote("");
+    if (!campaignId) { setNote("Pick the campaign this ad belongs to."); return; }
+    if (!name.trim()) { setNote("Give the ad a name."); return; }
+    if (!assetUrl.trim()) { setNote("Add the asset URL — file upload isn't connected yet, so the creative needs a hosted file URL."); return; }
+    if (!destination.trim()) { setNote("Add the destination URL the ad should send people to."); return; }
+    setSaving(true);
+    const dims = adType === "video" ? { width: 1280, height: 720 } : { width: 1200, height: 628 };
+    fetch("/api/ads/creatives", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign_id: campaignId, name: name.trim(), asset_url: assetUrl.trim(), click_url: destination.trim(), cta, ...dims }) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "create_failed"); return d; })
+      .then((d) => {
+        const cid = d.creative?.id ?? d.id;
+        if (stay) { setNote("Saved — the creative is in your library, pending review."); setSaving(false); }
+        else router.push(cid ? `/ads/creatives/library/${cid}` : "/ads/creatives/library");
+      })
+      .catch((e) => { setNote("Couldn't create the ad: " + String(e?.message || "unknown error")); setSaving(false); });
+  };
 
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -34,7 +65,14 @@ export default function CreateCreativePage() {
           </div>
         </div>
 
+        {note && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{note}</div>}
         <div className="rounded-xl border border-neutral-100 bg-white p-6 space-y-5">
+          <FormField label="Campaign">
+            <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
+              {campaigns.length === 0 && <option value="">No campaigns yet</option>}
+              {campaigns.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+            </select>
+          </FormField>
           <FormField label="Ad Name">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Summer Promo Audio Ad" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none" />
           </FormField>
@@ -74,6 +112,9 @@ export default function CreateCreativePage() {
             </FormField>
           )}
 
+          <FormField label="Asset URL" description="Direct upload isn't connected yet — paste the URL of the hosted audio, video or image file.">
+            <input value={assetUrl} onChange={(e) => setAssetUrl(e.target.value)} placeholder="https://…/your-file.mp3" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none" />
+          </FormField>
           <FormField label="Call-to-Action">
             <select value={cta} onChange={(e) => setCta(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
               {["Learn More", "Shop Now", "Listen Now", "Download", "Sign Up", "Watch More", "Get Offer"].map((c) => (
@@ -99,8 +140,8 @@ export default function CreateCreativePage() {
         </div>
 
         <div className="flex gap-3">
-          <Button variant="secondary">Save as Draft</Button>
-          <Button>Create Ad</Button>
+          <Button variant="secondary" onClick={() => create(true)} disabled={saving}>Save as Draft</Button>
+          <Button onClick={() => create(false)} disabled={saving}>Create Ad</Button>
         </div>
       </div>
     </div>
