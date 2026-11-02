@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Calculator, FolderArchive, Plus } from 'lucide-react';
 
 // /admin/accounting/catalog/publishing — Product Design & Publishing
 // (owner's product_design_publishing.html), the accounting view: what
@@ -23,6 +24,11 @@ import Link from 'next/link';
 // the review endpoint one at a time — never chained — and the
 // endpoint's error responses surface verbatim. After a successful
 // action the pipeline is re-fetched: server state is the truth.
+//
+// CP4 adds the header actions: New Product Design (link to the
+// existing Studio wizard at /admin/studio/new-design — no duplicate
+// create form), CAD Spec Vault and BOM Cost Rollup (real routes
+// under this page: /publishing/vault, /publishing/costing).
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number.isFinite(n) ? n : 0);
@@ -232,8 +238,25 @@ export default function PublishingView({ stage }: { stage: StageFilter }) {
             The money side of the studio: {published} published design(s) of {pubs.length} publication record(s) · {totals.designs} design(s) in the studio, {totals.withPrintFile} with a print file.
           </p>
         </div>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search design, product, supplier…"
-          className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+          <Link href="/admin/studio/new-design"
+            data-tip="Start a new design in the Design Studio wizard — the draft then appears in this pipeline"
+            className="h-9 px-3 rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 bg-[#7258e8] text-white whitespace-nowrap">
+            <Plus size={14} /> New Product Design
+          </Link>
+          <Link href="/admin/accounting/catalog/publishing/vault"
+            data-tip="Open the vault: every design's print-spec files of record"
+            className="h-9 px-3 rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 border border-border bg-card text-foreground whitespace-nowrap">
+            <FolderArchive size={14} /> CAD Spec Vault
+          </Link>
+          <Link href="/admin/accounting/catalog/publishing/costing"
+            data-tip="Open the supplier cost rollup for every design"
+            className="h-9 px-3 rounded-lg text-[13px] font-medium inline-flex items-center justify-center gap-1.5 border border-border bg-card text-foreground whitespace-nowrap">
+            <Calculator size={14} /> BOM Cost Rollup
+          </Link>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search design, product, supplier…"
+            className="bg-background border border-input rounded-lg px-3 h-9 text-[13px] w-full md:w-64" type="text" />
+        </div>
       </div>
 
       <div className="mt-6">
