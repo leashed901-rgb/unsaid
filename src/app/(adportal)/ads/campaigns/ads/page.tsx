@@ -1,19 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
 
-const ads = [
-          { id: "1", name: "Summer Audio Ad 1", campaign: "Summer Launch 2026", status: "active", type: "Audio", results: "340 clicks" },
-          { id: "2", name: "Summer Companion Banner", campaign: "Summer Launch 2026", status: "active", type: "Companion", results: "280 clicks" },
-          { id: "3", name: "Brand Push — Video", campaign: "Brand Awareness Push", status: "active", type: "Video", results: "22K impr." },
-          { id: "4", name: "Catalog Carousel Ad", campaign: "Catalog Carousel Test", status: "paused", type: "Carousel", results: "45 clicks" }
-];
+type AdRow = { id: string; name: string; campaign: string; status: string; type: string; results: string };
 
 export default function AdsPage() {
+  const [ads, setAds] = useState<AdRow[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] }))
+      .then((d) => {
+        setAds(((d.creatives ?? []) as { id: string; name: string; campaign_name: string | null; status: string; type?: string }[]).map((c) => ({
+          id: c.id, name: c.name, campaign: c.campaign_name ?? "—",
+          status: ["active", "paused", "draft", "completed", "pending_review", "rejected", "in_review"].includes(c.status) ? c.status : "draft",
+          type: c.type ? c.type.charAt(0).toUpperCase() + c.type.slice(1) : "Image",
+          results: "—",
+        })));
+      }).catch(() => {});
+  }, []);
   const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
   const toggleAll = () => { setSelected(selected.size === ads.length ? new Set() : new Set(ads.map((item: any) => item.id))); };
 
@@ -41,7 +49,7 @@ export default function AdsPage() {
           { key: "type", label: "Type" },
           { key: "results", label: "Results" }
         ]}
-        data={ads}
+        data={ads.filter((a) => a.name.toLowerCase().includes(search.toLowerCase()))}
         selectable
         selected={selected}
         onToggleSelect={toggleSelect}
