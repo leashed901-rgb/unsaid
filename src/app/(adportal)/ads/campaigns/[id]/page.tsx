@@ -69,11 +69,19 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const isActive = campaign?.status === "active";
   const advance = () => {
     if (!campaign) return;
-    const next = campaign.status === "draft" ? "scheduled" : campaign.status === "scheduled" ? "preflight" : null;
-    if (!next) return;
-    fetch(`/api/ads/campaigns/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) })
-      .then(() => load())
-      .catch(() => {});
+    // Real lifecycle endpoints: pause and launch are their own routes;
+    // draft -> scheduled is a PATCH status transition. Full map:
+    // draft/scheduled --launch--> preflight --admin--> approved
+    // --launch--> active --pause--> paused --launch--> active.
+    if (campaign.status === "active") {
+      fetch(`/api/ads/campaigns/${id}/pause`, { method: "POST" }).then(() => load()).catch(() => {});
+    } else if (campaign.status === "paused" || campaign.status === "approved") {
+      fetch(`/api/ads/campaigns/${id}/launch`, { method: "POST" }).then(() => load()).catch(() => {});
+    } else if (campaign.status === "draft") {
+      fetch(`/api/ads/campaigns/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "scheduled" }) })
+        .then(() => load())
+        .catch(() => {});
+    }
   };
   const save = () => {
     setSaveNote("");
