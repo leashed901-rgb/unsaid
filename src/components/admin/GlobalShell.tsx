@@ -23,9 +23,9 @@
  * workspace-tabs key, "uns.admin.tabs.v1", from the retired
  * AdminShell).
  *
- * Studio (/admin/studio) and ?embed=1 frames render BARE — no chrome —
- * exactly as the previous shell did, because tab frames depend on
- * embed rendering.
+ * Only ?embed=1 frames render BARE — no chrome — because tab frames
+ * depend on embed rendering. The studio renders inside this chrome
+ * like every other page (owner's order, 2026-11-02).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -496,10 +496,12 @@ export default function GlobalShell({
   const domain = MANIFEST[activeDomain];
   const closedDomains = RAIL_ORDER.filter((k) => !openTabs.includes(k));
 
-  /* ── BARE frames: studio owns the full viewport; embed frames
-        render without chrome. (All hooks are above this line.) ── */
-  const studioBare = pathname === "/admin/studio" || pathname.startsWith("/admin/studio/");
-  if (studioBare || embed) {
+  /* ── BARE frames: only ?embed=1 frames render without chrome.
+        The studio is a page inside the site chrome like every other
+        page — its tab stays in the tabstrip and a user can always
+        navigate away (owner's order, 2026-11-02). (All hooks are
+        above this line.) ── */
+  if (embed) {
     return (
       <>
         {children}
