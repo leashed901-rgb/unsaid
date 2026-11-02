@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageHeader, Button, FormField, EstimatePanel, PolicyPanel, StatusToggle } from "@/components/ads/ui";
 
 const steps = ["Creation Method", "Objective", "Campaign Setup", "Plan & Commitment", "Ad Group Setup", "Ad Creation", "Review & Launch"];
@@ -19,11 +20,87 @@ const methods = [
   { id: "template", label: "Use template", desc: "Start with a proven template for your objective." },
 ];
 
+type BudgetTier = { id: number; name: string; min_daily_budget: number | string; max_daily_budget: number | string | null; recommendation: string | null; features: unknown };
+type Placement = { id: string; key: string; name: string; description: string | null; cpm_cents: number | null };
+
 export default function CreateCampaignPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [method, setMethod] = useState("");
   const [objective, setObjective] = useState("");
   const [subObjective, setSubObjective] = useState("");
+  const [name, setName] = useState("");
+  const [specialCategory, setSpecialCategory] = useState("");
+  const [tiers, setTiers] = useState<BudgetTier[]>([]);
+  const [planId, setPlanId] = useState<number | null>(null);
+  const [commitment, setCommitment] = useState("Daily");
+  const [budgetAmount, setBudgetAmount] = useState("");
+  const [groupName, setGroupName] = useState("");
+  const [language, setLanguage] = useState("");
+  const [placements, setPlacements] = useState<Placement[]>([]);
+  const [pickedPlacements, setPickedPlacements] = useState<Set<string>>(new Set());
+  const [adName, setAdName] = useState("");
+  const [cta, setCta] = useState("Learn More");
+  const [destUrl, setDestUrl] = useState("");
+  const [estimate, setEstimate] = useState<{ reach: string; clicks: string; cpm: string; likelihood?: number }>({ reach: "—", clicks: "—", cpm: "—" });
+  const [submitNote, setSubmitNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/ads/budget-tiers").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.tiers) setTiers(d.tiers); }).catch(() => {});
+    fetch("/api/ads/placements").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.placements) setPlacements(d.placements); else if (Array.isArray(d)) setPlacements(d); }).catch(() => {});
+  }, []);
+
+  const budgetNum = Number(budgetAmount || 0);
+  useEffect(() => {
+    if (step < 3 || !(budgetNum > 0) || pickedPlacements.size === 0) return;
+    const t = setTimeout(() => {
+      fetch("/api/ads/estimates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget: budgetNum, days: commitment === "Weekly" ? 7 : 30, placement_keys: [...pickedPlacements] }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const e = d?.estimate; if (!e) return;
+          const mid = Number(e.impressions?.mid ?? 0);
+          const fmt = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1) + "M" : n >= 1_000 ? (n / 1_000).toFixed(1) + "K" : String(n));
+          const lik = e.delivery_likelihood != null ? (Number(e.delivery_likelihood) <= 1 ? Math.round(Number(e.delivery_likelihood) * 100) : Math.round(Number(e.delivery_likelihood))) : undefined;
+          setEstimate({ reach: "~" + fmt(mid), clicks: "~" + Number(e.clicks ?? 0).toLocaleString("en-US"), cpm: "$" + (Number(e.avg_cpm_cents ?? 0) / 100).toFixed(2), likelihood: lik });
+        })
+        .catch(() => {});
+    }, 400);
+    return () => clearTimeout(t);
+  }, [step, budgetNum, commitment, pickedPlacements]);
+
+  const togglePlacement = (key: string) => {
+    const n = new Set(pickedPlacements);
+    if (n.has(key)) n.delete(key); else n.add(key);
+    setPickedPlacements(n);
+  };
+
+  const submit = (publish: boolean) => {
+    setSubmitNote("");
+    if (!name.trim()) { setSubmitNote("Give the campaign a name first (step 3)."); setStep(2); return; }
+    setSubmitting(true);
+    const centsTotal = Math.round(budgetNum * 100);
+    const body: Record<string, unknown> = {
+      name: name.trim(),
+      special_category: specialCategory || null,
+      group_name: groupName.trim() || "Group 1",
+      placements: [...pickedPlacements],
+    };
+    if (language.trim()) body.targeting = { language_codes: [language.trim()] };
+    if (commitment === "Daily") body.daily_budget_cents = centsTotal;
+    else if (commitment === "Monthly") body.lifetime_budget_cents = centsTotal;
+    else { body.lifetime_budget_cents = centsTotal; body.ends_at = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(); }
+    fetch("/api/ads/campaigns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "create_failed"); return d; })
+      .then(async (d) => {
+        const cid = d.campaign?.id ?? d.campaign_id ?? d.id;
+        if (publish && cid) {
+          await fetch(`/api/ads/campaigns/${cid}/launch`, { method: "POST" }).catch(() => {});
+        }
+        router.push(cid ? `/ads/campaigns/${cid}` : "/ads/campaigns");
+      })
+      .catch((e) => { setSubmitNote("Couldn't create the campaign: " + String(e?.message || "unknown error")); setSubmitting(false); });
+  };
 
   return (
     <div>
@@ -88,15 +165,15 @@ export default function CreateCampaignPage() {
           {step === 2 && (
             <div className="max-w-xl space-y-5">
               <FormField label="Campaign name">
-                <input type="text" placeholder="e.g. Summer Launch 2026" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Summer Launch 2026" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
               </FormField>
               <FormField label="Special ad category" description="Required for ads about credit, employment, housing, or social issues.">
-                <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
-                  <option>None</option>
-                  <option>Credit</option>
-                  <option>Employment</option>
-                  <option>Housing</option>
-                  <option>Social Issues</option>
+                <select value={specialCategory} onChange={(e) => setSpecialCategory(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
+                  <option value="">None</option>
+                  <option value="credit">Credit</option>
+                  <option value="employment">Employment</option>
+                  <option value="housing">Housing</option>
+                  <option value="social_issues">Social Issues</option>
                 </select>
               </FormField>
               <FormField label="Split test" description="Run an A/B test on this campaign.">
@@ -110,10 +187,14 @@ export default function CreateCampaignPage() {
             <div className="max-w-xl space-y-5">
               <h2 className="text-lg font-semibold text-neutral-900">Select your plan</h2>
               <div className="grid grid-cols-2 gap-4">
-                {["Social Scroll — Medium", "Music Stream — Medium", "Social Scroll — Large", "Music Stream — Large"].map((plan) => (
-                  <div key={plan} className="rounded-xl border border-neutral-200 p-5">
-                    <h3 className="text-sm font-semibold text-neutral-900">{plan}</h3>
-                    <p className="mt-1 text-xs text-neutral-500">Flat-rate plan with optimized delivery</p>
+                {tiers.length === 0 && <p className="text-sm text-neutral-500">Loading plans…</p>}
+                {tiers.map((t) => (
+                  <div key={t.id} onClick={() => setPlanId(t.id)} className={`cursor-pointer rounded-xl border p-5 ${planId === t.id ? "border-neutral-900" : "border-neutral-200"}`}>
+                    <h3 className="text-sm font-semibold text-neutral-900">{t.name}</h3>
+                    <p className="mt-1 text-xs text-neutral-500">
+                      ${Number(t.min_daily_budget).toLocaleString("en-US")}{t.max_daily_budget != null ? " – $" + Number(t.max_daily_budget).toLocaleString("en-US") : "+"} / day
+                      {t.recommendation ? " · " + t.recommendation : ""}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -124,14 +205,14 @@ export default function CreateCampaignPage() {
                 </select>
               </FormField>
               <FormField label="Commitment">
-                <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
+                <select value={commitment} onChange={(e) => setCommitment(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
                   <option>Daily</option>
                   <option>Weekly</option>
                   <option>Monthly</option>
                 </select>
               </FormField>
               <FormField label="Budget amount">
-                <input type="number" placeholder="0.00" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                <input type="number" value={budgetAmount} onChange={(e) => setBudgetAmount(e.target.value)} placeholder="0.00" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
               </FormField>
               <FormField label="Delivery type">
                 <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
@@ -147,7 +228,7 @@ export default function CreateCampaignPage() {
           {step === 4 && (
             <div className="space-y-6">
               <FormField label="Ad group name">
-                <input type="text" placeholder="e.g. AG — Summer Launch" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                <input type="text" value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. AG — Summer Launch" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
               </FormField>
               <div className="rounded-xl border border-neutral-100 bg-white p-5 space-y-5">
                 <h3 className="text-sm font-semibold text-neutral-900">Audience</h3>
@@ -165,16 +246,17 @@ export default function CreateCampaignPage() {
                   </select>
                 </FormField>
                 <FormField label="Language">
-                  <input type="text" placeholder="English" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                  <input type="text" value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="English" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
                 </FormField>
               </div>
               <div className="rounded-xl border border-neutral-100 bg-white p-5 space-y-5">
                 <h3 className="text-sm font-semibold text-neutral-900">Placements</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  {["Automatic (recommended)", "In-Feed Audio", "In-Feed Video", "Top Feed", "Search Ads", "Catalog Ads"].map((p) => (
-                    <label key={p} className="flex items-center gap-2 text-sm text-neutral-700">
-                      <input type="checkbox" className="h-4 w-4 rounded border-neutral-300" defaultChecked={p === "Automatic (recommended)"} />
-                      {p}
+                  {placements.length === 0 && <p className="text-sm text-neutral-500">Loading placements… (none selected = automatic)</p>}
+                  {placements.map((p) => (
+                    <label key={p.key} className="flex items-center gap-2 text-sm text-neutral-700">
+                      <input type="checkbox" className="h-4 w-4 rounded border-neutral-300" checked={pickedPlacements.has(p.key)} onChange={() => togglePlacement(p.key)} />
+                      {p.name}
                     </label>
                   ))}
                 </div>
@@ -207,7 +289,7 @@ export default function CreateCampaignPage() {
               </div>
               <div className="flex-1 space-y-5">
                 <FormField label="Ad name">
-                  <input type="text" placeholder="e.g. Summer Audio Ad 1" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                  <input type="text" value={adName} onChange={(e) => setAdName(e.target.value)} placeholder="e.g. Summer Audio Ad 1" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
                 </FormField>
                 <FormField label="Audio upload">
                   <div className="rounded-lg border-2 border-dashed border-neutral-200 p-8 text-center text-sm text-neutral-400">
@@ -220,12 +302,12 @@ export default function CreateCampaignPage() {
                   </div>
                 </FormField>
                 <FormField label="CTA">
-                  <select className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
+                  <select value={cta} onChange={(e) => setCta(e.target.value)} className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
                     <option>Learn More</option><option>Shop Now</option><option>Sign Up</option><option>Listen Now</option><option>Download</option>
                   </select>
                 </FormField>
                 <FormField label="Destination URL">
-                  <input type="url" placeholder="https://" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
+                  <input type="url" value={destUrl} onChange={(e) => setDestUrl(e.target.value)} placeholder="https://" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none" />
                 </FormField>
               </div>
               <div className="w-72 rounded-xl border border-neutral-100 bg-white p-4">
@@ -242,18 +324,18 @@ export default function CreateCampaignPage() {
                 <h2 className="text-lg font-semibold text-neutral-900">Review your campaign</h2>
                 <div className="rounded-xl border border-neutral-100 bg-white p-5 space-y-3 text-sm">
                   <div className="flex justify-between"><span className="text-neutral-500">Objective</span><span className="font-medium text-neutral-900">{subObjective || "—"}</span></div>
-                  <div className="flex justify-between"><span className="text-neutral-500">Campaign name</span><span className="font-medium text-neutral-900">—</span></div>
-                  <div className="flex justify-between"><span className="text-neutral-500">Plan</span><span className="font-medium text-neutral-900">—</span></div>
-                  <div className="flex justify-between"><span className="text-neutral-500">Budget</span><span className="font-medium text-neutral-900">—</span></div>
+                  <div className="flex justify-between"><span className="text-neutral-500">Campaign name</span><span className="font-medium text-neutral-900">{name || "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-neutral-500">Plan</span><span className="font-medium text-neutral-900">{tiers.find((t) => t.id === planId)?.name ?? "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-neutral-500">Budget</span><span className="font-medium text-neutral-900">{budgetAmount ? "$" + budgetAmount + " · " + commitment : "—"}</span></div>
                   <div className="flex justify-between"><span className="text-neutral-500">Delivery type</span><span className="font-medium text-neutral-900">Standard</span></div>
                 </div>
               </div>
               <div className="w-72 space-y-4">
                 <EstimatePanel estimates={[
-                  { label: "Estimated reach", value: "~45K" },
-                  { label: "Estimated clicks", value: "~560" },
-                  { label: "Estimated CPM", value: "$8.20" },
-                ]} deliveryLikelihood={78} />
+                  { label: "Estimated reach", value: estimate.reach },
+                  { label: "Estimated clicks", value: estimate.clicks },
+                  { label: "Estimated CPM", value: estimate.cpm },
+                ]} deliveryLikelihood={estimate.likelihood} />
                 <PolicyPanel issues={[]} />
               </div>
             </div>
@@ -264,13 +346,15 @@ export default function CreateCampaignPage() {
         {step >= 3 && step < 6 && (
           <div className="w-72 shrink-0 space-y-4">
             <EstimatePanel estimates={[
-              { label: "Estimated reach", value: "~45K" },
-              { label: "Estimated clicks", value: "~560" },
-              { label: "Estimated CPM", value: "$8.20" },
-            ]} deliveryLikelihood={78} />
+              { label: "Estimated reach", value: estimate.reach },
+              { label: "Estimated clicks", value: estimate.clicks },
+              { label: "Estimated CPM", value: estimate.cpm },
+            ]} deliveryLikelihood={estimate.likelihood} />
           </div>
         )}
       </div>
+
+      {submitNote && <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{submitNote}</div>}
 
       {/* Footer actions */}
       <div className="mt-8 flex items-center justify-between border-t border-neutral-200 pt-4">
@@ -278,11 +362,11 @@ export default function CreateCampaignPage() {
           Back
         </button>
         <div className="flex gap-3">
-          <Button variant="secondary">Save Draft</Button>
+          <Button variant="secondary" onClick={() => submit(false)} disabled={submitting}>Save Draft</Button>
           {step < 6 ? (
             <Button onClick={() => setStep(step + 1)}>Continue</Button>
           ) : (
-            <Button>Publish Campaign</Button>
+            <Button onClick={() => submit(true)} disabled={submitting}>Publish Campaign</Button>
           )}
         </div>
       </div>
