@@ -25,6 +25,30 @@ export async function GET(
     ]);
     return NextResponse.json({ data: { ...intelligence, lifecycle } });
   } catch (e: any) {
+    // A missing source table (crm_appointments, crm_unsigned_documents and
+    // crm_pet_vaccinations are not provisioned in this database yet) is an
+    // unwired input, not a crash. Answer with a named 503 so the UI can say
+    // plainly that this part isn't wired yet — metrics are never fabricated
+    // over the gap, and a bare 500 hides the distinction.
+    const missing = missingRelation(e);
+    if (missing) {
+      return NextResponse.json(
+        {
+          error: "metrics_unavailable",
+          missing_table: missing,
+          detail: `The ${missing} table is not provisioned in this database yet.`,
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json({ error: e?.message || "Failed to compute metrics" }, { status: 500 });
   }
+}
+
+/** The relation named by a Postgres undefined-table error (42P01), if any. */
+function missingRelation(e: any): string | null {
+  const msg = String(e?.message || "");
+  if (e?.code !== "42P01" && !/does not exist/.test(msg)) return null;
+  const m = msg.match(/relation "([^"]+)" does not exist/);
+  return m ? m[1] : "unknown";
 }
