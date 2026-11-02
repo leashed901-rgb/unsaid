@@ -330,7 +330,7 @@ export default function CollectionBuilderClient() {
               <Label htmlFor="col-name">Collection name</Label>
               <Input
                 id="col-name"
-                placeholder="e.g. Kim Score"
+                placeholder="e.g. KIN Score"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />

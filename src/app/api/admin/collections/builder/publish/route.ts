@@ -12,7 +12,7 @@ const PLATFORM_TENANT_ID = getTenantId();
 /**
  * POST /api/admin/collections/builder/publish
  * Body: {
- *   name: string;               // e.g. "Kim Score"
+ *   name: string;               // e.g. "KIN Score"
  *   framing_copy?: string;
  *   type?: string;              // default "theme"
  *   designIds: string[];        // designs to include
