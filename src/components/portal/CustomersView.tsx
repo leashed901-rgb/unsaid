@@ -275,11 +275,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     city: 'Memphis',
     state: 'TN',
     postalCode: '38141',
-    petName: '',
-    petBreed: 'Yorkshire Terrier',
-    petWeight: '12 lbs',
-    petGender: 'Male',
-    petNotes: '',
   });
 
   const fetchLiveCustomers = () => {
@@ -569,25 +564,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       const data = await res.json();
       const custId = data?.customer?.id || `cust-db-${Date.now()}`;
 
-      // If pet name was entered, persist to /api/dogs
-      let dogPhoto = '';
-      if (newCustForm.petName.trim()) {
-        const dogRes = await fetch('/api/dogs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerId: custId,
-            name: newCustForm.petName.trim(),
-            breed: newCustForm.petBreed.trim() || 'Mixed Breed',
-            weight: newCustForm.petWeight,
-            sex: newCustForm.petGender,
-            notes: newCustForm.petNotes,
-          }),
-        });
-        const dogData = await dogRes.json();
-        if (dogData?.photoUrl) dogPhoto = dogData.photoUrl;
-      }
-
       const createdRecord: ExtendedCustomerRecord = {
         id: custId,
         name: `${newCustForm.firstName} ${newCustForm.lastName}`.trim(),
@@ -595,18 +571,10 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         email: newCustForm.email.trim(),
         phone: newCustForm.phone.trim() || '—',
         address: `${newCustForm.address.trim()}, ${newCustForm.city.trim()}, ${newCustForm.state.trim()} ${newCustForm.postalCode.trim()}`,
-        pets: newCustForm.petName.trim() ? [`${newCustForm.petName.trim()} (${newCustForm.petBreed.trim() || 'Dog'})`] : ['No pets registered'],
-        petCount: newCustForm.petName.trim() ? 1 : 0,
-        petPhotos: [dogPhoto],
-        petDetails: newCustForm.petName.trim() ? [{
-          id: `dog-${Date.now()}`,
-          name: newCustForm.petName.trim(),
-          breed: newCustForm.petBreed.trim(),
-          weight: newCustForm.petWeight,
-          sex: newCustForm.petGender,
-          photoUrl: dogPhoto,
-          specialHandling: newCustForm.petNotes,
-        }] : [],
+        pets: [],
+        petCount: 0,
+        petPhotos: [],
+        petDetails: [],
         lastVisit: 'No visits yet',
         totalSpent: 0,
         lifetimeValue: 0,
@@ -623,7 +591,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       setSelectedCustomerForRail(createdRecord);
       setIsRailOpen(true);
       setIsNewCustomerModalOpen(false);
-      showToast(`✓ Customer ${createdRecord.name} & pet saved to Supabase!`);
+      showToast(`✓ Customer ${createdRecord.name} saved to Supabase!`);
       setNewCustForm({
         firstName: '',
         lastName: '',
@@ -633,11 +601,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         city: 'Memphis',
         state: 'TN',
         postalCode: '38141',
-        petName: '',
-        petBreed: 'Yorkshire Terrier',
-        petWeight: '12 lbs',
-        petGender: 'Male',
-        petNotes: '',
       });
     } catch (err: any) {
       showToast(`Error saving customer: ${err.message}`);
@@ -2020,72 +1983,6 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                     onChange={(e) => setNewCustForm({ ...newCustForm, city: e.target.value })}
                     placeholder="Memphis, TN"
                     className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                  />
-                </div>
-              </div>
-
-              {/* Pet Details Section */}
-              <div className="p-4 bg-card border border-border space-y-3 mt-3">
-                <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wider text-foreground text-[13px]">
-                  <PawPrint className="w-4 h-4 text-foreground" />
-                  <span>Pet Information (Optional)</span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Pet Name</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petName}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petName: e.target.value })}
-                      placeholder="e.g. Randy"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Breed</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petBreed}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petBreed: e.target.value })}
-                      placeholder="e.g. Yorkshire Terrier"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Weight</label>
-                    <input
-                      type="text"
-                      value={newCustForm.petWeight}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petWeight: e.target.value })}
-                      placeholder="e.g. 12 lbs"
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Gender</label>
-                    <select
-                      value={newCustForm.petGender}
-                      onChange={(e) => setNewCustForm({ ...newCustForm, petGender: e.target.value })}
-                      className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground font-semibold uppercase tracking-wider"
-                    >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-medium uppercase tracking-wider text-muted-foreground mb-1">Grooming Notes & Special Handling</label>
-                  <textarea
-                    rows={2}
-                    value={newCustForm.petNotes}
-                    onChange={(e) => setNewCustForm({ ...newCustForm, petNotes: e.target.value })}
-                    placeholder="Sensitive skin, gentle on paws, favorite treats..."
-                    className="w-full px-3 py-2 bg-card border border-border focus:outline-none focus:ring-1 focus:ring-black text-foreground placeholder-neutral-400"
                   />
                 </div>
               </div>
