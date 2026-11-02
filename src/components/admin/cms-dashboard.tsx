@@ -21,44 +21,42 @@ type BlockSummary = {
 };
 
 const CMS_SECTIONS = [
-  { label: "Content Blocks", desc: "Create and manage reusable content components", href: "/admin/website/cms?view=blocks", icon: Layout, color: "var(--primary)" },
-  { label: "Content Blocks JSON Schema", desc: "Schema definitions, node types, field validation", href: "/admin/website/cms?view=block-schemas", icon: FileText, color: "var(--primary)" },
-  { label: "Content Blocks Slot Catalog", desc: "Slot definitions, placement rules, allowed components", href: "/admin/website/cms?view=slot-catalog", icon: Layout, color: "var(--primary)" },
-  { label: "Component Prop Validators", desc: "Storefront contracts, Zod schemas, prop validation", href: "/admin/website/cms?view=prop-validators", icon: Shield, color: "var(--primary)" },
-  { label: "Pages & Routes", desc: "Page definitions, SEO config, layout templates", href: "/admin/website/cms?view=pages", icon: FileText, color: "var(--primary)" },
-  { label: "Storefront Engine & Canonical SEO", desc: "Rendering engine, canonical URLs, JSON-LD, robots.txt", href: "/admin/website/cms?view=storefront-engine", icon: Globe, color: "var(--primary)" },
-  { label: "Storefront Preview", desc: "Live storefront preview with CMS content", href: "/admin/website/cms?view=storefront-preview", icon: Layout, color: "var(--primary)" },
-  { label: "Storefront Menus & Navigation", desc: "Header menus, mega menu builder, mobile drawer", href: "/admin/website/cms?view=nav", icon: Navigation, color: "var(--primary)" },
-  { label: "Mega Menu Builder", desc: "Header mega menu columns, slots, featured content", href: "/admin/website/cms?view=mega-menu-builder", icon: Navigation, color: "var(--primary)" },
-  { label: "Footer Columns & Utility Nav", desc: "Footer column builder, utility navigation links", href: "/admin/website/cms?view=footer-builder", icon: Navigation, color: "var(--primary)" },
-  { label: "Mobile App Drawer & Slide-out", desc: "Mobile navigation drawer, slide-out menu config", href: "/admin/website/cms?view=mobile-drawer", icon: Navigation, color: "var(--primary)" },
-  { label: "Media Library & CDN Optimizer", desc: "Images, CDN optimization, responsive profiles", href: "/admin/website/cms?view=media", icon: Image, color: "var(--primary)" },
-  { label: "Media Taxonomy & CDN Storage", desc: "Media categories, tags, CDN storage profiles", href: "/admin/website/cms?view=media-taxonomy", icon: Tag, color: "var(--primary)" },
-  { label: "Edge Image Optimization", desc: "Responsive CDN profiles, format conversion, lazy load", href: "/admin/website/cms?view=edge-optimization", icon: Image, color: "var(--primary)" },
-  { label: "Global Copy & Design Tokens", desc: "Colors, typography, spacing, translatable copy", href: "/admin/website/cms?view=tokens", icon: Palette, color: "var(--primary)" },
-  { label: "Global Copy Editor", desc: "Translatable strings, context, status management", href: "/admin/website/cms?view=copy", icon: Globe, color: "var(--primary)" },
-  { label: "Locale Translation Sync", desc: "Translation confidence, worker status, sync engine", href: "/admin/website/cms?view=locale-sync", icon: Globe, color: "var(--primary)" },
-  { label: "Regional Locales & Currency", desc: "Locale matrix, currency exchange, Geo-IP simulation", href: "/admin/website/cms?view=locales", icon: Globe, color: "var(--primary)" },
-  { label: "Discount Offers", desc: "Promo codes, offer types, usage limits, scheduling", href: "/admin/website/cms?view=offers", icon: Percent, color: "var(--primary)" },
-  { label: "Volume Tier Matrix & Bundle Rules", desc: "Quantity-based pricing, bundle discounts, tier calculator", href: "/admin/website/cms?view=volume-tiers", icon: Percent, color: "var(--primary)" },
-  { label: "Cart Threshold & Progress Engine", desc: "Free shipping bars, tiered progress, reward engine", href: "/admin/website/cms?view=thresholds", icon: ShoppingCart, color: "var(--primary)" },
-  { label: "Banners & Announcement Bars", desc: "Banner management, announcement bars, modal config", href: "/admin/website/cms?view=banners", icon: Layout, color: "var(--primary)" },
-  { label: "Campaign Scheduling", desc: "Campaign calendar, deployment timeline, scheduling", href: "/admin/website/cms?view=campaigns", icon: Calendar, color: "var(--primary)" },
-  { label: "Audience Targeting & Segments", desc: "Segmentation rules, trigger logic, audience builder", href: "/admin/website/cms?view=audience", icon: Tag, color: "var(--primary)" },
-  { label: "Funnel Conversion & Telemetry", desc: "Browse-to-confirmation sequence, drop-off analytics", href: "/admin/website/cms?view=funnel", icon: BarChart3, color: "var(--primary)" },
-  { label: "Storefront Analytics & Heatmap", desc: "Component heatmap, impressions, clicks, conversion", href: "/admin/website/cms?view=analytics", icon: BarChart3, color: "var(--primary)" },
-  { label: "Core Web Vitals & Performance", desc: "LCP, CLS, INP benchmarks, payload budget, diagnostics", href: "/admin/website/cms?view=web-vitals", icon: BarChart3, color: "var(--primary)" },
-  { label: "Version Revisions & Rollback", desc: "Revision history, rollback studio, environment diff", href: "/admin/website/cms?view=versions", icon: GitBranch, color: "var(--primary)" },
-  { label: "Audit History & Security", desc: "Security stream, change history, action log", href: "/admin/website/cms?view=audit", icon: Shield, color: "var(--primary)" },
-  { label: "Fallback Pages & Error Handling", desc: "404/500 config, error page templates, redirect rules", href: "/admin/website/cms?view=fallback-pages", icon: Shield, color: "var(--primary)" },
-  { label: "URL Redirects", desc: "301/302/307/308 redirects, active management", href: "/admin/website/cms?view=redirects", icon: ArrowRight, color: "var(--primary)" },
-  { label: "Integrations & API Keys", desc: "Webhook gateways, API key management, provider config", href: "/admin/website/cms?view=integrations", icon: Settings, color: "var(--primary)" },
-  { label: "Website Settings", desc: "Brand, SEO defaults, GTM, CSP, maintenance mode", href: "/admin/website/cms?view=settings", icon: Settings, color: "var(--primary)" },
+  { label: "Content Blocks", desc: "Create and manage reusable content components", href: "/admin/website/cms/blocks", icon: Layout, color: "var(--primary)" },
+  { label: "Content Blocks JSON Schema", desc: "Schema definitions, node types, field validation", href: "/admin/website/cms/block-schemas", icon: FileText, color: "var(--primary)" },
+  { label: "Content Blocks Slot Catalog", desc: "Slot definitions, placement rules, allowed components", href: "/admin/website/cms/slot-catalog", icon: Layout, color: "var(--primary)" },
+  { label: "Component Prop Validators", desc: "Storefront contracts, Zod schemas, prop validation", href: "/admin/website/cms/prop-validators", icon: Shield, color: "var(--primary)" },
+  { label: "Pages & Routes", desc: "Page definitions, SEO config, layout templates", href: "/admin/website/cms/pages", icon: FileText, color: "var(--primary)" },
+  { label: "Storefront Engine & Canonical SEO", desc: "Rendering engine, canonical URLs, JSON-LD, robots.txt", href: "/admin/website/cms/storefront-engine", icon: Globe, color: "var(--primary)" },
+  { label: "Storefront Preview", desc: "Live storefront preview with CMS content", href: "/admin/website/cms/storefront-preview", icon: Layout, color: "var(--primary)" },
+  { label: "Storefront Menus & Navigation", desc: "Header menus, mega menu builder, mobile drawer", href: "/admin/website/cms/nav", icon: Navigation, color: "var(--primary)" },
+  { label: "Mega Menu Builder", desc: "Header mega menu columns, slots, featured content", href: "/admin/website/cms/mega-menu-builder", icon: Navigation, color: "var(--primary)" },
+  { label: "Footer Columns & Utility Nav", desc: "Footer column builder, utility navigation links", href: "/admin/website/cms/footer-builder", icon: Navigation, color: "var(--primary)" },
+  { label: "Mobile App Drawer & Slide-out", desc: "Mobile navigation drawer, slide-out menu config", href: "/admin/website/cms/mobile-drawer", icon: Navigation, color: "var(--primary)" },
+  { label: "Media Library & CDN Optimizer", desc: "Images, CDN optimization, responsive profiles", href: "/admin/website/cms/media", icon: Image, color: "var(--primary)" },
+  { label: "Media Taxonomy & CDN Storage", desc: "Media categories, tags, CDN storage profiles", href: "/admin/website/cms/media-taxonomy", icon: Tag, color: "var(--primary)" },
+  { label: "Edge Image Optimization", desc: "Responsive CDN profiles, format conversion, lazy load", href: "/admin/website/cms/edge-optimization", icon: Image, color: "var(--primary)" },
+  { label: "Global Copy & Design Tokens", desc: "Colors, typography, spacing, translatable copy", href: "/admin/website/cms/tokens", icon: Palette, color: "var(--primary)" },
+  { label: "Global Copy Editor", desc: "Translatable strings, context, status management", href: "/admin/website/cms/copy", icon: Globe, color: "var(--primary)" },
+  { label: "Locale Translation Sync", desc: "Translation confidence, worker status, sync engine", href: "/admin/website/cms/locale-sync", icon: Globe, color: "var(--primary)" },
+  { label: "Regional Locales & Currency", desc: "Locale matrix, currency exchange, Geo-IP simulation", href: "/admin/website/cms/locales", icon: Globe, color: "var(--primary)" },
+  { label: "Discount Offers", desc: "Promo codes, offer types, usage limits, scheduling", href: "/admin/website/cms/offers", icon: Percent, color: "var(--primary)" },
+  { label: "Volume Tier Matrix & Bundle Rules", desc: "Quantity-based pricing, bundle discounts, tier calculator", href: "/admin/website/cms/volume-tiers", icon: Percent, color: "var(--primary)" },
+  { label: "Cart Threshold & Progress Engine", desc: "Free shipping bars, tiered progress, reward engine", href: "/admin/website/cms/thresholds", icon: ShoppingCart, color: "var(--primary)" },
+  { label: "Banners & Announcement Bars", desc: "Banner management, announcement bars, modal config", href: "/admin/website/cms/banners", icon: Layout, color: "var(--primary)" },
+  { label: "Campaign Scheduling", desc: "Campaign calendar, deployment timeline, scheduling", href: "/admin/website/cms/campaigns", icon: Calendar, color: "var(--primary)" },
+  { label: "Audience Targeting & Segments", desc: "Segmentation rules, trigger logic, audience builder", href: "/admin/website/cms/audience", icon: Tag, color: "var(--primary)" },
+  { label: "Funnel Conversion & Telemetry", desc: "Browse-to-confirmation sequence, drop-off analytics", href: "/admin/website/cms/funnel", icon: BarChart3, color: "var(--primary)" },
+  { label: "Storefront Analytics & Heatmap", desc: "Component heatmap, impressions, clicks, conversion", href: "/admin/website/cms/analytics", icon: BarChart3, color: "var(--primary)" },
+  { label: "Core Web Vitals & Performance", desc: "LCP, CLS, INP benchmarks, payload budget, diagnostics", href: "/admin/website/cms/web-vitals", icon: BarChart3, color: "var(--primary)" },
+  { label: "Version Revisions & Rollback", desc: "Revision history, rollback studio, environment diff", href: "/admin/website/cms/versions", icon: GitBranch, color: "var(--primary)" },
+  { label: "Audit History & Security", desc: "Security stream, change history, action log", href: "/admin/website/cms/audit", icon: Shield, color: "var(--primary)" },
+  { label: "Fallback Pages & Error Handling", desc: "404/500 config, error page templates, redirect rules", href: "/admin/website/cms/fallback-pages", icon: Shield, color: "var(--primary)" },
+  { label: "URL Redirects", desc: "301/302/307/308 redirects, active management", href: "/admin/website/cms/redirects", icon: ArrowRight, color: "var(--primary)" },
+  { label: "Integrations & API Keys", desc: "Webhook gateways, API key management, provider config", href: "/admin/website/cms/integrations", icon: Settings, color: "var(--primary)" },
+  { label: "Website Settings", desc: "Brand, SEO defaults, GTM, CSP, maintenance mode", href: "/admin/website/cms/settings", icon: Settings, color: "var(--primary)" },
 ];
 
 export function CmsDashboard() {
-  const searchParams = useSearchParams();
-  const view = searchParams.get("view");
   const [blocks, setBlocks] = useState<BlockSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -69,42 +67,6 @@ export function CmsDashboard() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-
-  // View switching — render the appropriate section based on ?view=
-  // All 33 CMS pages are wired here
-  if (view === "blocks") return <ContentBlocksEditor />;
-  if (view === "nav") return <NavigationEditor />;
-  if (view === "media") return <MediaLibraryView />;
-  if (view === "settings") return <WebsiteSettingsView />;
-  if (view === "offers") return <OffersView />;
-  if (view === "tokens") return <DesignTokenEditor />;
-  if (view === "copy") return <GlobalCopyEditor />;
-  if (view === "redirects") return <RedirectsView />;
-  if (view === "audit") return <AuditLogView />;
-  if (view === "campaigns") return <CampaignsView />;
-  if (view === "pages") return <PagesView />;
-  if (view === "thresholds") return <div style={{ padding: 28 }}><h2>Cart Threshold &amp; Tiered Progress Engine</h2><p style={{ color: "var(--muted-foreground)" }}>Coming soon</p></div>;
-  if (view === "versions") return <div style={{ padding: 28 }}><h2>Version Revisions &amp; Rollback Studio</h2><p style={{ color: "var(--muted-foreground)" }}>Coming soon</p></div>;
-  // The 19 previously-missing pages
-  if (view === "audience") return <AudienceTargetingView />;
-  if (view === "banners") return <BannersView />;
-  if (view === "web-vitals") return <WebVitalsView />;
-  if (view === "edge-optimization") return <EdgeOptimizationView />;
-  if (view === "funnel") return <FunnelView />;
-  if (view === "integrations") return <IntegrationsView />;
-  if (view === "mobile-drawer") return <MobileDrawerView />;
-  if (view === "locales") return <LocalesView />;
-  if (view === "storefront-engine") return <StorefrontEngineView />;
-  if (view === "prop-validators") return <PropValidatorsView />;
-  if (view === "block-schemas") return <BlockSchemasView />;
-  if (view === "slot-catalog") return <SlotCatalogView />;
-  if (view === "footer-builder") return <FooterBuilderView />;
-  if (view === "volume-tiers") return <VolumeTiersView />;
-  if (view === "fallback-pages") return <FallbackPagesView />;
-  if (view === "locale-sync") return <LocaleSyncView />;
-  if (view === "media-taxonomy") return <MediaTaxonomyView />;
-  if (view === "mega-menu-builder") return <MegaMenuBuilderView />;
-  if (view === "storefront-preview") return <StorefrontPreviewView />;
 
   const published = blocks.length;
   const recentBlocks = blocks.slice(0, 5);
@@ -128,9 +90,9 @@ export function CmsDashboard() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, borderBottom: "1px solid var(--border)" }}>
         {[
           { label: "Published Blocks", value: published, sub: "live on storefront" },
-          { label: "CMS Sections", value: 33, sub: "management areas" },
-          { label: "DB Tables", value: 25, sub: "content model" },
-          { label: "Locales", value: 1, sub: "en-US (default)" },
+          { label: "CMS Sections", value: CMS_SECTIONS.length, sub: "pages in the CMS sidebar" },
+          { label: "Block Types", value: new Set(blocks.map((b) => b.component_type)).size, sub: "in use on published blocks" },
+          { label: "Last Published", value: blocks.length ? new Date(Math.max(...blocks.map((b) => new Date(b.updated_at).getTime()))).toLocaleDateString() : "—", sub: "most recent block update" },
         ].map((stat, i) => (
           <div key={i} style={{ padding: "20px 24px", borderRight: i < 3 ? "1px solid var(--border)" : "none" }}>
             <div style={{ fontSize: 28, fontWeight: 800, color: "var(--primary)", letterSpacing: "-.03em" }}>{stat.value}</div>
@@ -138,47 +100,6 @@ export function CmsDashboard() {
             <div style={{ fontSize: 10, color: "var(--muted-foreground)", marginTop: 2 }}>{stat.sub}</div>
           </div>
         ))}
-      </div>
-
-      {/* Section grid */}
-      <div style={{ padding: "28px 32px" }}>
-        <h2 style={{ fontSize: 14, fontWeight: 700, margin: "0 0 16px", color: "var(--foreground)", letterSpacing: "-.01em" }}>
-          Management Areas
-        </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 12 }}>
-          {CMS_SECTIONS.map((section) => {
-            const Icon = section.icon;
-            return (
-              <Link
-                key={section.label}
-                href={section.href}
-                style={{
-                  display: "flex", gap: 14, padding: "18px 20px",
-                  border: "1px solid var(--border)", borderRadius: 12,
-                  background: "var(--card)", transition: "border-color .15s, box-shadow .15s",
-                  textDecoration: "none",
-                }}
-                className="adm-card-hover"
-              >
-                <div style={{
-                  width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-                  background: "var(--accent)", color: "var(--primary)",
-                  display: "grid", placeItems: "center",
-                }}>
-                  <Icon size={18} />
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-.01em" }}>
-                    {section.label}
-                  </div>
-                  <div style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 3, lineHeight: 1.4 }}>
-                    {section.desc}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
       </div>
 
       {/* Recent blocks */}
