@@ -1,32 +1,49 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [lib, setLib] = useState<any[]>([]);
+  const [picked, setPicked] = useState("");
+  useEffect(() => {
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] }))
+      .then((d) => { const list = (d.creatives ?? []).filter((x: any) => x.type === "audio"); setLib(list); if (list[0]) setPicked(String(list[0].id)); })
+      .catch(() => {});
+  }, []);
+  const c = lib.find((x) => String(x.id) === picked);
   return (
-    <div>
-      <PageHeader title="Preview" description="Manage and configure preview." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Creatives", href: "/ads/src/app/ads/creatives" }, { label: "Audio", href: "/ads/src/app/ads/creatives/audio" }, { label: "Preview" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Audio Preview</h1>
+        <p className="mt-1 text-sm text-neutral-500">Play an audio creative with its call-to-action and destination.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="mb-5">
+        <select value={picked} onChange={(e) => setPicked(e.target.value)} className="h-11 w-full rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none">
+          {lib.length === 0 && <option value="">No audio creatives yet</option>}
+          {lib.map((x) => (<option key={x.id} value={String(x.id)}>{x.name}</option>))}
+        </select>
+      </div>
+      {c && (
+        <div className="rounded-xl border border-neutral-100 bg-white p-6">
+          <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+            {c.type === "audio" ? (
+              <audio controls src={c.asset_url} className="w-full" />
+            ) : c.type === "video" ? (
+              <video controls src={c.asset_url} className="w-full rounded" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={c.asset_url} alt={c.name} className="mx-auto max-h-80 rounded" />
+            )}
+          </div>
+          <p className="mt-4 text-sm font-medium text-neutral-900">{c.headline || c.name}</p>
+          {c.body && <p className="mt-1 text-sm text-neutral-600">{c.body}</p>}
+          <p className="mt-3 text-sm">
+            <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white">{c.cta || "Learn More"}</span>
+            <a href={c.click_url} target="_blank" rel="noreferrer" className="ml-3 text-xs text-neutral-500 underline">{c.click_url}</a>
+          </p>
+          <p className="mt-3 text-xs text-neutral-400">Status: {c.status} · Campaign: {c.campaign_name ?? "—"}</p>
+        </div>
+      )}
     </div>
   );
 }

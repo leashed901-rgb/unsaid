@@ -1,32 +1,46 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [lib, setLib] = useState<any[]>([]);
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] }))
+      .then((d) => setLib(d.creatives ?? [])).catch(() => {});
+  }, []);
+  const hits = lib.filter((c) => (c.name + " " + (c.campaign_name ?? "") + " " + (c.headline ?? "")).toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
-      <PageHeader title="Search" description="Manage and configure search." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Creatives", href: "/ads/src/app/ads/creatives" }, { label: "Library", href: "/ads/src/app/ads/creatives/library" }, { label: "Search" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Search</h1>
+        <p className="mt-1 text-sm text-neutral-500">Search your creative library by name, campaign or headline.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search creatives…" className="mb-6 h-11 w-full rounded-lg border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none" />
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400">
+              <th className="px-4 py-3">Creative</th>
+              <th className="px-4 py-3">Campaign</th>
+              <th className="px-4 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hits.length === 0 && (
+              <tr><td colSpan={3} className="px-4 py-6 text-sm text-neutral-500">{q ? "No creatives match that search." : "No creatives yet."}</td></tr>
+            )}
+            {hits.map((c) => (
+              <tr key={c.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/creatives/library/${c.id}`} className="font-medium text-neutral-900 hover:underline">{c.name}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.campaign_name ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
