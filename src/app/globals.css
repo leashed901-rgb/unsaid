@@ -197,15 +197,18 @@
    warm gray the department cards use) so mismatched supplier photos
    (white-bg, tan-bg, scene-bg) all sit on one consistent canvas. */
 .product-row{position:relative}
-.product-row .product-grid.product-grid--scroll{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;padding:2px 0 4px}
+.product-row .product-grid.product-grid--scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;padding:2px 0 4px}
 .product-row .product-grid.product-grid--scroll::-webkit-scrollbar{display:none}
-.product-row .product-grid.product-grid--scroll .product-card{scroll-snap-align:start;flex:0 0 auto;width:calc((100% - 66px) / 4);min-width:0}
+.product-row .product-grid.product-grid--scroll .product-card{scroll-snap-align:start;flex:0 0 auto;width:calc((100% - 42px) / 4);min-width:0}
 .product-scroll-arrow{position:absolute;right:0;top:calc(50% - 18px);transform:translateY(-50%);z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid rgba(25,22,31,.16);background:#fff;color:#29242f;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(25,22,31,.14);transition:background .2s,color .2s,transform .15s,opacity .2s}
 .product-scroll-arrow:hover{background:#29242f;color:#fff}
 .product-scroll-arrow:active{transform:translateY(-50%) scale(.94)}
 .product-scroll-arrow:focus-visible{outline:2px solid #8c74bd;outline-offset:2px}
-/* Product image background matches the shop grid (#f2f0f3). */
-.product-image-wrap{background:#f2f0f3 !important}
+/* Product image background: white so white-bg supplier photos blend
+   seamlessly; mix-blend-mode:multiply makes the product fill the card
+   naturally (white backgrounds disappear into the white card). */
+.product-image-wrap{background:#fff !important}
+.product-row .product-image-wrap img{mix-blend-mode:multiply}
 @media(max-width:900px){.product-row .product-grid.product-grid--scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;scroll-snap-type:none;gap:28px 15px}.product-row .product-grid.product-grid--scroll .product-card{width:auto}.product-scroll-arrow{display:none}}
 @media(max-width:560px){.product-row .product-grid.product-grid--scroll{grid-template-columns:1fr;gap:24px}}
 
