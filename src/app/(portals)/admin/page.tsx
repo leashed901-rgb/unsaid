@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  TrendingUp, TrendingDown, Factory, CheckCircle2, TriangleAlert, Zap,
+  TrendingUp, TrendingDown, Factory, CheckCircle2, TriangleAlert,
   Gem, EyeOff, Eye, RefreshCw, SlidersHorizontal, Play, FileText,
   Receipt, DollarSign, Users, ChevronDown,
 } from 'lucide-react';
 import { ViewHeader, money, timeAgo } from '@/components/admin/ViewHeader';
+import QuickCreateRail from '@/components/admin/quick-create/QuickCreate';
 import { useSessionQuery } from '@/lib/hooks/useSessionQuery';
 import { MANIFEST } from '@/lib/admin/global-manifest';
 
@@ -15,9 +16,14 @@ import { MANIFEST } from '@/lib/admin/global-manifest';
 // Replaces the redirect-only stub: the manifest has always named /admin
 // the dashboard domain's overview route. Every figure comes from
 // /api/admin/dashboard/views (erp_orders, acct_ar_invoices,
-// acct_payouts, the queue stores) — nothing is hard-coded. Controls
-// with no backend (Customize layout prefs, the full Create index) are
-// omitted rather than faked; see notes/dashboard-view-gaps-2026-11-02.md.
+// acct_payouts, the queue stores) — nothing is hard-coded. The header
+// block (greeting + Live Vitals pill, Privacy, Refresh Nodes), the
+// five Finance domain pills, and the ⚡ Create actions rail follow the
+// owner's QUICK_ACTIONS.html: the rail's actions open dedicated
+// creation surfaces (components/admin/quick-create/) rather than
+// linking away. Controls with no backend (Customize layout prefs, the
+// Create index's "Show all") are omitted rather than faked; see
+// notes/dashboard-view-gaps-2026-11-02.md.
 
 type Vitals = {
   gmv: { total: number; last30: number; deltaPct: number | null };
@@ -47,13 +53,6 @@ const BADGE_ICON: Record<string, typeof Play> = {
   play_arrow: Play, description: FileText, receipt: Receipt,
   attach_money: DollarSign, groups: Users,
 };
-
-function findFinanceRoute(re: RegExp): string | null {
-  for (const g of MANIFEST.finance.groups) {
-    for (const r of g.routes) if (re.test(r.label) || re.test(r.route)) return r.route;
-  }
-  return null;
-}
 
 export default function OperationsVitalsPage() {
   const [vitals, setVitals] = useState<Vitals | null>(null);
@@ -94,17 +93,6 @@ export default function OperationsVitalsPage() {
 
   const masked = (v: unknown) => (privacy ? '••••••' : money(v));
 
-  const createActions = useMemo(() => {
-    const out: Array<{ label: string; href: string }> = [{ label: '+ Invoice', href: '/admin/invoices' }];
-    const bill = findFinanceRoute(/bill/i);
-    if (bill) out.push({ label: '+ Bill', href: bill });
-    const deposit = findFinanceRoute(/deposit|banking/i);
-    if (deposit) out.push({ label: '+ Deposit', href: deposit });
-    out.push({ label: '+ Product Design', href: '/admin/studio' });
-    out.push({ label: '+ Customer', href: '/admin/crm/new-customer' });
-    return out;
-  }, []);
-
   const funnelTotal = (vitals?.funnel.unpaid.count ?? 0) + (vitals?.funnel.paidCycle.count ?? 0);
   const unpaidShare = funnelTotal > 0 ? Math.round(((vitals?.funnel.unpaid.count ?? 0) / funnelTotal) * 100) : 0;
   const paidShare = funnelTotal > 0 ? Math.round(((vitals?.funnel.paidCycle.count ?? 0) / funnelTotal) * 100) : 0;
@@ -112,8 +100,6 @@ export default function OperationsVitalsPage() {
   return (
     <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto">
       <ViewHeader
-        group="Overview"
-        view="Operations Vitals"
         title={
           <span className="flex items-center gap-3 flex-wrap">
             {greeting}{firstName ? `, ${firstName}` : ''}!
@@ -168,19 +154,11 @@ export default function OperationsVitalsPage() {
         })}
       </div>
 
-      {/* Create actions strip — the quick subset of the shell's Create set */}
-      <div className="flex items-center justify-between bg-muted/40 px-4 py-2.5 rounded-xl border border-border">
-        <div className="flex items-center gap-2 overflow-x-auto">
-          <span className="text-[11px] text-muted-foreground font-bold uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <Zap size={15} style={{ color: '#0a6400' }} /> Create actions:
-          </span>
-          {createActions.map((a) => (
-            <Link key={a.label} href={a.href} className="px-3 py-1 bg-card border border-border rounded-full text-xs font-semibold shadow-sm whitespace-nowrap hover:bg-[#0a6400] hover:text-white">
-              {a.label}
-            </Link>
-          ))}
-        </div>
-      </div>
+      {/* ⚡ Create actions rail — the owner's QUICK_ACTIONS.html: every
+          action opens its dedicated creation surface (overlays for
+          Invoice/Bill, right drawers for the rest) instead of linking
+          away. The surfaces live in components/admin/quick-create/. */}
+      <QuickCreateRail />
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

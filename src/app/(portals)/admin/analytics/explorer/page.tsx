@@ -1,21 +1,26 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bookmark, Play, Save, Download } from 'lucide-react';
-import { AnalyticsExplorerView } from '@/components/portal/AnalyticsExplorerView';
+import { Bookmark, Play, Save, Download, Trash2 } from 'lucide-react';
 import { ViewHeader, money } from '@/components/admin/ViewHeader';
 
 // /admin/analytics/explorer — Analytics Explorer (owner's
-// DASHBOARD_VIEW.html, View 4), folded above the governed explorer
-// machinery (AnalyticsExplorerView, mounted unchanged below). The
-// Dimension Builder composes a governed SELECT over the order ledger
-// (erp_orders) and runs it through the SAME explorer API the machinery
-// uses (POST action 'run' — read-only transaction, 5s timeout, 500-row
-// cap, governance-trailed). Like the shipped tool's own default query,
-// builder SQL runs under the explorer's operator gate without a tenant
-// filter. The mock's breakdown options (supplier / category / segment)
-// are not offered: erp_orders carries no such attribution — see gap
-// list #5. Export CSV is generated from the returned rows, client-side.
+// DASHBOARD_VIEW.html, View 4). This view IS the page (owner's verdict,
+// 2026-11-02: his file replaces the presentation — the legacy
+// AnalyticsExplorerView machinery is no longer mounted on this route;
+// its file stays on disk). The Dimension Builder composes a governed
+// SELECT over the order ledger (erp_orders) and runs it through the
+// explorer API (POST action 'run' — read-only transaction, 5s timeout,
+// 500-row cap, governance-trailed). Like the shipped tool's own
+// default query, builder SQL runs under the explorer's operator gate
+// without a tenant filter. The mock's breakdown options (supplier /
+// category / segment) are not offered: erp_orders carries no such
+// attribution — see gap list #5. Saved Queries live in the panel at
+// the foot of this view, fed by the same explorer API (list /
+// run_saved / delete). Export CSV is generated from the returned
+// rows, client-side.
+
+type SavedQuery = { id: string; name: string; sql: string; schedule: string | null; createdAt: string };
 
 type Any = Record<string, any>;
 
@@ -55,18 +60,22 @@ export default function AnalyticsExplorerPage() {
   const [result, setResult] = useState<Any | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [savedCount, setSavedCount] = useState<number | null>(null);
+  const [saved, setSaved] = useState<SavedQuery[]>([]);
   const [saveName, setSaveName] = useState('');
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const sql = useMemo(() => buildSql(metric, breakdown, range), [metric, breakdown, range]);
 
-  useEffect(() => {
-    fetch('/api/admin/analytics/explorer', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((j) => { if (Array.isArray(j.savedQueries)) setSavedCount(j.savedQueries.length); })
-      .catch(() => {});
+  const loadSaved = useCallback(async () => {
+    try {
+      const r = await fetch('/api/admin/analytics/explorer', { cache: 'no-store' });
+      const j = await r.json();
+      if (Array.isArray(j.savedQueries)) setSaved(j.savedQueries);
+    } catch { /* the panel renders its empty state */ }
   }, []);
+
+  useEffect(() => { loadSaved(); }, [loadSaved]);
 
   const run = useCallback(async () => {
     setBusy(true); setRunError(null); setResult(null); setSaveMsg(null);
@@ -92,9 +101,39 @@ export default function AnalyticsExplorerPage() {
       }).then((r) => r.json());
       if (res.error) throw new Error(res.error);
       setSaveMsg('Saved — it now appears in the saved queries below.');
-      setSavedCount((c) => (c == null ? c : c + 1));
+      setSaveName('');
+      await loadSaved();
     } catch (e) {
       setSaveMsg(e instanceof Error ? e.message : 'Save failed');
+    }
+  };
+
+  const runSaved = async (q: SavedQuery) => {
+    setBusy(true); setRunError(null); setResult(null); setSavedMsg(null);
+    try {
+      const res = await fetch('/api/admin/analytics/explorer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'run_saved', id: q.id }),
+      }).then((r) => r.json());
+      if (res.error) throw new Error(res.error);
+      setResult(res);
+    } catch (e) {
+      setRunError(e instanceof Error ? e.message : 'Query failed');
+    } finally { setBusy(false); }
+  };
+
+  const deleteSaved = async (q: SavedQuery) => {
+    setSavedMsg(null);
+    try {
+      const res = await fetch('/api/admin/analytics/explorer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', id: q.id }),
+      }).then((r) => r.json());
+      if (res.error) throw new Error(res.error);
+      setSavedMsg(`Deleted “${q.name}”.`);
+      await loadSaved();
+    } catch (e) {
+      setSavedMsg(e instanceof Error ? e.message : 'Delete failed');
     }
   };
 
@@ -117,14 +156,9 @@ export default function AnalyticsExplorerPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto">
-      <ViewHeader
-        group="Analytics"
-        view="Explorer"
-        title="Analytics Explorer"
-        sub="AnalyticsExplorerView.tsx — Multi-dimensional metrics slicing, custom query builder, and export harness (/analytics/explorer)."
-      >
-        <a href="#explorer-machinery" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 inline-flex items-center gap-1">
-          <Bookmark size={16} /> Saved Queries{savedCount != null ? ` (${savedCount})` : ''}
+      <ViewHeader title="Analytics Explorer">
+        <a href="#saved-queries" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 inline-flex items-center gap-1">
+          <Bookmark size={16} /> Saved Queries ({saved.length})
         </a>
         <button type="button" onClick={run} disabled={busy} className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1 disabled:opacity-60" style={{ backgroundColor: '#0a6400' }}>
           <Play size={16} /> {busy ? 'Running…' : 'Run Query'}
@@ -239,9 +273,56 @@ export default function AnalyticsExplorerPage() {
         )}
       </div>
 
-      {/* The governed explorer machinery — unchanged. */}
-      <div id="explorer-machinery">
-        <AnalyticsExplorerView />
+      {/* Saved Queries — the explorer API's own definitions list, inside
+          this view (the legacy explorer machinery that used to render
+          below the fold is unmounted). While the definitions store
+          (seller_report_definitions) does not exist, the API fail-softs
+          to an empty list and saving cannot land — gap list #4. */}
+      <div id="saved-queries" className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">
+          <span className="font-semibold text-sm">Saved Queries</span>
+          <span className="text-xs bg-muted px-2 py-0.5 rounded text-muted-foreground font-mono">{saved.length} saved</span>
+        </div>
+        {savedMsg ? <p className="px-5 py-2 text-xs border-b border-border">{savedMsg}</p> : null}
+        <div className="divide-y divide-border text-sm">
+          {saved.length === 0 ? (
+            <p className="px-5 py-4 text-[13px] text-muted-foreground">
+              No saved queries yet. Compose a query above, name it, and choose “Save this view” — saved
+              queries appear here with run and delete. (Saving needs the definitions store, which does
+              not exist in this database yet — gap list #4.)
+            </p>
+          ) : (
+            saved.map((q) => (
+              <div key={q.id} className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-muted/40">
+                <div className="min-w-0">
+                  <span className="font-semibold block truncate">{q.name}</span>
+                  <p className="text-xs text-muted-foreground font-mono truncate">{q.sql}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Saved {new Date(q.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    {q.schedule ? ` · Scheduled: ${q.schedule}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => runSaved(q)}
+                    disabled={busy}
+                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white inline-flex items-center gap-1 disabled:opacity-50"
+                  >
+                    <Play size={12} /> Run now
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteSaved(q)}
+                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-muted/50 inline-flex items-center gap-1"
+                  >
+                    <Trash2 size={12} /> Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

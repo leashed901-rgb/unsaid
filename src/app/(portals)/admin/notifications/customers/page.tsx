@@ -1,8 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Megaphone, RefreshCw, Info } from 'lucide-react';
+import { RefreshCw, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { ViewHeader, timeAgo, initialsOf } from '@/components/admin/ViewHeader';
+
+// ============================================================================
+// /admin/notifications/customers — Customer Notifications (owner's
+// DASHBOARD_VIEW.html, View 6). This view IS the page (owner's verdict,
+// 2026-11-02: his file replaces the presentation — the legacy K3
+// broadcast page that used to render below the events list is
+// unmounted; the composer now lives INSIDE this view's layout as the
+// card under the events list, which the header's "Batch Send Status"
+// button anchors to).
+//
+// The event list + unread count read customer_notifications through
+// /api/admin/dashboard/views — the same store the composer writes to,
+// and the same count the shell siderail's Queues badge shows. The
+// composer sends through the real customer broadcast path
+// (GET/POST /api/admin/notifications/customer-broadcast → one
+// customer_notifications row per customer; in-app only, no email leg).
+// ============================================================================
+
+type CustItem = { id: string; type: string; title: string; body: string; at: string | null; read: boolean };
 
 type Customer = { id: string; name: string; email: string | null };
 type Broadcast = { title: string; body: string | null; link: string | null; createdAt: string; recipients: number; readCount: number };
@@ -10,7 +29,10 @@ type Broadcast = { title: string; body: string | null; link: string | null; crea
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-function CustomerBroadcastComposer() {
+const inputCls = 'w-full px-3 py-2 bg-muted/40 border border-border rounded-md text-sm text-foreground outline-none';
+const labelCls = 'block text-xs font-semibold text-muted-foreground mb-1';
+
+function CustomerBroadcastCard() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [population, setPopulation] = useState(0);
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
@@ -26,15 +48,16 @@ function CustomerBroadcastComposer() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const r = await fetch('/api/admin/notifications/customer-broadcast');
-      const d = await r.json();
+      const r = await fetch('/api/admin/notifications/customer-broadcast', { cache: 'no-store' });
+      const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Load failed');
       setCustomers(d.customers || []);
       setPopulation(d.population || 0);
       setBroadcasts(d.broadcasts || []);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Load failed');
     } finally {
       setLoading(false);
     }
@@ -61,14 +84,14 @@ function CustomerBroadcastComposer() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title,
-          body: bodyText,
-          link,
+          title: title.trim(),
+          body: bodyText.trim(),
+          link: link.trim(),
           audience,
           customerIds: audience === 'selected' ? [...selected] : undefined,
         }),
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Send failed');
       setNotice(`Broadcast recorded for ${d.sent} customer${d.sent === 1 ? '' : 's'}.`);
       setTitle('');
@@ -76,131 +99,152 @@ function CustomerBroadcastComposer() {
       setLink('');
       setSelected(new Set());
       await load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Send failed');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-1">
-        <h1 className="text-xl font-semibold flex items-center gap-2">
-          <Megaphone className="w-5 h-5" /> Broadcast to Customers
-        </h1>
-        <button onClick={load} className="inline-flex items-center gap-1.5 text-sm border rounded px-2.5 py-1.5 hover:bg-muted">
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
+    <div id="customer-broadcasts" className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+      <div className="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between gap-3">
+        <div>
+          <span className="font-semibold text-sm">Broadcast to Customers</span>
+        </div>
+        <button
+          type="button"
+          onClick={load}
+          disabled={loading}
+          className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 disabled:opacity-60 inline-flex items-center gap-1.5 shrink-0"
+        >
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
-      <p className="text-sm text-muted-foreground mb-4">
-        K3 · Notifications — one in-app notification per customer in <code>customer_notifications</code>, read by the
-        customer in their portal. Population for this tenant: <strong>{population}</strong> shop customers.
-      </p>
 
-      <div className="flex items-start gap-2 text-sm border rounded p-3 mb-5 bg-muted/40">
-        <Info className="w-4 h-4 mt-0.5 shrink-0" />
-        <span>
-          Population = the tenant&apos;s shop customers, including — under the platform tenant — legacy customer
-          records that carry no tenant stamp (the platform&apos;s notification writer treats them as this
-          tenant&apos;s). A broadcast writes the in-app store only; there is no broadcast email.
-        </span>
-      </div>
+      <div className="p-5 flex flex-col gap-4">
+        {error ? (
+          <div className="flex items-start gap-2 text-[13px]">
+            <AlertCircle className="size-4 mt-0.5 shrink-0" style={{ color: '#ba1a1a' }} />
+            <span>{error}</span>
+          </div>
+        ) : null}
+        {notice ? (
+          <div className="flex items-start gap-2 text-[13px]">
+            <CheckCircle2 className="size-4 mt-0.5 shrink-0" style={{ color: '#0a6400' }} />
+            <span>{notice}</span>
+          </div>
+        ) : null}
 
-      {error && <div className="border border-red-300 adm-badge adm-badge-red rounded p-3 mb-4 text-sm">{error}</div>}
-      {notice && <div className="border rounded p-3 mb-4 text-sm bg-muted/40">{notice}</div>}
+        <div>
+          <label className={labelCls} htmlFor="cb-title">Title (required)</label>
+          <input id="cb-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={inputCls} />
+        </div>
 
-      <div className="border rounded mb-6">
-        <div className="grid gap-3">
-          <label className="block">
-            <span className="text-xs uppercase text-muted-foreground">Title (required)</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border rounded px-2 py-1.5" maxLength={200} />
-          </label>
-          <label className="block">
-            <span className="text-xs uppercase text-muted-foreground">Body</span>
-            <textarea value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={3} className="w-full border rounded px-2 py-1.5" maxLength={2000} />
-          </label>
-          <label className="block">
-            <span className="text-xs uppercase text-muted-foreground">Link (internal path, optional)</span>
-            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="/customer/…" className="w-full border rounded px-2 py-1.5" maxLength={500} />
-          </label>
-          <div className="flex gap-1.5">
-            {(['all', 'selected'] as const).map((a) => (
+        <div>
+          <label className={labelCls} htmlFor="cb-body">Body</label>
+          <textarea id="cb-body" value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={3} maxLength={2000} className={`${inputCls} resize-y`} />
+        </div>
+
+        <div>
+          <label className={labelCls} htmlFor="cb-link">Link (internal path, optional)</label>
+          <input id="cb-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="/account/…" maxLength={500} className={inputCls} />
+        </div>
+
+        <div>
+          <span className={labelCls}>Audience</span>
+          <div className="flex items-center gap-2" role="tablist" aria-label="Audience">
+            {(
+              [
+                ['all', `All customers (${population})`],
+                ['selected', `Selected (${selected.size})`],
+              ] as ['all' | 'selected', string][]
+            ).map(([value, label]) => (
               <button
-                key={a}
-                onClick={() => setAudience(a)}
-                className={`px-3 py-1.5 rounded border text-sm capitalize ${audience === a ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={audience === value}
+                onClick={() => setAudience(value)}
+                className="px-3 py-1.5 rounded-md text-sm font-semibold border border-border"
+                style={
+                  audience === value
+                    ? { backgroundColor: '#0a6400', color: '#ffffff', borderColor: '#0a6400' }
+                    : { backgroundColor: 'transparent', color: 'inherit' }
+                }
               >
-                {a === 'all' ? `All customers (${population})` : `Selected (${selected.size})`}
+                {label}
               </button>
             ))}
           </div>
-          {audience === 'selected' && (
-            <div className="border rounded divide-y max-h-56 overflow-y-auto">
+
+          {audience === 'selected' ? (
+            <div className="border border-border rounded-md max-h-56 overflow-y-auto divide-y divide-border mt-3">
               {customers.length === 0 ? (
-                <p className="p-3 text-sm text-muted-foreground">No customers in this tenant.</p>
+                <p className="px-3 py-2 text-[13px] text-muted-foreground">No customers in this tenant.</p>
               ) : (
                 customers.map((c) => (
-                  <label key={c.id} className="flex items-center gap-2 p-2.5 text-sm cursor-pointer hover:bg-muted/50">
-                    <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
-                    <span>{c.name}</span>
-                    {c.email && <span className="text-muted-foreground text-xs">{c.email}</span>}
+                  <label key={c.id} className="flex items-center gap-3 px-3 py-2 text-[13px] cursor-pointer hover:bg-muted/40">
+                    <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} className="size-4" />
+                    <span className="font-medium">{c.name}</span>
+                    {c.email ? <span className="text-muted-foreground">{c.email}</span> : null}
                   </label>
                 ))
               )}
             </div>
-          )}
+          ) : null}
+        </div>
+
+        <div>
           <button
-            disabled={busy || !title.trim() || (audience === 'selected' && selected.size === 0)}
+            type="button"
+            disabled={busy || loading || !title.trim() || (audience === 'selected' && selected.size === 0)}
             onClick={send}
-            className="px-3 py-1.5 rounded bg-primary text-primary-foreground text-sm disabled:opacity-50 w-fit"
+            className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1.5 disabled:opacity-60"
+            style={{ backgroundColor: '#0a6400' }}
           >
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             Send broadcast
           </button>
         </div>
       </div>
 
-      <h2 className="font-semibold mb-2">Recent broadcasts</h2>
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      ) : broadcasts.length === 0 ? (
-        <p className="text-sm text-muted-foreground border rounded">No customer broadcasts have been sent for this tenant.</p>
-      ) : (
-        <div className="adm-table-wrap"><table className="adm-table">
-          <thead>
-            <tr className="border-b bg-muted/40 text-left">
-              <th className="p-2.5">When</th>
-              <th className="p-2.5">Title</th>
-              <th className="p-2.5">Recipients</th>
-              <th className="p-2.5">Read</th>
-            </tr>
-          </thead>
-          <tbody>
-            {broadcasts.map((b, i) => (
-              <tr key={i} className="border-b last:border-0">
-                <td className="p-2.5">{when(b.createdAt)}</td>
-                <td className="p-2.5">{b.title}</td>
-                <td className="p-2.5">{b.recipients}</td>
-                <td className="p-2.5">{b.readCount}</td>
+      <div className="border-t border-border">
+        <div className="px-5 py-3.5 bg-muted/30 border-b border-border">
+          <span className="text-xs font-bold uppercase tracking-wider">Recent broadcasts</span>
+        </div>
+        {loading ? (
+          <p className="px-5 py-4 text-[13px] text-muted-foreground flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" /> Loading…
+          </p>
+        ) : broadcasts.length === 0 ? (
+          <p className="px-5 py-4 text-[13px] text-muted-foreground">No customer broadcasts have been sent for this tenant.</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="bg-muted/40 font-semibold text-muted-foreground uppercase text-xs">
+              <tr>
+                <th className="px-5 py-3">When</th>
+                <th className="px-5 py-3">Title</th>
+                <th className="px-5 py-3 text-right">Recipients</th>
+                <th className="px-5 py-3 text-right">Read</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
-      )}
+            </thead>
+            <tbody className="divide-y divide-border">
+              {broadcasts.map((b, i) => (
+                <tr key={i} className="hover:bg-muted/40">
+                  <td className="px-5 py-3 text-xs text-muted-foreground">{when(b.createdAt)}</td>
+                  <td className="px-5 py-3 font-medium">{b.title}</td>
+                  <td className="px-5 py-3 text-right font-mono text-xs">{b.recipients}</td>
+                  <td className="px-5 py-3 text-right font-mono text-xs">{b.readCount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }
-
-// ============================================================================
-// Customer Notifications (owner's DASHBOARD_VIEW.html, View 6) — folded
-// above the customer broadcast composer, which keeps its own section
-// below, unchanged. The event list + unread count read
-// customer_notifications through /api/admin/dashboard/views — the same
-// store the composer writes to, and the same count the shell siderail's
-// Queues badge shows.
-// ============================================================================
-
-type CustItem = { id: string; type: string; title: string; body: string; at: string | null; read: boolean };
 
 export default function CustomerNotificationsPage() {
   const [items, setItems] = useState<CustItem[]>([]);
@@ -223,12 +267,7 @@ export default function CustomerNotificationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ViewHeader
-        group="Queues"
-        view="Customer Notifications"
-        title="Customer Notifications"
-        sub="Client inquiries, address update requests, and automated dispatch receipts (/notifications/customers)."
-      >
+      <ViewHeader title="Customer Notifications">
         <a href="#customer-broadcasts" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
           Batch Send Status
         </a>
@@ -254,7 +293,7 @@ export default function CustomerNotificationsPage() {
                     {initialsOf(c.title)}
                   </span>
                   <div className="min-w-0">
-                    <span className={`font-semibold block truncate ${c.read ? '' : ''}`}>{c.title}</span>
+                    <span className="font-semibold block truncate">{c.title}</span>
                     <p className="text-xs text-muted-foreground truncate">{c.body || c.type}</p>
                   </div>
                 </div>
@@ -268,9 +307,7 @@ export default function CustomerNotificationsPage() {
         </div>
       </div>
 
-      <div id="customer-broadcasts" className="border-t border-border pt-6">
-        <CustomerBroadcastComposer />
-      </div>
+      <CustomerBroadcastCard />
     </div>
   );
 }

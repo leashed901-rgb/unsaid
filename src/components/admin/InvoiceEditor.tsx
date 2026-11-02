@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Calendar, ChevronDown, CirclePlay, Copy, Download, GripVertical,
-  History, MessageSquare, Printer, Settings, Trash2, User,
+  History, MessageSquare, Printer, Settings, Trash2, User, X,
 } from 'lucide-react';
 
 /* ── API shapes (GET /api/admin/invoices) ─────────────────────────── */
@@ -101,7 +101,7 @@ const TABS: { key: View; label: string }[] = [
   { key: 'pdf', label: 'PDF view' },
 ];
 
-export default function InvoiceEditor() {
+export default function InvoiceEditor({ framed = false, onClose }: { framed?: boolean; onClose?: () => void } = {}) {
   const [invoices, setInvoices] = useState<UiInvoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -706,7 +706,7 @@ export default function InvoiceEditor() {
   );
 
   return (
-    <div style={{ margin: '0 -32px', height: 'calc(100vh - 96px)' }} className="flex flex-col bg-white text-[#1a1c1e]">
+    <div style={framed ? { height: '100%' } : { margin: '0 -32px', height: 'calc(100vh - 96px)' }} className="flex flex-col bg-white text-[#1a1c1e]">
       {/* ── Header band (the overlay's top header, as the page's bar) ── */}
       <div className="h-14 bg-white border-b border-[#dad9dd] flex items-center justify-between px-6 shrink-0 relative z-30">
         <div className="relative" ref={pickerRef}>
@@ -780,6 +780,16 @@ export default function InvoiceEditor() {
           <button type="button" className="flex items-center gap-1 text-sm font-semibold text-[#3f4a3a] hover:text-[#1a1c1e]">
             <MessageSquare size={18} /> Feedback
           </button>
+          {onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="w-8 h-8 rounded-full hover:bg-[#f4f3f7] flex items-center justify-center text-[#3f4a3a]"
+            >
+              <X size={20} />
+            </button>
+          ) : null}
         </div>
       </div>
 

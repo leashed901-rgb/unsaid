@@ -1,47 +1,31 @@
 'use client';
 
 // ============================================================================
-// ViewHeader — the page header every Dashboard-domain view carries in the
-// owner's DASHBOARD_VIEW.html: tenant breadcrumb (ManageKube LLC — Unsaid
-// / Dashboard / <group> / <view, last segment green>), the 28px title,
-// the optional subtitle, and the view's action buttons on the right.
-// Shared by the seven dashboard views so the chrome is identical across
-// them; content below the header is each view's own.
+// ViewHeader — the page header for the dashboard-domain views: the
+// title ALONE with the view's action buttons on the right. Per the
+// owner's design rule (2026-11-02 13:05 CST): breadcrumbs live in the
+// shell header, never on the page, and page titles are CLEAN — no
+// breadcrumb eyebrow above the H1 and no description/subtitle
+// paragraph under it. (This component previously rendered the
+// "ManageKube LLC — Unsaid / Dashboard / …" eyebrow and a subtitle;
+// both are removed, and the call sites no longer pass them.)
+// Shared by the seven dashboard views so the chrome is identical
+// across them; content below the header is each view's own.
 // ============================================================================
 
 import type { ReactNode } from "react";
 
 export function ViewHeader({
-  group,
-  view,
   title,
-  sub,
   children,
 }: {
-  group: string;
-  view: string;
   title: ReactNode;
-  sub?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2 text-muted-foreground text-[11px] font-semibold">
-        <span>ManageKube LLC — Unsaid</span>
-        <span className="opacity-60">/</span>
-        <span>Dashboard</span>
-        <span className="opacity-60">/</span>
-        <span>{group}</span>
-        <span className="opacity-60">/</span>
-        <span style={{ color: "#0a6400" }}>{view}</span>
-      </div>
-      <div className="flex items-center justify-between mt-1 flex-wrap gap-3">
-        <div>
-          <h1 className="text-[28px] leading-8 font-semibold tracking-tight text-foreground">{title}</h1>
-          {sub ? <p className="text-muted-foreground text-sm mt-0.5">{sub}</p> : null}
-        </div>
-        {children ? <div className="flex items-center gap-2 flex-wrap">{children}</div> : null}
-      </div>
+    <div className="flex items-center justify-between flex-wrap gap-3">
+      <h1 className="text-[28px] leading-8 font-semibold tracking-tight text-foreground">{title}</h1>
+      {children ? <div className="flex items-center gap-2 flex-wrap">{children}</div> : null}
     </div>
   );
 }

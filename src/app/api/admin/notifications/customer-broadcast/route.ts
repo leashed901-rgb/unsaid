@@ -56,14 +56,19 @@ const CUSTOMERS_SQL = `
    WHERE ${POPULATION}
    ORDER BY c."lastName" ASC NULLS LAST, c.email ASC NULLS LAST`
 
+// customer_notifications timestamps are camelCase ("createdAt") — the
+// snake_case created_at this query originally used does not exist on
+// the table, so every GET threw 42703 inside withPg, which swallowed
+// it and surfaced as 503 "Database unavailable" (root-caused
+// 2026-11-02 against the live schema; the database was never down).
 const RECENT_SQL = `
-  SELECT title, body, link, created_at,
+  SELECT title, body, link, "createdAt" AS created_at,
          count(*)::int AS recipients,
          count(*) FILTER (WHERE "readAt" IS NOT NULL)::int AS read_count
     FROM public.customer_notifications
    WHERE tenant_id = $1 AND type = $2
-   GROUP BY title, body, link, created_at
-   ORDER BY created_at DESC
+   GROUP BY title, body, link, "createdAt"
+   ORDER BY "createdAt" DESC
    LIMIT 25`
 
 const INSERT_ALL_SQL = `

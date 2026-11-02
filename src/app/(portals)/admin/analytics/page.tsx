@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AnalyticsView } from '@/components/portal/AnalyticsView';
-import { PlatformAnalyticsView } from '@/components/portal/PlatformAnalyticsView';
 import { ViewHeader, money } from '@/components/admin/ViewHeader';
 
 // /admin/analytics — Platform Analytics (owner's DASHBOARD_VIEW.html,
-// View 3), folded above the existing analytics base: PlatformAnalyticsView
-// (I1–I3) and AnalyticsView (the B.9 report runner) stay mounted below,
-// untouched. The view's own elements wire to what exists:
+// View 3). This view IS the page (owner's verdict, 2026-11-02: his file
+// replaces the presentation — the legacy AnalyticsView and
+// PlatformAnalyticsView components are no longer mounted on this
+// route; their files stay on disk). The view's elements wire to what
+// exists:
 //   Revenue Trend      → /api/admin/analytics?report=revenue (daily
 //                        series over erp_orders), bucketed into 5 weeks;
 //                        "Compare prior" swaps in the prior 35 days from
@@ -86,14 +86,8 @@ export default function AnalyticsPage() {
     : [];
 
   return (
-    <>
-      <div className="flex flex-col w-full bg-background text-foreground gap-6 max-w-[1400px] mx-auto">
-        <ViewHeader
-          group="Analytics"
-          view="Platform Analytics"
-          title="Platform Analytics"
-          sub="AnalyticsView & PlatformAnalyticsView — Traffic, conversion funnels, and revenue channels (/analytics)."
-        >
+    <div className="flex flex-col w-full bg-background text-foreground gap-6 max-w-[1400px] mx-auto">
+        <ViewHeader title="Platform Analytics">
           <a href="/api/admin/analytics?report=revenue&days=30&format=csv" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
             Export CSV
           </a>
@@ -218,13 +212,6 @@ export default function AnalyticsPage() {
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* The existing analytics base — unchanged, below the view. */}
-      <div className="flex flex-col w-full bg-background text-foreground pb-0 mt-8">
-        <PlatformAnalyticsView />
-      </div>
-      <AnalyticsView />
-    </>
+    </div>
   );
 }
