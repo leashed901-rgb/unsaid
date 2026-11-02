@@ -160,7 +160,7 @@ export default function AnalyticsExplorerPage() {
         <a href="#saved-queries" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 inline-flex items-center gap-1">
           <Bookmark size={16} /> Saved Queries ({saved.length})
         </a>
-        <button type="button" onClick={run} disabled={busy} className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1 disabled:opacity-60" style={{ backgroundColor: '#0a6400' }}>
+        <button type="button" onClick={run} disabled={busy} className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1 disabled:opacity-60" style={{ backgroundColor: '#171420' }}>
           <Play size={16} /> {busy ? 'Running…' : 'Run Query'}
         </button>
       </ViewHeader>
@@ -307,7 +307,7 @@ export default function AnalyticsExplorerPage() {
                     type="button"
                     onClick={() => runSaved(q)}
                     disabled={busy}
-                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white inline-flex items-center gap-1 disabled:opacity-50"
+                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#171420] hover:text-white inline-flex items-center gap-1 disabled:opacity-50"
                   >
                     <Play size={12} /> Run now
                   </button>

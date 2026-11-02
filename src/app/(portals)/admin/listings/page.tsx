@@ -241,8 +241,8 @@ export default function ListingsPage() {
                             <button
                               onClick={() => decide(l, formFor.action)}
                               disabled={busy || (formFor.action === 'reject' && !reason.trim())}
-                              className="px-3 py-1.5 border border-[#0a6400] bg-[#0a6400] text-white hover:bg-[#108000] rounded-lg text-[12px] font-semibold disabled:opacity-50 cursor-pointer"
-                              style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
+                              className="px-3 py-1.5 border border-[#171420] bg-[#171420] text-white hover:bg-[#000000] rounded-lg text-[12px] font-semibold disabled:opacity-50 cursor-pointer"
+                              style={{ background: "#171420", borderColor: "#171420", color: "#fff" }}
                             >
                               {busy ? 'Recording…' : formFor.action === 'reject' ? 'Record rejection' : 'Record suppression'}
                             </button>
@@ -275,8 +275,8 @@ export default function ListingsPage() {
                           <button
                             onClick={() => decide(l, 'approve')}
                             disabled={busy}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0a6400] text-white rounded-lg text-[12px] font-semibold hover:bg-[#108000] disabled:opacity-50 cursor-pointer mr-2"
-                            style={{ background: "#0a6400", color: "#fff" }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#171420] text-white rounded-lg text-[12px] font-semibold hover:bg-[#000000] disabled:opacity-50 cursor-pointer mr-2"
+                            style={{ background: "#171420", color: "#fff" }}
                           >
                             <Check className="size-3.5" /> Approve
                           </button>

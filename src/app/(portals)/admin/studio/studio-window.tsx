@@ -72,8 +72,8 @@ export const useStudioWindow = () => useContext(StudioWindowContext);
 
 type Geom = { x: number; y: number; w: number; h: number };
 
-const GREEN = "#0a6400";
-const GREEN_CONTAINER = "#108000";
+const GREEN = "#171420";
+const GREEN_CONTAINER = "#000000";
 const INK = "#171420";
 const LINE = "#dcdce4";
 

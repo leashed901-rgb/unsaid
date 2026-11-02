@@ -123,7 +123,7 @@ export default function OperationsVitalsPage() {
           onClick={load}
           disabled={refreshing}
           className="flex items-center gap-1 px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm disabled:opacity-60"
-          style={{ backgroundColor: '#0a6400', color: '#ffffff' }}
+          style={{ backgroundColor: '#171420', color: '#ffffff' }}
         >
           <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} /> Refresh Nodes
         </button>

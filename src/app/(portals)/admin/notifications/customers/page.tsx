@@ -169,7 +169,7 @@ function CustomerBroadcastCard() {
                 className="px-3 py-1.5 rounded-md text-sm font-semibold border border-border"
                 style={
                   audience === value
-                    ? { backgroundColor: '#0a6400', color: '#ffffff', borderColor: '#0a6400' }
+                    ? { backgroundColor: '#171420', color: '#ffffff', borderColor: '#171420' }
                     : { backgroundColor: 'transparent', color: 'inherit' }
                 }
               >
@@ -201,7 +201,7 @@ function CustomerBroadcastCard() {
             disabled={busy || loading || !title.trim() || (audience === 'selected' && selected.size === 0)}
             onClick={send}
             className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1.5 disabled:opacity-60"
-            style={{ backgroundColor: '#0a6400' }}
+            style={{ backgroundColor: '#171420' }}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             Send broadcast

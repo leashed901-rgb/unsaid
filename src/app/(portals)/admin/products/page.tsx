@@ -113,7 +113,7 @@ export default async function AdminProductsPage({
   const bandInput = "w-64 rounded border border-border bg-card p-1.5 text-xs";
   const bandSelect = "rounded border border-border bg-card p-1.5 text-xs";
   const bandBtn = "rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted";
-  const primaryBtn = "rounded-lg border border-[#0a6400] bg-[#0a6400] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#108000]";
+  const primaryBtn = "rounded-lg border border-[#171420] bg-[#171420] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#000000]";
   const rowBtn = "rounded border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-muted";
   const chip = "inline-block rounded px-2 py-1 text-xs font-semibold";
 
@@ -181,7 +181,7 @@ export default async function AdminProductsPage({
           <Link
             href="/admin/studio/new-design"
             className={`${primaryBtn} ml-auto`}
-            style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
+            style={{ background: "#171420", borderColor: "#171420", color: "#fff" }}
             data-tip="Start a brand-new design the guided way — pick a category, then a subcategory, then the product, one step at a time."
           >
             + New Design
@@ -250,7 +250,7 @@ export default async function AdminProductsPage({
                     <Link
                       href={`/admin/studio/new-design?catalogProduct=${p.id}&name=${encodeURIComponent(p.name)}`}
                       className={primaryBtn}
-                      style={{ background: "#0a6400", borderColor: "#0a6400", color: "#fff" }}
+                      style={{ background: "#171420", borderColor: "#171420", color: "#fff" }}
                       data-tip="Open this product in the Design Studio with it already picked, ready to design on."
                     >
                       Design now

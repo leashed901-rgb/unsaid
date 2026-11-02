@@ -78,7 +78,7 @@ function SellerBroadcastCard() {
                 role="tab"
                 aria-selected={true}
                 className="px-3 py-1.5 rounded-md text-sm font-semibold border disabled:opacity-60"
-                style={{ backgroundColor: '#0a6400', color: '#ffffff', borderColor: '#0a6400' }}
+                style={{ backgroundColor: '#171420', color: '#ffffff', borderColor: '#171420' }}
               >
                 All sellers
               </button>
@@ -98,7 +98,7 @@ function SellerBroadcastCard() {
               type="button"
               disabled
               className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1.5 disabled:opacity-60"
-              style={{ backgroundColor: '#0a6400' }}
+              style={{ backgroundColor: '#171420' }}
             >
               <Send className="size-4" /> Send broadcast
             </button>
@@ -187,12 +187,12 @@ export default function AdminSellerNotificationsPage() {
                   <button
                     type="button"
                     onClick={() => acknowledge(s.actionApiId!)}
-                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white shrink-0"
+                    className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#171420] hover:text-white shrink-0"
                   >
                     {s.actionLabel}
                   </button>
                 ) : (
-                  <Link href={s.href} className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white shrink-0">
+                  <Link href={s.href} className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#171420] hover:text-white shrink-0">
                     {s.actionLabel}
                   </Link>
                 )}

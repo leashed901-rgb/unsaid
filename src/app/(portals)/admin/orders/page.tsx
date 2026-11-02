@@ -396,7 +396,7 @@ export default function OrdersPage() {
 
       {/* Quick actions — tree §4 order actions */}
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={doCreateOrder} className="rounded border border-[#0a6400] bg-[#0a6400] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#108000]">+ Create Order</button>
+        <button onClick={doCreateOrder} className="rounded border border-[#171420] bg-[#171420] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#000000]">+ Create Order</button>
         <a href="/admin/orders/order-problem" data-tip="Something wrong with an order? This guide finds the order, asks what happened, and opens a support case with everything attached." className="rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-muted">Report a problem</a>
         <button onClick={doCreatePo} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Create PO</button>
         <button onClick={doRestock} className="rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted">Restock</button>
@@ -463,7 +463,7 @@ export default function OrdersPage() {
               </div>
               <div className="flex justify-end gap-2 pt-4">
                 <button onClick={() => setShowCreateModal(false)} className="rounded border border-border px-4 py-2 text-sm">Cancel</button>
-                <button onClick={submitCreateOrder} className="rounded border border-[#0a6400] bg-[#0a6400] px-4 py-2 text-sm font-semibold text-white hover:bg-[#108000]">Create Order</button>
+                <button onClick={submitCreateOrder} className="rounded border border-[#171420] bg-[#171420] px-4 py-2 text-sm font-semibold text-white hover:bg-[#000000]">Create Order</button>
               </div>
             </div>
           </div>
@@ -713,7 +713,7 @@ export default function OrdersPage() {
             </div>
             <div className="flex justify-end gap-2 mt-5">
               <button onClick={() => setRerouteOrder(null)} className="rounded border px-4 py-2 text-sm">Cancel</button>
-              <button onClick={doReroute} disabled={rerouting} className="rounded border border-[#0a6400] bg-[#0a6400] px-4 py-2 text-sm font-semibold text-white hover:bg-[#108000] disabled:opacity-50">
+              <button onClick={doReroute} disabled={rerouting} className="rounded border border-[#171420] bg-[#171420] px-4 py-2 text-sm font-semibold text-white hover:bg-[#000000] disabled:opacity-50">
                 {rerouting ? 'Rerouting…' : 'Void & reissue label'}
               </button>
             </div>

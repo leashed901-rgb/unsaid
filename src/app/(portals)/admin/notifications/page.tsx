@@ -221,7 +221,7 @@ function StaffBroadcastCard() {
                 className="px-3 py-1.5 rounded-md text-sm font-semibold border border-border"
                 style={
                   audience === value
-                    ? { backgroundColor: '#0a6400', color: '#ffffff', borderColor: '#0a6400' }
+                    ? { backgroundColor: '#171420', color: '#ffffff', borderColor: '#171420' }
                     : { backgroundColor: 'transparent', color: 'inherit' }
                 }
               >
@@ -272,7 +272,7 @@ function StaffBroadcastCard() {
             onClick={send}
             disabled={sending || loading || !title.trim() || recipientCount === 0}
             className="px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm inline-flex items-center gap-1.5 disabled:opacity-60"
-            style={{ backgroundColor: '#0a6400' }}
+            style={{ backgroundColor: '#171420' }}
           >
             {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             {confirming
@@ -416,7 +416,7 @@ export default function AdminNotificationsPage() {
                   </div>
                   <p className="text-sm text-muted-foreground">{it.detail}</p>
                 </div>
-                <Link href={it.href} className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#0a6400] hover:text-white shrink-0">
+                <Link href={it.href} className="px-3 py-1 bg-card border border-border rounded text-xs font-semibold hover:bg-[#171420] hover:text-white shrink-0">
                   {it.actionLabel}
                 </Link>
               </div>

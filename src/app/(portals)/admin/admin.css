@@ -514,3 +514,19 @@
 .fabric-section-title { font-family: var(--font-display); font-size: 17px; font-weight: 400; margin: 0 0 10px; color: var(--foreground); }
 .fabric-form-error { color: var(--destructive); font-size: 13px; margin-top: 8px; }
 .fabric-form-ok { color: var(--success); font-size: 13px; margin-top: 8px; }
+
+/* Button color law (owner, 2026-11-02): the header Create is the only
+   green button in the admin. Every other primary/green button renders
+   black with white text. Unlayered on purpose: it must beat the
+   layered utilities, the same mechanism that hid button text before. */
+button.bg-primary, a.bg-primary,
+button.bg-green-600, a.bg-green-600,
+button.bg-green-700, a.bg-green-700,
+button.bg-green-800, a.bg-green-800,
+button.bg-green-900, a.bg-green-900 {
+  background-color: #171420;
+  color: #ffffff;
+}
+button[class*="bg-[#171420]"], a[class*="bg-[#171420]"] {
+  color: #ffffff;
+}

@@ -63,7 +63,7 @@ export const qcInputCls =
   'w-full rounded-md text-[13px] text-[#1a1c1e] bg-white outline-none border border-[#d0d5dd] px-[11px] py-[9px] focus:border-[#0a6400] focus:ring-[3px] focus:ring-[rgba(10,100,0,0.1)] disabled:opacity-60';
 
 export const qcSaveBtnCls =
-  'px-4 py-2 bg-[#0a6400] text-white text-sm font-semibold rounded hover:bg-[#108000] disabled:opacity-60 inline-flex items-center gap-1.5';
+  'px-4 py-2 bg-[#171420] text-white text-sm font-semibold rounded hover:bg-[#000000] disabled:opacity-60 inline-flex items-center gap-1.5';
 export const qcCancelBtnCls = 'px-4 py-2 text-sm font-semibold text-[#4b5563] hover:text-[#1a1c1e]';
 
 export function QcError({ text }: { text: string | null }) {

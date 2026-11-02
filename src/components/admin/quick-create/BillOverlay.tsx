@@ -150,7 +150,7 @@ export default function BillOverlay({ open, onClose }: { open: boolean; onClose:
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="px-4 py-1.5 bg-[#0a6400] text-white text-xs font-semibold rounded hover:bg-[#108000]"
+              className="px-4 py-1.5 bg-[#171420] text-white text-xs font-semibold rounded hover:bg-[#000000]"
             >
               Upload from this device
             </button>
@@ -288,7 +288,7 @@ export default function BillOverlay({ open, onClose }: { open: boolean; onClose:
             type="button"
             disabled={busy}
             onClick={() => save(true)}
-            className="px-4 py-1.5 bg-[#0a6400] text-white rounded hover:bg-[#108000] disabled:opacity-60 inline-flex items-center gap-1.5"
+            className="px-4 py-1.5 bg-[#171420] text-white rounded hover:bg-[#000000] disabled:opacity-60 inline-flex items-center gap-1.5"
           >
             {busy ? <Loader2 size={15} className="animate-spin" /> : null}
             Save and schedule payment
