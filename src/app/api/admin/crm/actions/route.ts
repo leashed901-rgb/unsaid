@@ -262,15 +262,15 @@ export async function POST(req: NextRequest) {
         if (!petId) {
           return NextResponse.json({ ok: false, error: `Pet "${name}" could not be created — the pet was not saved` }, { status: 500 });
         }
-        // Link the pet to its household (crm_customer_pets) — the pet row
+        // Link the pet to its household (crm_party_dependents) — the pet row
         // alone doesn't surface the pet on the customer's household.
         // Primary when the customer has no linked pet yet.
         if (customerId && isUuid(customerId)) {
           await pgExec(
-            `INSERT INTO public.crm_customer_pets
-               (id, tenant_id, customer_id, pet_id, relationship, is_primary, created_at)
+            `INSERT INTO public.crm_party_dependents
+               (id, tenant_id, customer_id, dependent_id, relationship, is_primary, created_at)
              VALUES (gen_random_uuid(), $1, $2::uuid, $3::uuid, 'owner',
-                     NOT EXISTS (SELECT 1 FROM public.crm_customer_pets
+                     NOT EXISTS (SELECT 1 FROM public.crm_party_dependents
                                   WHERE tenant_id = $1 AND customer_id = $2::uuid),
                      now())
              ON CONFLICT DO NOTHING`,
@@ -289,7 +289,7 @@ export async function POST(req: NextRequest) {
         // crm_add_note → add_note
         // CHECK: note_type IN ('internal','customer_visible','appointment','pet_handling','system')
         const customerId = payload.customer_id ? String(payload.customer_id) : null;
-        const petId = payload.pet_id ? String(payload.pet_id) : null;
+        const petId = payload.dependent_id ? String(payload.dependent_id) : null;
         const appointmentId = payload.appointment_id ? String(payload.appointment_id) : null;
         const body = String(payload.body || payload.note || "");
         const ALLOWED_NOTE_TYPES = new Set(["internal", "customer_visible", "appointment", "pet_handling", "system"]);
@@ -297,7 +297,7 @@ export async function POST(req: NextRequest) {
         const isPinned = Boolean(payload.is_pinned ?? false);
         const rows = await pgQuery<{ id: string }>(
           `INSERT INTO public.crm_notes
-             (id, tenant_id, customer_id, pet_id, appointment_id, note_type, body, is_pinned, created_at, updated_at)
+             (id, tenant_id, customer_id, dependent_id, appointment_id, note_type, body, is_pinned, created_at, updated_at)
            VALUES (gen_random_uuid(), $1, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, now(), now())
            RETURNING id`,
           [resolveTenantId(req), customerId, petId, appointmentId, noteType, body, isPinned],
@@ -637,7 +637,7 @@ export async function POST(req: NextRequest) {
         // CHECK constraint: status IN ('pending','submitted','signed',
         // 'approved','expired','rejected','archived')
         const customerId = payload.customer_id ? String(payload.customer_id) : null;
-        const petId = payload.pet_id ? String(payload.pet_id) : null;
+        const petId = payload.dependent_id ? String(payload.dependent_id) : null;
         const name = String(payload.name || payload.form_name || "Customer Intake Form");
         const status = String(payload.status || "pending");
         // crm_documents requires a customer_id (NOT NULL) — bail if missing
@@ -646,7 +646,7 @@ export async function POST(req: NextRequest) {
         }
         const rows = await pgQuery<{ id: string }>(
           `INSERT INTO public.crm_documents
-             (id, tenant_id, customer_id, pet_id, name, status, metadata, created_at, updated_at)
+             (id, tenant_id, customer_id, dependent_id, name, status, metadata, created_at, updated_at)
            VALUES (gen_random_uuid(), $1, $2::uuid, $3::uuid, $4, $5, '{}'::jsonb, now(), now())
            RETURNING id`,
           [resolveTenantId(req), customerId, petId, name, status],

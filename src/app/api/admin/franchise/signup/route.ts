@@ -409,7 +409,7 @@ export async function POST(req: NextRequest) {
           const nameParts = ownerName.split(/\s+/).filter(Boolean);
           const ins = await client.query(
             `INSERT INTO public.crm_staff
-               (id, tenant_id, display_name, first_name, last_name, email, phone, role, is_groomer, is_active, user_id)
+               (id, tenant_id, display_name, first_name, last_name, email, phone, role, is_service_staff, is_active, user_id)
              VALUES (gen_random_uuid(), $1::uuid, $2, $3, $4, $5, $6, 'owner', false, true, $7::uuid)
              RETURNING id::text AS id`,
             [

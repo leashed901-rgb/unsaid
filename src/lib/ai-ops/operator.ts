@@ -1104,7 +1104,7 @@ export interface CreatedNode {
 async function insertNode(
   c: Client,
   tenant: string,
-  parent: { id: string; node_type: string; path: string; depth: number; animal_id: string | null },
+  parent: { id: string; node_type: string; path: string; depth: number; subject_id: string | null },
   name: string,
 ): Promise<CreatedNode> {
   const type = childNodeType(parent.node_type);
@@ -1129,10 +1129,10 @@ async function insertNode(
       WHERE tenant_id = $1 AND parent_id = $2::uuid`,
     [tenant, parent.id],
   );
-  const animalId = parent.node_type === "animal" ? parent.id : parent.animal_id;
+  const animalId = parent.node_type === "animal" ? parent.id : parent.subject_id;
   const { rows } = await c.query(
     `INSERT INTO public.taxonomy_nodes
-       (tenant_id, parent_id, animal_id, node_type, name, display_name, slug, path, depth, sort_order, status)
+       (tenant_id, parent_id, subject_id, node_type, name, display_name, slug, path, depth, sort_order, status)
      VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $5, $6, $7, $8, $9, 'published')
      RETURNING id, node_type, name, slug, path, depth`,
     [tenant, parent.id, animalId, type, name, slug, path, Number(parent.depth) + 1, Number(sortRows[0].next)],
@@ -1161,7 +1161,7 @@ export async function createCategory(
     throw new OperatorRefusal("parent_id must name the taxonomy node to build under.", "bad");
   }
   const { rows: parents } = await c.query(
-    `SELECT id, node_type, path, depth, animal_id FROM public.taxonomy_nodes
+    `SELECT id, node_type, path, depth, subject_id FROM public.taxonomy_nodes
       WHERE tenant_id = $1 AND id = $2::uuid`,
     [tenant, input.parent_id],
   );
@@ -1183,7 +1183,7 @@ export async function createCategory(
     subcategory = await insertNode(
       c,
       tenant,
-      { id: category.id, node_type: category.node_type, path: category.path, depth: category.depth, animal_id: parent.node_type === "animal" ? parent.id : parent.animal_id },
+      { id: category.id, node_type: category.node_type, path: category.path, depth: category.depth, subject_id: parent.node_type === "animal" ? parent.id : parent.subject_id },
       subName,
     );
   }

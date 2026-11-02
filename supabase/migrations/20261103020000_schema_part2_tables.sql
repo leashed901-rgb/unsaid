@@ -1,99 +1,7 @@
--- Full schema snapshot — the complete database as migrations.
---
--- Generated 2026-11-02 from the live Supabase project pcwwvfgxnrglmmpbfqhf
--- (PostgreSQL 17.11) by catalog extraction (the Supabase CLI dump requires
--- Docker, which the build environment does not have; object counts below
--- were reconciled against the live catalog after generation).
---
--- Contents (public schema): 735 tables (incl. 1 partitioned table with
--- 4 partitions attached), 1,283 foreign keys, 1,183 indexes, 148 functions,
--- 29 triggers, 44 enum types, 14 sequences, 7 extensions, RLS enabled on
--- 728 tables with 1,199 policies. The database has no views, materialized
--- views, procedures, or identity columns. Schema only — no data. Data
--- moves separately (Supabase backup or CSV export).
---
--- HOW TO USE on a fresh Supabase project: run THIS file once, top to
--- bottom, in the SQL Editor (or as the only migration). It expects a
--- Supabase project, where the auth schema already exists. Do NOT replay
--- the historical migration files first — this snapshot already contains
--- everything they created; the historical files remain in this folder as
--- the change record. Migrations written after this snapshot apply on top
--- of it in filename order.
---
--- Notes: table grants are not included (the app connects with the
--- service-role key and its own staff gate). Sequences are created without
--- ownership links; column defaults reference them by name.
-
--- Extensions
-CREATE EXTENSION IF NOT EXISTS "pg_cron";
-CREATE EXTENSION IF NOT EXISTS "pg_net";
-CREATE EXTENSION IF NOT EXISTS "pg_stat_statements";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-CREATE EXTENSION IF NOT EXISTS "supabase_vault";
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
--- Enum types
-CREATE TYPE public."account_type" AS ENUM ('asset', 'liability', 'equity', 'income', 'expense');
-CREATE TYPE public."acct_account_type" AS ENUM ('asset', 'liability', 'equity', 'revenue', 'expense', 'contra_asset', 'contra_liability', 'contra_equity', 'statistical');
-CREATE TYPE public."acct_asset_status" AS ENUM ('draft', 'in_service', 'held_for_sale', 'disposed', 'fully_depreciated', 'retired');
-CREATE TYPE public."acct_document_status" AS ENUM ('draft', 'pending_approval', 'approved', 'posted', 'partially_paid', 'paid', 'void', 'cancelled', 'rejected', 'closed');
-CREATE TYPE public."acct_normal_balance" AS ENUM ('debit', 'credit');
-CREATE TYPE public."acct_party_type" AS ENUM ('customer', 'vendor', 'employee', 'other');
-CREATE TYPE public."acct_payment_method" AS ENUM ('cash', 'check', 'ach', 'wire', 'card', 'bank_transfer', 'direct_debit', 'virtual_card', 'payment_link', 'other');
-CREATE TYPE public."acct_payment_status" AS ENUM ('pending', 'processing', 'succeeded', 'failed', 'cancelled', 'refunded', 'partially_refunded');
-CREATE TYPE public."acct_period_status" AS ENUM ('future', 'open', 'soft_closed', 'closed', 'locked');
-CREATE TYPE public."acct_posting_status" AS ENUM ('draft', 'approved', 'posted', 'reversed', 'void');
-CREATE TYPE public."acct_recognition_method" AS ENUM ('point_in_time', 'straight_line', 'milestone', 'usage', 'percentage_complete', 'manual');
-CREATE TYPE public."acct_reconciliation_status" AS ENUM ('open', 'in_progress', 'reconciled', 'reopened', 'closed');
-CREATE TYPE public."acct_source_type" AS ENUM ('manual', 'invoice', 'credit_memo', 'customer_receipt', 'vendor_bill', 'vendor_credit', 'vendor_payment', 'bank', 'expense', 'payroll', 'inventory', 'fixed_asset', 'lease', 'revenue_recognition', 'tax', 'allocation', 'intercompany', 'consolidation', 'opening_balance', 'recurring', 'import', 'integration', 'system');
-CREATE TYPE public."acct_tax_type" AS ENUM ('sales', 'vat', 'gst', 'use', 'withholding', 'excise', 'payroll', 'other');
-CREATE TYPE public."acct_workflow_status" AS ENUM ('pending', 'approved', 'rejected', 'cancelled');
-CREATE TYPE public."ad_campaign_objective" AS ENUM ('brand_awareness', 'traffic', 'engagement', 'lead_generation', 'app_installs', 'sales');
-CREATE TYPE public."ad_campaign_status" AS ENUM ('draft', 'active', 'paused', 'completed');
-CREATE TYPE public."bill_status" AS ENUM ('draft', 'received', 'partial', 'paid', 'void', 'overdue');
-CREATE TYPE public."checkout_status" AS ENUM ('active', 'paid', 'expired', 'void');
-CREATE TYPE public."erp_count_status" AS ENUM ('draft', 'assigned', 'counting', 'submitted', 'review', 'approved', 'posted', 'cancelled');
-CREATE TYPE public."erp_fulfillment_method" AS ENUM ('ship', 'local_pickup', 'curbside', 'local_delivery', 'digital', 'third_party');
-CREATE TYPE public."erp_fulfillment_status" AS ENUM ('pending', 'released', 'picking', 'picked', 'packing', 'packed', 'staged', 'ready', 'dispatched', 'shipped', 'delivered', 'picked_up', 'cancelled', 'closed');
-CREATE TYPE public."erp_inventory_movement_type" AS ENUM ('opening', 'purchase_receipt', 'sale', 'return', 'transfer', 'adjustment', 'damage', 'scrap', 'count_adjustment', 'reservation', 'reservation_release', 'allocation', 'deallocation', 'pick', 'unpick', 'pack', 'unpack', 'ship', 'receive', 'putaway', 'cycle_count', 'reclassification', 'cost_adjustment');
-CREATE TYPE public."erp_inventory_status" AS ENUM ('available', 'reserved', 'allocated', 'picked', 'packed', 'in_transit', 'damaged', 'quarantine', 'blocked', 'expired', 'returned');
-CREATE TYPE public."erp_order_line_status" AS ENUM ('open', 'reserved', 'allocated', 'backordered', 'picked', 'packed', 'shipped', 'delivered', 'cancelled', 'returned', 'closed');
-CREATE TYPE public."erp_order_status" AS ENUM ('draft', 'pending_payment', 'confirmed', 'on_hold', 'allocated', 'partially_allocated', 'released', 'picking', 'partially_picked', 'packed', 'partially_shipped', 'ready_for_pickup', 'shipped', 'delivered', 'completed', 'backordered', 'cancelled', 'returned', 'closed');
-CREATE TYPE public."erp_pick_status" AS ENUM ('pending', 'assigned', 'in_progress', 'picked', 'short', 'cancelled', 'closed');
-CREATE TYPE public."erp_procurement_status" AS ENUM ('draft', 'pending_approval', 'approved', 'sent', 'partially_received', 'received', 'closed', 'cancelled');
-CREATE TYPE public."erp_receipt_status" AS ENUM ('draft', 'receiving', 'partially_received', 'received', 'posted', 'cancelled');
-CREATE TYPE public."erp_replenishment_status" AS ENUM ('open', 'recommended', 'approved', 'ordered', 'partially_received', 'fulfilled', 'cancelled');
-CREATE TYPE public."erp_return_disposition" AS ENUM ('restock', 'refurbish', 'damaged', 'scrap', 'quarantine', 'return_to_vendor', 'exchange', 'replacement');
-CREATE TYPE public."erp_return_status" AS ENUM ('requested', 'approved', 'awaiting_package', 'in_transit', 'received', 'inspection', 'approved_for_refund', 'rejected', 'restocked', 'refunded', 'exchanged', 'completed', 'cancelled');
-CREATE TYPE public."estimate_status" AS ENUM ('draft', 'sent', 'accepted', 'rejected', 'expired', 'invoiced');
-CREATE TYPE public."order_status" AS ENUM ('draft', 'sent', 'partial', 'fulfilled', 'closed', 'void', 'approved', 'submitted', 'partially_received', 'received', 'cancelled', 'pending', 'rejected');
-CREATE TYPE public."payment_method" AS ENUM ('cash', 'check', 'card', 'bank_transfer', 'ach', 'stripe', 'paypal', 'other');
-CREATE TYPE public."payroll_run_state" AS ENUM ('draft', 'approved', 'paid', 'posted', 'void');
-CREATE TYPE public."product_view_angle" AS ENUM ('FRONT', 'BACK', 'LEFT_SIDE', 'RIGHT_SIDE', 'WRAPAROUND', 'TOP_DOWN', 'INSIDE_LABEL');
-CREATE TYPE public."rec_state" AS ENUM ('in_progress', 'reconciled', 'reopened');
-CREATE TYPE public."receipt_kind" AS ENUM ('sale', 'refund', 'advance', 'on_account');
-CREATE TYPE public."recurring_freq" AS ENUM ('weekly', 'biweekly', 'monthly', 'quarterly', 'yearly');
-CREATE TYPE public."social_platform" AS ENUM ('facebook', 'instagram', 'threads', 'whatsapp', 'tiktok', 'youtube', 'google_business', 'x', 'linkedin', 'reddit', 'pinterest', 'wordpress', 'bluesky', 'telegram', 'discord', 'slack', 'shopify', 'snapchat', 'messages');
-CREATE TYPE public."social_post_status" AS ENUM ('draft', 'pending_approval', 'approved', 'scheduled', 'publishing', 'published', 'partially_published', 'failed', 'needs_attention', 'cancelled');
-CREATE TYPE public."social_target_status" AS ENUM ('queued', 'uploading', 'publishing', 'published', 'failed', 'skipped', 'unknown', 'handoff_pending');
-CREATE TYPE public."stock_movement_type" AS ENUM ('purchase', 'sale', 'adjustment', 'transfer', 'return', 'opening');
-
--- Sequences
-CREATE SEQUENCE IF NOT EXISTS public."ad_advertisers_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_campaign_groups_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_campaigns_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_creative_assets_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_creatives_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_events_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_experiment_variants_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_experiments_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_placements_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_rate_card_items_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_rate_cards_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."ad_tiers_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."categories_id_seq";
-CREATE SEQUENCE IF NOT EXISTS public."support_ticket_ref_seq";
+-- Unsaid platform schema — part 2 of 3: tables, foreign keys, indexes
+-- Generated 2026-11-02 from the live production catalog (Supabase project pcwwvfgxnrglmmpbfqhf)
+-- after the white-label rename. Run the three parts in order on a fresh
+-- Supabase project to generate the full schema. Schema only, no data.
 
 -- Tables
 CREATE TABLE IF NOT EXISTS public."acct_account_dimension_rules" (
@@ -239,8 +147,8 @@ CREATE TABLE IF NOT EXISTS public."acct_ap_purchase_orders" (
   "status" acct_document_status NOT NULL DEFAULT 'draft'::acct_document_status,
   "approved_by" uuid,
   CONSTRAINT "acct_ap_purchase_orders_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_ap_purchase_orders_entity_id_po_number_key" UNIQUE (entity_id, po_number),
-  CONSTRAINT "acct_ap_purchase_orders_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_ap_purchase_orders_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_ap_purchase_orders_entity_id_po_number_key" UNIQUE (entity_id, po_number)
 );
 CREATE TABLE IF NOT EXISTS public."acct_ar_collections_cases" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -334,7 +242,7 @@ CREATE TABLE IF NOT EXISTS public."acct_ar_invoices" (
   "deposit_paid" numeric NOT NULL DEFAULT 0,
   "source_customer_id" text,
   "booking_id" text,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   CONSTRAINT "acct_ar_invoices_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_ar_receipt_applications" (
@@ -392,8 +300,8 @@ CREATE TABLE IF NOT EXISTS public."acct_asset_classes" (
   "default_method" text NOT NULL DEFAULT 'straight_line'::text,
   "residual_percent" numeric(9,6) NOT NULL DEFAULT 0,
   CONSTRAINT "acct_asset_classes_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_asset_classes_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "acct_asset_classes_tenant_id_code_key" UNIQUE (tenant_id, code)
+  CONSTRAINT "acct_asset_classes_tenant_id_code_key" UNIQUE (tenant_id, code),
+  CONSTRAINT "acct_asset_classes_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_asset_depreciation_lines" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -482,8 +390,8 @@ CREATE TABLE IF NOT EXISTS public."acct_bank_statements" (
   "imported_at" timestamp with time zone NOT NULL DEFAULT now(),
   "provider_statement_id" text,
   CONSTRAINT "acct_bank_statements_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_bank_statements_bank_account_id_statement_start_statem_key" UNIQUE (bank_account_id, statement_start, statement_end),
-  CONSTRAINT "acct_bank_statements_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_bank_statements_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_bank_statements_bank_account_id_statement_start_statem_key" UNIQUE (bank_account_id, statement_start, statement_end)
 );
 CREATE TABLE IF NOT EXISTS public."acct_bank_transactions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -557,8 +465,8 @@ CREATE TABLE IF NOT EXISTS public."acct_budget_versions" (
   "approved_at" timestamp with time zone,
   CONSTRAINT "acct_budget_versions_status_allowed" CHECK ((status = ANY (ARRAY['draft'::text, 'under_review'::text, 'approved'::text, 'active'::text, 'locked'::text, 'archived'::text, 'rejected'::text]))),
   CONSTRAINT "acct_budget_versions_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_budget_versions_entity_id_fiscal_year_scenario_version_key" UNIQUE (entity_id, fiscal_year, scenario, version_no),
-  CONSTRAINT "acct_budget_versions_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_budget_versions_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_budget_versions_entity_id_fiscal_year_scenario_version_key" UNIQUE (entity_id, fiscal_year, scenario, version_no)
 );
 CREATE TABLE IF NOT EXISTS public."acct_chart_of_accounts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -687,8 +595,8 @@ CREATE TABLE IF NOT EXISTS public."acct_customer_statements" (
   "generated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "acct_customer_statements_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'generated'::text, 'sent'::text, 'viewed'::text, 'void'::text]))),
   CONSTRAINT "acct_customer_statements_check" CHECK ((period_end >= period_start)),
+  CONSTRAINT "acct_customer_statements_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'generated'::text, 'sent'::text, 'viewed'::text, 'void'::text]))),
   CONSTRAINT "acct_customer_statements_pkey" PRIMARY KEY (id),
   CONSTRAINT "acct_customer_statements_tenant_id_statement_number_key" UNIQUE (tenant_id, statement_number)
 );
@@ -793,21 +701,21 @@ CREATE TABLE IF NOT EXISTS public."acct_employees" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "acct_employees_payment_method_check" CHECK ((payment_method = ANY (ARRAY['direct_deposit'::text, 'check'::text, 'cash'::text]))),
-  CONSTRAINT "acct_employees_salary_annual_check" CHECK (((salary_annual IS NULL) OR (salary_annual >= (0)::numeric))),
-  CONSTRAINT "acct_employees_check" CHECK (((termination_date IS NULL) OR (termination_date >= hire_date))),
   CONSTRAINT "acct_employees_standard_hours_week_check" CHECK ((standard_hours_week >= (0)::numeric)),
-  CONSTRAINT "acct_employees_employment_type_check" CHECK ((employment_type = ANY (ARRAY['w2_full_time'::text, 'w2_part_time'::text, 'w2_seasonal'::text, '1099_contractor'::text]))),
-  CONSTRAINT "acct_employees_pay_type_check" CHECK ((pay_type = ANY (ARRAY['hourly'::text, 'salary'::text, 'commission_only'::text, 'hourly_plus_commission'::text]))),
-  CONSTRAINT "acct_employees_ssn_last4_check" CHECK (((ssn_last4 IS NULL) OR (ssn_last4 ~ '^[0-9]{4}$'::text))),
-  CONSTRAINT "acct_employees_pay_rate_check" CHECK ((pay_rate >= (0)::numeric)),
-  CONSTRAINT "acct_employees_overtime_multiplier_check" CHECK ((overtime_multiplier >= (1)::numeric)),
-  CONSTRAINT "acct_employees_federal_allowances_check" CHECK ((federal_allowances >= 0)),
   CONSTRAINT "acct_employees_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'on_leave'::text, 'terminated'::text, 'suspended'::text]))),
   CONSTRAINT "acct_employees_tax_filing_status_check" CHECK (((tax_filing_status IS NULL) OR (tax_filing_status = ANY (ARRAY['single'::text, 'married_filing_jointly'::text, 'married_filing_separately'::text, 'head_of_household'::text])))),
+  CONSTRAINT "acct_employees_check" CHECK (((termination_date IS NULL) OR (termination_date >= hire_date))),
+  CONSTRAINT "acct_employees_employment_type_check" CHECK ((employment_type = ANY (ARRAY['w2_full_time'::text, 'w2_part_time'::text, 'w2_seasonal'::text, '1099_contractor'::text]))),
+  CONSTRAINT "acct_employees_federal_allowances_check" CHECK ((federal_allowances >= 0)),
+  CONSTRAINT "acct_employees_overtime_multiplier_check" CHECK ((overtime_multiplier >= (1)::numeric)),
+  CONSTRAINT "acct_employees_pay_rate_check" CHECK ((pay_rate >= (0)::numeric)),
+  CONSTRAINT "acct_employees_pay_type_check" CHECK ((pay_type = ANY (ARRAY['hourly'::text, 'salary'::text, 'commission_only'::text, 'hourly_plus_commission'::text]))),
+  CONSTRAINT "acct_employees_payment_method_check" CHECK ((payment_method = ANY (ARRAY['direct_deposit'::text, 'check'::text, 'cash'::text]))),
+  CONSTRAINT "acct_employees_salary_annual_check" CHECK (((salary_annual IS NULL) OR (salary_annual >= (0)::numeric))),
+  CONSTRAINT "acct_employees_ssn_last4_check" CHECK (((ssn_last4 IS NULL) OR (ssn_last4 ~ '^[0-9]{4}$'::text))),
   CONSTRAINT "acct_employees_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_employees_tenant_id_employee_number_key" UNIQUE (tenant_id, employee_number),
-  CONSTRAINT "acct_employees_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_employees_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_employees_tenant_id_employee_number_key" UNIQUE (tenant_id, employee_number)
 );
 CREATE TABLE IF NOT EXISTS public."acct_entities" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -868,7 +776,7 @@ CREATE TABLE IF NOT EXISTS public."acct_estimates" (
   "lines" jsonb NOT NULL DEFAULT '[]'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "issue_date" date NOT NULL DEFAULT CURRENT_DATE,
   "sent_at" timestamp with time zone,
@@ -958,8 +866,8 @@ CREATE TABLE IF NOT EXISTS public."acct_fixed_assets" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "acct_fixed_assets_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_fixed_assets_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "acct_fixed_assets_entity_id_asset_number_key" UNIQUE (entity_id, asset_number)
+  CONSTRAINT "acct_fixed_assets_entity_id_asset_number_key" UNIQUE (entity_id, asset_number),
+  CONSTRAINT "acct_fixed_assets_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_fx_revaluation_runs" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1058,8 +966,8 @@ CREATE TABLE IF NOT EXISTS public."acct_integration_idempotency" (
   "status_code" integer,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "acct_integration_idempotency_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_integration_idempotency_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "acct_integration_idempotency_tenant_id_provider_idempotency_key" UNIQUE (tenant_id, provider, idempotency_key)
+  CONSTRAINT "acct_integration_idempotency_tenant_id_provider_idempotency_key" UNIQUE (tenant_id, provider, idempotency_key),
+  CONSTRAINT "acct_integration_idempotency_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_intercompany_partners" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1071,8 +979,8 @@ CREATE TABLE IF NOT EXISTS public."acct_intercompany_partners" (
   "markup_percent" numeric(12,8) NOT NULL DEFAULT 0,
   "is_active" boolean NOT NULL DEFAULT true,
   CONSTRAINT "acct_intercompany_partners_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_intercompany_partners_from_entity_id_to_entity_id_key" UNIQUE (from_entity_id, to_entity_id),
-  CONSTRAINT "acct_intercompany_partners_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_intercompany_partners_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_intercompany_partners_from_entity_id_to_entity_id_key" UNIQUE (from_entity_id, to_entity_id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_intercompany_transactions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1197,8 +1105,8 @@ CREATE TABLE IF NOT EXISTS public."acct_leases" (
   "status" text NOT NULL DEFAULT 'draft'::text,
   CONSTRAINT "acct_leases_status_allowed" CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'expired'::text, 'terminated'::text, 'renewed'::text, 'cancelled'::text]))),
   CONSTRAINT "acct_leases_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_leases_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "acct_leases_entity_id_lease_number_key" UNIQUE (entity_id, lease_number)
+  CONSTRAINT "acct_leases_entity_id_lease_number_key" UNIQUE (entity_id, lease_number),
+  CONSTRAINT "acct_leases_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_pay_periods" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1213,10 +1121,10 @@ CREATE TABLE IF NOT EXISTS public."acct_pay_periods" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "acct_pay_periods_check1" CHECK ((pay_date >= period_end)),
-  CONSTRAINT "acct_pay_periods_check" CHECK ((period_end >= period_start)),
   CONSTRAINT "acct_pay_periods_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'locked'::text, 'processing'::text, 'paid'::text, 'cancelled'::text]))),
   CONSTRAINT "acct_pay_periods_frequency_check" CHECK ((frequency = ANY (ARRAY['weekly'::text, 'biweekly'::text, 'semimonthly'::text, 'monthly'::text]))),
+  CONSTRAINT "acct_pay_periods_check1" CHECK ((pay_date >= period_end)),
+  CONSTRAINT "acct_pay_periods_check" CHECK ((period_end >= period_start)),
   CONSTRAINT "acct_pay_periods_pkey" PRIMARY KEY (id),
   CONSTRAINT "acct_pay_periods_tenant_id_period_start_period_end_key" UNIQUE (tenant_id, period_start, period_end),
   CONSTRAINT "acct_pay_periods_tenant_id_id_key" UNIQUE (tenant_id, id)
@@ -1230,8 +1138,8 @@ CREATE TABLE IF NOT EXISTS public."acct_payment_terms" (
   "discount_days" integer,
   "discount_percent" numeric(9,6),
   CONSTRAINT "acct_payment_terms_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_payment_terms_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "acct_payment_terms_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_payment_terms_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_payment_terms_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."acct_payouts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1257,9 +1165,9 @@ CREATE TABLE IF NOT EXISTS public."acct_payouts" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "acct_payouts_destination_type_check" CHECK ((destination_type = ANY (ARRAY['bank_account'::text, 'debit_card'::text, 'check'::text, 'wallet'::text]))),
   CONSTRAINT "acct_payouts_provider_check" CHECK ((provider = ANY (ARRAY['stripe'::text, 'square'::text, 'adyen'::text, 'manual'::text, 'ach'::text, 'other'::text]))),
   CONSTRAINT "acct_payouts_status_check" CHECK ((status = ANY (ARRAY['scheduled'::text, 'in_transit'::text, 'paid'::text, 'failed'::text, 'cancelled'::text, 'reversed'::text]))),
+  CONSTRAINT "acct_payouts_destination_type_check" CHECK ((destination_type = ANY (ARRAY['bank_account'::text, 'debit_card'::text, 'check'::text, 'wallet'::text]))),
   CONSTRAINT "acct_payouts_pkey" PRIMARY KEY (id),
   CONSTRAINT "acct_payouts_tenant_id_payout_number_key" UNIQUE (tenant_id, payout_number),
   CONSTRAINT "acct_payouts_tenant_id_id_key" UNIQUE (tenant_id, id)
@@ -1368,12 +1276,12 @@ CREATE TABLE IF NOT EXISTS public."acct_payroll_runs" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT "acct_payroll_runs_run_type_check" CHECK ((run_type = ANY (ARRAY['regular'::text, 'off_cycle'::text, 'bonus'::text, 'correction'::text, 'final'::text]))),
   CONSTRAINT "acct_payroll_runs_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'calculating'::text, 'review'::text, 'approved'::text, 'submitted'::text, 'paid'::text, 'failed'::text, 'cancelled'::text]))),
   CONSTRAINT "acct_payroll_runs_employee_count_check" CHECK ((employee_count >= 0)),
-  CONSTRAINT "acct_payroll_runs_run_type_check" CHECK ((run_type = ANY (ARRAY['regular'::text, 'off_cycle'::text, 'bonus'::text, 'correction'::text, 'final'::text]))),
   CONSTRAINT "acct_payroll_runs_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_payroll_runs_tenant_id_run_number_key" UNIQUE (tenant_id, run_number),
-  CONSTRAINT "acct_payroll_runs_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "acct_payroll_runs_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "acct_payroll_runs_tenant_id_run_number_key" UNIQUE (tenant_id, run_number)
 );
 CREATE TABLE IF NOT EXISTS public."acct_payroll_tax_forms" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1392,8 +1300,8 @@ CREATE TABLE IF NOT EXISTS public."acct_payroll_tax_forms" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "acct_payroll_tax_forms_form_type_check" CHECK ((form_type = ANY (ARRAY['W-2'::text, 'W-4'::text, 'W-9'::text, '1099-NEC'::text, '1099-MISC'::text, '940'::text, '941'::text, 'I-9'::text, 'state_withholding'::text]))),
   CONSTRAINT "acct_payroll_tax_forms_tax_year_check" CHECK (((tax_year >= 2000) AND (tax_year <= 2200))),
+  CONSTRAINT "acct_payroll_tax_forms_form_type_check" CHECK ((form_type = ANY (ARRAY['W-2'::text, 'W-4'::text, 'W-9'::text, '1099-NEC'::text, '1099-MISC'::text, '940'::text, '941'::text, 'I-9'::text, 'state_withholding'::text]))),
   CONSTRAINT "acct_payroll_tax_forms_check" CHECK (((employee_id IS NOT NULL) OR (vendor_id IS NOT NULL) OR (form_type = ANY (ARRAY['940'::text, '941'::text])))),
   CONSTRAINT "acct_payroll_tax_forms_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'generated'::text, 'filed'::text, 'accepted'::text, 'rejected'::text, 'amended'::text, 'void'::text]))),
   CONSTRAINT "acct_payroll_tax_forms_pkey" PRIMARY KEY (id),
@@ -1479,7 +1387,7 @@ CREATE TABLE IF NOT EXISTS public."acct_reconciliations" (
   "outstanding_deposits" numeric(24,6) NOT NULL DEFAULT 0,
   "outstanding_payments" numeric(24,6) NOT NULL DEFAULT 0,
   "adjustments" numeric(24,6) NOT NULL DEFAULT 0,
-  "difference" numeric(24,6) DEFAULT ((((statement_balance - gl_balance) + outstanding_deposits) - outstanding_payments) + adjustments),
+  "difference" numeric(24,6) GENERATED ALWAYS AS (((((statement_balance - gl_balance) + outstanding_deposits) - outstanding_payments) + adjustments)) STORED,
   "status" acct_reconciliation_status NOT NULL DEFAULT 'open'::acct_reconciliation_status,
   "prepared_by" uuid,
   "reviewed_by" uuid,
@@ -1652,8 +1560,8 @@ CREATE TABLE IF NOT EXISTS public."acct_tax_codes" (
   "is_compound" boolean NOT NULL DEFAULT false,
   "is_active" boolean NOT NULL DEFAULT true,
   CONSTRAINT "acct_tax_codes_pkey" PRIMARY KEY (id),
-  CONSTRAINT "acct_tax_codes_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "acct_tax_codes_tenant_id_code_key" UNIQUE (tenant_id, code)
+  CONSTRAINT "acct_tax_codes_tenant_id_code_key" UNIQUE (tenant_id, code),
+  CONSTRAINT "acct_tax_codes_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."acct_tax_filings" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -1737,13 +1645,13 @@ CREATE TABLE IF NOT EXISTS public."acct_timesheets" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "acct_timesheets_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'submitted'::text, 'approved'::text, 'rejected'::text, 'locked'::text]))),
-  CONSTRAINT "acct_timesheets_pto_hours_check" CHECK ((pto_hours >= (0)::numeric)),
-  CONSTRAINT "acct_timesheets_regular_hours_check" CHECK ((regular_hours >= (0)::numeric)),
+  CONSTRAINT "acct_timesheets_unpaid_hours_check" CHECK ((unpaid_hours >= (0)::numeric)),
+  CONSTRAINT "acct_timesheets_break_minutes_check" CHECK ((break_minutes >= 0)),
   CONSTRAINT "acct_timesheets_check" CHECK (((clock_out IS NULL) OR (clock_in IS NULL) OR (clock_out >= clock_in))),
   CONSTRAINT "acct_timesheets_holiday_hours_check" CHECK ((holiday_hours >= (0)::numeric)),
-  CONSTRAINT "acct_timesheets_break_minutes_check" CHECK ((break_minutes >= 0)),
   CONSTRAINT "acct_timesheets_overtime_hours_check" CHECK ((overtime_hours >= (0)::numeric)),
-  CONSTRAINT "acct_timesheets_unpaid_hours_check" CHECK ((unpaid_hours >= (0)::numeric)),
+  CONSTRAINT "acct_timesheets_pto_hours_check" CHECK ((pto_hours >= (0)::numeric)),
+  CONSTRAINT "acct_timesheets_regular_hours_check" CHECK ((regular_hours >= (0)::numeric)),
   CONSTRAINT "acct_timesheets_source_check" CHECK ((source = ANY (ARRAY['manual'::text, 'time_clock'::text, 'imported'::text, 'scheduled_auto'::text]))),
   CONSTRAINT "acct_timesheets_pkey" PRIMARY KEY (id),
   CONSTRAINT "acct_timesheets_tenant_id_employee_id_work_date_key" UNIQUE (tenant_id, employee_id, work_date),
@@ -1850,8 +1758,8 @@ CREATE TABLE IF NOT EXISTS public."ad_advertisers" (
   "status" character varying(20) NOT NULL DEFAULT 'active'::character varying,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "ad_advertisers_status_chk" CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'suspended'::character varying, 'closed'::character varying])::text[]))),
   CONSTRAINT "ad_advertisers_identity_chk" CHECK ((is_system OR (user_id IS NOT NULL))),
+  CONSTRAINT "ad_advertisers_status_chk" CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'suspended'::character varying, 'closed'::character varying])::text[]))),
   CONSTRAINT "ad_advertisers_pkey" PRIMARY KEY (id),
   CONSTRAINT "ad_advertisers_user_id_key" UNIQUE (user_id)
 );
@@ -1901,9 +1809,9 @@ CREATE TABLE IF NOT EXISTS public."ad_campaign_daily" (
   "impressions" bigint NOT NULL DEFAULT 0,
   "clicks" bigint NOT NULL DEFAULT 0,
   "spend_millicents" bigint NOT NULL DEFAULT 0,
-  "spend_cents" bigint DEFAULT (spend_millicents / 1000),
-  CONSTRAINT "ad_campaign_daily_clicks_check" CHECK ((clicks >= 0)),
+  "spend_cents" bigint GENERATED ALWAYS AS ((spend_millicents / 1000)) STORED,
   CONSTRAINT "ad_campaign_daily_spend_millicents_check" CHECK ((spend_millicents >= 0)),
+  CONSTRAINT "ad_campaign_daily_clicks_check" CHECK ((clicks >= 0)),
   CONSTRAINT "ad_campaign_daily_impressions_check" CHECK ((impressions >= 0)),
   CONSTRAINT "ad_campaign_daily_pkey" PRIMARY KEY (campaign_id, delivery_date)
 );
@@ -1954,7 +1862,7 @@ CREATE TABLE IF NOT EXISTS public."ad_campaigns" (
   "daily_budget_cents" bigint NOT NULL DEFAULT 0,
   "lifetime_budget_cents" bigint NOT NULL DEFAULT 0,
   "lifetime_spend_millicents" bigint NOT NULL DEFAULT 0,
-  "lifetime_spend_cents" bigint DEFAULT (lifetime_spend_millicents / 1000),
+  "lifetime_spend_cents" bigint GENERATED ALWAYS AS ((lifetime_spend_millicents / 1000)) STORED,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "tenant_id" uuid,
@@ -1965,12 +1873,12 @@ CREATE TABLE IF NOT EXISTS public."ad_campaigns" (
   "delivery_schedule" jsonb,
   "budget_tier_id" uuid,
   "brand_suitability" text,
-  CONSTRAINT "ad_campaigns_match_mode_chk" CHECK (((category_match_mode)::text = ANY ((ARRAY['exact'::character varying, 'descendants'::character varying])::text[]))),
-  CONSTRAINT "ad_campaigns_status_chk" CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'scheduled'::character varying, 'preflight'::character varying, 'approved'::character varying, 'active'::character varying, 'paused'::character varying, 'ended'::character varying])::text[]))),
   CONSTRAINT "ad_campaigns_lifetime_spend_millicents_check" CHECK ((lifetime_spend_millicents >= 0)),
-  CONSTRAINT "ad_campaigns_lifetime_budget_cents_check" CHECK ((lifetime_budget_cents >= 0)),
-  CONSTRAINT "ad_campaigns_daily_budget_cents_check" CHECK ((daily_budget_cents >= 0)),
+  CONSTRAINT "ad_campaigns_status_chk" CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'scheduled'::character varying, 'preflight'::character varying, 'approved'::character varying, 'active'::character varying, 'paused'::character varying, 'ended'::character varying])::text[]))),
   CONSTRAINT "ad_campaigns_check" CHECK ((ends_at > starts_at)),
+  CONSTRAINT "ad_campaigns_match_mode_chk" CHECK (((category_match_mode)::text = ANY ((ARRAY['exact'::character varying, 'descendants'::character varying])::text[]))),
+  CONSTRAINT "ad_campaigns_daily_budget_cents_check" CHECK ((daily_budget_cents >= 0)),
+  CONSTRAINT "ad_campaigns_lifetime_budget_cents_check" CHECK ((lifetime_budget_cents >= 0)),
   CONSTRAINT "ad_campaigns_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."ad_creative_assets" (
@@ -2288,8 +2196,8 @@ CREATE TABLE IF NOT EXISTS public."admin_manual_overrides" (
   "ip_address" text,
   "applied_at" timestamp with time zone NOT NULL DEFAULT now(),
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "admin_manual_overrides_override_type_check" CHECK ((override_type = ANY (ARRAY['price'::text, 'commission'::text, 'kpi'::text, 'status'::text, 'hold'::text]))),
   CONSTRAINT "admin_manual_overrides_reason_check" CHECK ((btrim(reason) <> ''::text)),
+  CONSTRAINT "admin_manual_overrides_override_type_check" CHECK ((override_type = ANY (ARRAY['price'::text, 'commission'::text, 'kpi'::text, 'status'::text, 'hold'::text]))),
   CONSTRAINT "admin_manual_overrides_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."ai_ab_assignments" (
@@ -2396,8 +2304,8 @@ CREATE TABLE IF NOT EXISTS public."ai_mcp_connections" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "ai_mcp_connections_transport_check" CHECK ((transport = ANY (ARRAY['http'::text, 'sse'::text, 'stdio'::text]))),
   CONSTRAINT "ai_mcp_connections_status_check" CHECK ((status = ANY (ARRAY['registered'::text, 'connected'::text, 'unreachable'::text, 'disabled'::text]))),
+  CONSTRAINT "ai_mcp_connections_transport_check" CHECK ((transport = ANY (ARRAY['http'::text, 'sse'::text, 'stdio'::text]))),
   CONSTRAINT "ai_mcp_connections_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."ai_purposes" (
@@ -2639,8 +2547,8 @@ CREATE TABLE IF NOT EXISTS public."brand_opt_outs" (
   "trademark_verified_by" text,
   "trademark_verified_at" timestamp with time zone,
   "trademark_verification_notes" text,
-  CONSTRAINT "brand_opt_outs_strength_check" CHECK ((strength = ANY (ARRAY['by_approval'::text, 'ever'::text]))),
   CONSTRAINT "brand_opt_outs_status_check" CHECK ((status = ANY (ARRAY['filed'::text, 'verified'::text, 'applied'::text, 'rejected'::text, 'withdrawn'::text]))),
+  CONSTRAINT "brand_opt_outs_strength_check" CHECK ((strength = ANY (ARRAY['by_approval'::text, 'ever'::text]))),
   CONSTRAINT "brand_opt_outs_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."brand_placements" (
@@ -2776,8 +2684,8 @@ CREATE TABLE IF NOT EXISTS public."catalog_gtins" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "catalog_gtins_source_check" CHECK ((source = ANY (ARRAY['admin'::text, 'seller'::text, 'import'::text, 'supplier_feed'::text]))),
-  CONSTRAINT "catalog_gtins_gtin_type_check" CHECK ((gtin_type = ANY (ARRAY['GTIN-8'::text, 'UPC-A'::text, 'GTIN-13'::text, 'GTIN-14'::text]))),
   CONSTRAINT "catalog_gtins_gtin_check" CHECK ((gtin ~ '^[0-9]{8}$|^[0-9]{12}$|^[0-9]{13}$|^[0-9]{14}$'::text)),
+  CONSTRAINT "catalog_gtins_gtin_type_check" CHECK ((gtin_type = ANY (ARRAY['GTIN-8'::text, 'UPC-A'::text, 'GTIN-13'::text, 'GTIN-14'::text]))),
   CONSTRAINT "catalog_gtins_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."catalog_listing_overrides" (
@@ -3090,8 +2998,8 @@ CREATE TABLE IF NOT EXISTS public."cms_galleries" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "cms_galleries_gallery_type_check" CHECK ((gallery_type = ANY (ARRAY['before_after'::text, 'portfolio'::text, 'facility'::text, 'team'::text, 'general'::text]))),
   CONSTRAINT "cms_galleries_pkey" PRIMARY KEY (id),
-  CONSTRAINT "cms_galleries_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "cms_galleries_tenant_id_slug_key" UNIQUE (tenant_id, slug)
+  CONSTRAINT "cms_galleries_tenant_id_slug_key" UNIQUE (tenant_id, slug),
+  CONSTRAINT "cms_galleries_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."cms_gallery_items" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3101,7 +3009,7 @@ CREATE TABLE IF NOT EXISTS public."cms_gallery_items" (
   "before_image_url" text,
   "caption" text,
   "alt_text" text,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "staff_id" uuid,
   "service_id" uuid,
   "consent_on_file" boolean NOT NULL DEFAULT false,
@@ -3231,8 +3139,8 @@ CREATE TABLE IF NOT EXISTS public."cms_navigation" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "cms_navigation_menu_key_check" CHECK ((menu_key = ANY (ARRAY['primary'::text, 'footer'::text, 'mobile'::text, 'utility'::text, 'portal'::text]))),
-  CONSTRAINT "cms_navigation_visibility_check" CHECK ((visibility = ANY (ARRAY['public'::text, 'authenticated'::text, 'staff_only'::text, 'hidden'::text]))),
   CONSTRAINT "cms_navigation_check" CHECK (((url IS NOT NULL) OR (page_id IS NOT NULL))),
+  CONSTRAINT "cms_navigation_visibility_check" CHECK ((visibility = ANY (ARRAY['public'::text, 'authenticated'::text, 'staff_only'::text, 'hidden'::text]))),
   CONSTRAINT "cms_navigation_pkey" PRIMARY KEY (id),
   CONSTRAINT "cms_navigation_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -3331,8 +3239,8 @@ CREATE TABLE IF NOT EXISTS public."cms_pages" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "cms_pages_version_check" CHECK ((version >= 1)),
   CONSTRAINT "cms_pages_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'in_review'::text, 'scheduled'::text, 'published'::text, 'archived'::text]))),
-  CONSTRAINT "cms_pages_body_format_check" CHECK ((body_format = ANY (ARRAY['richtext'::text, 'markdown'::text, 'html'::text, 'blocks'::text]))),
   CONSTRAINT "cms_pages_page_type_check" CHECK ((page_type = ANY (ARRAY['standard'::text, 'home'::text, 'services'::text, 'about'::text, 'contact'::text, 'policy'::text, 'landing'::text, 'blog_post'::text, 'faq'::text, 'gallery'::text, 'custom'::text]))),
+  CONSTRAINT "cms_pages_body_format_check" CHECK ((body_format = ANY (ARRAY['richtext'::text, 'markdown'::text, 'html'::text, 'blocks'::text]))),
   CONSTRAINT "cms_pages_pkey" PRIMARY KEY (id),
   CONSTRAINT "cms_pages_tenant_id_id_key" UNIQUE (tenant_id, id),
   CONSTRAINT "cms_pages_tenant_id_slug_locale_key" UNIQUE (tenant_id, slug, locale)
@@ -3349,8 +3257,8 @@ CREATE TABLE IF NOT EXISTS public."cms_policy_acceptances" (
   "user_agent" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "cms_policy_acceptances_check" CHECK (((customer_id IS NOT NULL) OR (user_id IS NOT NULL))),
   CONSTRAINT "cms_policy_acceptances_page_version_check" CHECK ((page_version >= 1)),
+  CONSTRAINT "cms_policy_acceptances_check" CHECK (((customer_id IS NOT NULL) OR (user_id IS NOT NULL))),
   CONSTRAINT "cms_policy_acceptances_pkey" PRIMARY KEY (id),
   CONSTRAINT "cms_policy_acceptances_tenant_id_page_id_page_version_custo_key" UNIQUE (tenant_id, page_id, page_version, customer_id)
 );
@@ -3385,10 +3293,10 @@ CREATE TABLE IF NOT EXISTS public."cms_seo" (
   "sitemap_priority" numeric(2,1),
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "cms_seo_check" CHECK ((((scope = 'page'::text) AND (page_id IS NOT NULL)) OR ((scope = 'site_default'::text) AND (page_id IS NULL)))),
+  CONSTRAINT "cms_seo_scope_check" CHECK ((scope = ANY (ARRAY['page'::text, 'site_default'::text]))),
   CONSTRAINT "cms_seo_twitter_card_check" CHECK (((twitter_card IS NULL) OR (twitter_card = ANY (ARRAY['summary'::text, 'summary_large_image'::text])))),
   CONSTRAINT "cms_seo_sitemap_priority_check" CHECK (((sitemap_priority IS NULL) OR ((sitemap_priority >= (0)::numeric) AND (sitemap_priority <= (1)::numeric)))),
-  CONSTRAINT "cms_seo_scope_check" CHECK ((scope = ANY (ARRAY['page'::text, 'site_default'::text]))),
+  CONSTRAINT "cms_seo_check" CHECK ((((scope = 'page'::text) AND (page_id IS NOT NULL)) OR ((scope = 'site_default'::text) AND (page_id IS NULL)))),
   CONSTRAINT "cms_seo_pkey" PRIMARY KEY (id),
   CONSTRAINT "cms_seo_tenant_id_page_id_key" UNIQUE (tenant_id, page_id)
 );
@@ -3410,8 +3318,8 @@ CREATE TABLE IF NOT EXISTS public."cms_slot_items" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "cms_slot_items_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text]))),
-  CONSTRAINT "cms_slot_items_check" CHECK (((ends_at IS NULL) OR (starts_at IS NULL) OR (ends_at > starts_at))),
   CONSTRAINT "cms_slot_items_item_type_check" CHECK ((item_type = ANY (ARRAY['promo'::text, 'seasonal'::text, 'seo_copy'::text, 'banner'::text]))),
+  CONSTRAINT "cms_slot_items_check" CHECK (((ends_at IS NULL) OR (starts_at IS NULL) OR (ends_at > starts_at))),
   CONSTRAINT "cms_slot_items_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."cms_slots" (
@@ -3569,8 +3477,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_branches" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_branches_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_branches_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_branches_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_branches_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_branches_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_brands" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3607,7 +3515,7 @@ CREATE TABLE IF NOT EXISTS public."commerce_carts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "register_session_id" uuid,
   "channel_id" uuid,
   "status" text NOT NULL DEFAULT 'open'::text,
@@ -3674,8 +3582,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_catalog_items" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_catalog_items_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_catalog_items_tenant_id_sku_key" UNIQUE (tenant_id, sku),
-  CONSTRAINT "commerce_catalog_items_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_catalog_items_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_catalog_items_tenant_id_sku_key" UNIQUE (tenant_id, sku)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_categories" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3691,8 +3599,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_categories" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_categories_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_categories_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_categories_tenant_id_code_key" UNIQUE (tenant_id, code)
+  CONSTRAINT "commerce_categories_tenant_id_code_key" UNIQUE (tenant_id, code),
+  CONSTRAINT "commerce_categories_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_channel_events" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3723,8 +3631,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_channel_products" (
   "last_synced_at" timestamp with time zone,
   CONSTRAINT "commerce_channel_products_sync_status_allowed" CHECK ((sync_status = ANY (ARRAY['pending'::text, 'syncing'::text, 'synced'::text, 'failed'::text, 'out_of_sync'::text, 'disabled'::text]))),
   CONSTRAINT "commerce_channel_products_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_channel_products_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_channel_products_channel_id_catalog_item_id_key" UNIQUE (channel_id, catalog_item_id)
+  CONSTRAINT "commerce_channel_products_channel_id_catalog_item_id_key" UNIQUE (channel_id, catalog_item_id),
+  CONSTRAINT "commerce_channel_products_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_checkout_sessions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3825,12 +3733,12 @@ CREATE TABLE IF NOT EXISTS public."commerce_customer_payment_methods" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT "commerce_customer_payment_methods_exp_year_check" CHECK (((exp_year IS NULL) OR ((exp_year >= 2000) AND (exp_year <= 2200)))),
   CONSTRAINT "commerce_customer_payment_methods_provider_check" CHECK ((provider = ANY (ARRAY['stripe'::text, 'square'::text, 'adyen'::text, 'authorize_net'::text, 'other'::text]))),
   CONSTRAINT "commerce_customer_payment_methods_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'expired'::text, 'removed'::text, 'failed'::text, 'requires_action'::text]))),
   CONSTRAINT "commerce_customer_payment_methods_exp_month_check" CHECK (((exp_month IS NULL) OR ((exp_month >= 1) AND (exp_month <= 12)))),
-  CONSTRAINT "commerce_customer_payment_methods_exp_year_check" CHECK (((exp_year IS NULL) OR ((exp_year >= 2000) AND (exp_year <= 2200)))),
-  CONSTRAINT "commerce_customer_payment_methods_last4_check" CHECK (((last4 IS NULL) OR (last4 ~ '^[0-9]{4}$'::text))),
   CONSTRAINT "commerce_customer_payment_methods_method_type_check" CHECK ((method_type = ANY (ARRAY['card'::text, 'bank_account'::text, 'wallet'::text, 'link'::text]))),
+  CONSTRAINT "commerce_customer_payment_methods_last4_check" CHECK (((last4 IS NULL) OR (last4 ~ '^[0-9]{4}$'::text))),
   CONSTRAINT "commerce_customer_payment_methods_pkey" PRIMARY KEY (id),
   CONSTRAINT "commerce_customer_payment_met_tenant_id_provider_provider_t_key" UNIQUE (tenant_id, provider, provider_token)
 );
@@ -3843,15 +3751,15 @@ CREATE TABLE IF NOT EXISTS public."commerce_departments" (
   "active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_departments_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_departments_tenant_id_branch_id_code_key" UNIQUE (tenant_id, branch_id, code),
-  CONSTRAINT "commerce_departments_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_departments_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_departments_tenant_id_branch_id_code_key" UNIQUE (tenant_id, branch_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_deposits" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "deposit_number" text NOT NULL,
   "customer_id" uuid NOT NULL,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "service_id" uuid,
   "appointment_id" uuid,
   "amount" numeric(24,6) NOT NULL,
@@ -3870,12 +3778,12 @@ CREATE TABLE IF NOT EXISTS public."commerce_deposits" (
   "transferred_to_id" uuid,
   "transferred_at" timestamp with time zone,
   "transfer_reason" text,
-  CONSTRAINT "commerce_deposits_deposit_type_check" CHECK ((deposit_type = ANY (ARRAY['booking'::text, 'security'::text, 'package_prepay'::text, 'no_show_hold'::text, 'other'::text]))),
-  CONSTRAINT "commerce_deposits_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "commerce_deposits_status_check" CHECK ((status = ANY (ARRAY['held'::text, 'applied'::text, 'released'::text, 'forfeited'::text, 'refunded'::text]))),
+  CONSTRAINT "commerce_deposits_amount_check" CHECK ((amount > (0)::numeric)),
+  CONSTRAINT "commerce_deposits_deposit_type_check" CHECK ((deposit_type = ANY (ARRAY['booking'::text, 'security'::text, 'package_prepay'::text, 'no_show_hold'::text, 'other'::text]))),
   CONSTRAINT "commerce_deposits_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_deposits_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_deposits_tenant_id_deposit_number_key" UNIQUE (tenant_id, deposit_number)
+  CONSTRAINT "commerce_deposits_tenant_id_deposit_number_key" UNIQUE (tenant_id, deposit_number),
+  CONSTRAINT "commerce_deposits_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_disputes" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -3900,8 +3808,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_disputes" (
   "evidence_stripe_status" text,
   CONSTRAINT "commerce_disputes_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'under_review'::text, 'won'::text, 'lost'::text, 'accepted'::text]))),
   CONSTRAINT "commerce_disputes_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_disputes_tenant_id_dispute_number_key" UNIQUE (tenant_id, dispute_number),
-  CONSTRAINT "commerce_disputes_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_disputes_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_disputes_tenant_id_dispute_number_key" UNIQUE (tenant_id, dispute_number)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_event_consumptions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4001,11 +3909,11 @@ CREATE TABLE IF NOT EXISTS public."commerce_gift_cards" (
   "replaced_reason" text,
   "design_id" uuid,
   "purchaser_email" text,
-  CONSTRAINT "commerce_gift_cards_status_allowed" CHECK ((status = ANY (ARRAY['active'::text, 'redeemed'::text, 'partially_redeemed'::text, 'expired'::text, 'cancelled'::text, 'replaced'::text, 'converted'::text]))),
   CONSTRAINT "commerce_gift_cards_card_format_check" CHECK ((card_format = ANY (ARRAY['digital'::text, 'physical'::text]))),
+  CONSTRAINT "commerce_gift_cards_status_allowed" CHECK ((status = ANY (ARRAY['active'::text, 'redeemed'::text, 'partially_redeemed'::text, 'expired'::text, 'cancelled'::text, 'replaced'::text, 'converted'::text]))),
   CONSTRAINT "commerce_gift_cards_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_gift_cards_tenant_id_card_number_key" UNIQUE (tenant_id, card_number),
-  CONSTRAINT "commerce_gift_cards_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_gift_cards_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_gift_cards_tenant_id_card_number_key" UNIQUE (tenant_id, card_number)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_idempotency" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4095,8 +4003,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_modules" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_modules_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_modules_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_modules_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_modules_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_modules_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_order_channel_refs" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4121,8 +4029,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_order_channels" (
   "active" boolean NOT NULL DEFAULT true,
   "configuration" jsonb NOT NULL DEFAULT '{}'::jsonb,
   CONSTRAINT "commerce_order_channels_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_order_channels_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_order_channels_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_order_channels_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_order_channels_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_order_events" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4211,8 +4119,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_payment_methods" (
   "active" boolean NOT NULL DEFAULT true,
   "configuration" jsonb NOT NULL DEFAULT '{}'::jsonb,
   CONSTRAINT "commerce_payment_methods_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_payment_methods_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_payment_methods_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_payment_methods_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_payment_methods_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_payments" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4233,11 +4141,11 @@ CREATE TABLE IF NOT EXISTS public."commerce_payments" (
   "staff_id" uuid,
   "branch_id" uuid,
   "location_id" uuid,
-  CONSTRAINT "commerce_payments_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "commerce_payments_status_allowed" CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'authorized'::text, 'captured'::text, 'succeeded'::text, 'failed'::text, 'refunded'::text, 'partially_refunded'::text, 'cancelled'::text, 'disputed'::text]))),
+  CONSTRAINT "commerce_payments_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "commerce_payments_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_payments_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_payments_tenant_id_payment_number_key" UNIQUE (tenant_id, payment_number)
+  CONSTRAINT "commerce_payments_tenant_id_payment_number_key" UNIQUE (tenant_id, payment_number),
+  CONSTRAINT "commerce_payments_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_posting_events" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4285,8 +4193,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_prices" (
   "shipping_cost" numeric(10,2) NOT NULL DEFAULT 0,
   CONSTRAINT "commerce_prices_price_check" CHECK ((price >= (0)::numeric)),
   CONSTRAINT "commerce_prices_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_prices_price_list_id_catalog_item_id_valid_from_key" UNIQUE (price_list_id, catalog_item_id, valid_from),
-  CONSTRAINT "commerce_prices_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_prices_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_prices_price_list_id_catalog_item_id_valid_from_key" UNIQUE (price_list_id, catalog_item_id, valid_from)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_procurement_events" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4319,8 +4227,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_product_tags" (
   "catalog_item_id" uuid NOT NULL,
   "tag" text NOT NULL,
   CONSTRAINT "commerce_product_tags_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_product_tags_catalog_item_id_tag_key" UNIQUE (catalog_item_id, tag),
-  CONSTRAINT "commerce_product_tags_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_product_tags_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_product_tags_catalog_item_id_tag_key" UNIQUE (catalog_item_id, tag)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_products" (
   "id" text NOT NULL,
@@ -4398,8 +4306,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_promotions" (
   "is_automatic" boolean NOT NULL DEFAULT false,
   "seller_id" uuid,
   CONSTRAINT "commerce_promotions_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_promotions_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_promotions_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_promotions_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_promotions_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_receipts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4455,10 +4363,10 @@ CREATE TABLE IF NOT EXISTS public."commerce_refunds" (
   "rejected_at" timestamp with time zone,
   "rejection_reason" text,
   "store_credit_id" uuid,
-  CONSTRAINT "commerce_refunds_amount_check" CHECK ((amount > (0)::numeric)),
-  CONSTRAINT "commerce_refunds_refund_method_check" CHECK (((refund_method IS NULL) OR (refund_method = ANY (ARRAY['original_payment'::text, 'store_credit'::text, 'gift_card'::text, 'cash'::text, 'check'::text, 'manual'::text])))),
   CONSTRAINT "commerce_refunds_reason_code_check" CHECK (((reason_code IS NULL) OR (reason_code = ANY (ARRAY['service_issue'::text, 'cancellation'::text, 'no_show_waived'::text, 'duplicate_charge'::text, 'pricing_error'::text, 'customer_dissatisfaction'::text, 'pet_health'::text, 'fraud'::text, 'other'::text])))),
+  CONSTRAINT "commerce_refunds_refund_method_check" CHECK (((refund_method IS NULL) OR (refund_method = ANY (ARRAY['original_payment'::text, 'store_credit'::text, 'gift_card'::text, 'cash'::text, 'check'::text, 'manual'::text])))),
   CONSTRAINT "commerce_refunds_status_allowed" CHECK ((status = ANY (ARRAY['pending'::text, 'requires_approval'::text, 'approved'::text, 'rejected'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'cancelled'::text, 'void'::text]))),
+  CONSTRAINT "commerce_refunds_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "commerce_refunds_pkey" PRIMARY KEY (id),
   CONSTRAINT "commerce_refunds_tenant_id_refund_number_key" UNIQUE (tenant_id, refund_number),
   CONSTRAINT "commerce_refunds_tenant_id_id_key" UNIQUE (tenant_id, id)
@@ -4508,7 +4416,7 @@ CREATE TABLE IF NOT EXISTS public."commerce_sale_lines" (
   "sku_id" uuid,
   "erp_order_line_id" uuid,
   "service_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "description" text NOT NULL,
   "quantity" numeric(24,6) NOT NULL,
   "unit_price" numeric(24,6) NOT NULL DEFAULT 0,
@@ -4541,7 +4449,7 @@ CREATE TABLE IF NOT EXISTS public."commerce_sales" (
   "register_session_id" uuid,
   "branch_id" uuid,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "erp_order_id" uuid,
   "acct_invoice_id" uuid,
@@ -4566,8 +4474,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_sales" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_sales_status_allowed" CHECK ((status = ANY (ARRAY['draft'::text, 'open'::text, 'pending'::text, 'completed'::text, 'partially_refunded'::text, 'refunded'::text, 'cancelled'::text, 'void'::text]))),
   CONSTRAINT "commerce_sales_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_sales_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_sales_tenant_id_sale_number_key" UNIQUE (tenant_id, sale_number)
+  CONSTRAINT "commerce_sales_tenant_id_sale_number_key" UNIQUE (tenant_id, sale_number),
+  CONSTRAINT "commerce_sales_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_shipping_labels" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4610,8 +4518,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_store_credits" (
   "expires_at" timestamp with time zone,
   CONSTRAINT "commerce_store_credits_status_allowed" CHECK ((status = ANY (ARRAY['active'::text, 'partially_used'::text, 'used'::text, 'expired'::text, 'revoked'::text]))),
   CONSTRAINT "commerce_store_credits_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_store_credits_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_store_credits_tenant_id_credit_number_key" UNIQUE (tenant_id, credit_number)
+  CONSTRAINT "commerce_store_credits_tenant_id_credit_number_key" UNIQUE (tenant_id, credit_number),
+  CONSTRAINT "commerce_store_credits_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_subscription_events" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4705,8 +4613,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_subscription_plans" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   CONSTRAINT "commerce_subscription_plans_interval_count_check" CHECK ((interval_count > 0)),
   CONSTRAINT "commerce_subscription_plans_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_subscription_plans_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "commerce_subscription_plans_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_subscription_plans_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_subscription_plans_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_subscriptions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4714,7 +4622,7 @@ CREATE TABLE IF NOT EXISTS public."commerce_subscriptions" (
   "subscription_number" text NOT NULL,
   "plan_id" uuid NOT NULL,
   "customer_id" uuid NOT NULL,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "status" text NOT NULL DEFAULT 'active'::text,
   "billing_interval" text NOT NULL,
   "interval_count" integer NOT NULL DEFAULT 1,
@@ -4734,8 +4642,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_subscriptions" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_subscriptions_status_allowed" CHECK ((status = ANY (ARRAY['trialing'::text, 'active'::text, 'past_due'::text, 'paused'::text, 'cancelled'::text, 'expired'::text, 'unpaid'::text]))),
   CONSTRAINT "commerce_subscriptions_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_subscriptions_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "commerce_subscriptions_tenant_id_subscription_number_key" UNIQUE (tenant_id, subscription_number)
+  CONSTRAINT "commerce_subscriptions_tenant_id_subscription_number_key" UNIQUE (tenant_id, subscription_number),
+  CONSTRAINT "commerce_subscriptions_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."commerce_supplier_orders" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -4785,8 +4693,8 @@ CREATE TABLE IF NOT EXISTS public."commerce_webhook_events" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "commerce_webhook_events_status_allowed" CHECK ((status = ANY (ARRAY['pending'::text, 'delivering'::text, 'delivered'::text, 'failed'::text, 'dead_letter'::text, 'ignored'::text]))),
   CONSTRAINT "commerce_webhook_events_pkey" PRIMARY KEY (id),
-  CONSTRAINT "commerce_webhook_events_provider_external_event_id_key" UNIQUE (provider, external_event_id),
-  CONSTRAINT "commerce_webhook_events_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "commerce_webhook_events_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "commerce_webhook_events_provider_external_event_id_key" UNIQUE (provider, external_event_id)
 );
 CREATE TABLE IF NOT EXISTS public."communications" (
   "id" text NOT NULL DEFAULT (gen_random_uuid())::text,
@@ -4830,7 +4738,7 @@ CREATE TABLE IF NOT EXISTS public."crm_activity" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "lead_id" uuid,
   "activity_type" text NOT NULL,
@@ -4850,9 +4758,9 @@ CREATE TABLE IF NOT EXISTS public."crm_appointment_services" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "appointment_id" uuid NOT NULL,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "service_id" uuid NOT NULL,
-  "groomer_id" uuid,
+  "staff_id" uuid,
   "quantity" numeric(12,3) NOT NULL DEFAULT 1,
   "duration_minutes" integer,
   "unit_price" numeric(18,4) NOT NULL DEFAULT 0,
@@ -4884,7 +4792,7 @@ CREATE TABLE IF NOT EXISTS public."crm_automation_enrollments" (
   "tenant_id" uuid NOT NULL,
   "workflow_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "status" text NOT NULL DEFAULT 'running'::text,
   "current_step" integer NOT NULL DEFAULT 0,
@@ -4926,8 +4834,8 @@ CREATE TABLE IF NOT EXISTS public."crm_automation_workflows" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_automation_workflows_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'archived'::text]))),
   CONSTRAINT "crm_automation_workflows_workflow_type_check" CHECK ((workflow_type = ANY (ARRAY['rebooking'::text, 'appointment_reminder'::text, 'vaccine_reminder'::text, 'unsigned_document'::text, 'birthday'::text, 'win_back'::text, 'payment_reminder'::text, 'custom'::text]))),
+  CONSTRAINT "crm_automation_workflows_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'archived'::text]))),
   CONSTRAINT "crm_automation_workflows_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_automation_workflows_tenant_id_name_key" UNIQUE (tenant_id, name),
   CONSTRAINT "crm_automation_workflows_tenant_id_id_key" UNIQUE (tenant_id, id)
@@ -5011,16 +4919,16 @@ CREATE TABLE IF NOT EXISTS public."crm_commission_plans" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_commission_plans_minimum_guarantee_check" CHECK (((minimum_guarantee IS NULL) OR (minimum_guarantee >= (0)::numeric))),
-  CONSTRAINT "crm_commission_plans_payout_frequency_check" CHECK ((payout_frequency = ANY (ARRAY['weekly'::text, 'biweekly'::text, 'semimonthly'::text, 'monthly'::text]))),
-  CONSTRAINT "crm_commission_plans_retail_rate_percent_check" CHECK (((retail_rate_percent >= (0)::numeric) AND (retail_rate_percent <= (100)::numeric))),
   CONSTRAINT "crm_commission_plans_default_rate_percent_check" CHECK (((default_rate_percent >= (0)::numeric) AND (default_rate_percent <= (100)::numeric))),
   CONSTRAINT "crm_commission_plans_calc_basis_check" CHECK ((calc_basis = ANY (ARRAY['service_revenue'::text, 'gross_sale'::text, 'net_after_products'::text, 'net_after_discounts'::text, 'flat_per_appointment'::text, 'tiered_revenue'::text]))),
+  CONSTRAINT "crm_commission_plans_payout_frequency_check" CHECK ((payout_frequency = ANY (ARRAY['weekly'::text, 'biweekly'::text, 'semimonthly'::text, 'monthly'::text]))),
+  CONSTRAINT "crm_commission_plans_minimum_guarantee_check" CHECK (((minimum_guarantee IS NULL) OR (minimum_guarantee >= (0)::numeric))),
   CONSTRAINT "crm_commission_plans_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
   CONSTRAINT "crm_commission_plans_flat_amount_check" CHECK ((flat_amount >= (0)::numeric)),
+  CONSTRAINT "crm_commission_plans_retail_rate_percent_check" CHECK (((retail_rate_percent >= (0)::numeric) AND (retail_rate_percent <= (100)::numeric))),
   CONSTRAINT "crm_commission_plans_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_commission_plans_tenant_id_name_key" UNIQUE (tenant_id, name),
-  CONSTRAINT "crm_commission_plans_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "crm_commission_plans_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "crm_commission_plans_tenant_id_name_key" UNIQUE (tenant_id, name)
 );
 CREATE TABLE IF NOT EXISTS public."crm_commission_rules" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5034,10 +4942,10 @@ CREATE TABLE IF NOT EXISTS public."crm_commission_rules" (
   "priority" integer NOT NULL DEFAULT 100,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_commission_rules_rate_percent_check" CHECK (((rate_percent IS NULL) OR ((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric)))),
-  CONSTRAINT "crm_commission_rules_flat_amount_check" CHECK (((flat_amount IS NULL) OR (flat_amount >= (0)::numeric))),
-  CONSTRAINT "crm_commission_rules_check1" CHECK ((is_excluded OR (rate_percent IS NOT NULL) OR (flat_amount IS NOT NULL))),
   CONSTRAINT "crm_commission_rules_check" CHECK (((service_id IS NOT NULL) OR (service_category IS NOT NULL))),
+  CONSTRAINT "crm_commission_rules_rate_percent_check" CHECK (((rate_percent IS NULL) OR ((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric)))),
+  CONSTRAINT "crm_commission_rules_check1" CHECK ((is_excluded OR (rate_percent IS NOT NULL) OR (flat_amount IS NOT NULL))),
+  CONSTRAINT "crm_commission_rules_flat_amount_check" CHECK (((flat_amount IS NULL) OR (flat_amount >= (0)::numeric))),
   CONSTRAINT "crm_commission_rules_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_commission_rules_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -5051,10 +4959,10 @@ CREATE TABLE IF NOT EXISTS public."crm_commission_tiers" (
   "rate_percent" numeric(6,3) NOT NULL,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_commission_tiers_min_revenue_check" CHECK ((min_revenue >= (0)::numeric)),
   CONSTRAINT "crm_commission_tiers_rate_percent_check" CHECK (((rate_percent >= (0)::numeric) AND (rate_percent <= (100)::numeric))),
   CONSTRAINT "crm_commission_tiers_tier_order_check" CHECK ((tier_order >= 1)),
   CONSTRAINT "crm_commission_tiers_check" CHECK (((max_revenue IS NULL) OR (max_revenue > min_revenue))),
+  CONSTRAINT "crm_commission_tiers_min_revenue_check" CHECK ((min_revenue >= (0)::numeric)),
   CONSTRAINT "crm_commission_tiers_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_commission_tiers_tenant_id_plan_id_tier_order_key" UNIQUE (tenant_id, plan_id, tier_order)
 );
@@ -5084,7 +4992,7 @@ CREATE TABLE IF NOT EXISTS public."crm_conversations" (
   "resolved_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "pet_id" uuid,
+  "dependent_id" uuid,
   CONSTRAINT "crm_conversations_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_customer_behavior" (
@@ -5130,16 +5038,6 @@ CREATE TABLE IF NOT EXISTS public."crm_customer_contact_methods" (
   CONSTRAINT "crm_customer_contact_methods_type_check" CHECK ((type = ANY (ARRAY['email'::text, 'phone'::text, 'mobile'::text, 'other'::text]))),
   CONSTRAINT "crm_customer_contact_methods_pkey" PRIMARY KEY (id)
 );
-CREATE TABLE IF NOT EXISTS public."crm_customer_pets" (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "tenant_id" uuid NOT NULL,
-  "customer_id" uuid NOT NULL,
-  "pet_id" uuid NOT NULL,
-  "relationship" text NOT NULL DEFAULT 'owner'::text,
-  "is_primary" boolean NOT NULL DEFAULT false,
-  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_customer_pets_relationship_check" CHECK ((relationship = ANY (ARRAY['owner'::text, 'co_owner'::text, 'guardian'::text, 'emergency_contact'::text, 'other'::text])))
-);
 CREATE TABLE IF NOT EXISTS public."crm_customer_preferences" (
   "customer_id" uuid NOT NULL,
   "tenant_id" uuid NOT NULL,
@@ -5155,7 +5053,7 @@ CREATE TABLE IF NOT EXISTS public."crm_customer_preferences" (
   "notification_frequency" text,
   "special_handling_notes" text,
   "preferred_style_notes" text,
-  "preferred_groomer_id" uuid,
+  "preferred_staff_id" uuid,
   "preferred_shampoo" text,
   "preferred_cut_style" text,
   CONSTRAINT "crm_customer_preferences_pkey" PRIMARY KEY (customer_id)
@@ -5235,7 +5133,7 @@ CREATE TABLE IF NOT EXISTS public."crm_customers" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "lead_status" text,
   "conversion_date" date,
-  "preferred_groomer_id" uuid,
+  "preferred_staff_id" uuid,
   CONSTRAINT "crm_customers_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_document_types" (
@@ -5257,8 +5155,8 @@ CREATE TABLE IF NOT EXISTS public."crm_document_types" (
   CONSTRAINT "crm_document_types_version_check" CHECK ((version >= 1)),
   CONSTRAINT "crm_document_types_category_check" CHECK ((category = ANY (ARRAY['waiver'::text, 'intake'::text, 'vaccination'::text, 'agreement'::text, 'authorization'::text, 'other'::text]))),
   CONSTRAINT "crm_document_types_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_document_types_tenant_id_name_key" UNIQUE (tenant_id, name),
-  CONSTRAINT "crm_document_types_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "crm_document_types_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "crm_document_types_tenant_id_name_key" UNIQUE (tenant_id, name)
 );
 CREATE TABLE IF NOT EXISTS public."crm_document_versions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5295,7 +5193,7 @@ CREATE TABLE IF NOT EXISTS public."crm_documents" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "order_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   CONSTRAINT "crm_documents_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_duplicate_candidates" (
@@ -5310,10 +5208,10 @@ CREATE TABLE IF NOT EXISTS public."crm_duplicate_candidates" (
   "reviewed_by" uuid,
   "reviewed_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_duplicate_candidates_match_score_check" CHECK (((match_score >= (0)::numeric) AND (match_score <= (1)::numeric))),
   CONSTRAINT "crm_duplicate_candidates_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'confirmed'::text, 'dismissed'::text, 'merged'::text]))),
-  CONSTRAINT "crm_duplicate_candidates_check" CHECK ((record_a <> record_b)),
+  CONSTRAINT "crm_duplicate_candidates_match_score_check" CHECK (((match_score >= (0)::numeric) AND (match_score <= (1)::numeric))),
   CONSTRAINT "crm_duplicate_candidates_entity_type_check" CHECK ((entity_type = ANY (ARRAY['customer'::text, 'household'::text, 'pet'::text]))),
+  CONSTRAINT "crm_duplicate_candidates_check" CHECK ((record_a <> record_b)),
   CONSTRAINT "crm_duplicate_candidates_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_duplicate_candidates_tenant_id_entity_type_record_a_rec_key" UNIQUE (tenant_id, entity_type, record_a, record_b)
 );
@@ -5462,8 +5360,8 @@ CREATE TABLE IF NOT EXISTS public."crm_locations" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "crm_locations_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_locations_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "crm_locations_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "crm_locations_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "crm_locations_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."crm_merge_log" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5492,8 +5390,8 @@ CREATE TABLE IF NOT EXISTS public."crm_message_templates" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "crm_message_templates_channel_check" CHECK ((channel = ANY (ARRAY['email'::text, 'sms'::text, 'phone'::text, 'push'::text, 'in_app'::text]))),
   CONSTRAINT "crm_message_templates_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_message_templates_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "crm_message_templates_tenant_id_name_key" UNIQUE (tenant_id, name)
+  CONSTRAINT "crm_message_templates_tenant_id_name_key" UNIQUE (tenant_id, name),
+  CONSTRAINT "crm_message_templates_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_messages" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5539,7 +5437,7 @@ CREATE TABLE IF NOT EXISTS public."crm_needs_attention" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "priority" text NOT NULL DEFAULT 'normal'::text,
   "issue_code" text NOT NULL,
@@ -5550,8 +5448,8 @@ CREATE TABLE IF NOT EXISTS public."crm_needs_attention" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "resolved_at" timestamp with time zone,
   "resolved_by" uuid,
-  CONSTRAINT "crm_needs_attention_priority_check" CHECK ((priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text]))),
   CONSTRAINT "crm_needs_attention_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'snoozed'::text, 'resolved'::text, 'dismissed'::text]))),
+  CONSTRAINT "crm_needs_attention_priority_check" CHECK ((priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text]))),
   CONSTRAINT "crm_needs_attention_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_notes" (
@@ -5566,8 +5464,8 @@ CREATE TABLE IF NOT EXISTS public."crm_notes" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "order_id" uuid,
-  "pet_id" uuid,
-  "grooming_record_id" uuid,
+  "dependent_id" uuid,
+  "service_record_id" uuid,
   CONSTRAINT "crm_notes_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_operating_hours" (
@@ -5582,16 +5480,26 @@ CREATE TABLE IF NOT EXISTS public."crm_operating_hours" (
   "last_booking_at" time without time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_operating_hours_day_of_week_check" CHECK (((day_of_week >= 0) AND (day_of_week <= 6))),
   CONSTRAINT "crm_operating_hours_check" CHECK ((is_closed OR ((opens_at IS NOT NULL) AND (closes_at IS NOT NULL) AND (closes_at > opens_at)))),
+  CONSTRAINT "crm_operating_hours_day_of_week_check" CHECK (((day_of_week >= 0) AND (day_of_week <= 6))),
   CONSTRAINT "crm_operating_hours_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_operating_hours_tenant_id_location_id_day_of_week_key" UNIQUE (tenant_id, location_id, day_of_week)
+);
+CREATE TABLE IF NOT EXISTS public."crm_party_dependents" (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "tenant_id" uuid NOT NULL,
+  "customer_id" uuid NOT NULL,
+  "dependent_id" uuid NOT NULL,
+  "relationship" text NOT NULL DEFAULT 'owner'::text,
+  "is_primary" boolean NOT NULL DEFAULT false,
+  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT "crm_party_dependents_relationship_check" CHECK ((relationship = ANY (ARRAY['owner'::text, 'co_owner'::text, 'guardian'::text, 'emergency_contact'::text, 'other'::text])))
 );
 CREATE TABLE IF NOT EXISTS public."crm_permanent_alerts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "severity" text NOT NULL DEFAULT 'warning'::text,
   "title" text NOT NULL,
   "body" text NOT NULL,
@@ -5621,10 +5529,10 @@ CREATE TABLE IF NOT EXISTS public."crm_pricing_rules" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_pricing_rules_check1" CHECK (((effective_to IS NULL) OR (effective_from IS NULL) OR (effective_to >= effective_from))),
-  CONSTRAINT "crm_pricing_rules_check" CHECK (((max_value IS NULL) OR (min_value IS NULL) OR (max_value >= min_value))),
   CONSTRAINT "crm_pricing_rules_adjustment_type_check" CHECK ((adjustment_type = ANY (ARRAY['fixed_price'::text, 'add_amount'::text, 'multiply_percent'::text, 'add_minutes'::text]))),
   CONSTRAINT "crm_pricing_rules_rule_type_check" CHECK ((rule_type = ANY (ARRAY['breed_size'::text, 'weight_band'::text, 'coat_type'::text, 'behavior'::text, 'duration'::text, 'location'::text, 'day_of_week'::text, 'time_of_day'::text, 'tier'::text, 'custom'::text]))),
+  CONSTRAINT "crm_pricing_rules_check1" CHECK (((effective_to IS NULL) OR (effective_from IS NULL) OR (effective_to >= effective_from))),
+  CONSTRAINT "crm_pricing_rules_check" CHECK (((max_value IS NULL) OR (min_value IS NULL) OR (max_value >= min_value))),
   CONSTRAINT "crm_pricing_rules_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_pricing_rules_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -5632,7 +5540,7 @@ CREATE TABLE IF NOT EXISTS public."crm_product_recommendations" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "appointment_id" uuid,
   "catalog_item_id" uuid,
   "product_name" text NOT NULL,
@@ -5645,9 +5553,9 @@ CREATE TABLE IF NOT EXISTS public."crm_product_recommendations" (
   "resulting_sale_id" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_product_recommendations_priority_check" CHECK ((priority = ANY (ARRAY['suggested'::text, 'recommended'::text, 'required'::text]))),
-  CONSTRAINT "crm_product_recommendations_check" CHECK (((customer_id IS NOT NULL) OR (pet_id IS NOT NULL))),
   CONSTRAINT "crm_product_recommendations_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'presented'::text, 'accepted'::text, 'declined'::text, 'purchased'::text, 'expired'::text]))),
+  CONSTRAINT "crm_product_recommendations_priority_check" CHECK ((priority = ANY (ARRAY['suggested'::text, 'recommended'::text, 'required'::text]))),
+  CONSTRAINT "crm_product_recommendations_check" CHECK (((customer_id IS NOT NULL) OR (dependent_id IS NOT NULL))),
   CONSTRAINT "crm_product_recommendations_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_product_recommendations_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -5685,7 +5593,7 @@ CREATE TABLE IF NOT EXISTS public."crm_segment_memberships" (
   "customer_id" uuid,
   "entered_at" timestamp with time zone NOT NULL DEFAULT now(),
   "exited_at" timestamp with time zone,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   CONSTRAINT "crm_segment_memberships_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_segments" (
@@ -5742,14 +5650,14 @@ CREATE TABLE IF NOT EXISTS public."crm_service_packages" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_service_packages_visit_count_check" CHECK (((visit_count IS NULL) OR (visit_count > 0))),
-  CONSTRAINT "crm_service_packages_discount_percent_check" CHECK (((discount_percent IS NULL) OR ((discount_percent >= (0)::numeric) AND (discount_percent <= (100)::numeric)))),
-  CONSTRAINT "crm_service_packages_package_type_check" CHECK ((package_type = ANY (ARRAY['bundle'::text, 'prepaid_visits'::text, 'membership'::text, 'seasonal'::text]))),
-  CONSTRAINT "crm_service_packages_price_check" CHECK ((price >= (0)::numeric)),
   CONSTRAINT "crm_service_packages_valid_days_check" CHECK (((valid_days IS NULL) OR (valid_days > 0))),
+  CONSTRAINT "crm_service_packages_discount_percent_check" CHECK (((discount_percent IS NULL) OR ((discount_percent >= (0)::numeric) AND (discount_percent <= (100)::numeric)))),
+  CONSTRAINT "crm_service_packages_visit_count_check" CHECK (((visit_count IS NULL) OR (visit_count > 0))),
+  CONSTRAINT "crm_service_packages_price_check" CHECK ((price >= (0)::numeric)),
+  CONSTRAINT "crm_service_packages_package_type_check" CHECK ((package_type = ANY (ARRAY['bundle'::text, 'prepaid_visits'::text, 'membership'::text, 'seasonal'::text]))),
   CONSTRAINT "crm_service_packages_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_service_packages_tenant_id_slug_key" UNIQUE (tenant_id, slug),
-  CONSTRAINT "crm_service_packages_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "crm_service_packages_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "crm_service_packages_tenant_id_slug_key" UNIQUE (tenant_id, slug)
 );
 CREATE TABLE IF NOT EXISTS public."crm_services" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5774,8 +5682,8 @@ CREATE TABLE IF NOT EXISTS public."crm_services" (
   CONSTRAINT "crm_services_default_duration_minutes_check" CHECK (((default_duration_minutes >= 5) AND (default_duration_minutes <= 1440))),
   CONSTRAINT "crm_services_service_category_check" CHECK ((service_category = ANY (ARRAY['full_groom'::text, 'bath_and_brush'::text, 'a_la_carte'::text, 'add_on'::text, 'package'::text, 'other'::text]))),
   CONSTRAINT "crm_services_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_services_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "crm_services_tenant_id_code_key" UNIQUE (tenant_id, code)
+  CONSTRAINT "crm_services_tenant_id_code_key" UNIQUE (tenant_id, code),
+  CONSTRAINT "crm_services_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_settings" (
   "tenant_id" uuid NOT NULL,
@@ -5802,8 +5710,8 @@ CREATE TABLE IF NOT EXISTS public."crm_settings" (
   "new_client_booking_enabled" boolean NOT NULL DEFAULT false,
   "waitlist_enabled" boolean NOT NULL DEFAULT false,
   "notification_frequency" text NOT NULL DEFAULT 'immediate'::text,
-  CONSTRAINT "crm_settings_online_booking_lead_time_hours_check" CHECK ((online_booking_lead_time_hours >= 0)),
   CONSTRAINT "crm_settings_default_appointment_duration_minutes_check" CHECK (((default_appointment_duration_minutes >= 5) AND (default_appointment_duration_minutes <= 1440))),
+  CONSTRAINT "crm_settings_online_booking_lead_time_hours_check" CHECK ((online_booking_lead_time_hours >= 0)),
   CONSTRAINT "crm_settings_notification_frequency_check" CHECK ((notification_frequency = ANY (ARRAY['immediate'::text, 'hourly_digest'::text, 'daily_digest'::text, 'off'::text]))),
   CONSTRAINT "crm_settings_pkey" PRIMARY KEY (tenant_id)
 );
@@ -5824,11 +5732,11 @@ CREATE TABLE IF NOT EXISTS public."crm_shift_templates" (
   "effective_to" date,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_shift_templates_check1" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
-  CONSTRAINT "crm_shift_templates_required_headcount_check" CHECK ((required_headcount >= 0)),
-  CONSTRAINT "crm_shift_templates_break_minutes_check" CHECK ((break_minutes >= 0)),
   CONSTRAINT "crm_shift_templates_day_of_week_check" CHECK (((day_of_week >= 0) AND (day_of_week <= 6))),
   CONSTRAINT "crm_shift_templates_check" CHECK ((ends_at > starts_at)),
+  CONSTRAINT "crm_shift_templates_break_minutes_check" CHECK ((break_minutes >= 0)),
+  CONSTRAINT "crm_shift_templates_required_headcount_check" CHECK ((required_headcount >= 0)),
+  CONSTRAINT "crm_shift_templates_check1" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
   CONSTRAINT "crm_shift_templates_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_shift_templates_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -5842,7 +5750,7 @@ CREATE TABLE IF NOT EXISTS public."crm_staff" (
   "email" text,
   "phone" text,
   "role" text NOT NULL DEFAULT 'staff'::text,
-  "is_groomer" boolean NOT NULL DEFAULT false,
+  "is_service_staff" boolean NOT NULL DEFAULT false,
   "is_active" boolean NOT NULL DEFAULT true,
   "default_location_id" uuid,
   "color_label" text,
@@ -5862,8 +5770,8 @@ CREATE TABLE IF NOT EXISTS public."crm_staff" (
   "register_pin_hash" text,
   CONSTRAINT "crm_staff_max_daily_appointments_check" CHECK (((max_daily_appointments IS NULL) OR (max_daily_appointments > 0))),
   CONSTRAINT "crm_staff_pkey" PRIMARY KEY (id),
-  CONSTRAINT "crm_staff_tenant_id_user_id_key" UNIQUE (tenant_id, user_id),
-  CONSTRAINT "crm_staff_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "crm_staff_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "crm_staff_tenant_id_user_id_key" UNIQUE (tenant_id, user_id)
 );
 CREATE TABLE IF NOT EXISTS public."crm_staff_availability" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -5896,8 +5804,8 @@ CREATE TABLE IF NOT EXISTS public."crm_staff_commission_assignments" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_staff_commission_assignments_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
   CONSTRAINT "crm_staff_commission_assignments_override_rate_percent_check" CHECK (((override_rate_percent IS NULL) OR ((override_rate_percent >= (0)::numeric) AND (override_rate_percent <= (100)::numeric)))),
+  CONSTRAINT "crm_staff_commission_assignments_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
   CONSTRAINT "crm_staff_commission_assignments_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_staff_commission_assignme_tenant_id_staff_id_plan_id_ef_key" UNIQUE (tenant_id, staff_id, plan_id, effective_from)
 );
@@ -5922,7 +5830,7 @@ CREATE TABLE IF NOT EXISTS public."crm_staff_incident_reports" (
   "tenant_id" uuid NOT NULL,
   "staff_id" uuid NOT NULL,
   "appointment_id" uuid,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "severity" text NOT NULL DEFAULT 'low'::text,
   "description" text NOT NULL,
   "action_taken" text,
@@ -5968,9 +5876,9 @@ CREATE TABLE IF NOT EXISTS public."crm_staff_shifts" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_staff_shifts_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'published'::text, 'confirmed'::text, 'in_progress'::text, 'completed'::text, 'no_show'::text, 'cancelled'::text, 'swapped'::text]))),
-  CONSTRAINT "crm_staff_shifts_check" CHECK ((ends_at > starts_at)),
   CONSTRAINT "crm_staff_shifts_break_minutes_check" CHECK ((break_minutes >= 0)),
+  CONSTRAINT "crm_staff_shifts_check" CHECK ((ends_at > starts_at)),
+  CONSTRAINT "crm_staff_shifts_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'published'::text, 'confirmed'::text, 'in_progress'::text, 'completed'::text, 'no_show'::text, 'cancelled'::text, 'swapped'::text]))),
   CONSTRAINT "crm_staff_shifts_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_staff_shifts_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -6019,10 +5927,10 @@ CREATE TABLE IF NOT EXISTS public."crm_surcharges" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_surcharges_surcharge_type_check" CHECK ((surcharge_type = ANY (ARRAY['weekend'::text, 'holiday'::text, 'severe_matting'::text, 'senior_pet'::text, 'aggressive_pet'::text, 'late_pickup'::text, 'no_show'::text, 'express'::text, 'de_shedding'::text, 'flea_treatment'::text, 'special_handling'::text, 'travel'::text, 'other'::text]))),
   CONSTRAINT "crm_surcharges_amount_check" CHECK ((amount >= (0)::numeric)),
   CONSTRAINT "crm_surcharges_calc_method_check" CHECK ((calc_method = ANY (ARRAY['flat_amount'::text, 'percent_of_service'::text, 'per_minute'::text]))),
   CONSTRAINT "crm_surcharges_percent_check" CHECK (((percent IS NULL) OR ((percent >= (0)::numeric) AND (percent <= (100)::numeric)))),
+  CONSTRAINT "crm_surcharges_surcharge_type_check" CHECK ((surcharge_type = ANY (ARRAY['weekend'::text, 'holiday'::text, 'severe_matting'::text, 'senior_pet'::text, 'aggressive_pet'::text, 'late_pickup'::text, 'no_show'::text, 'express'::text, 'de_shedding'::text, 'flea_treatment'::text, 'special_handling'::text, 'travel'::text, 'other'::text]))),
   CONSTRAINT "crm_surcharges_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_surcharges_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
@@ -6077,10 +5985,10 @@ CREATE TABLE IF NOT EXISTS public."crm_time_off_requests" (
   "blocks_booking" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "crm_time_off_requests_hours_requested_check" CHECK (((hours_requested IS NULL) OR (hours_requested >= (0)::numeric))),
-  CONSTRAINT "crm_time_off_requests_request_type_check" CHECK ((request_type = ANY (ARRAY['pto'::text, 'unpaid'::text, 'sick'::text, 'bereavement'::text, 'jury_duty'::text, 'parental'::text, 'other'::text]))),
   CONSTRAINT "crm_time_off_requests_check" CHECK ((ends_on >= starts_on)),
+  CONSTRAINT "crm_time_off_requests_request_type_check" CHECK ((request_type = ANY (ARRAY['pto'::text, 'unpaid'::text, 'sick'::text, 'bereavement'::text, 'jury_duty'::text, 'parental'::text, 'other'::text]))),
   CONSTRAINT "crm_time_off_requests_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'denied'::text, 'cancelled'::text, 'withdrawn'::text]))),
+  CONSTRAINT "crm_time_off_requests_hours_requested_check" CHECK (((hours_requested IS NULL) OR (hours_requested >= (0)::numeric))),
   CONSTRAINT "crm_time_off_requests_pkey" PRIMARY KEY (id),
   CONSTRAINT "crm_time_off_requests_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -6088,10 +5996,10 @@ CREATE TABLE IF NOT EXISTS public."crm_waitlist" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "customer_id" uuid NOT NULL,
-  "pet_id" uuid,
+  "dependent_id" uuid,
   "service_id" uuid,
   "location_id" uuid,
-  "preferred_groomer_id" uuid,
+  "preferred_staff_id" uuid,
   "requested_start_at" timestamp with time zone,
   "requested_end_at" timestamp with time zone,
   "priority" integer NOT NULL DEFAULT 100,
@@ -6229,7 +6137,7 @@ CREATE TABLE IF NOT EXISTS public."customers" (
   "emailTransactionalOptIn" boolean DEFAULT true,
   "smsTransactionalOptIn" boolean DEFAULT true,
   "userId" text,
-  "search_vector" tsvector DEFAULT setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY["firstName", "lastName", email, phone, address, "addressLine2", city, state, "postalCode", "customerStatus"])), 'A'::"char"),
+  "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY["firstName", "lastName", email, phone, address, "addressLine2", city, state, "postalCode", "customerStatus"])), 'A'::"char")) STORED,
   "tenant_id" uuid,
   "ar_account_id" uuid,
   "ap_account_id" uuid,
@@ -6531,8 +6439,8 @@ CREATE TABLE IF NOT EXISTS public."erp_carriers" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_carriers_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_carriers_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "erp_carriers_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_carriers_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_carriers_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."erp_document_sequences" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -6542,8 +6450,8 @@ CREATE TABLE IF NOT EXISTS public."erp_document_sequences" (
   "next_number" bigint NOT NULL DEFAULT 1,
   "padding" integer NOT NULL DEFAULT 6,
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "erp_document_sequences_next_number_check" CHECK ((next_number > 0)),
   CONSTRAINT "erp_document_sequences_padding_check" CHECK (((padding >= 1) AND (padding <= 18))),
+  CONSTRAINT "erp_document_sequences_next_number_check" CHECK ((next_number > 0)),
   CONSTRAINT "erp_document_sequences_pkey" PRIMARY KEY (id),
   CONSTRAINT "erp_document_sequences_tenant_id_document_type_key" UNIQUE (tenant_id, document_type)
 );
@@ -6686,8 +6594,8 @@ CREATE TABLE IF NOT EXISTS public."erp_inventory_count_sessions" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_inventory_count_sessions_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_inventory_count_sessions_tenant_id_count_number_key" UNIQUE (tenant_id, count_number),
-  CONSTRAINT "erp_inventory_count_sessions_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_inventory_count_sessions_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_inventory_count_sessions_tenant_id_count_number_key" UNIQUE (tenant_id, count_number)
 );
 CREATE TABLE IF NOT EXISTS public."erp_inventory_lots" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -6781,8 +6689,8 @@ CREATE TABLE IF NOT EXISTS public."erp_inventory_transfer_lines" (
   "shipped_quantity" numeric(18,4) NOT NULL DEFAULT 0,
   "received_quantity" numeric(18,4) NOT NULL DEFAULT 0,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "erp_inventory_transfer_lines_quantity_check" CHECK ((quantity > (0)::numeric)),
   CONSTRAINT "erp_inventory_transfer_lines_check" CHECK ((shipped_quantity <= quantity)),
+  CONSTRAINT "erp_inventory_transfer_lines_quantity_check" CHECK ((quantity > (0)::numeric)),
   CONSTRAINT "erp_inventory_transfer_lines_check1" CHECK ((received_quantity <= shipped_quantity)),
   CONSTRAINT "erp_inventory_transfer_lines_pkey" PRIMARY KEY (id)
 );
@@ -6844,7 +6752,7 @@ CREATE TABLE IF NOT EXISTS public."erp_order_lines" (
   "status" text NOT NULL,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "crm_pet_id" uuid,
+  "dependent_id" uuid,
   "design_publication_id" uuid,
   "design_file_snapshot_url" text,
   "storefront_order_item_id" uuid,
@@ -6902,7 +6810,7 @@ CREATE TABLE IF NOT EXISTS public."erp_orders" (
   "created_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "crm_pet_id" uuid,
+  "dependent_id" uuid,
   CONSTRAINT "erp_orders_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."erp_package_items" (
@@ -6932,8 +6840,8 @@ CREATE TABLE IF NOT EXISTS public."erp_packages" (
   "packed_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_packages_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_packages_tenant_id_package_number_key" UNIQUE (tenant_id, package_number),
-  CONSTRAINT "erp_packages_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_packages_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_packages_tenant_id_package_number_key" UNIQUE (tenant_id, package_number)
 );
 CREATE TABLE IF NOT EXISTS public."erp_pick_task_lines" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -6946,10 +6854,10 @@ CREATE TABLE IF NOT EXISTS public."erp_pick_task_lines" (
   "quantity_picked" numeric(18,4) NOT NULL DEFAULT 0,
   "quantity_short" numeric(18,4) NOT NULL DEFAULT 0,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "erp_pick_task_lines_quantity_picked_check" CHECK ((quantity_picked >= (0)::numeric)),
-  CONSTRAINT "erp_pick_task_lines_quantity_requested_check" CHECK ((quantity_requested > (0)::numeric)),
   CONSTRAINT "erp_pick_task_lines_quantity_short_check" CHECK ((quantity_short >= (0)::numeric)),
   CONSTRAINT "erp_pick_task_lines_check" CHECK (((quantity_picked + quantity_short) <= quantity_requested)),
+  CONSTRAINT "erp_pick_task_lines_quantity_picked_check" CHECK ((quantity_picked >= (0)::numeric)),
+  CONSTRAINT "erp_pick_task_lines_quantity_requested_check" CHECK ((quantity_requested > (0)::numeric)),
   CONSTRAINT "erp_pick_task_lines_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."erp_pick_tasks" (
@@ -6980,8 +6888,8 @@ CREATE TABLE IF NOT EXISTS public."erp_pick_waves" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_pick_waves_status_allowed" CHECK ((status = ANY (ARRAY['draft'::text, 'released'::text, 'picking'::text, 'picked'::text, 'packed'::text, 'shipped'::text, 'cancelled'::text]))),
   CONSTRAINT "erp_pick_waves_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_pick_waves_tenant_id_wave_number_key" UNIQUE (tenant_id, wave_number),
-  CONSTRAINT "erp_pick_waves_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_pick_waves_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_pick_waves_tenant_id_wave_number_key" UNIQUE (tenant_id, wave_number)
 );
 CREATE TABLE IF NOT EXISTS public."erp_product_barcodes" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -7005,8 +6913,8 @@ CREATE TABLE IF NOT EXISTS public."erp_product_categories" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_product_categories_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_product_categories_tenant_id_code_key" UNIQUE (tenant_id, code),
-  CONSTRAINT "erp_product_categories_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_product_categories_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_product_categories_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
 CREATE TABLE IF NOT EXISTS public."erp_product_skus" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -7028,8 +6936,8 @@ CREATE TABLE IF NOT EXISTS public."erp_product_skus" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_product_skus_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_product_skus_tenant_id_sku_key" UNIQUE (tenant_id, sku),
-  CONSTRAINT "erp_product_skus_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "erp_product_skus_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "erp_product_skus_tenant_id_sku_key" UNIQUE (tenant_id, sku)
 );
 CREATE TABLE IF NOT EXISTS public."erp_product_variants" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -7204,8 +7112,8 @@ CREATE TABLE IF NOT EXISTS public."erp_return_refunds" (
   "status" text NOT NULL DEFAULT 'pending'::text,
   "processed_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "erp_return_refunds_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "erp_return_refunds_status_allowed" CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'processing'::text, 'completed'::text, 'failed'::text]))),
+  CONSTRAINT "erp_return_refunds_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "erp_return_refunds_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."erp_shipment_packages" (
@@ -7243,8 +7151,8 @@ CREATE TABLE IF NOT EXISTS public."erp_shipping_methods" (
   "is_active" boolean NOT NULL DEFAULT true,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_shipping_methods_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_shipping_methods_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "erp_shipping_methods_tenant_id_code_key" UNIQUE (tenant_id, code)
+  CONSTRAINT "erp_shipping_methods_tenant_id_code_key" UNIQUE (tenant_id, code),
+  CONSTRAINT "erp_shipping_methods_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."erp_stock_levels" (
   "tenant_id" uuid,
@@ -7310,8 +7218,8 @@ CREATE TABLE IF NOT EXISTS public."erp_vendors" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "erp_vendors_pkey" PRIMARY KEY (id),
-  CONSTRAINT "erp_vendors_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "erp_vendors_tenant_id_vendor_number_key" UNIQUE (tenant_id, vendor_number)
+  CONSTRAINT "erp_vendors_tenant_id_vendor_number_key" UNIQUE (tenant_id, vendor_number),
+  CONSTRAINT "erp_vendors_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
 CREATE TABLE IF NOT EXISTS public."erp_warehouse_locations" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -7544,8 +7452,8 @@ CREATE TABLE IF NOT EXISTS public."fulfillment_packages" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "fulfillment_packages_state_check" CHECK ((state = ANY (ARRAY['awaiting_eligibility'::text, 'ready_for_label'::text, 'label_requested'::text, 'label_available'::text, 'in_transit'::text, 'out_for_delivery'::text, 'delivered'::text, 'exception'::text, 'cancelled'::text]))),
   CONSTRAINT "fulfillment_packages_source_check" CHECK ((source = ANY (ARRAY['quote'::text, 'legacy'::text]))),
+  CONSTRAINT "fulfillment_packages_state_check" CHECK ((state = ANY (ARRAY['awaiting_eligibility'::text, 'ready_for_label'::text, 'label_requested'::text, 'label_available'::text, 'in_transit'::text, 'out_for_delivery'::text, 'delivered'::text, 'exception'::text, 'cancelled'::text]))),
   CONSTRAINT "fulfillment_packages_pkey" PRIMARY KEY (id),
   CONSTRAINT "fulfillment_packages_tenant_id_order_id_group_key_key" UNIQUE (tenant_id, order_id, group_key)
 );
@@ -7842,7 +7750,7 @@ CREATE TABLE IF NOT EXISTS public."invoices" (
   "paidAt" timestamp with time zone,
   "createdAt" timestamp with time zone DEFAULT now(),
   "updatedAt" timestamp with time zone DEFAULT now(),
-  "search_vector" tsvector DEFAULT setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[id, "customerId", "bookingId", number, status, subtotal, "depositPaid", "balanceDue", total, "stripeInvoiceId"])), 'A'::"char"),
+  "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[id, "customerId", "bookingId", number, status, subtotal, "depositPaid", "balanceDue", total, "stripeInvoiceId"])), 'A'::"char")) STORED,
   "tenant_id" uuid,
   "ar_account_id" uuid,
   "tax_id" uuid,
@@ -7991,7 +7899,7 @@ CREATE TABLE IF NOT EXISTS public."locations" (
   "longitude" numeric(9,6),
   "timezone" text DEFAULT 'America/Chicago'::text,
   "is_pickup_enabled" boolean DEFAULT false,
-  "is_grooming_enabled" boolean DEFAULT false,
+  "is_services_enabled" boolean DEFAULT false,
   "is_ship_from" boolean DEFAULT false,
   CONSTRAINT "locations_pkey" PRIMARY KEY (id)
 );
@@ -8042,8 +7950,8 @@ CREATE TABLE IF NOT EXISTS public."message_flags" (
   "reviewed_by" uuid,
   "reviewed_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "message_flags_reporter_type_check" CHECK ((reporter_type = ANY (ARRAY['customer'::text, 'seller'::text, 'staff'::text]))),
   CONSTRAINT "message_flags_status_check" CHECK ((status = ANY (ARRAY['open'::text, 'dismissed'::text, 'actioned'::text]))),
+  CONSTRAINT "message_flags_reporter_type_check" CHECK ((reporter_type = ANY (ARRAY['customer'::text, 'seller'::text, 'staff'::text]))),
   CONSTRAINT "message_flags_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."newsletter" (
@@ -8100,10 +8008,10 @@ CREATE TABLE IF NOT EXISTS public."node_filters" (
   "added_by" text NOT NULL DEFAULT 'document'::text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "node_filters_display_type_check" CHECK ((display_type = ANY (ARRAY['checkbox'::text, 'range'::text, 'rating'::text, 'link'::text]))),
   CONSTRAINT "node_filters_added_by_check" CHECK ((added_by = ANY (ARRAY['document'::text, 'cms'::text, 'admin'::text]))),
-  CONSTRAINT "node_filters_ui_toggle_check" CHECK ((ui_toggle = ANY (ARRAY['show_all'::text, 'collapse'::text]))),
   CONSTRAINT "node_filters_value_source_check" CHECK ((value_source = ANY (ARRAY['predefined'::text, 'cms'::text, 'computed'::text, 'brand'::text]))),
+  CONSTRAINT "node_filters_ui_toggle_check" CHECK ((ui_toggle = ANY (ARRAY['show_all'::text, 'collapse'::text]))),
+  CONSTRAINT "node_filters_display_type_check" CHECK ((display_type = ANY (ARRAY['checkbox'::text, 'range'::text, 'rating'::text, 'link'::text]))),
   CONSTRAINT "node_filters_pkey" PRIMARY KEY (id),
   CONSTRAINT "node_filters_node_id_attribute_id_key" UNIQUE (node_id, attribute_id)
 );
@@ -8195,8 +8103,8 @@ CREATE TABLE IF NOT EXISTS public."onboarding_gates" (
   "expires_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "onboarding_gates_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'passed'::text, 'failed'::text, 'blocked'::text, 'needs_info'::text, 'waived'::text, 'not_applicable'::text, 'pending_vendor'::text]))),
   CONSTRAINT "onboarding_gates_gate_key_check" CHECK ((gate_key = ANY (ARRAY['G0'::text, 'G1'::text, 'G2'::text, 'G3'::text, 'G4'::text, 'G5'::text, 'G6'::text, 'G7'::text, 'G8'::text, 'G9'::text, 'G10'::text, 'G11'::text, 'G12'::text, 'G13'::text, 'G14'::text]))),
+  CONSTRAINT "onboarding_gates_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'passed'::text, 'failed'::text, 'blocked'::text, 'needs_info'::text, 'waived'::text, 'not_applicable'::text, 'pending_vendor'::text]))),
   CONSTRAINT "onboarding_gates_pkey" PRIMARY KEY (id),
   CONSTRAINT "onboarding_gates_case_id_gate_key_key" UNIQUE (case_id, gate_key)
 );
@@ -8391,15 +8299,15 @@ CREATE TABLE IF NOT EXISTS public."payment_transactions" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "tenant_id" uuid,
-  "search_vector" tsvector DEFAULT setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[id, customer_id, booking_id, order_id, invoice_id, provider, provider_transaction_id, transaction_type, status, (amount)::text, currency, failure_code, failure_message, (metadata)::text])), 'A'::"char"),
+  "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[id, customer_id, booking_id, order_id, invoice_id, provider, provider_transaction_id, transaction_type, status, (amount)::text, currency, failure_code, failure_message, (metadata)::text])), 'A'::"char")) STORED,
   "deposit_account_id" uuid,
   "ar_account_id" uuid,
   "connected_account_id" text,
   "application_fee_amount" numeric NOT NULL DEFAULT 0,
-  CONSTRAINT "payment_transactions_status_check" CHECK ((status = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'CANCELLED'::text]))),
   CONSTRAINT "payment_transactions_type_check" CHECK ((transaction_type = ANY (ARRAY['AUTHORIZATION'::text, 'CAPTURE'::text, 'PAYMENT'::text, 'REFUND'::text, 'VOID'::text, 'CHARGEBACK'::text, 'ADJUSTMENT'::text]))),
-  CONSTRAINT "payment_transactions_application_fee_amount_check" CHECK ((application_fee_amount >= (0)::numeric)),
+  CONSTRAINT "payment_transactions_status_check" CHECK ((status = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'SUCCEEDED'::text, 'FAILED'::text, 'CANCELLED'::text]))),
   CONSTRAINT "payment_transactions_amount_nonnegative" CHECK ((amount >= (0)::numeric)),
+  CONSTRAINT "payment_transactions_application_fee_amount_check" CHECK ((application_fee_amount >= (0)::numeric)),
   CONSTRAINT "payment_transactions_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."paypal_webhook_events" (
@@ -8590,9 +8498,9 @@ CREATE TABLE IF NOT EXISTS public."platform_backups" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "platform_backups_backup_type_check" CHECK ((backup_type = ANY (ARRAY['full'::text, 'incremental'::text, 'export'::text, 'pre_migration'::text]))),
-  CONSTRAINT "platform_backups_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text, 'expired'::text, 'deleted'::text]))),
   CONSTRAINT "platform_backups_size_bytes_check" CHECK (((size_bytes IS NULL) OR (size_bytes >= 0))),
   CONSTRAINT "platform_backups_scope_check" CHECK ((scope = ANY (ARRAY['tenant'::text, 'module'::text, 'table_subset'::text]))),
+  CONSTRAINT "platform_backups_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text, 'expired'::text, 'deleted'::text]))),
   CONSTRAINT "platform_backups_pkey" PRIMARY KEY (id),
   CONSTRAINT "platform_backups_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -8608,9 +8516,9 @@ CREATE TABLE IF NOT EXISTS public."platform_capabilities" (
   "audit" text NOT NULL DEFAULT 'always'::text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "conditions" jsonb NOT NULL DEFAULT '{}'::jsonb,
-  CONSTRAINT "platform_capabilities_verb_check" CHECK ((verb = ANY (ARRAY['discover'::text, 'inspect'::text, 'draft'::text, 'amend'::text, 'transition'::text, 'settle'::text, 'converse'::text, 'publish'::text, 'verify'::text, 'enforce'::text, 'measure'::text, 'automate'::text]))),
-  CONSTRAINT "platform_capabilities_scope_mode_check" CHECK ((scope_mode = ANY (ARRAY['self'::text, 'grant_scope'::text, 'tenant'::text, 'platform'::text]))),
   CONSTRAINT "platform_capabilities_risk_check" CHECK ((risk = ANY (ARRAY['read'::text, 'write'::text, 'money'::text, 'irreversible'::text]))),
+  CONSTRAINT "platform_capabilities_scope_mode_check" CHECK ((scope_mode = ANY (ARRAY['self'::text, 'grant_scope'::text, 'tenant'::text, 'platform'::text]))),
+  CONSTRAINT "platform_capabilities_verb_check" CHECK ((verb = ANY (ARRAY['discover'::text, 'inspect'::text, 'draft'::text, 'amend'::text, 'transition'::text, 'settle'::text, 'converse'::text, 'publish'::text, 'verify'::text, 'enforce'::text, 'measure'::text, 'automate'::text]))),
   CONSTRAINT "platform_capabilities_pkey" PRIMARY KEY (capability_code)
 );
 CREATE TABLE IF NOT EXISTS public."platform_create_favorites" (
@@ -8643,9 +8551,9 @@ CREATE TABLE IF NOT EXISTS public."platform_customer_identity_links" (
   "acct_customer_id" uuid NOT NULL,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "platform_customer_identity_links_pkey" PRIMARY KEY (id),
+  CONSTRAINT "platform_customer_identity_links_acct_customer_id_key" UNIQUE (acct_customer_id),
   CONSTRAINT "platform_customer_identity_links_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "platform_customer_identity_links_crm_customer_id_key" UNIQUE (crm_customer_id),
-  CONSTRAINT "platform_customer_identity_links_acct_customer_id_key" UNIQUE (acct_customer_id)
+  CONSTRAINT "platform_customer_identity_links_crm_customer_id_key" UNIQUE (crm_customer_id)
 );
 CREATE TABLE IF NOT EXISTS public."platform_db_contract_metadata" (
   "table_name" text NOT NULL,
@@ -8666,8 +8574,8 @@ CREATE TABLE IF NOT EXISTS public."platform_feature_flags" (
   "updated_by" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "platform_feature_flags_flag_key_check" CHECK ((btrim(flag_key) <> ''::text)),
   CONSTRAINT "platform_feature_flags_audience_check" CHECK ((audience = ANY (ARRAY['seller'::text, 'customer'::text, 'employee'::text, 'vet'::text, 'global'::text]))),
+  CONSTRAINT "platform_feature_flags_flag_key_check" CHECK ((btrim(flag_key) <> ''::text)),
   CONSTRAINT "platform_feature_flags_pkey" PRIMARY KEY (id),
   CONSTRAINT "platform_feature_flags_tenant_id_audience_flag_key_key" UNIQUE (tenant_id, audience, flag_key)
 );
@@ -8775,8 +8683,8 @@ CREATE TABLE IF NOT EXISTS public."platform_quick_action_registry" (
   "api_route" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "platform_quick_action_registry_pkey" PRIMARY KEY (id),
-  CONSTRAINT "platform_qar_action_code_uniq" UNIQUE (action_code),
-  CONSTRAINT "platform_quick_action_registry_action_code_key" UNIQUE (action_code)
+  CONSTRAINT "platform_quick_action_registry_action_code_key" UNIQUE (action_code),
+  CONSTRAINT "platform_qar_action_code_uniq" UNIQUE (action_code)
 );
 CREATE TABLE IF NOT EXISTS public."platform_quick_links" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -8840,11 +8748,11 @@ CREATE TABLE IF NOT EXISTS public."platform_subscription_offers" (
   "updated_by" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "platform_subscription_offers_name_check" CHECK ((btrim(name) <> ''::text)),
   CONSTRAINT "platform_subscription_offers_price_cents_check" CHECK ((price_cents >= 0)),
   CONSTRAINT "platform_subscription_offers_applicable_user_types_check" CHECK (((cardinality(applicable_user_types) > 0) AND (applicable_user_types <@ ARRAY['customer'::text, 'seller'::text, 'healthcare'::text, 'employee'::text]))),
   CONSTRAINT "platform_subscription_offers_cadence_check" CHECK ((cadence = ANY (ARRAY['day'::text, 'week'::text, 'month'::text, 'year'::text]))),
   CONSTRAINT "platform_subscription_offers_category_check" CHECK ((category = ANY (ARRAY['shipping'::text, 'ai_services'::text, 'gift_cards'::text, 'platform'::text, 'other'::text]))),
+  CONSTRAINT "platform_subscription_offers_name_check" CHECK ((btrim(name) <> ''::text)),
   CONSTRAINT "platform_subscription_offers_pkey" PRIMARY KEY (id),
   CONSTRAINT "platform_subscription_offers_tenant_id_id_key" UNIQUE (tenant_id, id)
 );
@@ -8869,9 +8777,9 @@ CREATE TABLE IF NOT EXISTS public."platform_vendor_identity_links" (
   "erp_vendor_id" uuid NOT NULL,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "platform_vendor_identity_links_pkey" PRIMARY KEY (id),
+  CONSTRAINT "platform_vendor_identity_links_acct_vendor_id_key" UNIQUE (acct_vendor_id),
   CONSTRAINT "platform_vendor_identity_links_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "platform_vendor_identity_links_erp_vendor_id_key" UNIQUE (erp_vendor_id),
-  CONSTRAINT "platform_vendor_identity_links_acct_vendor_id_key" UNIQUE (acct_vendor_id)
+  CONSTRAINT "platform_vendor_identity_links_erp_vendor_id_key" UNIQUE (erp_vendor_id)
 );
 CREATE TABLE IF NOT EXISTS public."platform_workflow_transition_validation" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -8944,8 +8852,8 @@ CREATE TABLE IF NOT EXISTS public."portal_customer_accounts" (
   CONSTRAINT "portal_customer_accounts_status_check" CHECK ((status = ANY (ARRAY['invited'::text, 'active'::text, 'suspended'::text, 'revoked'::text]))),
   CONSTRAINT "portal_customer_accounts_pkey" PRIMARY KEY (id),
   CONSTRAINT "portal_customer_accounts_tenant_id_id_key" UNIQUE (tenant_id, id),
-  CONSTRAINT "portal_customer_accounts_auth_user_id_key" UNIQUE (auth_user_id),
-  CONSTRAINT "portal_customer_accounts_customer_id_key" UNIQUE (customer_id)
+  CONSTRAINT "portal_customer_accounts_customer_id_key" UNIQUE (customer_id),
+  CONSTRAINT "portal_customer_accounts_auth_user_id_key" UNIQUE (auth_user_id)
 );
 CREATE TABLE IF NOT EXISTS public."portal_magic_links" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -8959,8 +8867,8 @@ CREATE TABLE IF NOT EXISTS public."portal_magic_links" (
   "requested_by" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "portal_magic_links_pkey" PRIMARY KEY (id),
-  CONSTRAINT "portal_magic_links_token_hash_key" UNIQUE (token_hash),
-  CONSTRAINT "portal_magic_links_tenant_id_id_key" UNIQUE (tenant_id, id)
+  CONSTRAINT "portal_magic_links_tenant_id_id_key" UNIQUE (tenant_id, id),
+  CONSTRAINT "portal_magic_links_token_hash_key" UNIQUE (token_hash)
 );
 CREATE TABLE IF NOT EXISTS public."portal_module_permissions" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -9125,8 +9033,8 @@ CREATE TABLE IF NOT EXISTS public."product_relations" (
   "related_product_id" uuid NOT NULL,
   "score" numeric(10,4) NOT NULL DEFAULT 0,
   "source" text NOT NULL DEFAULT 'computed'::text,
-  CONSTRAINT "product_relations_source_check" CHECK ((source = ANY (ARRAY['curated'::text, 'computed'::text]))),
   CONSTRAINT "product_relations_check" CHECK ((product_id <> related_product_id)),
+  CONSTRAINT "product_relations_source_check" CHECK ((source = ANY (ARRAY['curated'::text, 'computed'::text]))),
   CONSTRAINT "product_relations_pkey" PRIMARY KEY (module_id, product_id, related_product_id)
 );
 CREATE TABLE IF NOT EXISTS public."product_reviews" (
@@ -9195,8 +9103,8 @@ CREATE TABLE IF NOT EXISTS public."product_variants" (
   "option_size" text,
   "option_color" text,
   CONSTRAINT "product_variants_pkey" PRIMARY KEY (id, tenant_id),
-  CONSTRAINT "product_variants_id_key" UNIQUE (id),
-  CONSTRAINT "product_variants_tenant_id_sku_key" UNIQUE (tenant_id, sku)
+  CONSTRAINT "product_variants_tenant_id_sku_key" UNIQUE (tenant_id, sku),
+  CONSTRAINT "product_variants_id_key" UNIQUE (id)
 );
 CREATE TABLE IF NOT EXISTS public."products" (
   "id" uuid NOT NULL,
@@ -9221,7 +9129,7 @@ CREATE TABLE IF NOT EXISTS public."products" (
   "handle" text,
   "description_html" text,
   "brand" text,
-  "pet" text,
+  "dependent_type" text,
   "fulfillment_type" text NOT NULL DEFAULT 'stocked'::text,
   "owner_type" text NOT NULL DEFAULT 'platform'::text,
   "owner_id" uuid,
@@ -9231,11 +9139,11 @@ CREATE TABLE IF NOT EXISTS public."products" (
   "is_new" boolean DEFAULT false,
   "is_sale" boolean DEFAULT false,
   "is_best_seller" boolean DEFAULT false,
-  "is_salon_favorite" boolean DEFAULT false,
+  "is_house_favorite" boolean DEFAULT false,
   CONSTRAINT "products_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))),
   CONSTRAINT "products_pkey" PRIMARY KEY (id, tenant_id),
-  CONSTRAINT "products_id_key" UNIQUE (id),
-  CONSTRAINT "products_tenant_id_slug_key" UNIQUE (tenant_id, slug)
+  CONSTRAINT "products_tenant_id_slug_key" UNIQUE (tenant_id, slug),
+  CONSTRAINT "products_id_key" UNIQUE (id)
 );
 CREATE TABLE IF NOT EXISTS public."profiles" (
   "id" uuid NOT NULL,
@@ -9264,7 +9172,7 @@ CREATE TABLE IF NOT EXISTS public."promo_redemptions" (
   "promo_id" uuid NOT NULL,
   "user_id" uuid,
   "email" text,
-  "dog_id" text,
+  "dependent_id" text,
   "booking_id" text,
   "order_id" text,
   "subscription_id" text,
@@ -9286,7 +9194,7 @@ CREATE TABLE IF NOT EXISTS public."promos" (
   "ends_at" timestamp with time zone,
   "max_total_uses" integer,
   "max_uses_per_user" integer NOT NULL DEFAULT 1,
-  "one_per_pet" boolean NOT NULL DEFAULT false,
+  "one_per_dependent" boolean NOT NULL DEFAULT false,
   "stackable" boolean NOT NULL DEFAULT false,
   "placements" jsonb NOT NULL DEFAULT '[]'::jsonb,
   "status" text NOT NULL DEFAULT 'draft'::text,
@@ -9299,10 +9207,10 @@ CREATE TABLE IF NOT EXISTS public."promos" (
   "min_subtotal_cents" integer,
   "requires_recent_booking" boolean NOT NULL DEFAULT false,
   "requires_birthday_month" boolean NOT NULL DEFAULT false,
-  CONSTRAINT "promos_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text]))),
-  CONSTRAINT "promos_eligibility_check" CHECK ((eligibility = ANY (ARRAY['new'::text, 'existing'::text, 'all'::text]))),
   CONSTRAINT "promos_kind_check" CHECK ((kind = ANY (ARRAY['standard'::text, 'cause'::text]))),
   CONSTRAINT "promos_promo_type_check" CHECK ((promo_type = ANY (ARRAY['percent_off'::text, 'dollars_off'::text, 'free_addon'::text]))),
+  CONSTRAINT "promos_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text]))),
+  CONSTRAINT "promos_eligibility_check" CHECK ((eligibility = ANY (ARRAY['new'::text, 'existing'::text, 'all'::text]))),
   CONSTRAINT "promos_pkey" PRIMARY KEY (id),
   CONSTRAINT "promos_tenant_id_code_key" UNIQUE (tenant_id, code)
 );
@@ -9348,8 +9256,8 @@ CREATE TABLE IF NOT EXISTS public."purchase_order_lines" (
   "qty_ordered" integer NOT NULL,
   "qty_received" integer NOT NULL DEFAULT 0,
   "unit_cost" numeric(12,4),
-  CONSTRAINT "purchase_order_lines_qty_received_check" CHECK ((qty_received >= 0)),
   CONSTRAINT "purchase_order_lines_qty_ordered_check" CHECK ((qty_ordered > 0)),
+  CONSTRAINT "purchase_order_lines_qty_received_check" CHECK ((qty_received >= 0)),
   CONSTRAINT "purchase_order_lines_pkey" PRIMARY KEY (id),
   CONSTRAINT "purchase_order_lines_purchase_order_id_line_no_key" UNIQUE (purchase_order_id, line_no)
 );
@@ -9492,8 +9400,8 @@ CREATE TABLE IF NOT EXISTS public."related_search_pages" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "related_search_pages_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text]))),
-  CONSTRAINT "related_search_pages_lifecycle_check" CHECK ((lifecycle = ANY (ARRAY['active'::text, 'retire_pending'::text, 'retired'::text]))),
   CONSTRAINT "related_search_pages_source_check" CHECK ((source = ANY (ARRAY['legacy_route'::text, 'landing_related'::text, 'manual'::text]))),
+  CONSTRAINT "related_search_pages_lifecycle_check" CHECK ((lifecycle = ANY (ARRAY['active'::text, 'retire_pending'::text, 'retired'::text]))),
   CONSTRAINT "related_search_pages_pkey" PRIMARY KEY (id),
   CONSTRAINT "related_search_pages_tenant_id_slug_key" UNIQUE (tenant_id, slug)
 );
@@ -9510,8 +9418,8 @@ CREATE TABLE IF NOT EXISTS public."return_policy_rules" (
   "created_by" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "return_policy_rules_window_days_check" CHECK (((window_days > 0) AND (window_days <= 3650))),
   CONSTRAINT "return_policy_rules_scope_check" CHECK ((scope = ANY (ARRAY['global'::text, 'category'::text]))),
+  CONSTRAINT "return_policy_rules_window_days_check" CHECK (((window_days > 0) AND (window_days <= 3650))),
   CONSTRAINT "return_policy_rules_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."reviews" (
@@ -9541,8 +9449,8 @@ CREATE TABLE IF NOT EXISTS public."route_redirects" (
   "status_code" smallint NOT NULL DEFAULT 301,
   "reason" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "route_redirects_status_code_check" CHECK ((status_code = ANY (ARRAY[301, 302, 410]))),
   CONSTRAINT "route_redirects_match_type_check" CHECK ((match_type = ANY (ARRAY['exact'::text, 'prefix'::text]))),
+  CONSTRAINT "route_redirects_status_code_check" CHECK ((status_code = ANY (ARRAY[301, 302, 410]))),
   CONSTRAINT "route_redirects_pkey" PRIMARY KEY (id),
   CONSTRAINT "route_redirects_tenant_id_from_path_key" UNIQUE (tenant_id, from_path)
 );
@@ -9622,8 +9530,8 @@ CREATE TABLE IF NOT EXISTS public."seller_ad_campaigns" (
   "listing_id" uuid,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "seller_ad_campaigns_campaign_type_check" CHECK ((campaign_type = ANY (ARRAY['sponsored'::text, 'sem'::text, 'flash'::text]))),
   CONSTRAINT "seller_ad_campaigns_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'ended'::text]))),
+  CONSTRAINT "seller_ad_campaigns_campaign_type_check" CHECK ((campaign_type = ANY (ARRAY['sponsored'::text, 'sem'::text, 'flash'::text]))),
   CONSTRAINT "seller_ad_campaigns_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."seller_advertising_enrollments" (
@@ -9925,10 +9833,10 @@ CREATE TABLE IF NOT EXISTS public."seller_self_serve_profiles" (
   "completion_ticket_ref" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "seller_self_serve_profiles_tax_id_type_check" CHECK (((tax_id_type IS NULL) OR (tax_id_type = ANY (ARRAY['ssn'::text, 'itin'::text, 'ein'::text])))),
+  CONSTRAINT "seller_self_serve_profiles_tax_form_status_check" CHECK ((tax_form_status = ANY (ARRAY['not_required'::text, 'required_prompted'::text, 'received'::text]))),
   CONSTRAINT "seller_self_serve_profiles_applicant_type_check" CHECK ((applicant_type = ANY (ARRAY['individual_seller'::text, 'business_seller'::text]))),
   CONSTRAINT "seller_self_serve_profiles_payout_name_match_check" CHECK ((payout_name_match = ANY (ARRAY['unverified'::text, 'matched'::text, 'mismatch'::text]))),
-  CONSTRAINT "seller_self_serve_profiles_tax_form_status_check" CHECK ((tax_form_status = ANY (ARRAY['not_required'::text, 'required_prompted'::text, 'received'::text]))),
+  CONSTRAINT "seller_self_serve_profiles_tax_id_type_check" CHECK (((tax_id_type IS NULL) OR (tax_id_type = ANY (ARRAY['ssn'::text, 'itin'::text, 'ein'::text])))),
   CONSTRAINT "seller_self_serve_profiles_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."seller_settlement_reversals" (
@@ -9981,11 +9889,11 @@ CREATE TABLE IF NOT EXISTS public."seller_settlements" (
   "metadata" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "seller_settlements_state_check" CHECK ((state = ANY (ARRAY['pending'::text, 'settled'::text, 'partially_reversed'::text, 'reversed'::text]))),
   CONSTRAINT "seller_settlements_via_check" CHECK ((via = ANY (ARRAY['collect'::text, 'destination_charge'::text]))),
+  CONSTRAINT "seller_settlements_state_check" CHECK ((state = ANY (ARRAY['pending'::text, 'settled'::text, 'partially_reversed'::text, 'reversed'::text]))),
   CONSTRAINT "seller_settlements_pkey" PRIMARY KEY (id),
-  CONSTRAINT "seller_settlements_idempotency_key_key" UNIQUE (idempotency_key),
-  CONSTRAINT "seller_settlements_tenant_id_order_id_seller_id_key" UNIQUE (tenant_id, order_id, seller_id)
+  CONSTRAINT "seller_settlements_tenant_id_order_id_seller_id_key" UNIQUE (tenant_id, order_id, seller_id),
+  CONSTRAINT "seller_settlements_idempotency_key_key" UNIQUE (idempotency_key)
 );
 CREATE TABLE IF NOT EXISTS public."seller_social_posts" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -9998,8 +9906,8 @@ CREATE TABLE IF NOT EXISTS public."seller_social_posts" (
   "status" text NOT NULL DEFAULT 'published'::text,
   "payload" jsonb NOT NULL DEFAULT '{}'::jsonb,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "seller_social_posts_network_check" CHECK ((network = ANY (ARRAY['pinterest'::text, 'facebook'::text, 'x'::text, 'whatsapp'::text, 'threads'::text, 'instagram'::text, 'tiktok'::text, 'email'::text, 'link'::text]))),
   CONSTRAINT "seller_social_posts_status_check" CHECK ((status = ANY (ARRAY['published'::text, 'failed'::text]))),
+  CONSTRAINT "seller_social_posts_network_check" CHECK ((network = ANY (ARRAY['pinterest'::text, 'facebook'::text, 'x'::text, 'whatsapp'::text, 'threads'::text, 'instagram'::text, 'tiktok'::text, 'email'::text, 'link'::text]))),
   CONSTRAINT "seller_social_posts_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."seller_solution_providers" (
@@ -10133,9 +10041,9 @@ CREATE TABLE IF NOT EXISTS public."sellers" (
   "operations_pause_to" date,
   "operations_pause_note" text,
   "operations_paused_at" timestamp with time zone,
-  CONSTRAINT "sellers_status_check" CHECK ((status = ANY (ARRAY['applied'::text, 'approved'::text, 'suspended'::text, 'closed'::text]))),
   CONSTRAINT "sellers_commission_rate_check" CHECK (((commission_rate >= (0)::numeric) AND (commission_rate <= (1)::numeric))),
   CONSTRAINT "sellers_seller_type_check" CHECK ((seller_type = ANY (ARRAY['first_party'::text, 'marketplace'::text]))),
+  CONSTRAINT "sellers_status_check" CHECK ((status = ANY (ARRAY['applied'::text, 'approved'::text, 'suspended'::text, 'closed'::text]))),
   CONSTRAINT "sellers_pkey" PRIMARY KEY (id),
   CONSTRAINT "sellers_tenant_id_slug_key" UNIQUE (tenant_id, slug)
 );
@@ -10215,7 +10123,7 @@ CREATE TABLE IF NOT EXISTS public."services" (
   "createdAt" timestamp with time zone DEFAULT now(),
   "updatedAt" timestamp with time zone DEFAULT now(),
   "tenant_id" uuid,
-  "search_vector" tsvector DEFAULT setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[title, description, icon])), 'A'::"char"),
+  "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[title, description, icon])), 'A'::"char")) STORED,
   CONSTRAINT "services_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."ship_from_addresses" (
@@ -10288,7 +10196,7 @@ CREATE TABLE IF NOT EXISTS public."shop_grid_cards" (
   "in_stock" boolean NOT NULL DEFAULT true,
   "is_new" boolean NOT NULL DEFAULT false,
   "is_best_seller" boolean NOT NULL DEFAULT false,
-  "is_salon_favorite" boolean NOT NULL DEFAULT false,
+  "is_house_favorite" boolean NOT NULL DEFAULT false,
   "option_size" text,
   "option_color" text,
   "rating_avg" numeric,
@@ -10350,11 +10258,11 @@ CREATE TABLE IF NOT EXISTS public."social_accounts" (
   "last_refresh_error" text,
   "deleted_at" timestamp with time zone,
   "seller_id" uuid NOT NULL,
-  CONSTRAINT "social_accounts_auth_type_check" CHECK ((auth_type = ANY (ARRAY['oauth2_user'::text, 'oauth2_system_user'::text, 'bot_token'::text, 'app_password'::text, 'atproto_oauth'::text]))),
   CONSTRAINT "social_accounts_status_check" CHECK ((status = ANY (ARRAY['connected'::text, 'disconnected'::text, 'needs_reconnect'::text]))),
-  CONSTRAINT "social_accounts_network_check" CHECK ((network = ANY (ARRAY['facebook'::text, 'instagram'::text, 'tiktok'::text, 'pinterest'::text, 'threads'::text, 'x'::text, 'linkedin'::text, 'youtube'::text]))),
   CONSTRAINT "social_accounts_review_state_check" CHECK ((review_state = ANY (ARRAY['not_required'::text, 'dev_mode'::text, 'pending_review'::text, 'approved'::text, 'private_only_until_approved'::text]))),
+  CONSTRAINT "social_accounts_network_check" CHECK ((network = ANY (ARRAY['facebook'::text, 'instagram'::text, 'tiktok'::text, 'pinterest'::text, 'threads'::text, 'x'::text, 'linkedin'::text, 'youtube'::text]))),
   CONSTRAINT "social_accounts_capability_check" CHECK ((capability = ANY (ARRAY['server_publish'::text, 'messaging'::text, 'user_handoff'::text, 'store_content'::text]))),
+  CONSTRAINT "social_accounts_auth_type_check" CHECK ((auth_type = ANY (ARRAY['oauth2_user'::text, 'oauth2_system_user'::text, 'bot_token'::text, 'app_password'::text, 'atproto_oauth'::text]))),
   CONSTRAINT "social_accounts_pkey" PRIMARY KEY (id),
   CONSTRAINT "social_accounts_tenant_id_metricool_brand_id_network_key" UNIQUE (tenant_id, metricool_brand_id, network)
 );
@@ -10500,9 +10408,9 @@ CREATE TABLE IF NOT EXISTS public."social_post_series" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "deleted_at" timestamp with time zone,
-  CONSTRAINT "social_post_series_interval_check" CHECK (("interval" >= 1)),
-  CONSTRAINT "social_post_series_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'ended'::text]))),
   CONSTRAINT "social_post_series_frequency_check" CHECK ((frequency = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text]))),
+  CONSTRAINT "social_post_series_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'ended'::text]))),
+  CONSTRAINT "social_post_series_interval_check" CHECK (("interval" >= 1)),
   CONSTRAINT "social_post_series_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."social_post_targets" (
@@ -10552,8 +10460,8 @@ CREATE TABLE IF NOT EXISTS public."social_posts" (
   "queued_slot_id" uuid,
   "series_id" uuid,
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "social_posts_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'publishing'::text, 'published'::text, 'failed'::text, 'cancelled'::text]))),
   CONSTRAINT "social_posts_source_type_check" CHECK ((source_type = ANY (ARRAY['product'::text, 'design'::text, 'design_publication'::text, 'collection'::text, 'custom'::text]))),
+  CONSTRAINT "social_posts_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'publishing'::text, 'published'::text, 'failed'::text, 'cancelled'::text]))),
   CONSTRAINT "social_posts_pkey" PRIMARY KEY (id, tenant_id),
   CONSTRAINT "social_posts_id_key" UNIQUE (id)
 );
@@ -10652,7 +10560,7 @@ CREATE TABLE IF NOT EXISTS public."staff" (
   "phone" text,
   "rating" text,
   "tenant_id" uuid,
-  "search_vector" tsvector DEFAULT setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[name, role, bio, email, phone, rating])), 'A'::"char"),
+  "search_vector" tsvector GENERATED ALWAYS AS (setweight(to_tsvector('english'::regconfig, search_text(VARIADIC ARRAY[name, role, bio, email, phone, rating])), 'A'::"char")) STORED,
   CONSTRAINT "staff_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."state_rules" (
@@ -10703,9 +10611,9 @@ CREATE TABLE IF NOT EXISTS public."stripe_pending_charges" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "expires_at" timestamp with time zone NOT NULL DEFAULT (now() + '24:00:00'::interval),
-  CONSTRAINT "stripe_pending_charges_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "stripe_pending_charges_kind_check" CHECK ((kind = ANY (ARRAY['pos_sale'::text, 'manual_payment'::text]))),
   CONSTRAINT "stripe_pending_charges_status_check" CHECK ((status = ANY (ARRAY['awaiting_payment'::text, 'completing'::text, 'completed'::text, 'failed'::text, 'expired'::text, 'cancelled'::text]))),
+  CONSTRAINT "stripe_pending_charges_amount_check" CHECK ((amount > (0)::numeric)),
   CONSTRAINT "stripe_pending_charges_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."stripe_webhook_events" (
@@ -10738,7 +10646,7 @@ CREATE TABLE IF NOT EXISTS public."subscription_plans" (
   "visits_per_month" integer NOT NULL DEFAULT 4,
   "annual_prepay_months" integer NOT NULL DEFAULT 12,
   "annual_prepay_charge_months" integer NOT NULL DEFAULT 10,
-  "multi_pet_discount_percent" numeric NOT NULL DEFAULT 10,
+  "multi_dependent_discount_percent" numeric NOT NULL DEFAULT 10,
   "includes" jsonb NOT NULL DEFAULT '[]'::jsonb,
   "excludes" jsonb NOT NULL DEFAULT '[]'::jsonb,
   "terms" jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -10753,8 +10661,8 @@ CREATE TABLE IF NOT EXISTS public."subscriptions" (
   "email" text NOT NULL,
   "user_id" uuid,
   "customer_id" text,
-  "dog_id" text,
-  "dog_name" text,
+  "dependent_id" text,
+  "dependent_name" text,
   "status" text NOT NULL DEFAULT 'PENDING'::text,
   "billing_interval" text NOT NULL DEFAULT 'monthly'::text,
   "price_cents" integer NOT NULL DEFAULT 0,
@@ -10769,8 +10677,8 @@ CREATE TABLE IF NOT EXISTS public."subscriptions" (
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "reminder_sent_period" timestamp with time zone,
   "reminder_sent_at" timestamp with time zone,
-  CONSTRAINT "subscriptions_status_check" CHECK ((status = ANY (ARRAY['PENDING'::text, 'ACTIVE'::text, 'PAUSED'::text, 'CANCELLED'::text, 'PAST_DUE'::text]))),
   CONSTRAINT "subscriptions_billing_interval_check" CHECK ((billing_interval = ANY (ARRAY['monthly'::text, 'annual'::text]))),
+  CONSTRAINT "subscriptions_status_check" CHECK ((status = ANY (ARRAY['PENDING'::text, 'ACTIVE'::text, 'PAUSED'::text, 'CANCELLED'::text, 'PAST_DUE'::text]))),
   CONSTRAINT "subscriptions_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."supplier_catalog_products" (
@@ -10788,8 +10696,8 @@ CREATE TABLE IF NOT EXISTS public."supplier_catalog_products" (
   "slug" text,
   "is_hidden" boolean NOT NULL DEFAULT false,
   CONSTRAINT "supplier_catalog_products_pkey" PRIMARY KEY (id),
-  CONSTRAINT "scp_supplier_external" UNIQUE (supplier_id, external_id),
-  CONSTRAINT "supplier_catalog_products_supplier_id_external_id_key" UNIQUE (supplier_id, external_id)
+  CONSTRAINT "supplier_catalog_products_supplier_id_external_id_key" UNIQUE (supplier_id, external_id),
+  CONSTRAINT "scp_supplier_external" UNIQUE (supplier_id, external_id)
 );
 CREATE TABLE IF NOT EXISTS public."supplier_catalog_variants" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -10807,7 +10715,7 @@ CREATE TABLE IF NOT EXISTS public."supplier_catalog_variants" (
   CONSTRAINT "supplier_catalog_variants_supplier_id_external_id_key" UNIQUE (supplier_id, external_id)
 );
 CREATE TABLE IF NOT EXISTS public."supplier_category_mapping" (
-  "supplier" text NOT NULL DEFAULT 'petdropshipper'::text,
+  "supplier" text NOT NULL DEFAULT 'manual'::text,
   "supplier_product_type" text NOT NULL,
   "lookup_key" text NOT NULL,
   "landing" text,
@@ -10816,7 +10724,7 @@ CREATE TABLE IF NOT EXISTS public."supplier_category_mapping" (
   "product_count" integer,
   "in_taxonomy" boolean NOT NULL DEFAULT true,
   "notes" text,
-  "pet_scope" text,
+  "subject_scope" text,
   CONSTRAINT "supplier_category_mapping_pkey" PRIMARY KEY (supplier, lookup_key)
 );
 CREATE TABLE IF NOT EXISTS public."supplier_category_memory" (
@@ -10870,8 +10778,8 @@ CREATE TABLE IF NOT EXISTS public."supplier_imports" (
   "imported_rows" integer NOT NULL DEFAULT 0,
   "error" text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "supplier_imports_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'fetching'::text, 'mapping'::text, 'awaiting_approval'::text, 'approved'::text, 'failed'::text]))),
   CONSTRAINT "supplier_imports_source_type_check" CHECK ((source_type = ANY (ARRAY['shopify_public_json'::text, 'feed_xml'::text, 'feed_csv'::text, 'feed_json'::text, 'browser_catalog'::text]))),
+  CONSTRAINT "supplier_imports_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'fetching'::text, 'mapping'::text, 'awaiting_approval'::text, 'approved'::text, 'failed'::text]))),
   CONSTRAINT "supplier_imports_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."supplier_mockup_templates" (
@@ -11212,8 +11120,8 @@ CREATE TABLE IF NOT EXISTS public."support_forms" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT "support_forms_status_check" CHECK ((status = ANY (ARRAY['published'::text, 'draft'::text]))),
-  CONSTRAINT "support_forms_kind_check" CHECK ((kind = ANY (ARRAY['intake'::text, 'guided'::text]))),
   CONSTRAINT "support_forms_audience_check" CHECK ((audience = ANY (ARRAY['customer'::text, 'agent'::text]))),
+  CONSTRAINT "support_forms_kind_check" CHECK ((kind = ANY (ARRAY['intake'::text, 'guided'::text]))),
   CONSTRAINT "support_forms_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."support_holidays" (
@@ -11247,8 +11155,8 @@ CREATE TABLE IF NOT EXISTS public."support_jobs" (
   "row_version" integer NOT NULL DEFAULT 1,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "support_jobs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'dead_letter'::text]))),
   CONSTRAINT "support_jobs_type_check" CHECK ((type = ANY (ARRAY['sla_sweep'::text, 'auto_close'::text, 'email_ingest_retry'::text, 'csat_dispatch'::text, 'retention'::text, 'virus_scan'::text, 'webhook_delivery'::text]))),
+  CONSTRAINT "support_jobs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'dead_letter'::text]))),
   CONSTRAINT "support_jobs_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."support_kb_articles" (
@@ -11264,8 +11172,8 @@ CREATE TABLE IF NOT EXISTS public."support_kb_articles" (
   "usage_count" integer NOT NULL DEFAULT 0,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "support_kb_articles_audience_check" CHECK ((audience = ANY (ARRAY['public'::text, 'agents'::text, 'internal'::text]))),
   CONSTRAINT "support_kb_articles_status_check" CHECK ((status = ANY (ARRAY['published'::text, 'in_review'::text, 'draft'::text]))),
+  CONSTRAINT "support_kb_articles_audience_check" CHECK ((audience = ANY (ARRAY['public'::text, 'agents'::text, 'internal'::text]))),
   CONSTRAINT "support_kb_articles_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."support_macros" (
@@ -11378,8 +11286,8 @@ CREATE TABLE IF NOT EXISTS public."support_report_daily" (
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
   "channel" text,
-  CONSTRAINT "support_report_daily_grain_check" CHECK ((grain = ANY (ARRAY['total'::text, 'team'::text, 'category'::text, 'team_category'::text]))),
   CONSTRAINT "support_report_daily_check" CHECK ((((grain = 'total'::text) AND (team_id IS NULL) AND (category IS NULL)) OR ((grain = 'team'::text) AND (team_id IS NOT NULL) AND (category IS NULL)) OR ((grain = 'category'::text) AND (team_id IS NULL) AND (category IS NOT NULL)) OR ((grain = 'team_category'::text) AND (team_id IS NOT NULL) AND (category IS NOT NULL)))),
+  CONSTRAINT "support_report_daily_grain_check" CHECK ((grain = ANY (ARRAY['total'::text, 'team'::text, 'category'::text, 'team_category'::text]))),
   CONSTRAINT "support_report_daily_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."support_routing_rules" (
@@ -11401,10 +11309,10 @@ CREATE TABLE IF NOT EXISTS public."support_routing_rules" (
   "row_version" integer NOT NULL DEFAULT 1,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "support_routing_rules_scope_check" CHECK ((scope = ANY (ARRAY['master'::text, 'tenant'::text]))),
   CONSTRAINT "support_routing_rules_check" CHECK ((((scope = 'master'::text) AND (tenant_id IS NULL)) OR ((scope = 'tenant'::text) AND (tenant_id IS NOT NULL)))),
-  CONSTRAINT "support_routing_rules_strategy_check" CHECK ((strategy = ANY (ARRAY['round_robin'::text, 'least_loaded'::text, 'skills_based'::text, 'manual'::text]))),
+  CONSTRAINT "support_routing_rules_scope_check" CHECK ((scope = ANY (ARRAY['master'::text, 'tenant'::text]))),
   CONSTRAINT "support_routing_rules_set_priority_check" CHECK (((set_priority IS NULL) OR (set_priority = ANY (ARRAY['low'::text, 'normal'::text, 'high'::text, 'urgent'::text])))),
+  CONSTRAINT "support_routing_rules_strategy_check" CHECK ((strategy = ANY (ARRAY['round_robin'::text, 'least_loaded'::text, 'skills_based'::text, 'manual'::text]))),
   CONSTRAINT "support_routing_rules_pkey" PRIMARY KEY (id)
 );
 CREATE TABLE IF NOT EXISTS public."support_side_conversation_messages" (
@@ -11531,8 +11439,8 @@ CREATE TABLE IF NOT EXISTS public."support_templates" (
   "row_version" integer NOT NULL DEFAULT 1,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "support_templates_check" CHECK ((((scope = 'master'::text) AND (tenant_id IS NULL)) OR ((scope = 'tenant'::text) AND (tenant_id IS NOT NULL)))),
   CONSTRAINT "support_templates_scope_check" CHECK ((scope = ANY (ARRAY['master'::text, 'tenant'::text]))),
+  CONSTRAINT "support_templates_check" CHECK ((((scope = 'master'::text) AND (tenant_id IS NULL)) OR ((scope = 'tenant'::text) AND (tenant_id IS NOT NULL)))),
   CONSTRAINT "support_templates_channel_check" CHECK ((channel = ANY (ARRAY['email'::text, 'sms'::text, 'in_app'::text]))),
   CONSTRAINT "support_templates_pkey" PRIMARY KEY (id)
 );
@@ -11739,8 +11647,8 @@ CREATE TABLE IF NOT EXISTS public."sync_jobs" (
   "finished_at" timestamp with time zone,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "sync_jobs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'dead'::text]))),
   CONSTRAINT "sync_jobs_job_type_check" CHECK ((job_type = ANY (ARRAY['stripe_product_sync'::text, 'algolia_reindex'::text, 'feed_followthrough'::text]))),
+  CONSTRAINT "sync_jobs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'succeeded'::text, 'failed'::text, 'dead'::text]))),
   CONSTRAINT "sync_jobs_pkey" PRIMARY KEY (id),
   CONSTRAINT "sync_jobs_idempotency_key_key" UNIQUE (idempotency_key)
 );
@@ -11776,7 +11684,7 @@ CREATE TABLE IF NOT EXISTS public."taxonomy_nodes" (
   "id" uuid NOT NULL DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
   "parent_id" uuid,
-  "animal_id" uuid,
+  "subject_id" uuid,
   "node_type" text NOT NULL,
   "name" text NOT NULL,
   "display_name" text,
@@ -11791,10 +11699,10 @@ CREATE TABLE IF NOT EXISTS public."taxonomy_nodes" (
   "status" text NOT NULL DEFAULT 'published'::text,
   "created_at" timestamp with time zone NOT NULL DEFAULT now(),
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "pets" text[],
+  "dependent_types" text[],
   "product_count" integer DEFAULT 0,
-  CONSTRAINT "taxonomy_nodes_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))),
   CONSTRAINT "taxonomy_nodes_node_type_check" CHECK ((node_type = ANY (ARRAY['animal'::text, 'department'::text, 'subcategory'::text, 'category'::text]))),
+  CONSTRAINT "taxonomy_nodes_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))),
   CONSTRAINT "taxonomy_nodes_pkey" PRIMARY KEY (id),
   CONSTRAINT "taxonomy_nodes_tenant_id_path_key" UNIQUE (tenant_id, path)
 );
@@ -11832,8 +11740,8 @@ CREATE TABLE IF NOT EXISTS public."tenant_memberships" (
   "invite_sent_at" timestamp with time zone,
   "invite_expires_at" timestamp with time zone,
   "invite_accepted_at" timestamp with time zone,
-  CONSTRAINT "tenant_memberships_mfa_method_check" CHECK (((mfa_method IS NULL) OR (mfa_method = ANY (ARRAY['totp'::text, 'sms'::text, 'email'::text, 'webauthn'::text])))),
   CONSTRAINT "tenant_memberships_role_check" CHECK ((role = ANY (ARRAY['owner'::text, 'admin'::text, 'manager'::text, 'staff'::text, 'viewer'::text, 'groomer'::text, 'front_desk'::text]))),
+  CONSTRAINT "tenant_memberships_mfa_method_check" CHECK (((mfa_method IS NULL) OR (mfa_method = ANY (ARRAY['totp'::text, 'sms'::text, 'email'::text, 'webauthn'::text])))),
   CONSTRAINT "tenant_memberships_pkey" PRIMARY KEY (tenant_id, user_id)
 );
 CREATE TABLE IF NOT EXISTS public."tenant_printer_settings" (
@@ -12104,194 +12012,194 @@ ALTER TABLE public."ad_events" ATTACH PARTITION public."ad_events_2026_12" FOR V
 ALTER TABLE public."ad_events" ATTACH PARTITION public."ad_events_2027_01" FOR VALUES FROM ('2027-01-01 00:00:00+00'::timestamp with time zone) TO ('2027-02-01 00:00:00+00'::timestamp with time zone);
 
 -- Foreign keys
-ALTER TABLE public."acct_account_dimension_rules" ADD CONSTRAINT "acct_account_dimension_rules_tenant_id_dimension_id_fkey" FOREIGN KEY (tenant_id, dimension_id) REFERENCES acct_dimensions(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_account_dimension_rules" ADD CONSTRAINT "acct_account_dimension_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_account_dimension_rules" ADD CONSTRAINT "acct_account_dimension_rules_tenant_id_dimension_id_fkey" FOREIGN KEY (tenant_id, dimension_id) REFERENCES acct_dimensions(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_allocation_rules" ADD CONSTRAINT "acct_allocation_rules_destination_account_id_fkey" FOREIGN KEY (destination_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_allocation_rules" ADD CONSTRAINT "acct_allocation_rules_allocation_id_fkey" FOREIGN KEY (allocation_id) REFERENCES acct_allocations(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_allocations" ADD CONSTRAINT "acct_allocations_tenant_id_driver_dimension_id_fkey" FOREIGN KEY (tenant_id, driver_dimension_id) REFERENCES acct_dimensions(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_allocations" ADD CONSTRAINT "acct_allocations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_allocations" ADD CONSTRAINT "acct_allocations_tenant_id_driver_dimension_id_fkey" FOREIGN KEY (tenant_id, driver_dimension_id) REFERENCES acct_dimensions(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_ap_approvals" ADD CONSTRAINT "acct_ap_approvals_tenant_id_purchase_order_id_fkey" FOREIGN KEY (tenant_id, purchase_order_id) REFERENCES acct_ap_purchase_orders(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_approvals" ADD CONSTRAINT "acct_ap_approvals_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_ap_bill_lines" ADD CONSTRAINT "fk_acct_ap_bill_lines_expense_account_id" FOREIGN KEY (expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ap_bill_lines" ADD CONSTRAINT "fk_acct_ap_bill_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_bill_lines" ADD CONSTRAINT "fk_acct_ap_bill_lines_bill_id" FOREIGN KEY (bill_id) REFERENCES acct_ap_bills(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ap_bill_lines" ADD CONSTRAINT "fk_acct_ap_bill_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ap_bill_lines" ADD CONSTRAINT "fk_acct_ap_bill_lines_expense_account_id" FOREIGN KEY (expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_ap_bills" ADD CONSTRAINT "fk_acct_ap_bills_posted_journal_id" FOREIGN KEY (posted_journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ap_bills" ADD CONSTRAINT "fk_acct_ap_bills_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_bills" ADD CONSTRAINT "fk_acct_ap_bills_vendor_id" FOREIGN KEY (vendor_id) REFERENCES acct_vendors(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ap_payment_applications" ADD CONSTRAINT "acct_ap_payment_applications_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES acct_ap_payments(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ap_bills" ADD CONSTRAINT "fk_acct_ap_bills_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_payment_applications" ADD CONSTRAINT "acct_ap_payment_applications_bill_id_fkey" FOREIGN KEY (bill_id) REFERENCES acct_ap_bills(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_cash_account_id" FOREIGN KEY (cash_account_id) REFERENCES acct_bank_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_posted_journal_id" FOREIGN KEY (posted_journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ap_payment_applications" ADD CONSTRAINT "acct_ap_payment_applications_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES acct_ap_payments(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_vendor_id" FOREIGN KEY (vendor_id) REFERENCES acct_vendors(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_posted_journal_id" FOREIGN KEY (posted_journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_cash_account_id" FOREIGN KEY (cash_account_id) REFERENCES acct_bank_accounts(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ap_payments" ADD CONSTRAINT "fk_acct_ap_payments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_purchase_order_lines" ADD CONSTRAINT "acct_ap_purchase_order_lines_expense_account_id_fkey" FOREIGN KEY (expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_ap_purchase_order_lines" ADD CONSTRAINT "acct_ap_purchase_order_lines_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES acct_ap_purchase_orders(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_ap_purchase_orders" ADD CONSTRAINT "acct_ap_purchase_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_purchase_orders" ADD CONSTRAINT "acct_ap_purchase_orders_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_ap_purchase_orders" ADD CONSTRAINT "acct_ap_purchase_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ap_purchase_orders" ADD CONSTRAINT "acct_ap_purchase_orders_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_ar_collections_cases" ADD CONSTRAINT "acct_ar_collections_cases_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_ar_credit_memos" ADD CONSTRAINT "acct_ar_credit_memos_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ar_credit_memos" ADD CONSTRAINT "acct_ar_credit_memos_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
-ALTER TABLE public."acct_ar_invoice_lines" ADD CONSTRAINT "fk_acct_ar_invoice_lines_invoice_id" FOREIGN KEY (invoice_id) REFERENCES acct_ar_invoices(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ar_invoice_lines" ADD CONSTRAINT "fk_acct_ar_invoice_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ar_credit_memos" ADD CONSTRAINT "acct_ar_credit_memos_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ar_invoice_lines" ADD CONSTRAINT "fk_acct_ar_invoice_lines_revenue_account_id" FOREIGN KEY (revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ar_invoice_lines" ADD CONSTRAINT "fk_acct_ar_invoice_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ar_invoice_lines" ADD CONSTRAINT "fk_acct_ar_invoice_lines_invoice_id" FOREIGN KEY (invoice_id) REFERENCES acct_ar_invoices(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_ar_invoices" ADD CONSTRAINT "fk_acct_ar_invoices_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ar_invoices" ADD CONSTRAINT "fk_acct_ar_invoices_posted_journal_id" FOREIGN KEY (posted_journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_ar_invoices" ADD CONSTRAINT "fk_acct_ar_invoices_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ar_receipt_applications" ADD CONSTRAINT "acct_ar_receipt_applications_receipt_id_fkey" FOREIGN KEY (receipt_id) REFERENCES acct_ar_receipts(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ar_receipt_applications" ADD CONSTRAINT "acct_ar_receipt_applications_invoice_id_fkey" FOREIGN KEY (invoice_id) REFERENCES acct_ar_invoices(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ar_receipt_applications" ADD CONSTRAINT "acct_ar_receipt_applications_receipt_id_fkey" FOREIGN KEY (receipt_id) REFERENCES acct_ar_receipts(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_posted_journal_id" FOREIGN KEY (posted_journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_deposit_account_id" FOREIGN KEY (deposit_account_id) REFERENCES acct_bank_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_asset_books" ADD CONSTRAINT "acct_asset_books_book_id_fkey" FOREIGN KEY (book_id) REFERENCES acct_books(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_deposit_account_id" FOREIGN KEY (deposit_account_id) REFERENCES acct_bank_accounts(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_ar_receipts" ADD CONSTRAINT "fk_acct_ar_receipts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_asset_books" ADD CONSTRAINT "acct_asset_books_asset_id_fkey" FOREIGN KEY (asset_id) REFERENCES acct_fixed_assets(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_asset_books" ADD CONSTRAINT "acct_asset_books_book_id_fkey" FOREIGN KEY (book_id) REFERENCES acct_books(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_asset_classes" ADD CONSTRAINT "acct_asset_classes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_asset_depreciation_lines" ADD CONSTRAINT "acct_asset_depreciation_lines_asset_book_id_fkey" FOREIGN KEY (asset_book_id) REFERENCES acct_asset_books(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_asset_depreciation_lines" ADD CONSTRAINT "acct_asset_depreciation_lines_run_id_fkey" FOREIGN KEY (run_id) REFERENCES acct_asset_depreciation_runs(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_asset_depreciation_runs" ADD CONSTRAINT "acct_asset_depreciation_runs_tenant_id_book_id_fkey" FOREIGN KEY (tenant_id, book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."acct_asset_depreciation_lines" ADD CONSTRAINT "acct_asset_depreciation_lines_asset_book_id_fkey" FOREIGN KEY (asset_book_id) REFERENCES acct_asset_books(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_asset_depreciation_runs" ADD CONSTRAINT "acct_asset_depreciation_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_asset_depreciation_runs" ADD CONSTRAINT "acct_asset_depreciation_runs_tenant_id_book_id_fkey" FOREIGN KEY (tenant_id, book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_attachments" ADD CONSTRAINT "acct_attachments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_audit_log" ADD CONSTRAINT "acct_audit_log_actor_user_id_fk" FOREIGN KEY (actor_user_id) REFERENCES auth.users(id);
 ALTER TABLE public."acct_audit_log" ADD CONSTRAINT "acct_audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_audit_log" ADD CONSTRAINT "acct_audit_log_actor_user_id_fk" FOREIGN KEY (actor_user_id) REFERENCES auth.users(id);
 ALTER TABLE public."acct_bank_accounts" ADD CONSTRAINT "fk_acct_bank_accounts_gl_account_id" FOREIGN KEY (gl_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_bank_accounts" ADD CONSTRAINT "fk_acct_bank_accounts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_bank_statements" ADD CONSTRAINT "acct_bank_statements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_bank_transactions" ADD CONSTRAINT "fk_acct_bank_transactions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_bank_transactions" ADD CONSTRAINT "fk_acct_bank_transactions_bank_account_id" FOREIGN KEY (bank_account_id) REFERENCES acct_bank_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_bank_transactions" ADD CONSTRAINT "fk_acct_bank_transactions_matched_journal_line_id" FOREIGN KEY (matched_journal_line_id) REFERENCES acct_journal_lines(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_book_account_mappings" ADD CONSTRAINT "acct_book_account_mappings_tenant_id_target_book_id_fkey" FOREIGN KEY (tenant_id, target_book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."acct_bank_transactions" ADD CONSTRAINT "fk_acct_bank_transactions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_book_account_mappings" ADD CONSTRAINT "acct_book_account_mappings_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_books" ADD CONSTRAINT "acct_books_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_book_account_mappings" ADD CONSTRAINT "acct_book_account_mappings_tenant_id_target_book_id_fkey" FOREIGN KEY (tenant_id, target_book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_books" ADD CONSTRAINT "acct_books_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_books" ADD CONSTRAINT "acct_books_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_books" ADD CONSTRAINT "acct_books_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."acct_budget_lines" ADD CONSTRAINT "acct_budget_lines_account_id_fkey" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_budget_lines" ADD CONSTRAINT "acct_budget_lines_budget_id_fkey" FOREIGN KEY (budget_id) REFERENCES acct_budget_versions(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_budget_lines" ADD CONSTRAINT "acct_budget_lines_period_id_fkey" FOREIGN KEY (period_id) REFERENCES acct_periods(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_budget_versions" ADD CONSTRAINT "acct_budget_versions_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."acct_budget_lines" ADD CONSTRAINT "acct_budget_lines_budget_id_fkey" FOREIGN KEY (budget_id) REFERENCES acct_budget_versions(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_budget_lines" ADD CONSTRAINT "acct_budget_lines_account_id_fkey" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_budget_versions" ADD CONSTRAINT "acct_budget_versions_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_budget_versions" ADD CONSTRAINT "acct_budget_versions_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_budget_versions" ADD CONSTRAINT "acct_budget_versions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_chart_of_accounts" ADD CONSTRAINT "fk_acct_chart_of_accounts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_chart_of_accounts" ADD CONSTRAINT "fk_acct_chart_of_accounts_parent_account_id" FOREIGN KEY (parent_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_chart_of_accounts" ADD CONSTRAINT "fk_acct_chart_of_accounts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_close_checklists" ADD CONSTRAINT "acct_close_checklists_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_consolidation_groups" ADD CONSTRAINT "acct_consolidation_groups_reporting_currency_fkey" FOREIGN KEY (reporting_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_consolidation_groups" ADD CONSTRAINT "acct_consolidation_groups_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_consolidation_members" ADD CONSTRAINT "acct_consolidation_members_entity_id_fkey" FOREIGN KEY (entity_id) REFERENCES acct_entities(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_consolidation_members" ADD CONSTRAINT "acct_consolidation_members_consolidation_group_id_fkey" FOREIGN KEY (consolidation_group_id) REFERENCES acct_consolidation_groups(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_consolidation_members" ADD CONSTRAINT "acct_consolidation_members_entity_id_fkey" FOREIGN KEY (entity_id) REFERENCES acct_entities(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_consolidation_runs" ADD CONSTRAINT "acct_consolidation_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_consolidation_runs" ADD CONSTRAINT "acct_consolidation_runs_reporting_currency_fkey" FOREIGN KEY (reporting_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_consolidation_runs" ADD CONSTRAINT "acct_consolidation_runs_tenant_id_consolidation_group_id_fkey" FOREIGN KEY (tenant_id, consolidation_group_id) REFERENCES acct_consolidation_groups(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_currencies" ADD CONSTRAINT "fk_acct_currencies_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_customer_statements" ADD CONSTRAINT "acct_customer_statements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_customer_statements" ADD CONSTRAINT "acct_customer_statements_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_customer_statements" ADD CONSTRAINT "acct_customer_statements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_customers" ADD CONSTRAINT "fk_acct_customers_default_revenue_account_id" FOREIGN KEY (default_revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_customers" ADD CONSTRAINT "fk_acct_customers_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_customers" ADD CONSTRAINT "fk_acct_customers_ar_account_id" FOREIGN KEY (ar_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_customers" ADD CONSTRAINT "fk_acct_customers_default_revenue_account_id" FOREIGN KEY (default_revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_dimension_values" ADD CONSTRAINT "acct_dimension_values_tenant_id_dimension_id_fkey" FOREIGN KEY (tenant_id, dimension_id) REFERENCES acct_dimensions(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_dimension_values" ADD CONSTRAINT "acct_dimension_values_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_dimension_values" ADD CONSTRAINT "acct_dimension_values_parent_value_id_fkey" FOREIGN KEY (parent_value_id) REFERENCES acct_dimension_values(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_dimensions" ADD CONSTRAINT "acct_dimensions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_default_location_id_fkey" FOREIGN KEY (default_location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_functional_currency_fkey" FOREIGN KEY (functional_currency) REFERENCES acct_currencies(code);
-ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_parent_entity_id_fkey" FOREIGN KEY (parent_entity_id) REFERENCES acct_entities(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_reporting_currency_fkey" FOREIGN KEY (reporting_currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_default_location_id_fkey" FOREIGN KEY (default_location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_employees" ADD CONSTRAINT "acct_employees_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_parent_entity_id_fkey" FOREIGN KEY (parent_entity_id) REFERENCES acct_entities(id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_functional_currency_fkey" FOREIGN KEY (functional_currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_entities" ADD CONSTRAINT "acct_entities_reporting_currency_fkey" FOREIGN KEY (reporting_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_estimate_lines" ADD CONSTRAINT "acct_estimate_lines_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_estimate_lines" ADD CONSTRAINT "acct_estimate_lines_estimate_id_fkey" FOREIGN KEY (estimate_id) REFERENCES acct_estimates(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_exchange_rates" ADD CONSTRAINT "acct_exchange_rates_from_currency_fkey" FOREIGN KEY (from_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_exchange_rates" ADD CONSTRAINT "acct_exchange_rates_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_exchange_rates" ADD CONSTRAINT "acct_exchange_rates_from_currency_fkey" FOREIGN KEY (from_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_exchange_rates" ADD CONSTRAINT "acct_exchange_rates_to_currency_fkey" FOREIGN KEY (to_currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_expense_lines" ADD CONSTRAINT "acct_expense_lines_expense_account_id_fkey" FOREIGN KEY (expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_expense_lines" ADD CONSTRAINT "acct_expense_lines_expense_report_id_fkey" FOREIGN KEY (expense_report_id) REFERENCES acct_expense_reports(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_expense_reports" ADD CONSTRAINT "acct_expense_reports_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
-ALTER TABLE public."acct_expense_reports" ADD CONSTRAINT "acct_expense_reports_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_expense_reports" ADD CONSTRAINT "acct_expense_reports_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_expense_reports" ADD CONSTRAINT "acct_expense_reports_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_expense_reports" ADD CONSTRAINT "acct_expense_reports_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_fiscal_years" ADD CONSTRAINT "fk_acct_fiscal_years_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_fixed_assets" ADD CONSTRAINT "acct_fixed_assets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_fixed_assets" ADD CONSTRAINT "acct_fixed_assets_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_fixed_assets" ADD CONSTRAINT "acct_fixed_assets_tenant_id_asset_class_id_fkey" FOREIGN KEY (tenant_id, asset_class_id) REFERENCES acct_asset_classes(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_fixed_assets" ADD CONSTRAINT "acct_fixed_assets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_fx_revaluation_runs" ADD CONSTRAINT "acct_fx_revaluation_runs_tenant_id_book_id_fkey" FOREIGN KEY (tenant_id, book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_fx_revaluation_runs" ADD CONSTRAINT "acct_fx_revaluation_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_gift_card_transactions" ADD CONSTRAINT "acct_gift_card_transactions_gift_card_id_fkey" FOREIGN KEY (gift_card_id) REFERENCES acct_gift_cards(id);
 ALTER TABLE public."acct_import_jobs" ADD CONSTRAINT "acct_import_jobs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_integration_idempotency" ADD CONSTRAINT "acct_integration_idempotency_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_intercompany_partners" ADD CONSTRAINT "acct_intercompany_partners_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_intercompany_partners" ADD CONSTRAINT "acct_intercompany_partners_tenant_id_from_entity_id_fkey" FOREIGN KEY (tenant_id, from_entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."acct_intercompany_partners" ADD CONSTRAINT "acct_intercompany_partners_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_intercompany_partners" ADD CONSTRAINT "acct_intercompany_partners_tenant_id_to_entity_id_fkey" FOREIGN KEY (tenant_id, to_entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_intercompany_transactions" ADD CONSTRAINT "acct_intercompany_transactions_tenant_id_to_entity_id_fkey" FOREIGN KEY (tenant_id, to_entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_intercompany_transactions" ADD CONSTRAINT "acct_intercompany_transactions_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_intercompany_transactions" ADD CONSTRAINT "acct_intercompany_transactions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_intercompany_transactions" ADD CONSTRAINT "acct_intercompany_transactions_tenant_id_from_entity_id_fkey" FOREIGN KEY (tenant_id, from_entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_intercompany_transactions" ADD CONSTRAINT "acct_intercompany_transactions_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_journal_batches" ADD CONSTRAINT "fk_acct_journal_batches_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_reversal_of_id" FOREIGN KEY (reversal_of_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_period_id" FOREIGN KEY (period_id) REFERENCES acct_periods(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_batch_id" FOREIGN KEY (batch_id) REFERENCES acct_journal_batches(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_reversal_of_id" FOREIGN KEY (reversal_of_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_journal_entries" ADD CONSTRAINT "fk_acct_journal_entries_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_journal_lines" ADD CONSTRAINT "fk_acct_journal_lines_journal_entry_id" FOREIGN KEY (journal_entry_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_journal_lines" ADD CONSTRAINT "fk_acct_journal_lines_account_id" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_journal_lines" ADD CONSTRAINT "fk_acct_journal_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_journal_lines" ADD CONSTRAINT "fk_acct_journal_lines_account_id" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_lease_payments" ADD CONSTRAINT "acct_lease_payments_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES acct_journal_entries(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_lease_payments" ADD CONSTRAINT "acct_lease_payments_lease_id_fkey" FOREIGN KEY (lease_id) REFERENCES acct_leases(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_leases" ADD CONSTRAINT "acct_leases_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_leases" ADD CONSTRAINT "acct_leases_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_leases" ADD CONSTRAINT "acct_leases_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_pay_periods" ADD CONSTRAINT "acct_pay_periods_locked_by_fkey" FOREIGN KEY (locked_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_leases" ADD CONSTRAINT "acct_leases_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_pay_periods" ADD CONSTRAINT "acct_pay_periods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_pay_periods" ADD CONSTRAINT "acct_pay_periods_locked_by_fkey" FOREIGN KEY (locked_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_payment_terms" ADD CONSTRAINT "acct_payment_terms_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_payouts" ADD CONSTRAINT "acct_payouts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_payroll_deductions" ADD CONSTRAINT "acct_payroll_deductions_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES acct_employees(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_payroll_deductions" ADD CONSTRAINT "acct_payroll_deductions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_payroll_deductions" ADD CONSTRAINT "acct_payroll_deductions_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES acct_employees(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_payroll_employees" ADD CONSTRAINT "acct_payroll_employees_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id);
 ALTER TABLE public."acct_payroll_employees" ADD CONSTRAINT "acct_payroll_employees_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."acct_payroll_run_items" ADD CONSTRAINT "acct_payroll_run_items_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES acct_employees(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_payroll_run_items" ADD CONSTRAINT "acct_payroll_run_items_payroll_run_id_fkey" FOREIGN KEY (payroll_run_id) REFERENCES acct_payroll_runs(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_pay_period_id_fkey" FOREIGN KEY (pay_period_id) REFERENCES acct_pay_periods(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_pay_period_id_fkey" FOREIGN KEY (pay_period_id) REFERENCES acct_pay_periods(id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_payroll_runs" ADD CONSTRAINT "acct_payroll_runs_approved_by_fkey" FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES acct_vendors(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES acct_employees(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_filed_by_fkey" FOREIGN KEY (filed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_periods" ADD CONSTRAINT "fk_acct_periods_fiscal_year_id" FOREIGN KEY (fiscal_year_id) REFERENCES acct_fiscal_years(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES acct_vendors(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_payroll_tax_forms" ADD CONSTRAINT "acct_payroll_tax_forms_filed_by_fkey" FOREIGN KEY (filed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_periods" ADD CONSTRAINT "fk_acct_periods_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_periods" ADD CONSTRAINT "fk_acct_periods_fiscal_year_id" FOREIGN KEY (fiscal_year_id) REFERENCES acct_fiscal_years(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_price_book_lines" ADD CONSTRAINT "acct_price_book_lines_price_book_id_fkey" FOREIGN KEY (price_book_id) REFERENCES acct_price_books(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_reconciliation_items" ADD CONSTRAINT "acct_reconciliation_items_tenant_id_reconciliation_id_fkey" FOREIGN KEY (tenant_id, reconciliation_id) REFERENCES acct_reconciliations(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_reconciliation_items" ADD CONSTRAINT "acct_reconciliation_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_reconciliations" ADD CONSTRAINT "acct_reconciliations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_recurring_invoice_lines" ADD CONSTRAINT "acct_recurring_invoice_lines_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_recurring_invoice_lines" ADD CONSTRAINT "acct_recurring_invoice_lines_recurring_invoice_id_fkey" FOREIGN KEY (recurring_invoice_id) REFERENCES acct_recurring_invoices(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_recurring_journals" ADD CONSTRAINT "acct_recurring_journals_tenant_id_book_id_fkey" FOREIGN KEY (tenant_id, book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_recurring_journals" ADD CONSTRAINT "acct_recurring_journals_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_revenue_contracts" ADD CONSTRAINT "acct_revenue_contracts_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
+ALTER TABLE public."acct_recurring_journals" ADD CONSTRAINT "acct_recurring_journals_tenant_id_book_id_fkey" FOREIGN KEY (tenant_id, book_id) REFERENCES acct_books(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_revenue_contracts" ADD CONSTRAINT "acct_revenue_contracts_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_revenue_contracts" ADD CONSTRAINT "acct_revenue_contracts_currency_fkey" FOREIGN KEY (currency) REFERENCES acct_currencies(code);
 ALTER TABLE public."acct_revenue_contracts" ADD CONSTRAINT "acct_revenue_contracts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_revenue_performance_obligations" ADD CONSTRAINT "acct_revenue_performance_oblig_deferred_revenue_account_id_fkey" FOREIGN KEY (deferred_revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_revenue_performance_obligations" ADD CONSTRAINT "acct_revenue_performance_obligations_revenue_account_id_fkey" FOREIGN KEY (revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_revenue_performance_obligations" ADD CONSTRAINT "acct_revenue_performance_obligations_contract_id_fkey" FOREIGN KEY (contract_id) REFERENCES acct_revenue_contracts(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_revenue_performance_obligations" ADD CONSTRAINT "acct_revenue_performance_oblig_deferred_revenue_account_id_fkey" FOREIGN KEY (deferred_revenue_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_revenue_recognition_schedules" ADD CONSTRAINT "acct_revenue_recognition_schedules_obligation_id_fkey" FOREIGN KEY (obligation_id) REFERENCES acct_revenue_performance_obligations(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_revenue_recognition_schedules" ADD CONSTRAINT "acct_revenue_recognition_schedules_period_id_fkey" FOREIGN KEY (period_id) REFERENCES acct_periods(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_revenue_recognition_schedules" ADD CONSTRAINT "acct_revenue_recognition_schedules_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES acct_journal_entries(id) ON DELETE RESTRICT;
-ALTER TABLE public."acct_tax_codes" ADD CONSTRAINT "acct_tax_codes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_revenue_recognition_schedules" ADD CONSTRAINT "acct_revenue_recognition_schedules_period_id_fkey" FOREIGN KEY (period_id) REFERENCES acct_periods(id) ON DELETE RESTRICT;
 ALTER TABLE public."acct_tax_codes" ADD CONSTRAINT "acct_tax_codes_tenant_id_jurisdiction_id_fkey" FOREIGN KEY (tenant_id, jurisdiction_id) REFERENCES acct_tax_jurisdictions(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."acct_tax_codes" ADD CONSTRAINT "acct_tax_codes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_tax_filings" ADD CONSTRAINT "acct_tax_filings_tax_rate_id_fkey" FOREIGN KEY (tax_rate_id) REFERENCES acct_tax_rates(id);
 ALTER TABLE public."acct_tax_jurisdictions" ADD CONSTRAINT "acct_tax_jurisdictions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_tax_rules" ADD CONSTRAINT "acct_tax_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_pay_period_id_fkey" FOREIGN KEY (pay_period_id) REFERENCES acct_pay_periods(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_approved_by_fkey" FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_pay_period_id_fkey" FOREIGN KEY (pay_period_id) REFERENCES acct_pay_periods(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_timesheets" ADD CONSTRAINT "acct_timesheets_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES acct_employees(id) ON DELETE CASCADE;
 ALTER TABLE public."acct_vendors" ADD CONSTRAINT "fk_acct_vendors_ap_account_id" FOREIGN KEY (ap_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."acct_vendors" ADD CONSTRAINT "fk_acct_vendors_default_expense_account_id" FOREIGN KEY (default_expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_vendors" ADD CONSTRAINT "fk_acct_vendors_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_vendors" ADD CONSTRAINT "fk_acct_vendors_default_expense_account_id" FOREIGN KEY (default_expense_account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."acct_workflow_actions" ADD CONSTRAINT "acct_workflow_actions_workflow_instance_id_fkey" FOREIGN KEY (workflow_instance_id) REFERENCES acct_workflow_instances(id) ON DELETE CASCADE;
-ALTER TABLE public."acct_workflow_instances" ADD CONSTRAINT "acct_workflow_instances_tenant_id_workflow_id_fkey" FOREIGN KEY (tenant_id, workflow_id) REFERENCES acct_workflows(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_workflow_instances" ADD CONSTRAINT "acct_workflow_instances_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."acct_workflow_instances" ADD CONSTRAINT "acct_workflow_instances_tenant_id_workflow_id_fkey" FOREIGN KEY (tenant_id, workflow_id) REFERENCES acct_workflows(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."acct_workflows" ADD CONSTRAINT "acct_workflows_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."activity_log" ADD CONSTRAINT "activity_log_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ad_accounts" ADD CONSTRAINT "ad_accounts_organization_id_fkey" FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
@@ -12302,54 +12210,54 @@ ALTER TABLE public."ad_campaign_daily" ADD CONSTRAINT "ad_campaign_daily_campaig
 ALTER TABLE public."ad_campaign_groups" ADD CONSTRAINT "ad_campaign_groups_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_campaign_placements" ADD CONSTRAINT "ad_campaign_placements_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_campaign_placements" ADD CONSTRAINT "ad_campaign_placements_placement_id_fkey" FOREIGN KEY (placement_id) REFERENCES ad_placements(id);
-ALTER TABLE public."ad_campaign_rates" ADD CONSTRAINT "ad_campaign_rates_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_campaign_rates" ADD CONSTRAINT "ad_campaign_rates_rate_card_item_id_fkey" FOREIGN KEY (rate_card_item_id) REFERENCES ad_rate_card_items(id);
 ALTER TABLE public."ad_campaign_rates" ADD CONSTRAINT "ad_campaign_rates_placement_id_fkey" FOREIGN KEY (placement_id) REFERENCES ad_placements(id);
+ALTER TABLE public."ad_campaign_rates" ADD CONSTRAINT "ad_campaign_rates_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_campaign_targeting" ADD CONSTRAINT "ad_campaign_targeting_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
-ALTER TABLE public."ad_campaigns" ADD CONSTRAINT "ad_campaigns_advertiser_id_fkey" FOREIGN KEY (advertiser_id) REFERENCES ad_advertisers(id);
-ALTER TABLE public."ad_campaigns" ADD CONSTRAINT "ad_campaigns_budget_tier_id_fkey" FOREIGN KEY (budget_tier_id) REFERENCES ad_budget_tiers(id) ON DELETE SET NULL;
 ALTER TABLE public."ad_campaigns" ADD CONSTRAINT "ad_campaigns_tier_id_fkey" FOREIGN KEY (tier_id) REFERENCES ad_tiers(id);
+ALTER TABLE public."ad_campaigns" ADD CONSTRAINT "ad_campaigns_budget_tier_id_fkey" FOREIGN KEY (budget_tier_id) REFERENCES ad_budget_tiers(id) ON DELETE SET NULL;
+ALTER TABLE public."ad_campaigns" ADD CONSTRAINT "ad_campaigns_advertiser_id_fkey" FOREIGN KEY (advertiser_id) REFERENCES ad_advertisers(id);
 ALTER TABLE public."ad_creative_assets" ADD CONSTRAINT "ad_creative_assets_creative_id_fkey" FOREIGN KEY (creative_id) REFERENCES ad_creatives(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_creatives" ADD CONSTRAINT "ad_creatives_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_creatives" ADD CONSTRAINT "ad_creatives_group_id_fkey" FOREIGN KEY (group_id) REFERENCES ad_campaign_groups(id) ON DELETE CASCADE;
-ALTER TABLE public."ad_experiment_variants" ADD CONSTRAINT "ad_experiment_variants_experiment_id_fkey" FOREIGN KEY (experiment_id) REFERENCES ad_experiments(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_experiment_variants" ADD CONSTRAINT "ad_experiment_variants_creative_id_fkey" FOREIGN KEY (creative_id) REFERENCES ad_creatives(id) ON DELETE CASCADE;
+ALTER TABLE public."ad_experiment_variants" ADD CONSTRAINT "ad_experiment_variants_experiment_id_fkey" FOREIGN KEY (experiment_id) REFERENCES ad_experiments(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_experiments" ADD CONSTRAINT "ad_experiments_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_frequency" ADD CONSTRAINT "ad_frequency_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE CASCADE;
 ALTER TABLE public."ad_markers" ADD CONSTRAINT "ad_markers_creative_v2_id_fkey" FOREIGN KEY (creative_v2_id) REFERENCES ad_creatives(id) ON DELETE CASCADE;
+ALTER TABLE public."ad_rate_card_items" ADD CONSTRAINT "ad_rate_card_items_tier_id_fkey" FOREIGN KEY (tier_id) REFERENCES ad_tiers(id);
 ALTER TABLE public."ad_rate_card_items" ADD CONSTRAINT "ad_rate_card_items_rate_card_id_fkey" FOREIGN KEY (rate_card_id) REFERENCES ad_rate_cards(id);
 ALTER TABLE public."ad_rate_card_items" ADD CONSTRAINT "ad_rate_card_items_placement_id_fkey" FOREIGN KEY (placement_id) REFERENCES ad_placements(id);
-ALTER TABLE public."ad_rate_card_items" ADD CONSTRAINT "ad_rate_card_items_tier_id_fkey" FOREIGN KEY (tier_id) REFERENCES ad_tiers(id);
 ALTER TABLE public."add_ons" ADD CONSTRAINT "add_ons_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."admin_impersonation_sessions" ADD CONSTRAINT "fk_admin_impersonation_sessions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."admin_impersonation_sessions" ADD CONSTRAINT "fk_admin_impersonation_sessions_admin_actor_id" FOREIGN KEY (admin_actor_id) REFERENCES platform_admins(user_id) ON DELETE SET NULL;
-ALTER TABLE public."admin_manual_overrides" ADD CONSTRAINT "admin_manual_overrides_actor_id_fk" FOREIGN KEY (actor_id) REFERENCES auth.users(id);
-ALTER TABLE public."admin_manual_overrides" ADD CONSTRAINT "admin_manual_overrides_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."admin_impersonation_sessions" ADD CONSTRAINT "fk_admin_impersonation_sessions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."admin_manual_overrides" ADD CONSTRAINT "admin_manual_overrides_reverts_override_id_fkey" FOREIGN KEY (reverts_override_id) REFERENCES admin_manual_overrides(id);
+ALTER TABLE public."admin_manual_overrides" ADD CONSTRAINT "admin_manual_overrides_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."admin_manual_overrides" ADD CONSTRAINT "admin_manual_overrides_actor_id_fk" FOREIGN KEY (actor_id) REFERENCES auth.users(id);
 ALTER TABLE public."ai_ab_assignments" ADD CONSTRAINT "ai_ab_assignments_test_id_fkey" FOREIGN KEY (test_id) REFERENCES ai_ab_tests(id) ON DELETE CASCADE;
 ALTER TABLE public."ai_ab_assignments" ADD CONSTRAINT "ai_ab_assignments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ai_ab_tests" ADD CONSTRAINT "ai_ab_tests_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ai_ab_tests" ADD CONSTRAINT "ai_ab_tests_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."ai_agents" ADD CONSTRAINT "ai_agents_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ai_agents" ADD CONSTRAINT "ai_agents_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."ai_agents" ADD CONSTRAINT "ai_agents_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ai_budget_alerts" ADD CONSTRAINT "ai_budget_alerts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."ai_mcp_connections" ADD CONSTRAINT "ai_mcp_connections_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."ai_mcp_connections" ADD CONSTRAINT "ai_mcp_connections_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."ai_mcp_connections" ADD CONSTRAINT "ai_mcp_connections_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."analytics_export_runs" ADD CONSTRAINT "analytics_export_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."attribute_values" ADD CONSTRAINT "attribute_values_attribute_id_fkey" FOREIGN KEY (attribute_id) REFERENCES attributes(id) ON DELETE CASCADE;
 ALTER TABLE public."attributes" ADD CONSTRAINT "attributes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."availability" ADD CONSTRAINT "availability_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."bank_accounts" ADD CONSTRAINT "bank_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."bank_accounts" ADD CONSTRAINT "bank_accounts_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."bank_accounts" ADD CONSTRAINT "bank_accounts_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_bank_account_id_fkey" FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id) ON DELETE CASCADE;
+ALTER TABLE public."bank_accounts" ADD CONSTRAINT "bank_accounts_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE public."bank_accounts" ADD CONSTRAINT "bank_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_matched_account_id_fkey" FOREIGN KEY (matched_account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_bank_account_id_fkey" FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id) ON DELETE CASCADE;
+ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."bank_transactions" ADD CONSTRAINT "bank_transactions_matched_journal_id_fkey" FOREIGN KEY (matched_journal_id) REFERENCES journal_entries(id);
-ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
-ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_bill_id_fkey" FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE;
-ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
+ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_bill_id_fkey" FOREIGN KEY (bill_id) REFERENCES bills(id) ON DELETE CASCADE;
+ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
+ALTER TABLE public."bill_items" ADD CONSTRAINT "bill_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."bills" ADD CONSTRAINT "bills_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES customers(id) ON DELETE RESTRICT;
 ALTER TABLE public."bills" ADD CONSTRAINT "bills_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."bills" ADD CONSTRAINT "bills_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id);
@@ -12358,293 +12266,293 @@ ALTER TABLE public."bills" ADD CONSTRAINT "bills_ap_account_id_fkey" FOREIGN KEY
 ALTER TABLE public."blocked_times" ADD CONSTRAINT "blocked_times_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."brand_opt_outs" ADD CONSTRAINT "brand_opt_outs_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id);
 ALTER TABLE public."brand_opt_outs" ADD CONSTRAINT "brand_opt_outs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."brand_placements" ADD CONSTRAINT "brand_placements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."brand_placements" ADD CONSTRAINT "brand_placements_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE;
 ALTER TABLE public."brand_placements" ADD CONSTRAINT "brand_placements_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
+ALTER TABLE public."brand_placements" ADD CONSTRAINT "brand_placements_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE;
+ALTER TABLE public."brand_placements" ADD CONSTRAINT "brand_placements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."brands" ADD CONSTRAINT "brands_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."capabilities" ADD CONSTRAINT "capabilities_case_id_fkey" FOREIGN KEY (case_id) REFERENCES onboarding_cases(id) ON DELETE CASCADE;
-ALTER TABLE public."cart_items" ADD CONSTRAINT "cart_items_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id);
 ALTER TABLE public."cart_items" ADD CONSTRAINT "cart_items_product_variant_id_fkey" FOREIGN KEY (product_variant_id) REFERENCES product_variants(id);
 ALTER TABLE public."cart_items" ADD CONSTRAINT "cart_items_cart_id_fkey" FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE;
-ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_bundle_id_fkey" FOREIGN KEY (bundle_id) REFERENCES catalog_bundles(id) ON DELETE CASCADE;
+ALTER TABLE public."cart_items" ADD CONSTRAINT "cart_items_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id);
 ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id);
+ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_bundle_id_fkey" FOREIGN KEY (bundle_id) REFERENCES catalog_bundles(id) ON DELETE CASCADE;
+ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."catalog_bundle_components" ADD CONSTRAINT "catalog_bundle_components_sku_id_fkey" FOREIGN KEY (sku_id) REFERENCES erp_product_skus(id);
 ALTER TABLE public."catalog_bundles" ADD CONSTRAINT "catalog_bundles_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."catalog_gtins" ADD CONSTRAINT "catalog_gtins_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."catalog_gtins" ADD CONSTRAINT "catalog_gtins_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE CASCADE;
+ALTER TABLE public."catalog_gtins" ADD CONSTRAINT "catalog_gtins_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."catalog_listing_overrides" ADD CONSTRAINT "catalog_listing_overrides_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id);
 ALTER TABLE public."catalog_listing_overrides" ADD CONSTRAINT "catalog_listing_overrides_supplier_catalog_product_id_fkey" FOREIGN KEY (supplier_catalog_product_id) REFERENCES supplier_catalog_products(id) ON DELETE CASCADE;
-ALTER TABLE public."categories" ADD CONSTRAINT "categories_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE CASCADE;
 ALTER TABLE public."categories" ADD CONSTRAINT "categories_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."categories" ADD CONSTRAINT "categories_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE CASCADE;
 ALTER TABLE public."chargeback_details" ADD CONSTRAINT "chargeback_details_ticket_fkey" FOREIGN KEY (tenant_id, ticket_id) REFERENCES support_tickets(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."chart_of_accounts" ADD CONSTRAINT "chart_of_accounts_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
 ALTER TABLE public."chart_of_accounts" ADD CONSTRAINT "chart_of_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."checkouts" ADD CONSTRAINT "checkouts_invoice_id_fkey" FOREIGN KEY (invoice_id) REFERENCES invoices(id);
 ALTER TABLE public."checkouts" ADD CONSTRAINT "checkouts_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
 ALTER TABLE public."checkouts" ADD CONSTRAINT "checkouts_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id);
-ALTER TABLE public."checkouts" ADD CONSTRAINT "checkouts_invoice_id_fkey" FOREIGN KEY (invoice_id) REFERENCES invoices(id);
 ALTER TABLE public."checkouts" ADD CONSTRAINT "checkouts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."cms_banners" ADD CONSTRAINT "cms_banners_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_banners" ADD CONSTRAINT "cms_banners_target_page_id_fkey" FOREIGN KEY (target_page_id) REFERENCES cms_pages(id) ON DELETE SET NULL;
-ALTER TABLE public."cms_galleries" ADD CONSTRAINT "cms_galleries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_banners" ADD CONSTRAINT "cms_banners_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_galleries" ADD CONSTRAINT "cms_galleries_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE SET NULL;
+ALTER TABLE public."cms_galleries" ADD CONSTRAINT "cms_galleries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_gallery_items" ADD CONSTRAINT "cms_gallery_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_gallery_items" ADD CONSTRAINT "cms_gallery_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."cms_gallery_items" ADD CONSTRAINT "cms_gallery_items_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_gallery_items" ADD CONSTRAINT "cms_gallery_items_gallery_id_fkey" FOREIGN KEY (gallery_id) REFERENCES cms_galleries(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_gallery_items" ADD CONSTRAINT "cms_gallery_items_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_global_content" ADD CONSTRAINT "cms_global_content_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_media_taxonomy" ADD CONSTRAINT "cms_media_taxonomy_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES cms_media_taxonomy(id);
-ALTER TABLE public."cms_navigation" ADD CONSTRAINT "cms_navigation_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES cms_navigation(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_navigation" ADD CONSTRAINT "cms_navigation_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_navigation" ADD CONSTRAINT "cms_navigation_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."cms_page_revisions" ADD CONSTRAINT "cms_page_revisions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."cms_navigation" ADD CONSTRAINT "cms_navigation_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES cms_navigation(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_page_revisions" ADD CONSTRAINT "cms_page_revisions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_page_revisions" ADD CONSTRAINT "cms_page_revisions_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE;
-ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_parent_page_id_fkey" FOREIGN KEY (parent_page_id) REFERENCES cms_pages(id) ON DELETE SET NULL;
-ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."cms_page_revisions" ADD CONSTRAINT "cms_page_revisions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_updated_by_fkey" FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_pages" ADD CONSTRAINT "cms_pages_parent_page_id_fkey" FOREIGN KEY (parent_page_id) REFERENCES cms_pages(id) ON DELETE SET NULL;
 ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."cms_policy_acceptances" ADD CONSTRAINT "cms_policy_acceptances_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_seo" ADD CONSTRAINT "cms_seo_page_id_fkey" FOREIGN KEY (page_id) REFERENCES cms_pages(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_seo" ADD CONSTRAINT "cms_seo_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_slot_items" ADD CONSTRAINT "cms_slot_items_location_id_fkey" FOREIGN KEY (location_id) REFERENCES locations(id);
 ALTER TABLE public."cms_slot_items" ADD CONSTRAINT "cms_slot_items_slot_id_fkey" FOREIGN KEY (slot_id) REFERENCES cms_slots(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_slots" ADD CONSTRAINT "cms_slots_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
 ALTER TABLE public."cms_slots" ADD CONSTRAINT "cms_slots_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."collections" ADD CONSTRAINT "collections_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."collections" ADD CONSTRAINT "collections_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES collections(id) ON DELETE SET NULL;
+ALTER TABLE public."collections" ADD CONSTRAINT "collections_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."commerce_accounting_mappings" ADD CONSTRAINT "commerce_accounting_mappings_tenant_id_payment_method_id_fkey" FOREIGN KEY (tenant_id, payment_method_id) REFERENCES commerce_payment_methods(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_accounting_mappings" ADD CONSTRAINT "commerce_accounting_mappings_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_accounting_mappings" ADD CONSTRAINT "commerce_accounting_mappings_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_accounting_mappings" ADD CONSTRAINT "commerce_accounting_mappings_tenant_id_tax_code_id_fkey" FOREIGN KEY (tenant_id, tax_code_id) REFERENCES acct_tax_codes(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_accounting_mappings" ADD CONSTRAINT "commerce_accounting_mappings_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_audit_log" ADD CONSTRAINT "commerce_audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_barcodes" ADD CONSTRAINT "commerce_barcodes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_barcodes" ADD CONSTRAINT "commerce_barcodes_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_batch_slips" ADD CONSTRAINT "commerce_batch_slips_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_branches" ADD CONSTRAINT "commerce_branches_tenant_id_crm_location_id_fkey" FOREIGN KEY (tenant_id, crm_location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_branches" ADD CONSTRAINT "commerce_branches_tenant_id_entity_id_fkey" FOREIGN KEY (tenant_id, entity_id) REFERENCES acct_entities(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_branches" ADD CONSTRAINT "commerce_branches_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_branches" ADD CONSTRAINT "commerce_branches_tenant_id_crm_location_id_fkey" FOREIGN KEY (tenant_id, crm_location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_cart_lines" ADD CONSTRAINT "commerce_cart_lines_cart_id_fkey" FOREIGN KEY (cart_id) REFERENCES commerce_carts(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_cart_lines" ADD CONSTRAINT "commerce_cart_lines_sku_id_fkey" FOREIGN KEY (sku_id) REFERENCES erp_product_skus(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_cart_lines" ADD CONSTRAINT "commerce_cart_lines_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE RESTRICT;
-ALTER TABLE public."commerce_carts" ADD CONSTRAINT "commerce_carts_channel_id_fk" FOREIGN KEY (channel_id) REFERENCES commerce_order_channels(id);
+ALTER TABLE public."commerce_cart_lines" ADD CONSTRAINT "commerce_cart_lines_cart_id_fkey" FOREIGN KEY (cart_id) REFERENCES commerce_carts(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_carts" ADD CONSTRAINT "commerce_carts_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_carts" ADD CONSTRAINT "commerce_carts_channel_id_fk" FOREIGN KEY (channel_id) REFERENCES commerce_order_channels(id);
 ALTER TABLE public."commerce_carts" ADD CONSTRAINT "commerce_carts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_cash_movements" ADD CONSTRAINT "commerce_cash_movements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_cash_movements" ADD CONSTRAINT "commerce_cash_movements_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_catalog_category_map" ADD CONSTRAINT "commerce_catalog_category_map_category_id_fkey" FOREIGN KEY (category_id) REFERENCES commerce_categories(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_cash_movements" ADD CONSTRAINT "commerce_cash_movements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_catalog_category_map" ADD CONSTRAINT "commerce_catalog_category_map_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_catalog_category_map" ADD CONSTRAINT "commerce_catalog_category_map_category_id_fkey" FOREIGN KEY (category_id) REFERENCES commerce_categories(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_catalog_items" ADD CONSTRAINT "commerce_catalog_items_tenant_id_tax_code_id_fkey" FOREIGN KEY (tenant_id, tax_code_id) REFERENCES acct_tax_codes(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_catalog_items" ADD CONSTRAINT "commerce_catalog_items_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_catalog_items" ADD CONSTRAINT "commerce_catalog_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_catalog_items" ADD CONSTRAINT "commerce_catalog_items_tenant_id_service_id_fkey" FOREIGN KEY (tenant_id, service_id) REFERENCES crm_services(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_catalog_items" ADD CONSTRAINT "commerce_catalog_items_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_categories" ADD CONSTRAINT "commerce_categories_tenant_id_parent_id_fkey" FOREIGN KEY (tenant_id, parent_id) REFERENCES commerce_categories(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_categories" ADD CONSTRAINT "commerce_categories_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_channel_events" ADD CONSTRAINT "commerce_channel_events_tenant_id_channel_id_fkey" FOREIGN KEY (tenant_id, channel_id) REFERENCES commerce_order_channels(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_channel_events" ADD CONSTRAINT "commerce_channel_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_channel_events" ADD CONSTRAINT "commerce_channel_events_tenant_id_channel_id_fkey" FOREIGN KEY (tenant_id, channel_id) REFERENCES commerce_order_channels(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_channel_products" ADD CONSTRAINT "commerce_channel_products_tenant_id_channel_id_fkey" FOREIGN KEY (tenant_id, channel_id) REFERENCES commerce_order_channels(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_channel_products" ADD CONSTRAINT "commerce_channel_products_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_channel_products" ADD CONSTRAINT "commerce_channel_products_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_checkout_sessions" ADD CONSTRAINT "commerce_checkout_sessions_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_channel_products" ADD CONSTRAINT "commerce_channel_products_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_checkout_sessions" ADD CONSTRAINT "commerce_checkout_sessions_tenant_id_cart_id_fkey" FOREIGN KEY (tenant_id, cart_id) REFERENCES commerce_carts(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_checkout_sessions" ADD CONSTRAINT "commerce_checkout_sessions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_coupon_redemptions" ADD CONSTRAINT "commerce_coupon_redemptions_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_checkout_sessions" ADD CONSTRAINT "commerce_checkout_sessions_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_coupon_redemptions" ADD CONSTRAINT "commerce_coupon_redemptions_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_coupon_redemptions" ADD CONSTRAINT "commerce_coupon_redemptions_coupon_id_fkey" FOREIGN KEY (coupon_id) REFERENCES commerce_coupons(id) ON DELETE RESTRICT;
-ALTER TABLE public."commerce_coupons" ADD CONSTRAINT "commerce_coupons_tenant_id_promotion_id_fkey" FOREIGN KEY (tenant_id, promotion_id) REFERENCES commerce_promotions(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_coupon_redemptions" ADD CONSTRAINT "commerce_coupon_redemptions_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_coupons" ADD CONSTRAINT "commerce_coupons_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_coupons" ADD CONSTRAINT "commerce_coupons_tenant_id_promotion_id_fkey" FOREIGN KEY (tenant_id, promotion_id) REFERENCES commerce_promotions(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_customer_accounts" ADD CONSTRAINT "commerce_customer_accounts_tenant_id_price_list_id_fkey" FOREIGN KEY (tenant_id, price_list_id) REFERENCES commerce_price_lists(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_customer_accounts" ADD CONSTRAINT "commerce_customer_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_customer_accounts" ADD CONSTRAINT "commerce_customer_accounts_default_payment_method_id_fk" FOREIGN KEY (default_payment_method_id) REFERENCES commerce_payment_methods(id);
-ALTER TABLE public."commerce_customer_accounts" ADD CONSTRAINT "commerce_customer_accounts_tenant_id_price_list_id_fkey" FOREIGN KEY (tenant_id, price_list_id) REFERENCES commerce_price_lists(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_customer_addresses" ADD CONSTRAINT "commerce_customer_addresses_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_customer_payment_methods" ADD CONSTRAINT "commerce_customer_payment_methods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_customer_payment_methods" ADD CONSTRAINT "commerce_customer_payment_methods_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_customer_payment_methods" ADD CONSTRAINT "commerce_customer_payment_methods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_departments" ADD CONSTRAINT "commerce_departments_tenant_id_branch_id_fkey" FOREIGN KEY (tenant_id, branch_id) REFERENCES commerce_branches(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_departments" ADD CONSTRAINT "commerce_departments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_tenant_id_payment_id_fkey" FOREIGN KEY (tenant_id, payment_id) REFERENCES commerce_payments(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_tenant_id_service_id_fkey" FOREIGN KEY (tenant_id, service_id) REFERENCES crm_services(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_transferred_from_id_fkey" FOREIGN KEY (transferred_from_id) REFERENCES commerce_deposits(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_transferred_to_id_fkey" FOREIGN KEY (transferred_to_id) REFERENCES commerce_deposits(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_tenant_id_service_id_fkey" FOREIGN KEY (tenant_id, service_id) REFERENCES crm_services(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_deposits" ADD CONSTRAINT "commerce_deposits_tenant_id_payment_id_fkey" FOREIGN KEY (tenant_id, payment_id) REFERENCES commerce_payments(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_payment_id_fkey" FOREIGN KEY (tenant_id, payment_id) REFERENCES commerce_payments(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_refund_id_fkey" FOREIGN KEY (tenant_id, refund_id) REFERENCES commerce_refunds(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_payment_id_fkey" FOREIGN KEY (tenant_id, payment_id) REFERENCES commerce_payments(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_disputes" ADD CONSTRAINT "commerce_disputes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_event_consumptions" ADD CONSTRAINT "commerce_event_consumptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_event_consumptions" ADD CONSTRAINT "commerce_event_consumptions_event_id_fkey" FOREIGN KEY (event_id) REFERENCES commerce_outbox_events(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_export_jobs" ADD CONSTRAINT "commerce_export_jobs_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_event_consumptions" ADD CONSTRAINT "commerce_event_consumptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_export_jobs" ADD CONSTRAINT "commerce_export_jobs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_export_jobs" ADD CONSTRAINT "commerce_export_jobs_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_fulfillment_events" ADD CONSTRAINT "commerce_fulfillment_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_gift_card_designs" ADD CONSTRAINT "commerce_gift_card_designs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_gift_card_transactions" ADD CONSTRAINT "commerce_gift_card_transactions_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES commerce_payments(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_gift_card_transactions" ADD CONSTRAINT "commerce_gift_card_transactions_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_gift_card_transactions" ADD CONSTRAINT "commerce_gift_card_transactions_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES commerce_payments(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_gift_card_transactions" ADD CONSTRAINT "commerce_gift_card_transactions_gift_card_id_fkey" FOREIGN KEY (gift_card_id) REFERENCES commerce_gift_cards(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_gift_card_transactions" ADD CONSTRAINT "commerce_gift_card_transactions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_holder_customer_id_fkey" FOREIGN KEY (holder_customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_design_id_fkey" FOREIGN KEY (design_id) REFERENCES commerce_gift_card_designs(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_converted_store_credit_id_fkey" FOREIGN KEY (converted_store_credit_id) REFERENCES commerce_store_credits(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_replaced_by_id_fkey" FOREIGN KEY (replaced_by_id) REFERENCES commerce_gift_cards(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_holder_customer_id_fkey" FOREIGN KEY (holder_customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_gift_cards" ADD CONSTRAINT "commerce_gift_cards_converted_store_credit_id_fkey" FOREIGN KEY (converted_store_credit_id) REFERENCES commerce_store_credits(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_idempotency" ADD CONSTRAINT "commerce_idempotency_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_inventory_alerts" ADD CONSTRAINT "commerce_inventory_alerts_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_inventory_alerts" ADD CONSTRAINT "commerce_inventory_alerts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_inventory_alerts" ADD CONSTRAINT "commerce_inventory_alerts_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_inventory_events" ADD CONSTRAINT "commerce_inventory_events_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_inventory_events" ADD CONSTRAINT "commerce_inventory_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_loyalty_accounts" ADD CONSTRAINT "commerce_loyalty_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_loyalty_transactions" ADD CONSTRAINT "commerce_loyalty_transactions_loyalty_account_id_fkey" FOREIGN KEY (loyalty_account_id) REFERENCES commerce_loyalty_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_loyalty_transactions" ADD CONSTRAINT "commerce_loyalty_transactions_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_modules" ADD CONSTRAINT "commerce_modules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_order_channel_refs" ADD CONSTRAINT "commerce_order_channel_refs_tenant_id_channel_id_fkey" FOREIGN KEY (tenant_id, channel_id) REFERENCES commerce_order_channels(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_order_channel_refs" ADD CONSTRAINT "commerce_order_channel_refs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_order_channel_refs" ADD CONSTRAINT "commerce_order_channel_refs_tenant_id_channel_id_fkey" FOREIGN KEY (tenant_id, channel_id) REFERENCES commerce_order_channels(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_order_channels" ADD CONSTRAINT "commerce_order_channels_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_order_events" ADD CONSTRAINT "commerce_order_events_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_order_events" ADD CONSTRAINT "commerce_order_events_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_order_events" ADD CONSTRAINT "commerce_order_events_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_order_events" ADD CONSTRAINT "commerce_order_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_orders" ADD CONSTRAINT "commerce_orders_coupon_id_fk" FOREIGN KEY (coupon_id) REFERENCES commerce_coupons(id);
 ALTER TABLE public."commerce_outbox_events" ADD CONSTRAINT "commerce_outbox_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_payment_allocations" ADD CONSTRAINT "commerce_payment_allocations_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_payment_allocations" ADD CONSTRAINT "commerce_payment_allocations_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES commerce_payments(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_payment_methods" ADD CONSTRAINT "commerce_payment_methods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_tenant_id_payment_method_id_fkey" FOREIGN KEY (tenant_id, payment_method_id) REFERENCES commerce_payment_methods(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES commerce_branches(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_payments" ADD CONSTRAINT "commerce_payments_tenant_id_payment_method_id_fkey" FOREIGN KEY (tenant_id, payment_method_id) REFERENCES commerce_payment_methods(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_posting_events" ADD CONSTRAINT "commerce_posting_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_price_lists" ADD CONSTRAINT "commerce_price_lists_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_prices" ADD CONSTRAINT "commerce_prices_tenant_id_price_list_id_fkey" FOREIGN KEY (tenant_id, price_list_id) REFERENCES commerce_price_lists(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_prices" ADD CONSTRAINT "commerce_prices_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_prices" ADD CONSTRAINT "commerce_prices_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_prices" ADD CONSTRAINT "commerce_prices_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_prices" ADD CONSTRAINT "commerce_prices_tenant_id_price_list_id_fkey" FOREIGN KEY (tenant_id, price_list_id) REFERENCES commerce_price_lists(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_procurement_events" ADD CONSTRAINT "commerce_procurement_events_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_procurement_events" ADD CONSTRAINT "commerce_procurement_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_product_media" ADD CONSTRAINT "commerce_product_media_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_product_media" ADD CONSTRAINT "commerce_product_media_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_product_media" ADD CONSTRAINT "commerce_product_media_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_product_tags" ADD CONSTRAINT "commerce_product_tags_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_product_tags" ADD CONSTRAINT "commerce_product_tags_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_category_id_fkey" FOREIGN KEY (tenant_id, category_id) REFERENCES commerce_categories(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_promotion_id_fkey" FOREIGN KEY (tenant_id, promotion_id) REFERENCES commerce_promotions(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_promotion_items" ADD CONSTRAINT "commerce_promotion_items_tenant_id_catalog_item_id_fkey" FOREIGN KEY (tenant_id, catalog_item_id) REFERENCES commerce_catalog_items(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_promotion_targets" ADD CONSTRAINT "commerce_promotion_targets_promotion_fk" FOREIGN KEY (tenant_id, promotion_id) REFERENCES commerce_promotions(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_promotion_targets" ADD CONSTRAINT "commerce_promotion_targets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_promotions" ADD CONSTRAINT "commerce_promotions_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."commerce_promotions" ADD CONSTRAINT "commerce_promotions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_deposit_id_fkey" FOREIGN KEY (deposit_id) REFERENCES commerce_deposits(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_promotions" ADD CONSTRAINT "commerce_promotions_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_refund_id_fkey" FOREIGN KEY (refund_id) REFERENCES commerce_refunds(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_gift_card_id_fkey" FOREIGN KEY (gift_card_id) REFERENCES commerce_gift_cards(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_deposit_id_fkey" FOREIGN KEY (deposit_id) REFERENCES commerce_deposits(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_receipts" ADD CONSTRAINT "commerce_receipts_refund_id_fkey" FOREIGN KEY (refund_id) REFERENCES commerce_refunds(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_refund_lines" ADD CONSTRAINT "commerce_refund_lines_sale_line_id_fkey" FOREIGN KEY (sale_line_id) REFERENCES commerce_sale_lines(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_refund_lines" ADD CONSTRAINT "commerce_refund_lines_refund_id_fkey" FOREIGN KEY (refund_id) REFERENCES commerce_refunds(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_tenant_id_acct_credit_memo_id_fkey" FOREIGN KEY (tenant_id, acct_credit_memo_id) REFERENCES acct_ar_credit_memos(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_approved_by_fkey" FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_rejected_by_fkey" FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_tenant_id_sale_id_fkey" FOREIGN KEY (tenant_id, sale_id) REFERENCES commerce_sales(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_rejected_by_fkey" FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_approved_by_fkey" FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_tenant_id_payment_id_fkey" FOREIGN KEY (tenant_id, payment_id) REFERENCES commerce_payments(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_store_credit_id_fkey" FOREIGN KEY (store_credit_id) REFERENCES commerce_store_credits(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_tenant_id_acct_credit_memo_id_fkey" FOREIGN KEY (tenant_id, acct_credit_memo_id) REFERENCES acct_ar_credit_memos(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_refunds" ADD CONSTRAINT "commerce_refunds_store_credit_id_fkey" FOREIGN KEY (store_credit_id) REFERENCES commerce_store_credits(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_return_actions" ADD CONSTRAINT "commerce_return_actions_assigned_to_fkey" FOREIGN KEY (assigned_to) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_return_actions" ADD CONSTRAINT "commerce_return_actions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_return_events" ADD CONSTRAINT "commerce_return_events_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_return_events" ADD CONSTRAINT "commerce_return_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_return_events" ADD CONSTRAINT "commerce_return_events_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_discounts" ADD CONSTRAINT "commerce_sale_discounts_sale_line_id_fkey" FOREIGN KEY (sale_line_id) REFERENCES commerce_sale_lines(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_sale_discounts" ADD CONSTRAINT "commerce_sale_discounts_promotion_id_fkey" FOREIGN KEY (promotion_id) REFERENCES commerce_promotions(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_discounts" ADD CONSTRAINT "commerce_sale_discounts_coupon_id_fkey" FOREIGN KEY (coupon_id) REFERENCES commerce_coupons(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_discounts" ADD CONSTRAINT "commerce_sale_discounts_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_sale_discounts" ADD CONSTRAINT "commerce_sale_discounts_promotion_id_fkey" FOREIGN KEY (promotion_id) REFERENCES commerce_promotions(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_erp_order_line_id_fkey" FOREIGN KEY (erp_order_line_id) REFERENCES erp_order_lines(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_sku_id_fkey" FOREIGN KEY (sku_id) REFERENCES erp_product_skus(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_sale_taxes" ADD CONSTRAINT "commerce_sale_taxes_sale_line_id_fkey" FOREIGN KEY (sale_line_id) REFERENCES commerce_sale_lines(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_erp_order_line_id_fkey" FOREIGN KEY (erp_order_line_id) REFERENCES erp_order_lines(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_sale_lines" ADD CONSTRAINT "commerce_sale_lines_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sale_taxes" ADD CONSTRAINT "commerce_sale_taxes_tax_code_id_fkey" FOREIGN KEY (tax_code_id) REFERENCES acct_tax_codes(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_sale_taxes" ADD CONSTRAINT "commerce_sale_taxes_sale_line_id_fkey" FOREIGN KEY (sale_line_id) REFERENCES commerce_sale_lines(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_sale_taxes" ADD CONSTRAINT "commerce_sale_taxes_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_tenant_id_cart_id_fkey" FOREIGN KEY (tenant_id, cart_id) REFERENCES commerce_carts(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_tenant_id_branch_id_fkey" FOREIGN KEY (tenant_id, branch_id) REFERENCES commerce_branches(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_shipping_labels" ADD CONSTRAINT "commerce_shipping_labels_printed_by_fkey" FOREIGN KEY (printed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_tenant_id_cart_id_fkey" FOREIGN KEY (tenant_id, cart_id) REFERENCES commerce_carts(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_sales" ADD CONSTRAINT "commerce_sales_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_shipping_labels" ADD CONSTRAINT "commerce_shipping_labels_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_store_credit_transactions" ADD CONSTRAINT "commerce_store_credit_transactions_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_shipping_labels" ADD CONSTRAINT "commerce_shipping_labels_printed_by_fkey" FOREIGN KEY (printed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_store_credit_transactions" ADD CONSTRAINT "commerce_store_credit_transactions_store_credit_id_fkey" FOREIGN KEY (store_credit_id) REFERENCES commerce_store_credits(id) ON DELETE RESTRICT;
+ALTER TABLE public."commerce_store_credit_transactions" ADD CONSTRAINT "commerce_store_credit_transactions_sale_id_fkey" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_store_credit_transactions" ADD CONSTRAINT "commerce_store_credit_transactions_refund_id_fkey" FOREIGN KEY (refund_id) REFERENCES commerce_refunds(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_store_credits" ADD CONSTRAINT "commerce_store_credits_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_subscription_events" ADD CONSTRAINT "commerce_subscription_events_subscription_id_fkey" FOREIGN KEY (subscription_id) REFERENCES commerce_subscriptions(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscription_events" ADD CONSTRAINT "commerce_subscription_events_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_subscription_invoice_lines" ADD CONSTRAINT "commerce_subscription_invoice_line_subscription_invoice_id_fkey" FOREIGN KEY (subscription_invoice_id) REFERENCES commerce_subscription_invoices(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_subscription_events" ADD CONSTRAINT "commerce_subscription_events_subscription_id_fkey" FOREIGN KEY (subscription_id) REFERENCES commerce_subscriptions(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscription_invoice_lines" ADD CONSTRAINT "commerce_subscription_invoice_lines_subscription_item_id_fkey" FOREIGN KEY (subscription_item_id) REFERENCES commerce_subscription_items(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_subscription_invoices" ADD CONSTRAINT "commerce_subscription_invoices_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_subscription_invoice_lines" ADD CONSTRAINT "commerce_subscription_invoice_line_subscription_invoice_id_fkey" FOREIGN KEY (subscription_invoice_id) REFERENCES commerce_subscription_invoices(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscription_invoices" ADD CONSTRAINT "commerce_subscription_invoices_tenant_id_subscription_id_fkey" FOREIGN KEY (tenant_id, subscription_id) REFERENCES commerce_subscriptions(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."commerce_subscription_invoices" ADD CONSTRAINT "commerce_subscription_invoices_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscription_items" ADD CONSTRAINT "commerce_subscription_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_subscription_items" ADD CONSTRAINT "commerce_subscription_items_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_subscription_items" ADD CONSTRAINT "commerce_subscription_items_subscription_id_fkey" FOREIGN KEY (subscription_id) REFERENCES commerce_subscriptions(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_subscription_items" ADD CONSTRAINT "commerce_subscription_items_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_subscription_payments" ADD CONSTRAINT "commerce_subscription_payments_payment_id_fkey" FOREIGN KEY (payment_id) REFERENCES commerce_payments(id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_subscription_payments" ADD CONSTRAINT "commerce_subscription_payments_subscription_invoice_id_fkey" FOREIGN KEY (subscription_invoice_id) REFERENCES commerce_subscription_invoices(id) ON DELETE RESTRICT;
-ALTER TABLE public."commerce_subscription_plan_items" ADD CONSTRAINT "commerce_subscription_plan_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
-ALTER TABLE public."commerce_subscription_plan_items" ADD CONSTRAINT "commerce_subscription_plan_items_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES commerce_subscription_plans(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscription_plan_items" ADD CONSTRAINT "commerce_subscription_plan_items_catalog_item_id_fkey" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_subscription_plan_items" ADD CONSTRAINT "commerce_subscription_plan_items_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES commerce_subscription_plans(id) ON DELETE CASCADE;
+ALTER TABLE public."commerce_subscription_plan_items" ADD CONSTRAINT "commerce_subscription_plan_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_subscription_plans" ADD CONSTRAINT "commerce_subscription_plans_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."commerce_subscriptions" ADD CONSTRAINT "commerce_subscriptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_subscriptions" ADD CONSTRAINT "commerce_subscriptions_tenant_id_plan_id_fkey" FOREIGN KEY (tenant_id, plan_id) REFERENCES commerce_subscription_plans(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."commerce_subscriptions" ADD CONSTRAINT "commerce_subscriptions_tenant_id_acct_contract_id_fkey" FOREIGN KEY (tenant_id, acct_contract_id) REFERENCES acct_revenue_contracts(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."commerce_subscriptions" ADD CONSTRAINT "commerce_subscriptions_tenant_id_default_payment_method_id_fkey" FOREIGN KEY (tenant_id, default_payment_method_id) REFERENCES commerce_payment_methods(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."commerce_subscriptions" ADD CONSTRAINT "commerce_subscriptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."commerce_webhook_events" ADD CONSTRAINT "commerce_webhook_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."communications" ADD CONSTRAINT "communications_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."contact_messages" ADD CONSTRAINT "contact_messages_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."crm_activity" ADD CONSTRAINT "crm_activity_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_activity" ADD CONSTRAINT "crm_activity_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_audit_log" ADD CONSTRAINT "crm_audit_log_tenant_id_actor_staff_id_fkey" FOREIGN KEY (tenant_id, actor_staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."crm_audit_log" ADD CONSTRAINT "crm_audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_audit_log" ADD CONSTRAINT "crm_audit_log_actor_user_id_fk" FOREIGN KEY (actor_user_id) REFERENCES auth.users(id);
+ALTER TABLE public."crm_audit_log" ADD CONSTRAINT "crm_audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_enrollments" ADD CONSTRAINT "crm_automation_enrollments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_enrollments" ADD CONSTRAINT "crm_automation_enrollments_tenant_id_workflow_id_fkey" FOREIGN KEY (tenant_id, workflow_id) REFERENCES crm_automation_workflows(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."crm_automation_runs" ADD CONSTRAINT "crm_automation_runs_tenant_id_enrollment_id_fkey" FOREIGN KEY (tenant_id, enrollment_id) REFERENCES crm_automation_enrollments(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_runs" ADD CONSTRAINT "crm_automation_runs_tenant_id_workflow_id_fkey" FOREIGN KEY (tenant_id, workflow_id) REFERENCES crm_automation_workflows(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."crm_automation_runs" ADD CONSTRAINT "crm_automation_runs_tenant_id_enrollment_id_fkey" FOREIGN KEY (tenant_id, enrollment_id) REFERENCES crm_automation_enrollments(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_runs" ADD CONSTRAINT "crm_automation_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_workflows" ADD CONSTRAINT "crm_automation_workflows_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_automation_workflows" ADD CONSTRAINT "crm_automation_workflows_tenant_id_created_by_fkey" FOREIGN KEY (tenant_id, created_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."crm_campaign_members" ADD CONSTRAINT "fk_crm_campaign_members_campaign_id" FOREIGN KEY (campaign_id) REFERENCES crm_campaigns(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_campaign_members" ADD CONSTRAINT "fk_crm_campaign_members_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_campaign_members" ADD CONSTRAINT "fk_crm_campaign_members_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_campaign_members" ADD CONSTRAINT "fk_crm_campaign_members_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_campaign_members" ADD CONSTRAINT "fk_crm_campaign_members_campaign_id" FOREIGN KEY (campaign_id) REFERENCES crm_campaigns(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_campaigns" ADD CONSTRAINT "fk_crm_campaigns_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_reversal_of_id_fkey" FOREIGN KEY (reversal_of_id) REFERENCES crm_commission_entries(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_sale_id_fk" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id);
-ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_payroll_run_id_fkey" FOREIGN KEY (payroll_run_id) REFERENCES acct_payroll_runs(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE RESTRICT;
 ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_payroll_run_id_fkey" FOREIGN KEY (payroll_run_id) REFERENCES acct_payroll_runs(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_sale_id_fk" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id);
+ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_reversal_of_id_fkey" FOREIGN KEY (reversal_of_id) REFERENCES crm_commission_entries(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_commission_entries" ADD CONSTRAINT "crm_commission_entries_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_commission_plans" ADD CONSTRAINT "crm_commission_plans_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_commission_rules" ADD CONSTRAINT "crm_commission_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_commission_rules" ADD CONSTRAINT "crm_commission_rules_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_commission_rules" ADD CONSTRAINT "crm_commission_rules_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_commission_tiers" ADD CONSTRAINT "crm_commission_tiers_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_commission_rules" ADD CONSTRAINT "crm_commission_rules_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_commission_rules" ADD CONSTRAINT "crm_commission_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_commission_tiers" ADD CONSTRAINT "crm_commission_tiers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_commission_tiers" ADD CONSTRAINT "crm_commission_tiers_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_communication_preferences" ADD CONSTRAINT "crm_communication_preferences_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_conversations" ADD CONSTRAINT "fk_crm_conversations_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_conversations" ADD CONSTRAINT "fk_crm_conversations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_customer_behavior" ADD CONSTRAINT "crm_customer_behavior_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_customer_behavior" ADD CONSTRAINT "crm_customer_behavior_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_customer_behavior" ADD CONSTRAINT "crm_customer_behavior_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_customer_contact_methods" ADD CONSTRAINT "crm_customer_contact_methods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_customer_preferences" ADD CONSTRAINT "fk_crm_customer_preferences_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_customer_preferences" ADD CONSTRAINT "fk_crm_customer_preferences_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_customer_tag_assignments" ADD CONSTRAINT "fk_crm_customer_tag_assignments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_customer_tag_assignments" ADD CONSTRAINT "fk_crm_customer_tag_assignments_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_customer_tag_assignments" ADD CONSTRAINT "fk_crm_customer_tag_assignments_tag_id" FOREIGN KEY (tag_id) REFERENCES crm_tags(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_customer_tag_assignments" ADD CONSTRAINT "fk_crm_customer_tag_assignments_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_customer_tag_assignments" ADD CONSTRAINT "fk_crm_customer_tag_assignments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_customer_tags" ADD CONSTRAINT "fk_crm_customer_tags_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_customer_tags" ADD CONSTRAINT "fk_crm_customer_tags_tag_id" FOREIGN KEY (tag_id) REFERENCES crm_tags(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_customer_tags" ADD CONSTRAINT "fk_crm_customer_tags_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_customer_tags" ADD CONSTRAINT "fk_crm_customer_tags_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_customers" ADD CONSTRAINT "fk_crm_customers_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_document_types" ADD CONSTRAINT "crm_document_types_cms_page_id_fkey" FOREIGN KEY (cms_page_id) REFERENCES cms_pages(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_document_types" ADD CONSTRAINT "crm_document_types_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_document_versions" ADD CONSTRAINT "crm_document_versions_tenant_id_uploaded_by_fkey" FOREIGN KEY (tenant_id, uploaded_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_document_versions" ADD CONSTRAINT "crm_document_versions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_document_versions" ADD CONSTRAINT "crm_document_versions_tenant_id_uploaded_by_fkey" FOREIGN KEY (tenant_id, uploaded_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_documents" ADD CONSTRAINT "fk_crm_documents_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_documents" ADD CONSTRAINT "fk_crm_documents_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_documents" ADD CONSTRAINT "fk_crm_documents_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
@@ -12659,8 +12567,8 @@ ALTER TABLE public."crm_idempotency_keys" ADD CONSTRAINT "crm_idempotency_keys_t
 ALTER TABLE public."crm_lead_activities" ADD CONSTRAINT "crm_lead_activities_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_lead_activities" ADD CONSTRAINT "crm_lead_activities_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_lead_sources" ADD CONSTRAINT "crm_lead_sources_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_leads" ADD CONSTRAINT "fk_crm_leads_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_leads" ADD CONSTRAINT "fk_crm_leads_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_leads" ADD CONSTRAINT "fk_crm_leads_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_locations" ADD CONSTRAINT "crm_locations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_merge_log" ADD CONSTRAINT "crm_merge_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_merge_log" ADD CONSTRAINT "crm_merge_log_tenant_id_merged_by_fkey" FOREIGN KEY (tenant_id, merged_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
@@ -12669,104 +12577,104 @@ ALTER TABLE public."crm_message_templates" ADD CONSTRAINT "crm_message_templates
 ALTER TABLE public."crm_messages" ADD CONSTRAINT "fk_crm_messages_conversation_id" FOREIGN KEY (conversation_id) REFERENCES crm_conversations(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_messages" ADD CONSTRAINT "fk_crm_messages_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_messages" ADD CONSTRAINT "fk_crm_messages_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_needs_attention" ADD CONSTRAINT "crm_needs_attention_tenant_id_resolved_by_fkey" FOREIGN KEY (tenant_id, resolved_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_needs_attention" ADD CONSTRAINT "crm_needs_attention_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_notes" ADD CONSTRAINT "fk_crm_notes_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_notes" ADD CONSTRAINT "fk_crm_notes_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_needs_attention" ADD CONSTRAINT "crm_needs_attention_tenant_id_resolved_by_fkey" FOREIGN KEY (tenant_id, resolved_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_notes" ADD CONSTRAINT "fk_crm_notes_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_notes" ADD CONSTRAINT "fk_crm_notes_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_notes" ADD CONSTRAINT "fk_crm_notes_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_operating_hours" ADD CONSTRAINT "crm_operating_hours_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_operating_hours" ADD CONSTRAINT "crm_operating_hours_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_permanent_alerts" ADD CONSTRAINT "crm_permanent_alerts_tenant_id_created_by_fkey" FOREIGN KEY (tenant_id, created_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_permanent_alerts" ADD CONSTRAINT "crm_permanent_alerts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_pricing_rules" ADD CONSTRAINT "crm_pricing_rules_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_pricing_rules" ADD CONSTRAINT "crm_pricing_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_product_recommendations" ADD CONSTRAINT "crm_product_recommendations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_product_recommendations" ADD CONSTRAINT "crm_product_recommendations_catalog_item_id_fk" FOREIGN KEY (catalog_item_id) REFERENCES commerce_catalog_items(id);
 ALTER TABLE public."crm_product_recommendations" ADD CONSTRAINT "crm_product_recommendations_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_product_recommendations" ADD CONSTRAINT "crm_product_recommendations_recommended_by_fkey" FOREIGN KEY (recommended_by) REFERENCES crm_staff(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_product_recommendations" ADD CONSTRAINT "crm_product_recommendations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_search_index" ADD CONSTRAINT "crm_search_index_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_segment_memberships" ADD CONSTRAINT "fk_crm_segment_memberships_segment_id" FOREIGN KEY (segment_id) REFERENCES crm_segments(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_segment_memberships" ADD CONSTRAINT "fk_crm_segment_memberships_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_segment_memberships" ADD CONSTRAINT "fk_crm_segment_memberships_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_segment_memberships" ADD CONSTRAINT "fk_crm_segment_memberships_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_segment_memberships" ADD CONSTRAINT "fk_crm_segment_memberships_segment_id" FOREIGN KEY (segment_id) REFERENCES crm_segments(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_segments" ADD CONSTRAINT "fk_crm_segments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_location_availability" ADD CONSTRAINT "crm_service_location_availability_tenant_id_service_id_fkey" FOREIGN KEY (tenant_id, service_id) REFERENCES crm_services(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_location_availability" ADD CONSTRAINT "crm_service_location_availability_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_location_availability" ADD CONSTRAINT "crm_service_location_availability_tenant_id_location_id_fkey" FOREIGN KEY (tenant_id, location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."crm_service_package_items" ADD CONSTRAINT "crm_service_package_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_package_items" ADD CONSTRAINT "crm_service_package_items_package_id_fkey" FOREIGN KEY (package_id) REFERENCES crm_service_packages(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_service_package_items" ADD CONSTRAINT "crm_service_package_items_service_id_fkey" FOREIGN KEY (service_id) REFERENCES crm_services(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_package_items" ADD CONSTRAINT "crm_service_package_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_service_packages" ADD CONSTRAINT "crm_service_packages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_services" ADD CONSTRAINT "crm_services_parent_service_id_fkey" FOREIGN KEY (parent_service_id) REFERENCES crm_services(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_services" ADD CONSTRAINT "crm_services_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_settings" ADD CONSTRAINT "crm_settings_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_shift_templates" ADD CONSTRAINT "crm_shift_templates_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_shift_templates" ADD CONSTRAINT "crm_shift_templates_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_shift_templates" ADD CONSTRAINT "crm_shift_templates_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff" ADD CONSTRAINT "crm_staff_tenant_id_default_location_id_fkey" FOREIGN KEY (tenant_id, default_location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_staff" ADD CONSTRAINT "crm_staff_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_availability" ADD CONSTRAINT "crm_staff_availability_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_availability" ADD CONSTRAINT "crm_staff_availability_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_availability" ADD CONSTRAINT "crm_staff_availability_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_staff_availability" ADD CONSTRAINT "crm_staff_availability_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_commission_assignments" ADD CONSTRAINT "crm_staff_commission_assignments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_commission_assignments" ADD CONSTRAINT "crm_staff_commission_assignments_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE RESTRICT;
 ALTER TABLE public."crm_staff_commission_assignments" ADD CONSTRAINT "crm_staff_commission_assignments_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_documents" ADD CONSTRAINT "crm_staff_documents_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_commission_assignments" ADD CONSTRAINT "crm_staff_commission_assignments_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES crm_commission_plans(id) ON DELETE RESTRICT;
+ALTER TABLE public."crm_staff_commission_assignments" ADD CONSTRAINT "crm_staff_commission_assignments_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_documents" ADD CONSTRAINT "crm_staff_documents_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_documents" ADD CONSTRAINT "crm_staff_documents_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_incident_reports" ADD CONSTRAINT "crm_staff_incident_reports_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_incident_reports" ADD CONSTRAINT "crm_staff_incident_reports_tenant_id_created_by_fkey" FOREIGN KEY (tenant_id, created_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_staff_incident_reports" ADD CONSTRAINT "crm_staff_incident_reports_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_performance_notes" ADD CONSTRAINT "crm_staff_performance_notes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_incident_reports" ADD CONSTRAINT "crm_staff_incident_reports_tenant_id_created_by_fkey" FOREIGN KEY (tenant_id, created_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_staff_performance_notes" ADD CONSTRAINT "crm_staff_performance_notes_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_performance_notes" ADD CONSTRAINT "crm_staff_performance_notes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_performance_notes" ADD CONSTRAINT "crm_staff_performance_notes_tenant_id_created_by_fkey" FOREIGN KEY (tenant_id, created_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_swap_approved_by_fkey" FOREIGN KEY (swap_approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_swap_requested_by_fkey" FOREIGN KEY (swap_requested_by) REFERENCES crm_staff(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_swap_approved_by_fkey" FOREIGN KEY (swap_approved_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_shift_template_id_fkey" FOREIGN KEY (shift_template_id) REFERENCES crm_shift_templates(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_location_id_fkey" FOREIGN KEY (location_id) REFERENCES crm_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_staff_time_clock_entries" ADD CONSTRAINT "crm_staff_time_clock_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_shift_template_id_fkey" FOREIGN KEY (shift_template_id) REFERENCES crm_shift_templates(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_staff_shifts" ADD CONSTRAINT "crm_staff_shifts_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_time_clock_entries" ADD CONSTRAINT "crm_staff_time_clock_entries_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."crm_staff_time_clock_entries" ADD CONSTRAINT "crm_staff_time_clock_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_training_records" ADD CONSTRAINT "crm_staff_training_records_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_staff_training_records" ADD CONSTRAINT "crm_staff_training_records_tenant_id_staff_id_fkey" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."crm_surcharges" ADD CONSTRAINT "crm_surcharges_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_surcharges" ADD CONSTRAINT "crm_surcharges_applies_to_service_id_fkey" FOREIGN KEY (applies_to_service_id) REFERENCES crm_services(id) ON DELETE CASCADE;
+ALTER TABLE public."crm_surcharges" ADD CONSTRAINT "crm_surcharges_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_tags" ADD CONSTRAINT "fk_crm_tags_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_tasks" ADD CONSTRAINT "fk_crm_tasks_lead_id" FOREIGN KEY (lead_id) REFERENCES crm_leads(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_tasks" ADD CONSTRAINT "fk_crm_tasks_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."crm_tasks" ADD CONSTRAINT "fk_crm_tasks_lead_id" FOREIGN KEY (lead_id) REFERENCES crm_leads(id) ON DELETE SET NULL;
 ALTER TABLE public."crm_tasks" ADD CONSTRAINT "fk_crm_tasks_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_time_off_requests" ADD CONSTRAINT "crm_time_off_requests_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_time_off_requests" ADD CONSTRAINT "crm_time_off_requests_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_time_off_requests" ADD CONSTRAINT "crm_time_off_requests_reviewed_by_fkey" FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_location_id_fkey" FOREIGN KEY (tenant_id, location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."crm_time_off_requests" ADD CONSTRAINT "crm_time_off_requests_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_service_id_fkey" FOREIGN KEY (tenant_id, service_id) REFERENCES crm_services(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_preferred_staff_id_fkey" FOREIGN KEY (tenant_id, preferred_staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_location_id_fkey" FOREIGN KEY (tenant_id, location_id) REFERENCES crm_locations(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."crm_waitlist" ADD CONSTRAINT "crm_waitlist_tenant_id_preferred_groomer_id_fkey" FOREIGN KEY (tenant_id, preferred_groomer_id) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."customer_addresses" ADD CONSTRAINT "customer_addresses_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE public."customer_ai_disclosure_acks" ADD CONSTRAINT "customer_ai_disclosure_acks_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."customer_ai_disclosure_acks" ADD CONSTRAINT "customer_ai_disclosure_acks_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."customer_memberships" ADD CONSTRAINT "customer_memberships_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
-ALTER TABLE public."customer_memberships" ADD CONSTRAINT "customer_memberships_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES membership_plans(id) ON DELETE RESTRICT;
 ALTER TABLE public."customer_memberships" ADD CONSTRAINT "customer_memberships_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."customer_memberships" ADD CONSTRAINT "customer_memberships_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES membership_plans(id) ON DELETE RESTRICT;
 ALTER TABLE public."customer_return_requests" ADD CONSTRAINT "customer_return_requests_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."customer_return_requests" ADD CONSTRAINT "customer_return_requests_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."customer_statements" ADD CONSTRAINT "customer_statements_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
 ALTER TABLE public."customer_statements" ADD CONSTRAINT "customer_statements_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."customer_wishlist_items" ADD CONSTRAINT "customer_wishlist_items_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE CASCADE;
+ALTER TABLE public."customers" ADD CONSTRAINT "customers_ap_account_id_fkey" FOREIGN KEY (ap_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."customers" ADD CONSTRAINT "customers_ar_account_id_fkey" FOREIGN KEY (ar_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."customers" ADD CONSTRAINT "customers_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."customers" ADD CONSTRAINT "customers_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."customers" ADD CONSTRAINT "customers_ap_account_id_fkey" FOREIGN KEY (ap_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."design_files" ADD CONSTRAINT "fk_design_files_design_id" FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE;
 ALTER TABLE public."design_files" ADD CONSTRAINT "design_files_design_id_fkey" FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE;
-ALTER TABLE public."design_publications" ADD CONSTRAINT "fk_design_publications_product_variant_id" FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE CASCADE;
-ALTER TABLE public."design_publications" ADD CONSTRAINT "fk_design_publications_design_id" FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE;
 ALTER TABLE public."design_publications" ADD CONSTRAINT "design_publications_design_id_fkey" FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE;
 ALTER TABLE public."design_publications" ADD CONSTRAINT "design_publications_collection_id_fkey" FOREIGN KEY (collection_id) REFERENCES collections(id);
 ALTER TABLE public."design_publications" ADD CONSTRAINT "design_publications_product_variant_id_tenant_id_fkey" FOREIGN KEY (product_variant_id, tenant_id) REFERENCES product_variants(id, tenant_id) ON DELETE CASCADE;
+ALTER TABLE public."design_publications" ADD CONSTRAINT "fk_design_publications_design_id" FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE;
+ALTER TABLE public."design_publications" ADD CONSTRAINT "fk_design_publications_product_variant_id" FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE CASCADE;
 ALTER TABLE public."designs" ADD CONSTRAINT "designs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."dmca_counter_notices" ADD CONSTRAINT "fk_dmca_counter_notices_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."dmca_counter_notices" ADD CONSTRAINT "fk_dmca_counter_notices_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."dmca_counter_notices" ADD CONSTRAINT "fk_dmca_counter_notices_dmca_details_id" FOREIGN KEY (dmca_details_id) REFERENCES dmca_details(id) ON DELETE SET NULL;
+ALTER TABLE public."dmca_counter_notices" ADD CONSTRAINT "fk_dmca_counter_notices_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
+ALTER TABLE public."dmca_counter_notices" ADD CONSTRAINT "fk_dmca_counter_notices_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."dmca_details" ADD CONSTRAINT "fk_dmca_details_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."dmca_details" ADD CONSTRAINT "fk_dmca_details_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."dmca_strikes" ADD CONSTRAINT "fk_dmca_strikes_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
@@ -12776,97 +12684,97 @@ ALTER TABLE public."dmca_takedown_log" ADD CONSTRAINT "fk_dmca_takedown_log_tena
 ALTER TABLE public."dmca_takedown_log" ADD CONSTRAINT "fk_dmca_takedown_log_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."dropship_pipe_attempts" ADD CONSTRAINT "dropship_pipe_attempts_supplier_order_id_fkey" FOREIGN KEY (supplier_order_id) REFERENCES commerce_supplier_orders(id);
 ALTER TABLE public."email_messages" ADD CONSTRAINT "email_messages_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."employee_notifications" ADD CONSTRAINT "employee_notifications_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id);
 ALTER TABLE public."employee_notifications" ADD CONSTRAINT "employee_notifications_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."employee_notifications" ADD CONSTRAINT "employee_notifications_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id);
 ALTER TABLE public."erp_audit_log" ADD CONSTRAINT "erp_audit_log_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_audit_log" ADD CONSTRAINT "erp_audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_carriers" ADD CONSTRAINT "erp_carriers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_document_sequences" ADD CONSTRAINT "erp_document_sequences_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_fulfillment_lines" ADD CONSTRAINT "fk_erp_fulfillment_lines_order_line_id" FOREIGN KEY (order_line_id) REFERENCES erp_order_lines(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_fulfillment_lines" ADD CONSTRAINT "fk_erp_fulfillment_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_fulfillment_orders" ADD CONSTRAINT "fk_erp_fulfillment_orders_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_fulfillment_orders" ADD CONSTRAINT "fk_erp_fulfillment_orders_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_fulfillment_orders" ADD CONSTRAINT "fk_erp_fulfillment_orders_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_fulfillment_orders" ADD CONSTRAINT "fk_erp_fulfillment_orders_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_fulfillment_orders" ADD CONSTRAINT "fk_erp_fulfillment_orders_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_goods_receipt_lines" ADD CONSTRAINT "erp_goods_receipt_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_goods_receipt_lines" ADD CONSTRAINT "erp_goods_receipt_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_goods_receipt_lines" ADD CONSTRAINT "erp_goods_receipt_lines_tenant_id_receipt_id_fkey" FOREIGN KEY (tenant_id, receipt_id) REFERENCES erp_goods_receipts(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."erp_goods_receipt_lines" ADD CONSTRAINT "erp_goods_receipt_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_goods_receipts" ADD CONSTRAINT "erp_goods_receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_goods_receipts" ADD CONSTRAINT "erp_goods_receipts_received_by_fkey" FOREIGN KEY (received_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_idempotency_keys" ADD CONSTRAINT "erp_idempotency_keys_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_balances" ADD CONSTRAINT "fk_erp_inventory_balances_location_id" FOREIGN KEY (location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_balances" ADD CONSTRAINT "fk_erp_inventory_balances_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_balances" ADD CONSTRAINT "fk_erp_inventory_balances_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_cost_layers" ADD CONSTRAINT "erp_inventory_cost_layers_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."erp_inventory_balances" ADD CONSTRAINT "fk_erp_inventory_balances_location_id" FOREIGN KEY (location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_cost_layers" ADD CONSTRAINT "erp_inventory_cost_layers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."erp_inventory_cost_layers" ADD CONSTRAINT "erp_inventory_cost_layers_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_counted_by_fkey" FOREIGN KEY (counted_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_tenant_id_count_session_id_fkey" FOREIGN KEY (tenant_id, count_session_id) REFERENCES erp_inventory_count_sessions(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."erp_inventory_count_lines" ADD CONSTRAINT "erp_inventory_count_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_inventory_count_sessions" ADD CONSTRAINT "erp_inventory_count_sessions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_inventory_count_sessions" ADD CONSTRAINT "erp_inventory_count_sessions_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_lots" ADD CONSTRAINT "fk_erp_inventory_lots_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_lot_id" FOREIGN KEY (lot_id) REFERENCES erp_inventory_lots(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_to_location_id" FOREIGN KEY (to_location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_lot_id" FOREIGN KEY (lot_id) REFERENCES erp_inventory_lots(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_movements" ADD CONSTRAINT "fk_erp_inventory_movements_from_location_id" FOREIGN KEY (from_location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_inventory_reservations" ADD CONSTRAINT "erp_inventory_reservations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_inventory_reservations" ADD CONSTRAINT "erp_inventory_reservations_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_inventory_reservations" ADD CONSTRAINT "erp_inventory_reservations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_inventory_reservations" ADD CONSTRAINT "erp_inventory_reservations_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."erp_inventory_serial_numbers" ADD CONSTRAINT "erp_inventory_serial_numbers_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_inventory_serial_numbers" ADD CONSTRAINT "erp_inventory_serial_numbers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_inventory_serial_numbers" ADD CONSTRAINT "erp_inventory_serial_numbers_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_inventory_transactions" ADD CONSTRAINT "fk_erp_inventory_transactions_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_transactions" ADD CONSTRAINT "fk_erp_inventory_transactions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_transfer_lines" ADD CONSTRAINT "erp_inventory_transfer_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_inventory_transfer_lines" ADD CONSTRAINT "erp_inventory_transfer_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_inventory_transfer_lines" ADD CONSTRAINT "erp_inventory_transfer_lines_tenant_id_transfer_id_fkey" FOREIGN KEY (tenant_id, transfer_id) REFERENCES erp_inventory_transfers(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."erp_inventory_transfer_lines" ADD CONSTRAINT "erp_inventory_transfer_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."erp_inventory_transfer_lines" ADD CONSTRAINT "erp_inventory_transfer_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_inventory_transfers" ADD CONSTRAINT "erp_inventory_transfers_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_inventory_transfers" ADD CONSTRAINT "erp_inventory_transfers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_order_addresses" ADD CONSTRAINT "fk_erp_order_addresses_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_order_addresses" ADD CONSTRAINT "fk_erp_order_addresses_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_sku_id" FOREIGN KEY (sku_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
+ALTER TABLE public."erp_order_addresses" ADD CONSTRAINT "fk_erp_order_addresses_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "erp_order_lines_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_order_notes" ADD CONSTRAINT "fk_erp_order_notes_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_order_lines" ADD CONSTRAINT "fk_erp_order_lines_sku_id" FOREIGN KEY (sku_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_order_notes" ADD CONSTRAINT "fk_erp_order_notes_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_order_status_history" ADD CONSTRAINT "fk_erp_order_status_history_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_order_notes" ADD CONSTRAINT "fk_erp_order_notes_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_order_status_history" ADD CONSTRAINT "fk_erp_order_status_history_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_order_status_history" ADD CONSTRAINT "fk_erp_order_status_history_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_orders" ADD CONSTRAINT "fk_erp_orders_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_package_items" ADD CONSTRAINT "erp_package_items_tenant_id_package_id_fkey" FOREIGN KEY (tenant_id, package_id) REFERENCES erp_packages(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_package_items" ADD CONSTRAINT "erp_package_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_package_items" ADD CONSTRAINT "erp_package_items_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."erp_packages" ADD CONSTRAINT "erp_packages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_package_items" ADD CONSTRAINT "erp_package_items_tenant_id_package_id_fkey" FOREIGN KEY (tenant_id, package_id) REFERENCES erp_packages(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_packages" ADD CONSTRAINT "erp_packages_packed_by_fkey" FOREIGN KEY (packed_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_packages" ADD CONSTRAINT "erp_packages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_pick_task_lines" ADD CONSTRAINT "erp_pick_task_lines_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."erp_pick_task_lines" ADD CONSTRAINT "erp_pick_task_lines_tenant_id_pick_task_id_fkey" FOREIGN KEY (tenant_id, pick_task_id) REFERENCES erp_pick_tasks(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_pick_task_lines" ADD CONSTRAINT "erp_pick_task_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_pick_tasks" ADD CONSTRAINT "erp_pick_tasks_tenant_id_wave_id_fkey" FOREIGN KEY (tenant_id, wave_id) REFERENCES erp_pick_waves(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."erp_pick_task_lines" ADD CONSTRAINT "erp_pick_task_lines_tenant_id_pick_task_id_fkey" FOREIGN KEY (tenant_id, pick_task_id) REFERENCES erp_pick_tasks(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_pick_tasks" ADD CONSTRAINT "erp_pick_tasks_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_pick_tasks" ADD CONSTRAINT "erp_pick_tasks_tenant_id_wave_id_fkey" FOREIGN KEY (tenant_id, wave_id) REFERENCES erp_pick_waves(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."erp_pick_tasks" ADD CONSTRAINT "erp_pick_tasks_assigned_to_fkey" FOREIGN KEY (assigned_to) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_pick_waves" ADD CONSTRAINT "erp_pick_waves_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_pick_waves" ADD CONSTRAINT "erp_pick_waves_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_product_barcodes" ADD CONSTRAINT "erp_product_barcodes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_pick_waves" ADD CONSTRAINT "erp_pick_waves_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_product_barcodes" ADD CONSTRAINT "erp_product_barcodes_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."erp_product_barcodes" ADD CONSTRAINT "erp_product_barcodes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_product_categories" ADD CONSTRAINT "erp_product_categories_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES erp_product_categories(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_product_categories" ADD CONSTRAINT "erp_product_categories_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_product_skus" ADD CONSTRAINT "erp_product_skus_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_product_skus" ADD CONSTRAINT "erp_product_skus_tenant_id_product_id_fkey" FOREIGN KEY (tenant_id, product_id) REFERENCES erp_products(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_product_skus" ADD CONSTRAINT "erp_product_skus_tenant_id_variant_id_fkey" FOREIGN KEY (tenant_id, variant_id) REFERENCES erp_product_variants(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."erp_product_skus" ADD CONSTRAINT "erp_product_skus_tenant_id_product_id_fkey" FOREIGN KEY (tenant_id, product_id) REFERENCES erp_products(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_product_variants" ADD CONSTRAINT "erp_product_variants_tenant_id_product_id_fkey" FOREIGN KEY (tenant_id, product_id) REFERENCES erp_products(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_product_variants" ADD CONSTRAINT "erp_product_variants_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_products" ADD CONSTRAINT "erp_products_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_products" ADD CONSTRAINT "erp_products_category_id_fkey" FOREIGN KEY (category_id) REFERENCES erp_product_categories(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_products" ADD CONSTRAINT "erp_products_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_purchase_order_lines" ADD CONSTRAINT "erp_purchase_order_lines_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES erp_purchase_orders(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_purchase_orders" ADD CONSTRAINT "erp_purchase_orders_ap_bill_id_fkey" FOREIGN KEY (ap_bill_id) REFERENCES acct_ap_bills(id);
 ALTER TABLE public."erp_purchase_orders" ADD CONSTRAINT "erp_purchase_orders_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES acct_vendors(id);
-ALTER TABLE public."erp_replenishment_recommendations" ADD CONSTRAINT "erp_replenishment_recommendations_tenant_id_vendor_id_fkey" FOREIGN KEY (tenant_id, vendor_id) REFERENCES erp_vendors(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."erp_replenishment_recommendations" ADD CONSTRAINT "erp_replenishment_recommendations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_replenishment_recommendations" ADD CONSTRAINT "erp_replenishment_recommendations_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
+ALTER TABLE public."erp_replenishment_recommendations" ADD CONSTRAINT "erp_replenishment_recommendations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_replenishment_recommendations" ADD CONSTRAINT "erp_replenishment_recommendations_tenant_id_vendor_id_fkey" FOREIGN KEY (tenant_id, vendor_id) REFERENCES erp_vendors(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."erp_replenishment_rules" ADD CONSTRAINT "fk_erp_replenishment_rules_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_replenishment_rules" ADD CONSTRAINT "fk_erp_replenishment_rules_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_return_authorizations" ADD CONSTRAINT "fk_erp_return_authorizations_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_return_authorizations" ADD CONSTRAINT "fk_erp_return_authorizations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_return_authorizations" ADD CONSTRAINT "fk_erp_return_authorizations_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_return_inspections" ADD CONSTRAINT "erp_return_inspections_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_return_inspections" ADD CONSTRAINT "erp_return_inspections_inspected_by_fkey" FOREIGN KEY (inspected_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_return_lines" ADD CONSTRAINT "fk_erp_return_lines_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
@@ -12874,25 +12782,25 @@ ALTER TABLE public."erp_return_lines" ADD CONSTRAINT "fk_erp_return_lines_order_
 ALTER TABLE public."erp_return_lines" ADD CONSTRAINT "fk_erp_return_lines_rma_id" FOREIGN KEY (rma_id) REFERENCES erp_return_authorizations(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_return_refunds" ADD CONSTRAINT "erp_return_refunds_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_shipment_packages" ADD CONSTRAINT "fk_erp_shipment_packages_shipment_id" FOREIGN KEY (shipment_id) REFERENCES erp_shipments(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_shipment_packages" ADD CONSTRAINT "fk_erp_shipment_packages_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_shipment_packages" ADD CONSTRAINT "fk_erp_shipment_packages_package_id" FOREIGN KEY (package_id) REFERENCES erp_shipment_packages(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_shipment_packages" ADD CONSTRAINT "fk_erp_shipment_packages_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_shipments" ADD CONSTRAINT "fk_erp_shipments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_shipping_methods" ADD CONSTRAINT "erp_shipping_methods_tenant_id_carrier_id_fkey" FOREIGN KEY (tenant_id, carrier_id) REFERENCES erp_carriers(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."erp_shipping_methods" ADD CONSTRAINT "erp_shipping_methods_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_stock_levels" ADD CONSTRAINT "fk_erp_stock_levels_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_shipping_methods" ADD CONSTRAINT "erp_shipping_methods_tenant_id_carrier_id_fkey" FOREIGN KEY (tenant_id, carrier_id) REFERENCES erp_carriers(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."erp_stock_levels" ADD CONSTRAINT "fk_erp_stock_levels_location_id" FOREIGN KEY (location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_stock_levels" ADD CONSTRAINT "fk_erp_stock_levels_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_stock_levels" ADD CONSTRAINT "fk_erp_stock_levels_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_tracking_events" ADD CONSTRAINT "erp_tracking_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_uom_conversions" ADD CONSTRAINT "erp_uom_conversions_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_uom_conversions" ADD CONSTRAINT "erp_uom_conversions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_vendor_items" ADD CONSTRAINT "erp_vendor_items_tenant_id_vendor_id_fkey" FOREIGN KEY (tenant_id, vendor_id) REFERENCES erp_vendors(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_vendor_items" ADD CONSTRAINT "erp_vendor_items_tenant_id_sku_id_fkey" FOREIGN KEY (tenant_id, sku_id) REFERENCES erp_product_skus(tenant_id, id) ON DELETE RESTRICT;
 ALTER TABLE public."erp_vendor_items" ADD CONSTRAINT "erp_vendor_items_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_vendor_items" ADD CONSTRAINT "erp_vendor_items_tenant_id_vendor_id_fkey" FOREIGN KEY (tenant_id, vendor_id) REFERENCES erp_vendors(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."erp_vendors" ADD CONSTRAINT "erp_vendors_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_parent_location_id" FOREIGN KEY (parent_location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
-ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_zone_id" FOREIGN KEY (zone_id) REFERENCES erp_warehouse_zones(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_zone_id" FOREIGN KEY (zone_id) REFERENCES erp_warehouse_zones(id) ON DELETE SET NULL;
+ALTER TABLE public."erp_warehouse_locations" ADD CONSTRAINT "fk_erp_warehouse_locations_parent_location_id" FOREIGN KEY (parent_location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_warehouse_zones" ADD CONSTRAINT "fk_erp_warehouse_zones_warehouse_id" FOREIGN KEY (warehouse_id) REFERENCES erp_warehouses(id) ON DELETE SET NULL;
 ALTER TABLE public."erp_warehouse_zones" ADD CONSTRAINT "fk_erp_warehouse_zones_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."erp_warehouses" ADD CONSTRAINT "fk_erp_warehouses_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
@@ -12900,22 +12808,22 @@ ALTER TABLE public."estimate_items" ADD CONSTRAINT "estimate_items_tax_id_fkey" 
 ALTER TABLE public."estimate_items" ADD CONSTRAINT "estimate_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."estimate_items" ADD CONSTRAINT "estimate_items_estimate_id_fkey" FOREIGN KEY (estimate_id) REFERENCES estimates(id) ON DELETE CASCADE;
 ALTER TABLE public."estimates" ADD CONSTRAINT "estimates_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."estimates" ADD CONSTRAINT "estimates_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."estimates" ADD CONSTRAINT "estimates_converted_invoice_id_fkey" FOREIGN KEY (converted_invoice_id) REFERENCES invoices(id);
 ALTER TABLE public."estimates" ADD CONSTRAINT "estimates_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT;
-ALTER TABLE public."faqs" ADD CONSTRAINT "faqs_node_id_fk" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id);
+ALTER TABLE public."estimates" ADD CONSTRAINT "estimates_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."faqs" ADD CONSTRAINT "faqs_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."faqs" ADD CONSTRAINT "faqs_node_id_fk" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id);
 ALTER TABLE public."feedback_submissions" ADD CONSTRAINT "feedback_submissions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."feedback_submissions" ADD CONSTRAINT "feedback_submissions_support_ticket_id_fkey" FOREIGN KEY (support_ticket_id) REFERENCES support_tickets(id);
 ALTER TABLE public."fsm_child_instances" ADD CONSTRAINT "fsm_child_instances_case_id_fkey" FOREIGN KEY (case_id) REFERENCES onboarding_cases(id) ON DELETE CASCADE;
-ALTER TABLE public."fulfillment_items" ADD CONSTRAINT "fulfillment_items_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
 ALTER TABLE public."fulfillment_items" ADD CONSTRAINT "fulfillment_items_fulfillment_order_id_tenant_id_fkey" FOREIGN KEY (fulfillment_order_id, tenant_id) REFERENCES fulfillment_orders(id, tenant_id) ON DELETE CASCADE;
-ALTER TABLE public."fulfillment_label_attempts" ADD CONSTRAINT "fulfillment_label_attempts_order_id_fkey" FOREIGN KEY (order_id) REFERENCES commerce_orders(id) ON DELETE CASCADE;
+ALTER TABLE public."fulfillment_items" ADD CONSTRAINT "fulfillment_items_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
 ALTER TABLE public."fulfillment_label_attempts" ADD CONSTRAINT "fulfillment_label_attempts_package_id_fkey" FOREIGN KEY (package_id) REFERENCES fulfillment_packages(id) ON DELETE CASCADE;
-ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
+ALTER TABLE public."fulfillment_label_attempts" ADD CONSTRAINT "fulfillment_label_attempts_order_id_fkey" FOREIGN KEY (order_id) REFERENCES commerce_orders(id) ON DELETE CASCADE;
 ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_order_id_tenant_id_fkey" FOREIGN KEY (order_id, tenant_id) REFERENCES orders(id, tenant_id) ON DELETE CASCADE;
-ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_route_id_fkey" FOREIGN KEY (route_id) REFERENCES variant_fulfillment_routes(id);
 ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
+ALTER TABLE public."fulfillment_orders" ADD CONSTRAINT "fulfillment_orders_route_id_fkey" FOREIGN KEY (route_id) REFERENCES variant_fulfillment_routes(id);
 ALTER TABLE public."fulfillment_package_lines" ADD CONSTRAINT "fulfillment_package_lines_package_id_fkey" FOREIGN KEY (package_id) REFERENCES fulfillment_packages(id) ON DELETE CASCADE;
 ALTER TABLE public."fulfillment_package_lines" ADD CONSTRAINT "fulfillment_package_lines_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES commerce_order_items(id) ON DELETE CASCADE;
 ALTER TABLE public."fulfillment_packages" ADD CONSTRAINT "fulfillment_packages_order_id_fkey" FOREIGN KEY (order_id) REFERENCES commerce_orders(id) ON DELETE CASCADE;
@@ -12923,42 +12831,42 @@ ALTER TABLE public."fulfillment_packages" ADD CONSTRAINT "fulfillment_packages_s
 ALTER TABLE public."gallery_photos" ADD CONSTRAINT "gallery_photos_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."goods_receipt_lines" ADD CONSTRAINT "goods_receipt_lines_po_line_id_fkey" FOREIGN KEY (po_line_id) REFERENCES purchase_order_lines(id);
 ALTER TABLE public."goods_receipt_lines" ADD CONSTRAINT "goods_receipt_lines_goods_receipt_id_fkey" FOREIGN KEY (goods_receipt_id) REFERENCES goods_receipts(id) ON DELETE CASCADE;
-ALTER TABLE public."goods_receipts" ADD CONSTRAINT "goods_receipts_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id);
-ALTER TABLE public."goods_receipts" ADD CONSTRAINT "goods_receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."goods_receipts" ADD CONSTRAINT "goods_receipts_location_id_fkey" FOREIGN KEY (location_id) REFERENCES locations(id);
-ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_supplier_catalog_variant_id" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id) ON DELETE SET NULL;
-ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_product_variant_id" FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
-ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_account_id" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_supplier_catalog_product_id" FOREIGN KEY (supplier_catalog_product_id) REFERENCES supplier_catalog_products(id) ON DELETE SET NULL;
+ALTER TABLE public."goods_receipts" ADD CONSTRAINT "goods_receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."goods_receipts" ADD CONSTRAINT "goods_receipts_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id);
 ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_supplier_id" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL;
+ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_product_variant_id" FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
+ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_supplier_catalog_variant_id" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id) ON DELETE SET NULL;
+ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_supplier_catalog_product_id" FOREIGN KEY (supplier_catalog_product_id) REFERENCES supplier_catalog_products(id) ON DELETE SET NULL;
+ALTER TABLE public."inventory_items" ADD CONSTRAINT "fk_inventory_items_account_id" FOREIGN KEY (account_id) REFERENCES acct_chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."inventory_levels" ADD CONSTRAINT "fk_inventory_levels_location_id" FOREIGN KEY (location_id) REFERENCES erp_warehouse_locations(id) ON DELETE SET NULL;
 ALTER TABLE public."inventory_levels" ADD CONSTRAINT "fk_inventory_levels_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."inventory_transactions" ADD CONSTRAINT "fk_inventory_transactions_journal_id" FOREIGN KEY (journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
 ALTER TABLE public."inventory_transactions" ADD CONSTRAINT "fk_inventory_transactions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."inventory_transactions" ADD CONSTRAINT "fk_inventory_transactions_journal_id" FOREIGN KEY (journal_id) REFERENCES acct_journal_entries(id) ON DELETE SET NULL;
 ALTER TABLE public."invoice_items" ADD CONSTRAINT "invoice_items_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."invoices" ADD CONSTRAINT "invoices_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."invoices" ADD CONSTRAINT "invoices_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."invoices" ADD CONSTRAINT "invoices_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id) ON DELETE SET NULL;
+ALTER TABLE public."invoices" ADD CONSTRAINT "invoices_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."invoices" ADD CONSTRAINT "invoices_ar_account_id_fkey" FOREIGN KEY (ar_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."journal_entries" ADD CONSTRAINT "journal_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."journal_entries" ADD CONSTRAINT "journal_entries_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id) ON DELETE SET NULL;
-ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."journal_entries" ADD CONSTRAINT "journal_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id) ON DELETE SET NULL;
 ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id) ON DELETE CASCADE;
 ALTER TABLE public."journal_lines" ADD CONSTRAINT "journal_lines_fc_currency_fkey" FOREIGN KEY (fc_currency) REFERENCES currencies(code);
 ALTER TABLE public."jurisdiction_rules" ADD CONSTRAINT "jurisdiction_rules_jurisdiction_fk" FOREIGN KEY (jurisdiction) REFERENCES state_rules(jurisdiction);
 ALTER TABLE public."licensee_advertisers" ADD CONSTRAINT "licensee_advertisers_ad_advertiser_id_fkey" FOREIGN KEY (ad_advertiser_id) REFERENCES ad_advertisers(id);
 ALTER TABLE public."licensee_api_keys" ADD CONSTRAINT "licensee_api_keys_advertiser_id_fkey" FOREIGN KEY (advertiser_id) REFERENCES licensee_advertisers(id) ON DELETE CASCADE;
-ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_advertiser_id_fkey" FOREIGN KEY (advertiser_id) REFERENCES licensee_advertisers(id) ON DELETE CASCADE;
-ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE SET NULL;
-ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_product_id_fkey" FOREIGN KEY (product_id) REFERENCES supplier_catalog_products(id) ON DELETE SET NULL;
 ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_creative_id_fkey" FOREIGN KEY (creative_id) REFERENCES ad_creatives(id) ON DELETE SET NULL;
+ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_advertiser_id_fkey" FOREIGN KEY (advertiser_id) REFERENCES licensee_advertisers(id) ON DELETE CASCADE;
+ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_product_id_fkey" FOREIGN KEY (product_id) REFERENCES supplier_catalog_products(id) ON DELETE SET NULL;
+ALTER TABLE public."licensee_creative_designs" ADD CONSTRAINT "licensee_creative_designs_campaign_id_fkey" FOREIGN KEY (campaign_id) REFERENCES ad_campaigns(id) ON DELETE SET NULL;
 ALTER TABLE public."location_hour_exceptions" ADD CONSTRAINT "location_hour_exceptions_location_id_fkey" FOREIGN KEY (location_id) REFERENCES locations(id) ON DELETE CASCADE;
 ALTER TABLE public."location_hours" ADD CONSTRAINT "location_hours_location_id_fkey" FOREIGN KEY (location_id) REFERENCES locations(id) ON DELETE CASCADE;
-ALTER TABLE public."locations" ADD CONSTRAINT "fk_locations_seller" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."locations" ADD CONSTRAINT "locations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."locations" ADD CONSTRAINT "fk_locations_seller" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."membership_plans" ADD CONSTRAINT "membership_plans_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."merchandising_modules" ADD CONSTRAINT "merchandising_modules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."message_flags" ADD CONSTRAINT "message_flags_message_id_fkey" FOREIGN KEY (message_id) REFERENCES crm_messages(id);
@@ -12966,13 +12874,13 @@ ALTER TABLE public."message_flags" ADD CONSTRAINT "message_flags_tenant_id_fkey"
 ALTER TABLE public."newsletter" ADD CONSTRAINT "newsletter_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."node_associations" ADD CONSTRAINT "node_associations_source_node_id_fkey" FOREIGN KEY (source_node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
 ALTER TABLE public."node_associations" ADD CONSTRAINT "node_associations_target_node_id_fkey" FOREIGN KEY (target_node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
-ALTER TABLE public."node_filter_values" ADD CONSTRAINT "node_filter_values_attribute_value_id_fkey" FOREIGN KEY (attribute_value_id) REFERENCES attribute_values(id);
 ALTER TABLE public."node_filter_values" ADD CONSTRAINT "node_filter_values_node_filter_id_fkey" FOREIGN KEY (node_filter_id) REFERENCES node_filters(id) ON DELETE CASCADE;
-ALTER TABLE public."node_filters" ADD CONSTRAINT "node_filters_attribute_id_fkey" FOREIGN KEY (attribute_id) REFERENCES attributes(id);
+ALTER TABLE public."node_filter_values" ADD CONSTRAINT "node_filter_values_attribute_value_id_fkey" FOREIGN KEY (attribute_value_id) REFERENCES attribute_values(id);
 ALTER TABLE public."node_filters" ADD CONSTRAINT "node_filters_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
-ALTER TABLE public."offers" ADD CONSTRAINT "offers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."node_filters" ADD CONSTRAINT "node_filters_attribute_id_fkey" FOREIGN KEY (attribute_id) REFERENCES attributes(id);
 ALTER TABLE public."offers" ADD CONSTRAINT "offers_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE CASCADE;
 ALTER TABLE public."offers" ADD CONSTRAINT "offers_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."offers" ADD CONSTRAINT "offers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."offers" ADD CONSTRAINT "offers_variant_id_fk" FOREIGN KEY (variant_id) REFERENCES erp_product_variants(id);
 ALTER TABLE public."onboarding_cases" ADD CONSTRAINT "onboarding_cases_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."onboarding_cases" ADD CONSTRAINT "onboarding_cases_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
@@ -12980,44 +12888,44 @@ ALTER TABLE public."onboarding_events" ADD CONSTRAINT "onboarding_events_case_id
 ALTER TABLE public."onboarding_gates" ADD CONSTRAINT "onboarding_gates_case_id_fkey" FOREIGN KEY (case_id) REFERENCES onboarding_cases(id) ON DELETE CASCADE;
 ALTER TABLE public."order_customers" ADD CONSTRAINT "order_customers_auth_user_fk" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."order_customers" ADD CONSTRAINT "order_customers_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."order_items" ADD CONSTRAINT "order_items_order_id_tenant_id_fkey" FOREIGN KEY (order_id, tenant_id) REFERENCES orders(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."order_items" ADD CONSTRAINT "order_items_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id) ON DELETE SET NULL;
+ALTER TABLE public."order_items" ADD CONSTRAINT "order_items_order_id_tenant_id_fkey" FOREIGN KEY (order_id, tenant_id) REFERENCES orders(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."order_items" ADD CONSTRAINT "order_items_product_variant_id_tenant_id_fkey" FOREIGN KEY (product_variant_id, tenant_id) REFERENCES product_variants(id, tenant_id);
 ALTER TABLE public."order_shipping_estimates" ADD CONSTRAINT "order_shipping_estimates_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL;
 ALTER TABLE public."order_shipping_estimates" ADD CONSTRAINT "order_shipping_estimates_shipping_profile_id_fkey" FOREIGN KEY (shipping_profile_id) REFERENCES shipping_profiles(id) ON DELETE SET NULL;
 ALTER TABLE public."order_shipping_estimates" ADD CONSTRAINT "order_shipping_estimates_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."orders" ADD CONSTRAINT "orders_shipping_estimate_id_fkey" FOREIGN KEY (shipping_estimate_id) REFERENCES order_shipping_estimates(id) ON DELETE SET NULL;
 ALTER TABLE public."orders" ADD CONSTRAINT "orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."orders" ADD CONSTRAINT "orders_shipping_estimate_id_fkey" FOREIGN KEY (shipping_estimate_id) REFERENCES order_shipping_estimates(id) ON DELETE SET NULL;
 ALTER TABLE public."page_components" ADD CONSTRAINT "page_components_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."partner_application_documents" ADD CONSTRAINT "partner_application_documents_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."partner_application_documents" ADD CONSTRAINT "partner_application_documents_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."partner_pushes" ADD CONSTRAINT "partner_pushes_portal_id_fkey" FOREIGN KEY (portal_id) REFERENCES partner_portals(id) ON DELETE CASCADE;
 ALTER TABLE public."partner_pushes" ADD CONSTRAINT "partner_pushes_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
-ALTER TABLE public."payment_transactions" ADD CONSTRAINT "payment_transactions_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."payment_transactions" ADD CONSTRAINT "payment_transactions_deposit_account_id_fkey" FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public."payment_transactions" ADD CONSTRAINT "payment_transactions_ar_account_id_fkey" FOREIGN KEY (ar_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_tax_payable_account_id_fkey" FOREIGN KEY (tax_payable_account_id) REFERENCES chart_of_accounts(id);
-ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_wage_account_id_fkey" FOREIGN KEY (wage_account_id) REFERENCES chart_of_accounts(id);
-ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."payment_transactions" ADD CONSTRAINT "payment_transactions_deposit_account_id_fkey" FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id) ON DELETE SET NULL;
+ALTER TABLE public."payment_transactions" ADD CONSTRAINT "payment_transactions_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES staff(id);
-ALTER TABLE public."payroll_run_items" ADD CONSTRAINT "payroll_run_items_payroll_run_id_fkey" FOREIGN KEY (payroll_run_id) REFERENCES payroll_runs(id) ON DELETE CASCADE;
+ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_wage_account_id_fkey" FOREIGN KEY (wage_account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_tax_payable_account_id_fkey" FOREIGN KEY (tax_payable_account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."payroll_employees" ADD CONSTRAINT "payroll_employees_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."payroll_run_items" ADD CONSTRAINT "payroll_run_items_timesheet_id_fkey" FOREIGN KEY (timesheet_id) REFERENCES payroll_timesheets(id);
+ALTER TABLE public."payroll_run_items" ADD CONSTRAINT "payroll_run_items_payroll_run_id_fkey" FOREIGN KEY (payroll_run_id) REFERENCES payroll_runs(id) ON DELETE CASCADE;
 ALTER TABLE public."payroll_run_items" ADD CONSTRAINT "payroll_run_items_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES payroll_employees(id) ON DELETE CASCADE;
-ALTER TABLE public."payroll_runs" ADD CONSTRAINT "payroll_runs_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id);
 ALTER TABLE public."payroll_runs" ADD CONSTRAINT "payroll_runs_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."payroll_runs" ADD CONSTRAINT "payroll_runs_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id);
 ALTER TABLE public."payroll_tax_forms" ADD CONSTRAINT "payroll_tax_forms_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."payroll_timesheets" ADD CONSTRAINT "payroll_timesheets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."payroll_timesheets" ADD CONSTRAINT "payroll_timesheets_employee_id_fkey" FOREIGN KEY (employee_id) REFERENCES payroll_employees(id) ON DELETE CASCADE;
+ALTER TABLE public."payroll_timesheets" ADD CONSTRAINT "payroll_timesheets_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."perk_ledger" ADD CONSTRAINT "perk_ledger_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."perk_ledger" ADD CONSTRAINT "perk_ledger_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."perk_rules" ADD CONSTRAINT "perk_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."platform_account_subscriptions" ADD CONSTRAINT "platform_account_subscriptions_offer_fk" FOREIGN KEY (tenant_id, offer_id) REFERENCES platform_subscription_offers(tenant_id, id);
 ALTER TABLE public."platform_admin_access_log" ADD CONSTRAINT "platform_admin_access_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_admin_access_log" ADD CONSTRAINT "platform_admin_access_log_actor_user_id_fkey" FOREIGN KEY (actor_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-ALTER TABLE public."platform_admins" ADD CONSTRAINT "fk_platform_admins_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_admins" ADD CONSTRAINT "fk_platform_admins_user_id" FOREIGN KEY (user_id) REFERENCES portal_users(id) ON DELETE SET NULL;
-ALTER TABLE public."platform_backups" ADD CONSTRAINT "platform_backups_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."platform_admins" ADD CONSTRAINT "fk_platform_admins_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_backups" ADD CONSTRAINT "platform_backups_requested_by_fkey" FOREIGN KEY (requested_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."platform_backups" ADD CONSTRAINT "platform_backups_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_capabilities" ADD CONSTRAINT "platform_capabilities_object_code_fkey" FOREIGN KEY (object_code) REFERENCES platform_objects(object_code);
 ALTER TABLE public."platform_customer_identity_links" ADD CONSTRAINT "platform_customer_identity_links_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_integration_health_registry" ADD CONSTRAINT "platform_integration_health_registry_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
@@ -13026,152 +12934,152 @@ ALTER TABLE public."platform_lens_labels" ADD CONSTRAINT "platform_lens_labels_l
 ALTER TABLE public."platform_lenses" ADD CONSTRAINT "platform_lenses_object_code_fkey" FOREIGN KEY (object_code) REFERENCES platform_objects(object_code);
 ALTER TABLE public."platform_module_permissions" ADD CONSTRAINT "fk_platform_module_permissions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_permission_registry" ADD CONSTRAINT "fk_platform_permission_registry_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."platform_quick_links" ADD CONSTRAINT "platform_quick_links_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_quick_links" ADD CONSTRAINT "platform_quick_links_created_by_fkey" FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."platform_quick_links" ADD CONSTRAINT "platform_quick_links_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_role_values" ADD CONSTRAINT "fk_platform_role_values_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_tools" ADD CONSTRAINT "platform_tools_capability_code_fkey" FOREIGN KEY (capability_code) REFERENCES platform_capabilities(capability_code);
 ALTER TABLE public."platform_vendor_identity_links" ADD CONSTRAINT "platform_vendor_identity_links_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."platform_vendor_identity_links" ADD CONSTRAINT "platform_vendor_identity_links_tenant_id_erp_vendor_id_fkey" FOREIGN KEY (tenant_id, erp_vendor_id) REFERENCES erp_vendors(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."policies" ADD CONSTRAINT "policies_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."portal_action_permissions" ADD CONSTRAINT "portal_action_permissions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."portal_action_permissions" ADD CONSTRAINT "portal_action_permissions_portal_user_id_fkey" FOREIGN KEY (portal_user_id) REFERENCES portal_users(id);
-ALTER TABLE public."portal_customer_accounts" ADD CONSTRAINT "portal_customer_accounts_tenant_id_invited_by_fkey" FOREIGN KEY (tenant_id, invited_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
+ALTER TABLE public."portal_action_permissions" ADD CONSTRAINT "portal_action_permissions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."portal_customer_accounts" ADD CONSTRAINT "portal_customer_accounts_auth_user_id_fkey" FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE public."portal_customer_accounts" ADD CONSTRAINT "portal_customer_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."portal_customer_accounts" ADD CONSTRAINT "portal_customer_accounts_tenant_id_invited_by_fkey" FOREIGN KEY (tenant_id, invited_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
 ALTER TABLE public."portal_magic_links" ADD CONSTRAINT "portal_magic_links_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."portal_magic_links" ADD CONSTRAINT "portal_magic_links_tenant_id_requested_by_fkey" FOREIGN KEY (tenant_id, requested_by) REFERENCES crm_staff(tenant_id, id) ON DELETE SET NULL;
-ALTER TABLE public."portal_module_permissions" ADD CONSTRAINT "fk_portal_module_permissions_portal_user_id" FOREIGN KEY (portal_user_id) REFERENCES portal_users(id) ON DELETE SET NULL;
 ALTER TABLE public."portal_module_permissions" ADD CONSTRAINT "fk_portal_module_permissions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."portal_module_permissions" ADD CONSTRAINT "fk_portal_module_permissions_portal_user_id" FOREIGN KEY (portal_user_id) REFERENCES portal_users(id) ON DELETE SET NULL;
 ALTER TABLE public."portal_permission_audit_log" ADD CONSTRAINT "fk_portal_permission_audit_log_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."portal_permission_audit_log" ADD CONSTRAINT "fk_portal_permission_audit_log_portal_user_id" FOREIGN KEY (portal_user_id) REFERENCES portal_users(id) ON DELETE SET NULL;
 ALTER TABLE public."portal_users" ADD CONSTRAINT "fk_portal_users_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."portal_users" ADD CONSTRAINT "fk_portal_users_user_id" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE public."pricing_packages" ADD CONSTRAINT "pricing_packages_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."privacy_request_details" ADD CONSTRAINT "privacy_request_details_ticket_fkey" FOREIGN KEY (tenant_id, ticket_id) REFERENCES support_tickets(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."product_attribute_values" ADD CONSTRAINT "product_attribute_values_product_id_fk" FOREIGN KEY (product_id) REFERENCES erp_products(id);
 ALTER TABLE public."product_attribute_values" ADD CONSTRAINT "product_attribute_values_attribute_value_id_fkey" FOREIGN KEY (attribute_value_id) REFERENCES attribute_values(id);
+ALTER TABLE public."product_attribute_values" ADD CONSTRAINT "product_attribute_values_product_id_fk" FOREIGN KEY (product_id) REFERENCES erp_products(id);
 ALTER TABLE public."product_attribute_values" ADD CONSTRAINT "product_attribute_values_attribute_id_fkey" FOREIGN KEY (attribute_id) REFERENCES attributes(id);
 ALTER TABLE public."product_attribute_values" ADD CONSTRAINT "product_attribute_values_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
 ALTER TABLE public."product_canvas_templates" ADD CONSTRAINT "product_canvas_templates_product_mapping_id_fkey" FOREIGN KEY (product_mapping_id) REFERENCES supplier_product_mappings(id) ON DELETE CASCADE;
-ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_product_id_tenant_id_fkey" FOREIGN KEY (product_id, tenant_id) REFERENCES products(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_collection_id_fkey" FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE;
-ALTER TABLE public."product_media" ADD CONSTRAINT "product_media_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE CASCADE;
+ALTER TABLE public."product_collections" ADD CONSTRAINT "product_collections_product_id_tenant_id_fkey" FOREIGN KEY (product_id, tenant_id) REFERENCES products(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."product_media" ADD CONSTRAINT "product_media_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
-ALTER TABLE public."product_nodes" ADD CONSTRAINT "product_nodes_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE public."product_media" ADD CONSTRAINT "product_media_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE CASCADE;
 ALTER TABLE public."product_nodes" ADD CONSTRAINT "product_nodes_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
-ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
-ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_product_id_fk" FOREIGN KEY (product_id) REFERENCES erp_products(id);
+ALTER TABLE public."product_nodes" ADD CONSTRAINT "product_nodes_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
 ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_module_id_fkey" FOREIGN KEY (module_id) REFERENCES merchandising_modules(id) ON DELETE CASCADE;
 ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_related_product_id_fkey" FOREIGN KEY (related_product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE public."product_relations" ADD CONSTRAINT "product_relations_product_id_fk" FOREIGN KEY (product_id) REFERENCES erp_products(id);
 ALTER TABLE public."product_taxonomy_links" ADD CONSTRAINT "product_taxonomy_links_product_id_fkey" FOREIGN KEY (product_id) REFERENCES supplier_catalog_products(id) ON DELETE CASCADE;
 ALTER TABLE public."product_taxonomy_nodes" ADD CONSTRAINT "product_taxonomy_nodes_taxonomy_node_id_fkey" FOREIGN KEY (taxonomy_node_id) REFERENCES taxonomy_nodes(id);
 ALTER TABLE public."product_taxonomy_nodes" ADD CONSTRAINT "product_taxonomy_nodes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."product_taxonomy_nodes" ADD CONSTRAINT "product_taxonomy_nodes_product_id_fkey" FOREIGN KEY (product_id) REFERENCES erp_products(id);
 ALTER TABLE public."product_variants" ADD CONSTRAINT "product_variants_product_id_tenant_id_fkey" FOREIGN KEY (product_id, tenant_id) REFERENCES products(id, tenant_id) ON DELETE CASCADE;
-ALTER TABLE public."products" ADD CONSTRAINT "products_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id);
 ALTER TABLE public."products" ADD CONSTRAINT "products_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."products" ADD CONSTRAINT "products_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id);
 ALTER TABLE public."products" ADD CONSTRAINT "products_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id);
 ALTER TABLE public."profiles" ADD CONSTRAINT "profiles_active_tenant_id_fkey" FOREIGN KEY (active_tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."promo_redemptions" ADD CONSTRAINT "promo_redemptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."promo_redemptions" ADD CONSTRAINT "promo_redemptions_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."promo_redemptions" ADD CONSTRAINT "promo_redemptions_promo_id_fkey" FOREIGN KEY (promo_id) REFERENCES promos(id);
+ALTER TABLE public."promo_redemptions" ADD CONSTRAINT "promo_redemptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."promos" ADD CONSTRAINT "promos_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."purchase_order_items" ADD CONSTRAINT "purchase_order_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
-ALTER TABLE public."purchase_order_items" ADD CONSTRAINT "purchase_order_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."purchase_order_items" ADD CONSTRAINT "purchase_order_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
+ALTER TABLE public."purchase_order_items" ADD CONSTRAINT "purchase_order_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."purchase_order_items" ADD CONSTRAINT "purchase_order_items_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE;
 ALTER TABLE public."purchase_order_lines" ADD CONSTRAINT "purchase_order_lines_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE;
-ALTER TABLE public."purchase_order_lines" ADD CONSTRAINT "purchase_order_lines_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id);
 ALTER TABLE public."purchase_order_lines" ADD CONSTRAINT "purchase_order_lines_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id);
 ALTER TABLE public."purchase_order_lines" ADD CONSTRAINT "purchase_order_lines_variant_id_fk" FOREIGN KEY (variant_id) REFERENCES erp_product_variants(id);
-ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
+ALTER TABLE public."purchase_order_lines" ADD CONSTRAINT "purchase_order_lines_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id);
 ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES customers(id) ON DELETE RESTRICT;
+ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
 ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_converted_bill_id_fkey" FOREIGN KEY (converted_bill_id) REFERENCES bills(id);
+ALTER TABLE public."purchase_orders" ADD CONSTRAINT "purchase_orders_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES customers(id) ON DELETE RESTRICT;
 ALTER TABLE public."quarantine" ADD CONSTRAINT "fk_quarantine_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_receipt_id_fkey" FOREIGN KEY (receipt_id) REFERENCES receipts(id) ON DELETE CASCADE;
-ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
 ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
-ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id);
-ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_revenue_account_id_fkey" FOREIGN KEY (revenue_account_id) REFERENCES chart_of_accounts(id);
-ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_deposit_account_id_fkey" FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id);
-ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
+ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."receipt_items" ADD CONSTRAINT "receipt_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
 ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id);
+ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_deposit_account_id_fkey" FOREIGN KEY (deposit_account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_revenue_account_id_fkey" FOREIGN KEY (revenue_account_id) REFERENCES chart_of_accounts(id);
+ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_journal_id_fkey" FOREIGN KEY (journal_id) REFERENCES journal_entries(id);
+ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."receipts" ADD CONSTRAINT "receipts_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
 ALTER TABLE public."reconciliations" ADD CONSTRAINT "reconciliations_bank_account_id_fkey" FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id) ON DELETE CASCADE;
 ALTER TABLE public."reconciliations" ADD CONSTRAINT "reconciliations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."recurring_invoice_items" ADD CONSTRAINT "recurring_invoice_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
-ALTER TABLE public."recurring_invoice_items" ADD CONSTRAINT "recurring_invoice_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."recurring_invoice_items" ADD CONSTRAINT "recurring_invoice_items_recurring_id_fkey" FOREIGN KEY (recurring_id) REFERENCES recurring_invoices(id) ON DELETE CASCADE;
+ALTER TABLE public."recurring_invoice_items" ADD CONSTRAINT "recurring_invoice_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
 ALTER TABLE public."recurring_invoices" ADD CONSTRAINT "recurring_invoices_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."recurring_invoices" ADD CONSTRAINT "recurring_invoices_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT;
 ALTER TABLE public."recurring_invoices" ADD CONSTRAINT "recurring_invoices_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
 ALTER TABLE public."related_search_page_products" ADD CONSTRAINT "related_search_page_products_product_id_fk" FOREIGN KEY (product_id) REFERENCES erp_products(id);
-ALTER TABLE public."related_search_page_products" ADD CONSTRAINT "related_search_page_products_page_id_fkey" FOREIGN KEY (page_id) REFERENCES related_search_pages(id) ON DELETE CASCADE;
 ALTER TABLE public."related_search_page_products" ADD CONSTRAINT "related_search_page_products_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE public."related_search_page_products" ADD CONSTRAINT "related_search_page_products_page_id_fkey" FOREIGN KEY (page_id) REFERENCES related_search_pages(id) ON DELETE CASCADE;
 ALTER TABLE public."related_search_pages" ADD CONSTRAINT "related_search_pages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."related_search_pages" ADD CONSTRAINT "related_search_pages_target_node_id_fkey" FOREIGN KEY (target_node_id) REFERENCES taxonomy_nodes(id);
 ALTER TABLE public."return_policy_rules" ADD CONSTRAINT "return_policy_rules_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."reviews" ADD CONSTRAINT "reviews_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL;
 ALTER TABLE public."reviews" ADD CONSTRAINT "reviews_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE public."reviews" ADD CONSTRAINT "reviews_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL;
 ALTER TABLE public."reviews" ADD CONSTRAINT "reviews_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."route_redirects" ADD CONSTRAINT "route_redirects_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
 ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_sales_order_id_fkey" FOREIGN KEY (sales_order_id) REFERENCES sales_orders(id) ON DELETE CASCADE;
-ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
 ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_account_id_fkey" FOREIGN KEY (account_id) REFERENCES chart_of_accounts(id);
-ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
-ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_converted_invoice_id_fkey" FOREIGN KEY (converted_invoice_id) REFERENCES invoices(id);
-ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_inventory_item_id_fkey" FOREIGN KEY (inventory_item_id) REFERENCES inventory_items(id);
+ALTER TABLE public."sales_order_items" ADD CONSTRAINT "sales_order_items_tax_id_fkey" FOREIGN KEY (tax_id) REFERENCES taxes(id);
 ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT;
+ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_converted_invoice_id_fkey" FOREIGN KEY (converted_invoice_id) REFERENCES invoices(id);
+ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_currency_fkey" FOREIGN KEY (currency) REFERENCES currencies(code);
+ALTER TABLE public."sales_orders" ADD CONSTRAINT "sales_orders_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."search_events" ADD CONSTRAINT "search_events_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_1099k_generations" ADD CONSTRAINT "seller_1099k_generations_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_1099k_generations" ADD CONSTRAINT "seller_1099k_generations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_ad_campaigns" ADD CONSTRAINT "seller_ad_campaigns_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."seller_1099k_generations" ADD CONSTRAINT "seller_1099k_generations_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_ad_campaigns" ADD CONSTRAINT "seller_ad_campaigns_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."seller_advertising_enrollments" ADD CONSTRAINT "seller_advertising_enrollments_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."seller_ad_campaigns" ADD CONSTRAINT "seller_ad_campaigns_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_advertising_enrollments" ADD CONSTRAINT "seller_advertising_enrollments_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_advertising_enrollments" ADD CONSTRAINT "seller_advertising_enrollments_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_appeals" ADD CONSTRAINT "fk_seller_appeals_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_appeals" ADD CONSTRAINT "fk_seller_appeals_violation_id" FOREIGN KEY (violation_id) REFERENCES seller_violations(id) ON DELETE SET NULL;
-ALTER TABLE public."seller_brand_authorizations" ADD CONSTRAINT "seller_brand_authorizations_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_brand_authorizations" ADD CONSTRAINT "seller_brand_authorizations_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE;
-ALTER TABLE public."seller_category_approvals" ADD CONSTRAINT "seller_category_approvals_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
+ALTER TABLE public."seller_brand_authorizations" ADD CONSTRAINT "seller_brand_authorizations_brand_id_fkey" FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_category_approvals" ADD CONSTRAINT "seller_category_approvals_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE;
+ALTER TABLE public."seller_category_approvals" ADD CONSTRAINT "seller_category_approvals_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_customer_messages" ADD CONSTRAINT "seller_customer_messages_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_customer_messages" ADD CONSTRAINT "seller_customer_messages_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."seller_customer_notes" ADD CONSTRAINT "seller_customer_notes_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_customer_notes" ADD CONSTRAINT "seller_customer_notes_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_customer_notes" ADD CONSTRAINT "seller_customer_notes_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_data_processing" ADD CONSTRAINT "seller_data_processing_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_data_processing" ADD CONSTRAINT "seller_data_processing_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_dpa_acceptances" ADD CONSTRAINT "seller_dpa_acceptances_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_dpa_acceptances" ADD CONSTRAINT "seller_dpa_acceptances_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_inventory_settings" ADD CONSTRAINT "seller_inventory_settings_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_inventory_settings" ADD CONSTRAINT "seller_inventory_settings_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_investigations" ADD CONSTRAINT "fk_seller_investigations_violation_id" FOREIGN KEY (violation_id) REFERENCES seller_violations(id) ON DELETE SET NULL;
 ALTER TABLE public."seller_investigations" ADD CONSTRAINT "fk_seller_investigations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."seller_investigations" ADD CONSTRAINT "fk_seller_investigations_violation_id" FOREIGN KEY (violation_id) REFERENCES seller_violations(id) ON DELETE SET NULL;
 ALTER TABLE public."seller_live_settings" ADD CONSTRAINT "seller_live_settings_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_live_streams" ADD CONSTRAINT "seller_live_streams_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_live_streams" ADD CONSTRAINT "seller_live_streams_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_login_activity" ADD CONSTRAINT "seller_login_activity_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_login_activity" ADD CONSTRAINT "seller_login_activity_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_notification_preferences" ADD CONSTRAINT "seller_notification_preferences_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_login_activity" ADD CONSTRAINT "seller_login_activity_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_notification_preferences" ADD CONSTRAINT "seller_notification_preferences_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_performance_alerts" ADD CONSTRAINT "seller_performance_alerts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."seller_notification_preferences" ADD CONSTRAINT "seller_notification_preferences_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_performance_alerts" ADD CONSTRAINT "seller_performance_alerts_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_performance_alerts" ADD CONSTRAINT "seller_performance_alerts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_policy_enforcement" ADD CONSTRAINT "seller_policy_enforcement_violation_id_fk" FOREIGN KEY (violation_id) REFERENCES seller_violations(id);
 ALTER TABLE public."seller_policy_enforcement" ADD CONSTRAINT "seller_policy_enforcement_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_policy_enforcement" ADD CONSTRAINT "seller_policy_enforcement_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_remediation_plans" ADD CONSTRAINT "srp_seller_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_remediation_plans" ADD CONSTRAINT "srp_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_remediation_plans" ADD CONSTRAINT "srp_violation_fk" FOREIGN KEY (violation_id) REFERENCES seller_violations(id);
-ALTER TABLE public."seller_sales_rewards" ADD CONSTRAINT "seller_sales_rewards_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_sales_rewards" ADD CONSTRAINT "seller_sales_rewards_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."seller_sales_rewards" ADD CONSTRAINT "seller_sales_rewards_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_self_serve_profiles" ADD CONSTRAINT "seller_self_serve_profiles_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_settlement_reversals" ADD CONSTRAINT "seller_settlement_reversals_settlement_id_fkey" FOREIGN KEY (settlement_id) REFERENCES seller_settlements(id);
 ALTER TABLE public."seller_settlements" ADD CONSTRAINT "seller_settlements_order_id_fkey" FOREIGN KEY (order_id) REFERENCES commerce_orders(id);
-ALTER TABLE public."seller_social_posts" ADD CONSTRAINT "seller_social_posts_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_social_posts" ADD CONSTRAINT "seller_social_posts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."seller_social_posts" ADD CONSTRAINT "seller_social_posts_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_solution_providers" ADD CONSTRAINT "seller_solution_providers_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_solution_providers" ADD CONSTRAINT "seller_solution_providers_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_stripe_accounts" ADD CONSTRAINT "seller_stripe_accounts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
@@ -13179,11 +13087,11 @@ ALTER TABLE public."seller_stripe_accounts" ADD CONSTRAINT "seller_stripe_accoun
 ALTER TABLE public."seller_tax_exemptions" ADD CONSTRAINT "seller_tax_exemptions_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."seller_tax_exemptions" ADD CONSTRAINT "seller_tax_exemptions_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_tax_remittance_filings" ADD CONSTRAINT "seller_tax_remittance_filings_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_violations" ADD CONSTRAINT "fk_seller_violations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_violations" ADD CONSTRAINT "fk_seller_violations_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
-ALTER TABLE public."seller_webhook_deliveries" ADD CONSTRAINT "seller_webhook_deliveries_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."seller_webhook_deliveries" ADD CONSTRAINT "seller_webhook_deliveries_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_violations" ADD CONSTRAINT "fk_seller_violations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."seller_webhook_deliveries" ADD CONSTRAINT "seller_webhook_deliveries_webhook_id_fkey" FOREIGN KEY (webhook_id) REFERENCES seller_webhooks(id) ON DELETE CASCADE;
+ALTER TABLE public."seller_webhook_deliveries" ADD CONSTRAINT "seller_webhook_deliveries_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."seller_webhook_deliveries" ADD CONSTRAINT "seller_webhook_deliveries_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_webhooks" ADD CONSTRAINT "seller_webhooks_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."seller_webhooks" ADD CONSTRAINT "seller_webhooks_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."sellers" ADD CONSTRAINT "sellers_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
@@ -13192,74 +13100,74 @@ ALTER TABLE public."seo_templates" ADD CONSTRAINT "seo_templates_tenant_id_fkey"
 ALTER TABLE public."service_items" ADD CONSTRAINT "service_items_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."service_pricing" ADD CONSTRAINT "service_pricing_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."services" ADD CONSTRAINT "services_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."shipping_profiles" ADD CONSTRAINT "shipping_profiles_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."shipping_profiles" ADD CONSTRAINT "shipping_profiles_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
+ALTER TABLE public."shipping_profiles" ADD CONSTRAINT "shipping_profiles_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."shop_grid_cards" ADD CONSTRAINT "shop_grid_cards_item_id_fkey" FOREIGN KEY (item_id) REFERENCES commerce_catalog_items(id);
 ALTER TABLE public."social_accounts" ADD CONSTRAINT "social_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."social_accounts" ADD CONSTRAINT "social_accounts_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."social_data_deletion_requests" ADD CONSTRAINT "social_data_deletion_requests_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_data_deletion_requests" ADD CONSTRAINT "social_data_deletion_requests_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."social_data_deletion_requests" ADD CONSTRAINT "social_data_deletion_requests_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_media_assets" ADD CONSTRAINT "social_media_assets_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."social_media_assets" ADD CONSTRAINT "social_media_assets_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_oauth_states" ADD CONSTRAINT "social_oauth_states_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_oauth_states" ADD CONSTRAINT "social_oauth_states_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."social_oauth_states" ADD CONSTRAINT "social_oauth_states_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."social_oauth_tokens" ADD CONSTRAINT "social_oauth_tokens_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_oauth_tokens" ADD CONSTRAINT "social_oauth_tokens_social_account_id_fkey" FOREIGN KEY (social_account_id) REFERENCES social_accounts(id) ON DELETE CASCADE;
+ALTER TABLE public."social_oauth_tokens" ADD CONSTRAINT "social_oauth_tokens_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_outbox_events" ADD CONSTRAINT "social_outbox_events_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_outbox_events" ADD CONSTRAINT "social_outbox_events_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."social_post_media" ADD CONSTRAINT "social_post_media_post_id_fkey" FOREIGN KEY (post_id) REFERENCES social_posts(id) ON DELETE CASCADE;
-ALTER TABLE public."social_post_media" ADD CONSTRAINT "social_post_media_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_post_media" ADD CONSTRAINT "social_post_media_media_asset_id_fkey" FOREIGN KEY (media_asset_id) REFERENCES social_media_assets(id) ON DELETE RESTRICT;
-ALTER TABLE public."social_post_networks" ADD CONSTRAINT "social_post_networks_social_post_id_tenant_id_fkey" FOREIGN KEY (social_post_id, tenant_id) REFERENCES social_posts(id, tenant_id) ON DELETE CASCADE;
+ALTER TABLE public."social_post_media" ADD CONSTRAINT "social_post_media_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."social_post_media" ADD CONSTRAINT "social_post_media_post_id_fkey" FOREIGN KEY (post_id) REFERENCES social_posts(id) ON DELETE CASCADE;
 ALTER TABLE public."social_post_networks" ADD CONSTRAINT "social_post_networks_social_account_id_fkey" FOREIGN KEY (social_account_id) REFERENCES social_accounts(id) ON DELETE SET NULL;
-ALTER TABLE public."social_post_series" ADD CONSTRAINT "social_post_series_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."social_post_series" ADD CONSTRAINT "social_post_series_author_id_fk" FOREIGN KEY (author_id) REFERENCES auth.users(id);
+ALTER TABLE public."social_post_networks" ADD CONSTRAINT "social_post_networks_social_post_id_tenant_id_fkey" FOREIGN KEY (social_post_id, tenant_id) REFERENCES social_posts(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."social_post_series" ADD CONSTRAINT "social_post_series_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
-ALTER TABLE public."social_post_targets" ADD CONSTRAINT "social_post_targets_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."social_post_series" ADD CONSTRAINT "social_post_series_author_id_fk" FOREIGN KEY (author_id) REFERENCES auth.users(id);
+ALTER TABLE public."social_post_series" ADD CONSTRAINT "social_post_series_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_post_targets" ADD CONSTRAINT "social_post_targets_post_id_fkey" FOREIGN KEY (post_id) REFERENCES social_posts(id) ON DELETE RESTRICT;
 ALTER TABLE public."social_post_targets" ADD CONSTRAINT "social_post_targets_social_account_id_fkey" FOREIGN KEY (social_account_id) REFERENCES social_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE public."social_post_targets" ADD CONSTRAINT "social_post_targets_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."social_post_targets" ADD CONSTRAINT "social_post_targets_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_posts" ADD CONSTRAINT "social_posts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."social_publish_attempts" ADD CONSTRAINT "social_publish_attempts_post_target_id_fkey" FOREIGN KEY (post_target_id) REFERENCES social_post_targets(id) ON DELETE RESTRICT;
-ALTER TABLE public."social_publish_attempts" ADD CONSTRAINT "social_publish_attempts_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."social_publish_attempts" ADD CONSTRAINT "social_publish_attempts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."social_schedule_slots" ADD CONSTRAINT "social_schedule_slots_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."social_publish_attempts" ADD CONSTRAINT "social_publish_attempts_seller_id_fk" FOREIGN KEY (seller_id) REFERENCES sellers(id);
 ALTER TABLE public."social_schedule_slots" ADD CONSTRAINT "social_schedule_slots_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id);
+ALTER TABLE public."social_schedule_slots" ADD CONSTRAINT "social_schedule_slots_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."social_webhook_deliveries" ADD CONSTRAINT "social_webhook_deliveries_endpoint_id_fkey" FOREIGN KEY (endpoint_id) REFERENCES social_webhook_endpoints(id) ON DELETE RESTRICT;
 ALTER TABLE public."social_webhook_endpoints" ADD CONSTRAINT "social_webhook_endpoints_seller_id_fkey" FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE RESTRICT;
 ALTER TABLE public."ssp_endpoints" ADD CONSTRAINT "ssp_endpoints_organization_id_fkey" FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 ALTER TABLE public."staff" ADD CONSTRAINT "staff_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."stripe_pending_charges" ADD CONSTRAINT "stripe_pending_charges_sale_id_fk" FOREIGN KEY (sale_id) REFERENCES commerce_sales(id);
-ALTER TABLE public."subscriptions" ADD CONSTRAINT "subscriptions_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES subscription_plans(id);
 ALTER TABLE public."subscriptions" ADD CONSTRAINT "subscriptions_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
+ALTER TABLE public."subscriptions" ADD CONSTRAINT "subscriptions_plan_id_fkey" FOREIGN KEY (plan_id) REFERENCES subscription_plans(id);
 ALTER TABLE public."supplier_catalog_products" ADD CONSTRAINT "fk_supplier_catalog_products_supplier_id" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL;
 ALTER TABLE public."supplier_catalog_products" ADD CONSTRAINT "supplier_catalog_products_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id);
 ALTER TABLE public."supplier_catalog_products" ADD CONSTRAINT "supplier_catalog_products_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_catalog_variants" ADD CONSTRAINT "fk_supplier_catalog_variants_catalog_product_id" FOREIGN KEY (supplier_catalog_product_id) REFERENCES supplier_catalog_products(id) ON DELETE CASCADE;
-ALTER TABLE public."supplier_catalog_variants" ADD CONSTRAINT "supplier_catalog_variants_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_catalog_variants" ADD CONSTRAINT "supplier_catalog_variants_supplier_catalog_product_id_fkey" FOREIGN KEY (supplier_catalog_product_id) REFERENCES supplier_catalog_products(id) ON DELETE CASCADE;
+ALTER TABLE public."supplier_catalog_variants" ADD CONSTRAINT "supplier_catalog_variants_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_category_memory" ADD CONSTRAINT "supplier_category_memory_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_category_memory" ADD CONSTRAINT "supplier_category_memory_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_category_visibility" ADD CONSTRAINT "supplier_category_visibility_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_category_visibility" ADD CONSTRAINT "supplier_category_visibility_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_fulfillment_locations" ADD CONSTRAINT "supplier_fulfillment_locations_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_import_items" ADD CONSTRAINT "supplier_import_items_import_id_fkey" FOREIGN KEY (import_id) REFERENCES supplier_imports(id) ON DELETE CASCADE;
-ALTER TABLE public."supplier_imports" ADD CONSTRAINT "supplier_imports_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_imports" ADD CONSTRAINT "supplier_imports_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."supplier_imports" ADD CONSTRAINT "supplier_imports_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_mockup_templates" ADD CONSTRAINT "supplier_mockup_templates_canonical_product_id_fkey" FOREIGN KEY (canonical_product_id) REFERENCES canonical_products(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_print_specs" ADD CONSTRAINT "supplier_print_specs_canonical_product_id_fkey" FOREIGN KEY (canonical_product_id) REFERENCES canonical_products(id) ON DELETE CASCADE;
 ALTER TABLE public."supplier_product_costs" ADD CONSTRAINT "supplier_product_costs_canonical_product_id_fkey" FOREIGN KEY (canonical_product_id) REFERENCES canonical_products(id) ON DELETE CASCADE;
-ALTER TABLE public."supplier_product_mappings" ADD CONSTRAINT "supplier_product_mappings_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id);
 ALTER TABLE public."supplier_product_mappings" ADD CONSTRAINT "supplier_product_mappings_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id);
+ALTER TABLE public."supplier_product_mappings" ADD CONSTRAINT "supplier_product_mappings_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id);
 ALTER TABLE public."supply_service_map" ADD CONSTRAINT "supply_service_map_node_id_fkey" FOREIGN KEY (node_id) REFERENCES taxonomy_nodes(id) ON DELETE CASCADE;
-ALTER TABLE public."support_actions" ADD CONSTRAINT "fk_support_actions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_actions" ADD CONSTRAINT "fk_support_actions_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
+ALTER TABLE public."support_actions" ADD CONSTRAINT "fk_support_actions_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_attachments" ADD CONSTRAINT "fk_support_attachments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_attachments" ADD CONSTRAINT "fk_support_attachments_message_id" FOREIGN KEY (message_id) REFERENCES crm_messages(id) ON DELETE SET NULL;
 ALTER TABLE public."support_attachments" ADD CONSTRAINT "fk_support_attachments_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
-ALTER TABLE public."support_attachments" ADD CONSTRAINT "fk_support_attachments_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_automations" ADD CONSTRAINT "support_automations_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_automations" ADD CONSTRAINT "support_automations_inherits_from_id_fkey" FOREIGN KEY (inherits_from_id) REFERENCES support_automations(id) ON DELETE SET NULL;
+ALTER TABLE public."support_automations" ADD CONSTRAINT "support_automations_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_business_hours" ADD CONSTRAINT "support_business_hours_inherits_from_id_fkey" FOREIGN KEY (inherits_from_id) REFERENCES support_business_hours(id) ON DELETE SET NULL;
 ALTER TABLE public."support_business_hours" ADD CONSTRAINT "support_business_hours_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_canned_replies" ADD CONSTRAINT "fk_support_canned_replies_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
@@ -13271,104 +13179,104 @@ ALTER TABLE public."support_channels" ADD CONSTRAINT "fk_support_channels_tenant
 ALTER TABLE public."support_contact_notes" ADD CONSTRAINT "support_contact_notes_contact_id_fkey" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE CASCADE;
 ALTER TABLE public."support_contact_notes" ADD CONSTRAINT "support_contact_notes_author_staff_id_fkey" FOREIGN KEY (author_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."support_contact_notes" ADD CONSTRAINT "support_contact_notes_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."support_contact_orgs" ADD CONSTRAINT "support_contact_orgs_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."support_contact_orgs" ADD CONSTRAINT "support_contact_orgs_organization_id_fkey" FOREIGN KEY (organization_id) REFERENCES support_organizations(id) ON DELETE CASCADE;
 ALTER TABLE public."support_contact_orgs" ADD CONSTRAINT "support_contact_orgs_contact_id_fkey" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE CASCADE;
-ALTER TABLE public."support_contacts" ADD CONSTRAINT "fk_support_contacts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_contacts" ADD CONSTRAINT "fk_support_contacts_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."support_contact_orgs" ADD CONSTRAINT "support_contact_orgs_organization_id_fkey" FOREIGN KEY (organization_id) REFERENCES support_organizations(id) ON DELETE CASCADE;
+ALTER TABLE public."support_contact_orgs" ADD CONSTRAINT "support_contact_orgs_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_contacts" ADD CONSTRAINT "fk_support_contacts_merged_into_id" FOREIGN KEY (merged_into_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
-ALTER TABLE public."support_drafts" ADD CONSTRAINT "support_drafts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."support_contacts" ADD CONSTRAINT "fk_support_contacts_customer_id" FOREIGN KEY (customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
+ALTER TABLE public."support_contacts" ADD CONSTRAINT "fk_support_contacts_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_drafts" ADD CONSTRAINT "support_drafts_ticket_id_fkey" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE;
+ALTER TABLE public."support_drafts" ADD CONSTRAINT "support_drafts_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_drafts" ADD CONSTRAINT "support_drafts_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
 ALTER TABLE public."support_escalation_rules" ADD CONSTRAINT "fk_support_escalation_rules_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_holidays" ADD CONSTRAINT "support_holidays_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."support_holidays" ADD CONSTRAINT "support_holidays_business_hours_id_fkey" FOREIGN KEY (business_hours_id) REFERENCES support_business_hours(id) ON DELETE CASCADE;
 ALTER TABLE public."support_holidays" ADD CONSTRAINT "support_holidays_inherits_from_id_fkey" FOREIGN KEY (inherits_from_id) REFERENCES support_holidays(id) ON DELETE SET NULL;
+ALTER TABLE public."support_holidays" ADD CONSTRAINT "support_holidays_business_hours_id_fkey" FOREIGN KEY (business_hours_id) REFERENCES support_business_hours(id) ON DELETE CASCADE;
 ALTER TABLE public."support_macros" ADD CONSTRAINT "fk_support_macros_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_notification_prefs" ADD CONSTRAINT "support_notification_prefs_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_notification_prefs" ADD CONSTRAINT "support_notification_prefs_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
+ALTER TABLE public."support_notification_prefs" ADD CONSTRAINT "support_notification_prefs_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_notifications" ADD CONSTRAINT "support_notifications_ticket_fkey" FOREIGN KEY (tenant_id, ticket_id) REFERENCES support_tickets(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."support_notifications" ADD CONSTRAINT "support_notifications_recipient_fkey" FOREIGN KEY (recipient_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."support_organizations" ADD CONSTRAINT "fk_support_organizations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_queues" ADD CONSTRAINT "fk_support_queues_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_report_daily" ADD CONSTRAINT "support_report_daily_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_report_daily" ADD CONSTRAINT "support_report_daily_team_id_fkey" FOREIGN KEY (team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
-ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_target_team_id_fkey" FOREIGN KEY (target_team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
 ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_target_staff_id_fkey" FOREIGN KEY (target_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
+ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_target_team_id_fkey" FOREIGN KEY (target_team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
 ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_sla_policy_id_fkey" FOREIGN KEY (sla_policy_id) REFERENCES support_sla_policies(id) ON DELETE SET NULL;
 ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_inherits_from_id_fkey" FOREIGN KEY (inherits_from_id) REFERENCES support_routing_rules(id) ON DELETE SET NULL;
-ALTER TABLE public."support_routing_rules" ADD CONSTRAINT "support_routing_rules_target_staff_id_fkey" FOREIGN KEY (target_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."support_side_conversation_messages" ADD CONSTRAINT "support_side_conversation_messages_author_staff_id_fkey" FOREIGN KEY (author_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
-ALTER TABLE public."support_side_conversation_messages" ADD CONSTRAINT "support_side_conversation_messages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_side_conversation_messages" ADD CONSTRAINT "side_messages_conversation_fk" FOREIGN KEY (tenant_id, side_conversation_id) REFERENCES support_side_conversations(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."support_side_conversation_messages" ADD CONSTRAINT "support_side_conversation_messages_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_side_conversation_participants" ADD CONSTRAINT "support_side_conversation_participants_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_side_conversation_participants" ADD CONSTRAINT "support_side_conversation_participants_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
 ALTER TABLE public."support_side_conversation_participants" ADD CONSTRAINT "support_side_conversation_participants_added_by_staff_id_fkey" FOREIGN KEY (added_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
-ALTER TABLE public."support_side_conversation_participants" ADD CONSTRAINT "support_side_conversation_participants_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_side_conversation_participants" ADD CONSTRAINT "side_participants_conversation_fk" FOREIGN KEY (tenant_id, side_conversation_id) REFERENCES support_side_conversations(tenant_id, id) ON DELETE CASCADE;
-ALTER TABLE public."support_side_conversations" ADD CONSTRAINT "fk_support_side_conversations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_side_conversations" ADD CONSTRAINT "fk_support_side_conversations_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
-ALTER TABLE public."support_signatures" ADD CONSTRAINT "support_signatures_team_id_fkey" FOREIGN KEY (team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
+ALTER TABLE public."support_side_conversations" ADD CONSTRAINT "fk_support_side_conversations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_signatures" ADD CONSTRAINT "support_signatures_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
 ALTER TABLE public."support_signatures" ADD CONSTRAINT "support_signatures_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
+ALTER TABLE public."support_signatures" ADD CONSTRAINT "support_signatures_team_id_fkey" FOREIGN KEY (team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
 ALTER TABLE public."support_sla_policies" ADD CONSTRAINT "fk_support_sla_policies_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_staff_skills" ADD CONSTRAINT "support_staff_skills_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_staff_skills" ADD CONSTRAINT "support_staff_skills_staff_id_fkey" FOREIGN KEY (staff_id) REFERENCES crm_staff(id) ON DELETE CASCADE;
-ALTER TABLE public."support_team_members" ADD CONSTRAINT "fk_support_team_members_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_staff_skills" ADD CONSTRAINT "support_staff_skills_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."support_team_members" ADD CONSTRAINT "fk_support_team_members_team_id" FOREIGN KEY (team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
+ALTER TABLE public."support_team_members" ADD CONSTRAINT "fk_support_team_members_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_teams" ADD CONSTRAINT "fk_support_teams_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_templates" ADD CONSTRAINT "support_templates_inherits_from_id_fkey" FOREIGN KEY (inherits_from_id) REFERENCES support_templates(id) ON DELETE SET NULL;
 ALTER TABLE public."support_templates" ADD CONSTRAINT "support_templates_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_granted_by_staff_id_fkey" FOREIGN KEY (granted_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
-ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_grantee_tenant_id_fkey" FOREIGN KEY (grantee_tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_revoked_by_staff_id_fkey" FOREIGN KEY (revoked_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_ticket_id_fkey" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE;
-ALTER TABLE public."support_ticket_events" ADD CONSTRAINT "fk_support_ticket_events_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_grantee_tenant_id_fkey" FOREIGN KEY (grantee_tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_ticket_access_grants" ADD CONSTRAINT "support_ticket_access_grants_granted_by_staff_id_fkey" FOREIGN KEY (granted_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."support_ticket_events" ADD CONSTRAINT "fk_support_ticket_events_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
+ALTER TABLE public."support_ticket_events" ADD CONSTRAINT "fk_support_ticket_events_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_ticket_participants" ADD CONSTRAINT "fk_support_ticket_participants_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
-ALTER TABLE public."support_ticket_participants" ADD CONSTRAINT "fk_support_ticket_participants_contact_id" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE SET NULL;
 ALTER TABLE public."support_ticket_participants" ADD CONSTRAINT "fk_support_ticket_participants_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_ticket_participants" ADD CONSTRAINT "fk_support_ticket_participants_contact_id" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE SET NULL;
 ALTER TABLE public."support_ticket_relations" ADD CONSTRAINT "fk_support_ticket_relations_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_ticket_relations" ADD CONSTRAINT "fk_support_ticket_relations_ticket_id" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
+ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_assigned_team_id" FOREIGN KEY (assigned_team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
+ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_contact_id" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE SET NULL;
+ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_conversation_id" FOREIGN KEY (conversation_id) REFERENCES crm_conversations(id) ON DELETE SET NULL;
+ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_follow_up_of_id" FOREIGN KEY (follow_up_of_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_merged_into_id" FOREIGN KEY (merged_into_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
+ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_organization_id" FOREIGN KEY (organization_id) REFERENCES support_organizations(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_parent_ticket_id" FOREIGN KEY (parent_ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_problem_ticket_id" FOREIGN KEY (problem_ticket_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_product_id" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_requester_customer_id" FOREIGN KEY (requester_customer_id) REFERENCES crm_customers(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_restricted_team_id" FOREIGN KEY (restricted_team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
-ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_follow_up_of_id" FOREIGN KEY (follow_up_of_id) REFERENCES support_tickets(id) ON DELETE SET NULL;
-ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_conversation_id" FOREIGN KEY (conversation_id) REFERENCES crm_conversations(id) ON DELETE SET NULL;
-ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_contact_id" FOREIGN KEY (contact_id) REFERENCES support_contacts(id) ON DELETE SET NULL;
-ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_assigned_team_id" FOREIGN KEY (assigned_team_id) REFERENCES support_teams(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_sla_policy_id" FOREIGN KEY (sla_policy_id) REFERENCES support_sla_policies(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_subcategory_id" FOREIGN KEY (subcategory_id) REFERENCES support_categories(id) ON DELETE SET NULL;
 ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_tickets" ADD CONSTRAINT "fk_support_tickets_order_id" FOREIGN KEY (order_id) REFERENCES erp_orders(id) ON DELETE SET NULL;
-ALTER TABLE public."support_time_entries" ADD CONSTRAINT "support_time_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."support_time_entries" ADD CONSTRAINT "support_time_entries_ticket_fk" FOREIGN KEY (tenant_id, ticket_id) REFERENCES support_tickets(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."support_time_entries" ADD CONSTRAINT "support_time_entries_staff_fk" FOREIGN KEY (tenant_id, staff_id) REFERENCES crm_staff(tenant_id, id) ON DELETE RESTRICT;
-ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_time_entries" ADD CONSTRAINT "support_time_entries_ticket_fk" FOREIGN KEY (tenant_id, ticket_id) REFERENCES support_tickets(tenant_id, id) ON DELETE CASCADE;
+ALTER TABLE public."support_time_entries" ADD CONSTRAINT "support_time_entries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_job_id_fkey" FOREIGN KEY (job_id) REFERENCES support_jobs(id) ON DELETE SET NULL;
 ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_webhook_fk" FOREIGN KEY (tenant_id, webhook_id) REFERENCES support_webhooks_outbound(tenant_id, id) ON DELETE CASCADE;
 ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_ticket_id_fk" FOREIGN KEY (ticket_id) REFERENCES support_tickets(id);
-ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_job_id_fkey" FOREIGN KEY (job_id) REFERENCES support_jobs(id) ON DELETE SET NULL;
-ALTER TABLE public."support_webhooks_outbound" ADD CONSTRAINT "support_webhooks_outbound_created_by_staff_id_fkey" FOREIGN KEY (created_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
+ALTER TABLE public."support_webhook_deliveries" ADD CONSTRAINT "support_webhook_deliveries_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."support_webhooks_outbound" ADD CONSTRAINT "support_webhooks_outbound_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."support_webhooks_outbound" ADD CONSTRAINT "support_webhooks_outbound_created_by_staff_id_fkey" FOREIGN KEY (created_by_staff_id) REFERENCES crm_staff(id) ON DELETE SET NULL;
 ALTER TABLE public."sync_jobs" ADD CONSTRAINT "sync_jobs_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."tags" ADD CONSTRAINT "tags_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."taxes" ADD CONSTRAINT "taxes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
-ALTER TABLE public."taxonomy_nodes" ADD CONSTRAINT "taxonomy_nodes_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES taxonomy_nodes(id) ON DELETE RESTRICT;
-ALTER TABLE public."taxonomy_nodes" ADD CONSTRAINT "taxonomy_nodes_animal_id_fkey" FOREIGN KEY (animal_id) REFERENCES taxonomy_nodes(id);
 ALTER TABLE public."taxonomy_nodes" ADD CONSTRAINT "taxonomy_nodes_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."taxonomy_nodes" ADD CONSTRAINT "taxonomy_nodes_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES taxonomy_nodes(id);
+ALTER TABLE public."taxonomy_nodes" ADD CONSTRAINT "taxonomy_nodes_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES taxonomy_nodes(id) ON DELETE RESTRICT;
 ALTER TABLE public."tenant_locations" ADD CONSTRAINT "tenant_locations_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."tenant_memberships" ADD CONSTRAINT "tenant_memberships_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."tenant_memberships" ADD CONSTRAINT "tenant_memberships_invited_by_fkey" FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE public."tenant_memberships" ADD CONSTRAINT "tenant_memberships_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE public."tenant_memberships" ADD CONSTRAINT "tenant_memberships_mfa_reset_by_fkey" FOREIGN KEY (mfa_reset_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public."tenant_memberships" ADD CONSTRAINT "tenant_memberships_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE public."tenant_stripe_accounts" ADD CONSTRAINT "tenant_stripe_accounts_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."tenant_wordpress_connections" ADD CONSTRAINT "tenant_wordpress_connections_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."testimonials" ADD CONSTRAINT "testimonials_tenant_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-ALTER TABLE public."transaction_tags" ADD CONSTRAINT "transaction_tags_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE;
 ALTER TABLE public."transaction_tags" ADD CONSTRAINT "transaction_tags_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
+ALTER TABLE public."transaction_tags" ADD CONSTRAINT "transaction_tags_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE;
 ALTER TABLE public."user_notifications" ADD CONSTRAINT "user_notifications_tenant_id_fk" FOREIGN KEY (tenant_id) REFERENCES tenants(id);
 ALTER TABLE public."user_notifications" ADD CONSTRAINT "user_notifications_user_id_fk" FOREIGN KEY (user_id) REFERENCES auth.users(id);
 ALTER TABLE public."user_session_tabs" ADD CONSTRAINT "user_session_tabs_session_id_fkey" FOREIGN KEY (session_id) REFERENCES user_workspace_sessions(id) ON DELETE CASCADE;
@@ -13380,11 +13288,11 @@ ALTER TABLE public."variant_fulfillment_routes" ADD CONSTRAINT "variant_fulfillm
 ALTER TABLE public."variant_fulfillment_routes" ADD CONSTRAINT "variant_fulfillment_routes_product_variant_id_tenant_id_fkey" FOREIGN KEY (product_variant_id, tenant_id) REFERENCES product_variants(id, tenant_id) ON DELETE CASCADE;
 ALTER TABLE public."variant_fulfillment_routes" ADD CONSTRAINT "variant_fulfillment_routes_supplier_catalog_variant_id_fkey" FOREIGN KEY (supplier_catalog_variant_id) REFERENCES supplier_catalog_variants(id) ON DELETE CASCADE;
 ALTER TABLE public."variant_fulfillment_routes" ADD CONSTRAINT "variant_fulfillment_routes_supplier_id_fkey" FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE;
-ALTER TABLE public."vendor_invoice_lines" ADD CONSTRAINT "vendor_invoice_lines_po_line_id_fkey" FOREIGN KEY (po_line_id) REFERENCES purchase_order_lines(id);
 ALTER TABLE public."vendor_invoice_lines" ADD CONSTRAINT "vendor_invoice_lines_vendor_invoice_id_fkey" FOREIGN KEY (vendor_invoice_id) REFERENCES vendor_invoices(id) ON DELETE CASCADE;
+ALTER TABLE public."vendor_invoice_lines" ADD CONSTRAINT "vendor_invoice_lines_po_line_id_fkey" FOREIGN KEY (po_line_id) REFERENCES purchase_order_lines(id);
+ALTER TABLE public."vendor_invoices" ADD CONSTRAINT "vendor_invoices_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES vendors(id);
 ALTER TABLE public."vendor_invoices" ADD CONSTRAINT "vendor_invoices_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."vendor_invoices" ADD CONSTRAINT "vendor_invoices_purchase_order_id_fkey" FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id);
-ALTER TABLE public."vendor_invoices" ADD CONSTRAINT "vendor_invoices_vendor_id_fkey" FOREIGN KEY (vendor_id) REFERENCES vendors(id);
 ALTER TABLE public."vendors" ADD CONSTRAINT "vendors_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 ALTER TABLE public."verification_tasks" ADD CONSTRAINT "fk_verification_tasks_tenant_id" FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE;
 
@@ -13678,7 +13586,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_122b6bdc79053da4 ON public.commerce_deposi
 CREATE INDEX IF NOT EXISTS idx_fk_pub_1280113497a54224 ON public.erp_return_refunds USING btree (tenant_id, rma_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_12e183b565166ed5 ON public.acct_intercompany_transactions USING btree (tenant_id, from_journal_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_12ee4bf5d7bc3d0a ON public.commerce_gift_cards USING btree (converted_store_credit_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_130628df42b34e66 ON public.crm_waitlist USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_130628df42b34e66 ON public.crm_waitlist USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_1317477fb272fd4e ON public.crm_document_versions USING btree (tenant_id, uploaded_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_13266b8fb02aeec5 ON public.commerce_deposits USING btree (tenant_id, appointment_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_133e4031cb874a85 ON public.commerce_deposits USING btree (tenant_id, customer_id);
@@ -13743,7 +13651,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_2d58077aed63e79c ON public.recurring_invoi
 CREATE INDEX IF NOT EXISTS idx_fk_pub_2dac590aa3b3660c ON public.erp_goods_receipt_lines USING btree (tenant_id, purchase_order_line_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_2dff9d2ba5385454 ON public.portal_magic_links USING btree (tenant_id, appointment_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_2e4fe2edd2f8f421 ON public.sales_orders USING btree (customer_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_2f188317bc48056c ON public.commerce_sales USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_2f188317bc48056c ON public.commerce_sales USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_2f2888b896eb76bd ON public.crm_service_location_availability USING btree (tenant_id, service_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_300c3ff33571df3f ON public.erp_inventory_count_sessions USING btree (tenant_id, warehouse_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_30b8089cc3c40076 ON public.crm_needs_attention USING btree (tenant_id, resolved_by);
@@ -13757,7 +13665,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_3333159f75aad2e6 ON public.receipt_items U
 CREATE INDEX IF NOT EXISTS idx_fk_pub_335daf4f48eb4b27 ON public.estimates USING btree (converted_invoice_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_33dde1ff2e467676 ON public.commerce_posting_events USING btree (tenant_id, journal_entry_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_344d1fb8fb656ce4 ON public.commerce_coupons USING btree (tenant_id, customer_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_346a078d6dfa35a1 ON public.crm_needs_attention USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_346a078d6dfa35a1 ON public.crm_needs_attention USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_34ded676695ae009 ON public.commerce_customer_accounts USING btree (tenant_id, price_list_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_35658f7b61c97f51 ON public.crm_permanent_alerts USING btree (tenant_id, customer_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_35bfb2ade95068f5 ON public.crm_shift_templates USING btree (location_id);
@@ -13823,7 +13731,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_4f0e3abe15ef9b5d ON public.commerce_cart_l
 CREATE INDEX IF NOT EXISTS idx_fk_pub_4f188d5261a6828a ON public.bank_transactions USING btree (matched_account_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_4fb1a5aadbd6772a ON public.crm_commission_entries USING btree (service_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_4fc23746223428bf ON public.purchase_orders USING btree (currency);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_4fe013979f091b04 ON public.commerce_sale_lines USING btree (pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_4fe013979f091b04 ON public.commerce_sale_lines USING btree (dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_504fb70df66245b0 ON public.sales_order_items USING btree (inventory_item_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_50e43403e16b550a ON public.cms_gallery_items USING btree (staff_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_50eee81a1e582b8f ON public.platform_quick_links USING btree (created_by);
@@ -13839,7 +13747,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_545797dbd269c314 ON public.acct_payroll_ru
 CREATE INDEX IF NOT EXISTS idx_fk_pub_54838b9a5069dff0 ON public.customer_statements USING btree (customer_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_54a73b0cdbc0341c ON public.erp_package_items USING btree (tenant_id, fulfillment_line_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_54ab8835efa1ea82 ON public.commerce_sale_taxes USING btree (tax_code_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_558bbdad6f820a2b ON public.crm_staff_incident_reports USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_558bbdad6f820a2b ON public.crm_staff_incident_reports USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_55ac10879fceb2f2 ON public.commerce_checkout_sessions USING btree (tenant_id, cart_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_56ab643aa1217ff7 ON public.erp_tracking_events USING btree (tenant_id, shipment_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_575394c07a91269b ON public.bill_items USING btree (inventory_item_id);
@@ -13928,8 +13836,8 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_81477bcf406de014 ON public.commerce_subscr
 CREATE INDEX IF NOT EXISTS idx_fk_pub_81665ecb7475e768 ON public.crm_automation_workflows USING btree (tenant_id, created_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_84c848fdc49cd123 ON public.acct_account_dimension_rules USING btree (tenant_id, dimension_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_853cb646aee1be20 ON public.crm_service_location_availability USING btree (tenant_id, location_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_8548dc18ad37a06f ON public.crm_product_recommendations USING btree (pet_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_861e90e92745ba72 ON public.crm_waitlist USING btree (tenant_id, preferred_groomer_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_8548dc18ad37a06f ON public.crm_product_recommendations USING btree (dependent_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_861e90e92745ba72 ON public.crm_waitlist USING btree (tenant_id, preferred_staff_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8678c9493b094467 ON public.commerce_payments USING btree (tenant_id, payment_method_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_86838fa13dc3fb5c ON public.receipts USING btree (revenue_account_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_86a147dfaaf87733 ON public.erp_goods_receipt_lines USING btree (tenant_id, lot_id);
@@ -13943,7 +13851,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_8ab049734fc3e4e3 ON public.crm_staff_avail
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8b4814aba20ee950 ON public.erp_pick_waves USING btree (created_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8c2b1aafa41fc3b1 ON public.journal_lines USING btree (tax_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8c44a1390fa5c80d ON public.crm_message_templates USING btree (tenant_id, created_by);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_8c4be8f845580134 ON public.crm_permanent_alerts USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_8c4be8f845580134 ON public.crm_permanent_alerts USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8d546a3a38d820a3 ON public.crm_activity USING btree (tenant_id, staff_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8dfb95ea764b2c2b ON public.erp_inventory_count_lines USING btree (tenant_id, location_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_8e305bb6ca80f9d2 ON public.commerce_customer_addresses USING btree (tenant_id, customer_id);
@@ -13955,7 +13863,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_926205ec9f338b64 ON public.commerce_batch_
 CREATE INDEX IF NOT EXISTS idx_fk_pub_92717acccdd3374f ON public.commerce_audit_log USING btree (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_92f315e93610bc1b ON public.commerce_sales USING btree (tenant_id, cart_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_934b38a5126902d8 ON public.locations USING btree (tenant_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_93584d6c4f5fbd98 ON public.commerce_subscriptions USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_93584d6c4f5fbd98 ON public.commerce_subscriptions USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_93bf89f8c7469180 ON public.crm_customer_behavior USING btree (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_953c2dc5cf5d6a28 ON public.acct_ap_purchase_orders USING btree (currency);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_95a88e0abeabc347 ON public.erp_inventory_cost_layers USING btree (tenant_id, warehouse_id);
@@ -13976,7 +13884,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_9bef4c952672e619 ON public.commerce_custom
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9e06d934cb239b57 ON public.commerce_payment_allocations USING btree (sale_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9ea898831ea6c708 ON public.bank_transactions USING btree (matched_journal_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9eeb86018e3d9dce ON public.acct_recurring_journals USING btree (tenant_id, book_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_9f2b04387cc84e2a ON public.commerce_carts USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_9f2b04387cc84e2a ON public.commerce_carts USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9fa86579cd5439f4 ON public.acct_fx_revaluation_runs USING btree (tenant_id, journal_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9fb4451d582dc91b ON public.erp_vendor_items USING btree (tenant_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_9fc4bfea1b681b74 ON public.commerce_payments USING btree (branch_id);
@@ -14004,14 +13912,14 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_a96db645e9bf3d13 ON public.commerce_branch
 CREATE INDEX IF NOT EXISTS idx_fk_pub_a96f379f78ea6280 ON public.commerce_shipping_labels USING btree (tenant_id, shipment_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_aa267bb005b7804a ON public.portal_customer_accounts USING btree (tenant_id, invited_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_abcf660b1c14078d ON public.acct_lease_payments USING btree (lease_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_abe5f0aa3d6d1967 ON public.commerce_deposits USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_abe5f0aa3d6d1967 ON public.commerce_deposits USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_acc67f2aa7439a1b ON public.erp_inventory_transfers USING btree (created_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_adb69883a60a4154 ON public.checkouts USING btree (currency);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_ae042d2f07dab9f3 ON public.erp_pick_waves USING btree (tenant_id, warehouse_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_ae51cc46caa90199 ON public.acct_fx_revaluation_runs USING btree (tenant_id, book_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_aee7c6c8caaf2a84 ON public.crm_lead_activities USING btree (tenant_id, lead_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_af167181eb5616c2 ON public.crm_pricing_rules USING btree (service_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_af8b47796de3aef1 ON public.cms_gallery_items USING btree (pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_af8b47796de3aef1 ON public.cms_gallery_items USING btree (dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_b0f60c742c772914 ON public.erp_return_inspections USING btree (tenant_id, rma_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_b0fa137122811c15 ON public.crm_staff_training_records USING btree (tenant_id, staff_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_b15d0954732ef4e8 ON public.crm_activity USING btree (tenant_id, customer_id);
@@ -14115,7 +14023,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_df6127c26550f708 ON public.crm_merge_log U
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e08e17c324494586 ON public.commerce_posting_events USING btree (tenant_id, journal_batch_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e0e213bc8ecd05b1 ON public.tenant_memberships USING btree (invited_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e0ed0473fe0c0f12 ON public.commerce_channel_products USING btree (tenant_id, channel_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_e0f79367d31f3d84 ON public.crm_activity USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_e0f79367d31f3d84 ON public.crm_activity USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e126b688070670a7 ON public.erp_pick_task_lines USING btree (tenant_id, fulfillment_line_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e190ae1942898798 ON public.platform_vendor_identity_links USING btree (tenant_id, erp_vendor_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e1ce1d0e2d69174f ON public.receipts USING btree (currency);
@@ -14133,7 +14041,7 @@ CREATE INDEX IF NOT EXISTS idx_fk_pub_e66680ac0ce625be ON public.acct_reconcilia
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e77b48b858b392a5 ON public.commerce_sale_lines USING btree (sku_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e7ada80dded3bc2e ON public.crm_service_package_items USING btree (package_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e830a07ca4120633 ON public.commerce_fulfillment_events USING btree (tenant_id, fulfillment_id);
-CREATE INDEX IF NOT EXISTS idx_fk_pub_e920bd25284c6182 ON public.crm_automation_enrollments USING btree (tenant_id, pet_id);
+CREATE INDEX IF NOT EXISTS idx_fk_pub_e920bd25284c6182 ON public.crm_automation_enrollments USING btree (tenant_id, dependent_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e951c92ea24e6fb6 ON public.acct_payroll_tax_forms USING btree (filed_by);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_e9ca5adc6b5fabde ON public.receipt_items USING btree (product_id);
 CREATE INDEX IF NOT EXISTS idx_fk_pub_ea406d9c96497b3c ON public.acct_bank_statements USING btree (tenant_id, bank_account_id);
@@ -14346,7 +14254,7 @@ CREATE INDEX IF NOT EXISTS ix_po_brand_status ON public.purchase_orders USING bt
 CREATE INDEX IF NOT EXISTS ix_pol_node ON public.purchase_order_lines USING btree (node_id);
 CREATE INDEX IF NOT EXISTS ix_product_nodes_node ON public.product_nodes USING btree (node_id);
 CREATE INDEX IF NOT EXISTS ix_related_target ON public.related_search_pages USING btree (target_node_id);
-CREATE INDEX IF NOT EXISTS ix_taxonomy_animal ON public.taxonomy_nodes USING btree (animal_id);
+CREATE INDEX IF NOT EXISTS ix_taxonomy_animal ON public.taxonomy_nodes USING btree (subject_id);
 CREATE INDEX IF NOT EXISTS ix_taxonomy_parent ON public.taxonomy_nodes USING btree (parent_id, sort_order);
 CREATE INDEX IF NOT EXISTS ix_taxonomy_path ON public.taxonomy_nodes USING btree (tenant_id, path text_pattern_ops);
 CREATE INDEX IF NOT EXISTS je_source_idx ON public.journal_entries USING btree (source, source_id);
@@ -14575,5879 +14483,3 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_taxonomy_sibling_slug ON public.taxonomy_no
 
 -- Views
 
--- Functions
-CREATE OR REPLACE FUNCTION public.acct_audit_row_change()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-BEGIN
-    IF TG_OP='INSERT' THEN INSERT INTO acct_audit_log(tenant_id,actor_user_id,action,table_name,record_id,after_data) VALUES(NEW.tenant_id,auth.uid(),TG_OP,TG_TABLE_NAME,TO_JSONB(NEW)->>'id',TO_JSONB(NEW)); RETURN NEW;
-    ELSIF TG_OP='UPDATE' THEN INSERT INTO acct_audit_log(tenant_id,actor_user_id,action,table_name,record_id,before_data,after_data) VALUES(COALESCE(NEW.tenant_id,OLD.tenant_id),auth.uid(),TG_OP,TG_TABLE_NAME,TO_JSONB(NEW)->>'id',TO_JSONB(OLD),TO_JSONB(NEW)); RETURN NEW;
-    ELSE INSERT INTO acct_audit_log(tenant_id,actor_user_id,action,table_name,record_id,before_data) VALUES(OLD.tenant_id,auth.uid(),TG_OP,TG_TABLE_NAME,TO_JSONB(OLD)->>'id',TO_JSONB(OLD)); RETURN OLD; END IF;
-END; $function$;
-CREATE OR REPLACE FUNCTION public.acct_block_posted_mutation()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-BEGIN
-    IF TG_TABLE_NAME='acct_journal_entries' AND OLD.status IN ('posted','reversed') THEN
-        IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Posted journal entries cannot be deleted'; END IF;
-        IF TG_OP='UPDATE' AND (NEW.tenant_id <> OLD.tenant_id OR NEW.book_id <> OLD.book_id OR NEW.period_id <> OLD.period_id OR NEW.entry_date <> OLD.entry_date OR NEW.currency <> OLD.currency OR NEW.status <> OLD.status) THEN RAISE EXCEPTION 'Posted journal structure is immutable; use a reversal'; END IF;
-    END IF;
-    IF TG_TABLE_NAME='acct_journal_lines' THEN
-        IF EXISTS(SELECT 1 FROM acct_journal_entries e WHERE e.id=OLD.journal_entry_id AND e.status IN ('posted','reversed')) THEN RAISE EXCEPTION 'Posted journal lines are immutable; use a reversal'; END IF;
-    END IF;
-    RETURN COALESCE(NEW,OLD);
-END; $function$;
-CREATE OR REPLACE FUNCTION public.acct_is_tenant_member(p_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ SELECT platform_is_tenant_member(p_tenant_id); $function$;
-CREATE OR REPLACE FUNCTION public.acct_post_journal(p_tenant_id uuid, p_book_id uuid, p_period_id uuid, p_entry_date date, p_currency character, p_lines jsonb, p_source acct_source_type DEFAULT 'manual'::acct_source_type, p_source_id text DEFAULT NULL::text, p_reference text DEFAULT NULL::text, p_memo text DEFAULT NULL::text, p_idempotency_key text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE v_batch uuid; v_entry uuid; v_entity uuid; v_line jsonb; v_line_no int := 0; v_debit numeric(24,6) := 0; v_credit numeric(24,6) := 0; v_existing uuid;
-BEGIN
-    IF NOT acct_is_tenant_member(p_tenant_id) THEN RAISE EXCEPTION 'Tenant access denied'; END IF;
-    IF p_idempotency_key IS NOT NULL THEN
-        SELECT id INTO v_existing FROM acct_journal_batches WHERE tenant_id=p_tenant_id AND idempotency_key=p_idempotency_key;
-        IF v_existing IS NOT NULL THEN SELECT id INTO v_entry FROM acct_journal_entries WHERE batch_id=v_existing ORDER BY created_at LIMIT 1; RETURN v_entry; END IF;
-    END IF;
-    SELECT entity_id INTO v_entity FROM acct_books WHERE id=p_book_id AND tenant_id=p_tenant_id;
-    IF v_entity IS NULL THEN RAISE EXCEPTION 'Book not found or not owned by tenant'; END IF;
-    INSERT INTO acct_journal_batches(tenant_id,entity_id,book_id,batch_no,source,status,description,idempotency_key,created_by) VALUES(p_tenant_id,v_entity,p_book_id,'B-'||TO_CHAR(CLOCK_TIMESTAMP(),'YYYYMMDDHH24MISSMS'),p_source,'approved',p_memo,p_idempotency_key,auth.uid()) RETURNING id INTO v_batch;
-    INSERT INTO acct_journal_entries(tenant_id,entity_id,book_id,batch_id,period_id,entry_date,posting_date,source,source_id,reference,memo,currency,status,created_by) VALUES(p_tenant_id,v_entity,p_book_id,v_batch,p_period_id,p_entry_date,p_entry_date,p_source,p_source_id,p_reference,p_memo,p_currency,'approved',auth.uid()) RETURNING id INTO v_entry;
-    FOR v_line IN SELECT * FROM jsonb_array_elements(p_lines) LOOP
-        v_line_no := v_line_no + 1;
-        INSERT INTO acct_journal_lines(tenant_id,entity_id,journal_entry_id,line_no,account_id,description,debit,credit,transaction_currency,transaction_debit,transaction_credit,exchange_rate,customer_id,vendor_id,employee_id,project_id,department_id,location_id,tax_code_id,source_line_id,dimensions) VALUES(p_tenant_id,v_entity,v_entry,v_line_no,(v_line->>'account_id')::uuid,v_line->>'description',COALESCE((v_line->>'debit')::numeric,0),COALESCE((v_line->>'credit')::numeric,0),COALESCE(v_line->>'transaction_currency',p_currency),COALESCE((v_line->>'transaction_debit')::numeric,(v_line->>'debit')::numeric,0),COALESCE((v_line->>'transaction_credit')::numeric,(v_line->>'credit')::numeric,0),COALESCE((v_line->>'exchange_rate')::numeric,1),v_line->>'customer_id',v_line->>'vendor_id',v_line->>'employee_id',v_line->>'project_id',v_line->>'department_id',v_line->>'location_id',NULLIF(v_line->>'tax_code_id','')::uuid,v_line->>'source_line_id',COALESCE(v_line->'dimensions','{}'));
-        v_debit := v_debit + COALESCE((v_line->>'debit')::numeric,0);
-        v_credit := v_credit + COALESCE((v_line->>'credit')::numeric,0);
-    END LOOP;
-    IF v_debit <> v_credit OR v_debit <= 0 THEN RAISE EXCEPTION 'Journal not balanced: debit %, credit %',v_debit,v_credit; END IF;
-    PERFORM acct_validate_journal_entry(v_entry);
-    UPDATE acct_journal_batches SET status='posted',posted_by=auth.uid(),posted_at=now() WHERE id=v_batch;
-    RETURN v_entry;
-END; $function$;
-CREATE OR REPLACE FUNCTION public.acct_reverse_journal(p_journal_id uuid, p_reversal_date date, p_memo text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE v_old acct_journal_entries%rowtype; v_period uuid; v_lines jsonb := '[]'::jsonb; r record; v_new uuid;
-BEGIN
-    SELECT * INTO v_old FROM acct_journal_entries WHERE id=p_journal_id;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Journal not found'; END IF;
-    IF v_old.status <> 'posted' THEN RAISE EXCEPTION 'Only posted journals can be reversed'; END IF;
-    SELECT id INTO v_period FROM acct_periods WHERE book_id=v_old.book_id AND p_reversal_date BETWEEN start_date AND end_date AND status IN ('open','soft_closed') LIMIT 1;
-    IF v_period IS NULL THEN RAISE EXCEPTION 'No open accounting period for reversal date'; END IF;
-    FOR r IN SELECT * FROM acct_journal_lines WHERE journal_entry_id=p_journal_id ORDER BY line_no LOOP
-        v_lines := v_lines || jsonb_build_array(jsonb_build_object('account_id',r.account_id,'description',COALESCE(p_memo,'Reversal')||': '||COALESCE(r.description,''),'debit',r.credit,'credit',r.debit,'transaction_currency',r.transaction_currency,'transaction_debit',r.transaction_credit,'transaction_credit',r.transaction_debit,'exchange_rate',r.exchange_rate,'customer_id',r.customer_id,'vendor_id',r.vendor_id,'dimensions',r.dimensions));
-    END LOOP;
-    SELECT jsonb_agg(x) INTO v_lines FROM jsonb_array_elements(v_lines) a, LATERAL jsonb_array_elements(a.value) x;
-    v_new := acct_post_journal(v_old.tenant_id,v_old.book_id,v_period,p_reversal_date,v_old.currency,v_lines,'manual',v_old.id::text,'REV-'||v_old.entry_no,COALESCE(p_memo,'Reversal of '||v_old.entry_no));
-    UPDATE acct_journal_entries SET reversal_of_id=p_journal_id WHERE id=v_new;
-    UPDATE acct_journal_entries SET status='reversed' WHERE id=p_journal_id;
-    RETURN v_new;
-END; $function$;
-CREATE OR REPLACE FUNCTION public.acct_set_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ BEGIN NEW.updated_at = now(); RETURN NEW; END; $function$;
-CREATE OR REPLACE FUNCTION public.acct_validate_journal_entry(p_journal_id uuid)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE v_debit numeric(24,6); v_credit numeric(24,6); v_count integer; v_status acct_posting_status;
-BEGIN
-    SELECT status INTO v_status FROM acct_journal_entries WHERE id=p_journal_id FOR UPDATE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Journal entry % not found', p_journal_id; END IF;
-    IF v_status <> 'draft' AND v_status <> 'approved' THEN RAISE EXCEPTION 'Journal entry % cannot be posted from status %', p_journal_id, v_status; END IF;
-    SELECT COUNT(*), COALESCE(SUM(debit),0), COALESCE(SUM(credit),0) INTO v_count,v_debit,v_credit FROM acct_journal_lines WHERE journal_entry_id=p_journal_id;
-    IF v_count < 2 THEN RAISE EXCEPTION 'A journal entry requires at least two lines'; END IF;
-    IF v_debit <= 0 OR v_credit <= 0 OR v_debit <> v_credit THEN RAISE EXCEPTION 'Journal % is not balanced: debit %, credit %', p_journal_id,v_debit,v_credit; END IF;
-    UPDATE acct_journal_entries SET total_debit=v_debit,total_credit=v_credit,status='posted',posted_by=auth.uid(),posted_at=now() WHERE id=p_journal_id;
-END; $function$;
-CREATE OR REPLACE FUNCTION public.ai_intent_events_no_mutation()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  RAISE EXCEPTION 'ai_intent_events is append-only: % is not permitted', TG_OP;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.apply_salon_favorite_rules()
- RETURNS integer
- LANGUAGE plpgsql
-AS $function$
-DECLARE affected int;
-BEGIN
-  UPDATE products p SET is_salon_favorite = true
-  WHERE p.is_salon_favorite = false
-    AND (
-      (p.brand ILIKE 'big barker' AND COALESCE((SELECT min(v.price) FROM product_variants v WHERE v.product_id = p.id), 0) >= 100)
-      OR (p.brand ILIKE 'warren london' AND COALESCE((SELECT min(v.price) FROM product_variants v WHERE v.product_id = p.id), 0) >= 40)
-      OR (p.brand ILIKE 'earthbath' AND COALESCE((SELECT min(v.price) FROM product_variants v WHERE v.product_id = p.id), 0) >= 40)
-      OR (p.brand ILIKE '%sheri%' AND COALESCE((SELECT min(v.price) FROM product_variants v WHERE v.product_id = p.id), 0) >= 50)
-    );
-  GET DIAGNOSTICS affected = ROW_COUNT;
-  RETURN affected;
-END $function$;
-CREATE OR REPLACE FUNCTION public.apply_stock_movement(p_tenant_id uuid, p_inventory_item_id text, p_date date, p_type text, p_quantity numeric, p_unit_cost numeric DEFAULT 0, p_source text DEFAULT 'manual'::text, p_source_id text DEFAULT NULL::text, p_reference text DEFAULT NULL::text, p_notes text DEFAULT NULL::text)
- RETURNS text
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_id           text;
-  v_item         inventory_items%rowtype;
-  v_new_qty      numeric(18,4);
-  v_new_cost     numeric(18,4);
-  v_total_cost   numeric(18,4);
-begin
-  select * into v_item from inventory_items
-   where id = p_inventory_item_id and tenant_id = p_tenant_id;
-  if not found then raise exception 'Inventory item not found'; end if;
-  v_new_qty := v_item.quantity_on_hand + p_quantity;
-  if v_new_qty < 0 then
-    raise exception 'Insufficient stock for item % (current: %, requested: %)',
-      v_item.sku, v_item.quantity_on_hand, abs(p_quantity);
-  end if;
-  if p_quantity > 0 and p_unit_cost > 0 then
-    v_total_cost := (v_item.quantity_on_hand * coalesce(v_item.unit_cost, 0)) + (p_quantity * p_unit_cost);
-    v_new_cost := case when v_new_qty > 0 then v_total_cost / v_new_qty else 0 end;
-  else
-    v_new_cost := coalesce(v_item.unit_cost, 0);
-  end if;
-  insert into inventory_transactions (
-    tenant_id, inventory_item_id, transaction_type, quantity, unit_cost,
-    reason, reference_number, notes, performed_by
-  ) values (
-    p_tenant_id, p_inventory_item_id, p_type, p_quantity, p_unit_cost,
-    p_source, p_reference, p_notes, auth.uid()::text
-  )
-  returning id into v_id;
-  update inventory_items
-     set quantity_on_hand = v_new_qty,
-         unit_cost = v_new_cost,
-         updated_at = now()
-   where id = p_inventory_item_id;
-  return v_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.assign_lms_role(p_tenant_id uuid, p_user_id uuid, p_role text, p_assigned_by uuid DEFAULT NULL::uuid, p_expires_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_metadata jsonb DEFAULT '{}'::jsonb)
- RETURNS TABLE(assignment_id uuid, role_id uuid, role text, status text, is_active boolean, assigned_at timestamp with time zone, expires_at timestamp with time zone)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE
-  v_role_id        uuid;
-  v_assignment_id  uuid;
-  v_now            timestamptz := now();
-BEGIN
-  IF p_role NOT IN (
-        'learner', 'instructor', 'support_navigator',
-        'org_admin', 'platform_admin'
-      ) THEN
-    RAISE EXCEPTION 'invalid_lms_role: %', p_role
-      USING ERRCODE = 'check_violation',
-            DETAIL = 'allowed: learner, instructor, support_navigator, org_admin, platform_admin';
-  END IF;
-
-  INSERT INTO lms.lms_roles AS lr
-        (tenant_id, user_id, role, status, assigned_by, assigned_at, expires_at, metadata)
-  VALUES (p_tenant_id, p_user_id, p_role, 'active', p_assigned_by, v_now, p_expires_at, p_metadata)
-  ON CONFLICT ON CONSTRAINT ux_lms_roles_tenant_user_role DO UPDATE
-     SET status        = 'active',
-         assigned_by   = EXCLUDED.assigned_by,
-         assigned_at   = v_now,
-         expires_at    = EXCLUDED.expires_at,
-         revoked_at    = NULL,
-         revoke_reason = NULL,
-         metadata      = lr.metadata || EXCLUDED.metadata,
-         updated_at    = v_now
-  RETURNING lr.id INTO v_role_id;
-
-  UPDATE lms.lms_role_assignments AS lra
-     SET is_active     = false,
-         revoked_at    = v_now,
-         revoked_by    = p_assigned_by,
-         revoke_reason = 'superseded by new assignment',
-         updated_at    = v_now
-   WHERE lra.user_id   = p_user_id
-     AND lra.tenant_id = p_tenant_id
-     AND lra.role_id   = v_role_id
-     AND lra.is_active = true;
-
-  INSERT INTO lms.lms_role_assignments
-        (tenant_id, user_id, role_id, scope_type, assigned_by, assigned_at, expires_at, is_active, metadata)
-  VALUES (p_tenant_id, p_user_id, v_role_id, 'tenant', p_assigned_by, v_now, p_expires_at, true, p_metadata)
-  RETURNING id INTO v_assignment_id;
-
-  RETURN QUERY
-    SELECT a.id        AS assignment_id,
-           v_role_id   AS role_id,
-           p_role      AS role,
-           r.status    AS status,
-           a.is_active AS is_active,
-           a.assigned_at,
-           a.expires_at
-      FROM lms.lms_role_assignments a
-      JOIN lms.lms_roles r ON r.id = v_role_id
-     WHERE a.id = v_assignment_id;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.audit_portal_account_links()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_catalog'
-AS $function$
-BEGIN
-    INSERT INTO public.crm_audit_log (
-        tenant_id, actor_user_id, entity_type, entity_id, action, after_data, occurred_at
-    ) VALUES (
-        COALESCE(NEW.tenant_id, '00000000-0000-0000-0000-000000000001'::uuid),
-        NULL,
-        'portal_account_link',
-        NEW.id,
-        TG_OP,
-        jsonb_build_object(
-            'provider',            NEW.provider,
-            'provider_sub',        NEW.provider_sub,
-            'email',               NEW.email,
-            'linked_entity_type',  NEW.entity_type,
-            'linked_entity_id',    NEW.entity_id,
-            'tenant_id',           NEW.tenant_id,
-            'display_name',        NEW.display_name
-        ),
-        NOW()
-    );
-    RETURN NEW;
-EXCEPTION WHEN OTHERS THEN
-    RETURN NEW; -- best-effort: never block sign-in on audit failure
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.brand_supply_ok(p_brand uuid, p_node uuid DEFAULT NULL::uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE
-AS $function$ SELECT brand_supply_source(p_brand, p_node) IS NOT NULL; $function$;
-CREATE OR REPLACE FUNCTION public.brand_supply_source(p_brand uuid, p_node uuid DEFAULT NULL::uuid)
- RETURNS text
- LANGUAGE plpgsql
- STABLE
-AS $function$
-DECLARE v_path TEXT;
-BEGIN
-  IF p_node IS NOT NULL THEN
-    SELECT path INTO v_path FROM taxonomy_nodes WHERE id = p_node;
-  END IF;
-
-  IF EXISTS (SELECT 1
-               FROM purchase_orders po
-               JOIN purchase_order_lines l ON l.purchase_order_id = po.id
-               JOIN taxonomy_nodes ln ON ln.id = l.node_id
-              WHERE po.brand_id = p_brand
-                AND po.status IN ('approved','partially_received','received','closed')
-                AND (v_path IS NULL OR paths_related(ln.path, v_path))) THEN
-    RETURN 'purchase_order';
-  END IF;
-
-  IF EXISTS (SELECT 1
-               FROM seller_brand_authorizations a
-               JOIN sellers s ON s.id = a.seller_id
-              WHERE a.brand_id = p_brand AND a.status = 'approved'
-                AND s.status = 'approved' AND s.seller_type = 'marketplace'
-                AND (a.valid_until IS NULL OR a.valid_until >= current_date)
-                AND (v_path IS NULL OR NOT EXISTS (
-                      SELECT 1 FROM taxonomy_nodes g
-                       WHERE g.tenant_id = s.tenant_id AND g.is_gated
-                         AND (v_path = g.path OR v_path LIKE g.path || '/%')
-                         AND NOT EXISTS (SELECT 1 FROM seller_category_approvals ca
-                                          WHERE ca.seller_id = s.id AND ca.node_id = g.id
-                                            AND ca.status = 'approved')))) THEN
-    RETURN 'seller_authorization';
-  END IF;
-
-  RETURN NULL;
-END $function$;
-CREATE OR REPLACE FUNCTION public.cms_set_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$ BEGIN NEW.updated_at = now(); RETURN NEW; END; $function$;
-CREATE OR REPLACE FUNCTION public.commerce_has_tenant_access(p_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ SELECT platform_is_tenant_member(p_tenant_id); $function$;
-CREATE OR REPLACE FUNCTION public.convert_purchase_order_to_bill(p_tenant_id uuid, p_po_id uuid)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_po        purchase_orders%rowtype;
-  v_bill_id   uuid;
-  v_bill_num  text;
-  v_items     jsonb := '[]'::jsonb;
-  v_item      purchase_order_items%rowtype;
-begin
-  select * into v_po from purchase_orders where id = p_po_id and tenant_id = p_tenant_id;
-  if not found then raise exception 'Purchase order not found'; end if;
-  if v_po.converted_bill_id is not null then
-    return v_po.converted_bill_id;
-  end if;
-
-  v_bill_num := replace(v_po.number, 'PO-', 'BILL-');
-
-  for v_item in select * from purchase_order_items where purchase_order_id = p_po_id loop
-    v_items := v_items || jsonb_build_array(jsonb_build_object(
-      'product_id', v_item.product_id,
-      'inventory_item_id', v_item.inventory_item_id,
-      'account_id', v_item.account_id,
-      'tax_id', v_item.tax_id,
-      'description', v_item.description,
-      'quantity', v_item.quantity,
-      'unit_price', v_item.unit_price,
-      'discount', v_item.discount,
-      'position', v_item.position
-    ));
-  end loop;
-
-  v_bill_id := create_bill(
-    p_tenant_id := p_tenant_id,
-    p_number := v_bill_num,
-    p_vendor_id := v_po.vendor_id,
-    p_issue_date := v_po.issue_date,
-    p_due_date := coalesce(v_po.expected_date, v_po.issue_date + 30),
-    p_currency := v_po.currency,
-    p_items := v_items,
-    p_notes := v_po.notes,
-    p_ap_account_id := null
-  );
-
-  update purchase_orders
-     set converted_bill_id = v_bill_id, status = 'closed', updated_at = now()
-   where id = p_po_id;
-
-  return v_bill_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.convert_sales_order_to_invoice(p_tenant_id uuid, p_so_id uuid)
- RETURNS text
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_so        sales_orders%rowtype;
-  v_inv_id    uuid;
-  v_inv_number text;
-  v_item      sales_order_items%rowtype;
-  v_entity    uuid;
-  v_acct_cust uuid;
-  v_ar_acct   uuid;
-  v_rev_acct  uuid;
-  v_line_no   int := 0;
-begin
-  select * into v_so from sales_orders where id = p_so_id and tenant_id = p_tenant_id;
-  if not found then raise exception 'Sales order not found'; end if;
-  if v_so.converted_invoice_id is not null then
-    return v_so.converted_invoice_id;
-  end if;
-
-  select id into v_entity from acct_entities where tenant_id = p_tenant_id limit 1;
-  if v_entity is null then
-    raise exception 'No accounting entity found for tenant. Seed acct_entities first.';
-  end if;
-
-  select id into v_ar_acct from acct_chart_of_accounts
-   where tenant_id = p_tenant_id and code = '1200' limit 1;
-  if v_ar_acct is null then
-    raise exception 'No Accounts Receivable account found. Seed enterprise chart of accounts.';
-  end if;
-
-  select id into v_acct_cust from acct_customers
-   where tenant_id = p_tenant_id and external_customer_id = v_so.customer_id::text limit 1;
-  if v_acct_cust is null then
-    insert into acct_customers (tenant_id, customer_number, external_customer_id,
-                                legal_name, currency, ar_account_id)
-    values (p_tenant_id,
-            'CUST-' || upper(substr(v_so.customer_id::text, 1, 8)),
-            v_so.customer_id::text, 'Customer', coalesce(v_so.currency, 'USD'), v_ar_acct)
-    returning id into v_acct_cust;
-  end if;
-
-  select coalesce(
-           (select default_revenue_account_id from acct_customers where id = v_acct_cust),
-           (select id from acct_chart_of_accounts where tenant_id = p_tenant_id and code = '4000' limit 1))
-    into v_rev_acct;
-
-  select 'INV-' || to_char(now(), 'YYYY') || '-' || lpad((count(*) + 1)::text, 4, '0')
-    into v_inv_number
-    from acct_ar_invoices where tenant_id = p_tenant_id;
-
-  insert into acct_ar_invoices (
-    tenant_id, entity_id, customer_id, source_customer_id,
-    invoice_number, invoice_date, due_date, currency,
-    subtotal, tax_total, discount_total, total, amount_paid, status
-  ) values (
-    p_tenant_id, v_entity, v_acct_cust, v_so.customer_id::text,
-    v_inv_number, current_date, current_date + 30, coalesce(v_so.currency, 'USD'),
-    v_so.subtotal::numeric, (v_so.total::numeric - v_so.subtotal::numeric), 0,
-    v_so.total::numeric, 0, 'posted'
-  )
-  returning id into v_inv_id;
-
-  for v_item in select * from sales_order_items where sales_order_id = p_so_id loop
-    v_line_no := v_line_no + 1;
-    insert into acct_ar_invoice_lines (invoice_id, line_no, description, quantity, unit_price, discount_amount, line_subtotal, tax_amount, revenue_account_id)
-    values (v_inv_id, v_line_no, v_item.description, v_item.quantity::numeric, v_item.unit_price,
-            0, (v_item.quantity * v_item.unit_price), 0, v_rev_acct);
-  end loop;
-
-  update sales_orders
-     set converted_invoice_id = v_inv_id::text, status = 'closed', updated_at = now()
-   where id = p_so_id;
-
-  return v_inv_id::text;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.create_bill(p_tenant_id uuid, p_number text, p_vendor_id text, p_issue_date date, p_due_date date DEFAULT NULL::date, p_currency text DEFAULT 'USD'::text, p_items jsonb DEFAULT NULL::jsonb, p_notes text DEFAULT NULL::text, p_ap_account_id uuid DEFAULT NULL::uuid)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_bill_id     uuid;
-  v_ap_acct     uuid := p_ap_account_id;
-  v_subtotal    numeric(18,4) := 0;
-  v_tax_total   numeric(18,4) := 0;
-  v_total       numeric(18,4) := 0;
-  v_item        jsonb;
-  v_line_amt    numeric(18,4);
-  v_tax_rate    numeric(6,4);
-  v_lines       jsonb := '[]'::jsonb;
-  v_journal_id  uuid;
-begin
-  if p_items is null or jsonb_array_length(p_items) = 0 then
-    raise exception 'No bill items provided';
-  end if;
-
-  if v_ap_acct is null then
-    select id into v_ap_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '2000' limit 1;
-  end if;
-  if v_ap_acct is null then
-    raise exception 'No Accounts Payable account found. Seed standard chart of accounts.';
-  end if;
-
-  insert into bills (tenant_id, number, vendor_id, issue_date, due_date, currency, status,
-                     subtotal, tax_total, total, ap_account_id, notes)
-  values (p_tenant_id, p_number, p_vendor_id, p_issue_date, p_due_date, p_currency, 'received',
-          0, 0, 0, v_ap_acct, p_notes)
-  returning id into v_bill_id;
-
-  for v_item in select jsonb_array_elements(p_items) loop
-    v_line_amt := coalesce((v_item->>'quantity')::numeric, 1) * coalesce((v_item->>'unit_price')::numeric, 0)
-                  - coalesce((v_item->>'discount')::numeric, 0);
-    v_subtotal := v_subtotal + v_line_amt;
-
-    v_tax_rate := 0;
-    if v_item ? 'tax_id' and (v_item->>'tax_id') is not null then
-      select rate into v_tax_rate from taxes where id = (v_item->>'tax_id')::uuid;
-    end if;
-    v_tax_total := v_tax_total + (v_line_amt * v_tax_rate);
-
-    insert into bill_items (bill_id, product_id, inventory_item_id, account_id, tax_id,
-                            description, quantity, unit_price, discount, position)
-    values (v_bill_id,
-            nullif(v_item->>'product_id','')::text,
-            nullif(v_item->>'inventory_item_id','')::text,
-            (v_item->>'account_id')::uuid,
-            nullif(v_item->>'tax_id','')::uuid,
-            v_item->>'description',
-            coalesce((v_item->>'quantity')::numeric, 1),
-            coalesce((v_item->>'unit_price')::numeric, 0),
-            coalesce((v_item->>'discount')::numeric, 0),
-            coalesce((v_item->>'position')::int, 0));
-
-    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'account_id', (v_item->>'account_id')::uuid,
-      'debit', v_line_amt, 'credit', 0,
-      'description', coalesce(v_item->>'description', 'Bill ' || p_number)
-    ));
-
-    if v_item ? 'inventory_item_id' and (v_item->>'inventory_item_id') is not null then
-      perform apply_stock_movement(
-        p_tenant_id := p_tenant_id,
-        p_inventory_item_id := (v_item->>'inventory_item_id')::text,
-        p_date := p_issue_date,
-        p_type := 'purchase',
-        p_quantity := coalesce((v_item->>'quantity')::numeric, 1),
-        p_unit_cost := coalesce((v_item->>'unit_price')::numeric, 0),
-        p_source := 'bill',
-        p_source_id := v_bill_id::text,
-        p_reference := p_number
-      );
-    end if;
-  end loop;
-
-  v_total := v_subtotal + v_tax_total;
-
-  v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-    'account_id', v_ap_acct,
-    'debit', 0, 'credit', v_total,
-    'description', 'AP — ' || p_number
-  ));
-
-  if v_tax_total > 0 then
-    declare
-      v_tax_acct uuid;
-    begin
-      select id into v_tax_acct from chart_of_accounts
-       where tenant_id = p_tenant_id and code = '2100' limit 1;
-      v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-        'account_id', v_tax_acct,
-        'debit', v_tax_total, 'credit', 0,
-        'description', 'Sales tax recoverable — ' || p_number
-      ));
-    end;
-  end if;
-
-  v_journal_id := post_journal(
-    p_tenant_id := p_tenant_id,
-    p_entry_date := p_issue_date,
-    p_lines := v_lines,
-    p_memo := 'Bill ' || p_number || ' received',
-    p_reference := p_number,
-    p_source := 'bill',
-    p_source_id := v_bill_id::text,
-    p_currency := p_currency
-  );
-
-  update bills
-     set subtotal = v_subtotal,
-         tax_total = v_tax_total,
-         total = v_total,
-         journal_id = v_journal_id
-   where id = v_bill_id;
-
-  return v_bill_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.create_purchase_order(p_tenant_id uuid, p_number text, p_vendor_id text, p_issue_date date, p_expected_date date DEFAULT NULL::date, p_currency text DEFAULT 'USD'::text, p_items jsonb DEFAULT NULL::jsonb, p_notes text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_po_id      uuid;
-  v_item       jsonb;
-  v_subtotal   numeric(18,4) := 0;
-  v_tax_total  numeric(18,4) := 0;
-  v_total      numeric(18,4) := 0;
-  v_line_amt   numeric(18,4);
-  v_tax_rate   numeric(6,4);
-begin
-  if p_items is null or jsonb_array_length(p_items) = 0 then
-    raise exception 'No purchase order items provided';
-  end if;
-
-  insert into purchase_orders (tenant_id, number, vendor_id, issue_date, expected_date, currency, status, notes)
-  values (p_tenant_id, p_number, p_vendor_id, p_issue_date, p_expected_date, p_currency, 'draft', p_notes)
-  returning id into v_po_id;
-
-  for v_item in select jsonb_array_elements(p_items) loop
-    v_line_amt := coalesce((v_item->>'quantity')::numeric, 1) * coalesce((v_item->>'unit_price')::numeric, 0)
-                  - coalesce((v_item->>'discount')::numeric, 0);
-    v_subtotal := v_subtotal + v_line_amt;
-
-    v_tax_rate := 0;
-    if v_item ? 'tax_id' and (v_item->>'tax_id') is not null then
-      select rate into v_tax_rate from taxes where id = (v_item->>'tax_id')::uuid;
-    end if;
-    v_tax_total := v_tax_total + (v_line_amt * v_tax_rate);
-
-    insert into purchase_order_items (purchase_order_id, product_id, inventory_item_id, account_id, tax_id,
-                                       description, quantity, unit_price, discount, position)
-    values (v_po_id,
-            nullif(v_item->>'product_id','')::text,
-            nullif(v_item->>'inventory_item_id','')::text,
-            (v_item->>'account_id')::uuid,
-            nullif(v_item->>'tax_id','')::uuid,
-            v_item->>'description',
-            coalesce((v_item->>'quantity')::numeric, 1),
-            coalesce((v_item->>'unit_price')::numeric, 0),
-            coalesce((v_item->>'discount')::numeric, 0),
-            coalesce((v_item->>'position')::int, 0));
-  end loop;
-
-  v_total := v_subtotal + v_tax_total;
-  update purchase_orders set subtotal = v_subtotal, tax_total = v_tax_total, total = v_total
-   where id = v_po_id;
-
-  return v_po_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.create_receipt(p_tenant_id uuid, p_number text, p_receipt_date date, p_amount numeric, p_deposit_account_id uuid, p_customer_id text DEFAULT NULL::text, p_method text DEFAULT 'cash'::text, p_revenue_account_id uuid DEFAULT NULL::uuid, p_currency text DEFAULT 'USD'::text, p_items jsonb DEFAULT NULL::jsonb, p_notes text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_receipt_id    uuid;
-  v_rev_acct      uuid := p_revenue_account_id;
-  v_tax_acct      uuid;
-  v_tax_total     numeric(18,4) := 0;
-  v_total         numeric(18,4) := 0;
-  v_item          jsonb;
-  v_lines         jsonb := '[]'::jsonb;
-  v_journal_id    uuid;
-begin
-  if p_amount <= 0 then raise exception 'Receipt amount must be positive'; end if;
-
-  if v_rev_acct is null then
-    select id into v_rev_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '4000' limit 1;
-  end if;
-  if v_rev_acct is null then
-    raise exception 'No Sales Revenue account found. Seed standard chart of accounts.';
-  end if;
-
-  insert into receipts (tenant_id, number, customer_id, receipt_date, kind, amount, currency, method,
-                        deposit_account_id, revenue_account_id, notes)
-  values (p_tenant_id, p_number, p_customer_id, p_receipt_date, 'sale', p_amount, p_currency,
-          p_method::payment_method, p_deposit_account_id, v_rev_acct, p_notes)
-  returning id into v_receipt_id;
-
-  if p_items is not null and jsonb_array_length(p_items) > 0 then
-    for v_item in select jsonb_array_elements(p_items) loop
-      declare
-        v_qty    numeric(18,4) := coalesce((v_item->>'quantity')::numeric, 1);
-        v_price  numeric(18,4) := coalesce((v_item->>'unit_price')::numeric, 0);
-        v_amt    numeric(18,4) := v_qty * v_price;
-        v_tax_id uuid := nullif(v_item->>'tax_id','')::uuid;
-        v_tax_rate numeric(6,4) := 0;
-        v_item_acct uuid := (v_item->>'account_id')::uuid;
-      begin
-        if v_item_acct is null then v_item_acct := v_rev_acct; end if;
-        if v_tax_id is not null then
-          select rate into v_tax_rate from taxes where id = v_tax_id;
-        end if;
-        v_tax_total := v_tax_total + (v_amt * v_tax_rate);
-        v_total := v_total + v_amt;
-
-        insert into receipt_items (receipt_id, product_id, inventory_item_id, account_id, description, quantity, unit_price, tax_id)
-        values (v_receipt_id,
-                nullif(v_item->>'product_id','')::text,
-                nullif(v_item->>'inventory_item_id','')::text,
-                v_item_acct,
-                v_item->>'description',
-                v_qty, v_price, v_tax_id);
-
-        if v_item ? 'inventory_item_id' and (v_item->>'inventory_item_id') is not null then
-          perform apply_stock_movement(
-            p_tenant_id := p_tenant_id,
-            p_inventory_item_id := (v_item->>'inventory_item_id')::text,
-            p_date := p_receipt_date,
-            p_type := 'sale',
-            p_quantity := -v_qty,
-            p_unit_cost := 0,
-            p_source := 'receipt',
-            p_source_id := v_receipt_id::text,
-            p_reference := p_number
-          );
-        end if;
-      end;
-    end loop;
-  else
-    v_total := p_amount;
-  end if;
-
-  v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-    'account_id', p_deposit_account_id, 'debit', p_amount, 'credit', 0,
-    'description', 'Receipt ' || p_number
-  ));
-  v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-    'account_id', v_rev_acct, 'debit', 0, 'credit', v_total,
-    'description', 'Sales — ' || p_number
-  ));
-  if v_tax_total > 0 then
-    select id into v_tax_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '2100' limit 1;
-    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'account_id', v_tax_acct, 'debit', 0, 'credit', v_tax_total,
-      'description', 'Sales tax — ' || p_number
-    ));
-  end if;
-
-  v_journal_id := post_journal(
-    p_tenant_id := p_tenant_id,
-    p_entry_date := p_receipt_date,
-    p_lines := v_lines,
-    p_memo := 'Receipt ' || p_number,
-    p_reference := p_number,
-    p_source := 'receipt',
-    p_source_id := v_receipt_id::text,
-    p_currency := p_currency
-  );
-
-  update receipts set journal_id = v_journal_id where id = v_receipt_id;
-  return v_receipt_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.create_sales_order(p_tenant_id uuid, p_number text, p_customer_id text, p_issue_date date, p_expected_date date DEFAULT NULL::date, p_currency text DEFAULT 'USD'::text, p_items jsonb DEFAULT NULL::jsonb, p_notes text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_so_id      uuid;
-  v_item       jsonb;
-  v_subtotal   numeric(18,4) := 0;
-  v_tax_total  numeric(18,4) := 0;
-  v_total      numeric(18,4) := 0;
-  v_line_amt   numeric(18,4);
-  v_tax_rate   numeric(6,4);
-begin
-  if p_items is null or jsonb_array_length(p_items) = 0 then
-    raise exception 'No sales order items provided';
-  end if;
-
-  insert into sales_orders (tenant_id, number, customer_id, issue_date, expected_date, currency, status, notes)
-  values (p_tenant_id, p_number, p_customer_id, p_issue_date, p_expected_date, p_currency, 'draft', p_notes)
-  returning id into v_so_id;
-
-  for v_item in select jsonb_array_elements(p_items) loop
-    v_line_amt := coalesce((v_item->>'quantity')::numeric, 1) * coalesce((v_item->>'unit_price')::numeric, 0)
-                  - coalesce((v_item->>'discount')::numeric, 0);
-    v_subtotal := v_subtotal + v_line_amt;
-
-    v_tax_rate := 0;
-    if v_item ? 'tax_id' and (v_item->>'tax_id') is not null then
-      select rate into v_tax_rate from taxes where id = (v_item->>'tax_id')::uuid;
-    end if;
-    v_tax_total := v_tax_total + (v_line_amt * v_tax_rate);
-
-    insert into sales_order_items (sales_order_id, product_id, inventory_item_id, account_id, tax_id,
-                                   description, quantity, unit_price, discount, position)
-    values (v_so_id,
-            nullif(v_item->>'product_id','')::text,
-            nullif(v_item->>'inventory_item_id','')::text,
-            (v_item->>'account_id')::uuid,
-            nullif(v_item->>'tax_id','')::uuid,
-            v_item->>'description',
-            coalesce((v_item->>'quantity')::numeric, 1),
-            coalesce((v_item->>'unit_price')::numeric, 0),
-            coalesce((v_item->>'discount')::numeric, 0),
-            coalesce((v_item->>'position')::int, 0));
-  end loop;
-
-  v_total := v_subtotal + v_tax_total;
-  update sales_orders set subtotal = v_subtotal, tax_total = v_tax_total, total = v_total
-   where id = v_so_id;
-
-  return v_so_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.crm_has_tenant_access(p_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ SELECT platform_is_tenant_member(p_tenant_id); $function$;
-CREATE OR REPLACE FUNCTION public.current_tenant_ids()
- RETURNS SETOF uuid
- LANGUAGE sql
- STABLE
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-  select tenant_id
-  from public.tenant_memberships
-  where user_id = auth.uid()
-    and active = true;
-$function$;
-CREATE OR REPLACE FUNCTION public.current_tenant_id()
- RETURNS uuid
- LANGUAGE sql
- STABLE
-AS $function$
-  select active_tenant_id from public.profiles where id = auth.uid()
-$function$;
-CREATE OR REPLACE FUNCTION public.dmca_takedown_log_immutable()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF current_setting('app.allow_takedown_log_mutation', true) = 'on' THEN
-    RETURN COALESCE(NEW, OLD);
-  END IF;
-  RAISE EXCEPTION 'dmca_takedown_log is append-only; mutation requires the retention path';
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.effective_filter_node(p_node uuid)
- RETURNS uuid
- LANGUAGE sql
- STABLE
-AS $function$
-  SELECT a.id
-    FROM taxonomy_nodes n
-    JOIN taxonomy_nodes a ON a.tenant_id = n.tenant_id AND (n.path = a.path OR n.path LIKE a.path || '/%')
-   WHERE n.id = p_node
-     AND EXISTS (SELECT 1 FROM node_filters f WHERE f.node_id = a.id)
-   ORDER BY a.depth DESC
-   LIMIT 1;
-$function$;
-CREATE OR REPLACE FUNCTION public.enqueue_sync_job(p_tenant_id uuid, p_catalog_item_id uuid, p_target text DEFAULT 'both'::text, p_operation text DEFAULT 'upsert'::text)
- RETURNS uuid
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_job_id UUID;
-BEGIN
-  INSERT INTO sync_jobs (tenant_id, catalog_item_id, target, operation)
-  VALUES (p_tenant_id, p_catalog_item_id, p_target, p_operation)
-  RETURNING id INTO v_job_id;
-  RETURN v_job_id;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.ensure_ad_events_partition(p_month date)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_start date := date_trunc('month', p_month)::date;
-  v_end   date := (date_trunc('month', p_month) + interval '1 month')::date;
-  v_name  text := 'ad_events_' || to_char(v_start, 'YYYY_MM');
-BEGIN
-  EXECUTE format(
-    'CREATE TABLE IF NOT EXISTS public.%I PARTITION OF public.ad_events FOR VALUES FROM (%L) TO (%L)',
-    v_name, v_start, v_end
-  );
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.erp_current_tenant_member(p_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ SELECT platform_is_tenant_member(p_tenant_id); $function$;
-CREATE OR REPLACE FUNCTION public.erp_next_document_number(p_tenant_id uuid, p_document_type text)
- RETURNS text
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE v_prefix text; v_next bigint; v_padding integer;
-BEGIN
-    INSERT INTO erp_document_sequences(tenant_id, document_type, prefix) VALUES (p_tenant_id, p_document_type, UPPER(LEFT(p_document_type, 3)) || '-') ON CONFLICT (tenant_id, document_type) DO NOTHING;
-    SELECT prefix, next_number, padding INTO v_prefix, v_next, v_padding FROM erp_document_sequences WHERE tenant_id = p_tenant_id AND document_type = p_document_type FOR UPDATE;
-    UPDATE erp_document_sequences SET next_number = next_number + 1, updated_at = now() WHERE tenant_id = p_tenant_id AND document_type = p_document_type;
-    RETURN v_prefix || LPAD(v_next::text, v_padding, '0');
-END; $function$;
-CREATE OR REPLACE FUNCTION public.erp_rebuild_stock_balances(p_tenant uuid, p_sku uuid DEFAULT NULL::uuid, p_warehouse_id uuid DEFAULT NULL::uuid)
- RETURNS integer
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_count integer;
-BEGIN
-  DELETE FROM public.erp_inventory_balances b
-   WHERE b.tenant_id = p_tenant
-     AND (p_sku IS NULL OR b.sku_id = p_sku)
-     AND (p_warehouse_id IS NULL OR b.warehouse_id = p_warehouse_id);
-
-  INSERT INTO public.erp_inventory_balances
-    (id, tenant_id, sku_id, warehouse_id, location_id, inventory_status,
-     on_hand, reserved, allocated, picked, packed, in_transit,
-     unit_cost, bin_location, created_at, updated_at)
-  SELECT gen_random_uuid(), sl.tenant_id, sl.sku_id, sl.warehouse_id,
-         sl.location_id, 'available'::public.erp_inventory_status,
-         sl.on_hand, sl.reserved, sl.allocated, 0, 0, 0,
-         COALESCE(s.standard_cost, 0), loc.code, now(), now()
-    FROM public.erp_stock_levels sl
-    JOIN public.erp_product_skus s
-      ON s.id = sl.sku_id AND s.tenant_id = sl.tenant_id
-    LEFT JOIN public.erp_warehouse_locations loc
-      ON loc.id = sl.location_id AND loc.tenant_id = sl.tenant_id
-   WHERE sl.tenant_id = p_tenant
-     AND sl.location_id IS NOT NULL
-     AND (p_sku IS NULL OR sl.sku_id = p_sku)
-     AND (p_warehouse_id IS NULL OR sl.warehouse_id = p_warehouse_id);
-
-  GET DIAGNOSTICS v_count = ROW_COUNT;
-  RETURN v_count;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.erp_set_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$ BEGIN NEW.updated_at = now(); RETURN NEW; END; $function$;
-CREATE OR REPLACE FUNCTION public.erp_validate_order_line_quantities()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-BEGIN
-    IF NEW.quantity_reserved < NEW.quantity_allocated THEN RAISE EXCEPTION 'Allocated quantity cannot exceed reserved quantity'; END IF;
-    IF NEW.quantity_allocated < NEW.quantity_picked THEN RAISE EXCEPTION 'Picked quantity cannot exceed allocated quantity'; END IF;
-    IF NEW.quantity_picked < NEW.quantity_packed THEN RAISE EXCEPTION 'Packed quantity cannot exceed picked quantity'; END IF;
-    IF NEW.quantity_packed < NEW.quantity_shipped THEN RAISE EXCEPTION 'Shipped quantity cannot exceed packed quantity'; END IF;
-    RETURN NEW;
-END; $function$;
-CREATE OR REPLACE FUNCTION public.first_party_seller(p_tenant uuid)
- RETURNS uuid
- LANGUAGE sql
- STABLE
-AS $function$
-  SELECT id FROM sellers WHERE tenant_id = p_tenant AND seller_type = 'first_party';
-$function$;
-CREATE OR REPLACE FUNCTION public.fulfillment_package_lines_quantity_guard()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  ordered_qty integer;
-  packaged_qty integer;
-BEGIN
-  SELECT quantity INTO ordered_qty
-    FROM public.commerce_order_items
-   WHERE id = NEW.order_item_id
-   FOR UPDATE;
-  IF ordered_qty IS NULL THEN
-    RAISE EXCEPTION 'fulfillment package line references unknown order item %', NEW.order_item_id;
-  END IF;
-  SELECT COALESCE(SUM(quantity), 0) INTO packaged_qty
-    FROM public.fulfillment_package_lines
-   WHERE order_item_id = NEW.order_item_id
-     AND id IS DISTINCT FROM NEW.id;
-  IF packaged_qty + NEW.quantity > ordered_qty THEN
-    RAISE EXCEPTION 'packaged quantity % exceeds ordered quantity % for order item %',
-      packaged_qty + NEW.quantity, ordered_qty, NEW.order_item_id;
-  END IF;
-  RETURN NEW;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.generate_customer_statement(p_tenant_id uuid, p_customer_id text, p_period_start date, p_period_end date)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_id           uuid;
-  v_opening      numeric(18,4) := 0;
-  v_closing      numeric(18,4) := 0;
-  v_payload      jsonb;
-  v_ar_acct      uuid;
-begin
-  select id into v_ar_acct from chart_of_accounts
-   where tenant_id = p_tenant_id and code = '1100' limit 1;
-
-  select coalesce(sum(l.debit - l.credit), 0)
-    into v_opening
-    from journal_lines l
-   where l.tenant_id = p_tenant_id
-     and l.customer_id = p_customer_id
-     and l.account_id = v_ar_acct
-     and exists (select 1 from journal_entries e where e.id = l.journal_id and e.entry_date < p_period_start);
-
-  select coalesce(sum(l.debit - l.credit), 0)
-    into v_closing
-    from journal_lines l
-   where l.tenant_id = p_tenant_id
-     and l.customer_id = p_customer_id
-     and l.account_id = v_ar_acct
-     and exists (select 1 from journal_entries e where e.id = l.journal_id and e.entry_date <= p_period_end);
-
-  select jsonb_build_object(
-    'invoices', coalesce((
-      select jsonb_agg(jsonb_build_object(
-        'id', i.id::text, 'number', i.invoice_number, 'status', i.status::text,
-        'total', i.total, 'amount_paid', coalesce(i.amount_paid,0),
-        'issue_date', i.invoice_date
-      ))
-      from acct_ar_invoices i
-      where i.tenant_id = p_tenant_id
-        and (i.source_customer_id = p_customer_id
-             or i.customer_id in (select ac.id from acct_customers ac
-                                   where ac.tenant_id = p_tenant_id
-                                     and ac.external_customer_id = p_customer_id))
-        and i.invoice_date between p_period_start and p_period_end
-    ), '[]'::jsonb),
-    'payments', coalesce((
-      select jsonb_agg(jsonb_build_object(
-        'id', p.id, 'amount', p.amount, 'date', (p.created_at)::date,
-        'method', p.metadata->>'method'
-      ))
-      from payment_transactions p
-      where p.tenant_id = p_tenant_id
-        and p.customer_id = p_customer_id
-        and p.created_at::date between p_period_start and p_period_end
-    ), '[]'::jsonb)
-  ) into v_payload;
-
-  insert into customer_statements (tenant_id, customer_id, statement_type, period_start, period_end,
-                                    opening_balance, closing_balance, payload)
-  values (p_tenant_id, p_customer_id, 'ar_aging', p_period_start, p_period_end,
-          v_opening, v_closing, v_payload)
-  returning id into v_id;
-
-  return v_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.get_auth_user_by_email(p_email text)
- RETURNS TABLE(id uuid, email text, raw_user_meta_data jsonb, created_at timestamp with time zone, last_sign_in_at timestamp with time zone)
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'public', 'auth'
-AS $function$
-  select
-    u.id,
-    u.email,
-    u.raw_user_meta_data,
-    u.created_at,
-    u.last_sign_in_at
-  from auth.users u
-  where lower(coalesce(u.email, '')) = lower(coalesce(p_email, ''))
-  limit 1;
-$function$;
-CREATE OR REPLACE FUNCTION public.get_pending_sync_jobs(p_limit integer DEFAULT 100)
- RETURNS TABLE(id uuid, tenant_id uuid, catalog_item_id uuid, target text, operation text, attempts integer)
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  RETURN QUERY
-  SELECT sj.id, sj.tenant_id, sj.catalog_item_id, sj.target, sj.operation, sj.attempts
-  FROM sync_jobs sj
-  WHERE sj.status = 'pending'
-  ORDER BY sj.created_at ASC
-  LIMIT p_limit
-  FOR UPDATE SKIP LOCKED;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.gin_extract_query_trgm(text, internal, smallint, internal, internal, internal, internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gin_extract_query_trgm$function$;
-CREATE OR REPLACE FUNCTION public.gin_extract_value_trgm(text, internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gin_extract_value_trgm$function$;
-CREATE OR REPLACE FUNCTION public.gin_trgm_consistent(internal, smallint, text, integer, internal, internal, internal, internal)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gin_trgm_consistent$function$;
-CREATE OR REPLACE FUNCTION public.gin_trgm_triconsistent(internal, smallint, text, integer, internal, internal, internal)
- RETURNS "char"
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gin_trgm_triconsistent$function$;
-CREATE OR REPLACE FUNCTION public.global_search(search_query text, result_limit integer DEFAULT 50, requested_tenant_id uuid DEFAULT NULL::uuid)
- RETURNS TABLE(entity_type text, entity_id text, title text, snippet text, rank real, data jsonb)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE
-  q tsquery;
-  effective_tenant_id uuid;
-BEGIN
-  IF search_query IS NULL OR trim(search_query) = '' THEN
-    RETURN;
-  END IF;
-
-  q := websearch_to_tsquery('english'::regconfig, search_query);
-
-  IF requested_tenant_id IS NOT NULL THEN
-    effective_tenant_id := requested_tenant_id;
-  ELSIF (SELECT auth.uid()) IS NOT NULL THEN
-    SELECT tm.tenant_id INTO effective_tenant_id
-    FROM public.tenant_memberships tm
-    WHERE tm.user_id = (SELECT auth.uid()) AND tm.active = true
-    LIMIT 1;
-  END IF;
-
-  RETURN QUERY
-  WITH results(entity_type, entity_id, title, snippet, rank, data) AS (
-    SELECT 'customers'::text, c.id, concat_ws(' ', c."firstName", c."lastName"),
-           ts_headline('english'::regconfig, concat_ws(' ', c."firstName", c."lastName", c.email), q),
-           ts_rank(c.search_vector, q),
-           jsonb_build_object('id', c.id, 'email', c.email, 'firstName', c."firstName", 'lastName', c."lastName")
-    FROM public.customers c
-    WHERE c.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR c.tenant_id IS NULL OR c.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'dogs'::text, d.id, d.name,
-           ts_headline('english'::regconfig, concat_ws(' ', d.name, d.breed, d."breedName", d.notes), q),
-           ts_rank(d.search_vector, q),
-           jsonb_build_object('id', d.id, 'name', d.name, 'breed', d.breed, 'customerId', d."customerId")
-    FROM public.dogs d
-    WHERE d.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR d.tenant_id IS NULL OR d.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'staff'::text, s.id, s.name,
-           ts_headline('english'::regconfig, concat_ws(' ', s.name, s.role, s.bio), q),
-           ts_rank(s.search_vector, q),
-           jsonb_build_object('id', s.id, 'name', s.name, 'role', s.role, 'email', s.email)
-    FROM public.staff s
-    WHERE s.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR s.tenant_id IS NULL OR s.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'services'::text, s.id, s.title,
-           ts_headline('english'::regconfig, concat_ws(' ', s.title, s.description, s.icon), q),
-           ts_rank(s.search_vector, q),
-           jsonb_build_object('id', s.id, 'title', s.title, 'description', s.description)
-    FROM public.services s
-    WHERE s.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR s.tenant_id IS NULL OR s.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'bookings'::text, b.id, concat_ws(' - ', b."ownerName", b."dogName", b.service),
-           ts_headline('english'::regconfig, concat_ws(' ', b."ownerName", b."dogName", b.breed, b.service, b.notes, b.email, b.phone), q),
-           ts_rank(b.search_vector, q),
-           jsonb_build_object('id', b.id, 'ownerName', b."ownerName", 'dogName', b."dogName", 'status', b.status)
-    FROM public.bookings b
-    WHERE b.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR b.tenant_id IS NULL OR b.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'orders'::text, o.id, concat_ws(' - ', o.id, o.status),
-           ts_headline('english'::regconfig, concat_ws(' ', o.id, o.status, o.email, o.notes, o."shippingAddress", o.tracking_number), q),
-           ts_rank(o.search_vector, q),
-           jsonb_build_object('id', o.id, 'customerId', o."customerId", 'status', o.status)
-    FROM public.orders o
-    WHERE o.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR o.tenant_id IS NULL OR o.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'order_items'::text, oi.id, oi.name,
-           ts_headline('english'::regconfig, concat_ws(' ', oi.name, oi."unitPrice"), q),
-           ts_rank(oi.search_vector, q),
-           jsonb_build_object('id', oi.id, 'orderId', oi."orderId", 'productId', oi."productId", 'name', oi.name)
-    FROM public.order_items oi
-    WHERE oi.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR oi.tenant_id IS NULL OR oi.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'inventory_items'::text, i.id, concat_ws(' - ', i.sku, i.name),
-           ts_headline('english'::regconfig, concat_ws(' ', i.sku, i.name, i.description, i.category, i.brand, i.supplier, i.location), q),
-           ts_rank(i.search_vector, q),
-           jsonb_build_object('id', i.id, 'sku', i.sku, 'name', i.name, 'category', i.category)
-    FROM public.inventory_items i
-    WHERE i.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR i.tenant_id IS NULL OR i.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'payments'::text, p.id, concat_ws(' - ', p.type, p.status, p.amount),
-           ts_headline('english'::regconfig, concat_ws(' ', p.type, p.status, p.amount, p."stripePaymentIntentId"), q),
-           ts_rank(p.search_vector, q),
-           jsonb_build_object('id', p.id, 'bookingId', p."bookingId", 'customerId', p."customerId", 'status', p.status, 'amount', p.amount)
-    FROM public.payments p
-    WHERE p.search_vector @@ q
-      AND (effective_tenant_id IS NULL OR p.tenant_id IS NULL OR p.tenant_id = effective_tenant_id)
-
-    UNION ALL
-    SELECT 'invoices'::text, i.id::text, concat_ws(' - ', i.invoice_number, i.status::text, i.total::text),
-           ts_headline('english'::regconfig, concat_ws(' ', i.invoice_number, i.status::text, i.total::text, i.external_id), q),
-           ts_rank(to_tsvector('english'::regconfig, concat_ws(' ', i.invoice_number, i.status::text, i.total::text, i.external_id)), q),
-           jsonb_build_object('id', i.id::text, 'customerId', coalesce(i.source_customer_id, (select ac.external_customer_id from public.acct_customers ac where ac.id = i.customer_id)), 'number', i.invoice_number, 'status', i.status::text, 'total', i.total::text)
-    FROM public.acct_ar_invoices i
-    WHERE to_tsvector('english'::regconfig, concat_ws(' ', i.invoice_number, i.status::text, i.total::text, i.external_id)) @@ q
-      AND (effective_tenant_id IS NULL OR i.tenant_id = effective_tenant_id)
-  )
-  SELECT r.entity_type, r.entity_id, r.title, r.snippet, r.rank, r.data
-  FROM results r
-  ORDER BY r.rank DESC
-  LIMIT result_limit;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_compress(internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_compress$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_consistent(internal, text, smallint, oid, internal)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_consistent$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_decompress(internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_decompress$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_distance(internal, text, smallint, oid, internal)
- RETURNS double precision
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_distance$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_in(cstring)
- RETURNS gtrgm
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_in$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_options(internal)
- RETURNS void
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE
-AS '$libdir/pg_trgm', $function$gtrgm_options$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_out(gtrgm)
- RETURNS cstring
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_out$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_penalty(internal, internal, internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_penalty$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_picksplit(internal, internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_picksplit$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_same(gtrgm, gtrgm, internal)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_same$function$;
-CREATE OR REPLACE FUNCTION public.gtrgm_union(internal, internal)
- RETURNS gtrgm
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$gtrgm_union$function$;
-CREATE OR REPLACE FUNCTION public.increment_ad_event(p_type text, p_campaign_id bigint, p_creative_id bigint DEFAULT NULL::bigint, p_placement_key text DEFAULT NULL::text)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_placement_id smallint;
-BEGIN
-  IF p_type NOT IN ('impression', 'click', 'conversion') THEN
-    RAISE EXCEPTION 'invalid ad event type: %', p_type;
-  END IF;
-
-  SELECT id INTO v_placement_id
-    FROM public.ad_placements
-   WHERE code = p_placement_key;
-
-  INSERT INTO public.ad_events (
-    event_type, request_id, tracking_id, campaign_id, creative_id,
-    placement_id, device_type
-  ) VALUES (
-    p_type, gen_random_uuid(), gen_random_uuid(), p_campaign_id, p_creative_id,
-    v_placement_id, NULL
-  );
-
-  INSERT INTO public.ad_event_counters (day, campaign_id, creative_id, placement_key, impressions, clicks, conversions)
-  VALUES (
-    CURRENT_DATE, p_campaign_id, COALESCE(p_creative_id, 0), COALESCE(p_placement_key, ''),
-    CASE WHEN p_type = 'impression' THEN 1 ELSE 0 END,
-    CASE WHEN p_type = 'click' THEN 1 ELSE 0 END,
-    CASE WHEN p_type = 'conversion' THEN 1 ELSE 0 END
-  )
-  ON CONFLICT (day, campaign_id, creative_id, placement_key)
-  DO UPDATE SET
-    impressions = public.ad_event_counters.impressions + EXCLUDED.impressions,
-    clicks      = public.ad_event_counters.clicks + EXCLUDED.clicks,
-    conversions = public.ad_event_counters.conversions + EXCLUDED.conversions;
-
-  -- spend_cents is a GENERATED column (from spend_millicents) — never inserted.
-  INSERT INTO public.ad_campaign_daily (campaign_id, delivery_date, impressions, clicks, spend_millicents)
-  VALUES (
-    p_campaign_id, CURRENT_DATE,
-    CASE WHEN p_type = 'impression' THEN 1 ELSE 0 END,
-    CASE WHEN p_type = 'click' THEN 1 ELSE 0 END,
-    0
-  )
-  ON CONFLICT (campaign_id, delivery_date)
-  DO UPDATE SET
-    impressions = public.ad_campaign_daily.impressions + EXCLUDED.impressions,
-    clicks      = public.ad_campaign_daily.clicks + EXCLUDED.clicks;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.is_consumable_type(t text)
- RETURNS boolean
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT t IS NOT NULL
-    AND t !~* '\m(toys?|beds?|bowls?|dishes|apparel|collars?|leads?|harness|decor|filters?|pumps?|tools|travel|crates?|cratemats|bedding|substrates?|light|poop)\M'
-    AND t ~* '\m(food|treats?|supplements?|flea|tick|litter|topper|water care|vitamins?)\M'
-$function$;
-CREATE OR REPLACE FUNCTION public.is_tenant_member(requested_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-  SELECT EXISTS (
-    SELECT 1
-    FROM public.tenant_memberships tm
-    WHERE tm.tenant_id = requested_tenant_id
-      AND tm.user_id = (SELECT auth.uid())
-      AND tm.active = true
-  );
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_booking_status_to_commitment(p_status text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT CASE upper(regexp_replace(coalesce(p_status, ''), '[\s-]+', '_', 'g'))
-    WHEN '' THEN 'precheck'
-    WHEN 'PENDING_PAYMENT' THEN 'precheck'
-    WHEN 'PAYMENT_PENDING' THEN 'precheck'
-    WHEN 'PENDING' THEN 'precheck'
-    WHEN 'DRAFT' THEN 'draft'
-    WHEN 'PRECHECK' THEN 'precheck'
-    WHEN 'REQUESTED' THEN 'precheck'
-    WHEN 'HELD' THEN 'held'
-    WHEN 'HOLD' THEN 'held'
-    WHEN 'DEPOSIT_PAID' THEN 'held'
-    WHEN 'SCHEDULED' THEN 'scheduled'
-    WHEN 'ASSIGNED' THEN 'assigned'
-    WHEN 'WAITING_CHECKIN' THEN 'scheduled'
-    WHEN 'CONFIRMED' THEN 'confirmed'
-    WHEN 'CHECKED_IN' THEN 'checked_in'
-    WHEN 'CHECKEDIN' THEN 'checked_in'
-    WHEN 'IN_SERVICE' THEN 'in_service'
-    WHEN 'IN_PROGRESS' THEN 'in_service'
-    WHEN 'READY' THEN 'ready'
-    WHEN 'READY_FOR_PICKUP' THEN 'ready'
-    WHEN 'COMPLETED' THEN 'completed'
-    WHEN 'COMPLETED_CHECKOUT' THEN 'completed'
-    WHEN 'CHECKOUT' THEN 'completed'
-    WHEN 'CANCELLED' THEN 'cancelled'
-    WHEN 'CANCELED' THEN 'cancelled'
-    WHEN 'CANCEL' THEN 'cancelled'
-    WHEN 'NO_SHOW' THEN 'no_show'
-    WHEN 'MISSING' THEN 'no_show'
-    WHEN 'ABANDONED' THEN 'expired'
-    WHEN 'EXPIRED' THEN 'expired'
-    WHEN 'RESCHEDULED' THEN 'rescheduled'
-    ELSE 'scheduled'
-  END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_bookings_delete()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE v_crm uuid;
-BEGIN
-  SELECT c.id INTO v_crm FROM public.crm_appointments c
-  LEFT JOIN public.commitment_booking_fields s ON s.commitment_id = c.id
-  WHERE s.legacy_id = OLD.id OR c.source_appointment_id = OLD.id OR c.id::text = OLD.id
-  LIMIT 1;
-  IF v_crm IS NOT NULL THEN
-    UPDATE public.crm_appointments SET status = 'cancelled', updated_at = now()
-    WHERE id = v_crm AND status NOT IN ('cancelled', 'completed');
-  END IF;
-  RETURN OLD;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_bookings_insert()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_tenant uuid;
-  v_customer uuid;
-  v_crm uuid;
-  v_status text;
-  v_starts timestamptz;
-  v_legacy text;
-  v_groomer uuid;
-  v_email text;
-  v_first text;
-  v_last text;
-  v_name text;
-BEGIN
-  v_legacy := COALESCE(NULLIF(NEW.id, ''), gen_random_uuid()::text);
-  v_tenant := COALESCE(NEW.tenant_id, 'b2a3b20c-9816-5518-92db-f9395c063acd'::uuid);
-  v_email := NULLIF(btrim(COALESCE(NEW.email, '')), '');
-  v_name := btrim(COALESCE(NEW."ownerName", ''));
-  v_first := NULLIF(split_part(v_name, ' ', 1), '');
-  v_last := NULLIF(btrim(substr(v_name, CASE WHEN position(' ' IN v_name) > 0 THEN position(' ' IN v_name) + 1 ELSE length(v_name) + 1 END)), '');
-  IF v_email IS NOT NULL THEN
-    SELECT id INTO v_customer FROM public.crm_customers
-    WHERE tenant_id = v_tenant AND lower(email) = lower(v_email) LIMIT 1;
-  END IF;
-  IF v_customer IS NULL THEN
-    INSERT INTO public.crm_customers (tenant_id, first_name, last_name, email, phone, source_customer_id, lifecycle_stage)
-    VALUES (v_tenant, COALESCE(v_first, 'Guest'), v_last,
-            CASE WHEN v_email IS NULL THEN NULL ELSE lower(v_email) END,
-            NULLIF(btrim(COALESCE(NEW.phone, '')), ''),
-            NULLIF(COALESCE(NEW."customerId", ''), ''), 'new_customer')
-    RETURNING id INTO v_customer;
-  END IF;
-  v_status := public.m4_booking_status_to_commitment(NEW.status);
-  v_starts := public.m4_parse_starts_at(NEW.date, NEW.time);
-  v_groomer := NULL;
-  IF NEW."groomerId" ~ '^[0-9a-fA-F-]{36}$' THEN
-    SELECT id INTO v_groomer FROM public.crm_staff
-    WHERE id = NEW."groomerId"::uuid AND tenant_id = v_tenant;
-  END IF;
-  INSERT INTO public.crm_appointments
-    (tenant_id, customer_id, source_appointment_id, appointment_number, starts_at,
-     status, deposit_amount, subtotal, tax_total, total, amount_paid, outstanding_amount,
-     currency, source_channel, booking_outcome, customer_notes, assigned_groomer_id,
-     created_at, updated_at)
-  VALUES (
-    v_tenant, v_customer, v_legacy, 'APT-' || upper(left(v_legacy, 8)), v_starts,
-    v_status,
-    COALESCE(public.m4_parse_money(NEW."depositAmount"), 0),
-    COALESCE(CASE WHEN NEW."subtotalCents" IS NULL THEN NULL ELSE NEW."subtotalCents" / 100.0 END, 0),
-    COALESCE(CASE WHEN NEW."taxCents" IS NULL THEN NULL ELSE NEW."taxCents" / 100.0 END, 0),
-    COALESCE(CASE WHEN NEW."totalCents" IS NULL THEN NULL ELSE NEW."totalCents" / 100.0 END,
-             public.m4_parse_money(NEW."servicePrice"), 0),
-    COALESCE(NEW."paidCents" / 100.0, 0),
-    GREATEST(COALESCE(CASE WHEN NEW."totalCents" IS NULL THEN NULL ELSE NEW."totalCents" / 100.0 END,
-                      public.m4_parse_money(NEW."servicePrice"), 0)
-             - COALESCE(NEW."paidCents" / 100.0, 0), 0),
-    'USD',
-    CASE WHEN NEW."bookingType" = 'CONSULTATION' THEN 'website_consultation' ELSE 'website_booking_wizard' END,
-    CASE v_status WHEN 'cancelled' THEN 'cancelled' WHEN 'expired' THEN 'lost' WHEN 'no_show' THEN 'no_response' ELSE 'booked' END,
-    NULLIF(btrim(COALESCE(NEW.notes, '')), ''),
-    v_groomer,
-    COALESCE(NEW."createdAt", now()), now())
-  RETURNING id INTO v_crm;
-  INSERT INTO public.commitment_booking_fields
-    (commitment_id, tenant_id, legacy_id, owner_name, dog_name, breed, service, size,
-     date_text, time_text, notes, phone, email, service_price, deposit_amount, balance_due,
-     stripe_checkout_session_id, stripe_payment_intent_id, payment_status, address,
-     groomer_id, booking_type, consultation_reason, customer_id, dog_id, grooming_request_id,
-     items_json, subtotal_cents, tax_cents, total_cents, paid_cents, pay_mode,
-     weight_lbs, breed_id, birth_date, questionnaire_json, abandoned_at,
-     promo_code, promo_discount_cents, points_redeemed, points_discount_cents,
-     created_at, updated_at)
-  VALUES (
-    v_crm, v_tenant, v_legacy, NEW."ownerName", NEW."dogName", NEW.breed, NEW.service, NEW.size,
-    NEW.date, NEW.time, NEW.notes, NEW.phone, NEW.email, NEW."servicePrice", NEW."depositAmount", NEW."balanceDue",
-    NEW."stripeCheckoutSessionId", NEW."stripePaymentIntentId", NEW."paymentStatus", NEW.address,
-    NEW."groomerId", NEW."bookingType", NEW."consultationReason", NEW."customerId", NEW."dogId", NEW."groomingRequestId",
-    NEW."itemsJson", NEW."subtotalCents", NEW."taxCents", NEW."totalCents", NEW."paidCents", NEW."payMode",
-    NEW."weightLbs", NEW."breedId", NEW."birthDate", NEW."questionnaireJson", NEW."abandonedAt",
-    NEW."promoCode", NEW."promoDiscountCents", NEW."pointsRedeemed", NEW."pointsDiscountCents",
-    COALESCE(NEW."createdAt", now()), now());
-  NEW.id := v_legacy;
-  NEW.tenant_id := v_tenant;
-  NEW."createdAt" := COALESCE(NEW."createdAt", now());
-  NEW."updatedAt" := now();
-  NEW.commitment_id := v_crm;
-  NEW.commitment_status := v_status;
-  NEW.starts_at := v_starts;
-  NEW.waiting_checkin := (v_status IN ('scheduled', 'confirmed', 'held')
-    AND v_starts IS NOT NULL AND v_starts <= now());
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_bookings_update()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_crm uuid;
-  v_old record;
-  v_new_status text;
-  v_starts timestamptz;
-  v_groomer uuid;
-  v_groomer_changed boolean := false;
-  v_total numeric;
-  v_paid numeric;
-  v_outstanding numeric;
-BEGIN
-  SELECT c.id INTO v_crm FROM public.crm_appointments c
-  LEFT JOIN public.commitment_booking_fields s ON s.commitment_id = c.id
-  WHERE s.legacy_id = OLD.id OR c.source_appointment_id = OLD.id OR c.id::text = OLD.id
-  ORDER BY CASE WHEN s.legacy_id = OLD.id THEN 0 WHEN c.source_appointment_id = OLD.id THEN 1 ELSE 2 END
-  LIMIT 1;
-  IF v_crm IS NULL THEN
-    RAISE EXCEPTION 'M4: no commitment found for booking %', OLD.id;
-  END IF;
-  SELECT * INTO v_old FROM public.crm_appointments WHERE id = v_crm;
-  IF NEW.status IS DISTINCT FROM OLD.status THEN
-    v_new_status := public.m4_booking_status_to_commitment(NEW.status);
-  ELSE
-    v_new_status := v_old.status;
-  END IF;
-  IF NEW.date IS DISTINCT FROM OLD.date OR NEW.time IS DISTINCT FROM OLD.time THEN
-    v_starts := public.m4_parse_starts_at(NEW.date, NEW.time);
-  ELSE
-    v_starts := v_old.starts_at;
-  END IF;
-  v_groomer := v_old.assigned_groomer_id;
-  IF NEW."groomerId" IS DISTINCT FROM OLD."groomerId"
-     AND NEW."groomerId" ~ '^[0-9a-fA-F-]{36}$' THEN
-    SELECT id INTO v_groomer FROM public.crm_staff
-    WHERE id = NEW."groomerId"::uuid AND tenant_id = v_old.tenant_id;
-    IF v_groomer IS NOT NULL THEN v_groomer_changed := true; ELSE v_groomer := v_old.assigned_groomer_id; END IF;
-  END IF;
-  v_total := v_old.total;
-  IF NEW."totalCents" IS DISTINCT FROM OLD."totalCents" AND NEW."totalCents" IS NOT NULL THEN
-    v_total := NEW."totalCents" / 100.0;
-  ELSIF NEW."servicePrice" IS DISTINCT FROM OLD."servicePrice" THEN
-    v_total := public.m4_parse_money(NEW."servicePrice");
-  END IF;
-  v_paid := v_old.amount_paid;
-  IF NEW."paidCents" IS DISTINCT FROM OLD."paidCents" AND NEW."paidCents" IS NOT NULL THEN
-    v_paid := NEW."paidCents" / 100.0;
-  END IF;
-  v_outstanding := v_old.outstanding_amount;
-  IF v_total IS NOT NULL AND v_paid IS NOT NULL
-     AND (NEW."totalCents" IS DISTINCT FROM OLD."totalCents"
-          OR NEW."paidCents" IS DISTINCT FROM OLD."paidCents"
-          OR NEW."servicePrice" IS DISTINCT FROM OLD."servicePrice") THEN
-    v_outstanding := GREATEST(v_total - v_paid, 0);
-  END IF;
-  UPDATE public.crm_appointments SET
-    status = v_new_status,
-    starts_at = v_starts,
-    assigned_groomer_id = v_groomer,
-    deposit_amount = CASE WHEN NEW."depositAmount" IS DISTINCT FROM OLD."depositAmount"
-      THEN public.m4_parse_money(NEW."depositAmount") ELSE v_old.deposit_amount END,
-    subtotal = CASE WHEN NEW."subtotalCents" IS DISTINCT FROM OLD."subtotalCents" AND NEW."subtotalCents" IS NOT NULL
-      THEN NEW."subtotalCents" / 100.0 ELSE v_old.subtotal END,
-    tax_total = CASE WHEN NEW."taxCents" IS DISTINCT FROM OLD."taxCents" AND NEW."taxCents" IS NOT NULL
-      THEN NEW."taxCents" / 100.0 ELSE v_old.tax_total END,
-    total = v_total,
-    amount_paid = v_paid,
-    outstanding_amount = v_outstanding,
-    customer_notes = CASE WHEN NEW.notes IS DISTINCT FROM OLD.notes THEN NEW.notes ELSE v_old.customer_notes END,
-    updated_at = now()
-  WHERE id = v_crm;
-  IF EXISTS (SELECT 1 FROM public.commitment_booking_fields WHERE commitment_id = v_crm) THEN
-    UPDATE public.commitment_booking_fields SET
-      owner_name = NEW."ownerName", dog_name = NEW."dogName", breed = NEW.breed,
-      service = NEW.service, size = NEW.size, date_text = NEW.date, time_text = NEW.time,
-      notes = NEW.notes, phone = NEW.phone, email = NEW.email,
-      service_price = NEW."servicePrice", deposit_amount = NEW."depositAmount", balance_due = NEW."balanceDue",
-      stripe_checkout_session_id = NEW."stripeCheckoutSessionId",
-      stripe_payment_intent_id = NEW."stripePaymentIntentId", payment_status = NEW."paymentStatus",
-      address = NEW.address, groomer_id = NEW."groomerId", booking_type = NEW."bookingType",
-      consultation_reason = NEW."consultationReason", customer_id = NEW."customerId",
-      dog_id = NEW."dogId", grooming_request_id = NEW."groomingRequestId",
-      items_json = NEW."itemsJson", subtotal_cents = NEW."subtotalCents", tax_cents = NEW."taxCents",
-      total_cents = NEW."totalCents", paid_cents = NEW."paidCents", pay_mode = NEW."payMode",
-      weight_lbs = NEW."weightLbs", breed_id = NEW."breedId", birth_date = NEW."birthDate",
-      questionnaire_json = NEW."questionnaireJson", abandoned_at = NEW."abandonedAt",
-      promo_code = NEW."promoCode", promo_discount_cents = NEW."promoDiscountCents",
-      points_redeemed = NEW."pointsRedeemed", points_discount_cents = NEW."pointsDiscountCents",
-      updated_at = now()
-    WHERE commitment_id = v_crm;
-  ELSE
-    INSERT INTO public.commitment_booking_fields
-      (commitment_id, tenant_id, legacy_id, owner_name, dog_name, breed, service, size,
-       date_text, time_text, notes, phone, email, service_price, deposit_amount, balance_due,
-       stripe_checkout_session_id, stripe_payment_intent_id, payment_status, address,
-       groomer_id, booking_type, consultation_reason, customer_id, dog_id, grooming_request_id,
-       items_json, subtotal_cents, tax_cents, total_cents, paid_cents, pay_mode,
-       weight_lbs, breed_id, birth_date, questionnaire_json, abandoned_at,
-       promo_code, promo_discount_cents, points_redeemed, points_discount_cents, updated_at)
-    VALUES (
-      v_crm, v_old.tenant_id, OLD.id, NEW."ownerName", NEW."dogName", NEW.breed, NEW.service, NEW.size,
-      NEW.date, NEW.time, NEW.notes, NEW.phone, NEW.email, NEW."servicePrice", NEW."depositAmount", NEW."balanceDue",
-      NEW."stripeCheckoutSessionId", NEW."stripePaymentIntentId", NEW."paymentStatus", NEW.address,
-      NEW."groomerId", NEW."bookingType", NEW."consultationReason", NEW."customerId", NEW."dogId", NEW."groomingRequestId",
-      NEW."itemsJson", NEW."subtotalCents", NEW."taxCents", NEW."totalCents", NEW."paidCents", NEW."payMode",
-      NEW."weightLbs", NEW."breedId", NEW."birthDate", NEW."questionnaireJson", NEW."abandonedAt",
-      NEW."promoCode", NEW."promoDiscountCents", NEW."pointsRedeemed", NEW."pointsDiscountCents", now());
-  END IF;
-  NEW."updatedAt" := now();
-  NEW.commitment_id := v_crm;
-  NEW.commitment_status := v_new_status;
-  NEW.starts_at := v_starts;
-  NEW.waiting_checkin := (v_new_status IN ('scheduled', 'confirmed', 'held')
-    AND v_starts IS NOT NULL AND v_starts <= now()
-    AND (SELECT checked_in_at FROM public.crm_appointments WHERE id = v_crm) IS NULL);
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_commitment_relation_sync()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'UPDATE' AND OLD.assigned_groomer_id IS NOT DISTINCT FROM NEW.assigned_groomer_id THEN
-    RETURN NEW;
-  END IF;
-  IF NEW.assigned_groomer_id IS NOT NULL THEN
-    UPDATE public.commitment_relations SET ended_at = now()
-      WHERE tenant_id = NEW.tenant_id AND commitment_id = NEW.id
-        AND relation = 'assigned_groomer' AND ended_at IS NULL
-        AND staff_id IS DISTINCT FROM NEW.assigned_groomer_id;
-    INSERT INTO public.commitment_relations (tenant_id, commitment_id, relation, staff_id)
-      VALUES (NEW.tenant_id, NEW.id, 'assigned_groomer', NEW.assigned_groomer_id)
-      ON CONFLICT (tenant_id, commitment_id)
-        WHERE relation = 'assigned_groomer' AND ended_at IS NULL
-      DO NOTHING;
-  ELSE
-    UPDATE public.commitment_relations SET ended_at = now()
-      WHERE tenant_id = NEW.tenant_id AND commitment_id = NEW.id
-        AND relation = 'assigned_groomer' AND ended_at IS NULL;
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_commitment_status_normalize()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.status = 'deposit_paid' THEN NEW.status := 'held';
-  ELSIF NEW.status = 'waiting_checkin' THEN NEW.status := 'scheduled';
-  ELSIF NEW.status = 'hold' THEN NEW.status := 'held';
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_commitment_status_to_booking(p_status text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT CASE upper(coalesce(p_status, ''))
-    WHEN 'DRAFT' THEN 'PAYMENT_PENDING'
-    WHEN 'PRECHECK' THEN 'PAYMENT_PENDING'
-    WHEN 'HELD' THEN 'CONFIRMED'
-    WHEN 'SCHEDULED' THEN 'CONFIRMED'
-    WHEN 'ASSIGNED' THEN 'CONFIRMED'
-    WHEN 'WAITING_CHECKIN' THEN 'CONFIRMED'
-    WHEN 'CONFIRMED' THEN 'CONFIRMED'
-    WHEN 'CHECKED_IN' THEN 'CHECKED_IN'
-    WHEN 'IN_SERVICE' THEN 'IN_SERVICE'
-    WHEN 'READY' THEN 'READY_FOR_PICKUP'
-    WHEN 'READY_FOR_PICKUP' THEN 'READY_FOR_PICKUP'
-    WHEN 'COMPLETED' THEN 'Completed'
-    WHEN 'CANCELLED' THEN 'CANCELLED'
-    WHEN 'CANCELED' THEN 'CANCELLED'
-    WHEN 'NO_SHOW' THEN 'NO_SHOW'
-    WHEN 'RESCHEDULED' THEN 'CONFIRMED'
-    WHEN 'HOLD' THEN 'CONFIRMED'
-    WHEN 'DEPOSIT_PAID' THEN 'CONFIRMED'
-    WHEN 'EXPIRED' THEN 'ABANDONED'
-    WHEN 'ABANDONED' THEN 'ABANDONED'
-    ELSE 'PAYMENT_PENDING'
-  END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_parse_money(p_text text)
- RETURNS numeric
- LANGUAGE plpgsql
- IMMUTABLE
-AS $function$
-DECLARE v text;
-BEGIN
-  IF p_text IS NULL THEN RETURN NULL; END IF;
-  v := nullif(regexp_replace(p_text, '[^0-9.\-]', '', 'g'), '');
-  IF v IS NULL THEN RETURN NULL; END IF;
-  RETURN v::numeric;
-EXCEPTION WHEN OTHERS THEN RETURN NULL;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.m4_parse_starts_at(p_date text, p_time text)
- RETURNS timestamp with time zone
- LANGUAGE plpgsql
- STABLE
-AS $function$
-DECLARE
-  m text[];
-  hh int;
-  mm int;
-BEGIN
-  IF p_date IS NULL OR btrim(p_date) = '' THEN RETURN NULL; END IF;
-  m := regexp_match(coalesce(p_time, ''), '(\d{1,2}):(\d{2})\s*([AP]M)?', 'i');
-  hh := 10; mm := 0;
-  IF m IS NOT NULL THEN
-    hh := m[1]::int; mm := m[2]::int;
-    IF upper(coalesce(m[3], '')) = 'PM' AND hh <> 12 THEN hh := hh + 12; END IF;
-    IF upper(coalesce(m[3], '')) = 'AM' AND hh = 12 THEN hh := 0; END IF;
-  END IF;
-  RETURN (btrim(p_date)::date + make_interval(hours => hh, mins => mm)) AT TIME ZONE 'America/Chicago';
-EXCEPTION WHEN OTHERS THEN RETURN NULL;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.normalize_product_type(pt text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT regexp_replace(lower(replace(trim(pt), '&', 'and')), '[^a-z0-9]+', ' ', 'g')
-$function$;
-CREATE OR REPLACE FUNCTION public.outbox_emit_lifecycle()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_type         text;
-  v_produced_by  text;
-  v_subject_type text;
-  v_subject_id   text;
-  v_tenant       uuid;
-  v_data         jsonb;
-  v_event_id     uuid := gen_random_uuid();
-  v_aggregate    uuid;
-BEGIN
-  IF TG_TABLE_NAME = 'crm_appointments' AND TG_OP = 'UPDATE' THEN
-    IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF;
-    IF NEW.status = 'confirmed' AND OLD.status IS DISTINCT FROM 'confirmed' THEN
-      v_type := 'm1.appointment.confirmed';
-    ELSIF NEW.status IN ('completed', 'cancelled') THEN
-      RETURN NEW;
-    ELSE
-      v_type := 'm8.status.updated';
-    END IF;
-    v_produced_by := CASE WHEN v_type = 'm8.status.updated' THEN 'M8' ELSE 'M1' END;
-    v_subject_type := 'appointment';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'status', NEW.status,
-      'from_status', OLD.status,
-      'starts_at', NEW.starts_at
-    );
-
-  ELSIF TG_TABLE_NAME = 'commerce_orders' AND TG_OP = 'UPDATE' THEN
-    IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF;
-    IF NEW.status = 'acknowledged' THEN
-      v_type := 'm2.order.acknowledged';
-    ELSIF NEW.status = 'shipped' THEN
-      v_type := 'm2.order.shipped';
-    ELSIF NEW.status = 'delivered' THEN
-      v_type := 'm2.order.delivered';
-    ELSIF NEW.status IN ('cancelled', 'canceled') THEN
-      v_type := 'm2.order.cancelled';
-    ELSE
-      RETURN NEW;
-    END IF;
-    v_produced_by := 'M2'; v_subject_type := 'order';
-    v_subject_id := NEW.id;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'status', NEW.status,
-      'from_status', OLD.status,
-      'payment_status', NEW.payment_status,
-      'total_amount', NEW.total_amount
-    );
-
-  ELSIF TG_TABLE_NAME = 'seller_listings' AND TG_OP = 'INSERT' THEN
-    v_type := 'm2.listing.created'; v_produced_by := 'M2';
-    v_subject_type := 'seller_listing';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'seller_id', NEW.seller_id,
-      'catalog_item_id', NEW.product_id,
-      'status', NEW.status,
-      'title', NEW.title
-    );
-
-  ELSIF TG_TABLE_NAME = 'sellers' AND TG_OP = 'UPDATE' THEN
-    IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF;
-    IF NEW.status = 'approved' THEN
-      v_type := 'm10.onboarding.completed';
-    ELSIF NEW.status = 'rejected' THEN
-      v_type := 'm10.onboarding.rejected';
-    ELSIF NEW.status = 'suspended' THEN
-      v_type := 'm10.seller.suspended';
-    ELSE
-      RETURN NEW;
-    END IF;
-    v_produced_by := 'M10'; v_subject_type := 'seller';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'status', NEW.status,
-      'from_status', OLD.status
-    );
-
-  ELSE
-    RETURN NEW;
-  END IF;
-
-  v_tenant := COALESCE(v_tenant, 'b2a3b20c-9816-5518-92db-f9395c063acd'::uuid);
-
-  BEGIN
-    v_aggregate := v_subject_id::uuid;
-  EXCEPTION WHEN others THEN
-    v_aggregate := (
-      substr(md5(v_subject_type || ':' || v_subject_id), 1, 8) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 9, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 13, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 17, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 21, 12)
-    )::uuid;
-  END;
-
-  BEGIN
-    INSERT INTO public.commerce_outbox_events
-      (id, tenant_id, aggregate_type, aggregate_id, event_type, payload)
-    VALUES (
-      v_event_id, v_tenant, v_subject_type, v_aggregate, v_type,
-      jsonb_build_object(
-        'id', v_event_id,
-        'type', v_type,
-        'version', 1,
-        'produced_by', v_produced_by,
-        'produced_at', now(),
-        'tenant_id', v_tenant,
-        'actor_id', NULL,
-        'actor_role', 'system',
-        'subject_type', v_subject_type,
-        'subject_id', v_subject_id,
-        'correlation_id', v_event_id,
-        'causation_id', NULL,
-        'schema_url', '/events/' || v_type || '.v1.json',
-        'data', v_data
-      )
-    );
-  EXCEPTION WHEN others THEN
-    RAISE WARNING 'outbox_emit_lifecycle: % on % failed: %', v_type, TG_TABLE_NAME, SQLERRM;
-  END;
-
-  RETURN NEW;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.outbox_emit()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-  v_type         text;
-  v_produced_by  text;
-  v_subject_type text;
-  v_subject_id   text;
-  v_tenant       uuid;
-  v_actor        uuid;
-  v_data         jsonb;
-  v_event_id     uuid := gen_random_uuid();
-  v_aggregate    uuid;
-BEGIN
-  IF TG_TABLE_NAME = 'dogs' AND TG_OP = 'INSERT' THEN
-    v_type := 'm1.pet.created'; v_produced_by := 'M1'; v_subject_type := 'pet';
-    v_subject_id := NEW.id;
-    v_tenant := NEW.tenant_id;
-    IF v_tenant IS NULL AND NEW."customerId" IS NOT NULL THEN
-      SELECT c.tenant_id INTO v_tenant FROM public.customers c WHERE c.id = NEW."customerId";
-    END IF;
-    v_data := jsonb_build_object(
-      'customer_id', NEW."customerId",
-      'name', NEW.name,
-      'breed_id', NEW."breedId"
-    );
-
-  ELSIF TG_TABLE_NAME = 'commerce_orders' AND TG_OP = 'INSERT' THEN
-    v_type := 'm2.order.placed'; v_produced_by := 'M2'; v_subject_type := 'order';
-    v_subject_id := NEW.id;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'status', NEW.status,
-      'payment_status', NEW.payment_status,
-      'total_amount', NEW.total_amount
-    );
-
-  ELSIF TG_TABLE_NAME = 'commerce_payments' THEN
-    IF NEW.status IS DISTINCT FROM 'succeeded' THEN RETURN NEW; END IF;
-    IF TG_OP = 'UPDATE' AND OLD.status IS NOT DISTINCT FROM 'succeeded' THEN RETURN NEW; END IF;
-    v_type := 'm3.payment.captured'; v_produced_by := 'M3'; v_subject_type := 'payment';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'amount', NEW.amount,
-      'currency', NEW.currency,
-      'processor_transaction_id', NEW.processor_transaction_id,
-      'external_reference', NEW.external_reference
-    );
-
-  ELSIF TG_TABLE_NAME = 'crm_appointments' AND TG_OP = 'INSERT' THEN
-    v_type := 'm1.appointment.created'; v_produced_by := 'M1'; v_subject_type := 'appointment';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_actor := NEW.created_by;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'status', NEW.status,
-      'starts_at', NEW.starts_at,
-      'source_channel', NEW.source_channel
-    );
-
-  ELSIF TG_TABLE_NAME = 'crm_appointments' AND TG_OP = 'UPDATE' THEN
-    IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed' THEN
-      v_type := 'm1.appointment.completed';
-    ELSIF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled' THEN
-      v_type := 'm1.appointment.cancelled';
-    ELSE
-      RETURN NEW;
-    END IF;
-    v_produced_by := 'M1'; v_subject_type := 'appointment';
-    v_subject_id := NEW.id::text;
-    v_tenant := NEW.tenant_id;
-    v_data := jsonb_build_object(
-      'customer_id', NEW.customer_id,
-      'status', NEW.status,
-      'from_status', OLD.status,
-      'starts_at', NEW.starts_at,
-      'cancellation_reason', NEW.cancellation_reason
-    );
-
-  ELSE
-    RETURN NEW;
-  END IF;
-
-  v_tenant := COALESCE(v_tenant, 'b2a3b20c-9816-5518-92db-f9395c063acd'::uuid);
-
-  BEGIN
-    v_aggregate := v_subject_id::uuid;
-  EXCEPTION WHEN others THEN
-    v_aggregate := (
-      substr(md5(v_subject_type || ':' || v_subject_id), 1, 8) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 9, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 13, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 17, 4) || '-' ||
-      substr(md5(v_subject_type || ':' || v_subject_id), 21, 12)
-    )::uuid;
-  END;
-
-  BEGIN
-    INSERT INTO public.commerce_outbox_events
-      (id, tenant_id, aggregate_type, aggregate_id, event_type, payload)
-    VALUES (
-      v_event_id, v_tenant, v_subject_type, v_aggregate, v_type,
-      jsonb_build_object(
-        'id', v_event_id,
-        'type', v_type,
-        'version', 1,
-        'produced_by', v_produced_by,
-        'produced_at', now(),
-        'tenant_id', v_tenant,
-        'actor_id', v_actor,
-        'actor_role', 'system',
-        'subject_type', v_subject_type,
-        'subject_id', v_subject_id,
-        'correlation_id', v_event_id,
-        'causation_id', NULL,
-        'schema_url', '/events/' || v_type || '.v1.json',
-        'data', v_data
-      )
-    );
-  EXCEPTION WHEN others THEN
-    RAISE WARNING 'outbox_emit: % on % failed: %', v_type, TG_TABLE_NAME, SQLERRM;
-  END;
-
-  RETURN NEW;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.paths_related(a text, b text)
- RETURNS boolean
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT a = b OR a LIKE b || '/%' OR b LIKE a || '/%';
-$function$;
-CREATE OR REPLACE FUNCTION public.pawzly_bump_session()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  UPDATE pawzly_chat_sessions
-     SET updated_at = now(),
-         last_urgency = COALESCE(NEW.urgency, last_urgency)
-   WHERE id = NEW.session_id;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.platform_has_permission(p_tenant_id uuid, p_permission text)
- RETURNS boolean
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-BEGIN
-    RETURN platform_is_admin() OR EXISTS (
-        SELECT 1 FROM platform_module_permissions pmp
-        JOIN crm_staff cs ON cs.id = pmp.staff_id
-        WHERE cs.user_id = auth.uid()
-          AND pmp.tenant_id = p_tenant_id
-          AND pmp.module_code = (SELECT module FROM platform_permission_registry WHERE permission_code = p_permission LIMIT 1)
-          AND pmp.access_level IN ('write', 'full')
-    );
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.platform_is_admin()
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-    SELECT EXISTS (
-        SELECT 1 FROM platform_admins
-        WHERE user_id = auth.uid()
-          AND (expires_at IS NULL OR expires_at > now())
-    );
-$function$;
-CREATE OR REPLACE FUNCTION public.platform_is_tenant_member(p_tenant_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-    SELECT platform_is_admin() OR EXISTS (
-        SELECT 1 FROM tenant_memberships AS tm
-        WHERE tm.tenant_id = p_tenant_id
-          AND tm.user_id = auth.uid()
-          AND tm.active = true
-          AND tm.status = 'active'
-    );
-$function$;
-CREATE OR REPLACE FUNCTION public.platform_touch_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-BEGIN NEW.updated_at = now(); RETURN NEW; END;
-$function$;
-CREATE OR REPLACE FUNCTION public.platform_user_tenant_ids()
- RETURNS SETOF uuid
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-    SELECT tm.tenant_id
-    FROM tenant_memberships AS tm
-    WHERE tm.user_id = auth.uid()
-      AND tm.active = true
-      AND tm.status = 'active';
-$function$;
-CREATE OR REPLACE FUNCTION public.post_journal(p_tenant_id uuid, p_entry_date date, p_lines jsonb, p_memo text DEFAULT NULL::text, p_reference text DEFAULT NULL::text, p_source text DEFAULT 'manual'::text, p_source_id text DEFAULT NULL::text, p_currency text DEFAULT 'USD'::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_journal_id  uuid;
-  v_total_debit numeric(18,4) := 0;
-  v_total_credit numeric(18,4) := 0;
-  v_line jsonb;
-  v_account_id uuid;
-  v_debit numeric(18,4);
-  v_credit numeric(18,4);
-begin
-  if p_lines is null or jsonb_array_length(p_lines) = 0 then
-    raise exception 'No journal lines provided';
-  end if;
-  for v_line in select jsonb_array_elements(p_lines) loop
-    v_total_debit  := v_total_debit  + coalesce((v_line->>'debit')::numeric, 0);
-    v_total_credit := v_total_credit + coalesce((v_line->>'credit')::numeric, 0);
-  end loop;
-  if v_total_debit <> v_total_credit then
-    raise exception 'Journal not balanced: debits %, credits %', v_total_debit, v_total_credit;
-  end if;
-  insert into journal_entries (tenant_id, entry_date, memo, reference, source, source_id, currency, posted, created_by)
-  values (p_tenant_id, p_entry_date, p_memo, p_reference, p_source, p_source_id, p_currency, true, auth.uid())
-  returning id into v_journal_id;
-  for v_line in select jsonb_array_elements(p_lines) loop
-    v_account_id := (v_line->>'account_id')::uuid;
-    v_debit  := coalesce((v_line->>'debit')::numeric, 0);
-    v_credit := coalesce((v_line->>'credit')::numeric, 0);
-    insert into journal_lines (
-      journal_id, tenant_id, account_id,
-      customer_id, invoice_id, payment_id, order_id, product_id, inventory_item_id,
-      tax_id, description, debit, credit, fc_currency
-    ) values (
-      v_journal_id, p_tenant_id, v_account_id,
-      nullif(v_line->>'customer_id','')::text,
-      nullif(v_line->>'invoice_id','')::text,
-      nullif(v_line->>'payment_id','')::text,
-      nullif(v_line->>'order_id','')::text,
-      nullif(v_line->>'product_id','')::text,
-      nullif(v_line->>'inventory_item_id','')::text,
-      nullif(v_line->>'tax_id','')::uuid,
-      v_line->>'description',
-      v_debit, v_credit,
-      p_currency
-    );
-  end loop;
-  return v_journal_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.product_has_live_brand(p_product uuid, p_brand uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE
-AS $function$
-  SELECT EXISTS (
-    SELECT 1
-      FROM product_nodes pn
-      JOIN taxonomy_nodes pnode ON pnode.id = pn.node_id
-      JOIN brand_placements bp  ON bp.brand_id = p_brand AND bp.status = 'published'
-      JOIN taxonomy_nodes bn    ON bn.id = bp.node_id
-      JOIN brands b             ON b.id = bp.brand_id AND b.status = 'published'
-     WHERE pn.product_id = p_product AND paths_related(pnode.path, bn.path));
-$function$;
-CREATE OR REPLACE FUNCTION public.recompute_category_counts()
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  UPDATE taxonomy_nodes n
-     SET product_count = COALESCE((
-       SELECT count(*) FROM products p
-       WHERE p.category_id = n.id AND p.status = 'live'
-     ), 0);
-END $function$;
-CREATE OR REPLACE FUNCTION public.register_product_attributes(p_product uuid)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-DECLARE r RECORD; v_nf UUID; v_allow BOOLEAN;
-BEGIN
-  FOR r IN
-    SELECT DISTINCT coalesce(effective_filter_node(pn.node_id), pn.node_id) AS filter_node,
-                    pav.attribute_id, pav.attribute_value_id
-      FROM product_nodes pn
-      JOIN product_attribute_values pav ON pav.product_id = pn.product_id
-     WHERE pn.product_id = p_product AND pav.attribute_value_id IS NOT NULL
-  LOOP
-    SELECT id, allow_new_values INTO v_nf, v_allow
-      FROM node_filters WHERE node_id = r.filter_node AND attribute_id = r.attribute_id;
-
-    IF v_nf IS NULL THEN
-      INSERT INTO node_filters (node_id, attribute_id, sort_order, value_source, added_by)
-      SELECT r.filter_node, r.attribute_id,
-             coalesce((SELECT max(sort_order) FROM node_filters WHERE node_id = r.filter_node), 0) + 1,
-             'predefined', 'cms'
-      RETURNING id, allow_new_values INTO v_nf, v_allow;
-    END IF;
-
-    IF NOT EXISTS (SELECT 1 FROM node_filter_values WHERE node_filter_id = v_nf AND attribute_value_id = r.attribute_value_id) THEN
-      IF NOT v_allow THEN
-        RAISE EXCEPTION 'Filter value not allowed: % is locked for this category', (SELECT name FROM attributes WHERE id = r.attribute_id);
-      END IF;
-      INSERT INTO node_filter_values (node_filter_id, attribute_value_id, sort_order, added_by, needs_review)
-      SELECT v_nf, r.attribute_value_id,
-             coalesce((SELECT max(sort_order) FROM node_filter_values WHERE node_filter_id = v_nf), 0) + 1,
-             'cms', TRUE;
-    END IF;
-  END LOOP;
-END $function$;
-CREATE OR REPLACE FUNCTION public.retention_prune(p_max_per_table integer DEFAULT 100000)
- RETURNS TABLE(table_name text, deleted_rows bigint)
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  batch integer;
-  n integer;
-  total bigint;
-BEGIN
-  total := 0;
-  LOOP
-    DELETE FROM public.analytics_events WHERE ctid IN (
-      SELECT ctid FROM public.analytics_events
-       WHERE created_at < now() - interval '540 days' LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.analytics_events', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.email_messages WHERE ctid IN (
-      SELECT ctid FROM public.email_messages
-       WHERE (status = 'SENT' AND "createdAt" < now() - interval '730 days')
-          OR (status = 'FAILED' AND "createdAt" < now() - interval '90 days')
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.email_messages', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.commerce_outbox_events WHERE ctid IN (
-      SELECT ctid FROM public.commerce_outbox_events
-       WHERE (status = 'published' AND created_at < now() - interval '90 days')
-          OR (status = 'dead_letter' AND created_at < now() - interval '180 days')
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.commerce_outbox_events', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.social_outbox_events WHERE ctid IN (
-      SELECT ctid FROM public.social_outbox_events
-       WHERE (status = 'done' AND created_at < now() - interval '90 days')
-          OR (status = 'dead' AND created_at < now() - interval '180 days')
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.social_outbox_events', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.social_publish_attempts WHERE ctid IN (
-      SELECT ctid FROM public.social_publish_attempts
-       WHERE finished_at IS NOT NULL AND finished_at < now() - interval '365 days'
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.social_publish_attempts', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.crm_activity WHERE ctid IN (
-      SELECT ctid FROM public.crm_activity
-       WHERE occurred_at < now() - interval '365 days' LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.crm_activity', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.onboarding_events WHERE ctid IN (
-      SELECT e.ctid FROM public.onboarding_events e
-       JOIN public.onboarding_cases c ON c.id = e.case_id
-      WHERE c.state IN ('REJECTED', 'OFFBOARDED') AND e.created_at < now() - interval '365 days'
-      LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.onboarding_events', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM lms.notification_delivery_log WHERE ctid IN (
-      SELECT ctid FROM lms.notification_delivery_log
-       WHERE status IN ('sent', 'delivered', 'read', 'failed', 'bounced')
-         AND created_at < now() - interval '180 days'
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'lms.notification_delivery_log', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM lms.notification_queue WHERE ctid IN (
-      SELECT ctid FROM lms.notification_queue
-       WHERE (status = 'sent' AND sent_at < now() - interval '90 days')
-          OR (status IN ('failed', 'cancelled') AND updated_at < now() - interval '90 days')
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'lms.notification_queue', total;
-
-  total := 0;
-  LOOP
-    DELETE FROM public.sync_jobs WHERE ctid IN (
-      SELECT ctid FROM public.sync_jobs
-       WHERE status IN ('succeeded', 'failed', 'dead') AND created_at < now() - interval '180 days'
-       LIMIT 10000);
-    GET DIAGNOSTICS n = ROW_COUNT;
-    total := total + n;
-    EXIT WHEN n = 0 OR total >= p_max_per_table;
-  END LOOP;
-  RETURN QUERY SELECT 'public.sync_jobs', total;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.revalidate_brand(p_brand uuid)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  UPDATE brand_placements SET status = 'unpublished'
-   WHERE brand_id = p_brand AND status = 'published' AND NOT brand_supply_ok(brand_id, node_id);
-  UPDATE brands SET status = 'draft'
-   WHERE id = p_brand AND status = 'published' AND NOT brand_supply_ok(id, NULL);
-  UPDATE products p SET status = 'draft'
-   WHERE p.brand_id = p_brand AND p.status = 'published' AND NOT product_has_live_brand(p.id, p.brand_id);
-END $function$;
-CREATE OR REPLACE FUNCTION public.revoke_lms_role(p_tenant_id uuid, p_user_id uuid, p_role text, p_revoked_by uuid DEFAULT NULL::uuid, p_revoke_reason text DEFAULT 'revoked by admin'::text)
- RETURNS TABLE(assignment_id uuid, role_id uuid, role text, revoked_at timestamp with time zone)
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-DECLARE
-  v_role_id   uuid;
-  v_revoked_at timestamptz := now();
-BEGIN
-  IF p_role NOT IN (
-        'learner', 'instructor', 'support_navigator',
-        'org_admin', 'platform_admin'
-      ) THEN
-    RAISE EXCEPTION 'invalid_lms_role: %', p_role
-      USING ERRCODE = 'check_violation',
-            DETAIL = 'allowed: learner, instructor, support_navigator, org_admin, platform_admin';
-  END IF;
-
-  SELECT lr.id INTO v_role_id
-    FROM lms.lms_roles AS lr
-   WHERE lr.tenant_id = p_tenant_id
-     AND lr.user_id   = p_user_id
-     AND lr.role      = p_role
-     AND lr.status    = 'active'
-   FOR UPDATE;
-
-  IF v_role_id IS NULL THEN
-    RETURN;
-  END IF;
-
-  UPDATE lms.lms_role_assignments AS lra
-     SET is_active     = false,
-         revoked_at    = v_revoked_at,
-         revoked_by    = p_revoked_by,
-         revoke_reason = p_revoke_reason,
-         updated_at    = v_revoked_at
-   WHERE lra.user_id   = p_user_id
-     AND lra.tenant_id = p_tenant_id
-     AND lra.role_id   = v_role_id
-     AND lra.is_active = true;
-
-  UPDATE lms.lms_roles AS lr
-     SET status = 'revoked', revoked_at = v_revoked_at,
-         revoke_reason = p_revoke_reason, updated_at = v_revoked_at
-   WHERE lr.id = v_role_id;
-
-  RETURN QUERY
-    SELECT a.id          AS assignment_id,
-           v_role_id    AS role_id,
-           p_role        AS role,
-           v_revoked_at AS revoked_at
-      FROM lms.lms_role_assignments a
-     WHERE a.user_id   = p_user_id
-       AND a.tenant_id = p_tenant_id
-       AND a.role_id  = v_role_id
-       AND a.revoked_at = v_revoked_at
-     LIMIT 1;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.rpc_get_balance_sheet(p_tenant_id uuid, p_as_of_date date)
- RETURNS TABLE(section text, account_code text, account_name text, account_type text, debit numeric, credit numeric, balance numeric)
- LANGUAGE plpgsql
- STABLE
-AS $function$
-BEGIN
-  RETURN QUERY
-  SELECT
-    CASE coa.account_type
-      WHEN 'asset' THEN 'Assets'
-      WHEN 'liability' THEN 'Liabilities'
-      WHEN 'equity' THEN 'Equity'
-      WHEN 'contra_asset' THEN 'Assets'
-      WHEN 'contra_liability' THEN 'Liabilities'
-      WHEN 'contra_equity' THEN 'Equity'
-      ELSE 'Other'
-    END AS section,
-    coa.code AS account_code,
-    coa.name AS account_name,
-    coa.account_type::text AS account_type,
-    COALESCE(SUM(jl.debit), 0)::numeric AS debit,
-    COALESCE(SUM(jl.credit), 0)::numeric AS credit,
-    CASE
-      WHEN coa.account_type IN ('asset','contra_liability','contra_equity') THEN
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-      WHEN coa.account_type IN ('liability','equity','contra_asset') THEN
-        COALESCE(SUM(jl.credit) - SUM(jl.debit), 0)::numeric
-      ELSE
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-    END AS balance
-  FROM public.acct_journal_lines jl
-  JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-  JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-  WHERE jl.tenant_id = p_tenant_id
-    AND je.tenant_id = p_tenant_id
-    AND je.status = 'posted'
-    AND je.entry_date <= p_as_of_date
-    AND coa.account_type IN ('asset','liability','equity','contra_asset','contra_liability','contra_equity')
-  GROUP BY coa.code, coa.name, coa.account_type
-  ORDER BY
-    CASE coa.account_type WHEN 'asset' THEN 1 WHEN 'liability' THEN 2 WHEN 'equity' THEN 3 ELSE 9 END,
-    coa.code;
-
-  RETURN QUERY
-  SELECT
-    'TOTAL'::text AS section,
-    ''::text AS account_code,
-    CASE
-      WHEN coa.account_type = 'asset' THEN 'Total Assets'
-      WHEN coa.account_type = 'liability' THEN 'Total Liabilities'
-      WHEN coa.account_type = 'equity' THEN 'Total Equity'
-      ELSE 'Other'
-    END AS account_name,
-    coa.account_type::text AS account_type,
-    0::numeric AS debit,
-    0::numeric AS credit,
-    CASE
-      WHEN coa.account_type IN ('asset','contra_liability','contra_equity') THEN
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-      WHEN coa.account_type IN ('liability','equity','contra_asset') THEN
-        COALESCE(SUM(jl.credit) - SUM(jl.debit), 0)::numeric
-      ELSE 0::numeric
-    END AS balance
-  FROM public.acct_journal_lines jl
-  JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-  JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-  WHERE jl.tenant_id = p_tenant_id
-    AND je.tenant_id = p_tenant_id
-    AND je.status = 'posted'
-    AND je.entry_date <= p_as_of_date
-    AND coa.account_type IN ('asset','liability','equity','contra_asset','contra_liability','contra_equity')
-  GROUP BY coa.account_type
-  ORDER BY
-    CASE coa.account_type WHEN 'asset' THEN 1 WHEN 'liability' THEN 2 WHEN 'equity' THEN 3 ELSE 9 END;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.rpc_get_general_ledger(p_tenant_id uuid, p_start_date date, p_end_date date)
- RETURNS TABLE(entry_no bigint, entry_date date, posting_date date, source text, memo text, reference text, line_no integer, account_code text, account_name text, account_type text, line_description text, debit numeric, credit numeric, running_balance numeric)
- LANGUAGE plpgsql
- STABLE
-AS $function$
-BEGIN
-  RETURN QUERY
-  WITH ordered_lines AS (
-    SELECT
-      je.entry_no,
-      je.entry_date,
-      je.posting_date,
-      je.source::text AS source,
-      je.memo,
-      je.reference,
-      jl.line_no,
-      coa.code AS account_code,
-      coa.name AS account_name,
-      coa.account_type::text AS account_type,
-      jl.description AS line_description,
-      jl.debit,
-      jl.credit,
-      SUM(CASE
-             WHEN coa.account_type IN ('asset','expense') THEN jl.debit - jl.credit
-             WHEN coa.account_type IN ('liability','equity','revenue') THEN jl.credit - jl.debit
-             ELSE jl.debit - jl.credit
-           END)
-        OVER (PARTITION BY coa.id ORDER BY je.entry_date, je.entry_no, jl.line_no) AS running_balance
-    FROM public.acct_journal_lines jl
-    JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-    JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-    WHERE jl.tenant_id = p_tenant_id
-      AND je.tenant_id = p_tenant_id
-      AND je.status = 'posted'
-      AND je.entry_date BETWEEN p_start_date AND p_end_date
-  )
-  SELECT
-    ol.entry_no,
-    ol.entry_date,
-    ol.posting_date,
-    ol.source,
-    ol.memo,
-    ol.reference,
-    ol.line_no,
-    ol.account_code,
-    ol.account_name,
-    ol.account_type,
-    ol.line_description,
-    ol.debit,
-    ol.credit,
-    ol.running_balance
-  FROM ordered_lines ol
-  ORDER BY ol.account_code, ol.entry_date, ol.entry_no, ol.line_no;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.rpc_get_profit_and_loss(p_tenant_id uuid, p_start_date date, p_end_date date)
- RETURNS TABLE(account_code text, account_name text, account_type text, debit numeric, credit numeric, net_amount numeric)
- LANGUAGE plpgsql
- STABLE
-AS $function$
-BEGIN
-  RETURN QUERY
-  SELECT
-    coa.code AS account_code,
-    coa.name AS account_name,
-    coa.account_type::text AS account_type,
-    COALESCE(SUM(jl.debit), 0)::numeric AS debit,
-    COALESCE(SUM(jl.credit), 0)::numeric AS credit,
-    CASE
-      WHEN coa.account_type = 'revenue' THEN
-        COALESCE(SUM(jl.credit) - SUM(jl.debit), 0)::numeric
-      WHEN coa.account_type = 'expense' THEN
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-      ELSE
-        0::numeric
-    END AS net_amount
-  FROM public.acct_journal_lines jl
-  JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-  JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-  WHERE jl.tenant_id = p_tenant_id
-    AND je.tenant_id = p_tenant_id
-    AND je.status = 'posted'
-    AND je.entry_date BETWEEN p_start_date AND p_end_date
-    AND coa.account_type IN ('revenue', 'expense')
-  GROUP BY coa.code, coa.name, coa.account_type
-  ORDER BY coa.account_type, coa.code;
-
-  RETURN QUERY
-  SELECT
-    'TOTAL'::text AS account_code,
-    'Net Income'::text AS account_name,
-    'total'::text AS account_type,
-    0::numeric AS debit,
-    0::numeric AS credit,
-    (
-      COALESCE((SELECT SUM(jl.credit) - SUM(jl.debit) FROM public.acct_journal_lines jl
-                 JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-                 JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-                 WHERE jl.tenant_id = p_tenant_id AND je.status = 'posted'
-                   AND je.entry_date BETWEEN p_start_date AND p_end_date
-                   AND coa.account_type = 'revenue'), 0)
-      -
-      COALESCE((SELECT SUM(jl.debit) - SUM(jl.credit) FROM public.acct_journal_lines jl
-                 JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-                 JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-                 WHERE jl.tenant_id = p_tenant_id AND je.status = 'posted'
-                   AND je.entry_date BETWEEN p_start_date AND p_end_date
-                   AND coa.account_type = 'expense'), 0)
-    )::numeric AS net_amount;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.rpc_get_trial_balance(p_tenant_id uuid, p_end_date date)
- RETURNS TABLE(account_code text, account_name text, account_type text, total_debit numeric, total_credit numeric, balance numeric)
- LANGUAGE plpgsql
- STABLE
-AS $function$
-BEGIN
-  RETURN QUERY
-  SELECT
-    coa.code AS account_code,
-    coa.name AS account_name,
-    coa.account_type::text AS account_type,
-    COALESCE(SUM(jl.debit), 0)::numeric AS total_debit,
-    COALESCE(SUM(jl.credit), 0)::numeric AS total_credit,
-    CASE
-      WHEN coa.account_type IN ('asset','expense') THEN
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-      WHEN coa.account_type IN ('liability','equity','revenue') THEN
-        COALESCE(SUM(jl.credit) - SUM(jl.debit), 0)::numeric
-      ELSE
-        COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)::numeric
-    END AS balance
-  FROM public.acct_journal_lines jl
-  JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-  JOIN public.acct_chart_of_accounts coa ON coa.id = jl.account_id
-  WHERE jl.tenant_id = p_tenant_id
-    AND je.tenant_id = p_tenant_id
-    AND je.status = 'posted'
-    AND je.entry_date <= p_end_date
-  GROUP BY coa.code, coa.name, coa.account_type
-  ORDER BY coa.code;
-
-  RETURN QUERY
-  SELECT
-    'TOTAL'::text AS account_code,
-    'Totals (debits must equal credits)'::text AS account_name,
-    'total'::text AS account_type,
-    COALESCE(SUM(jl.debit), 0)::numeric AS total_debit,
-    COALESCE(SUM(jl.credit), 0)::numeric AS total_credit,
-    0::numeric AS balance
-  FROM public.acct_journal_lines jl
-  JOIN public.acct_journal_entries je ON je.id = jl.journal_entry_id
-  WHERE jl.tenant_id = p_tenant_id
-    AND je.tenant_id = p_tenant_id
-    AND je.status = 'posted'
-    AND je.entry_date <= p_end_date;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.run_payroll(p_tenant_id uuid, p_number text, p_pay_period_start date, p_pay_period_end date, p_pay_date date, p_run_items jsonb, p_cash_account_id uuid, p_wage_account_id uuid DEFAULT NULL::uuid, p_tax_payable_account_id uuid DEFAULT NULL::uuid, p_employer_tax_account_id uuid DEFAULT NULL::uuid, p_employer_taxes numeric DEFAULT 0)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_run_id      uuid;
-  v_item        jsonb;
-  v_gross       numeric(18,4) := 0;
-  v_tax         numeric(18,4) := 0;
-  v_net         numeric(18,4) := 0;
-  v_emp_taxes  numeric(18,4) := p_employer_taxes;
-  v_lines       jsonb := '[]'::jsonb;
-  v_journal_id  uuid;
-  v_wage_acct   uuid := p_wage_account_id;
-  v_tax_acct    uuid := p_tax_payable_account_id;
-  v_emp_tax_acct uuid := p_employer_tax_account_id;
-begin
-  if p_run_items is null or jsonb_array_length(p_run_items) = 0 then
-    raise exception 'No payroll run items provided';
-  end if;
-
-  if v_wage_acct is null then
-    select id into v_wage_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '5400' limit 1;
-  end if;
-  if v_tax_acct is null then
-    select id into v_tax_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '2200' limit 1;
-  end if;
-  if v_emp_tax_acct is null then
-    select id into v_emp_tax_acct from chart_of_accounts
-     where tenant_id = p_tenant_id and code = '5400' limit 1;  -- same wage expense for simplicity
-  end if;
-  if v_wage_acct is null or v_tax_acct is null then
-    raise exception 'Missing wage or tax payable account. Seed standard chart of accounts.';
-  end if;
-
-  insert into payroll_runs (tenant_id, number, pay_period_start, pay_period_end, pay_date, status,
-                             gross_wages, tax_withheld, net_paid, employer_taxes)
-  values (p_tenant_id, p_number, p_pay_period_start, p_pay_period_end, p_pay_date, 'approved',
-          0, 0, 0, p_employer_taxes)
-  returning id into v_run_id;
-
-  for v_item in select jsonb_array_elements(p_run_items) loop
-    declare
-      v_emp_id      uuid := (v_item->>'employee_id')::uuid;
-      v_ts_id       uuid := nullif(v_item->>'timesheet_id','')::uuid;
-      v_hrs_reg     numeric(18,4) := coalesce((v_item->>'hours_regular')::numeric, 0);
-      v_hrs_ot      numeric(18,4) := coalesce((v_item->>'hours_overtime')::numeric, 0);
-      v_gross_wages numeric(18,4) := coalesce((v_item->>'gross_wages')::numeric, 0);
-      v_tax_withheld numeric(18,4) := coalesce((v_item->>'tax_withheld')::numeric, 0);
-      v_net_paid    numeric(18,4) := coalesce((v_item->>'net_paid')::numeric, 0);
-    begin
-      v_gross := v_gross + v_gross_wages;
-      v_tax := v_tax + v_tax_withheld;
-      v_net := v_net + v_net_paid;
-
-      insert into payroll_run_items (payroll_run_id, employee_id, timesheet_id,
-                                       hours_regular, hours_overtime, gross_wages, tax_withheld, net_paid)
-      values (v_run_id, v_emp_id, v_ts_id, v_hrs_reg, v_hrs_ot, v_gross_wages, v_tax_withheld, v_net_paid);
-
-      if v_ts_id is not null then
-        update payroll_timesheets set status = 'processed' where id = v_ts_id;
-      end if;
-    end;
-  end loop;
-
-  v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-    'account_id', v_wage_acct, 'debit', v_gross, 'credit', 0,
-    'description', 'Gross wages — ' || p_number
-  ));
-  if v_tax > 0 then
-    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'account_id', v_tax_acct, 'debit', 0, 'credit', v_tax,
-      'description', 'Tax withheld — ' || p_number
-    ));
-  end if;
-  v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-    'account_id', p_cash_account_id, 'debit', 0, 'credit', v_net,
-    'description', 'Net pay — ' || p_number
-  ));
-  if v_emp_taxes > 0 then
-    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'account_id', v_emp_tax_acct, 'debit', v_emp_taxes, 'credit', 0,
-      'description', 'Employer taxes — ' || p_number
-    ));
-    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
-      'account_id', v_tax_acct, 'debit', 0, 'credit', v_emp_taxes,
-      'description', 'Employer tax payable — ' || p_number
-    ));
-  end if;
-
-  v_journal_id := post_journal(
-    p_tenant_id := p_tenant_id,
-    p_entry_date := p_pay_date,
-    p_lines := v_lines,
-    p_memo := 'Payroll run ' || p_number,
-    p_reference := p_number,
-    p_source := 'payroll',
-    p_source_id := v_run_id::text
-  );
-
-  update payroll_runs
-     set gross_wages = v_gross,
-         tax_withheld = v_tax,
-         net_paid = v_net,
-         employer_taxes = v_emp_taxes,
-         journal_id = v_journal_id,
-         status = 'posted'
-   where id = v_run_id;
-
-  return v_run_id;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.search_text(VARIADIC parts text[])
- RETURNS text
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-  SELECT array_to_string(parts, ' ', '');
-$function$;
-CREATE OR REPLACE FUNCTION public.set_limit(real)
- RETURNS real
- LANGUAGE c
- STRICT
-AS '$libdir/pg_trgm', $function$set_limit$function$;
-CREATE OR REPLACE FUNCTION public.set_product_attribute(p_product uuid, p_attribute text, p_value text)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-DECLARE v_tenant UUID; v_attr UUID; v_val UUID;
-BEGIN
-  SELECT tenant_id INTO v_tenant FROM products WHERE id = p_product;
-  INSERT INTO attributes (tenant_id, name, slug) VALUES (v_tenant, p_attribute, slugify(p_attribute))
-    ON CONFLICT (tenant_id, slug) DO NOTHING;
-  SELECT id INTO v_attr FROM attributes WHERE tenant_id = v_tenant AND slug = slugify(p_attribute);
-  INSERT INTO attribute_values (attribute_id, value, slug, sort_order)
-    VALUES (v_attr, p_value, slugify(p_value),
-            coalesce((SELECT max(sort_order) FROM attribute_values WHERE attribute_id = v_attr), 0) + 1)
-    ON CONFLICT (attribute_id, slug) DO NOTHING;
-  SELECT id INTO v_val FROM attribute_values WHERE attribute_id = v_attr AND slug = slugify(p_value);
-  INSERT INTO product_attribute_values (product_id, attribute_id, attribute_value_id)
-    VALUES (p_product, v_attr, v_val)
-    ON CONFLICT (product_id, attribute_id, attribute_value_id) WHERE attribute_value_id IS NOT NULL DO NOTHING;
-END $function$;
-CREATE OR REPLACE FUNCTION public.set_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-begin new.updated_at = now(); return new; end; $function$;
-CREATE OR REPLACE FUNCTION public.shipping_apply_tiers()
- RETURNS integer
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  mult numeric := coalesce((SELECT value::text::numeric FROM app_settings WHERE key = 'pricing.markup_multiplier'), 1.55);
-  n integer;
-BEGIN
-  WITH calc AS (
-    SELECT cp.id,
-           shipping_cost_for_lb(sku_weight_lb(es.weight, es.weight_uom)) AS ship,
-           ROUND(cp.cost_price * mult, 2) AS base
-      FROM commerce_prices cp
-      JOIN commerce_catalog_items ci ON ci.id = cp.catalog_item_id
-      JOIN erp_product_skus es ON es.id = ci.sku_id
-     WHERE cp.cost_price > 0
-  )
-  UPDATE commerce_prices cp
-     SET shipping_cost = calc.ship,
-         price = calc.base + calc.ship,
-         compare_at_price = CASE WHEN cp.compare_at_price > calc.base + calc.ship THEN cp.compare_at_price ELSE NULL END
-    FROM calc WHERE calc.id = cp.id;
-  GET DIAGNOSTICS n = ROW_COUNT;
-
-  UPDATE erp_product_skus es
-     SET unit_price = cp.price
-    FROM commerce_catalog_items ci
-    JOIN commerce_prices cp ON cp.catalog_item_id = ci.id AND cp.cost_price > 0
-   WHERE ci.sku_id = es.id;
-  RETURN n;
-END $function$;
-CREATE OR REPLACE FUNCTION public.show_limit()
- RETURNS real
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$show_limit$function$;
-CREATE OR REPLACE FUNCTION public.show_trgm(text)
- RETURNS text[]
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$show_trgm$function$;
-CREATE OR REPLACE FUNCTION public.similarity_dist(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$similarity_dist$function$;
-CREATE OR REPLACE FUNCTION public.similarity_op(text, text)
- RETURNS boolean
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$similarity_op$function$;
-CREATE OR REPLACE FUNCTION public.similarity(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$similarity$function$;
-CREATE OR REPLACE FUNCTION public.sku_weight_lb(w numeric, uom text)
- RETURNS numeric
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT CASE
-    WHEN w IS NULL OR w <= 0 THEN 0
-    WHEN lower(coalesce(uom, '')) IN ('lb', 'lbs') THEN w
-    WHEN lower(coalesce(uom, '')) = 'oz' THEN w / 16.0
-    WHEN lower(coalesce(uom, '')) = 'kg' THEN w * 2.20462
-    ELSE w / 453.592
-  END
-$function$;
-CREATE OR REPLACE FUNCTION public.slugify(t text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  SELECT trim(both '-' from regexp_replace(lower(coalesce(t, '')), '[^a-z0-9]+', '-', 'g'));
-$function$;
-CREATE OR REPLACE FUNCTION public.social_claim_outbox_events(p_limit integer DEFAULT 25)
- RETURNS TABLE(id uuid, tenant_id uuid, seller_id uuid, aggregate_type text, aggregate_id uuid, event_type text, payload jsonb, attempts integer)
- LANGUAGE sql
-AS $function$
-  UPDATE public.social_outbox_events e
-     SET status = 'processing', attempts = e.attempts + 1, claimed_at = now()
-   WHERE e.id IN (
-     SELECT so.id FROM public.social_outbox_events so
-      WHERE so.status IN ('pending', 'processing')
-        AND so.next_attempt_at <= now()
-        AND (so.status = 'pending'
-             OR so.claimed_at IS NULL
-             OR so.claimed_at < now() - interval '15 minutes')
-      ORDER BY so.next_attempt_at ASC, so.id ASC
-      LIMIT p_limit
-      FOR UPDATE SKIP LOCKED
-   )
-   RETURNING e.id, e.tenant_id, e.seller_id, e.aggregate_type,
-             e.aggregate_id, e.event_type, e.payload, e.attempts;
-$function$;
-CREATE OR REPLACE FUNCTION public.strict_word_similarity_commutator_op(text, text)
- RETURNS boolean
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$strict_word_similarity_commutator_op$function$;
-CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_commutator_op(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$strict_word_similarity_dist_commutator_op$function$;
-CREATE OR REPLACE FUNCTION public.strict_word_similarity_dist_op(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$strict_word_similarity_dist_op$function$;
-CREATE OR REPLACE FUNCTION public.strict_word_similarity_op(text, text)
- RETURNS boolean
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$strict_word_similarity_op$function$;
-CREATE OR REPLACE FUNCTION public.strict_word_similarity(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$strict_word_similarity$function$;
-CREATE OR REPLACE FUNCTION public.support_contacts_merge_guard()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_target_merged uuid;
-BEGIN
-  IF NEW.merged_into_id IS NOT NULL THEN
-    SELECT merged_into_id INTO v_target_merged
-      FROM public.support_contacts WHERE id = NEW.merged_into_id;
-    IF v_target_merged IS NOT NULL THEN
-      RAISE EXCEPTION 'support_contacts: merge target % is itself merged (chains are not allowed)', NEW.merged_into_id;
-    END IF;
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_grant_access(p_ticket_id uuid, p_min_level text DEFAULT 'view'::text)
- RETURNS boolean
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT EXISTS (
-    SELECT 1 FROM public.support_ticket_access_grants g
-     WHERE g.ticket_id = p_ticket_id
-       AND g.revoked_at IS NULL
-       AND (p_min_level = 'view' OR g.level = 'collaborate')
-       AND public.platform_is_tenant_member(g.grantee_tenant_id))
-$function$;
-CREATE OR REPLACE FUNCTION public.support_messages_rollup()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'DELETE' THEN
-    PERFORM public.support_recount_ticket_messages(OLD.conversation_id);
-    RETURN OLD;
-  END IF;
-  PERFORM public.support_recount_ticket_messages(NEW.conversation_id);
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_next_ticket_ref(p_tenant_id uuid)
- RETURNS text
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_catalog'
-AS $function$
-DECLARE
-  v_next bigint;
-BEGIN
-  INSERT INTO public.support_ticket_counters (tenant_id, last_ref)
-  VALUES (p_tenant_id, 0)
-  ON CONFLICT (tenant_id) DO NOTHING;
-  UPDATE public.support_ticket_counters
-     SET last_ref = last_ref + 1, updated_at = now()
-   WHERE tenant_id = p_tenant_id
-  RETURNING last_ref INTO v_next;
-  RETURN 'SUP-' || lpad(v_next::text, 4, '0');
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_recount_ticket_messages(p_conversation_id uuid)
- RETURNS void
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF p_conversation_id IS NULL THEN RETURN; END IF;
-  PERFORM set_config('app.support_rollup', 'on', true);
-  UPDATE public.support_tickets t
-     SET message_count = (SELECT count(*) FROM public.crm_messages m WHERE m.conversation_id = p_conversation_id),
-         public_reply_count = (SELECT count(*) FROM public.crm_messages m
-                                WHERE m.conversation_id = p_conversation_id
-                                  AND NOT (m.metadata @> '{"internal_note":true}'::jsonb))
-   WHERE t.conversation_id = p_conversation_id;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_ticket_events_defaults()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.actor_type IS NULL THEN
-    NEW.actor_type := CASE WHEN NEW.actor_staff_id IS NOT NULL THEN 'staff' ELSE 'system' END;
-  END IF;
-  IF NEW.actor_id IS NULL THEN
-    NEW.actor_id := NEW.actor_staff_id;
-  END IF;
-  IF NEW.payload IS NULL THEN
-    NEW.payload := NEW.detail;
-  ELSIF NEW.detail = '{}'::jsonb THEN
-    NEW.detail := NEW.payload;
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_ticket_events_immutable()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF current_setting('app.allow_event_mutation', true) = 'on' THEN
-    RETURN COALESCE(NEW, OLD);
-  END IF;
-  RAISE EXCEPTION 'support_ticket_events is append-only (audit trail); mutation requires the retention path';
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_ticket_tenant_id(p_ticket_id uuid)
- RETURNS uuid
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$ SELECT tenant_id FROM public.support_tickets WHERE id = p_ticket_id $function$;
-CREATE OR REPLACE FUNCTION public.support_ticket_visibility_ok(p_ticket_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT EXISTS (
-    SELECT 1 FROM public.support_tickets AS t
-    WHERE t.id = p_ticket_id
-      AND (
-        t.visibility_level = 'standard'
-        OR public.platform_is_admin()
-        OR public.platform_has_permission(t.tenant_id, 'support.confidential')
-        OR (
-          t.visibility_level = 'restricted'
-          AND t.restricted_team_id IS NOT NULL
-          AND EXISTS (
-            SELECT 1 FROM public.support_team_members AS tm
-            JOIN public.crm_staff AS cs ON cs.id = tm.staff_id
-            WHERE tm.team_id = t.restricted_team_id
-              AND tm.tenant_id = t.tenant_id
-              AND cs.user_id = auth.uid()
-          )
-        )
-      )
-  )
-$function$;
-CREATE OR REPLACE FUNCTION public.support_tickets_assign_ref()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.ticket_ref IS NULL THEN
-    NEW.ticket_ref := public.support_next_ticket_ref(NEW.tenant_id);
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_tickets_merge_guard()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE
-  v_target_merged uuid;
-BEGIN
-  IF NEW.merged_into_id IS NOT NULL THEN
-    SELECT merged_into_id INTO v_target_merged
-      FROM public.support_tickets WHERE id = NEW.merged_into_id;
-    IF v_target_merged IS NOT NULL THEN
-      RAISE EXCEPTION 'support_tickets: merge target % is itself merged (chains are not allowed)', NEW.merged_into_id;
-    END IF;
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.support_tickets_touch()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'UPDATE' THEN
-    IF current_setting('app.support_rollup', true) IS DISTINCT FROM 'on' THEN
-      NEW.row_version := OLD.row_version + 1;
-    END IF;
-    NEW.updated_at := now();
-  END IF;
-  NEW.search_vector :=
-       setweight(to_tsvector('english', coalesce(NEW.ticket_ref, '')), 'A')
-    || setweight(to_tsvector('english', coalesce(NEW.subject, '')), 'A')
-    || setweight(to_tsvector('english', coalesce(NEW.requester_name, '') || ' ' || coalesce(NEW.requester_email, '')), 'B')
-    || setweight(to_tsvector('english', coalesce(NEW.category, '')), 'C');
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.sync_catalog_item_taxonomy()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'DELETE' THEN
-    DELETE FROM public.commerce_catalog_item_taxonomy WHERE item_id = OLD.id;
-    RETURN OLD;
-  END IF;
-  DELETE FROM public.commerce_catalog_item_taxonomy WHERE item_id = NEW.id;
-  IF NEW.active AND NEW.sellable AND NEW.ecommerce_enabled AND COALESCE(NEW.metadata->>'slug','') <> '' THEN
-    INSERT INTO public.commerce_catalog_item_taxonomy (tenant_id, item_id, node_id)
-    SELECT NEW.tenant_id, NEW.id, jsonb_array_elements_text(COALESCE(NEW.metadata->'taxonomy_node_ids','[]'::jsonb))
-    ON CONFLICT DO NOTHING;
-  END IF;
-  RETURN NEW;
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.take_payment(p_tenant_id uuid, p_payment_date date, p_customer_id text, p_amount numeric, p_method text, p_deposit_account_id uuid, p_invoice_ids text[] DEFAULT NULL::text[], p_currency text DEFAULT 'USD'::text, p_reference text DEFAULT NULL::text, p_notes text DEFAULT NULL::text, p_ar_account_id uuid DEFAULT NULL::uuid, p_stripe_txn_id text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-declare
-  v_pt_id        text;
-  v_pt_linked    text;
-  v_ar_acct      uuid := p_ar_account_id;
-  v_remaining    numeric(18,4) := p_amount;
-  v_inv          record;
-  v_apply_amount numeric(18,4);
-  v_je_id        uuid;
-  v_new_paid     numeric(18,4);
-  v_inv_id       text;
-begin
-  if p_amount <= 0 then
-    raise exception 'Payment amount must be positive';
-  end if;
-  if v_ar_acct is null then
-    select id into v_ar_acct from chart_of_accounts
-    where tenant_id = p_tenant_id and code = '1100' limit 1;
-  end if;
-  if v_ar_acct is null then
-    raise exception 'No Accounts Receivable account found. Provide p_ar_account_id or seed standard chart of accounts.';
-  end if;
-  insert into payment_transactions (
-    tenant_id, customer_id, invoice_id,
-    provider, provider_transaction_id, transaction_type, status,
-    amount, currency, processed_at, metadata
-  ) values (
-    p_tenant_id, p_customer_id, null,
-    case when p_method = 'stripe' then 'stripe' else 'manual' end,
-    coalesce(p_stripe_txn_id, p_reference), 'payment', 'SUCCESS',
-    p_amount, p_currency, now(),
-    jsonb_build_object('method', p_method, 'reference', p_reference, 'notes', p_notes, 'deposit_account_id', p_deposit_account_id, 'ar_account_id', v_ar_acct)
-  )
-  returning id into v_pt_id;
-  update payment_transactions
-     set deposit_account_id = p_deposit_account_id,
-         ar_account_id = v_ar_acct
-   where id = v_pt_id;
-  if p_invoice_ids is not null then
-    foreach v_inv_id in array p_invoice_ids loop
-      select id::text as id, total, amount_paid, amount_credited, deposit_paid into v_inv
-        from acct_ar_invoices
-       where v_inv_id ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
-         and id = v_inv_id::uuid and tenant_id = p_tenant_id;
-      if not found then continue; end if;
-      v_apply_amount := least(v_remaining, (v_inv.total - coalesce(v_inv.amount_paid, 0) - coalesce(v_inv.amount_credited, 0) - coalesce(v_inv.deposit_paid, 0)));
-      if v_apply_amount <= 0 then continue; end if;
-      v_new_paid := coalesce(v_inv.amount_paid, 0) + v_apply_amount;
-      update acct_ar_invoices
-         set amount_paid = v_new_paid,
-             status = case when v_new_paid + coalesce(amount_credited, 0) + coalesce(deposit_paid, 0) >= total then 'paid'::acct_document_status else 'partially_paid'::acct_document_status end,
-             paid_at = case when v_new_paid + coalesce(amount_credited, 0) + coalesce(deposit_paid, 0) >= total then now() else paid_at end,
-             updated_at = now()
-       where id = v_inv_id::uuid;
-      insert into payment_transactions (tenant_id, customer_id, invoice_id, provider, transaction_type, status, amount, currency, processed_at, metadata)
-      values (p_tenant_id, p_customer_id, v_inv_id,
-              case when p_method = 'stripe' then 'stripe' else 'manual' end,
-              'invoice_payment', 'SUCCESS',
-              v_apply_amount, p_currency, now(),
-              jsonb_build_object('method', p_method, 'reference', p_reference, 'parent_payment_id', v_pt_id))
-      returning id into v_pt_linked;
-      v_remaining := v_remaining - v_apply_amount;
-      exit when v_remaining <= 0;
-    end loop;
-  end if;
-  perform post_journal(
-    p_tenant_id  := p_tenant_id,
-    p_entry_date := p_payment_date,
-    p_memo       := 'Payment received ' || coalesce(p_reference, '(no ref)'),
-    p_reference  := p_reference,
-    p_source     := 'payment',
-    p_source_id  := v_pt_id,
-    p_currency   := p_currency,
-    p_lines      := jsonb_build_array(
-      jsonb_build_object('account_id', p_deposit_account_id, 'debit', p_amount, 'credit', 0,
-                         'description', 'Deposit', 'customer_id', p_customer_id),
-      jsonb_build_object('account_id', v_ar_acct, 'debit', 0, 'credit', (p_amount - v_remaining),
-                         'description', 'Applied to AR', 'customer_id', p_customer_id),
-      case when v_remaining > 0 then
-        jsonb_build_object('account_id', v_ar_acct, 'debit', 0, 'credit', v_remaining,
-                           'description', 'Customer credit / on-account', 'customer_id', p_customer_id)
-      else null end
-    )
-  );
-  return v_pt_id::uuid;
-end;
-$function$;
-CREATE OR REPLACE FUNCTION public.taxonomy_link_count(p_path text)
- RETURNS bigint
- LANGUAGE sql
- STABLE
-AS $function$
-  select count(*)
-  from public.product_taxonomy_links
-  where path = p_path
-$function$;
-CREATE OR REPLACE FUNCTION public.taxonomy_link_products(p_path text, p_limit integer, p_offset integer)
- RETURNS SETOF supplier_catalog_products
- LANGUAGE sql
- STABLE
-AS $function$
-  select p.*
-  from public.product_taxonomy_links l
-  join public.supplier_catalog_products p on p.id = l.product_id
-  where l.path = p_path
-    and p.is_hidden = false
-  order by p.created_at desc
-  limit p_limit
-  offset p_offset
-$function$;
-CREATE OR REPLACE FUNCTION public.telemed_audit_log_immutable()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF current_setting('app.allow_event_mutation', true) = 'on' THEN
-    RETURN COALESCE(NEW, OLD);
-  END IF;
-  RAISE EXCEPTION 'telemed_audit_log is append-only (HIPAA-standard audit trail); mutation requires the retention path';
-END
-$function$;
-CREATE OR REPLACE FUNCTION public.touch_updated_at()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  NEW.updated_at := now();
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_authorization_revoke()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'DELETE' THEN
-    PERFORM revalidate_brand(OLD.brand_id);
-    RETURN OLD;
-  END IF;
-  IF OLD.status = 'approved' AND NEW.status <> 'approved' THEN
-    PERFORM revalidate_brand(NEW.brand_id);
-    UPDATE offers o SET status = 'suppressed'
-      FROM product_variants v JOIN products p ON p.id = v.product_id
-     WHERE o.variant_id = v.id AND o.seller_id = NEW.seller_id AND p.brand_id = NEW.brand_id AND o.status = 'active';
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_brand_after()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.slug IS DISTINCT FROM OLD.slug THEN
-    INSERT INTO route_redirects (tenant_id, from_path, to_path, reason)
-    SELECT NEW.tenant_id, n.path || '/' || OLD.slug, n.path || '/' || NEW.slug, 'brand renamed'
-      FROM brand_placements bp JOIN taxonomy_nodes n ON n.id = bp.node_id
-     WHERE bp.brand_id = NEW.id AND bp.status = 'published'
-    ON CONFLICT (tenant_id, from_path) DO UPDATE SET to_path = EXCLUDED.to_path, created_at = now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_brand_before()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE base TEXT; n INT := 1;
-BEGIN
-  IF NEW.slug IS NULL OR NEW.slug = '' THEN NEW.slug := slugify(NEW.name); END IF;
-  IF TG_OP = 'INSERT' OR NEW.slug IS DISTINCT FROM OLD.slug THEN
-    base := NEW.slug;
-    WHILE EXISTS (SELECT 1 FROM brands WHERE tenant_id = NEW.tenant_id AND slug = NEW.slug AND id <> NEW.id) LOOP
-      n := n + 1; NEW.slug := base || '-' || n;
-    END LOOP;
-  END IF;
-
-  IF NEW.status = 'published' AND (TG_OP = 'INSERT' OR OLD.status <> 'published') THEN
-    IF coalesce(trim(NEW.description), '') = '' THEN
-      RAISE EXCEPTION 'Brand "%" needs a description before it can be published', NEW.name;
-    END IF;
-    IF NOT brand_supply_ok(NEW.id, NULL) THEN
-      RAISE EXCEPTION 'Brand "%" cannot be published: no approved purchase order and no authorized marketplace seller', NEW.name;
-    END IF;
-    NEW.published_at := now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_brand_placement_after()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF OLD.status = 'published' AND NEW.status = 'published' AND NEW.node_id <> OLD.node_id THEN
-    INSERT INTO route_redirects (tenant_id, from_path, to_path, reason)
-    SELECT NEW.tenant_id, o.path || '/' || b.slug, nn.path || '/' || b.slug, 'brand moved'
-      FROM brands b, taxonomy_nodes o, taxonomy_nodes nn
-     WHERE b.id = NEW.brand_id AND o.id = OLD.node_id AND nn.id = NEW.node_id
-    ON CONFLICT (tenant_id, from_path) DO UPDATE SET to_path = EXCLUDED.to_path, created_at = now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_brand_placement_before()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE b brands%ROWTYPE; n taxonomy_nodes%ROWTYPE;
-BEGIN
-  SELECT * INTO b FROM brands WHERE id = NEW.brand_id;
-  SELECT * INTO n FROM taxonomy_nodes WHERE id = NEW.node_id;
-  IF b.tenant_id <> NEW.tenant_id OR n.tenant_id <> NEW.tenant_id THEN
-    RAISE EXCEPTION 'Brand, category and placement must belong to the same tenant';
-  END IF;
-
-  IF NEW.status = 'published'
-     AND (TG_OP = 'INSERT' OR OLD.status <> 'published' OR NEW.node_id <> OLD.node_id) THEN
-    IF n.status <> 'published' THEN
-      RAISE EXCEPTION 'Category "%" is not published', n.name;
-    END IF;
-    IF NOT brand_supply_ok(NEW.brand_id, NEW.node_id) THEN
-      RAISE EXCEPTION 'Brand "%" cannot be published in "%" (%): no approved purchase order covers this category and no authorized marketplace seller is approved for it',
-        b.name, n.name, n.path;
-    END IF;
-    NEW.published_at := now();
-    NEW.unpublished_at := NULL;
-  ELSIF TG_OP = 'UPDATE' AND OLD.status = 'published' AND NEW.status <> 'published' THEN
-    NEW.unpublished_at := now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_fill_tenant()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.tenant_id IS NULL THEN
-    IF TG_TABLE_NAME = 'product_variants' THEN
-      SELECT tenant_id INTO NEW.tenant_id FROM products WHERE id = NEW.product_id;
-    ELSIF TG_TABLE_NAME = 'brand_placements' THEN
-      SELECT tenant_id INTO NEW.tenant_id FROM brands WHERE id = NEW.brand_id;
-    ELSIF TG_TABLE_NAME = 'offers' THEN
-      SELECT tenant_id INTO NEW.tenant_id FROM sellers WHERE id = NEW.seller_id;
-    END IF;
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_goods_receipt_line()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE l purchase_order_lines%ROWTYPE; r goods_receipts%ROWTYPE; po purchase_orders%ROWTYPE;
-BEGIN
-  SELECT * INTO r FROM goods_receipts WHERE id = NEW.goods_receipt_id;
-  SELECT * INTO l FROM purchase_order_lines WHERE id = NEW.po_line_id FOR UPDATE;
-  IF l.purchase_order_id <> r.purchase_order_id THEN
-    RAISE EXCEPTION 'Receipt line belongs to a different purchase order';
-  END IF;
-  SELECT * INTO po FROM purchase_orders WHERE id = l.purchase_order_id;
-  IF po.status NOT IN ('approved','partially_received') THEN
-    RAISE EXCEPTION 'PO % must be approved before receiving (status %)', po.po_number, po.status;
-  END IF;
-  IF l.qty_received + NEW.qty_received > l.qty_ordered THEN
-    RAISE EXCEPTION 'Over-receipt on PO % line %: ordered %, already received %, receiving %',
-      po.po_number, l.line_no, l.qty_ordered, l.qty_received, NEW.qty_received;
-  END IF;
-
-  UPDATE purchase_order_lines SET qty_received = qty_received + NEW.qty_received WHERE id = l.id;
-
-  IF l.variant_id IS NOT NULL THEN
-    INSERT INTO inventory_levels (location_id, variant_id, seller_id, on_hand)
-    VALUES (r.location_id, l.variant_id, first_party_seller(po.tenant_id), NEW.qty_received)
-    ON CONFLICT (location_id, variant_id, seller_id)
-      DO UPDATE SET on_hand = inventory_levels.on_hand + EXCLUDED.on_hand;
-  END IF;
-
-  UPDATE purchase_orders
-     SET status = CASE WHEN NOT EXISTS (SELECT 1 FROM purchase_order_lines
-                                         WHERE purchase_order_id = po.id AND qty_received < qty_ordered)
-                       THEN 'received' ELSE 'partially_received' END
-   WHERE id = po.id;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_offer_before()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE s sellers%ROWTYPE; v_brand UUID; v_product UUID; v_gate TEXT;
-BEGIN
-  SELECT * INTO s FROM sellers WHERE id = NEW.seller_id;
-  IF s.tenant_id <> NEW.tenant_id THEN RAISE EXCEPTION 'Offer tenant does not match seller tenant'; END IF;
-
-  IF NEW.status = 'active' THEN
-    IF s.status <> 'approved' THEN
-      RAISE EXCEPTION 'Seller "%" is not approved (status %)', s.display_name, s.status;
-    END IF;
-    IF s.seller_type = 'marketplace' THEN
-      SELECT p.brand_id, p.id INTO v_brand, v_product
-        FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id = NEW.variant_id;
-      IF NOT EXISTS (SELECT 1 FROM seller_brand_authorizations a
-                      WHERE a.seller_id = s.id AND a.brand_id = v_brand AND a.status = 'approved'
-                        AND (a.valid_until IS NULL OR a.valid_until >= current_date)) THEN
-        RAISE EXCEPTION 'Seller "%" is not authorized to sell this brand', s.display_name;
-      END IF;
-      SELECT g.name INTO v_gate
-        FROM product_nodes pn
-        JOIN taxonomy_nodes pnode ON pnode.id = pn.node_id
-        JOIN taxonomy_nodes g ON g.tenant_id = pnode.tenant_id AND g.is_gated
-                             AND (pnode.path = g.path OR pnode.path LIKE g.path || '/%')
-       WHERE pn.product_id = v_product
-         AND NOT EXISTS (SELECT 1 FROM seller_category_approvals ca
-                          WHERE ca.seller_id = s.id AND ca.node_id = g.id AND ca.status = 'approved')
-       LIMIT 1;
-      IF v_gate IS NOT NULL THEN
-        RAISE EXCEPTION 'Seller "%" needs category approval to sell in gated category "%"', s.display_name, v_gate;
-      END IF;
-    END IF;
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_po_revoke()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF OLD.status IN ('approved','partially_received','received','closed')
-     AND NEW.status NOT IN ('approved','partially_received','received','closed') THEN
-    PERFORM revalidate_brand(NEW.brand_id);
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_po_status()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF TG_OP = 'UPDATE' AND NEW.status = 'approved' AND OLD.status <> 'approved' AND NEW.approved_at IS NULL THEN
-    NEW.approved_at := now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_product_after()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.slug IS DISTINCT FROM OLD.slug AND OLD.status = 'published' THEN
-    INSERT INTO route_redirects (tenant_id, from_path, to_path, reason)
-    VALUES (NEW.tenant_id, '/shop/product/' || OLD.slug, '/shop/product/' || NEW.slug, 'product renamed')
-    ON CONFLICT (tenant_id, from_path) DO UPDATE SET to_path = EXCLUDED.to_path, created_at = now();
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_product_before()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE base TEXT; n INT := 1;
-BEGIN
-  IF NEW.slug IS NULL OR NEW.slug = '' THEN NEW.slug := slugify(NEW.name); END IF;
-  IF TG_OP = 'INSERT' OR NEW.slug IS DISTINCT FROM OLD.slug THEN
-    base := NEW.slug;
-    WHILE EXISTS (SELECT 1 FROM products WHERE tenant_id = NEW.tenant_id AND slug = NEW.slug AND id <> NEW.id) LOOP
-      n := n + 1; NEW.slug := base || '-' || n;
-    END LOOP;
-  END IF;
-
-  IF NEW.status = 'published' THEN
-    IF NEW.brand_id IS NULL THEN
-      RAISE EXCEPTION 'Product "%" needs a brand before it can be published', NEW.name;
-    END IF;
-    IF NEW.fulfillment_type IS DISTINCT FROM 'supplier_dropship' THEN
-      IF NOT product_has_live_brand(NEW.id, NEW.brand_id) THEN
-        RAISE EXCEPTION 'Product "%" cannot be published: its brand is not live in any of the product''s categories', NEW.name;
-      END IF;
-    END IF;
-    IF TG_OP = 'INSERT' OR OLD.status <> 'published' THEN NEW.published_at := now(); END IF;
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_register_attributes()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  PERFORM register_product_attributes(NEW.product_id);
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_seller_status()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE r RECORD;
-BEGIN
-  IF NEW.status = 'approved' AND OLD.status <> 'approved' AND NEW.approved_at IS NULL THEN
-    UPDATE sellers SET approved_at = now() WHERE id = NEW.id;
-  END IF;
-  IF OLD.status = 'approved' AND NEW.status <> 'approved' THEN
-    UPDATE offers SET status = 'suppressed' WHERE seller_id = NEW.id AND status = 'active';
-    FOR r IN SELECT brand_id FROM seller_brand_authorizations WHERE seller_id = NEW.id LOOP
-      PERFORM revalidate_brand(r.brand_id);
-    END LOOP;
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_taxonomy_node_after()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-BEGIN
-  IF NEW.path IS DISTINCT FROM OLD.path THEN
-    DELETE FROM route_redirects WHERE tenant_id = NEW.tenant_id AND from_path = NEW.path;
-    IF pg_trigger_depth() = 1 THEN
-      INSERT INTO route_redirects (tenant_id, from_path, to_path, match_type, reason)
-      VALUES (NEW.tenant_id, OLD.path, NEW.path, 'prefix', 'category renamed or moved')
-      ON CONFLICT (tenant_id, from_path) DO UPDATE
-        SET to_path = EXCLUDED.to_path, match_type = 'prefix', created_at = now();
-      UPDATE route_redirects
-         SET to_path = NEW.path || substr(to_path, length(OLD.path) + 1)
-       WHERE tenant_id = NEW.tenant_id AND from_path <> OLD.path
-         AND (to_path = OLD.path OR to_path LIKE OLD.path || '/%');
-    END IF;
-    UPDATE taxonomy_nodes SET updated_at = now() WHERE parent_id = NEW.id;
-  END IF;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.trg_taxonomy_node_before()
- RETURNS trigger
- LANGUAGE plpgsql
-AS $function$
-DECLARE p taxonomy_nodes%ROWTYPE; base TEXT; n INT := 1;
-BEGIN
-  IF NEW.slug IS NULL OR NEW.slug = '' THEN NEW.slug := slugify(NEW.name); END IF;
-
-  IF NEW.parent_id IS NULL THEN
-    IF NEW.node_type <> 'animal' THEN
-      RAISE EXCEPTION 'Only animal nodes can be top level (got % "%")', NEW.node_type, NEW.name;
-    END IF;
-    NEW.depth := 1;
-    NEW.animal_id := NEW.id;
-  ELSE
-    SELECT * INTO p FROM taxonomy_nodes WHERE id = NEW.parent_id;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Parent node % not found', NEW.parent_id; END IF;
-    IF p.tenant_id <> NEW.tenant_id THEN RAISE EXCEPTION 'Parent node belongs to another tenant'; END IF;
-    IF NEW.node_type = 'animal' THEN RAISE EXCEPTION 'Animal nodes must be top level'; END IF;
-    IF TG_OP = 'UPDATE' AND (p.id = NEW.id OR p.path LIKE OLD.path || '/%') THEN
-      RAISE EXCEPTION 'Cannot move "%" under its own descendant', NEW.name;
-    END IF;
-    NEW.depth := p.depth + 1;
-    NEW.animal_id := p.animal_id;
-  END IF;
-
-  IF TG_OP = 'INSERT' OR NEW.slug IS DISTINCT FROM OLD.slug OR NEW.parent_id IS DISTINCT FROM OLD.parent_id THEN
-    base := NEW.slug;
-    WHILE EXISTS (SELECT 1 FROM taxonomy_nodes t
-                   WHERE t.tenant_id = NEW.tenant_id AND t.parent_id IS NOT DISTINCT FROM NEW.parent_id
-                     AND t.slug = NEW.slug AND t.id <> NEW.id) LOOP
-      n := n + 1;
-      NEW.slug := base || '-' || n;
-    END LOOP;
-  END IF;
-
-  NEW.path := CASE WHEN NEW.parent_id IS NULL THEN '/shop/' || NEW.slug ELSE p.path || '/' || NEW.slug END;
-  RETURN NEW;
-END $function$;
-CREATE OR REPLACE FUNCTION public.upsert_portal_account_link(p_provider text, p_sub text, p_email text, p_type text, p_entity uuid, p_tenant uuid DEFAULT NULL::uuid, p_picture text DEFAULT NULL::text, p_name text DEFAULT NULL::text)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_catalog'
-AS $function$
-DECLARE
-    v_link_id UUID;
-BEGIN
-    IF p_provider IS NULL OR p_sub IS NULL OR p_email IS NULL OR p_type IS NULL OR p_entity IS NULL THEN
-        RAISE EXCEPTION 'upsert_portal_account_link: provider, sub, email, type, entity_id are all required';
-    END IF;
-    IF p_type NOT IN ('staff', 'customer', 'tenant_membership') THEN
-        RAISE EXCEPTION 'upsert_portal_account_link: invalid entity_type %', p_type;
-    END IF;
-
-    INSERT INTO public.portal_account_links (
-        provider, provider_sub, email, entity_type, entity_id, tenant_id, picture_url, display_name
-    ) VALUES (
-        p_provider, p_sub, LOWER(p_email), p_type, p_entity, p_tenant, p_picture, p_name
-    )
-    ON CONFLICT (provider, provider_sub)
-    DO UPDATE SET
-        email        = EXCLUDED.email,
-        entity_type  = EXCLUDED.entity_type,
-        entity_id    = EXCLUDED.entity_id,
-        tenant_id    = COALESCE(EXCLUDED.tenant_id, portal_account_links.tenant_id),
-        picture_url  = COALESCE(EXCLUDED.picture_url, portal_account_links.picture_url),
-        display_name = COALESCE(EXCLUDED.display_name, portal_account_links.display_name),
-        last_used_at = NOW()
-    RETURNING id INTO v_link_id;
-
-    RETURN v_link_id;
-END;
-$function$;
-CREATE OR REPLACE FUNCTION public.user_tenant_ids()
- RETURNS SETOF uuid
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'lms', 'public', 'pg_catalog'
-AS $function$
-  select tenant_id from tenant_memberships where user_id = auth.uid() and active = true
-$function$;
-CREATE OR REPLACE FUNCTION public.word_similarity_commutator_op(text, text)
- RETURNS boolean
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$word_similarity_commutator_op$function$;
-CREATE OR REPLACE FUNCTION public.word_similarity_dist_commutator_op(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$word_similarity_dist_commutator_op$function$;
-CREATE OR REPLACE FUNCTION public.word_similarity_dist_op(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$word_similarity_dist_op$function$;
-CREATE OR REPLACE FUNCTION public.word_similarity_op(text, text)
- RETURNS boolean
- LANGUAGE c
- STABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$word_similarity_op$function$;
-CREATE OR REPLACE FUNCTION public.word_similarity(text, text)
- RETURNS real
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/pg_trgm', $function$word_similarity$function$;
-
--- Triggers
-CREATE TRIGGER ai_intent_events_append_only BEFORE DELETE OR UPDATE ON public.ai_intent_events FOR EACH ROW EXECUTE FUNCTION ai_intent_events_no_mutation();
-CREATE TRIGGER cms_audience_segments_updated_at BEFORE UPDATE ON public.cms_audience_segments FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_block_schemas_updated_at BEFORE UPDATE ON public.cms_block_schemas FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_bundle_rules_updated_at BEFORE UPDATE ON public.cms_bundle_rules FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_campaigns_updated_at BEFORE UPDATE ON public.cms_campaigns FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_cart_thresholds_updated_at BEFORE UPDATE ON public.cms_cart_thresholds FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_cdn_profiles_updated_at BEFORE UPDATE ON public.cms_cdn_profiles FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_content_blocks_updated_at BEFORE UPDATE ON public.cms_content_blocks FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_design_tokens_updated_at BEFORE UPDATE ON public.cms_design_tokens FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_fallback_pages_updated_at BEFORE UPDATE ON public.cms_fallback_pages FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_global_copy_updated_at BEFORE UPDATE ON public.cms_global_copy FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_integrations_updated_at BEFORE UPDATE ON public.cms_integrations FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_locales_updated_at BEFORE UPDATE ON public.cms_locales FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_media_assets_updated_at BEFORE UPDATE ON public.cms_media_assets FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_navigation_items_updated_at BEFORE UPDATE ON public.cms_navigation_items FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_navigation_menus_updated_at BEFORE UPDATE ON public.cms_navigation_menus FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_offers_updated_at BEFORE UPDATE ON public.cms_offers FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_pages_updated_at BEFORE UPDATE ON public.cms_pages FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_redirects_updated_at BEFORE UPDATE ON public.cms_redirects FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_slots_updated_at BEFORE UPDATE ON public.cms_slots FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_versions_updated_at BEFORE UPDATE ON public.cms_versions FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_volume_tiers_updated_at BEFORE UPDATE ON public.cms_volume_tiers FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER cms_website_settings_updated_at BEFORE UPDATE ON public.cms_website_settings FOR EACH ROW EXECUTE FUNCTION cms_set_updated_at();
-CREATE TRIGGER trg_cci_taxonomy_sync AFTER INSERT OR DELETE OR UPDATE OF metadata, active, sellable, ecommerce_enabled ON public.commerce_catalog_items FOR EACH ROW EXECUTE FUNCTION sync_catalog_item_taxonomy();
-CREATE TRIGGER trg_fulfillment_package_lines_quantity_guard BEFORE INSERT OR UPDATE ON public.fulfillment_package_lines FOR EACH ROW EXECUTE FUNCTION fulfillment_package_lines_quantity_guard();
-CREATE TRIGGER trg_outbox_order_lifecycle AFTER UPDATE OF status ON public.commerce_orders FOR EACH ROW EXECUTE FUNCTION outbox_emit_lifecycle();
-CREATE TRIGGER trg_outbox_order_placed AFTER INSERT ON public.commerce_orders FOR EACH ROW EXECUTE FUNCTION outbox_emit();
-CREATE TRIGGER trg_outbox_payment_captured AFTER INSERT OR UPDATE OF status ON public.commerce_payments FOR EACH ROW EXECUTE FUNCTION outbox_emit();
-CREATE TRIGGER trg_outbox_seller_lifecycle AFTER UPDATE OF status ON public.sellers FOR EACH ROW EXECUTE FUNCTION outbox_emit_lifecycle();
-
--- Row Level Security
-ALTER TABLE public."acct_account_dimension_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_allocation_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_allocations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_approvals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_bill_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_bills" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_payment_applications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_payments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_purchase_order_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ap_purchase_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_collections_cases" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_credit_memos" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_invoice_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_receipt_applications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_ar_receipts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_asset_books" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_asset_classes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_asset_depreciation_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_asset_depreciation_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_attachments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_bank_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_bank_statements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_bank_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_book_account_mappings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_books" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_budget_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_budget_versions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_chart_of_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_close_checklists" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_consolidation_groups" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_consolidation_members" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_consolidation_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_controls" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_currencies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_customer_statements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_customers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_dimension_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_dimensions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_disputes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_employees" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_entities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_estimate_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_estimates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_exchange_rates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_expense_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_expense_reports" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_fiscal_years" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_fixed_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_fx_revaluation_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_gateway_clearing_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_gift_card_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_gift_cards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_import_jobs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_integration_idempotency" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_intercompany_partners" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_intercompany_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_journal_batches" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_journal_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_journal_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_lease_payments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_leases" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_pay_periods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payment_terms" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payouts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payroll_deductions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payroll_employees" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payroll_run_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payroll_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_payroll_tax_forms" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_periods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_price_book_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_price_books" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_receipt_extractions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_reconciliation_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_reconciliations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_recurring_invoice_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_recurring_invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_recurring_journals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_refund_policies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_refunds" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_revenue_contracts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_revenue_performance_obligations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_revenue_recognition_schedules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_tax_codes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_tax_filings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_tax_jurisdictions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_tax_rates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_tax_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_timesheets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_vendors" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_workflow_actions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_workflow_instances" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."acct_workflows" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."activity_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_account_tiers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_advertisers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_analytics" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_audiences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_budget_tiers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_categories" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_daily" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_groups" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_placements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_rates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaign_targeting" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_campaigns" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_creative_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_creatives" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_event_counters" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_events_2026_10" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_events_2026_11" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_events_2026_12" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_events_2027_01" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_exchange_partners" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_experiment_variants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_experiments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_frequency" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_groups" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_leads" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_markers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_placements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_rate_card" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_rate_card_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_rate_cards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ad_tiers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."add_ons" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."admin_impersonation_sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."admin_manual_overrides" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_ab_assignments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_ab_tests" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_agents" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_budget_alerts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_disclosures" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_intent_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_mcp_connections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_purposes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_tasks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."analytics_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."analytics_export_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."api_keys" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."app_password_credentials" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."app_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."attribute_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."attributes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."availability" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."bank_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."bank_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."bill_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."bills" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."blocked_times" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."brand_opt_outs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."brand_placements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."brand_profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."brands" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."canonical_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."capabilities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cart_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."carts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."catalog_bundle_components" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."catalog_bundles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."catalog_gtins" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."catalog_listing_overrides" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."categories" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."chargeback_details" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."chart_of_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."checkouts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_audience_segments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_banners" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_block_schemas" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_bundle_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_campaigns" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_cart_thresholds" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_cdn_profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_component_analytics" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_content_blocks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_design_tokens" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_fallback_pages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_funnel_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_galleries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_gallery_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_global_content" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_global_copy" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_integrations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_locales" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_media_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_media_taxonomy" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_navigation" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_navigation_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_navigation_menus" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_offers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_page_revisions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_pages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_policy_acceptances" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_redirects" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_seo" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_slot_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_slots" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_versions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_volume_tiers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."cms_website_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."collections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_accounting_mappings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_barcodes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_batch_slips" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_branches" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_brands" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_cart_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_carts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_cash_movements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_catalog_category_map" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_catalog_item_taxonomy" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_catalog_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_categories" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_channel_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_channel_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_checkout_sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_coupon_redemptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_coupons" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_customer_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_customer_addresses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_customer_payment_methods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_departments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_deposits" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_disputes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_event_consumptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_export_jobs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_fulfillment_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_gift_card_designs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_gift_card_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_gift_cards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_idempotency" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_inventory_alerts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_inventory_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_loyalty_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_loyalty_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_modules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_order_channel_refs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_order_channels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_order_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_order_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_outbox_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_payment_allocations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_payment_methods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_payments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_posting_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_price_lists" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_prices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_procurement_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_product_media" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_product_tags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_promotion_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_promotion_targets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_promotions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_receipts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_refund_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_refunds" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_return_actions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_return_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_sale_discounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_sale_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_sale_taxes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_sales" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_shipping_labels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_store_credit_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_store_credits" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_invoice_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_payments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_plan_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscription_plans" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_subscriptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_supplier_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_suppliers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."commerce_webhook_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."communications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."contact_message" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."contact_messages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_activity" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_appointment_services" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_automation_enrollments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_automation_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_automation_workflows" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_campaign_members" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_campaigns" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_commission_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_commission_plans" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_commission_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_commission_tiers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_communication_preferences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_conversations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_behavior" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_contact_methods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_pets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_preferences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_tag_assignments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customer_tags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_customers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_document_types" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_document_versions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_documents" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_duplicate_candidates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_external_identities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_funnel_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_holiday_blackouts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_households" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_idempotency_keys" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_lead_activities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_lead_sources" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_leads" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_locations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_merge_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_message_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_messages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_needs_attention" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_notes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_operating_hours" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_permanent_alerts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_pricing_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_product_recommendations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_saved_views" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_search_index" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_segment_memberships" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_segments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_service_location_availability" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_service_package_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_service_packages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_services" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_shift_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_availability" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_commission_assignments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_documents" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_incident_reports" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_performance_notes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_shifts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_time_clock_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_staff_training_records" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_surcharges" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_tags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_tasks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_time_off_requests" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."crm_waitlist" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."currencies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_addresses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_ai_disclosure_acks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_memberships" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_notifications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_return_requests" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_statements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customer_wishlist_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."customers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."design_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."design_files" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."design_publications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."designs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dmca_counter_notices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dmca_designated_agent" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dmca_details" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dmca_strikes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dmca_takedown_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dropship_pipe_attempts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."dropship_pipe_mappings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ecommerce_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."email_messages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."employee_notifications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_carriers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_document_sequences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_fulfillment_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_fulfillment_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_goods_receipt_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_goods_receipts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_idempotency_keys" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_balances" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_cost_layers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_count_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_count_sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_lots" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_movements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_reservations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_serial_numbers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_transfer_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_inventory_transfers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_order_addresses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_order_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_order_notes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_order_status_history" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_package_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_packages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_pick_task_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_pick_tasks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_pick_waves" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_product_barcodes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_product_categories" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_product_skus" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_product_variants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_purchase_order_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_purchase_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_replenishment_recommendations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_replenishment_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_return_authorizations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_return_inspections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_return_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_return_refunds" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_shipment_packages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_shipments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_shipping_methods" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_stock_levels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_tracking_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_uom_conversions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_vendor_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_vendors" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_warehouse_locations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_warehouse_zones" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."erp_warehouses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."estimate_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."estimates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."faqs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."feedback_submissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fsm_child_instances" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fsm_transitions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fulfillment_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fulfillment_label_attempts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fulfillment_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fulfillment_package_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."fulfillment_packages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."gallery_photos" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."gated_brands" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."geo_zip_cache" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."goods_receipt_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."goods_receipts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_ga4_daily" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_ga4_landing_pages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_indexing_submissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_merchant_sync_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_merchant_sync_state" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_property_sync_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_search_console_daily" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."google_search_console_sitemaps" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."identity_grants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."integration_keys" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."integration_secrets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."inventory_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."inventory_levels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."inventory_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."invoice_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."journal_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."journal_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."jurisdiction_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."licensee_advertisers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."licensee_api_keys" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."licensee_creative_designs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."location_hour_exceptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."location_hours" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."locations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."marketing_suppressions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."membership_plans" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."merchandising_modules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."message_flags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."newsletter" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."newsletter_subscribers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."node_associations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."node_filter_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."node_filters" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."oauth_states" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."offers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."onboarding_cases" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."onboarding_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."onboarding_gates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."order_cases" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."order_customers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."order_fulfillment_logs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."order_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."order_shipping_estimates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."organizations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."page_components" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."partner_application_documents" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."partner_portals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."partner_pushes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payment_transactions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."paypal_webhook_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payroll_employees" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payroll_run_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payroll_runs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payroll_tax_forms" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."payroll_timesheets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."pdp_behavior_scores" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."perk_ledger" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."perk_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_account_subscriptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_admin_access_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_admins" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_backups" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_capabilities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_customer_identity_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_db_contract_metadata" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_feature_flags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_feature_tree_coverage" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_integration_health_registry" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_lens_fields" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_lens_labels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_lenses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_module_permissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_objects" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_permission_registry" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_quick_action_registry" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_quick_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_reserved_slugs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_role_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_subscription_offers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_tools" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_vendor_identity_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."platform_workflow_transition_validation" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."policies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."policy_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_account_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_action_permissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_customer_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_magic_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_module_permissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_permission_audit_log" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_user_preferences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."portal_users" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."pricing_packages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."privacy_request_details" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_attribute_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_canvas_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_collections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_media" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_nodes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_questions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_relations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_reviews" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_taxonomy_links" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_taxonomy_nodes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."product_variants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."projects" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."promo_redemptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."promos" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."provider_jobs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."purchase_order_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."purchase_order_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."purchase_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."quarantine" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."receipt_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."receipts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."reconciliations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."recurring_invoice_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."recurring_invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."related_search_page_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."related_search_pages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."return_policy_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."reviews" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."route_redirects" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sales_order_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sales_orders" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."search_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_1099k_generations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_ad_campaigns" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_advertising_enrollments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_appeals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_brand_authorizations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_category_approvals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_customer_messages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_customer_notes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_data_processing" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_dpa_acceptances" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_email_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_inventory_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_investigations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_live_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_live_streams" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_login_activity" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_notification_preferences" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_performance_alerts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_policy_enforcement" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_remediation_plans" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_sales_rewards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_self_serve_profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_settlement_reversals" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_settlements" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_social_posts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_solution_providers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_stripe_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_tax_exemptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_tax_remittance_filings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_violations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_webhook_deliveries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seller_webhooks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sellers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seo_overrides" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."seo_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."service_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."service_pricing" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."services" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ship_from_addresses" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."shipping_memberships" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."shipping_profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."shop_category_images" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."shop_grid_cards" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."shop_image_dims" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."site_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_data_deletion_requests" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_media_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_oauth_states" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_oauth_tokens" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_outbox_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_platform_apps" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_platform_capabilities" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_post_media" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_post_networks" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_post_series" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_post_targets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_posts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_publish_attempts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_schedule_slots" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_webhook_deliveries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."social_webhook_endpoints" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sources" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ssp_endpoints" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."staff" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."state_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."stg_feed" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."stripe_pending_charges" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."stripe_webhook_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."subscription_plans" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."subscriptions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_catalog_products" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_catalog_variants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_category_mapping" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_fulfillment_locations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_import_items" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_imports" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_mockup_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_print_specs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_product_costs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supplier_product_mappings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."suppliers" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."supply_service_map" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_actions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_attachments" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_automations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_business_hours" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_canned_replies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_case_details" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_categories" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_channel_threads" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_channels" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_contact_notes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_contact_orgs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_contacts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_drafts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_escalation_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_forms" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_holidays" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_jobs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_kb_articles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_macros" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_notification_prefs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_notifications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_organizations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_permissions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_queues" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_report_daily" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_routing_rules" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_side_conversation_messages" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_side_conversation_participants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_side_conversations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_signatures" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_sla_policies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_staff_skills" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_team_members" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_teams" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_templates" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_ticket_access_grants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_ticket_counters" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_ticket_events" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_ticket_participants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_ticket_relations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_tickets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_time_entries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_webhook_deliveries" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."support_webhooks_outbound" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sync_jobs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."taxes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."taxonomy_category_bridge" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."taxonomy_nodes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_locations" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_memberships" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_printer_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_settings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_stripe_accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenant_wordpress_connections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."tenants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."testimonials" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."theme_prompts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."transaction_tags" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."trust_policies" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."user_notifications" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."user_session_tabs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."user_tenants" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."user_workspace_sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."variant_axis_values" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."variant_fulfillment_routes" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."vendor_invoice_lines" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."vendor_invoices" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."vendors" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."verification_tasks" ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "acct_account_dimension_rules_delete" ON public."acct_account_dimension_rules" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_account_dimension_rules_insert" ON public."acct_account_dimension_rules" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_account_dimension_rules_select" ON public."acct_account_dimension_rules" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_account_dimension_rules_update" ON public."acct_account_dimension_rules" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_alr_mutate" ON public."acct_allocation_rules" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_allocations a
-  WHERE ((a.id = acct_allocation_rules.allocation_id) AND platform_is_tenant_member(a.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_allocations a
-  WHERE ((a.id = acct_allocation_rules.allocation_id) AND platform_is_tenant_member(a.tenant_id)))));
-CREATE POLICY "acct_alr_select" ON public."acct_allocation_rules" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_allocations a
-  WHERE ((a.id = acct_allocation_rules.allocation_id) AND platform_is_tenant_member(a.tenant_id)))));
-CREATE POLICY "acct_allocations_delete" ON public."acct_allocations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_allocations_insert" ON public."acct_allocations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_allocations_select" ON public."acct_allocations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_allocations_update" ON public."acct_allocations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_approvals_delete" ON public."acct_ap_approvals" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_approvals_insert" ON public."acct_ap_approvals" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_approvals_select" ON public."acct_ap_approvals" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_approvals_update" ON public."acct_ap_approvals" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_bill_lines_tenant_isolation" ON public."acct_ap_bill_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_ap_bills_tenant_isolation" ON public."acct_ap_bills" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_appa_mutate" ON public."acct_ap_payment_applications" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ap_payments p
-  WHERE ((p.id = acct_ap_payment_applications.payment_id) AND platform_is_tenant_member(p.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_ap_payments p
-  WHERE ((p.id = acct_ap_payment_applications.payment_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "acct_appa_select" ON public."acct_ap_payment_applications" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ap_payments p
-  WHERE ((p.id = acct_ap_payment_applications.payment_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "acct_ap_payments_tenant_isolation" ON public."acct_ap_payments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_apol_mutate" ON public."acct_ap_purchase_order_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ap_purchase_orders po
-  WHERE ((po.id = acct_ap_purchase_order_lines.purchase_order_id) AND platform_is_tenant_member(po.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_ap_purchase_orders po
-  WHERE ((po.id = acct_ap_purchase_order_lines.purchase_order_id) AND platform_is_tenant_member(po.tenant_id)))));
-CREATE POLICY "acct_apol_select" ON public."acct_ap_purchase_order_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ap_purchase_orders po
-  WHERE ((po.id = acct_ap_purchase_order_lines.purchase_order_id) AND platform_is_tenant_member(po.tenant_id)))));
-CREATE POLICY "acct_ap_purchase_orders_delete" ON public."acct_ap_purchase_orders" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_purchase_orders_insert" ON public."acct_ap_purchase_orders" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_purchase_orders_select" ON public."acct_ap_purchase_orders" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ap_purchase_orders_update" ON public."acct_ap_purchase_orders" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_collections_cases_delete" ON public."acct_ar_collections_cases" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_collections_cases_insert" ON public."acct_ar_collections_cases" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_collections_cases_select" ON public."acct_ar_collections_cases" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_collections_cases_update" ON public."acct_ar_collections_cases" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_credit_memos_delete" ON public."acct_ar_credit_memos" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_credit_memos_insert" ON public."acct_ar_credit_memos" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_credit_memos_select" ON public."acct_ar_credit_memos" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_credit_memos_update" ON public."acct_ar_credit_memos" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ar_invoice_lines_tenant_isolation" ON public."acct_ar_invoice_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_ar_invoices_tenant_isolation" ON public."acct_ar_invoices" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_arra_mutate" ON public."acct_ar_receipt_applications" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ar_receipts r
-  WHERE ((r.id = acct_ar_receipt_applications.receipt_id) AND platform_is_tenant_member(r.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_ar_receipts r
-  WHERE ((r.id = acct_ar_receipt_applications.receipt_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_arra_select" ON public."acct_ar_receipt_applications" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_ar_receipts r
-  WHERE ((r.id = acct_ar_receipt_applications.receipt_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_ar_receipts_tenant_isolation" ON public."acct_ar_receipts" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_ab_mutate" ON public."acct_asset_books" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_fixed_assets fa
-  WHERE ((fa.id = acct_asset_books.asset_id) AND platform_is_tenant_member(fa.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_fixed_assets fa
-  WHERE ((fa.id = acct_asset_books.asset_id) AND platform_is_tenant_member(fa.tenant_id)))));
-CREATE POLICY "acct_ab_select" ON public."acct_asset_books" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_fixed_assets fa
-  WHERE ((fa.id = acct_asset_books.asset_id) AND platform_is_tenant_member(fa.tenant_id)))));
-CREATE POLICY "acct_asset_classes_delete" ON public."acct_asset_classes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_classes_insert" ON public."acct_asset_classes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_classes_select" ON public."acct_asset_classes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_classes_update" ON public."acct_asset_classes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_adl_mutate" ON public."acct_asset_depreciation_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_asset_depreciation_runs r
-  WHERE ((r.id = acct_asset_depreciation_lines.run_id) AND platform_is_tenant_member(r.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_asset_depreciation_runs r
-  WHERE ((r.id = acct_asset_depreciation_lines.run_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_adl_select" ON public."acct_asset_depreciation_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_asset_depreciation_runs r
-  WHERE ((r.id = acct_asset_depreciation_lines.run_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_asset_depreciation_runs_delete" ON public."acct_asset_depreciation_runs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_depreciation_runs_insert" ON public."acct_asset_depreciation_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_depreciation_runs_select" ON public."acct_asset_depreciation_runs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_asset_depreciation_runs_update" ON public."acct_asset_depreciation_runs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_attachments_delete" ON public."acct_attachments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_attachments_insert" ON public."acct_attachments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_attachments_select" ON public."acct_attachments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_attachments_update" ON public."acct_attachments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_audit_log_delete" ON public."acct_audit_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_audit_log_insert" ON public."acct_audit_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_audit_log_select" ON public."acct_audit_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_audit_log_update" ON public."acct_audit_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bank_accounts_tenant_isolation" ON public."acct_bank_accounts" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_bank_statements_delete" ON public."acct_bank_statements" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bank_statements_insert" ON public."acct_bank_statements" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bank_statements_select" ON public."acct_bank_statements" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bank_statements_update" ON public."acct_bank_statements" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bank_transactions_tenant_isolation" ON public."acct_bank_transactions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_book_account_mappings_delete" ON public."acct_book_account_mappings" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_book_account_mappings_insert" ON public."acct_book_account_mappings" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_book_account_mappings_select" ON public."acct_book_account_mappings" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_book_account_mappings_update" ON public."acct_book_account_mappings" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_books_delete" ON public."acct_books" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_books_insert" ON public."acct_books" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_books_select" ON public."acct_books" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_books_update" ON public."acct_books" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_bl_mutate" ON public."acct_budget_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_budget_versions bv
-  WHERE ((bv.id = acct_budget_lines.budget_id) AND platform_is_tenant_member(bv.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_budget_versions bv
-  WHERE ((bv.id = acct_budget_lines.budget_id) AND platform_is_tenant_member(bv.tenant_id)))));
-CREATE POLICY "acct_bl_select" ON public."acct_budget_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_budget_versions bv
-  WHERE ((bv.id = acct_budget_lines.budget_id) AND platform_is_tenant_member(bv.tenant_id)))));
-CREATE POLICY "acct_budget_versions_delete" ON public."acct_budget_versions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_budget_versions_insert" ON public."acct_budget_versions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_budget_versions_select" ON public."acct_budget_versions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_budget_versions_update" ON public."acct_budget_versions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_chart_of_accounts_tenant_isolation" ON public."acct_chart_of_accounts" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_close_checklists_delete" ON public."acct_close_checklists" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_close_checklists_insert" ON public."acct_close_checklists" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_close_checklists_select" ON public."acct_close_checklists" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_close_checklists_update" ON public."acct_close_checklists" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_groups_delete" ON public."acct_consolidation_groups" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_groups_insert" ON public."acct_consolidation_groups" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_groups_select" ON public."acct_consolidation_groups" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_groups_update" ON public."acct_consolidation_groups" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_cm_mutate" ON public."acct_consolidation_members" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_consolidation_groups g
-  WHERE ((g.id = acct_consolidation_members.consolidation_group_id) AND platform_is_tenant_member(g.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_consolidation_groups g
-  WHERE ((g.id = acct_consolidation_members.consolidation_group_id) AND platform_is_tenant_member(g.tenant_id)))));
-CREATE POLICY "acct_cm_select" ON public."acct_consolidation_members" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_consolidation_groups g
-  WHERE ((g.id = acct_consolidation_members.consolidation_group_id) AND platform_is_tenant_member(g.tenant_id)))));
-CREATE POLICY "acct_consolidation_runs_delete" ON public."acct_consolidation_runs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_runs_insert" ON public."acct_consolidation_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_runs_select" ON public."acct_consolidation_runs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_consolidation_runs_update" ON public."acct_consolidation_runs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_controls_tenant_isolation" ON public."acct_controls" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_currencies_tenant_isolation" ON public."acct_currencies" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_customer_statements_delete" ON public."acct_customer_statements" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_customer_statements_insert" ON public."acct_customer_statements" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_customer_statements_select" ON public."acct_customer_statements" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_customer_statements_update" ON public."acct_customer_statements" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_customers_tenant_isolation" ON public."acct_customers" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_dimension_values_delete" ON public."acct_dimension_values" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimension_values_insert" ON public."acct_dimension_values" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimension_values_select" ON public."acct_dimension_values" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimension_values_update" ON public."acct_dimension_values" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimensions_delete" ON public."acct_dimensions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimensions_insert" ON public."acct_dimensions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimensions_select" ON public."acct_dimensions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_dimensions_update" ON public."acct_dimensions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_service_all" ON public."acct_disputes" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_employees_delete" ON public."acct_employees" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_employees_insert" ON public."acct_employees" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_employees_select" ON public."acct_employees" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.read'::text) OR (user_id = auth.uid())));
-CREATE POLICY "acct_employees_update" ON public."acct_employees" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_entities_delete" ON public."acct_entities" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_entities_insert" ON public."acct_entities" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_entities_select" ON public."acct_entities" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_entities_update" ON public."acct_entities" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_estl_mutate" ON public."acct_estimate_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_estimates e
-  WHERE ((e.id = acct_estimate_lines.estimate_id) AND platform_is_tenant_member(e.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_estimates e
-  WHERE ((e.id = acct_estimate_lines.estimate_id) AND platform_is_tenant_member(e.tenant_id)))));
-CREATE POLICY "acct_estl_select" ON public."acct_estimate_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_estimates e
-  WHERE ((e.id = acct_estimate_lines.estimate_id) AND platform_is_tenant_member(e.tenant_id)))));
-CREATE POLICY "acct_service_all" ON public."acct_estimates" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_exchange_rates_delete" ON public."acct_exchange_rates" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_exchange_rates_insert" ON public."acct_exchange_rates" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_exchange_rates_select" ON public."acct_exchange_rates" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_exchange_rates_update" ON public."acct_exchange_rates" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_el_mutate" ON public."acct_expense_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_expense_reports er
-  WHERE ((er.id = acct_expense_lines.expense_report_id) AND platform_is_tenant_member(er.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_expense_reports er
-  WHERE ((er.id = acct_expense_lines.expense_report_id) AND platform_is_tenant_member(er.tenant_id)))));
-CREATE POLICY "acct_el_select" ON public."acct_expense_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_expense_reports er
-  WHERE ((er.id = acct_expense_lines.expense_report_id) AND platform_is_tenant_member(er.tenant_id)))));
-CREATE POLICY "acct_expense_reports_delete" ON public."acct_expense_reports" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_expense_reports_insert" ON public."acct_expense_reports" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_expense_reports_select" ON public."acct_expense_reports" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_expense_reports_update" ON public."acct_expense_reports" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fiscal_years_tenant_isolation" ON public."acct_fiscal_years" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_fixed_assets_delete" ON public."acct_fixed_assets" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fixed_assets_insert" ON public."acct_fixed_assets" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fixed_assets_select" ON public."acct_fixed_assets" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fixed_assets_update" ON public."acct_fixed_assets" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fx_revaluation_runs_delete" ON public."acct_fx_revaluation_runs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fx_revaluation_runs_insert" ON public."acct_fx_revaluation_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fx_revaluation_runs_select" ON public."acct_fx_revaluation_runs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_fx_revaluation_runs_update" ON public."acct_fx_revaluation_runs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_gateway_clearing_entries_tenant_isolation" ON public."acct_gateway_clearing_entries" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_service_all" ON public."acct_gift_card_transactions" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_service_all" ON public."acct_gift_cards" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_import_jobs_delete" ON public."acct_import_jobs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_import_jobs_insert" ON public."acct_import_jobs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_import_jobs_select" ON public."acct_import_jobs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_import_jobs_update" ON public."acct_import_jobs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_integration_idempotency_delete" ON public."acct_integration_idempotency" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_integration_idempotency_insert" ON public."acct_integration_idempotency" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_integration_idempotency_select" ON public."acct_integration_idempotency" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_integration_idempotency_update" ON public."acct_integration_idempotency" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_partners_delete" ON public."acct_intercompany_partners" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_partners_insert" ON public."acct_intercompany_partners" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_partners_select" ON public."acct_intercompany_partners" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_partners_update" ON public."acct_intercompany_partners" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_transactions_delete" ON public."acct_intercompany_transactions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_transactions_insert" ON public."acct_intercompany_transactions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_transactions_select" ON public."acct_intercompany_transactions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_intercompany_transactions_update" ON public."acct_intercompany_transactions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_journal_batches_tenant_isolation" ON public."acct_journal_batches" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_journal_entries_tenant_isolation" ON public."acct_journal_entries" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_journal_lines_tenant_isolation" ON public."acct_journal_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_lp_mutate" ON public."acct_lease_payments" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_leases l
-  WHERE ((l.id = acct_lease_payments.lease_id) AND platform_is_tenant_member(l.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_leases l
-  WHERE ((l.id = acct_lease_payments.lease_id) AND platform_is_tenant_member(l.tenant_id)))));
-CREATE POLICY "acct_lp_select" ON public."acct_lease_payments" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_leases l
-  WHERE ((l.id = acct_lease_payments.lease_id) AND platform_is_tenant_member(l.tenant_id)))));
-CREATE POLICY "acct_leases_delete" ON public."acct_leases" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_leases_insert" ON public."acct_leases" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_leases_select" ON public."acct_leases" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_leases_update" ON public."acct_leases" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_pay_periods_delete" ON public."acct_pay_periods" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_pay_periods_insert" ON public."acct_pay_periods" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_pay_periods_select" ON public."acct_pay_periods" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_pay_periods_update" ON public."acct_pay_periods" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payment_terms_delete" ON public."acct_payment_terms" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payment_terms_insert" ON public."acct_payment_terms" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payment_terms_select" ON public."acct_payment_terms" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payment_terms_update" ON public."acct_payment_terms" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payouts_delete" ON public."acct_payouts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payouts_insert" ON public."acct_payouts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payouts_select" ON public."acct_payouts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payouts_update" ON public."acct_payouts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_payroll_deductions_delete" ON public."acct_payroll_deductions" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_deductions_insert" ON public."acct_payroll_deductions" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_deductions_select" ON public."acct_payroll_deductions" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.read'::text) OR (EXISTS ( SELECT 1
-   FROM acct_employees e
-  WHERE ((e.id = acct_payroll_deductions.employee_id) AND (e.user_id = auth.uid()))))));
-CREATE POLICY "acct_payroll_deductions_update" ON public."acct_payroll_deductions" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_pri_mutate" ON public."acct_payroll_run_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_payroll_runs r
-  WHERE ((r.id = acct_payroll_run_items.payroll_run_id) AND platform_is_tenant_member(r.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_payroll_runs r
-  WHERE ((r.id = acct_payroll_run_items.payroll_run_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_pri_select" ON public."acct_payroll_run_items" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_payroll_runs r
-  WHERE ((r.id = acct_payroll_run_items.payroll_run_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "acct_payroll_runs_delete" ON public."acct_payroll_runs" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_runs_insert" ON public."acct_payroll_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_runs_select" ON public."acct_payroll_runs" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.read'::text)));
-CREATE POLICY "acct_payroll_runs_update" ON public."acct_payroll_runs" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_tax_forms_delete" ON public."acct_payroll_tax_forms" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_tax_forms_insert" ON public."acct_payroll_tax_forms" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_payroll_tax_forms_select" ON public."acct_payroll_tax_forms" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.read'::text) OR (EXISTS ( SELECT 1
-   FROM acct_employees e
-  WHERE ((e.id = acct_payroll_tax_forms.employee_id) AND (e.user_id = auth.uid()))))));
-CREATE POLICY "acct_payroll_tax_forms_update" ON public."acct_payroll_tax_forms" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_periods_tenant_isolation" ON public."acct_periods" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_price_book_lines_tenant_isolation" ON public."acct_price_book_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_price_books_tenant_isolation" ON public."acct_price_books" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_receipt_extractions_tenant_isolation" ON public."acct_receipt_extractions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_reconciliation_items_delete" ON public."acct_reconciliation_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliation_items_insert" ON public."acct_reconciliation_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliation_items_select" ON public."acct_reconciliation_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliation_items_update" ON public."acct_reconciliation_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliations_delete" ON public."acct_reconciliations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliations_insert" ON public."acct_reconciliations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliations_select" ON public."acct_reconciliations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_reconciliations_update" ON public."acct_reconciliations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_ril_mutate" ON public."acct_recurring_invoice_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_recurring_invoices ri
-  WHERE ((ri.id = acct_recurring_invoice_lines.recurring_invoice_id) AND platform_is_tenant_member(ri.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_recurring_invoices ri
-  WHERE ((ri.id = acct_recurring_invoice_lines.recurring_invoice_id) AND platform_is_tenant_member(ri.tenant_id)))));
-CREATE POLICY "acct_ril_select" ON public."acct_recurring_invoice_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_recurring_invoices ri
-  WHERE ((ri.id = acct_recurring_invoice_lines.recurring_invoice_id) AND platform_is_tenant_member(ri.tenant_id)))));
-CREATE POLICY "acct_service_all" ON public."acct_recurring_invoices" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_recurring_journals_delete" ON public."acct_recurring_journals" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_recurring_journals_insert" ON public."acct_recurring_journals" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_recurring_journals_select" ON public."acct_recurring_journals" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_recurring_journals_update" ON public."acct_recurring_journals" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_service_all" ON public."acct_refund_policies" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_service_all" ON public."acct_refunds" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_revenue_contracts_delete" ON public."acct_revenue_contracts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_revenue_contracts_insert" ON public."acct_revenue_contracts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_revenue_contracts_select" ON public."acct_revenue_contracts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_revenue_contracts_update" ON public."acct_revenue_contracts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_rpo_mutate" ON public."acct_revenue_performance_obligations" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_revenue_contracts c
-  WHERE ((c.id = acct_revenue_performance_obligations.contract_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_revenue_contracts c
-  WHERE ((c.id = acct_revenue_performance_obligations.contract_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "acct_rpo_select" ON public."acct_revenue_performance_obligations" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_revenue_contracts c
-  WHERE ((c.id = acct_revenue_performance_obligations.contract_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "acct_rrs_mutate" ON public."acct_revenue_recognition_schedules" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM (acct_revenue_performance_obligations o
-     JOIN acct_revenue_contracts c ON ((c.id = o.contract_id)))
-  WHERE ((o.id = acct_revenue_recognition_schedules.obligation_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM (acct_revenue_performance_obligations o
-     JOIN acct_revenue_contracts c ON ((c.id = o.contract_id)))
-  WHERE ((o.id = acct_revenue_recognition_schedules.obligation_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "acct_rrs_select" ON public."acct_revenue_recognition_schedules" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM (acct_revenue_performance_obligations o
-     JOIN acct_revenue_contracts c ON ((c.id = o.contract_id)))
-  WHERE ((o.id = acct_revenue_recognition_schedules.obligation_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "acct_tax_codes_delete" ON public."acct_tax_codes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_codes_insert" ON public."acct_tax_codes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_codes_select" ON public."acct_tax_codes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_codes_update" ON public."acct_tax_codes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_service_all" ON public."acct_tax_filings" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_tax_jurisdictions_delete" ON public."acct_tax_jurisdictions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_jurisdictions_insert" ON public."acct_tax_jurisdictions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_jurisdictions_select" ON public."acct_tax_jurisdictions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_tax_jurisdictions_update" ON public."acct_tax_jurisdictions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_service_all" ON public."acct_tax_rates" AS PERMISSIVE FOR ALL TO service_role USING (true) WITH CHECK (true);
-CREATE POLICY "acct_timesheets_delete" ON public."acct_timesheets" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_timesheets_insert" ON public."acct_timesheets" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_timesheets_select" ON public."acct_timesheets" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.read'::text) OR (EXISTS ( SELECT 1
-   FROM acct_employees e
-  WHERE ((e.id = acct_timesheets.employee_id) AND (e.user_id = auth.uid()))))));
-CREATE POLICY "acct_timesheets_update" ON public."acct_timesheets" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text))) WITH CHECK ((platform_is_admin() OR platform_has_permission(tenant_id, 'payroll.write'::text)));
-CREATE POLICY "acct_vendors_tenant_isolation" ON public."acct_vendors" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "acct_wfa_mutate" ON public."acct_workflow_actions" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM acct_workflow_instances wi
-  WHERE ((wi.id = acct_workflow_actions.workflow_instance_id) AND platform_is_tenant_member(wi.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM acct_workflow_instances wi
-  WHERE ((wi.id = acct_workflow_actions.workflow_instance_id) AND platform_is_tenant_member(wi.tenant_id)))));
-CREATE POLICY "acct_wfa_select" ON public."acct_workflow_actions" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM acct_workflow_instances wi
-  WHERE ((wi.id = acct_workflow_actions.workflow_instance_id) AND platform_is_tenant_member(wi.tenant_id)))));
-CREATE POLICY "acct_workflow_instances_delete" ON public."acct_workflow_instances" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflow_instances_insert" ON public."acct_workflow_instances" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflow_instances_select" ON public."acct_workflow_instances" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflow_instances_update" ON public."acct_workflow_instances" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflows_delete" ON public."acct_workflows" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflows_insert" ON public."acct_workflows" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflows_select" ON public."acct_workflows" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "acct_workflows_update" ON public."acct_workflows" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."activity_log" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."add_ons" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "admin_impersonation_sessions_tenant_isolation" ON public."admin_impersonation_sessions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "ai_ab_assignments_delete" ON public."ai_ab_assignments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_assignments_insert" ON public."ai_ab_assignments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_assignments_select" ON public."ai_ab_assignments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_assignments_update" ON public."ai_ab_assignments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_tests_delete" ON public."ai_ab_tests" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_tests_insert" ON public."ai_ab_tests" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_tests_select" ON public."ai_ab_tests" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_ab_tests_update" ON public."ai_ab_tests" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_agents_delete" ON public."ai_agents" AS PERMISSIVE FOR DELETE TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_agents_insert" ON public."ai_agents" AS PERMISSIVE FOR INSERT TO public WITH CHECK (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_agents_select" ON public."ai_agents" AS PERMISSIVE FOR SELECT TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_agents_update" ON public."ai_agents" AS PERMISSIVE FOR UPDATE TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id))) WITH CHECK (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_budget_alerts_delete" ON public."ai_budget_alerts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_budget_alerts_insert" ON public."ai_budget_alerts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_budget_alerts_select" ON public."ai_budget_alerts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_budget_alerts_update" ON public."ai_budget_alerts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "ai_mcp_connections_delete" ON public."ai_mcp_connections" AS PERMISSIVE FOR DELETE TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_mcp_connections_insert" ON public."ai_mcp_connections" AS PERMISSIVE FOR INSERT TO public WITH CHECK (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_mcp_connections_select" ON public."ai_mcp_connections" AS PERMISSIVE FOR SELECT TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "ai_mcp_connections_update" ON public."ai_mcp_connections" AS PERMISSIVE FOR UPDATE TO public USING (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id))) WITH CHECK (((tenant_id IS NULL) OR platform_is_tenant_member(tenant_id)));
-CREATE POLICY "analytics_export_runs_delete" ON public."analytics_export_runs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "analytics_export_runs_insert" ON public."analytics_export_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "analytics_export_runs_select" ON public."analytics_export_runs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "analytics_export_runs_update" ON public."analytics_export_runs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."availability" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."bank_accounts" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."bank_transactions" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."bill_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM bills b
-  WHERE ((b.id = bill_items.bill_id) AND (b.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM bills b
-  WHERE ((b.id = bill_items.bill_id) AND (b.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."bills" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."blocked_times" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "Public can view brands" ON public."brands" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "catalog_bundle_components_delete" ON public."catalog_bundle_components" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundle_components_insert" ON public."catalog_bundle_components" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundle_components_select" ON public."catalog_bundle_components" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundle_components_update" ON public."catalog_bundle_components" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundles_delete" ON public."catalog_bundles" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundles_insert" ON public."catalog_bundles" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundles_select" ON public."catalog_bundles" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_bundles_update" ON public."catalog_bundles" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_gtins_delete" ON public."catalog_gtins" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_gtins_insert" ON public."catalog_gtins" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_gtins_select" ON public."catalog_gtins" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "catalog_gtins_update" ON public."catalog_gtins" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "Public can view shared taxonomy" ON public."categories" AS PERMISSIVE FOR SELECT TO public USING (((tenant_id IS NULL) OR (tenant_id = current_tenant_id())));
-CREATE POLICY "chargeback_details_delete" ON public."chargeback_details" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "chargeback_details_insert" ON public."chargeback_details" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "chargeback_details_select" ON public."chargeback_details" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(tenant_id) OR support_grant_access(ticket_id, 'view'::text) OR platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "chargeback_details_update" ON public."chargeback_details" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text))) WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "tenant_isolation" ON public."chart_of_accounts" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."checkouts" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "cms_banners_delete" ON public."cms_banners" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_banners_insert" ON public."cms_banners" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_banners_public_read" ON public."cms_banners" AS PERMISSIVE FOR SELECT TO public USING ((is_active AND ((starts_at IS NULL) OR (starts_at <= now())) AND ((ends_at IS NULL) OR (ends_at > now()))));
-CREATE POLICY "cms_banners_select" ON public."cms_banners" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_banners_update" ON public."cms_banners" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_galleries_delete" ON public."cms_galleries" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_galleries_insert" ON public."cms_galleries" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_galleries_public_read" ON public."cms_galleries" AS PERMISSIVE FOR SELECT TO public USING (is_published);
-CREATE POLICY "cms_galleries_select" ON public."cms_galleries" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_galleries_update" ON public."cms_galleries" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_gallery_items_delete" ON public."cms_gallery_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_gallery_items_insert" ON public."cms_gallery_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_gallery_items_public_read" ON public."cms_gallery_items" AS PERMISSIVE FOR SELECT TO public USING ((is_published AND consent_on_file));
-CREATE POLICY "cms_gallery_items_select" ON public."cms_gallery_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_gallery_items_update" ON public."cms_gallery_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_global_content_delete" ON public."cms_global_content" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_global_content_insert" ON public."cms_global_content" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_global_content_public_read" ON public."cms_global_content" AS PERMISSIVE FOR SELECT TO public USING (((content_group <> 'legal'::text) OR true));
-CREATE POLICY "cms_global_content_select" ON public."cms_global_content" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_global_content_update" ON public."cms_global_content" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_navigation_delete" ON public."cms_navigation" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_navigation_insert" ON public."cms_navigation" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_navigation_public_read" ON public."cms_navigation" AS PERMISSIVE FOR SELECT TO public USING ((is_active AND (visibility = 'public'::text)));
-CREATE POLICY "cms_navigation_select" ON public."cms_navigation" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_navigation_update" ON public."cms_navigation" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_page_revisions_delete" ON public."cms_page_revisions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_page_revisions_insert" ON public."cms_page_revisions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_page_revisions_select" ON public."cms_page_revisions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_page_revisions_update" ON public."cms_page_revisions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_pages_delete" ON public."cms_pages" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_pages_insert" ON public."cms_pages" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_pages_public_read" ON public."cms_pages" AS PERMISSIVE FOR SELECT TO public USING ((status = 'published'::text));
-CREATE POLICY "cms_pages_select" ON public."cms_pages" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_pages_update" ON public."cms_pages" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_policy_acceptances_delete" ON public."cms_policy_acceptances" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_policy_acceptances_insert" ON public."cms_policy_acceptances" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_policy_acceptances_select" ON public."cms_policy_acceptances" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_policy_acceptances_update" ON public."cms_policy_acceptances" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_seo_delete" ON public."cms_seo" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_seo_insert" ON public."cms_seo" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_seo_select" ON public."cms_seo" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "cms_seo_update" ON public."cms_seo" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "Public can view collections" ON public."collections" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "commerce_accounting_mappings_delete" ON public."commerce_accounting_mappings" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_accounting_mappings_insert" ON public."commerce_accounting_mappings" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_accounting_mappings_select" ON public."commerce_accounting_mappings" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_accounting_mappings_update" ON public."commerce_accounting_mappings" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_audit_log_delete" ON public."commerce_audit_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_audit_log_insert" ON public."commerce_audit_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_audit_log_select" ON public."commerce_audit_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_audit_log_update" ON public."commerce_audit_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_barcodes_delete" ON public."commerce_barcodes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_barcodes_insert" ON public."commerce_barcodes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_barcodes_select" ON public."commerce_barcodes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_barcodes_update" ON public."commerce_barcodes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_batch_slips_delete" ON public."commerce_batch_slips" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_batch_slips_insert" ON public."commerce_batch_slips" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_batch_slips_select" ON public."commerce_batch_slips" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_batch_slips_update" ON public."commerce_batch_slips" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_branches_delete" ON public."commerce_branches" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_branches_insert" ON public."commerce_branches" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_branches_select" ON public."commerce_branches" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_branches_update" ON public."commerce_branches" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cl_mutate" ON public."commerce_cart_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_carts c
-  WHERE ((c.id = commerce_cart_lines.cart_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_carts c
-  WHERE ((c.id = commerce_cart_lines.cart_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "commerce_cl_select" ON public."commerce_cart_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_carts c
-  WHERE ((c.id = commerce_cart_lines.cart_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "commerce_carts_delete" ON public."commerce_carts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_carts_insert" ON public."commerce_carts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_carts_select" ON public."commerce_carts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_carts_update" ON public."commerce_carts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cash_movements_delete" ON public."commerce_cash_movements" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cash_movements_insert" ON public."commerce_cash_movements" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cash_movements_select" ON public."commerce_cash_movements" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cash_movements_update" ON public."commerce_cash_movements" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_ccm_mutate" ON public."commerce_catalog_category_map" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_catalog_items ci
-  WHERE ((ci.id = commerce_catalog_category_map.catalog_item_id) AND platform_is_tenant_member(ci.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_catalog_items ci
-  WHERE ((ci.id = commerce_catalog_category_map.catalog_item_id) AND platform_is_tenant_member(ci.tenant_id)))));
-CREATE POLICY "commerce_ccm_select" ON public."commerce_catalog_category_map" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_catalog_items ci
-  WHERE ((ci.id = commerce_catalog_category_map.catalog_item_id) AND platform_is_tenant_member(ci.tenant_id)))));
-CREATE POLICY "commerce_catalog_items_delete" ON public."commerce_catalog_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_catalog_items_insert" ON public."commerce_catalog_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_catalog_items_select" ON public."commerce_catalog_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_catalog_items_update" ON public."commerce_catalog_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_categories_delete" ON public."commerce_categories" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_categories_insert" ON public."commerce_categories" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_categories_select" ON public."commerce_categories" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_categories_update" ON public."commerce_categories" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_events_delete" ON public."commerce_channel_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_events_insert" ON public."commerce_channel_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_events_select" ON public."commerce_channel_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_events_update" ON public."commerce_channel_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_products_delete" ON public."commerce_channel_products" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_products_insert" ON public."commerce_channel_products" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_products_select" ON public."commerce_channel_products" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_channel_products_update" ON public."commerce_channel_products" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_checkout_sessions_delete" ON public."commerce_checkout_sessions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_checkout_sessions_insert" ON public."commerce_checkout_sessions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_checkout_sessions_select" ON public."commerce_checkout_sessions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_checkout_sessions_update" ON public."commerce_checkout_sessions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_cr_mutate" ON public."commerce_coupon_redemptions" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_coupons c
-  WHERE ((c.id = commerce_coupon_redemptions.coupon_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_coupons c
-  WHERE ((c.id = commerce_coupon_redemptions.coupon_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "commerce_cr_select" ON public."commerce_coupon_redemptions" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_coupons c
-  WHERE ((c.id = commerce_coupon_redemptions.coupon_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "commerce_coupons_delete" ON public."commerce_coupons" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_coupons_insert" ON public."commerce_coupons" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_coupons_select" ON public."commerce_coupons" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_coupons_update" ON public."commerce_coupons" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_accounts_delete" ON public."commerce_customer_accounts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_accounts_insert" ON public."commerce_customer_accounts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_accounts_select" ON public."commerce_customer_accounts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_accounts_update" ON public."commerce_customer_accounts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_addresses_delete" ON public."commerce_customer_addresses" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_addresses_insert" ON public."commerce_customer_addresses" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_addresses_select" ON public."commerce_customer_addresses" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_addresses_update" ON public."commerce_customer_addresses" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_payment_methods_delete" ON public."commerce_customer_payment_methods" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_payment_methods_insert" ON public."commerce_customer_payment_methods" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_payment_methods_select" ON public."commerce_customer_payment_methods" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_customer_payment_methods_update" ON public."commerce_customer_payment_methods" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_departments_delete" ON public."commerce_departments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_departments_insert" ON public."commerce_departments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_departments_select" ON public."commerce_departments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_departments_update" ON public."commerce_departments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_deposits_delete" ON public."commerce_deposits" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_deposits_insert" ON public."commerce_deposits" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_deposits_select" ON public."commerce_deposits" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_deposits_update" ON public."commerce_deposits" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_disputes_delete" ON public."commerce_disputes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_disputes_insert" ON public."commerce_disputes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_disputes_select" ON public."commerce_disputes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_disputes_update" ON public."commerce_disputes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_event_consumptions_delete" ON public."commerce_event_consumptions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_event_consumptions_insert" ON public."commerce_event_consumptions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_event_consumptions_select" ON public."commerce_event_consumptions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_event_consumptions_update" ON public."commerce_event_consumptions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_export_jobs_delete" ON public."commerce_export_jobs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_export_jobs_insert" ON public."commerce_export_jobs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_export_jobs_select" ON public."commerce_export_jobs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_export_jobs_update" ON public."commerce_export_jobs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_fulfillment_events_delete" ON public."commerce_fulfillment_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_fulfillment_events_insert" ON public."commerce_fulfillment_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_fulfillment_events_select" ON public."commerce_fulfillment_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_fulfillment_events_update" ON public."commerce_fulfillment_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_gct_mutate" ON public."commerce_gift_card_transactions" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_gift_cards gc
-  WHERE ((gc.id = commerce_gift_card_transactions.gift_card_id) AND platform_is_tenant_member(gc.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_gift_cards gc
-  WHERE ((gc.id = commerce_gift_card_transactions.gift_card_id) AND platform_is_tenant_member(gc.tenant_id)))));
-CREATE POLICY "commerce_gct_select" ON public."commerce_gift_card_transactions" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_gift_cards gc
-  WHERE ((gc.id = commerce_gift_card_transactions.gift_card_id) AND platform_is_tenant_member(gc.tenant_id)))));
-CREATE POLICY "commerce_gift_cards_delete" ON public."commerce_gift_cards" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_gift_cards_insert" ON public."commerce_gift_cards" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_gift_cards_select" ON public."commerce_gift_cards" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_gift_cards_update" ON public."commerce_gift_cards" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_idempotency_delete" ON public."commerce_idempotency" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_idempotency_insert" ON public."commerce_idempotency" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_idempotency_select" ON public."commerce_idempotency" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_idempotency_update" ON public."commerce_idempotency" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_alerts_delete" ON public."commerce_inventory_alerts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_alerts_insert" ON public."commerce_inventory_alerts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_alerts_select" ON public."commerce_inventory_alerts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_alerts_update" ON public."commerce_inventory_alerts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_events_delete" ON public."commerce_inventory_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_events_insert" ON public."commerce_inventory_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_events_select" ON public."commerce_inventory_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_inventory_events_update" ON public."commerce_inventory_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_loyalty_accounts_delete" ON public."commerce_loyalty_accounts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_loyalty_accounts_insert" ON public."commerce_loyalty_accounts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_loyalty_accounts_select" ON public."commerce_loyalty_accounts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_loyalty_accounts_update" ON public."commerce_loyalty_accounts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_lt_mutate" ON public."commerce_loyalty_transactions" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_loyalty_accounts la
-  WHERE ((la.id = commerce_loyalty_transactions.loyalty_account_id) AND platform_is_tenant_member(la.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_loyalty_accounts la
-  WHERE ((la.id = commerce_loyalty_transactions.loyalty_account_id) AND platform_is_tenant_member(la.tenant_id)))));
-CREATE POLICY "commerce_lt_select" ON public."commerce_loyalty_transactions" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_loyalty_accounts la
-  WHERE ((la.id = commerce_loyalty_transactions.loyalty_account_id) AND platform_is_tenant_member(la.tenant_id)))));
-CREATE POLICY "commerce_modules_delete" ON public."commerce_modules" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_modules_insert" ON public."commerce_modules" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_modules_select" ON public."commerce_modules" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_modules_update" ON public."commerce_modules" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channel_refs_delete" ON public."commerce_order_channel_refs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channel_refs_insert" ON public."commerce_order_channel_refs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channel_refs_select" ON public."commerce_order_channel_refs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channel_refs_update" ON public."commerce_order_channel_refs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channels_delete" ON public."commerce_order_channels" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channels_insert" ON public."commerce_order_channels" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channels_select" ON public."commerce_order_channels" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_channels_update" ON public."commerce_order_channels" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_events_delete" ON public."commerce_order_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_events_insert" ON public."commerce_order_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_events_select" ON public."commerce_order_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_order_events_update" ON public."commerce_order_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_outbox_events_delete" ON public."commerce_outbox_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_outbox_events_insert" ON public."commerce_outbox_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_outbox_events_select" ON public."commerce_outbox_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_outbox_events_update" ON public."commerce_outbox_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_pa_mutate" ON public."commerce_payment_allocations" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_payments p
-  WHERE ((p.id = commerce_payment_allocations.payment_id) AND platform_is_tenant_member(p.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_payments p
-  WHERE ((p.id = commerce_payment_allocations.payment_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "commerce_pa_select" ON public."commerce_payment_allocations" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_payments p
-  WHERE ((p.id = commerce_payment_allocations.payment_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "commerce_payment_methods_delete" ON public."commerce_payment_methods" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payment_methods_insert" ON public."commerce_payment_methods" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payment_methods_select" ON public."commerce_payment_methods" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payment_methods_update" ON public."commerce_payment_methods" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payments_delete" ON public."commerce_payments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payments_insert" ON public."commerce_payments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payments_select" ON public."commerce_payments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_payments_update" ON public."commerce_payments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_posting_events_delete" ON public."commerce_posting_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_posting_events_insert" ON public."commerce_posting_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_posting_events_select" ON public."commerce_posting_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_posting_events_update" ON public."commerce_posting_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_price_lists_delete" ON public."commerce_price_lists" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_price_lists_insert" ON public."commerce_price_lists" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_price_lists_select" ON public."commerce_price_lists" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_price_lists_update" ON public."commerce_price_lists" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_prices_delete" ON public."commerce_prices" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_prices_insert" ON public."commerce_prices" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_prices_select" ON public."commerce_prices" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_prices_update" ON public."commerce_prices" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_procurement_events_delete" ON public."commerce_procurement_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_procurement_events_insert" ON public."commerce_procurement_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_procurement_events_select" ON public."commerce_procurement_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_procurement_events_update" ON public."commerce_procurement_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_media_delete" ON public."commerce_product_media" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_media_insert" ON public."commerce_product_media" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_media_select" ON public."commerce_product_media" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_media_update" ON public."commerce_product_media" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_tags_delete" ON public."commerce_product_tags" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_tags_insert" ON public."commerce_product_tags" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_tags_select" ON public."commerce_product_tags" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_product_tags_update" ON public."commerce_product_tags" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotion_items_delete" ON public."commerce_promotion_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotion_items_insert" ON public."commerce_promotion_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotion_items_select" ON public."commerce_promotion_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotion_items_update" ON public."commerce_promotion_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotions_delete" ON public."commerce_promotions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotions_insert" ON public."commerce_promotions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotions_select" ON public."commerce_promotions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_promotions_update" ON public."commerce_promotions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_receipts_delete" ON public."commerce_receipts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_receipts_insert" ON public."commerce_receipts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_receipts_select" ON public."commerce_receipts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_receipts_update" ON public."commerce_receipts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_rl_mutate" ON public."commerce_refund_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_refunds r
-  WHERE ((r.id = commerce_refund_lines.refund_id) AND platform_is_tenant_member(r.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_refunds r
-  WHERE ((r.id = commerce_refund_lines.refund_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "commerce_rl_select" ON public."commerce_refund_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_refunds r
-  WHERE ((r.id = commerce_refund_lines.refund_id) AND platform_is_tenant_member(r.tenant_id)))));
-CREATE POLICY "commerce_refunds_delete" ON public."commerce_refunds" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_refunds_insert" ON public."commerce_refunds" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_refunds_select" ON public."commerce_refunds" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_refunds_update" ON public."commerce_refunds" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_actions_delete" ON public."commerce_return_actions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_actions_insert" ON public."commerce_return_actions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_actions_select" ON public."commerce_return_actions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_actions_update" ON public."commerce_return_actions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_events_delete" ON public."commerce_return_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_events_insert" ON public."commerce_return_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_events_select" ON public."commerce_return_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_return_events_update" ON public."commerce_return_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sd_mutate" ON public."commerce_sale_discounts" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_discounts.sale_id) AND platform_is_tenant_member(s.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_discounts.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sd_select" ON public."commerce_sale_discounts" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_discounts.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sl_mutate" ON public."commerce_sale_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_lines.sale_id) AND platform_is_tenant_member(s.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_lines.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sl_select" ON public."commerce_sale_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_lines.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_st_mutate" ON public."commerce_sale_taxes" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_taxes.sale_id) AND platform_is_tenant_member(s.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_taxes.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_st_select" ON public."commerce_sale_taxes" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_sales s
-  WHERE ((s.id = commerce_sale_taxes.sale_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sales_delete" ON public."commerce_sales" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sales_insert" ON public."commerce_sales" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sales_select" ON public."commerce_sales" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sales_update" ON public."commerce_sales" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_shipping_labels_delete" ON public."commerce_shipping_labels" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_shipping_labels_insert" ON public."commerce_shipping_labels" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_shipping_labels_select" ON public."commerce_shipping_labels" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_shipping_labels_update" ON public."commerce_shipping_labels" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sct_mutate" ON public."commerce_store_credit_transactions" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_store_credits sc
-  WHERE ((sc.id = commerce_store_credit_transactions.store_credit_id) AND platform_is_tenant_member(sc.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_store_credits sc
-  WHERE ((sc.id = commerce_store_credit_transactions.store_credit_id) AND platform_is_tenant_member(sc.tenant_id)))));
-CREATE POLICY "commerce_sct_select" ON public."commerce_store_credit_transactions" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_store_credits sc
-  WHERE ((sc.id = commerce_store_credit_transactions.store_credit_id) AND platform_is_tenant_member(sc.tenant_id)))));
-CREATE POLICY "commerce_store_credits_delete" ON public."commerce_store_credits" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_store_credits_insert" ON public."commerce_store_credits" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_store_credits_select" ON public."commerce_store_credits" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_store_credits_update" ON public."commerce_store_credits" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_se_mutate" ON public."commerce_subscription_events" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_events.subscription_id) AND platform_is_tenant_member(s.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_events.subscription_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_se_select" ON public."commerce_subscription_events" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_events.subscription_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sil_mutate" ON public."commerce_subscription_invoice_lines" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_invoice_lines.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_invoice_lines.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id)))));
-CREATE POLICY "commerce_sil_select" ON public."commerce_subscription_invoice_lines" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_invoice_lines.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id)))));
-CREATE POLICY "commerce_subscription_invoices_delete" ON public."commerce_subscription_invoices" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_invoices_insert" ON public."commerce_subscription_invoices" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_invoices_select" ON public."commerce_subscription_invoices" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_invoices_update" ON public."commerce_subscription_invoices" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_sui_mutate" ON public."commerce_subscription_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_items.subscription_id) AND platform_is_tenant_member(s.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_items.subscription_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sui_select" ON public."commerce_subscription_items" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscriptions s
-  WHERE ((s.id = commerce_subscription_items.subscription_id) AND platform_is_tenant_member(s.tenant_id)))));
-CREATE POLICY "commerce_sp_mutate" ON public."commerce_subscription_payments" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_payments.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_payments.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id)))));
-CREATE POLICY "commerce_sp_select" ON public."commerce_subscription_payments" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_invoices si
-  WHERE ((si.id = commerce_subscription_payments.subscription_invoice_id) AND platform_is_tenant_member(si.tenant_id)))));
-CREATE POLICY "commerce_spi_mutate" ON public."commerce_subscription_plan_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_plans p
-  WHERE ((p.id = commerce_subscription_plan_items.plan_id) AND platform_is_tenant_member(p.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM commerce_subscription_plans p
-  WHERE ((p.id = commerce_subscription_plan_items.plan_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "commerce_spi_select" ON public."commerce_subscription_plan_items" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM commerce_subscription_plans p
-  WHERE ((p.id = commerce_subscription_plan_items.plan_id) AND platform_is_tenant_member(p.tenant_id)))));
-CREATE POLICY "commerce_subscription_plans_delete" ON public."commerce_subscription_plans" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_plans_insert" ON public."commerce_subscription_plans" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_plans_select" ON public."commerce_subscription_plans" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscription_plans_update" ON public."commerce_subscription_plans" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscriptions_delete" ON public."commerce_subscriptions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscriptions_insert" ON public."commerce_subscriptions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscriptions_select" ON public."commerce_subscriptions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_subscriptions_update" ON public."commerce_subscriptions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_webhook_events_delete" ON public."commerce_webhook_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_webhook_events_insert" ON public."commerce_webhook_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_webhook_events_select" ON public."commerce_webhook_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "commerce_webhook_events_update" ON public."commerce_webhook_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."communications" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."contact_messages" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "crm_activity_delete" ON public."crm_activity" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_activity_insert" ON public."crm_activity" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_activity_select" ON public."crm_activity" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_activity_update" ON public."crm_activity" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_audit_log_delete" ON public."crm_audit_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_audit_log_insert" ON public."crm_audit_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_audit_log_select" ON public."crm_audit_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_audit_log_update" ON public."crm_audit_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_enrollments_delete" ON public."crm_automation_enrollments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_enrollments_insert" ON public."crm_automation_enrollments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_enrollments_select" ON public."crm_automation_enrollments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_enrollments_update" ON public."crm_automation_enrollments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_runs_delete" ON public."crm_automation_runs" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_runs_insert" ON public."crm_automation_runs" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_runs_select" ON public."crm_automation_runs" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_runs_update" ON public."crm_automation_runs" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_workflows_delete" ON public."crm_automation_workflows" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_workflows_insert" ON public."crm_automation_workflows" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_workflows_select" ON public."crm_automation_workflows" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_automation_workflows_update" ON public."crm_automation_workflows" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_campaign_members_tenant_isolation" ON public."crm_campaign_members" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_campaigns_tenant_isolation" ON public."crm_campaigns" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_commission_entries_delete" ON public."crm_commission_entries" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_entries_insert" ON public."crm_commission_entries" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_entries_select" ON public."crm_commission_entries" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_entries_update" ON public."crm_commission_entries" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_plans_delete" ON public."crm_commission_plans" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_plans_insert" ON public."crm_commission_plans" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_plans_select" ON public."crm_commission_plans" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_plans_update" ON public."crm_commission_plans" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_rules_delete" ON public."crm_commission_rules" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_rules_insert" ON public."crm_commission_rules" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_rules_select" ON public."crm_commission_rules" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_rules_update" ON public."crm_commission_rules" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_tiers_delete" ON public."crm_commission_tiers" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_tiers_insert" ON public."crm_commission_tiers" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_tiers_select" ON public."crm_commission_tiers" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_commission_tiers_update" ON public."crm_commission_tiers" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_communication_preferences_delete" ON public."crm_communication_preferences" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_communication_preferences_insert" ON public."crm_communication_preferences" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_communication_preferences_select" ON public."crm_communication_preferences" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_communication_preferences_update" ON public."crm_communication_preferences" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_conversations_tenant_isolation" ON public."crm_conversations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_customer_behavior_delete" ON public."crm_customer_behavior" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_behavior_insert" ON public."crm_customer_behavior" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_behavior_select" ON public."crm_customer_behavior" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_behavior_update" ON public."crm_customer_behavior" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_contact_methods_delete" ON public."crm_customer_contact_methods" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_contact_methods_insert" ON public."crm_customer_contact_methods" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_contact_methods_select" ON public."crm_customer_contact_methods" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_contact_methods_update" ON public."crm_customer_contact_methods" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_customer_preferences_tenant_isolation" ON public."crm_customer_preferences" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_customer_tag_assignments_tenant_isolation" ON public."crm_customer_tag_assignments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_customer_tags_tenant_isolation" ON public."crm_customer_tags" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_customers_tenant_isolation" ON public."crm_customers" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_document_types_delete" ON public."crm_document_types" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_types_insert" ON public."crm_document_types" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_types_select" ON public."crm_document_types" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_types_update" ON public."crm_document_types" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_versions_delete" ON public."crm_document_versions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_versions_insert" ON public."crm_document_versions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_versions_select" ON public."crm_document_versions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_document_versions_update" ON public."crm_document_versions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_documents_tenant_isolation" ON public."crm_documents" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_duplicate_candidates_delete" ON public."crm_duplicate_candidates" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_duplicate_candidates_insert" ON public."crm_duplicate_candidates" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_duplicate_candidates_select" ON public."crm_duplicate_candidates" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_duplicate_candidates_update" ON public."crm_duplicate_candidates" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_external_identities_delete" ON public."crm_external_identities" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_external_identities_insert" ON public."crm_external_identities" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_external_identities_select" ON public."crm_external_identities" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_external_identities_update" ON public."crm_external_identities" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_funnel_events_delete" ON public."crm_funnel_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_funnel_events_insert" ON public."crm_funnel_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_funnel_events_select" ON public."crm_funnel_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_funnel_events_update" ON public."crm_funnel_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_holiday_blackouts_delete" ON public."crm_holiday_blackouts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_holiday_blackouts_insert" ON public."crm_holiday_blackouts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_holiday_blackouts_select" ON public."crm_holiday_blackouts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_holiday_blackouts_update" ON public."crm_holiday_blackouts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_households_delete" ON public."crm_households" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_households_insert" ON public."crm_households" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_households_select" ON public."crm_households" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_households_update" ON public."crm_households" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_idempotency_keys_delete" ON public."crm_idempotency_keys" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_idempotency_keys_insert" ON public."crm_idempotency_keys" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_idempotency_keys_select" ON public."crm_idempotency_keys" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_idempotency_keys_update" ON public."crm_idempotency_keys" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_activities_delete" ON public."crm_lead_activities" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_activities_insert" ON public."crm_lead_activities" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_activities_select" ON public."crm_lead_activities" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_activities_update" ON public."crm_lead_activities" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_sources_delete" ON public."crm_lead_sources" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_sources_insert" ON public."crm_lead_sources" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_sources_select" ON public."crm_lead_sources" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_lead_sources_update" ON public."crm_lead_sources" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_leads_tenant_isolation" ON public."crm_leads" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_locations_delete" ON public."crm_locations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_locations_insert" ON public."crm_locations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_locations_select" ON public."crm_locations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_locations_update" ON public."crm_locations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_merge_log_delete" ON public."crm_merge_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_merge_log_insert" ON public."crm_merge_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_merge_log_select" ON public."crm_merge_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_merge_log_update" ON public."crm_merge_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_message_templates_delete" ON public."crm_message_templates" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_message_templates_insert" ON public."crm_message_templates" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_message_templates_select" ON public."crm_message_templates" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_message_templates_update" ON public."crm_message_templates" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_messages_tenant_isolation" ON public."crm_messages" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_needs_attention_delete" ON public."crm_needs_attention" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_needs_attention_insert" ON public."crm_needs_attention" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_needs_attention_select" ON public."crm_needs_attention" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_needs_attention_update" ON public."crm_needs_attention" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_notes_tenant_isolation" ON public."crm_notes" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_operating_hours_delete" ON public."crm_operating_hours" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_operating_hours_insert" ON public."crm_operating_hours" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_operating_hours_select" ON public."crm_operating_hours" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_operating_hours_update" ON public."crm_operating_hours" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_permanent_alerts_delete" ON public."crm_permanent_alerts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_permanent_alerts_insert" ON public."crm_permanent_alerts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_permanent_alerts_select" ON public."crm_permanent_alerts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_permanent_alerts_update" ON public."crm_permanent_alerts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_pricing_rules_delete" ON public."crm_pricing_rules" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_pricing_rules_insert" ON public."crm_pricing_rules" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_pricing_rules_select" ON public."crm_pricing_rules" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_pricing_rules_update" ON public."crm_pricing_rules" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_product_recommendations_delete" ON public."crm_product_recommendations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_product_recommendations_insert" ON public."crm_product_recommendations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_product_recommendations_select" ON public."crm_product_recommendations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_product_recommendations_update" ON public."crm_product_recommendations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_search_index_delete" ON public."crm_search_index" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_search_index_insert" ON public."crm_search_index" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_search_index_select" ON public."crm_search_index" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_search_index_update" ON public."crm_search_index" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_segment_memberships_tenant_isolation" ON public."crm_segment_memberships" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_segments_tenant_isolation" ON public."crm_segments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_service_location_availability_delete" ON public."crm_service_location_availability" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_location_availability_insert" ON public."crm_service_location_availability" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_location_availability_select" ON public."crm_service_location_availability" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_location_availability_update" ON public."crm_service_location_availability" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_package_items_delete" ON public."crm_service_package_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_package_items_insert" ON public."crm_service_package_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_package_items_select" ON public."crm_service_package_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_package_items_update" ON public."crm_service_package_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_packages_delete" ON public."crm_service_packages" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_packages_insert" ON public."crm_service_packages" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_packages_select" ON public."crm_service_packages" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_service_packages_update" ON public."crm_service_packages" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_services_delete" ON public."crm_services" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_services_insert" ON public."crm_services" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_services_select" ON public."crm_services" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_services_update" ON public."crm_services" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_settings_delete" ON public."crm_settings" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_settings_insert" ON public."crm_settings" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_settings_select" ON public."crm_settings" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_settings_update" ON public."crm_settings" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_shift_templates_delete" ON public."crm_shift_templates" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_shift_templates_insert" ON public."crm_shift_templates" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_shift_templates_select" ON public."crm_shift_templates" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_shift_templates_update" ON public."crm_shift_templates" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_delete" ON public."crm_staff" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_insert" ON public."crm_staff" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_select" ON public."crm_staff" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_update" ON public."crm_staff" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_availability_delete" ON public."crm_staff_availability" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_availability_insert" ON public."crm_staff_availability" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_availability_select" ON public."crm_staff_availability" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_availability_update" ON public."crm_staff_availability" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_commission_assignments_delete" ON public."crm_staff_commission_assignments" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_commission_assignments_insert" ON public."crm_staff_commission_assignments" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_commission_assignments_select" ON public."crm_staff_commission_assignments" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_commission_assignments_update" ON public."crm_staff_commission_assignments" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_documents_delete" ON public."crm_staff_documents" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_documents_insert" ON public."crm_staff_documents" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_documents_select" ON public."crm_staff_documents" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_documents_update" ON public."crm_staff_documents" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_incident_reports_delete" ON public."crm_staff_incident_reports" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_incident_reports_insert" ON public."crm_staff_incident_reports" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_incident_reports_select" ON public."crm_staff_incident_reports" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_incident_reports_update" ON public."crm_staff_incident_reports" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_performance_notes_delete" ON public."crm_staff_performance_notes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_performance_notes_insert" ON public."crm_staff_performance_notes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_performance_notes_select" ON public."crm_staff_performance_notes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_performance_notes_update" ON public."crm_staff_performance_notes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_shifts_delete" ON public."crm_staff_shifts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_shifts_insert" ON public."crm_staff_shifts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_shifts_select" ON public."crm_staff_shifts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_shifts_update" ON public."crm_staff_shifts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_time_clock_entries_delete" ON public."crm_staff_time_clock_entries" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_time_clock_entries_insert" ON public."crm_staff_time_clock_entries" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_time_clock_entries_select" ON public."crm_staff_time_clock_entries" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_time_clock_entries_update" ON public."crm_staff_time_clock_entries" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_training_records_delete" ON public."crm_staff_training_records" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_training_records_insert" ON public."crm_staff_training_records" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_training_records_select" ON public."crm_staff_training_records" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_staff_training_records_update" ON public."crm_staff_training_records" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_surcharges_delete" ON public."crm_surcharges" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_surcharges_insert" ON public."crm_surcharges" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_surcharges_select" ON public."crm_surcharges" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_surcharges_update" ON public."crm_surcharges" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_tags_tenant_isolation" ON public."crm_tags" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_tasks_tenant_isolation" ON public."crm_tasks" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "crm_time_off_requests_delete" ON public."crm_time_off_requests" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_time_off_requests_insert" ON public."crm_time_off_requests" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_time_off_requests_select" ON public."crm_time_off_requests" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_time_off_requests_update" ON public."crm_time_off_requests" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_waitlist_delete" ON public."crm_waitlist" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_waitlist_insert" ON public."crm_waitlist" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_waitlist_select" ON public."crm_waitlist" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "crm_waitlist_update" ON public."crm_waitlist" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "currencies_admin_all" ON public."currencies" AS PERMISSIVE FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.role = ANY (ARRAY['owner'::text, 'admin'::text, 'superadmin'::text, 'platform_admin'::text])))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.role = ANY (ARRAY['owner'::text, 'admin'::text, 'superadmin'::text, 'platform_admin'::text]))))));
-CREATE POLICY "currencies_read_all" ON public."currencies" AS PERMISSIVE FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Users manage own addresses" ON public."customer_addresses" AS PERMISSIVE FOR ALL TO public USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
-CREATE POLICY "customer_ai_disclosure_acks_delete" ON public."customer_ai_disclosure_acks" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "customer_ai_disclosure_acks_insert" ON public."customer_ai_disclosure_acks" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "customer_ai_disclosure_acks_select" ON public."customer_ai_disclosure_acks" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "customer_ai_disclosure_acks_update" ON public."customer_ai_disclosure_acks" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "customers read own notifications" ON public."customer_notifications" AS PERMISSIVE FOR SELECT TO public USING (("customerId" IN ( SELECT c.id
-   FROM customers c
-  WHERE ((lower(c.email) = lower((auth.jwt() ->> 'email'::text))) OR (c."userId" = (auth.jwt() ->> 'sub'::text))))));
-CREATE POLICY "tenant_isolation" ON public."customer_statements" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_customers_policy" ON public."customers" AS PERMISSIVE FOR ALL TO public USING (((tenant_id IS NULL) OR (tenant_id = '00000000-0000-0000-0000-000000000001'::uuid) OR is_tenant_member(tenant_id))) WITH CHECK (((tenant_id IS NULL) OR (tenant_id = '00000000-0000-0000-0000-000000000001'::uuid) OR is_tenant_member(tenant_id)));
-CREATE POLICY "dmca_counter_notices_tenant_isolation" ON public."dmca_counter_notices" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "dmca_designated_agent_delete" ON public."dmca_designated_agent" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.dmca'::text)));
-CREATE POLICY "dmca_designated_agent_insert" ON public."dmca_designated_agent" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.dmca'::text)));
-CREATE POLICY "dmca_designated_agent_select" ON public."dmca_designated_agent" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.dmca'::text)));
-CREATE POLICY "dmca_designated_agent_update" ON public."dmca_designated_agent" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.dmca'::text))) WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.dmca'::text)));
-CREATE POLICY "dmca_details_tenant_isolation" ON public."dmca_details" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "dmca_strikes_tenant_isolation" ON public."dmca_strikes" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "dmca_takedown_log_tenant_isolation" ON public."dmca_takedown_log" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "ecommerce_orders_tenant_isolation" ON public."ecommerce_orders" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."email_messages" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "employee_notifications_delete" ON public."employee_notifications" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "employee_notifications_insert" ON public."employee_notifications" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "employee_notifications_select" ON public."employee_notifications" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "employee_notifications_update" ON public."employee_notifications" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_audit_log_delete" ON public."erp_audit_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_audit_log_insert" ON public."erp_audit_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_audit_log_select" ON public."erp_audit_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_audit_log_update" ON public."erp_audit_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_carriers_delete" ON public."erp_carriers" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_carriers_insert" ON public."erp_carriers" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_carriers_select" ON public."erp_carriers" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_carriers_update" ON public."erp_carriers" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_document_sequences_delete" ON public."erp_document_sequences" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_document_sequences_insert" ON public."erp_document_sequences" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_document_sequences_select" ON public."erp_document_sequences" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_document_sequences_update" ON public."erp_document_sequences" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_fulfillment_lines_tenant_isolation" ON public."erp_fulfillment_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_fulfillment_orders_tenant_isolation" ON public."erp_fulfillment_orders" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_goods_receipt_lines_delete" ON public."erp_goods_receipt_lines" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipt_lines_insert" ON public."erp_goods_receipt_lines" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipt_lines_select" ON public."erp_goods_receipt_lines" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipt_lines_update" ON public."erp_goods_receipt_lines" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipts_delete" ON public."erp_goods_receipts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipts_insert" ON public."erp_goods_receipts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipts_select" ON public."erp_goods_receipts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_goods_receipts_update" ON public."erp_goods_receipts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_idempotency_keys_delete" ON public."erp_idempotency_keys" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_idempotency_keys_insert" ON public."erp_idempotency_keys" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_idempotency_keys_select" ON public."erp_idempotency_keys" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_idempotency_keys_update" ON public."erp_idempotency_keys" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_balances_tenant_isolation" ON public."erp_inventory_balances" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_inventory_cost_layers_delete" ON public."erp_inventory_cost_layers" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_cost_layers_insert" ON public."erp_inventory_cost_layers" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_cost_layers_select" ON public."erp_inventory_cost_layers" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_cost_layers_update" ON public."erp_inventory_cost_layers" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_lines_delete" ON public."erp_inventory_count_lines" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_lines_insert" ON public."erp_inventory_count_lines" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_lines_select" ON public."erp_inventory_count_lines" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_lines_update" ON public."erp_inventory_count_lines" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_sessions_delete" ON public."erp_inventory_count_sessions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_sessions_insert" ON public."erp_inventory_count_sessions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_sessions_select" ON public."erp_inventory_count_sessions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_count_sessions_update" ON public."erp_inventory_count_sessions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_lots_tenant_isolation" ON public."erp_inventory_lots" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_inventory_movements_tenant_isolation" ON public."erp_inventory_movements" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_inventory_reservations_delete" ON public."erp_inventory_reservations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_reservations_insert" ON public."erp_inventory_reservations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_reservations_select" ON public."erp_inventory_reservations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_reservations_update" ON public."erp_inventory_reservations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_serial_numbers_delete" ON public."erp_inventory_serial_numbers" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_serial_numbers_insert" ON public."erp_inventory_serial_numbers" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_serial_numbers_select" ON public."erp_inventory_serial_numbers" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_serial_numbers_update" ON public."erp_inventory_serial_numbers" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transactions_tenant_isolation" ON public."erp_inventory_transactions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_inventory_transfer_lines_delete" ON public."erp_inventory_transfer_lines" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfer_lines_insert" ON public."erp_inventory_transfer_lines" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfer_lines_select" ON public."erp_inventory_transfer_lines" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfer_lines_update" ON public."erp_inventory_transfer_lines" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfers_delete" ON public."erp_inventory_transfers" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfers_insert" ON public."erp_inventory_transfers" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfers_select" ON public."erp_inventory_transfers" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_inventory_transfers_update" ON public."erp_inventory_transfers" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_order_addresses_tenant_isolation" ON public."erp_order_addresses" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_order_lines_tenant_isolation" ON public."erp_order_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_order_notes_tenant_isolation" ON public."erp_order_notes" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_order_status_history_tenant_isolation" ON public."erp_order_status_history" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_orders_tenant_isolation" ON public."erp_orders" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_package_items_delete" ON public."erp_package_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_package_items_insert" ON public."erp_package_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_package_items_select" ON public."erp_package_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_package_items_update" ON public."erp_package_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_packages_delete" ON public."erp_packages" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_packages_insert" ON public."erp_packages" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_packages_select" ON public."erp_packages" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_packages_update" ON public."erp_packages" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_task_lines_delete" ON public."erp_pick_task_lines" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_task_lines_insert" ON public."erp_pick_task_lines" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_task_lines_select" ON public."erp_pick_task_lines" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_task_lines_update" ON public."erp_pick_task_lines" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_tasks_delete" ON public."erp_pick_tasks" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_tasks_insert" ON public."erp_pick_tasks" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_tasks_select" ON public."erp_pick_tasks" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_tasks_update" ON public."erp_pick_tasks" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_waves_delete" ON public."erp_pick_waves" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_waves_insert" ON public."erp_pick_waves" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_waves_select" ON public."erp_pick_waves" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_pick_waves_update" ON public."erp_pick_waves" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_barcodes_delete" ON public."erp_product_barcodes" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_barcodes_insert" ON public."erp_product_barcodes" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_barcodes_select" ON public."erp_product_barcodes" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_barcodes_update" ON public."erp_product_barcodes" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_categories_delete" ON public."erp_product_categories" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_categories_insert" ON public."erp_product_categories" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_categories_select" ON public."erp_product_categories" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_categories_update" ON public."erp_product_categories" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_skus_delete" ON public."erp_product_skus" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_skus_insert" ON public."erp_product_skus" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_skus_select" ON public."erp_product_skus" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_skus_update" ON public."erp_product_skus" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_variants_delete" ON public."erp_product_variants" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_variants_insert" ON public."erp_product_variants" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_variants_select" ON public."erp_product_variants" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_product_variants_update" ON public."erp_product_variants" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_products_delete" ON public."erp_products" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_products_insert" ON public."erp_products" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_products_select" ON public."erp_products" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_products_update" ON public."erp_products" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_replenishment_recommendations_delete" ON public."erp_replenishment_recommendations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_replenishment_recommendations_insert" ON public."erp_replenishment_recommendations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_replenishment_recommendations_select" ON public."erp_replenishment_recommendations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_replenishment_recommendations_update" ON public."erp_replenishment_recommendations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_replenishment_rules_tenant_isolation" ON public."erp_replenishment_rules" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_return_authorizations_tenant_isolation" ON public."erp_return_authorizations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_return_inspections_delete" ON public."erp_return_inspections" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_inspections_insert" ON public."erp_return_inspections" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_inspections_select" ON public."erp_return_inspections" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_inspections_update" ON public."erp_return_inspections" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_lines_tenant_isolation" ON public."erp_return_lines" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_return_refunds_delete" ON public."erp_return_refunds" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_refunds_insert" ON public."erp_return_refunds" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_refunds_select" ON public."erp_return_refunds" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_return_refunds_update" ON public."erp_return_refunds" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_shipment_packages_tenant_isolation" ON public."erp_shipment_packages" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_shipments_tenant_isolation" ON public."erp_shipments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_shipping_methods_delete" ON public."erp_shipping_methods" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_shipping_methods_insert" ON public."erp_shipping_methods" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_shipping_methods_select" ON public."erp_shipping_methods" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_shipping_methods_update" ON public."erp_shipping_methods" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_stock_levels_tenant_isolation" ON public."erp_stock_levels" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_tracking_events_delete" ON public."erp_tracking_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_tracking_events_insert" ON public."erp_tracking_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_tracking_events_select" ON public."erp_tracking_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_tracking_events_update" ON public."erp_tracking_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_uom_conversions_delete" ON public."erp_uom_conversions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_uom_conversions_insert" ON public."erp_uom_conversions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_uom_conversions_select" ON public."erp_uom_conversions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_uom_conversions_update" ON public."erp_uom_conversions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendor_items_delete" ON public."erp_vendor_items" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendor_items_insert" ON public."erp_vendor_items" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendor_items_select" ON public."erp_vendor_items" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendor_items_update" ON public."erp_vendor_items" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendors_delete" ON public."erp_vendors" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendors_insert" ON public."erp_vendors" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendors_select" ON public."erp_vendors" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_vendors_update" ON public."erp_vendors" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "erp_warehouse_locations_tenant_isolation" ON public."erp_warehouse_locations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_warehouse_zones_tenant_isolation" ON public."erp_warehouse_zones" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "erp_warehouses_tenant_isolation" ON public."erp_warehouses" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."estimate_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM estimates e
-  WHERE ((e.id = estimate_items.estimate_id) AND (e.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM estimates e
-  WHERE ((e.id = estimate_items.estimate_id) AND (e.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."estimates" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."faqs" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "feedback_submissions_delete" ON public."feedback_submissions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "feedback_submissions_insert" ON public."feedback_submissions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "feedback_submissions_select" ON public."feedback_submissions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "feedback_submissions_update" ON public."feedback_submissions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."gallery_photos" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "service_role_all" ON public."integration_secrets" AS PERMISSIVE FOR ALL TO public USING (true) WITH CHECK (true);
-CREATE POLICY "inventory_items_tenant_isolation" ON public."inventory_items" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "inventory_levels_tenant_isolation" ON public."inventory_levels" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "inventory_transactions_tenant_isolation" ON public."inventory_transactions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."invoice_items" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "invoices_delete" ON public."invoices" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "invoices_insert" ON public."invoices" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "invoices_select" ON public."invoices" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "invoices_update" ON public."invoices" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."journal_entries" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."journal_lines" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "locations_delete" ON public."locations" AS PERMISSIVE FOR DELETE TO public USING (is_tenant_member(tenant_id));
-CREATE POLICY "locations_insert" ON public."locations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_tenant_member(tenant_id));
-CREATE POLICY "locations_select" ON public."locations" AS PERMISSIVE FOR SELECT TO public USING (is_tenant_member(tenant_id));
-CREATE POLICY "locations_update" ON public."locations" AS PERMISSIVE FOR UPDATE TO public USING (is_tenant_member(tenant_id)) WITH CHECK (is_tenant_member(tenant_id));
-CREATE POLICY "message_flags_delete" ON public."message_flags" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "message_flags_insert" ON public."message_flags" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "message_flags_select" ON public."message_flags" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "message_flags_update" ON public."message_flags" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."newsletter" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "svc_ins" ON public."newsletter_subscribers" AS PERMISSIVE FOR INSERT TO service_role WITH CHECK (true);
-CREATE POLICY "oauth_states_admin_only" ON public."oauth_states" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM platform_admins
-  WHERE ((platform_admins.user_id = auth.uid()) AND ((platform_admins.expires_at IS NULL) OR (platform_admins.expires_at > now()))))));
-CREATE POLICY "order_shipping_estimates_tenant" ON public."order_shipping_estimates" AS PERMISSIVE FOR ALL TO public USING (((tenant_id IS NULL) OR (tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid)));
-CREATE POLICY "payment_transactions_delete" ON public."payment_transactions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "payment_transactions_insert" ON public."payment_transactions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "payment_transactions_select" ON public."payment_transactions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "payment_transactions_update" ON public."payment_transactions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."payroll_employees" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."payroll_run_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM payroll_runs pr
-  WHERE ((pr.id = payroll_run_items.payroll_run_id) AND (pr.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM payroll_runs pr
-  WHERE ((pr.id = payroll_run_items.payroll_run_id) AND (pr.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."payroll_runs" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."payroll_tax_forms" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."payroll_timesheets" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "platform_admin_access_log_delete" ON public."platform_admin_access_log" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_admin_access_log_insert" ON public."platform_admin_access_log" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_admin_access_log_select" ON public."platform_admin_access_log" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_admin_access_log_update" ON public."platform_admin_access_log" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_admins_tenant_isolation" ON public."platform_admins" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "platform_backups_delete" ON public."platform_backups" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_backups_insert" ON public."platform_backups" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_backups_select" ON public."platform_backups" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_backups_update" ON public."platform_backups" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_customer_identity_links_delete" ON public."platform_customer_identity_links" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_customer_identity_links_insert" ON public."platform_customer_identity_links" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_customer_identity_links_select" ON public."platform_customer_identity_links" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_customer_identity_links_update" ON public."platform_customer_identity_links" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "global_read" ON public."platform_db_contract_metadata" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_db_contract_metadata" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "global_read" ON public."platform_feature_tree_coverage" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_feature_tree_coverage" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "global_read" ON public."platform_integration_health_registry" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_integration_health_registry" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "platform_module_permissions_tenant_isolation" ON public."platform_module_permissions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "platform_permission_registry_tenant_isolation" ON public."platform_permission_registry" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "global_read" ON public."platform_quick_action_registry" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_quick_action_registry" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "platform_quick_links_delete" ON public."platform_quick_links" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_quick_links_insert" ON public."platform_quick_links" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_quick_links_select" ON public."platform_quick_links" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_quick_links_update" ON public."platform_quick_links" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "global_read" ON public."platform_reserved_slugs" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_reserved_slugs" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "platform_role_values_tenant_isolation" ON public."platform_role_values" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "platform_vendor_identity_links_delete" ON public."platform_vendor_identity_links" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_vendor_identity_links_insert" ON public."platform_vendor_identity_links" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_vendor_identity_links_select" ON public."platform_vendor_identity_links" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "platform_vendor_identity_links_update" ON public."platform_vendor_identity_links" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "global_read" ON public."platform_workflow_transition_validation" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "global_write" ON public."platform_workflow_transition_validation" AS PERMISSIVE FOR ALL TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "tenant_isolation" ON public."policies" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "portal_customer_accounts_delete" ON public."portal_customer_accounts" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_customer_accounts_insert" ON public."portal_customer_accounts" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_customer_accounts_select" ON public."portal_customer_accounts" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_customer_accounts_update" ON public."portal_customer_accounts" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_magic_links_delete" ON public."portal_magic_links" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_magic_links_insert" ON public."portal_magic_links" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_magic_links_select" ON public."portal_magic_links" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_magic_links_update" ON public."portal_magic_links" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "portal_module_permissions_tenant_isolation" ON public."portal_module_permissions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "portal_permission_audit_log_tenant_isolation" ON public."portal_permission_audit_log" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "portal_user_preferences_self_delete" ON public."portal_user_preferences" AS PERMISSIVE FOR DELETE TO authenticated USING ((user_id = auth.uid()));
-CREATE POLICY "portal_user_preferences_self_insert" ON public."portal_user_preferences" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
-CREATE POLICY "portal_user_preferences_self_select" ON public."portal_user_preferences" AS PERMISSIVE FOR SELECT TO authenticated USING ((user_id = auth.uid()));
-CREATE POLICY "portal_user_preferences_self_update" ON public."portal_user_preferences" AS PERMISSIVE FOR UPDATE TO authenticated USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
-CREATE POLICY "portal_users_tenant_isolation" ON public."portal_users" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."pricing_packages" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "privacy_request_details_delete" ON public."privacy_request_details" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "privacy_request_details_insert" ON public."privacy_request_details" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "privacy_request_details_select" ON public."privacy_request_details" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(tenant_id) OR support_grant_access(ticket_id, 'view'::text) OR platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "privacy_request_details_update" ON public."privacy_request_details" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text))) WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "Public can view variants of published products" ON public."product_variants" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM products p
-  WHERE ((p.id = product_variants.product_id) AND (p.status = 'published'::text)))));
-CREATE POLICY "Public can view published products" ON public."products" AS PERMISSIVE FOR SELECT TO public USING ((status = 'published'::text));
-CREATE POLICY "Tenant members can manage their products" ON public."products" AS PERMISSIVE FOR ALL TO public USING ((tenant_id = current_tenant_id()));
-CREATE POLICY "tenant_isolation" ON public."purchase_order_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM purchase_orders p
-  WHERE ((p.id = purchase_order_items.purchase_order_id) AND (p.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM purchase_orders p
-  WHERE ((p.id = purchase_order_items.purchase_order_id) AND (p.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."purchase_orders" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "quarantine_tenant_isolation" ON public."quarantine" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."receipt_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM receipts r
-  WHERE ((r.id = receipt_items.receipt_id) AND (r.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM receipts r
-  WHERE ((r.id = receipt_items.receipt_id) AND (r.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."receipts" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."reconciliations" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."recurring_invoice_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM recurring_invoices r
-  WHERE ((r.id = recurring_invoice_items.recurring_id) AND (r.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM recurring_invoices r
-  WHERE ((r.id = recurring_invoice_items.recurring_id) AND (r.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."recurring_invoices" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "return_policy_rules_delete" ON public."return_policy_rules" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "return_policy_rules_insert" ON public."return_policy_rules" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "return_policy_rules_select" ON public."return_policy_rules" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "return_policy_rules_update" ON public."return_policy_rules" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."sales_order_items" AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
-   FROM sales_orders s
-  WHERE ((s.id = sales_order_items.sales_order_id) AND (s.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM sales_orders s
-  WHERE ((s.id = sales_order_items.sales_order_id) AND (s.tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))))));
-CREATE POLICY "tenant_isolation" ON public."sales_orders" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "search_events_delete" ON public."search_events" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "search_events_insert" ON public."search_events" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "search_events_select" ON public."search_events" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "search_events_update" ON public."search_events" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_1099k_generations_delete" ON public."seller_1099k_generations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_1099k_generations_insert" ON public."seller_1099k_generations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_1099k_generations_select" ON public."seller_1099k_generations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_1099k_generations_update" ON public."seller_1099k_generations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_appeals_tenant_isolation" ON public."seller_appeals" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "seller_investigations_tenant_isolation" ON public."seller_investigations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "seller_notification_preferences_delete" ON public."seller_notification_preferences" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_notification_preferences_insert" ON public."seller_notification_preferences" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_notification_preferences_select" ON public."seller_notification_preferences" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_notification_preferences_update" ON public."seller_notification_preferences" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_exemptions_delete" ON public."seller_tax_exemptions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_exemptions_insert" ON public."seller_tax_exemptions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_exemptions_select" ON public."seller_tax_exemptions" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_exemptions_update" ON public."seller_tax_exemptions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_remittance_delete" ON public."seller_tax_remittance_filings" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_remittance_insert" ON public."seller_tax_remittance_filings" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_remittance_select" ON public."seller_tax_remittance_filings" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_tax_remittance_update" ON public."seller_tax_remittance_filings" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "seller_violations_tenant_isolation" ON public."seller_violations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "tenant_isolation" ON public."service_items" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."service_pricing" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "services_delete" ON public."services" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "services_insert" ON public."services" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "services_select" ON public."services" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "services_update" ON public."services" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "shipping_profiles_tenant" ON public."shipping_profiles" AS PERMISSIVE FOR ALL TO public USING (((tenant_id IS NULL) OR (tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid)));
-CREATE POLICY "Tenant members can manage their social posts" ON public."social_posts" AS PERMISSIVE FOR ALL TO public USING ((tenant_id = current_tenant_id()));
-CREATE POLICY "staff_delete" ON public."staff" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "staff_insert" ON public."staff" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "staff_select" ON public."staff" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "staff_update" ON public."staff" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "supplier_fulfillment_locations_tenant" ON public."supplier_fulfillment_locations" AS PERMISSIVE FOR ALL TO public USING (true);
-CREATE POLICY "support_actions_tenant_isolation" ON public."support_actions" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_attachments_tenant_isolation" ON public."support_attachments" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_canned_replies_tenant_isolation" ON public."support_canned_replies" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_case_details_delete" ON public."support_case_details" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "support_case_details_insert" ON public."support_case_details" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "support_case_details_select" ON public."support_case_details" AS PERMISSIVE FOR SELECT TO public USING ((platform_has_permission(tenant_id, 'support.privacy'::text) OR support_grant_access(ticket_id, 'view'::text)));
-CREATE POLICY "support_case_details_update" ON public."support_case_details" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text))) WITH CHECK ((platform_is_tenant_member(tenant_id) AND platform_has_permission(tenant_id, 'support.privacy'::text)));
-CREATE POLICY "support_categories_tenant_isolation" ON public."support_categories" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_channel_threads_tenant_isolation" ON public."support_channel_threads" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_channels_tenant_isolation" ON public."support_channels" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_contact_notes_delete" ON public."support_contact_notes" AS PERMISSIVE FOR DELETE TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_notes.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_notes_insert" ON public."support_contact_notes" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_notes.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_notes_select" ON public."support_contact_notes" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_notes.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_notes_update" ON public."support_contact_notes" AS PERMISSIVE FOR UPDATE TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_notes.contact_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_notes.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_orgs_delete" ON public."support_contact_orgs" AS PERMISSIVE FOR DELETE TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_orgs.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_orgs_insert" ON public."support_contact_orgs" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_orgs.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_orgs_select" ON public."support_contact_orgs" AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_orgs.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contact_orgs_update" ON public."support_contact_orgs" AS PERMISSIVE FOR UPDATE TO public USING ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_orgs.contact_id) AND platform_is_tenant_member(c.tenant_id))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM support_contacts c
-  WHERE ((c.id = support_contact_orgs.contact_id) AND platform_is_tenant_member(c.tenant_id)))));
-CREATE POLICY "support_contacts_tenant_isolation" ON public."support_contacts" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_escalation_rules_tenant_isolation" ON public."support_escalation_rules" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_jobs_delete" ON public."support_jobs" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_tenant_member(tenant_id) OR ((tenant_id IS NULL) AND platform_is_admin())));
-CREATE POLICY "support_jobs_insert" ON public."support_jobs" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_tenant_member(tenant_id) OR ((tenant_id IS NULL) AND platform_is_admin())));
-CREATE POLICY "support_jobs_select" ON public."support_jobs" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(tenant_id) OR ((tenant_id IS NULL) AND platform_is_admin())));
-CREATE POLICY "support_jobs_update" ON public."support_jobs" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_tenant_member(tenant_id) OR ((tenant_id IS NULL) AND platform_is_admin()))) WITH CHECK ((platform_is_tenant_member(tenant_id) OR ((tenant_id IS NULL) AND platform_is_admin())));
-CREATE POLICY "support_macros_tenant_isolation" ON public."support_macros" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_notifications_select" ON public."support_notifications" AS PERMISSIVE FOR SELECT TO public USING (((support_grant_access(ticket_id, 'view'::text) OR platform_is_tenant_member(tenant_id)) AND ((ticket_id IS NULL) OR support_ticket_visibility_ok(ticket_id))));
-CREATE POLICY "support_organizations_tenant_isolation" ON public."support_organizations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_permissions_delete" ON public."support_permissions" AS PERMISSIVE FOR DELETE TO public USING (platform_is_admin());
-CREATE POLICY "support_permissions_insert" ON public."support_permissions" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_admin());
-CREATE POLICY "support_permissions_select" ON public."support_permissions" AS PERMISSIVE FOR SELECT TO public USING (true);
-CREATE POLICY "support_permissions_update" ON public."support_permissions" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_admin()) WITH CHECK (platform_is_admin());
-CREATE POLICY "support_queues_tenant_isolation" ON public."support_queues" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_report_daily_delete" ON public."support_report_daily" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_report_daily_insert" ON public."support_report_daily" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_report_daily_select" ON public."support_report_daily" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_report_daily_update" ON public."support_report_daily" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_messages_delete" ON public."support_side_conversation_messages" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_messages_insert" ON public."support_side_conversation_messages" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_messages_select" ON public."support_side_conversation_messages" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_messages_update" ON public."support_side_conversation_messages" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_participants_delete" ON public."support_side_conversation_participants" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_participants_insert" ON public."support_side_conversation_participants" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_participants_select" ON public."support_side_conversation_participants" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "side_participants_update" ON public."support_side_conversation_participants" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_side_conversations_tenant_isolation" ON public."support_side_conversations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_sla_policies_tenant_isolation" ON public."support_sla_policies" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_team_members_tenant_isolation" ON public."support_team_members" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_teams_tenant_isolation" ON public."support_teams" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_ticket_access_grants_delete" ON public."support_ticket_access_grants" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(support_ticket_tenant_id(ticket_id)));
-CREATE POLICY "support_ticket_access_grants_insert" ON public."support_ticket_access_grants" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(support_ticket_tenant_id(ticket_id)));
-CREATE POLICY "support_ticket_access_grants_select" ON public."support_ticket_access_grants" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(grantee_tenant_id) OR platform_is_tenant_member(support_ticket_tenant_id(ticket_id))));
-CREATE POLICY "support_ticket_access_grants_update" ON public."support_ticket_access_grants" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(support_ticket_tenant_id(ticket_id))) WITH CHECK (platform_is_tenant_member(support_ticket_tenant_id(ticket_id)));
-CREATE POLICY "support_ticket_events_tenant_isolation" ON public."support_ticket_events" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_ticket_participants_tenant_isolation" ON public."support_ticket_participants" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_ticket_relations_tenant_isolation" ON public."support_ticket_relations" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_tickets_tenant_isolation" ON public."support_tickets" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));
-CREATE POLICY "support_time_entries_delete" ON public."support_time_entries" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_time_entries_insert" ON public."support_time_entries" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_time_entries_select" ON public."support_time_entries" AS PERMISSIVE FOR SELECT TO public USING (((support_grant_access(ticket_id, 'view'::text) OR platform_is_tenant_member(tenant_id)) AND support_ticket_visibility_ok(ticket_id)));
-CREATE POLICY "support_time_entries_update" ON public."support_time_entries" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhook_deliveries_delete" ON public."support_webhook_deliveries" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhook_deliveries_insert" ON public."support_webhook_deliveries" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhook_deliveries_select" ON public."support_webhook_deliveries" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhook_deliveries_update" ON public."support_webhook_deliveries" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhooks_outbound_delete" ON public."support_webhooks_outbound" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhooks_outbound_insert" ON public."support_webhooks_outbound" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhooks_outbound_select" ON public."support_webhooks_outbound" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "support_webhooks_outbound_update" ON public."support_webhooks_outbound" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_isolation" ON public."tags" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."taxes" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_locations_delete" ON public."tenant_locations" AS PERMISSIVE FOR DELETE TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_locations_insert" ON public."tenant_locations" AS PERMISSIVE FOR INSERT TO public WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_locations_select" ON public."tenant_locations" AS PERMISSIVE FOR SELECT TO public USING (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_locations_update" ON public."tenant_locations" AS PERMISSIVE FOR UPDATE TO public USING (platform_is_tenant_member(tenant_id)) WITH CHECK (platform_is_tenant_member(tenant_id));
-CREATE POLICY "tenant_memberships_delete" ON public."tenant_memberships" AS PERMISSIVE FOR DELETE TO public USING ((platform_is_admin() OR (EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.tenant_id = tenant_memberships.tenant_id) AND (tm.role = ANY (ARRAY['super_admin'::text, 'owner'::text, 'admin'::text])) AND (tm.active = true) AND (tm.status = 'active'::text))))));
-CREATE POLICY "tenant_memberships_insert" ON public."tenant_memberships" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((platform_is_admin() OR (EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.tenant_id = tenant_memberships.tenant_id) AND (tm.role = ANY (ARRAY['super_admin'::text, 'owner'::text, 'admin'::text])) AND (tm.active = true) AND (tm.status = 'active'::text))))));
-CREATE POLICY "tenant_memberships_select" ON public."tenant_memberships" AS PERMISSIVE FOR SELECT TO public USING ((platform_is_tenant_member(tenant_id) OR platform_is_admin()));
-CREATE POLICY "tenant_memberships_update" ON public."tenant_memberships" AS PERMISSIVE FOR UPDATE TO public USING ((platform_is_admin() OR (EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.tenant_id = tenant_memberships.tenant_id) AND (tm.role = ANY (ARRAY['super_admin'::text, 'owner'::text, 'admin'::text])) AND (tm.active = true) AND (tm.status = 'active'::text)))))) WITH CHECK ((platform_is_admin() OR (EXISTS ( SELECT 1
-   FROM tenant_memberships tm
-  WHERE ((tm.user_id = auth.uid()) AND (tm.tenant_id = tenant_memberships.tenant_id) AND (tm.role = ANY (ARRAY['super_admin'::text, 'owner'::text, 'admin'::text])) AND (tm.active = true) AND (tm.status = 'active'::text))))));
-CREATE POLICY "tenant_isolation" ON public."testimonials" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "tenant_isolation" ON public."transaction_tags" AS PERMISSIVE FOR ALL TO public USING ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids))) WITH CHECK ((tenant_id IN ( SELECT current_tenant_ids() AS current_tenant_ids)));
-CREATE POLICY "verification_tasks_tenant_isolation" ON public."verification_tasks" AS PERMISSIVE FOR ALL TO public USING (((tenant_id = (current_setting('app.current_tenant_id'::text, true))::uuid) OR (current_setting('app.current_tenant_id'::text, true) IS NULL)));

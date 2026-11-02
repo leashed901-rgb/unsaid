@@ -10,7 +10,7 @@ import { Megaphone, Send, Loader2, RefreshCw, CheckCircle2, AlertCircle } from '
 // This page is the WRITER the employee notification list has been waiting
 // on: staff read their copies at /employee/notifications. A broadcast goes
 // to staff of the admin's currently selected tenant only — all active
-// staff, or a named selection. Groomers are staff (crm_staff.is_groomer)
+// staff, or a named selection. Groomers are staff (crm_staff.is_service_staff)
 // and are reached by the same send. Every send is written to the CRM
 // audit log by the API.
 // ============================================================================

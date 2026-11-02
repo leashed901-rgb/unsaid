@@ -18,7 +18,7 @@ import { resolveTenantId } from "@/lib/tenant-id";
 // event, a replayed booking sync, or a re-run backfill converges to the
 // same single row. Tables written (all owner-authored):
 //   crm_customers                — one CRM person per real person
-//   crm_customer_pets / crm_pets — the pet registry (source_pet_id back-link)
+//   crm_party_dependents / crm_pets — the pet registry (source_pet_id back-link)
 //   crm_services                 — the service catalog (from the app catalog)
 //   crm_appointments             — THE appointment registry
 //   crm_appointment_pets         — appointment ↔ pet join
@@ -250,7 +250,7 @@ function normalizePetSex(sex: any): string | null {
 
 // Find-or-create crm_pets for one dog. Matches by source_pet_id (the app
 // dogs.id back-link) first, then by primary_customer_id + name. Ensures the
-// crm_customer_pets ownership link exists.
+// crm_party_dependents ownership link exists.
 export async function ensureCrmPet(
   client: pg.Client,
   opts: {
@@ -290,7 +290,7 @@ export async function ensureCrmPet(
     id = created.rows[0].id
   }
   await client.query(
-    `INSERT INTO public.crm_customer_pets (tenant_id, customer_id, pet_id, relationship, is_primary)
+    `INSERT INTO public.crm_party_dependents (tenant_id, customer_id, dependent_id, relationship, is_primary)
      VALUES ($1, $2::uuid, $3::uuid, 'owner', true)
      ON CONFLICT DO NOTHING`,
     [tenant, opts.crmCustomerId, id],
@@ -344,7 +344,7 @@ export async function ensureCrmStaffForUser(
   if (found.rows[0]) return found.rows[0].id
   const name = (opts.displayName || opts.email || "Staff").toString().trim()
   const created = await client.query(
-    `INSERT INTO public.crm_staff (tenant_id, user_id, display_name, first_name, email, role, is_groomer)
+    `INSERT INTO public.crm_staff (tenant_id, user_id, display_name, first_name, email, role, is_service_staff)
      VALUES ($1, $2::uuid, $3, $4, $5, 'staff', false)
      RETURNING id::text`,
     [tenant, userId, name, name.split(" ")[0] || name, (opts.email || "").toLowerCase() || null],
@@ -483,7 +483,7 @@ export async function syncCrmAppointment(booking: any): Promise<AppointmentSyncR
     // 4. Pet link (one row per appointment-pet).
     if (crmPetId) {
       await client.query(
-        `INSERT INTO public.crm_appointment_pets (tenant_id, appointment_id, pet_id, sequence_no)
+        `INSERT INTO public.crm_appointment_pets (tenant_id, appointment_id, dependent_id, sequence_no)
          VALUES ($1, $2::uuid, $3::uuid, 1)
          ON CONFLICT DO NOTHING`,
         [tenant, crmAppointmentId, crmPetId],

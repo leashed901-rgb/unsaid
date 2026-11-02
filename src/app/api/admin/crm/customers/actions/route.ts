@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 const T = {
   customers: "crm_customers",
-  pets: "crm_pets",
+  pets: "crm_party_dependents",
   appointments: "crm_appointments",
   documents: "crm_documents",
   messages: "crm_messages",
@@ -195,8 +195,8 @@ export async function POST(req: NextRequest) {
         if (!customerId) return NextResponse.json({ error: "customer_id required" }, { status: 400 });
         return adminCreate(T.appointments, {
           customer_id: customerId,
-          // NOTE: crm_appointments has NO pet_id column (pets live in the
-          // crm_appointment_pets join table) — sending pet_id made
+          // NOTE: crm_appointments has NO dependent_id column (pets live in the
+          // crm_appointment_pets join table) — sending dependent_id made
           // PostgREST reject the insert. Pet attachment happens through
           // POST /api/admin/crm/appointments (E1 join-row create).
           starts_at: p.starts_at || null,
@@ -255,7 +255,7 @@ export async function POST(req: NextRequest) {
         const storagePath = p.storage_path || p.file_url || null;
         return adminCreate(T.documents, {
           customer_id: customerId,
-          pet_id: p.pet_id || null,
+          dependent_id: p.dependent_id || null,
           document_type_id: p.document_type_id || null,
           name: p.name || p.file_name || "Document",
           status: storagePath ? "submitted" : "pending",

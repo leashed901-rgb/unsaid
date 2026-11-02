@@ -413,10 +413,10 @@ export async function POST(req: NextRequest) {
         const params: unknown[] = [resolveTenantId(req)];
         if (startDate && endDate) params.push(startDate, endDate);
         const rows = await pgQuery<{
-          groomer_id: string | null; groomer_name: string | null;
+          staff_id: string | null; groomer_name: string | null;
           appt_count: string; completed_count: string; revenue: string;
         }>(
-          `SELECT a.assigned_groomer_id AS groomer_id,
+          `SELECT a.assigned_groomer_id AS staff_id,
                   COALESCE(s.display_name, '(unassigned)') AS groomer_name,
                   COUNT(*)::text AS appt_count,
                   COUNT(*) FILTER (WHERE a.status = 'completed')::text AS completed_count,
@@ -429,7 +429,7 @@ export async function POST(req: NextRequest) {
           params,
         );
         const groomers = rows.map(r => ({
-          groomerId: r.groomer_id, groomerName: r.groomer_name,
+          groomerId: r.staff_id, groomerName: r.groomer_name,
           appointmentCount: Number(r.appt_count), completedCount: Number(r.completed_count),
           revenue: Number(r.revenue),
           completionRate: Number(r.appt_count) > 0 ? Number(r.completed_count) / Number(r.appt_count) : 0,

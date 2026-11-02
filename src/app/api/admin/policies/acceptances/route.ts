@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 //     page_version, customer_id | user_id, accepted_at). Until now it had
 //     exactly one reader (the employee read leg) and NO admin view. This
 //     route groups its records by audience, resolved from the accepting
-//     identity's home: crm_staff (employee; is_groomer → groomer),
+//     identity's home: crm_staff (employee; is_service_staff → groomer),
 //     clinical.veterinarians (vet), public.customers (buyer). Page titles
 //     resolve against the doc store (post-S1 the policies live there);
 //     an unresolved page_id is shown as-is, never given an invented title.
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
                 a.accepted_at, a.user_id::text AS user_id,
                 a.customer_id::text AS customer_id,
                 CASE
-                  WHEN st.id IS NOT NULL AND st.is_groomer THEN 'groomer'
+                  WHEN st.id IS NOT NULL AND st.is_service_staff THEN 'groomer'
                   WHEN st.id IS NOT NULL THEN 'employee'
                   WHEN v.id IS NOT NULL THEN 'vet'
                   WHEN a.customer_id IS NOT NULL OR cu.id IS NOT NULL THEN 'buyer'

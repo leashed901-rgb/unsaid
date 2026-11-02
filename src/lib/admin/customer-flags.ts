@@ -2,7 +2,7 @@
 // Admin customer flags — 1.9 Behavioral, 1.10 Operational, 1.11 Marketing.
 // Pure computation over existing tables. Failed reads throw — flags are
 // never computed over a fabricated empty result.
-// Tables read: crm_customers, crm_appointments, crm_customer_pets,
+// Tables read: crm_customers, crm_appointments, crm_party_dependents,
 //   crm_pet_vaccinations, crm_documents, crm_unsigned_documents.
 // Money figures delegate to customer-metrics.ts (commerce_payments +
 // shop invoices over the stored-key identity set) — acct_ar_receipts has
@@ -176,8 +176,8 @@ export async function hasVaccineExpiring(customerId: string): Promise<Operationa
     `SELECT COALESCE(p.name,'Pet') AS pet, 'Vaccine' AS vaccine,
             v.expires_on::text AS exp
        FROM public.crm_pet_vaccinations v
-       JOIN public.crm_customer_pets cp ON cp.pet_id = v.pet_id AND cp.tenant_id = v.tenant_id
-       LEFT JOIN public.crm_pets p ON p.id = v.pet_id
+       JOIN public.crm_party_dependents cp ON cp.dependent_id = v.dependent_id AND cp.tenant_id = v.tenant_id
+       LEFT JOIN public.crm_pets p ON p.id = v.dependent_id
       WHERE v.tenant_id=$1 AND cp.customer_id=$2::uuid
         AND v.expires_on IS NOT NULL AND v.expires_on <= CURRENT_DATE + INTERVAL '30 days'
       ORDER BY v.expires_on`,

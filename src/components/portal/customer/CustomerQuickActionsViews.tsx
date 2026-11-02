@@ -717,7 +717,7 @@ export const QuickActionNewAppointmentView: React.FC<CustomerQuickActionsProps> 
       // Real write: POST /api/admin/crm/appointments inserts the
       // crm_appointments row with the real customer / groomer / location
       // IDs, plus crm_appointment_pets / crm_appointment_services join
-      // rows from pet_id / service_id / addon_service_ids (the joins are
+      // rows from dependent_id / service_id / addon_service_ids (the joins are
       // what list views read pet/service names from). internal_notes
       // keeps a human-readable summary as well.
       const res = await fetch('/api/admin/crm/appointments', {
@@ -725,7 +725,7 @@ export const QuickActionNewAppointmentView: React.FC<CustomerQuickActionsProps> 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_id: crmId,
-          pet_id: pet.id,
+          dependent_id: pet.id,
           service_id: selectedService.id,
           addon_service_ids: selectedAddons.length ? selectedAddons : undefined,
           location_id: locationId || undefined,
@@ -1140,7 +1140,7 @@ export const QuickActionAddPetView: React.FC<CustomerQuickActionsProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'crm_add_pet',
-          // crm_pets.primary_customer_id + the crm_customer_pets link key
+          // crm_pets.primary_customer_id + the crm_party_dependents link key
           // on the CRM customer id — the shop profile id FK-fails.
           customer_id: crmId,
           name: petName.trim(),
@@ -1908,7 +1908,7 @@ export const QuickActionUpdateDocumentsView: React.FC<CustomerQuickActionsProps>
       fd.append('file', uploadFile);
       fd.append('customer_id', crmId);
       if (uploadName.trim()) fd.append('name', uploadName.trim());
-      if (uploadPetId) fd.append('pet_id', uploadPetId);
+      if (uploadPetId) fd.append('dependent_id', uploadPetId);
       const res = await fetch('/api/admin/crm/documents', { method: 'POST', body: fd });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.document) {
@@ -2331,7 +2331,7 @@ export const QuickActionAddNoteView: React.FC<CustomerQuickActionsProps> = ({
     }
 
     // Real write: POST crm add_note inserts the crm_notes row for this
-    // customer. crm_notes keys on the CRM customer id, and pet_id FKs to
+    // customer. crm_notes keys on the CRM customer id, and dependent_id FKs to
     // crm_pets — the profile's shop ids fail both, so resolve first; an
     // unresolved pet simply leaves the note customer-level.
     const crmPetId = noteFor ? await resolveCrmPetIdForProfilePet(noteFor) : null;
@@ -2342,7 +2342,7 @@ export const QuickActionAddNoteView: React.FC<CustomerQuickActionsProps> = ({
         body: JSON.stringify({
           action: 'crm_add_note',
           customer_id: crmId,
-          pet_id: crmPetId || undefined,
+          dependent_id: crmPetId || undefined,
           body: noteBody.trim(),
           note_type: visibility === 'customer' ? 'customer_visible' : 'internal',
         }),

@@ -89,7 +89,7 @@ function toUiInvoice(r: any, items: any[]) {
     bookingId: r.bookingId ?? null,
     customerEmail: r.email ?? r.crm_email ?? null,
     customerName,
-    petName: r.dog_name ?? null,
+    petName: r.dependent_name ?? null,
     bookingService: r.booking_service ?? null,
     bookingDate: r.booking_date ?? null,
     bookingTime: r.booking_time ?? null,
@@ -132,7 +132,7 @@ export async function GET(req: NextRequest) {
               c.email, c.phone,
               cc.first_name AS crm_first_name, cc.last_name AS crm_last_name,
               cc.email AS crm_email,
-              b."ownerName" AS booking_owner, b."dogName" AS dog_name,
+              b."ownerName" AS booking_owner, b."dogName" AS dependent_name,
               b.service AS booking_service, b.date AS booking_date, b.time AS booking_time
        FROM public.acct_ar_invoices i
        LEFT JOIN public.customers c ON i.source_customer_id = c.id

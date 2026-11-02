@@ -83,7 +83,7 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
   // CRM
   { table: "crm_customers", scope: "tenant" },
   { table: "crm_pets", scope: "tenant" },
-  { table: "crm_customer_pets", scope: "tenant" },
+  { table: "crm_party_dependents", scope: "tenant" },
   { table: "crm_appointments", scope: "tenant" },
   { table: "crm_appointment_pets", scope: "tenant" },
   { table: "crm_appointment_services", scope: "tenant" },

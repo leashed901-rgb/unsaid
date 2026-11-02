@@ -115,7 +115,7 @@ export const useEditCustomer = () => crmHook<EditCustomerPayload>("crm_edit_cust
 export const useMergeCustomer = () => crmHook<MergeCustomerPayload>("crm_merge_customer");
 export const useMergeHousehold = () => crmHook<MergeHouseholdPayload>("crm_merge_household");
 export const useSendRebookingLink = () =>
-  crmHook<{ customer_id: string; pet_id?: string }>("crm_send_rebooking_link");
+  crmHook<{ customer_id: string; dependent_id?: string }>("crm_send_rebooking_link");
 export const useAddToCampaign = () =>
   crmHook<{ customer_id: string; campaign_id: string }>("crm_add_to_campaign");
 export const usePrintCustomerHistory = () =>

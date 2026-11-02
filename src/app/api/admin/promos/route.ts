@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
     ends_at: toIso(body.ends_at),
     max_total_uses: toNum(body.max_total_uses),
     max_uses_per_user: toNum(body.max_uses_per_user) ?? 1,
-    one_per_pet: !!body.one_per_pet,
+    one_per_dependent: !!body.one_per_dependent,
     stackable: !!body.stackable,
     placements: (toStrArray(body.placements) ?? []) as PromoInput["placements"],
     status: body.status === "published" ? "published" : "draft",

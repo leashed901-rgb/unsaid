@@ -905,7 +905,7 @@ export async function POST(req: NextRequest) {
           const r = await client.query(
             `INSERT INTO public.crm_staff
                (id, tenant_id, display_name, first_name, last_name, email, phone, role,
-                is_groomer, is_active, hire_date, pay_type, hourly_rate, salary_amount,
+                is_service_staff, is_active, hire_date, pay_type, hourly_rate, salary_amount,
                 commission_rate, salary_period)
              VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, true, $9::date, $10, $11, $12, $13, $14)
              RETURNING id::text AS id, display_name, pay_type,
@@ -913,7 +913,7 @@ export async function POST(req: NextRequest) {
                        commission_rate::numeric AS commission_rate, salary_period`,
             [tenantId, displayName, firstName || displayName.split(" ")[0], lastName || displayName.split(" ").slice(1).join(" ") || null,
              p.email ? String(p.email).trim() : null, p.phone ? String(p.phone).trim() : null,
-             p.role ? String(p.role).trim() : "Staff", !!p.is_groomer,
+             p.role ? String(p.role).trim() : "Staff", !!p.is_service_staff,
              p.hire_date ? String(p.hire_date) : null, payType, hourlyRate, salaryAmount, commissionRate, salaryPeriod],
           );
           if (!r.rows[0]) return NextResponse.json({ error: "Payroll employee insert did not land" }, { status: 500 });

@@ -860,7 +860,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
             actor: NOTE_TYPE_LABELS[row.note_type] || row.note_type || 'Note',
             actorType: row.note_type === 'system' ? 'System' : 'Staff',
             noteType: row.note_type || 'internal',
-            petId: row.pet_id || null,
+            petId: row.dependent_id || null,
             description: row.body || '',
             isPinned: !!row.is_pinned,
           };
@@ -985,7 +985,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
       const fd = new FormData();
       fd.append('file', uploadFile);
       fd.append('customer_id', crmId);
-      if (crmPetId) fd.append('pet_id', crmPetId);
+      if (crmPetId) fd.append('dependent_id', crmPetId);
       if (uploadName.trim()) fd.append('name', uploadName.trim());
       const res = await fetch('/api/admin/crm/documents', { method: 'POST', body: fd });
       const j = await res.json().catch(() => ({}));
@@ -1418,7 +1418,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   // Set Primary persists via PATCH /api/admin/crm/pets/[id] { isPrimary }
   // (the route demotes the customer's other primary pets and writes the
-  // crm_customer_pets link). Local state changes only on a confirmed 2xx.
+  // crm_party_dependents link). Local state changes only on a confirmed 2xx.
   const handleSetPrimaryPet = async (petId: string) => {
     const targetPet = (profile.pets || []).find(p => p.id === petId);
     const crmPetId = await resolveCrmPetId(targetPet);
@@ -1595,7 +1595,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
 
   /* ------------------- ACTIONS: 4. GROOMING HISTORY ------------------- */
   // Adds a real crm_notes row linked to the grooming record
-  // (grooming_record_id) instead of editing the displayed text locally.
+  // (service_record_id) instead of editing the displayed text locally.
   const handleAddGroomingNotePrompt = async (recordId: string) => {
     const note = window.prompt('Enter clinical grooming note to add to this session:');
     if (!note) return;
@@ -1609,7 +1609,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_id: crmId,
-          grooming_record_id: recordId,
+          service_record_id: recordId,
           note_type: 'internal',
           body: note,
         }),
@@ -1654,7 +1654,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          pet_id: record?.petId || undefined,
+          dependent_id: record?.petId || undefined,
           recommended_date: recommendedDate,
           reason: `Grooming history recommendation (${intervalLabel})`,
         }),
@@ -1761,7 +1761,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
     setNoteSaving(true);
     try {
       // The pet picker carries profile (shop dog) ids — resolve to the
-      // CRM pet id, since crm_notes.pet_id FKs to crm_pets. Unresolved
+      // CRM pet id, since crm_notes.dependent_id FKs to crm_pets. Unresolved
       // pets attach no pet link rather than failing the whole note.
       const selectedPet = profile.pets.find((p) => p.id === notePetSelection);
       const petId = selectedPet ? await resolveCrmPetId(selectedPet) : null;
@@ -1770,7 +1770,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_id: crmId,
-          pet_id: petId,
+          dependent_id: petId,
           note_type: noteTypeSelection,
           body: noteContent.trim(),
         }),
@@ -1787,7 +1787,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             customer_id: crmId,
-            pet_id: petId,
+            dependent_id: petId,
             severity: 'warning',
             title: `Pet handling${pet ? ` — ${pet.name}` : ''}`,
             body: noteContent.trim(),
@@ -2675,7 +2675,7 @@ export const CustomerDetailsView: React.FC<CustomerDetailsViewProps> = ({
                         )}
                         {/* Permanent handling alerts (1.18) — real rows from
                             crm_permanent_alerts for this pet. */}
-                        {petAlerts.filter((a) => a.pet_id === pet.id).map((a) => (
+                        {petAlerts.filter((a) => a.dependent_id === pet.id).map((a) => (
                           <div key={a.id} className={`flex items-start gap-1.5 text-[13px] ${a.severity === 'critical' ? 'text-destructive' : 'text-warning'}`}>
                             <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                             <span><strong>{a.title}:</strong> {a.body}</span>

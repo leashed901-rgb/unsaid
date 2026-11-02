@@ -20,7 +20,7 @@ async function withPg<T>(fn: (client: any) => Promise<T>): Promise<T | null> {
 import { PAY_TYPES } from "@/lib/crm/commissions";
 
 // POST /api/admin/payroll/employees — add an employee to crm_staff
-// Body: { first_name, last_name, email, phone, role, is_groomer, hire_date,
+// Body: { first_name, last_name, email, phone, role, is_service_staff, hire_date,
 //         pay_type ('hourly'|'salary'|'commission'|'salary_plus_commission'|
 //         'hourly_plus_commission'), hourly_rate, salary_amount, salary_period
 //         ('annual'|'monthly'|'biweekly'|'weekly'), commission_rate (percent),
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   const email = body.email ? String(body.email).trim() : null;
   const phone = body.phone ? String(body.phone).trim() : null;
   const role = body.role ? String(body.role).trim() : "Staff";
-  const isGroomer = !!body.is_groomer;
+  const isGroomer = !!body.is_service_staff;
   const hireDate = body.hire_date ? String(body.hire_date) : null;
   const displayName = `${firstName} ${lastName}`.trim();
 
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       r = await client.query(
         `INSERT INTO public.crm_staff
            (id, tenant_id, display_name, first_name, last_name, email, phone, role,
-            is_groomer, is_active, hire_date, pay_type, hourly_rate, salary_amount,
+            is_service_staff, is_active, hire_date, pay_type, hourly_rate, salary_amount,
             bank_routing_number, bank_account_number, bank_account_type,
             commission_rate, salary_period)
          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, true, $9::date, $10, $11, $12, $13, $14, $15, $16, $17)
@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
       r = await client.query(
         `INSERT INTO public.crm_staff
            (id, tenant_id, display_name, first_name, last_name, email, phone, role,
-            is_groomer, is_active, hire_date, pay_type, hourly_rate, salary_amount,
+            is_service_staff, is_active, hire_date, pay_type, hourly_rate, salary_amount,
             commission_rate, salary_period)
          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, true, $9::date, $10, $11, $12, $13, $14)
          RETURNING id::text AS id, display_name, pay_type,

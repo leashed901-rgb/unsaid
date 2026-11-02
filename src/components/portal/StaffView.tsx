@@ -138,7 +138,7 @@ export const StaffView: React.FC<StaffViewProps> = ({ scheduleMode = false }) =>
       return;
     }
     try {
-      await execute({ domain: 'system', action: 'staff_add_member', payload: { ...addForm, is_groomer: addForm.role.toLowerCase().includes('groomer') } });
+      await execute({ domain: 'system', action: 'staff_add_member', payload: { ...addForm, is_service_staff: addForm.role.toLowerCase().includes('groomer') } });
       setActionMsg(`${addForm.first_name} ${addForm.last_name} added to the team (staff profile — portal login is provisioned separately under Settings → Users).`);
       setAddForm({ first_name: '', last_name: '', email: '', role: 'groomer' });
       setShowAddForm(false);

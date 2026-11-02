@@ -130,7 +130,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
            LEFT JOIN public.commerce_payment_methods pm ON pm.id = p.payment_method_id
            LEFT JOIN public.commerce_sales s ON s.id = p.sale_id
            LEFT JOIN public.acct_ar_invoices ai ON ai.id = s.acct_invoice_id
-           LEFT JOIN public.crm_pets pet ON pet.id = s.pet_id
+           LEFT JOIN public.crm_pets pet ON pet.id = s.dependent_id
           WHERE p.tenant_id = $1
             AND (p.customer_id::text = ANY($2::text[]) OR s.customer_id::text = ANY($2::text[]))
           ORDER BY p.created_at DESC

@@ -37,7 +37,7 @@ export type PosCatalogItem = {
   subscriptionPlanCode?: string | null
   subscriptionPlanInterval?: string | null
   /** The salon's own favorites flag (commerce_catalog_items.metadata
-   *  is_salon_favorite) — 193 live products carry it; the register's
+   *  is_house_favorite) — 193 live products carry it; the register's
    *  Favorites surface reads it. */
   isSalonFavorite?: boolean
   /** Age-verification flags from catalog metadata (age_restricted /
@@ -179,7 +179,7 @@ export async function getPosCatalog(tenantId?: string): Promise<{ items: PosCata
              ci.short_description,
              cp.price, cp.compare_at_price,
              COALESCE(stock.qty, 0) AS stock,
-             (ci.metadata->>'is_salon_favorite') = 'true' AS is_salon_favorite,
+             (ci.metadata->>'is_salon_favorite') = 'true' AS is_house_favorite,
              (ci.metadata->>'age_restricted') = 'true' AS age_restricted,
              CASE WHEN (ci.metadata->>'min_age') ~ '^[0-9]+$' THEN (ci.metadata->>'min_age')::int END AS min_age,
              cc.name AS category_name
@@ -220,7 +220,7 @@ export async function getPosCatalog(tenantId?: string): Promise<{ items: PosCata
         compareAtPrice: p.compare_at_price ? Number(p.compare_at_price) : null,
         stock: Number(p.stock) || 0, posEnabled: p.pos_enabled,
         categoryName: cat,
-        isSalonFavorite: p.is_salon_favorite === true,
+        isSalonFavorite: p.is_house_favorite === true,
         ageRestricted: p.age_restricted === true,
         minAge: p.min_age != null ? Number(p.min_age) : null,
       })
@@ -692,7 +692,7 @@ export async function completePosSale(input: PosSaleInput): Promise<PosSaleResul
       // ---- 3. INSERT commerce_sales ----
       const { rows: saleRows } = await client.query(`
         INSERT INTO public.commerce_sales
-          (tenant_id, sale_number, register_session_id, customer_id, pet_id, appointment_id,
+          (tenant_id, sale_number, register_session_id, customer_id, dependent_id, appointment_id,
            source, status, currency, subtotal, discount_total, tax_total, total, paid_total, change_due,
            sale_at, completed_at, created_by, metadata)
         VALUES ($1, $2, $3, $4, $5, $6, 'pos', 'completed', 'USD', $7, $8, $9, $10, $11, $12, now(), now(), $13, $14)
@@ -732,7 +732,7 @@ export async function completePosSale(input: PosSaleInput): Promise<PosSaleResul
           const subNumber = `SUB-${Date.now().toString().slice(-10)}-${i}`
           await client.query(`
             INSERT INTO public.commerce_subscriptions
-              (tenant_id, subscription_number, plan_id, customer_id, pet_id, status,
+              (tenant_id, subscription_number, plan_id, customer_id, dependent_id, status,
                billing_interval, interval_count, price, currency, start_date,
                current_period_start, current_period_end, next_billing_date)
             SELECT $1, $2, $3, $4, $5, 'active', billing_interval, interval_count, price, 'USD',

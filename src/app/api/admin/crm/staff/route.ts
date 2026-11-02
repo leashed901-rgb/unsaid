@@ -12,7 +12,7 @@ function toUiStaff(row: any) {
     email: row.email ?? null,
     phone: row.phone ?? null,
     role: row.role ?? "staff",
-    isGroomer: !!row.is_groomer,
+    isGroomer: !!row.is_service_staff,
     isActive: !!row.is_active,
     colorLabel: row.color_label ?? null,
     hireDate: row.hire_date ? String(row.hire_date).slice(0, 10) : null,
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     let pi = 2;
     if (search) { where.push(`(s.display_name ILIKE $${pi} OR s.email ILIKE $${pi} OR s.role ILIKE $${pi})`); params.push(`%${search}%`); pi++; }
     const r = await client.query(
-      `SELECT s.*, (SELECT count(*)::int FROM public.crm_appointments a WHERE a.tenant_id = s.tenant_id AND a.assigned_groomer_id = s.id AND DATE(a.starts_at) = CURRENT_DATE AND a.status NOT IN ('cancelled','no_show')) AS today_appointment_count FROM public.crm_staff s WHERE ${where.join(" AND ")} ORDER BY s.is_groomer DESC, s.display_name LIMIT $${pi}`,
+      `SELECT s.*, (SELECT count(*)::int FROM public.crm_appointments a WHERE a.tenant_id = s.tenant_id AND a.assigned_groomer_id = s.id AND DATE(a.starts_at) = CURRENT_DATE AND a.status NOT IN ('cancelled','no_show')) AS today_appointment_count FROM public.crm_staff s WHERE ${where.join(" AND ")} ORDER BY s.is_service_staff DESC, s.display_name LIMIT $${pi}`,
       [...params, limit],
     );
     return NextResponse.json({ staff: r.rows.map(toUiStaff), total: r.rows.length });

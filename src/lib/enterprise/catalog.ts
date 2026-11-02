@@ -629,7 +629,7 @@ function gridCoreSql(expandedScope: boolean): string {
       ci.metadata->>'cj_pid' AS cj_pid,
       COALESCE((ep.metadata->>'is_new')::bool, (ci.metadata->>'is_new')::bool, false) AS is_new,
       COALESCE((ep.metadata->>'is_best_seller')::bool, (ci.metadata->>'is_best_seller')::bool, false) AS is_best_seller,
-      COALESCE((ep.metadata->>'is_salon_favorite')::bool, (ci.metadata->>'is_salon_favorite')::bool, false) AS is_salon_favorite,
+      COALESCE((ep.metadata->>'is_salon_favorite')::bool, (ci.metadata->>'is_salon_favorite')::bool, false) AS is_house_favorite,
       ROW_NUMBER() OVER (
         PARTITION BY ci.metadata->>'slug'
         ORDER BY COALESCE(cp.price, es.unit_price) ASC NULLS LAST, ci.created_at DESC
@@ -685,7 +685,7 @@ function gridRowsTail(where: string, orderBy: string, perPage: number, offset: n
            WHERE m.catalog_item_id = page.id
            ORDER BY m.is_primary DESC, m.sort_order ASC NULLS LAST
            LIMIT 1) AS image,
-         page.in_stock, page.is_new, page.is_best_seller, page.is_salon_favorite,
+         page.in_stock, page.is_new, page.is_best_seller, page.is_house_favorite,
          review.n AS review_n, review.avg AS review_avg
     FROM page
     LEFT JOIN (
@@ -928,7 +928,7 @@ function canonicalGridKey(
 /** Shared row shape: the live grid tail and the materialized
  *  shop_grid_cards read both select these aliases (id, slug, name,
  *  brand, short_description, created_at, price, compare_at, image,
- *  in_stock, is_new, is_best_seller, is_salon_favorite, review_avg,
+ *  in_stock, is_new, is_best_seller, is_house_favorite, review_avg,
  *  review_n), so one mapper serves both paths and the two can never
  *  drift apart on card semantics. */
 function toEntGridItems(rows: any[]): EntGridItem[] {
@@ -947,7 +947,7 @@ function toEntGridItems(rows: any[]): EntGridItem[] {
       isOnSale: compareCents != null && compareCents > priceCents,
       isNew: r.is_new === true,
       isBestseller: r.is_best_seller === true,
-      isSalonFavorite: r.is_salon_favorite === true,
+      isSalonFavorite: r.is_house_favorite === true,
       inStock: r.in_stock !== false,
       createdAt: r.created_at ? new Date(r.created_at).toISOString() : null,
       ratingAvg: r.review_avg != null ? Math.round(Number(r.review_avg) * 10) / 10 : null,
@@ -1010,7 +1010,7 @@ async function buildGridResult(
       const { rows } = await client.query(
         `SELECT item_id AS id, slug, name, brand, short_description, created_at,
                 price, compare_at, image, in_stock, is_new, is_best_seller,
-                is_salon_favorite, rating_avg AS review_avg, rating_count AS review_n
+                is_house_favorite, rating_avg AS review_avg, rating_count AS review_n
            FROM public.shop_grid_cards
           WHERE taxonomy_node_ids && $1::text[]
             AND price IS NOT NULL${tableWhere}

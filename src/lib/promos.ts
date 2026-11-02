@@ -10,7 +10,7 @@ import { TENANT_ID } from "@/lib/crm/enterprise"
 //   dates              starts_at / ends_at
 //   total uses         max_total_uses  (+ promo_redemptions count)
 //   per-user uses      max_uses_per_user (+ redemptions by email/user)
-//   one per pet        one_per_pet     (+ redemptions by dog_id)
+//   one per pet        one_per_dependent     (+ redemptions by dependent_id)
 //   eligibility        eligibility new|existing|all (+ bookings/orders count)
 //   qualifying service qualifying_names (cart must include one of these)
 //   second-pet rule    requires_recent_booking (+ recent booking by user)
@@ -43,7 +43,7 @@ export type PromoRow = {
   ends_at: string | null
   max_total_uses: number | null
   max_uses_per_user: number
-  one_per_pet: boolean
+  one_per_dependent: boolean
   stackable: boolean
   placements: PromoPlacement[]
   status: PromoStatus
@@ -129,7 +129,7 @@ function mapRow(r: any): PromoRow {
     ends_at: r.ends_at ? new Date(r.ends_at).toISOString() : null,
     max_total_uses: r.max_total_uses == null ? null : Number(r.max_total_uses),
     max_uses_per_user: Number(r.max_uses_per_user ?? 1),
-    one_per_pet: !!r.one_per_pet,
+    one_per_dependent: !!r.one_per_dependent,
     stackable: !!r.stackable,
     placements: Array.isArray(r.placements) ? r.placements : [],
     status: r.status,
@@ -212,7 +212,7 @@ async function redemptionCounts(promoId: string, user: ValidateUser, dogId?: str
       : Promise.resolve([{ n: 0 }]),
     dogId
       ? pgQuery<{ n: number }>(
-          `select count(*)::int as n from public.promo_redemptions where promo_id = $1 and dog_id = $2`,
+          `select count(*)::int as n from public.promo_redemptions where promo_id = $1 and dependent_id = $2`,
           [promoId, String(dogId)],
         )
       : Promise.resolve([{ n: 0 }]),
@@ -287,7 +287,7 @@ export async function validatePromo(
   if (counts.byUser >= promo.max_uses_per_user) {
     return { valid: false, reason: "already_applied" }
   }
-  if (promo.one_per_pet && context.dogId && counts.byDog > 0) {
+  if (promo.one_per_dependent && context.dogId && counts.byDog > 0) {
     return { valid: false, reason: "ineligible" }
   }
 
@@ -432,7 +432,7 @@ export async function recordRedemption(input: {
 }): Promise<void> {
   await pgExec(
     `insert into public.promo_redemptions
-       (tenant_id, promo_id, user_id, email, dog_id, booking_id, order_id, subscription_id, discount_cents)
+       (tenant_id, promo_id, user_id, email, dependent_id, booking_id, order_id, subscription_id, discount_cents)
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
     [
       TENANT_ID(),
@@ -475,7 +475,7 @@ export type PromoInput = {
   ends_at?: string | null
   max_total_uses?: number | null
   max_uses_per_user?: number
-  one_per_pet?: boolean
+  one_per_dependent?: boolean
   stackable?: boolean
   placements?: PromoPlacement[]
   status?: PromoStatus
@@ -500,7 +500,7 @@ export async function createPromo(input: PromoInput): Promise<PromoRow | { error
   const rows = await pgQuery<any>(
     `insert into public.promos
        (tenant_id, name, code, kind, promo_type, value, applies_to, eligibility,
-        starts_at, ends_at, max_total_uses, max_uses_per_user, one_per_pet, stackable,
+        starts_at, ends_at, max_total_uses, max_uses_per_user, one_per_dependent, stackable,
         placements, status, description, fine_print, cta_label,
         qualifying_names, min_subtotal_cents, requires_recent_booking, requires_birthday_month)
      values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18,$19,$20::jsonb,$21,$22,$23)
@@ -512,7 +512,7 @@ export async function createPromo(input: PromoInput): Promise<PromoRow | { error
       input.eligibility ?? "all",
       input.starts_at ?? null, input.ends_at ?? null,
       input.max_total_uses ?? null, input.max_uses_per_user ?? 1,
-      input.one_per_pet ?? false, input.stackable ?? false,
+      input.one_per_dependent ?? false, input.stackable ?? false,
       JSON.stringify(input.placements ?? []),
       input.status ?? "draft",
       input.description ?? null, input.fine_print ?? null, input.cta_label ?? null,
@@ -541,7 +541,7 @@ export async function updatePromo(id: string, patch: Partial<PromoInput>): Promi
   if (patch.ends_at !== undefined) add("ends_at", patch.ends_at ?? null)
   if (patch.max_total_uses !== undefined) add("max_total_uses", patch.max_total_uses ?? null)
   if (patch.max_uses_per_user != null) add("max_uses_per_user", patch.max_uses_per_user)
-  if (patch.one_per_pet != null) add("one_per_pet", patch.one_per_pet)
+  if (patch.one_per_dependent != null) add("one_per_dependent", patch.one_per_dependent)
   if (patch.stackable != null) add("stackable", patch.stackable)
   if (patch.placements != null) add("placements", patch.placements, true)
   if (patch.status != null) add("status", patch.status)

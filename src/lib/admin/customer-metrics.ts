@@ -2,7 +2,7 @@
 // Admin customer metrics — pure computation over existing tables.
 // Tables: crm_customers, crm_appointments, commerce_payments, commerce_sales,
 //   acct_ar_invoices, crm_unsigned_documents,
-//   crm_documents, crm_pet_vaccinations, crm_customer_pets,
+//   crm_documents, crm_pet_vaccinations, crm_party_dependents,
 //   crm_appointment_services, crm_services, crm_staff.
 // No new tables. Failed reads throw — metrics are never computed over a
 // fabricated empty result.
@@ -359,7 +359,7 @@ export async function getOperationalFlags(customerId: string): Promise<Operation
     ),
     q<{ n: string }>(
       `SELECT COUNT(*)::text AS n FROM public.crm_pet_vaccinations v
-         JOIN public.crm_customer_pets cp ON cp.pet_id = v.pet_id AND cp.tenant_id = v.tenant_id
+         JOIN public.crm_party_dependents cp ON cp.dependent_id = v.dependent_id AND cp.tenant_id = v.tenant_id
         WHERE v.tenant_id=$1 AND cp.customer_id=$2::uuid
           AND v.expires_on IS NOT NULL AND v.expires_on <= CURRENT_DATE + INTERVAL '30 days'`,
       [t, customerId],

@@ -44,7 +44,7 @@ const LINK_MAX = 500
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const STAFF_SQL = `
-  SELECT id::text AS id, display_name, email, role, is_groomer
+  SELECT id::text AS id, display_name, email, role, is_service_staff
     FROM public.crm_staff
    WHERE tenant_id = $1 AND is_active
    ORDER BY display_name ASC NULLS LAST, email ASC NULLS LAST`
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
           name: r.display_name || r.email || "Unnamed staff",
           email: r.email,
           role: r.role,
-          isGroomer: Boolean(r.is_groomer),
+          isGroomer: Boolean(r.is_service_staff),
         })),
         broadcasts: recentRes.rows.map((r: any) => ({
           title: r.title,

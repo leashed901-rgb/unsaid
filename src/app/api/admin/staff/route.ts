@@ -28,10 +28,10 @@ export async function GET(req: NextRequest) {
   const staff = await pgQuery<{
     id: string; display_name: string | null; first_name: string | null; last_name: string | null;
     email: string | null; phone: string | null; role: string | null;
-    is_groomer: boolean; is_active: boolean; commission_rate: string | null; pay_type: string | null;
+    is_service_staff: boolean; is_active: boolean; commission_rate: string | null; pay_type: string | null;
   }>(
     `SELECT id, display_name, first_name, last_name, email, phone, role,
-            is_groomer, is_active, commission_rate::text, pay_type
+            is_service_staff, is_active, commission_rate::text, pay_type
        FROM public.crm_staff
       WHERE tenant_id = $1
       ORDER BY is_active DESC, COALESCE(display_name, first_name, '') ASC`,
@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
       email: s.email,
       phone: s.phone,
       role: s.role,
-      isGroomer: s.is_groomer === true,
+      isGroomer: s.is_service_staff === true,
       isActive: s.is_active === true,
       commissionRate: s.commission_rate !== null ? Number(s.commission_rate) : null,
       payType: s.pay_type,

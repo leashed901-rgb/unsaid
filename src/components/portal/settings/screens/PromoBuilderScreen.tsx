@@ -44,7 +44,7 @@ type Promo = {
   ends_at: string | null;
   max_total_uses: number | null;
   max_uses_per_user: number;
-  one_per_pet: boolean;
+  one_per_dependent: boolean;
   stackable: boolean;
   placements: Placement[];
   status: 'draft' | 'published';
@@ -70,7 +70,7 @@ type Draft = {
   ends_at: string;
   max_total_uses: string;
   max_uses_per_user: string;
-  one_per_pet: boolean;
+  one_per_dependent: boolean;
   stackable: boolean;
   placements: Placement[];
   status: 'draft' | 'published';
@@ -95,7 +95,7 @@ const EMPTY_DRAFT: Draft = {
   ends_at: '',
   max_total_uses: '',
   max_uses_per_user: '1',
-  one_per_pet: false,
+  one_per_dependent: false,
   stackable: false,
   placements: ['book', 'portal'],
   status: 'draft',
@@ -184,7 +184,7 @@ export function PromoBuilderScreen() {
       ends_at: toDateInput(p.ends_at),
       max_total_uses: p.max_total_uses != null ? String(p.max_total_uses) : '',
       max_uses_per_user: String(p.max_uses_per_user ?? 1),
-      one_per_pet: !!p.one_per_pet,
+      one_per_dependent: !!p.one_per_dependent,
       stackable: !!p.stackable,
       placements: p.placements || [],
       status: p.status,
@@ -218,7 +218,7 @@ export function PromoBuilderScreen() {
         ends_at: draft.ends_at || null,
         max_total_uses: draft.max_total_uses === '' ? null : Number(draft.max_total_uses),
         max_uses_per_user: Number(draft.max_uses_per_user) || 1,
-        one_per_pet: draft.one_per_pet,
+        one_per_dependent: draft.one_per_dependent,
         stackable: draft.stackable,
         placements: draft.placements,
         status: draft.status,
@@ -679,7 +679,7 @@ export function PromoBuilderScreen() {
             <div className="flex flex-wrap gap-x-6 gap-y-3 sm:col-span-2">
               {(
                 [
-                  ['one_per_pet', 'One per pet'],
+                  ['one_per_dependent', 'One per pet'],
                   ['requires_recent_booking', 'Second-pet rule (recent booking required)'],
                   ['requires_birthday_month', 'Birthday-month rule (pet\'s birth month)'],
                   ['stackable', 'Stackable (rare — default off)'],

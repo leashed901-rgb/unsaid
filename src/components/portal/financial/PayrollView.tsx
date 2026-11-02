@@ -83,7 +83,7 @@ export const PayrollView: React.FC<PayrollViewProps> = ({ onNavigateSection }) =
   const [showAddEmployee, setShowAddEmployee] = useState(false);
   const [newEmpForm, setNewEmpForm] = useState({
     first_name: '', last_name: '', email: '', phone: '', role: 'Canine Stylist',
-    is_groomer: true, hire_date: '', pay_type: 'hourly', hourly_rate: '', salary_amount: '',
+    is_service_staff: true, hire_date: '', pay_type: 'hourly', hourly_rate: '', salary_amount: '',
     salary_period: 'annual', commission_rate: '',
     bank_routing_number: '', bank_account_number: '',
     bank_account_type: 'checking',
@@ -124,7 +124,7 @@ export const PayrollView: React.FC<PayrollViewProps> = ({ onNavigateSection }) =
       setShowAddEmployee(false);
       setNewEmpForm({
         first_name: '', last_name: '', email: '', phone: '', role: 'Canine Stylist',
-        is_groomer: true, hire_date: '', pay_type: 'hourly', hourly_rate: '', salary_amount: '',
+        is_service_staff: true, hire_date: '', pay_type: 'hourly', hourly_rate: '', salary_amount: '',
         salary_period: 'annual', commission_rate: '',
         bank_routing_number: '', bank_account_number: '',
         bank_account_type: 'checking',
@@ -1568,7 +1568,7 @@ export const PayrollView: React.FC<PayrollViewProps> = ({ onNavigateSection }) =
                 <input type="date" value={newEmpForm.hire_date} onChange={(e) => setNewEmpForm({ ...newEmpForm, hire_date: e.target.value })} className="border border-border bg-card px-2 py-1.5" />
               </label>
               <label className="flex items-center gap-2 col-span-2">
-                <input type="checkbox" checked={newEmpForm.is_groomer} onChange={(e) => setNewEmpForm({ ...newEmpForm, is_groomer: e.target.checked })} className="h-3.5 w-3.5 border-border" />
+                <input type="checkbox" checked={newEmpForm.is_service_staff} onChange={(e) => setNewEmpForm({ ...newEmpForm, is_service_staff: e.target.checked })} className="h-3.5 w-3.5 border-border" />
                 <span className="text-[9px] uppercase font-semibold text-muted-foreground">Groomer</span>
               </label>
               <label className="flex flex-col gap-1">

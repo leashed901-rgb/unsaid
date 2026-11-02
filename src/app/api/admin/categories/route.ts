@@ -50,7 +50,7 @@ function slugify(s: string): string {
 const NODE_COLS = `id::text AS id, parent_id::text AS parent_id,
   name, display_name, slug, node_type, status,
   sort_order, is_featured, is_gated, hero_image_url,
-  product_count, depth, path, animal_id::text AS animal_id`
+  product_count, depth, path, subject_id::text AS subject_id`
 
 export async function GET(_req: NextRequest) {
   const gate = await requireModuleApi("products_services", "read")
@@ -87,7 +87,7 @@ export async function GET(_req: NextRequest) {
     product_count: null,
     depth: Math.max(Number(r.level ?? 1) - 1, 0),
     path: null,
-    animal_id: null,
+    subject_id: null,
     is_active: true,
   }))
   return NextResponse.json({ categories })
@@ -116,10 +116,10 @@ export async function POST(req: NextRequest) {
     typeof body.parent_id === "string" && body.parent_id ? body.parent_id : null
 
   const out = await withPg(async (c) => {
-    let parent: { path: string; depth: number; animal_id: string | null } | null = null
+    let parent: { path: string; depth: number; subject_id: string | null } | null = null
     if (parentId) {
       const { rows } = await c.query(
-        `SELECT path, depth, animal_id::text AS animal_id FROM public.taxonomy_nodes
+        `SELECT path, depth, subject_id::text AS subject_id FROM public.taxonomy_nodes
           WHERE tenant_id = $1 AND id = $2::uuid LIMIT 1`,
         [tenant, parentId],
       )
@@ -128,10 +128,10 @@ export async function POST(req: NextRequest) {
     }
     const path = parent ? `${parent.path}/${slug}` : `/shop/${slug}`
     const depth = parent ? Number(parent.depth) + 1 : 1
-    const animalId = nodeType === "animal" ? null : (parent?.animal_id ?? null)
+    const animalId = nodeType === "animal" ? null : (parent?.subject_id ?? null)
     const { rows } = await c.query(
       `INSERT INTO public.taxonomy_nodes
-         (tenant_id, parent_id, animal_id, node_type, name, display_name, slug,
+         (tenant_id, parent_id, subject_id, node_type, name, display_name, slug,
           path, depth, sort_order, is_featured, is_gated, hero_image_url, status)
        VALUES ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9, $10, $11, false, $12, $13)
        RETURNING ${NODE_COLS}`,

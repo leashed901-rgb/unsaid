@@ -31,12 +31,12 @@ export const dynamic = "force-dynamic";
 //                   The crm_customers.outstanding_balance column is
 //                   not maintained and disagreed with the detail page
 //                   (list said $0 while the detail showed real AR).
-//   pets          → crm_customer_pets → crm_pets.
+//   pets          → crm_party_dependents → crm_pets.
 //   lastVisit     → MAX(starts_at) of completed appointments, falling
 //                   back to crm_customers.last_visit_at.
 //   nextAppointment → MIN future appointment (starts_at > now, status
 //                   not cancelled/completed/no_show) + its service names.
-//   assignedStaff → assigned_staff_id / preferred_groomer_id staff row,
+//   assignedStaff → assigned_staff_id / preferred_staff_id staff row,
 //                   else the groomer on the customer's most recent
 //                   appointment. Null when no real assignment exists.
 //   locationId    → crm_customers.preferred_location_id (null for all
@@ -69,8 +69,8 @@ export async function GET(req: NextRequest) {
                          WHERE p.customer_id = c.id AND p.tenant_id = c.tenant_id
                            AND p.status IN ('succeeded','captured')), 0)::float8 AS lifetime_value,
               COALESCE((SELECT jsonb_agg(jsonb_build_object('name', pt.name, 'breed', pt.breed) ORDER BY pt.name)
-                          FROM public.crm_customer_pets cp
-                          JOIN public.crm_pets pt ON pt.id = cp.pet_id AND pt.tenant_id = c.tenant_id
+                          FROM public.crm_party_dependents cp
+                          JOIN public.crm_pets pt ON pt.id = cp.dependent_id AND pt.tenant_id = c.tenant_id
                          WHERE cp.customer_id = c.id AND cp.tenant_id = c.tenant_id), '[]'::jsonb) AS pets,
               COALESCE((SELECT jsonb_agg(t.name ORDER BY t.name)
                           FROM public.crm_customer_tag_assignments ta
@@ -112,13 +112,13 @@ export async function GET(req: NextRequest) {
                 (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
                    FROM public.crm_staff s WHERE s.id = c.assigned_staff_id),
                 (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
-                   FROM public.crm_staff s WHERE s.id = c.preferred_groomer_id),
+                   FROM public.crm_staff s WHERE s.id = c.preferred_staff_id),
                 (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
                    FROM public.crm_appointments a
                    JOIN public.crm_staff s ON s.id = a.assigned_groomer_id
                   WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.assigned_groomer_id IS NOT NULL
                   ORDER BY a.starts_at DESC LIMIT 1)) AS assigned_staff,
-              COALESCE(c.assigned_staff_id, c.preferred_groomer_id,
+              COALESCE(c.assigned_staff_id, c.preferred_staff_id,
                 (SELECT a.assigned_groomer_id FROM public.crm_appointments a
                   WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.assigned_groomer_id IS NOT NULL
                   ORDER BY a.starts_at DESC LIMIT 1))::text AS staff_id,

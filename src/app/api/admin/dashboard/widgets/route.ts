@@ -165,10 +165,10 @@ export async function GET(req: NextRequest) {
       `SELECT a.id::text AS id, a.starts_at::text AS date, a.total::float8 AS amount,
               a.amount_paid::float8 AS amount_paid, a.outstanding_amount::float8 AS outstanding,
               (SELECT string_agg(p.name, ', ') FROM public.crm_appointment_pets ap
-                 JOIN public.crm_pets p ON p.id = ap.pet_id AND p.tenant_id = a.tenant_id
+                 JOIN public.crm_pets p ON p.id = ap.dependent_id AND p.tenant_id = a.tenant_id
                 WHERE ap.appointment_id = a.id) AS pet_names,
               (SELECT p.breed FROM public.crm_appointment_pets ap
-                 JOIN public.crm_pets p ON p.id = ap.pet_id AND p.tenant_id = a.tenant_id
+                 JOIN public.crm_pets p ON p.id = ap.dependent_id AND p.tenant_id = a.tenant_id
                 WHERE ap.appointment_id = a.id ORDER BY ap.sequence_no NULLS LAST LIMIT 1) AS pet_breed,
               (SELECT string_agg(sv.name, ', ') FROM public.crm_appointment_services aps
                  JOIN public.crm_services sv ON sv.id = aps.service_id AND sv.tenant_id = a.tenant_id

@@ -93,7 +93,7 @@ export interface AddPetPayload {
 
 export interface AddNotePayload {
   customer_id?: string;
-  pet_id?: string;
+  dependent_id?: string;
   appointment_id?: string;
   note_type: "internal" | "customer_visible" | "appointment" | "pet_handling" | "system";
   body: string;
@@ -109,13 +109,13 @@ export interface SendMessagePayload {
 
 export interface IntakeFormPayload {
   customer_id: string;
-  pet_id?: string;
+  dependent_id?: string;
   form_data: Record<string, unknown>;
 }
 
 export interface UpdateDocumentsPayload {
   customer_id: string;
-  pet_id?: string;
+  dependent_id?: string;
   document_type: string;
   file_url?: string;
   expires_at?: string;

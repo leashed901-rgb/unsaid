@@ -27,11 +27,11 @@ export async function GET(req: NextRequest) {
               i.created_at::text AS created_at,
               i.staff_id::text AS staff_id, s.display_name AS staff_name,
               i.appointment_id::text AS appointment_id, a.appointment_number,
-              i.pet_id::text AS pet_id, p.name AS pet_name
+              i.dependent_id::text AS dependent_id, p.name AS pet_name
          FROM public.crm_staff_incident_reports i
          JOIN public.crm_staff s ON s.id = i.staff_id AND s.tenant_id = i.tenant_id
          LEFT JOIN public.crm_appointments a ON a.id = i.appointment_id
-         LEFT JOIN public.crm_pets p ON p.id = i.pet_id
+         LEFT JOIN public.crm_pets p ON p.id = i.dependent_id
         WHERE ${where.join(" AND ")}
         ORDER BY i.created_at DESC
         LIMIT $${pi}`,

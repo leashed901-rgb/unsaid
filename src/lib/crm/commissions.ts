@@ -16,7 +16,7 @@
 //    is reported back as a gap so it stays visible.
 //  - Accrual is idempotent per (appointment, service, staff): completing
 //    the same appointment twice never double-pays.
-//  - The performer is the service line's groomer_id, falling back to the
+//  - The performer is the service line's staff_id, falling back to the
 //    appointment's assigned_groomer_id. Appointments with no service lines
 //    accrue one whole-appointment line on the appointment total.
 // ---------------------------------------------------------------------------
@@ -98,7 +98,7 @@ export async function accrueCommissionsForAppointment(
   if (!appt || appt.status !== "completed") return result;
 
   const serviceRows = await run(
-    `SELECT id::text AS id, service_id::text AS service_id, groomer_id::text AS groomer_id,
+    `SELECT id::text AS id, service_id::text AS service_id, staff_id::text AS staff_id,
             COALESCE(quantity, 1)::numeric AS quantity,
             COALESCE(unit_price, 0)::numeric AS unit_price,
             total::numeric AS total, status
@@ -116,7 +116,7 @@ export async function accrueCommissionsForAppointment(
     const basis = total != null && total > 0 ? total : round2(Number(s.unit_price) * Number(s.quantity));
     lines.push({
       serviceId: s.service_id,
-      performerId: s.groomer_id || appt.assigned_groomer_id,
+      performerId: s.staff_id || appt.assigned_groomer_id,
       basis,
       basisSource: total != null && total > 0 ? "service_total" : "unit_price_x_quantity",
     });

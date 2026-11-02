@@ -43,7 +43,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                 transactional_email_opt_in, transactional_sms_opt_in,
                 marketing_email_opt_in, marketing_sms_opt_in,
                 preferred_contact_method,
-                preferred_groomer_id::text AS preferred_groomer_id
+                preferred_staff_id::text AS preferred_staff_id
            FROM public.crm_customers
           WHERE id = $1::uuid AND tenant_id = $2`,
         [id, tenant],
@@ -57,13 +57,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
                 preferred_time_end::text AS preferred_time_end,
                 preferred_shampoo, preferred_cut_style, special_handling_notes,
                 preferred_payment_method,
-                preferred_groomer_id::text AS preferred_groomer_id
+                preferred_staff_id::text AS preferred_staff_id
            FROM public.crm_customer_preferences WHERE customer_id = $1::uuid`,
         [id],
       )
       const p = prefs.rows[0] || {}
 
-      const groomerId = p.preferred_groomer_id || c.preferred_groomer_id || null
+      const groomerId = p.preferred_staff_id || c.preferred_staff_id || null
       let groomerName: string | null = null
       if (groomerId) {
         const g = await client.query(

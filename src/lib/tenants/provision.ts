@@ -476,7 +476,7 @@ export async function provisionBusinessTenant(input: BusinessTenantInput): Promi
       if (!existing.rows[0]) {
         const parts = (input.ownerName || businessName).split(/\s+/).filter(Boolean)
         await client.query(
-          `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_groomer, is_active)
+          `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_service_staff, is_active)
            VALUES (gen_random_uuid(), $1::uuid, $2::uuid, $3, $4, $5, $6, $7, 'owner', false, true)`,
           [tenantId, auth.userId, input.ownerName || businessName, parts[0] || businessName, parts.slice(1).join(" ") || null, ownerEmail, input.ownerPhone],
         )

@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
   return withPg(async (c) => {
     const where = ["tenant_id = $1"]; const params: any[] = [resolveTenantId(req)]; let pi = 2;
     if (customerId && isUuid(customerId)) { where.push(`customer_id = $${pi}::uuid`); params.push(customerId); pi++; }
-    if (petId && isUuid(petId)) { where.push(`pet_id = $${pi}::uuid`); params.push(petId); pi++; }
-    const r = await c.query(`SELECT id::text, customer_id::text, pet_id::text, severity, title, body, is_active, created_at FROM public.crm_permanent_alerts WHERE ${where.join(" AND ")} ORDER BY created_at DESC`, params);
+    if (petId && isUuid(petId)) { where.push(`dependent_id = $${pi}::uuid`); params.push(petId); pi++; }
+    const r = await c.query(`SELECT id::text, customer_id::text, dependent_id::text, severity, title, body, is_active, created_at FROM public.crm_permanent_alerts WHERE ${where.join(" AND ")} ORDER BY created_at DESC`, params);
     return NextResponse.json({ alerts: r.rows, total: r.rows.length });
   }).then((r) => r ?? NextResponse.json({ error: "DB unavailable" }, { status: 503 })).catch((e) => NextResponse.json({ error: e?.message }, { status: 500 }));
 }
@@ -33,14 +33,14 @@ export async function POST(req: NextRequest) {
   const text = String(body?.body || "").trim();
   if (!title || !text) return NextResponse.json({ error: "title and body required" }, { status: 400 });
   const customerId = body?.customer_id && isUuid(String(body.customer_id)) ? String(body.customer_id) : null;
-  const petId = body?.pet_id && isUuid(String(body.pet_id)) ? String(body.pet_id) : null;
-  if (!customerId && !petId) return NextResponse.json({ error: "customer_id or pet_id required" }, { status: 400 });
+  const petId = body?.dependent_id && isUuid(String(body.dependent_id)) ? String(body.dependent_id) : null;
+  if (!customerId && !petId) return NextResponse.json({ error: "customer_id or dependent_id required" }, { status: 400 });
   const severity = SEVERITIES.has(String(body?.severity || "")) ? String(body.severity) : "warning";
   return withPg(async (c) => {
     const r = await c.query(
-      `INSERT INTO public.crm_permanent_alerts (tenant_id, customer_id, pet_id, severity, title, body)
+      `INSERT INTO public.crm_permanent_alerts (tenant_id, customer_id, dependent_id, severity, title, body)
        VALUES ($1, $2::uuid, $3::uuid, $4, $5, $6)
-       RETURNING id::text, customer_id::text, pet_id::text, severity, title, body, is_active, created_at`,
+       RETURNING id::text, customer_id::text, dependent_id::text, severity, title, body, is_active, created_at`,
       [resolveTenantId(req), customerId, petId, severity, title, text]
     );
     // Failed-insert honesty: an empty RETURNING result must never reach 201.

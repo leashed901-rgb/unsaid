@@ -485,7 +485,7 @@ export async function provisionActivation(
       if (await tableExists(client, "crm_staff")) {
         const { first, last } = splitName(displayName, email);
         const staff = await client.query(
-          `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_groomer, is_active)
+          `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_service_staff, is_active)
            VALUES (gen_random_uuid(),$1::uuid,$2::uuid,$3,$4,$5,$6,$7,'owner',false,true)
            RETURNING id::text AS id`,
           [tenantId, auth.userId, displayName, first, last, email, c.applicant_phone],
@@ -683,12 +683,12 @@ export async function provisionActivation(
           [masterTenant, auth.userId],
         );
         if (existing.rows[0]) {
-          await client.query(`UPDATE public.crm_staff SET is_active=true, is_groomer=true WHERE id=$1::uuid`, [existing.rows[0].id]);
+          await client.query(`UPDATE public.crm_staff SET is_active=true, is_service_staff=true WHERE id=$1::uuid`, [existing.rows[0].id]);
           own.crm_staff_id = existing.rows[0].id;
           own.crm_staff = "linked_existing";
         } else {
           const ins = await client.query(
-            `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_groomer, is_active)
+            `INSERT INTO public.crm_staff (id, tenant_id, user_id, display_name, first_name, last_name, email, phone, role, is_service_staff, is_active)
              VALUES (gen_random_uuid(),$1::uuid,$2::uuid,$3,$4,$5,$6,$7,'groomer',true,true)
              RETURNING id::text AS id`,
             [masterTenant, auth.userId, displayName, first, last, email, c.applicant_phone],

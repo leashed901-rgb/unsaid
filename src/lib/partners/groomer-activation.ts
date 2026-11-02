@@ -182,7 +182,7 @@ export async function activateGroomer(
           const parts = app.contact_name.split(/\s+/).filter(Boolean)
           const ins = await client
             .query(
-              `INSERT INTO public.crm_staff (id, tenant_id, display_name, first_name, last_name, email, phone, role, is_groomer, is_active)
+              `INSERT INTO public.crm_staff (id, tenant_id, display_name, first_name, last_name, email, phone, role, is_service_staff, is_active)
                VALUES (gen_random_uuid(), $1::uuid, $2, $3, $4, $5, $6, 'owner', true, true) RETURNING id::text AS id`,
               [tenantId, app.contact_name, parts[0] || app.contact_name, parts.slice(1).join(" ") || null, app.email, app.phone],
             )

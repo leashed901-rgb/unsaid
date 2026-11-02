@@ -71,7 +71,7 @@ function presentRow(row: any, signed: Map<string, string>) {
     status: row.status ?? "pending",
     storagePath: raw ? (/^https?:\/\//.test(raw) ? raw : (signed.get(raw) ?? null)) : null,
     mimeType: row.mime_type ?? null,
-    petId: row.pet_id ? String(row.pet_id) : null,
+    petId: row.dependent_id ? String(row.dependent_id) : null,
     petName: row.pet_name ?? null,
     typeName: row.document_type_name ?? null,
     uploadedAt: toIso(row.uploaded_at),
@@ -90,8 +90,8 @@ export async function GET(req: NextRequest) {
     const tenant = resolveTenantId(req);
     const where = ["d.tenant_id = $1"]; const params: any[] = [tenant]; let pi = 2;
     if (customerId) { where.push(`d.customer_id = $${pi}::uuid`); params.push(customerId); pi++; }
-    if (petId) { where.push(`d.pet_id = $${pi}::uuid`); params.push(petId); pi++; }
-    const r = await client.query(`SELECT d.*, p.name AS pet_name, dt.name AS document_type_name FROM public.crm_documents d LEFT JOIN public.crm_pets p ON p.id = d.pet_id AND p.tenant_id = d.tenant_id LEFT JOIN public.crm_document_types dt ON dt.id = d.document_type_id AND dt.tenant_id = d.tenant_id WHERE ${where.join(" AND ")} ORDER BY d.uploaded_at DESC NULLS LAST, d.created_at DESC LIMIT $${pi}`, [...params, limit]);
+    if (petId) { where.push(`d.dependent_id = $${pi}::uuid`); params.push(petId); pi++; }
+    const r = await client.query(`SELECT d.*, p.name AS pet_name, dt.name AS document_type_name FROM public.crm_documents d LEFT JOIN public.crm_pets p ON p.id = d.dependent_id AND p.tenant_id = d.tenant_id LEFT JOIN public.crm_document_types dt ON dt.id = d.document_type_id AND dt.tenant_id = d.tenant_id WHERE ${where.join(" AND ")} ORDER BY d.uploaded_at DESC NULLS LAST, d.created_at DESC LIMIT $${pi}`, [...params, limit]);
     const paths = r.rows.map((row: any) => row.storage_path).filter((p: any) => p && !/^https?:\/\//.test(p));
     const signed = await signPaths(paths);
     return NextResponse.json({ documents: r.rows.map((row: any) => presentRow(row, signed)), total: r.rows.length });
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/crm/documents — multipart upload of a real customer document.
 //   file              (required; pdf/image/office/text, <= 10 MB)
 //   customer_id       (required; crm_customers.id)
-//   pet_id            (optional; must belong to the customer)
+//   dependent_id            (optional; must belong to the customer)
 //   name              (optional; defaults to the file name)
 //   document_type_id  (optional; crm_document_types.id for this tenant)
 // The file lands in the private customer-documents bucket and the
@@ -121,10 +121,10 @@ export async function POST(req: NextRequest) {
   if (!fileAllowed(file)) return NextResponse.json({ error: "Unsupported file type. Use a PDF, image, Word/Excel document, or text file." }, { status: 415 });
 
   const customerId = String(form.get("customer_id") || "");
-  const petId = String(form.get("pet_id") || "");
+  const petId = String(form.get("dependent_id") || "");
   const documentTypeId = String(form.get("document_type_id") || "");
   if (!customerId || !UUID_RE.test(customerId)) return NextResponse.json({ error: "customer_id (uuid) required" }, { status: 400 });
-  if (petId && !UUID_RE.test(petId)) return NextResponse.json({ error: "pet_id must be a uuid" }, { status: 400 });
+  if (petId && !UUID_RE.test(petId)) return NextResponse.json({ error: "dependent_id must be a uuid" }, { status: 400 });
   if (documentTypeId && !UUID_RE.test(documentTypeId)) return NextResponse.json({ error: "document_type_id must be a uuid" }, { status: 400 });
 
   const name = String(form.get("name") || "").trim() || file.name;
@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
   const inserted = await withPg(async (client) => {
     const r = await client.query(
       `INSERT INTO public.crm_documents
-         (id, tenant_id, customer_id, pet_id, document_type_id, name, status, storage_path, mime_type, file_size_bytes, uploaded_at, metadata)
+         (id, tenant_id, customer_id, dependent_id, document_type_id, name, status, storage_path, mime_type, file_size_bytes, uploaded_at, metadata)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6, 'submitted', $7, $8, $9, now(), $10::jsonb)
        RETURNING *`,
       [docId, tenant, customerId, petId || null, documentTypeId || null, name, storagePath, file.type || null, file.size,

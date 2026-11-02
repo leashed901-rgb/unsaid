@@ -68,7 +68,7 @@ export async function PATCH(
   if (body.ends_at !== undefined) patch.ends_at = toIso(body.ends_at) ?? null
   if (body.max_total_uses !== undefined) patch.max_total_uses = toNum(body.max_total_uses) ?? null
   if (body.max_uses_per_user != null) patch.max_uses_per_user = toNum(body.max_uses_per_user) ?? 1
-  if (body.one_per_pet != null) patch.one_per_pet = !!body.one_per_pet
+  if (body.one_per_dependent != null) patch.one_per_dependent = !!body.one_per_dependent
   if (body.stackable != null) patch.stackable = !!body.stackable
   if (body.placements != null) patch.placements = (toStrArray(body.placements) ?? []) as PromoInput["placements"]
   if (body.status != null) {

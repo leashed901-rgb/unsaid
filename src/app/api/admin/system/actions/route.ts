@@ -377,7 +377,7 @@ export async function POST(req: NextRequest) {
         }
         const email = String(payload.email || "").trim();
         const role = String(payload.role || "staff");
-        const isGroomer = Boolean(payload.is_groomer ?? false);
+        const isGroomer = Boolean(payload.is_service_staff ?? false);
         const phone = payload.phone ? String(payload.phone) : null;
         const displayName = String(payload.display_name || `${firstName} ${lastName}`.trim());
         const hireDate = payload.hire_date ? String(payload.hire_date) : null;
@@ -402,7 +402,7 @@ export async function POST(req: NextRequest) {
               `UPDATE public.crm_staff
                   SET is_active = true, termination_date = NULL,
                       first_name = $2, last_name = $3, display_name = $4,
-                      role = $5, is_groomer = $6, phone = COALESCE($7, phone),
+                      role = $5, is_service_staff = $6, phone = COALESCE($7, phone),
                       updated_at = now()
                 WHERE id = $1::uuid AND tenant_id = $8`,
               [existing[0].id, firstName, lastName, displayName, role, isGroomer, phone, tenant],
@@ -415,7 +415,7 @@ export async function POST(req: NextRequest) {
         const rows = await pgQuery<{ id: string }>(
           `INSERT INTO public.crm_staff
              (id, tenant_id, display_name, first_name, last_name, email, phone, role,
-              is_groomer, is_active, hire_date, created_at, updated_at)
+              is_service_staff, is_active, hire_date, created_at, updated_at)
            VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, true, $9, now(), now())
            RETURNING id`,
           [tenant, displayName, firstName, lastName, email || null, phone, role, isGroomer, hireDate],
@@ -535,7 +535,7 @@ export async function POST(req: NextRequest) {
         const closedDaysSkipped = Number(closedRows[0]?.n ?? 0);
         const staffRows = await pgQuery<{ id: string; display_name: string }>(
           `SELECT id, display_name FROM public.crm_staff
-            WHERE tenant_id = $1 AND is_active = true AND is_groomer = true
+            WHERE tenant_id = $1 AND is_active = true AND is_service_staff = true
             LIMIT 50`,
           [tenant],
         );
@@ -615,11 +615,11 @@ export async function POST(req: NextRequest) {
         const severity = String(payload.severity || "low");
         const description = String(payload.description || "");
         const actionTaken = payload.action_taken ? String(payload.action_taken) : null;
-        const petId = payload.pet_id ? String(payload.pet_id) : null;
+        const petId = payload.dependent_id ? String(payload.dependent_id) : null;
         const appointmentId = payload.appointment_id ? String(payload.appointment_id) : null;
         const rows = await pgQuery<{ id: string }>(
           `INSERT INTO public.crm_staff_incident_reports
-             (id, tenant_id, staff_id, appointment_id, pet_id, severity, description,
+             (id, tenant_id, staff_id, appointment_id, dependent_id, severity, description,
               action_taken, created_by, created_at)
            VALUES (gen_random_uuid(), $1, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7,
                    $8::uuid, now())
