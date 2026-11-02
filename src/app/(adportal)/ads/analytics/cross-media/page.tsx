@@ -1,66 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader, TabBar, MetricCard, DataTable } from "@/components/ads/ui";
 
-const channelData = [
-  { id: "ch1", channel: "Audio Ads", reach: "28.4M", frequency: "3.2", incrementalReach: "8.1M", deDupedReach: "20.3M" },
-  { id: "ch2", channel: "Video Ads", reach: "15.6M", frequency: "2.1", incrementalReach: "5.2M", deDupedReach: "10.4M" },
-  { id: "ch3", channel: "Display", reach: "22.1M", frequency: "4.8", incrementalReach: "3.9M", deDupedReach: "18.2M" },
-  { id: "ch4", channel: "Podcast", reach: "6.8M", frequency: "1.5", incrementalReach: "4.1M", deDupedReach: "2.7M" },
-];
+const compact = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1) + "M" : n >= 1_000 ? (n / 1_000).toFixed(1) + "K" : String(Math.round(n)));
+const money = (n: number) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
-const columns = [
-  { key: "channel", label: "Channel" },
-  { key: "reach", label: "Total Reach" },
-  { key: "frequency", label: "Avg. Frequency" },
-  { key: "incrementalReach", label: "Incremental Reach" },
-  { key: "deDupedReach", label: "De-duped Reach" },
-];
-
-export default function CrossMediaPage() {
+export default function Page() {
   const [tab, setTab] = useState(0);
+  const [t, setT] = useState<{ impressions: number; clicks: number; spend: number; reach: number } | null>(null);
+  useEffect(() => {
+    fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) setT(d.totals); }).catch(() => {});
+  }, []);
+  const totals = t ?? { impressions: 0, clicks: 0, spend: 0, reach: 0 };
 
   return (
     <div className="mx-auto max-w-7xl p-6">
       <PageHeader
         title="Cross-Media Measurement"
-        description="Measure reach and frequency across channels with de-duplicated audience insights."
+        description="Reach and frequency across channels — this system is one channel; its real figures are below."
         breadcrumbs={[{ label: "Analytics", href: "/ads/analytics" }, { label: "Cross-Media" }]}
       />
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <MetricCard label="Total Reach" value="52.9M" delta="across all channels" deltaType="neutral" />
-        <MetricCard label="De-duped Reach" value="38.4M" delta="27% overlap" deltaType="neutral" />
-        <MetricCard label="Avg. Frequency" value="2.9" delta="across channels" deltaType="neutral" />
-        <MetricCard label="Incremental Reach" value="21.3M" delta="from secondary channels" deltaType="positive" />
+        <MetricCard label="Reach (this platform)" value={compact(totals.reach)} />
+        <MetricCard label="Impressions" value={compact(totals.impressions)} />
+        <MetricCard label="Clicks" value={compact(totals.clicks)} />
+        <MetricCard label="Spend" value={money(totals.spend)} />
       </div>
       <TabBar tabs={["Channel Comparison", "Overlap Analysis", "Reach Curves"]} active={tab} onChange={setTab} />
-      {tab === 0 && <DataTable columns={columns} data={channelData} />}
+      {tab === 0 && (
+        <DataTable
+          columns={[
+            { key: "name", label: "Channel", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
+            { key: "impressions", label: "Impressions" },
+            { key: "clicks", label: "Clicks" },
+            { key: "spend", label: "Spend" },
+          ]}
+          data={[{ id: "platform", name: "This platform (Ad Center)", impressions: compact(totals.impressions), clicks: compact(totals.clicks), spend: money(totals.spend) }]}
+        />
+      )}
       {tab === 1 && (
-        <div className="rounded-xl border border-neutral-100 bg-white p-6">
-          <h3 className="text-sm font-semibold text-neutral-900 mb-4">Channel Overlap</h3>
-          <div className="space-y-3">
-            {[
-              { pair: "Audio × Video", overlap: "18%", sharedReach: "5.1M" },
-              { pair: "Audio × Display", overlap: "24%", sharedReach: "6.8M" },
-              { pair: "Video × Display", overlap: "12%", sharedReach: "1.9M" },
-              { pair: "Audio × Podcast", overlap: "8%", sharedReach: "2.2M" },
-            ].map((item) => (
-              <div key={item.pair} className="flex items-center justify-between rounded-lg border border-neutral-50 px-4 py-3">
-                <span className="text-sm font-medium text-neutral-900">{item.pair}</span>
-                <div className="flex items-center gap-6 text-sm">
-                  <span className="text-neutral-500">Overlap: <span className="font-medium text-neutral-700">{item.overlap}</span></span>
-                  <span className="text-neutral-500">Shared: <span className="font-medium text-neutral-700">{item.sharedReach}</span></span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
+          <h3 className="text-sm font-semibold text-neutral-900 mb-2">Channel Overlap</h3>
+          <p>Overlap needs at least two channels. No external channel (search, social, TV, other networks) is connected to this system, so there is no second audience to de-duplicate against — the figures on the Comparison tab are this platform alone, not a cross-media total.</p>
         </div>
       )}
       {tab === 2 && (
         <div className="rounded-xl border border-neutral-100 bg-white p-6">
-          <h3 className="text-sm font-semibold text-neutral-900 mb-4">Reach Curves</h3>
-          <p className="text-sm text-neutral-500">Reach curve visualization shows marginal reach gains per dollar spent across channels. Contact your analytics team for the full interactive report.</p>
+          <h3 className="text-sm font-semibold text-neutral-900 mb-2">Reach Curves</h3>
+          <p className="text-sm text-neutral-500">Reach curves model marginal reach per dollar across channels. With a single connected channel there is no curve to draw; this platform's reach and spend are on the Comparison tab.</p>
         </div>
       )}
     </div>

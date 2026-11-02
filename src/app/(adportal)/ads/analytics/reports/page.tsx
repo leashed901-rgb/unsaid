@@ -8,9 +8,9 @@ export default function Page() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Reports</h1>
-          <p className="mt-1 text-sm text-neutral-500">Create distributable performance reports. Custom columns, breakdowns, schedule.</p>
+          <p className="mt-1 text-sm text-neutral-500">Create distributable performance reports from the real delivery data.</p>
         </div>
-                <Link
+        <Link
           href="/ads/analytics/reports/create"
           className="flex h-9 items-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
@@ -18,43 +18,13 @@ export default function Page() {
           Create Report
         </Link>
       </div>
-
-      <div className="rounded-xl border border-neutral-100 bg-white">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400">
-              <th className="px-4 py-3">Report</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Schedule</th>
-              <th className="px-4 py-3">Last run</th>
-              <th className="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-neutral-50">
-                <td className="px-4 py-3 text-sm text-neutral-700">Weekly Campaign Summary</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Scheduled</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Every Monday</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Aug 7, 2026</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Active</td>
-            </tr>
-            <tr className="border-b border-neutral-50">
-                <td className="px-4 py-3 text-sm text-neutral-700">Monthly ROAS Deep Dive</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Scheduled</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">1st of month</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Aug 1, 2026</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Active</td>
-            </tr>
-            <tr className="border-b border-neutral-50">
-                <td className="px-4 py-3 text-sm text-neutral-700">Q2 Performance Report</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">One-time</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">—</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Jul 1, 2026</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Completed</td>
-            </tr>
-
-          </tbody>
-        </table>
+      <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
+        <p>There are no saved or scheduled reports — this system doesn't keep a report library. Reports are generated on demand from the live delivery ledger:</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5">
+          <li><Link href="/ads/analytics/reports/create" className="font-medium text-neutral-900 underline">Create Report</Link> — pick a window and breakdown, download the CSV.</li>
+          <li><Link href="/ads/analytics/reports/export" className="font-medium text-neutral-900 underline">Export</Link> — a quick totals + per-campaign export.</li>
+          <li><Link href="/ads/analytics/reports/schedule" className="font-medium text-neutral-900 underline">Schedule</Link> — what scheduling would need (not available yet).</li>
+        </ul>
       </div>
     </div>
   );
