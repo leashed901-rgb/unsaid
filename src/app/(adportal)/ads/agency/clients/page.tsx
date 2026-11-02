@@ -1,44 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-const clients = [
-          { id: "1", name: "Acme Records", spend: "$12K", campaigns: "8", status: "active" },
-          { id: "2", name: "Vibe Music Group", spend: "$9K", campaigns: "5", status: "active" },
-          { id: "3", name: "SoundWave Inc.", spend: "$6K", campaigns: "3", status: "active" }
-];
+export default function Page() {
 
-export default function ClientsPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === clients.length ? new Set() : new Set(clients.map((item: any) => item.id))); };
-
+  const [acct, setAcct] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/account").then((r) => (r.ok ? r.json() : null)).then(setAcct).catch(() => {}); }, []);
+  const adv = acct?.advertiser;
   return (
     <div>
-      <PageHeader title="Clients" description="Manage agency clients and their ad accounts." actions={<Link href="/ads/agency/clients/add"><Button>Add Client</Button></Link>} />
-
-      <FilterBar searchPlaceholder="Search clients…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-          { label: "Archive", onClick: () => {}, variant: "danger" as const }
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Client", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "spend", label: "Monthly spend" },
-          { key: "campaigns", label: "Campaigns" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> }
-        ]}
-        data={clients}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Clients</h1>
+        <p className="mt-1 text-sm text-neutral-500">The client accounts this login manages.</p>
+      </div>
+      <div className="space-y-3">
+        {adv && (
+          <Link href={`/ads/agency/clients/${adv.id}`} className="block rounded-xl border border-neutral-100 bg-white p-5 hover:bg-neutral-50">
+            <p className="text-sm font-semibold text-neutral-900">{adv.display_name}</p>
+            <p className="text-xs text-neutral-500">{adv.status} · {Object.values(acct.campaigns ?? {}).reduce((a: number, n: any) => a + Number(n), 0)} campaigns</p>
+          </Link>
+        )}
+        <p className="text-xs text-neutral-400">This login manages one ad account — multi-client agency books (many advertiser accounts under one login) aren't a feature of this platform, so the client list is the account itself rather than an invented roster.</p>
+      </div>
     </div>
   );
 }

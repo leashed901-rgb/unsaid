@@ -1,52 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-export default function AgencyDashboardPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === 3 ? new Set() : new Set(["1","2","3"].map(String))); };
+export default function Page() {
 
+  const [acct, setAcct] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/account").then((r) => (r.ok ? r.json() : null)).then(setAcct).catch(() => {}); }, []);
+  const adv = acct?.advertiser;
   return (
     <div>
-      <PageHeader title="Agency Dashboard" description="Agency overview with client performance and billing summaries." />
-
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Active clients" value="12" />
-        <MetricCard label="Total spend" value="$48K" delta="+15%" deltaType="positive" />
-        <MetricCard label="Avg. ROAS" value="3.8x" />
-        <MetricCard label="Agency commission" value="$4,200" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Agency</h1>
+        <p className="mt-1 text-sm text-neutral-500">The ad account this login runs — its standing and its doors.</p>
       </div>
-
-      <FilterBar searchPlaceholder="Search…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-        { label: "Pause", onClick: () => {} },
-        { label: "Resume", onClick: () => {} },
-        { label: "Delete", onClick: () => {}, variant: "danger" as const },
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "client", label: "Client", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "spend", label: "Spend" },
-          { key: "roas", label: "ROAS" },
-          { key: "campaigns", label: "Campaigns" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> }
-        ]}
-        data={[
-            { id: "1", client: "Acme Records", spend: "$12K", roas: "4.2x", campaigns: "8", status: "active" },
-            { id: "2", client: "Vibe Music Group", spend: "$9K", roas: "3.5x", campaigns: "5", status: "active" },
-            { id: "3", client: "SoundWave Inc.", spend: "$6K", roas: "3.9x", campaigns: "3", status: "active" },
-        ]}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="max-w-2xl space-y-2 rounded-xl border border-neutral-100 bg-white p-6 text-sm">
+        {!adv ? <p className="text-neutral-500">Loading…</p> : (
+          <>
+            <div className="flex justify-between"><span className="text-neutral-500">Account</span><span className="font-medium text-neutral-900">{adv.display_name}</span></div>
+            <div className="flex justify-between"><span className="text-neutral-500">Status</span><span className="font-medium text-neutral-900">{adv.status}</span></div>
+            {Object.entries(acct.campaigns ?? {}).map(([k, n]) => (
+            <div key={k} className="flex justify-between"><span className="capitalize text-neutral-500">{k}</span><span className="font-medium text-neutral-900">{String(n)}</span></div>
+          ))}
+          </>
+        )}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link href="/ads/agency/clients" className="rounded-full bg-neutral-100 px-4 py-2 font-medium text-neutral-700 hover:bg-neutral-200">Clients</Link>
+        <Link href="/ads/agency/team" className="rounded-full bg-neutral-100 px-4 py-2 font-medium text-neutral-700 hover:bg-neutral-200">Team</Link>
+        <Link href="/ads/agency/billing" className="rounded-full bg-neutral-100 px-4 py-2 font-medium text-neutral-700 hover:bg-neutral-200">Billing</Link>
+      </div>
     </div>
   );
 }

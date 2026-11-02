@@ -1,32 +1,26 @@
 "use client";
-import { useState } from "react";
+
 import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
+import { use } from "react";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+const SKILLS = [
+  { id: "script", label: "Script Generator", href: "/ads/creatives/ai/script", desc: "Draft ad copy — headline, body and call to action — from a brief." },
+  { id: "video", label: "Video Brief", href: "/ads/creatives/ai/video", desc: "Brief a video ad: concept, script beats and copy variants." },
+  { id: "voiceover", label: "Voiceover Brief", href: "/ads/creatives/ai/voiceover", desc: "Brief a voiceover: script variants for the read." },
+  { id: "music", label: "Music Brief", href: "/ads/creatives/ai/music", desc: "Brief the music direction for a spot." },
+];
 
-export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const skill = SKILLS.find((s) => s.id === id);
   return (
     <div>
-      <PageHeader title="Details" description="Manage and configure details." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Ai", href: "/ads/src/app/ads/ai" }, { label: "Skills", href: "/ads/src/app/ads/ai/skills" }, { label: "Details" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <p className="text-xs font-medium uppercase tracking-wider text-neutral-400"><Link href="/ads/ai/skills" className="hover:underline">AI Skills</Link></p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{skill ? skill.label : "Skill not found"}</h1>
+        <p className="mt-1 text-sm text-neutral-500">{skill ? skill.desc : "That skill doesn't exist on this account — the four real skills are listed under AI Skills."}</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {skill && <Link href={skill.href} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Open the {skill.label}</Link>}
     </div>
   );
 }
