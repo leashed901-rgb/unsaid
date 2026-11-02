@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Truck, User, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Store, Truck, User, X, Instagram, Youtube, Mail,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
@@ -219,6 +219,30 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
       </header>
+
+      {/* MOBILE BOTTOM BAR — owner order 2026-11-02, the AAPawZ global
+          header's .mobilebar pattern: on mobile the primary navigation
+          lives at the bottom. Menu / Shop / Search / Bag / Account, wired
+          to the same store state as the header controls above. Rendered
+          only ≤820px (.mobilebar in globals.css). */}
+      <nav className="mobilebar" aria-label="Quick navigation">
+        <button type="button" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
+          <Menu size={20} /><span>Menu</span>
+        </button>
+        <Link href="/shop" aria-label="Shop" className={pathname.startsWith("/shop") ? "mb-active" : undefined}>
+          <Store size={20} /><span>Shop</span>
+        </Link>
+        <button type="button" aria-label="Search" onClick={() => setSearchOpen(true)}>
+          <Search size={20} /><span>Search</span>
+        </button>
+        <Link href="/cart" aria-label={`Shopping bag, ${cartCount} items`} className={pathname === "/cart" ? "mb-active" : undefined}>
+          <ShoppingBag size={20} /><span>Bag</span>
+          {cartCount > 0 && <b className="mb-badge">{cartCount}</b>}
+        </Link>
+        <button type="button" aria-label="Account" onClick={() => setAccountOpen(true)}>
+          <User size={20} /><span>Account</span>
+        </button>
+      </nav>
 
       {activeMenu && (
         <div className="mega-backdrop" onClick={() => setActiveMenu(null)}>
