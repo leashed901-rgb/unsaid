@@ -24,12 +24,18 @@ export const dynamic = "force-dynamic";
 //       carry their REAL invoice_number.
 //     - public.acct_ar_receipts — salon CRM checkout receipts, keyed by
 //       crm_customers.id.
-//     - public.ecommerce_orders — storefront orders (the channel's own
-//       order record, written by the Stripe webhook on payment), keyed
-//       by crm_customer_id and backstopped by the buyer email on the
-//       order. Without this source a web purchase never showed on the
-//       customer's profile at all (owner checkout requirement,
-//       2026-10-31).
+//     - public.erp_orders — storefront orders (the ERP twin the Stripe
+//       webhook creates on payment), keyed by crm_customer_id and
+//       backstopped by the buyer email on the order. Without this source
+//       a web purchase never showed on the customer's profile at all
+//       (owner checkout requirement, 2026-10-31).
+//     - public.ecommerce_orders — the channel's own order record,
+//       RESTRICTED to twin-less rows (erp_order_id IS NULL, or pointing
+//       at an erp_orders row that no longer exists). Verified live
+//       2026-11-01: 23 rows — 16 carry a valid ERP twin and are already
+//       counted via erp_orders above (reading both would double-count
+//       the same purchase); 7 have no valid twin (6 NULL + 1 dangling)
+//       and would otherwise vanish from the profile entirely.
 //   Identity resolution mirrors /api/customer/receipts and the sibling
 //   communications route: the CRM record is found via source_customer_id,
 //   a direct id match, ?crm_id=, or the shop customer's email. Nothing is
@@ -220,20 +226,17 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       // Store unreadable — payments/invoices above still return.
     }
 
-    // ---- 4) Storefront orders (e-commerce order records) ---------------
-    // The channel's own table (public.ecommerce_orders, written by the
-    // Stripe webhook beside the twin) — one row per web purchase.
+    // ---- 4) Storefront orders (ERP twins) ------------------------------
     try {
       const ords = await c.query(
-        `SELECT o.id::text AS id, o.order_number, o.total,
-                COALESCE(o.payment_status, o.status) AS status,
-                o.placed_at AS ts
-           FROM public.ecommerce_orders o
+        `SELECT o.id::text AS id, o.order_number, o.total, o.status,
+                o.order_date AS ts
+           FROM public.erp_orders o
           WHERE o.tenant_id = $1
             AND (o.crm_customer_id::text = ANY($2::text[])
                  OR ($3 <> '' AND lower(o.customer_email) = lower($3))
                  OR ($4 <> '' AND lower(o.customer_email) = lower($4)))
-          ORDER BY o.placed_at DESC
+          ORDER BY o.order_date DESC
           LIMIT 200`,
         [tenant, ids, shopEmail, crmEmail],
       );
@@ -254,6 +257,45 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       }
     } catch {
       // Store unreadable — payments/invoices above still return.
+    }
+
+    // ---- 5) Ecommerce orders WITHOUT an ERP twin -----------------------
+    // Twin-carrying rows are the same purchases source 4 already returns
+    // via erp_orders; only twin-less rows are added here (see header).
+    try {
+      const eco = await c.query(
+        `SELECT e.id::text AS id, e.order_number, e.total, e.status,
+                e.placed_at AS ts
+           FROM public.ecommerce_orders e
+          WHERE e.tenant_id = $1
+            AND (e.erp_order_id IS NULL
+                 OR NOT EXISTS (SELECT 1 FROM public.erp_orders o
+                                 WHERE o.id = e.erp_order_id
+                                   AND o.tenant_id = e.tenant_id))
+            AND (e.crm_customer_id::text = ANY($2::text[])
+                 OR ($3 <> '' AND lower(e.customer_email) = lower($3))
+                 OR ($4 <> '' AND lower(e.customer_email) = lower($4)))
+          ORDER BY e.placed_at DESC
+          LIMIT 200`,
+        [tenant, ids, shopEmail, crmEmail],
+      );
+      for (const r of eco.rows as any[]) {
+        rows.push({
+          id: `eco-${r.id}`,
+          kind: "order",
+          type: "Order",
+          description: r.order_number ? `Web order ${r.order_number}` : "Web order",
+          amount: Number(r.total) || 0,
+          status: String(r.status || ""),
+          method: null,
+          invoiceNumber: null,
+          reference: r.order_number || null,
+          petName: null,
+          timestamp: r.ts ? new Date(r.ts).toISOString() : new Date(0).toISOString(),
+        });
+      }
+    } catch {
+      // Store unreadable — the other stores above still return.
     }
 
     rows.sort((a, b) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0));

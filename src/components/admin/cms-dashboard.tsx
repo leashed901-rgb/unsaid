@@ -53,7 +53,6 @@ const CMS_SECTIONS = [
   { label: "Fallback Pages & Error Handling", desc: "404/500 config, error page templates, redirect rules", href: "/admin/website/cms/fallback-pages", icon: Shield, color: "var(--primary)" },
   { label: "URL Redirects", desc: "301/302/307/308 redirects, active management", href: "/admin/website/cms/redirects", icon: ArrowRight, color: "var(--primary)" },
   { label: "Integrations & API Keys", desc: "Webhook gateways, API key management, provider config", href: "/admin/website/cms/integrations", icon: Settings, color: "var(--primary)" },
-  { label: "Website Settings", desc: "Brand, SEO defaults, GTM, CSP, maintenance mode", href: "/admin/website/cms/settings", icon: Settings, color: "var(--primary)" },
 ];
 
 export function CmsDashboard() {

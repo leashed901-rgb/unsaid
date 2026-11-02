@@ -304,7 +304,6 @@ export const ADMIN_NAV_TREE: AdminNavSection[] = [
       { group: "CMS — System", label: "Fallback Pages & Error Handling", href: "/admin/website/cms/fallback-pages", tip: "404/500 config, error page templates, redirect rules." },
       { group: "CMS — System", label: "URL Redirects", href: "/admin/website/cms/redirects", tip: "301/302/307/308 redirects, active management." },
       { group: "CMS — System", label: "Integrations & API Keys", href: "/admin/website/cms/integrations", tip: "Webhook gateways, API key management, provider config." },
-      { group: "CMS — System", label: "CMS Website Settings", href: "/admin/website/cms/settings", tip: "Brand, SEO defaults, GTM, CSP, maintenance mode." },
     ],
   },
   {
