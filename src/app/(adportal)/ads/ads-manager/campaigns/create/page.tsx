@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageHeader, Button, FormField, EstimatePanel } from "@/components/ads/ui";
 
 const STEPS = [
@@ -13,7 +14,11 @@ const STEPS = [
   "Review & Launch",
 ];
 
+type Placement = { key: string; name: string };
+type LibraryCreative = { id: string; name: string; asset_url: string; click_url: string; cta: string | null };
+
 export default function CreateCampaignPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [method, setMethod] = useState("guided");
   const [objective, setObjective] = useState("");
@@ -28,6 +33,68 @@ export default function CreateCampaignPage() {
   const [selectedCreative, setSelectedCreative] = useState("");
   const [cta, setCta] = useState("Learn More");
   const [destinationUrl, setDestinationUrl] = useState("");
+  const [placements, setPlacements] = useState<Placement[]>([]);
+  const [pickedPlacements, setPickedPlacements] = useState<Set<string>>(new Set());
+  const [library, setLibrary] = useState<LibraryCreative[]>([]);
+  const [estimate, setEstimate] = useState<{ impressions: string; clicks: string; cpm: string; likelihood?: number }>({ impressions: "—", clicks: "—", cpm: "—" });
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/ads/placements").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.placements) setPlacements(d.placements); }).catch(() => {});
+    fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.creatives) setLibrary(d.creatives); }).catch(() => {});
+  }, []);
+
+  const budgetNum = Number(budget || 0);
+  useEffect(() => {
+    if (!(budgetNum > 0) || pickedPlacements.size === 0) return;
+    const days = budgetPeriod === "daily" ? 1 : budgetPeriod === "weekly" ? 7 : 30;
+    const t = setTimeout(() => {
+      fetch("/api/ads/estimates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget: budgetPeriod === "daily" ? budgetNum : budgetNum, days, placement_keys: [...pickedPlacements] }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const e = d?.estimate; if (!e) return;
+          const fmt = (n: number) => (n >= 1_000_000 ? (n / 1_000_000).toFixed(1) + "M" : n >= 1_000 ? (n / 1_000).toFixed(1) + "K" : String(Math.round(n)));
+          const lik = e.delivery_likelihood != null ? (Number(e.delivery_likelihood) <= 1 ? Math.round(Number(e.delivery_likelihood) * 100) : Math.round(Number(e.delivery_likelihood))) : undefined;
+          setEstimate({ impressions: `${fmt(Number(e.impressions?.low ?? 0))} – ${fmt(Number(e.impressions?.high ?? 0))}`, clicks: fmt(Number(e.clicks ?? 0)), cpm: "$" + (Number(e.avg_cpm_cents ?? 0) / 100).toFixed(2), likelihood: lik });
+        })
+        .catch(() => {});
+    }, 400);
+    return () => clearTimeout(t);
+  }, [budgetNum, budgetPeriod, pickedPlacements]);
+
+  const togglePlacement = (key: string) => {
+    const n = new Set(pickedPlacements);
+    if (n.has(key)) n.delete(key); else n.add(key);
+    setPickedPlacements(n);
+  };
+
+  const submit = (launch: boolean) => {
+    setNote("");
+    if (!campaignName.trim()) { setNote("Give the campaign a name first (step 3)."); setStep(2); return; }
+    setSubmitting(true);
+    const cents = Math.round(budgetNum * 100);
+    const body: Record<string, unknown> = {
+      name: campaignName.trim(),
+      special_category: specialCategory === "none" ? null : specialCategory === "social" ? "social_issues" : specialCategory,
+      placements: [...pickedPlacements],
+    };
+    if (budgetPeriod === "daily") body.daily_budget_cents = cents;
+    else if (budgetPeriod === "weekly") { body.lifetime_budget_cents = cents; body.ends_at = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(); }
+    else body.lifetime_budget_cents = cents;
+    const picked = library.find((c) => c.id === selectedCreative);
+    if (picked?.asset_url) {
+      body.creatives = [{ name: picked.name, asset_url: picked.asset_url, click_url: destinationUrl.trim() || picked.click_url, cta }];
+    }
+    fetch("/api/ads/campaigns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "create_failed"); return d; })
+      .then(async (d) => {
+        const cid = d.campaign_id;
+        if (launch && cid) await fetch(`/api/ads/campaigns/${cid}/launch`, { method: "POST" }).catch(() => {});
+        router.push(cid ? `/ads/campaigns/${cid}` : "/ads/ads-manager/campaigns");
+      })
+      .catch((e) => { setNote("Couldn't create the campaign: " + String(e?.message || "unknown error")); setSubmitting(false); });
+  };
 
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -211,11 +278,11 @@ export default function CreateCampaignPage() {
             </div>
             <EstimatePanel
               estimates={[
-                { label: "Estimated Impressions", value: "640K – 850K" },
-                { label: "Estimated Clicks", value: "18K – 25K" },
-                { label: "Estimated CPM", value: "$7.50 – $9.80" },
+                { label: "Estimated Impressions", value: estimate.impressions },
+                { label: "Estimated Clicks", value: estimate.clicks },
+                { label: "Estimated CPM", value: estimate.cpm },
               ]}
-              deliveryLikelihood={87}
+              deliveryLikelihood={estimate.likelihood}
             />
           </div>
         )}
@@ -226,10 +293,11 @@ export default function CreateCampaignPage() {
             <h2 className="text-lg font-semibold text-neutral-900">Ad Group Setup</h2>
             <FormField label="Placements" description="Choose where your ads will appear">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {["Home Feed", "Search Results", "Artist Page", "Playlist", "Podcast", "Radio", "Video", "Stories"].map((p) => (
-                  <label key={p} className="flex items-center gap-2 rounded-lg border border-neutral-100 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
-                    <input type="checkbox" defaultChecked={["Home Feed", "Search Results"].includes(p)} className="h-4 w-4 rounded border-neutral-300" />
-                    {p}
+                {placements.length === 0 && <p className="text-sm text-neutral-500">Loading placements… (none picked = automatic)</p>}
+                {placements.map((pl) => (
+                  <label key={pl.key} className="flex items-center gap-2 rounded-lg border border-neutral-100 px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50">
+                    <input type="checkbox" checked={pickedPlacements.has(pl.key)} onChange={() => togglePlacement(pl.key)} className="h-4 w-4 rounded border-neutral-300" />
+                    {pl.name}
                   </label>
                 ))}
               </div>
@@ -284,9 +352,7 @@ export default function CreateCampaignPage() {
               <div className="flex items-start gap-3">
                 <select value={selectedCreative} onChange={(e) => setSelectedCreative(e.target.value)} className="flex-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-700 focus:border-neutral-400 focus:outline-none">
                   <option value="">Select an existing creative…</option>
-                  <option value="audio-1">Summer Anthem — Audio Ad</option>
-                  <option value="video-1">Brand Story — Video Ad</option>
-                  <option value="display-1">New Release — Display Ad</option>
+                  {library.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
                 </select>
                 <Button variant="secondary" onClick={() => {}}>+ Create New</Button>
               </div>
@@ -313,6 +379,8 @@ export default function CreateCampaignPage() {
           </div>
         )}
 
+        {note && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{note}</div>}
+
         {/* Step 7: Review & Launch */}
         {step === 6 && (
           <div className="space-y-5">
@@ -333,9 +401,9 @@ export default function CreateCampaignPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-4">
-              <Button variant="secondary" onClick={() => {}}>Save as Draft</Button>
-              <Button variant="secondary" onClick={() => {}}>Submit Action Request</Button>
-              <Button onClick={() => {}}>Launch Campaign</Button>
+              <Button variant="secondary" onClick={() => submit(false)} disabled={submitting}>Save as Draft</Button>
+              <Button variant="secondary" onClick={() => submit(true)} disabled={submitting}>Submit Action Request</Button>
+              <Button onClick={() => submit(true)} disabled={submitting}>Launch Campaign</Button>
             </div>
           </div>
         )}
@@ -351,7 +419,7 @@ export default function CreateCampaignPage() {
             Continue
           </Button>
         ) : (
-          <Button onClick={() => window.location.href = "/ads/ads-manager/campaigns"}>
+          <Button onClick={() => submit(true)} disabled={submitting}>
             Done
           </Button>
         )}
