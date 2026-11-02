@@ -204,8 +204,8 @@
 .product-scroll-arrow:hover{background:#29242f;color:#fff}
 .product-scroll-arrow:active{transform:translateY(-50%) scale(.94)}
 .product-scroll-arrow:focus-visible{outline:2px solid #8c74bd;outline-offset:2px}
-/* Normalize product image background to the brand's standard card surface. */
-.product-image-wrap{background:#f6f3f7 !important}
+/* Product image background matches the shop grid (#f2f0f3). */
+.product-image-wrap{background:#f2f0f3 !important}
 @media(max-width:900px){.product-row .product-grid.product-grid--scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;scroll-snap-type:none;gap:28px 15px}.product-row .product-grid.product-grid--scroll .product-card{width:auto}.product-scroll-arrow{display:none}}
 @media(max-width:560px){.product-row .product-grid.product-grid--scroll{grid-template-columns:1fr;gap:24px}}
 

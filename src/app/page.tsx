@@ -67,30 +67,40 @@ async function withPrices(
   sb: ReturnType<typeof createServerClient>,
   rows: FeaturedRow[],
 ): Promise<CatalogProduct[]> {
-  const min = new Map<string, number>();
+  // Fetch variants to get min price + real sizes + colors (same shape as
+  // the shop page's fetchMinPricesBatch, so the quick-add modal gets real
+  // selectable sizes/colors, not empty arrays).
+  const pricing = new Map<string, { minPrice: number | null; variantCount: number; sizes: string[]; colors: string[] }>();
   for (let i = 0; i < rows.length; i += 100) {
     const chunk = rows.slice(i, i + 100);
     const { data } = await sb
       .from("supplier_catalog_variants")
-      .select("supplier_catalog_product_id, price_snapshot")
-      .in("supplier_catalog_product_id", chunk.map((r) => r.id))
-      .not("price_snapshot", "is", null);
+      .select("supplier_catalog_product_id, price_snapshot, size, color")
+      .in("supplier_catalog_product_id", chunk.map((r) => r.id));
     for (const v of data ?? []) {
+      const pid = v.supplier_catalog_product_id as string;
+      if (!pricing.has(pid)) pricing.set(pid, { minPrice: null, variantCount: 0, sizes: [], colors: [] });
+      const entry = pricing.get(pid)!;
+      entry.variantCount++;
       const price = Number(v.price_snapshot);
-      if (!Number.isFinite(price) || price <= 0) continue;
-      const key = v.supplier_catalog_product_id as string;
-      const cur = min.get(key);
-      if (cur === undefined || price < cur) min.set(key, price);
+      if (Number.isFinite(price) && price > 0 && (entry.minPrice === null || price < entry.minPrice)) {
+        entry.minPrice = price;
+      }
+      if (v.size && !entry.sizes.includes(v.size)) entry.sizes.push(v.size);
+      if (v.color && !entry.colors.includes(v.color)) entry.colors.push(v.color);
     }
   }
   // Include ALL rows — products without a price get minPrice: null
   // (CatalogCard renders "—" for null prices). This ensures the grid
   // shows 1 per category even before retail pricing is set.
-  return rows.map((r) => ({
-    id: r.id, name: r.name, brand: r.brand_name, image: r.image_url,
-    images: null, variantCount: r.variant_count ?? 0,
-    minPrice: min.get(r.id) ?? null, sizes: [], colors: [],
-  }));
+  return rows.map((r) => {
+    const p = pricing.get(r.id);
+    return {
+      id: r.id, name: r.name, brand: r.brand_name, image: r.image_url,
+      images: null, variantCount: p?.variantCount ?? r.variant_count ?? 0,
+      minPrice: p?.minPrice ?? null, sizes: p?.sizes ?? [], colors: p?.colors ?? [],
+    };
+  });
 }
 
 // ── Featured-product category allowlist ──────────────────────────
