@@ -1,53 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const fmtN = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
 
-export default function AnalyticsOverviewPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === 3 ? new Set() : new Set(["1","2","3"].map(String))); };
+export default function Page() {
 
+  const [ana, setAna] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then(setAna).catch(() => {}); }, []);
+  const t = ana?.totals;
+  const rows: any[] = ana?.byCampaign ?? [];
   return (
     <div>
-      <PageHeader title="Analytics Overview" description="High-level performance across all campaigns and ad groups." />
-
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Spend" value="$3,680" delta="+12%" deltaType="positive" />
-        <MetricCard label="Impressions" value="142K" delta="+8%" deltaType="positive" />
-        <MetricCard label="Clicks" value="1,760" delta="+5%" deltaType="positive" />
-        <MetricCard label="Conversions" value="124" delta="+18%" deltaType="positive" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Analytics</h1>
+        <p className="mt-1 text-sm text-neutral-500">The last 30 days of delivery — the same ledger the Analytics section reads.</p>
       </div>
-
-      <FilterBar searchPlaceholder="Search…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-        { label: "Pause", onClick: () => {} },
-        { label: "Resume", onClick: () => {} },
-        { label: "Delete", onClick: () => {}, variant: "danger" as const },
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Campaign", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
-          { key: "impressions", label: "Impressions" },
-          { key: "clicks", label: "Clicks" },
-          { key: "ctr", label: "CTR" },
-          { key: "cpa", label: "CPA" }
-        ]}
-        data={[
-            { id: "1", name: "Summer Launch 2026", status: "active", impressions: "68K", clicks: "890", ctr: "1.31%", cpa: "$2.75" },
-            { id: "2", name: "Brand Awareness Push", status: "active", impressions: "42K", clicks: "520", ctr: "1.24%", cpa: "$1.71" },
-            { id: "3", name: "Catalog Carousel Test", status: "paused", impressions: "32K", clicks: "350", ctr: "1.09%", cpa: "$3.40" },
-        ]}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+        <MetricCard label="Spend" value={t ? money(t.spend) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Impressions" value={t ? fmtN(t.impressions) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Clicks" value={t ? fmtN(t.clicks) : "—"} delta="last 30 days" deltaType="neutral" />
+        <MetricCard label="Leads" value={t ? fmtN(t.leads ?? 0) : "—"} delta="captured leads" deltaType="neutral" />
+      </div>
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead><tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400"><th className="px-4 py-3">Campaign</th><th className="px-4 py-3">Impressions</th><th className="px-4 py-3">Clicks</th><th className="px-4 py-3">Spend</th><th className="px-4 py-3">Leads</th></tr></thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/campaigns/${c.id}`} className="font-medium text-neutral-900 hover:underline">{c.name}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{fmtN(c.impressions)}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{fmtN(c.clicks)}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{money(c.spend)}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{fmtN(c.leads ?? 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

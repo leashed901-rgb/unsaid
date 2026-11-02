@@ -1,50 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-const audiences = [
-          { id: "1", name: "Broad US 18-55", type: "Demographic", size: "~42M", status: "active", updated: "Aug 10, 2026" },
-          { id: "2", name: "Custom — Past Purchasers", type: "Custom", size: "~12K", status: "active", updated: "Aug 8, 2026" },
-          { id: "3", name: "Lookalike — Purchasers 1%", type: "Lookalike", size: "~2.1M", status: "active", updated: "Aug 5, 2026" },
-          { id: "4", name: "Artist Affinity — EDM", type: "Artist Affinity", size: "~890K", status: "active", updated: "Aug 1, 2026" }
-];
-
-export default function AudiencesPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === audiences.length ? new Set() : new Set(audiences.map((item: any) => item.id))); };
-
+export default function Page() {
+  const [auds, setAuds] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/ads/audiences").then((r) => (r.ok ? r.json() : { audiences: [] })).then((d) => setAuds(d.audiences ?? [])).catch(() => {}); }, []);
   return (
     <div>
-      <PageHeader title="Audiences" description="Create and manage reusable audiences — custom, lookalike, artist affinity, demographics." actions={<Link href="/ads/assets/audiences/create"><Button>Create Audience</Button></Link>} />
-
-      <FilterBar searchPlaceholder="Search audiences…" onSearch={setSearch} filters={[
-          { label: "Type", options: ["Custom", "Lookalike", "Demographic", "Artist Affinity", "Music Behavior", "Exclusion"] }
-      ]} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-          { label: "Create lookalike", onClick: () => {} },
-          { label: "Export", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" as const }
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Audience", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "type", label: "Type" },
-          { key: "size", label: "Size" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
-          { key: "updated", label: "Updated" }
-        ]}
-        data={audiences}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Audience Assets</h1>
+        <p className="mt-1 text-sm text-neutral-500">Your saved audiences — the same records as the Audiences section, kept here with your other assets.</p>
+      </div>
+      <div className="space-y-3">
+        {auds.length === 0 && <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">No audiences yet. <Link href="/ads/assets/audiences/create" className="font-medium text-neutral-900 underline">Create one</Link>.</div>}
+        {auds.map((a) => (
+          <div key={a.id} className="rounded-xl border border-neutral-100 bg-white p-5">
+            <Link href={`/ads/assets/audiences/${a.id}`} className="text-sm font-semibold text-neutral-900 hover:underline">{a.name}</Link>
+            <p className="mt-1 text-sm text-neutral-600">{[a.targeting?.locations?.join(", "), a.targeting?.languages?.join(", "), a.targeting?.age_range, a.targeting?.gender, a.targeting?.devices?.join(", ")].filter(Boolean).join(" · ") || "No facets set"}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

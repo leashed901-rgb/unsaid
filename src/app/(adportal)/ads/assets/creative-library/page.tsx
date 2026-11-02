@@ -1,50 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-const assets = [
-          { id: "1", name: "Summer Audio 30s", type: "Audio", status: "active", tags: "summer, launch", updated: "Aug 10, 2026" },
-          { id: "2", name: "Brand Companion 1200x628", type: "Image", status: "active", tags: "brand, banner", updated: "Aug 8, 2026" },
-          { id: "3", name: "Holiday Promo Video", type: "Video", status: "draft", tags: "holiday, q4", updated: "Jul 30, 2026" }
-];
-
-export default function CreativeLibraryPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === assets.length ? new Set() : new Set(assets.map((item: any) => item.id))); };
-
+export default function Page() {
+  const [rows, setRows] = useState<any[]>([]);
+  useEffect(() => { fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] })).then((d) => setRows(d.creatives ?? [])).catch(() => {}); }, []);
   return (
     <div>
-      <PageHeader title="Creative Library" description="Store, search, tag, and version all your creative assets." actions={<Link href="/ads/assets/creative-studio"><Button>Create Asset</Button></Link>} />
-
-      <FilterBar searchPlaceholder="Search assets…" onSearch={setSearch} filters={[
-          { label: "Type", options: ["Audio", "Image", "Video"] },
-          { label: "Status", options: ["Active", "Draft", "Archived"] }
-      ]} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-          { label: "Tag", onClick: () => {} },
-          { label: "Archive", onClick: () => {} },
-          { label: "Delete", onClick: () => {}, variant: "danger" as const }
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Asset", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "type", label: "Type" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> },
-          { key: "tags", label: "Tags" },
-          { key: "updated", label: "Updated" }
-        ]}
-        data={assets}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Creative Library</h1>
+        <p className="mt-1 text-sm text-neutral-500">Every creative on this account — the same library as the Creatives section.</p>
+      </div>
+      <div className="rounded-xl border border-neutral-100 bg-white">
+        <table className="w-full">
+          <thead><tr className="border-b border-neutral-100 text-left text-xs font-medium uppercase tracking-wider text-neutral-400"><th className="px-4 py-3">Creative</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Campaign</th><th className="px-4 py-3">Status</th></tr></thead>
+          <tbody>
+            {rows.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-sm text-neutral-500">No creatives yet.</td></tr>}
+            {rows.map((c) => (
+              <tr key={c.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/assets/creative-library/${c.id}`} className="font-medium text-neutral-900 hover:underline">{c.name}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.type ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.campaign_name ?? "—"}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{c.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,35 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { use, useEffect, useState } from "react";
 
-export default function AssetDetailPage() {
-  const [tab, setTab] = useState(0);
-
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const [c, setC] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : { creatives: [] })).then((d) => setC((d.creatives ?? []).find((x: any) => String(x.id) === String(id)) ?? null)).catch(() => {}); }, [id]);
   return (
     <div>
-      <PageHeader title="Asset Detail" description="View asset details, versions, and usage." />
-      <TabBar tabs={["Overview", "Versions", "Tags", "Usage"]} active={tab} onChange={setTab} />
-      {tab === 0 && (
-        <div className="space-y-4">
-          <div className="rounded-xl border border-neutral-100 bg-white p-6">
-            <div className="flex h-48 items-center justify-center text-sm text-neutral-400">Asset preview</div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <MetricCard label="Used in campaigns" value="3" />
-            <MetricCard label="Performance score" value="8.2/10" />
-          </div>
+      <div className="mb-6">
+        <p className="text-xs font-medium uppercase tracking-wider text-neutral-400"><Link href="/ads/assets/creative-library" className="hover:underline">Creative Library</Link></p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{c ? c.name : "Loading…"}</h1>
+      </div>
+      {c && (
+        <div className="max-w-2xl space-y-2 rounded-xl border border-neutral-100 bg-white p-6 text-sm">
+          <div className="flex justify-between"><span className="text-neutral-500">Status</span><span className="font-medium text-neutral-900">{c.status}</span></div>
+          <div className="flex justify-between"><span className="text-neutral-500">Campaign</span><span className="font-medium text-neutral-900">{c.campaign_name ?? "—"}</span></div>
+          <div className="flex justify-between"><span className="text-neutral-500">Headline</span><span className="font-medium text-neutral-900">{c.headline ?? "—"}</span></div>
+          <div className="flex justify-between"><span className="text-neutral-500">Destination</span><span className="font-medium text-neutral-900">{c.click_url ?? "—"}</span></div>
+          <p className="pt-3"><Link href={`/ads/creatives/library/${c.id}`} className="font-medium text-neutral-900 underline">Edit in the Creatives section</Link></p>
         </div>
-      )},
-      {tab === 1 && (
-        <div className="rounded-xl border border-neutral-100 bg-white p-6"><p className="text-sm text-neutral-500">Versions content</p></div>
-      )},
-      {tab === 2 && (
-        <div className="rounded-xl border border-neutral-100 bg-white p-6"><p className="text-sm text-neutral-500">Tags content</p></div>
-      )},
-      {tab === 3 && (
-        <div className="rounded-xl border border-neutral-100 bg-white p-6"><p className="text-sm text-neutral-500">Usage content</p></div>
       )}
     </div>
   );
