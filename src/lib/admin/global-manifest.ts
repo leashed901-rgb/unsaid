@@ -1,10 +1,14 @@
 /**
  * Global Shell manifest — copied EXACTLY from the owner's Global
- * Shell mockup (~/workspace/user/files/Global_Shell__2.html): the
- * MANIFEST (pillar → group → route), RAIL_ORDER, CREATE_CATEGORIES,
- * and the Navigation Hub pillar metadata. Do not invent or drop
- * entries here; this data IS the spec for the global shell chrome
- * (src/components/admin/GlobalShell.tsx).
+ * Shell mockups: the MANIFEST (pillar → group → route), RAIL_ORDER,
+ * CREATE_CATEGORIES, and the Navigation Hub pillar metadata. Base
+ * file: Global_Shell__2.html; the revamp GLONALSHELLREVAMP2.html
+ * ("Finance Refined") governs where it differs — the Finance and
+ * Marketing groupings below, and the per-group icon/iconBg data,
+ * are its. (The revamp's demo-only `active: true` on Invoices is
+ * initial render state in the mock, not data, and is not carried.)
+ * Do not invent or drop entries here; this data IS the spec for
+ * the global shell chrome (src/components/admin/GlobalShell.tsx).
  */
 
 export type DomainKey =
@@ -32,6 +36,11 @@ export interface ManifestRoute {
 
 export interface ManifestGroup {
   group: string;
+  /** Material Symbols icon name + Tailwind bg class, as data from
+      the revamp mock — only the Finance groups specify them; every
+      other group renders the mock's default (folder on bg-gray-500). */
+  icon?: string;
+  iconBg?: string;
   routes: ManifestRoute[];
 }
 
@@ -470,24 +479,13 @@ export const MANIFEST: Record<DomainKey, ManifestDomain> = {
     },
     "groups": [
       {
-        "group": "Finance Overview",
+        "group": "Accounting",
+        "icon": "play_arrow",
+        "iconBg": "bg-blue-900",
         "routes": [
           {
             "route": "/admin/accounting",
-            "label": "Overview",
-            "type": "Overview",
-            "state": "works",
-            "comp": "PageHeader + KpiTiles",
-            "overview": true
-          }
-        ]
-      },
-      {
-        "group": "General Ledger",
-        "routes": [
-          {
-            "route": "/admin/accounting/books/accounts",
-            "label": "Chart of Accounts",
+            "label": "Chart of accounts",
             "type": "List",
             "state": "partial",
             "comp": "_shared.tsx"
@@ -509,11 +507,69 @@ export const MANIFEST: Record<DomainKey, ManifestDomain> = {
         ]
       },
       {
-        "group": "Accounts Payable",
+        "group": "Business Tax",
+        "icon": "description",
+        "iconBg": "bg-qb-maroon",
+        "routes": [
+          {
+            "route": "/admin/taxes/overview",
+            "label": "Overview",
+            "type": "Overview",
+            "state": "partial",
+            "comp": "TaxesView.tsx"
+          },
+          {
+            "route": "/admin/taxes/summary",
+            "label": "Tax summary",
+            "type": "List",
+            "state": "partial",
+            "comp": "TaxesView.tsx"
+          },
+          {
+            "route": "/admin/taxes/year-end",
+            "label": "Year-end filing",
+            "type": "List",
+            "state": "partial",
+            "comp": "TaxesView.tsx"
+          }
+        ]
+      },
+      {
+        "group": "Expenses & Bills",
+        "icon": "receipt",
+        "iconBg": "bg-qb-green",
         "routes": [
           {
             "route": "/admin/bills",
-            "label": "Vendor Bills",
+            "label": "Overview",
+            "type": "Overview",
+            "state": "works",
+            "comp": "BillsView.tsx"
+          },
+          {
+            "route": "/admin/bills/transactions",
+            "label": "Expense transactions",
+            "type": "List",
+            "state": "partial",
+            "comp": "BillsView.tsx"
+          },
+          {
+            "route": "/admin/bills/vendors",
+            "label": "Vendors",
+            "type": "List",
+            "state": "partial",
+            "comp": "BillsView.tsx"
+          },
+          {
+            "route": "/admin/bills/bills",
+            "label": "Bills",
+            "type": "List",
+            "state": "partial",
+            "comp": "BillsView.tsx"
+          },
+          {
+            "route": "/admin/bills/payments",
+            "label": "Bill payments",
             "type": "List",
             "state": "partial",
             "comp": "BillsView.tsx"
@@ -521,97 +577,72 @@ export const MANIFEST: Record<DomainKey, ManifestDomain> = {
         ]
       },
       {
-        "group": "Accounts Receivable",
+        "group": "Sales & Get Paid",
+        "icon": "attach_money",
+        "iconBg": "bg-qb-teal",
         "routes": [
+          {
+            "route": "/admin/invoices/overview",
+            "label": "Overview",
+            "type": "Overview",
+            "state": "works",
+            "comp": "InvoicesView.tsx"
+          },
+          {
+            "route": "/admin/invoices/transactions",
+            "label": "Sales transactions",
+            "type": "List",
+            "state": "partial",
+            "comp": "InvoicesView.tsx"
+          },
           {
             "route": "/admin/invoices",
             "label": "Invoices",
             "type": "List",
             "state": "partial",
-            "comp": "InvoicesView + FilterSelect"
+            "comp": "InvoicesView.tsx"
+          },
+          {
+            "route": "/admin/payments/links",
+            "label": "Payment links",
+            "type": "List",
+            "state": "partial",
+            "comp": "PaymentsView.tsx"
+          },
+          {
+            "route": "/admin/products",
+            "label": "Products & services",
+            "type": "List",
+            "state": "partial",
+            "comp": "ProductsView.tsx"
           }
         ]
       },
       {
-        "group": "Tax & Compliance",
+        "group": "Customer Hub",
+        "icon": "groups",
+        "iconBg": "bg-qb-navy",
         "routes": [
           {
-            "route": "/admin/taxes",
-            "label": "Taxes",
-            "type": "List",
-            "state": "partial",
-            "comp": "TaxesView.tsx"
+            "route": "/admin/customers/overview",
+            "label": "Overview",
+            "type": "Overview",
+            "state": "works",
+            "comp": "CustomersView.tsx"
           },
           {
-            "route": "/admin/payroll",
-            "label": "Payroll",
+            "route": "/admin/customers",
+            "label": "Customers",
             "type": "List",
             "state": "partial",
-            "comp": "PayrollView.tsx (5 dead)"
-          }
-        ]
-      },
-      {
-        "group": "Payments & Banking",
-        "routes": [
-          {
-            "route": "/admin/payments",
-            "label": "Payments",
-            "type": "List",
-            "state": "partial",
-            "comp": "PaymentsView + FailedPaymentsList"
+            "comp": "CustomersView.tsx"
           },
           {
-            "route": "/admin/banking",
-            "label": "Banking",
+            "route": "/admin/estimates",
+            "label": "Estimates",
             "type": "List",
             "state": "partial",
-            "comp": "BankingView.tsx"
-          },
-          {
-            "route": "/admin/refunds",
-            "label": "Refunds",
-            "type": "List",
-            "state": "partial",
-            "comp": "RefundsView.tsx"
-          },
-          {
-            "route": "/admin/deposits",
-            "label": "Deposits",
-            "type": "List",
-            "state": "partial",
-            "comp": "DepositsView.tsx"
-          }
-        ]
-      },
-      {
-        "group": "Books & Reports",
-        "routes": [
-          {
-            "route": "/admin/books",
-            "label": "Books",
-            "type": "List",
-            "state": "partial",
-            "comp": "BooksView.tsx"
-          },
-          {
-            "route": "/admin/reports",
-            "label": "Reports",
-            "type": "List",
-            "state": "partial",
-            "comp": "ReportsView.tsx"
-          }
-        ]
-      },
-      {
-        "group": "Configuration",
-        "routes": [
-          {
-            "route": "/admin/financial-settings",
-            "label": "Financial settings",
-            "type": "Settings",
-            "state": "partial",
-            "comp": "FinancialSettingsView.tsx"
+            "comp": "EstimatesView.tsx"
           }
         ]
       }
@@ -656,25 +687,6 @@ export const MANIFEST: Record<DomainKey, ManifestDomain> = {
             "type": "List",
             "state": "partial",
             "comp": "WebsiteItemManager"
-          }
-        ]
-      },
-      {
-        "group": "CMS Pages & Editorial",
-        "routes": [
-          {
-            "route": "/admin/website/cms",
-            "label": "CMS pages",
-            "type": "List",
-            "state": "partial",
-            "comp": "cms-dashboard.tsx"
-          },
-          {
-            "route": "/admin/website/content",
-            "label": "Content blocks",
-            "type": "List",
-            "state": "partial",
-            "comp": "ContentForms.tsx"
           }
         ]
       },

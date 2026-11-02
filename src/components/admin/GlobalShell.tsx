@@ -6,7 +6,11 @@
  * IS the spec: 52px topbar + 44px tabstrip, 72px main rail with the
  * bottom pin bar, 260px side rail, the Enterprise Navigation Hub
  * flyout, and the Universal Create flyout — all driven by the exact
- * manifest data in @/lib/admin/global-manifest.
+ * manifest data in @/lib/admin/global-manifest. The side rail follows
+ * the owner's revamp (GLONALSHELLREVAMP2.html, "Finance Refined",
+ * 2026-11-02): QuickBooks-style border-separated group sections with
+ * colored circular icon badges, an "All Apps" header row for Finance,
+ * and no route filter.
  *
  * The shell does NOT bend to the pages; everything else carries this
  * design weight.
@@ -29,9 +33,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight, ArrowRight, BadgeCheck, Banknote, BookOpen, Building2, ChartColumn,
   ChevronDown, ChevronRight, CircleAlert, CircleDollarSign, CircleHelp, CirclePlus,
-  ClipboardCheck, ClipboardList, Code, CreditCard, Download, File, FilePlus2, FileText,
-  Headset, History, Images, Landmark, LayoutDashboard, LayoutGrid, ListFilter, Mail,
-  Megaphone, Menu, Network, Package, Palette, PiggyBank, Pin, Plus, ReceiptText, Repeat,
+  ClipboardCheck, ClipboardList, Code, CreditCard, DollarSign, Download, File, FilePlus2,
+  FileText, Folder, Headset, History, Images, Landmark, LayoutDashboard, LayoutGrid,
+  ListFilter, Mail, Megaphone, Menu, Network, Package, Palette, PiggyBank, Pin, Play,
+  Plus, Receipt, ReceiptText, Repeat,
   ScrollText, Search, Settings, Share2, Shirt, ShoppingBag, ShoppingCart, SlidersHorizontal,
   Sparkles, SquarePlus, Star, Store, Ticket, Truck, Undo2, Upload, UserPlus, Users,
   Wrench, X, Zap, PanelLeftOpen, ShieldCheck, HandCoins,
@@ -61,6 +66,7 @@ const ICONS: Record<string, LucideIcon> = {
   settings: Settings,
   menu: Menu,
   arrow_drop_down: ChevronDown,
+  expand_more: ChevronDown,
   search: Search,
   auto_awesome: Sparkles,
   add: Plus,
@@ -115,6 +121,10 @@ const ICONS: Record<string, LucideIcon> = {
   view_carousel: Images,
   headset_mic: Headset,
   share: Share2,
+  play_arrow: Play,
+  receipt: Receipt,
+  attach_money: DollarSign,
+  folder: Folder,
 };
 
 function MIcon({ name, size = 20 }: { name: string; size?: number }) {
@@ -145,6 +155,21 @@ const DOT_COLORS: Record<string, string> = {
   "bg-secondary": "#006c47",
   "bg-tertiary": "#0055a5",
 };
+
+/* Siderail group badges (revamp): the manifest carries each group's
+   icon name + Tailwind bg class as data (only the Finance groups
+   specify them); the hex is resolved here, once. A group without
+   icon/iconBg data gets the revamp's default — folder on bg-gray-500. */
+const GROUP_BADGE_DEFAULT_ICON = "folder";
+const GROUP_BADGE_BG: Record<string, string> = {
+  "bg-blue-900": "#1e3a8a",
+  "bg-qb-maroon": "#6b1e28",
+  "bg-qb-green": "#1e5a38",
+  "bg-qb-teal": "#0e5e6f",
+  "bg-qb-navy": "#1f2937",
+  "bg-gray-500": "#6b7280",
+};
+const GROUP_BADGE_BG_DEFAULT = "#6b7280";
 
 /* Create items that correspond to a real route in the manifest
    navigate there; everything else closes the flyout and shows the
@@ -253,7 +278,6 @@ export default function GlobalShell({
     for (const k of RAIL_ORDER) init[k] = [MANIFEST[k].groups[0].group];
     return init;
   });
-  const [routeFilter, setRouteFilter] = useState("");
   const [hubOpen, setHubOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [hubQuery, setHubQuery] = useState("");
@@ -266,7 +290,6 @@ export default function GlobalShell({
   const toastTimer = useRef<number | undefined>(undefined);
   const hubSearchRef = useRef<HTMLInputElement>(null);
   const createSearchRef = useRef<HTMLInputElement>(null);
-  const routeFilterRef = useRef<HTMLInputElement>(null);
 
   const matched = useMemo(() => matchPath(pathname), [pathname]);
   const activeDomain: DomainKey = matched?.domain ?? lastDomain;
@@ -376,17 +399,14 @@ export default function GlobalShell({
     }
   }, [hubOpen, createOpen]);
 
-  /* Esc dismisses; ⌘K opens the Hub; ⌘F focuses the route filter. */
+  /* Esc dismisses; ⌘K opens the Hub. (The revamp removes the
+     siderail route filter, and the ⌘F shortcut goes with it.) */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { closeFlyouts(); setTabMenuOpen(false); }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openHub();
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        routeFilterRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -450,7 +470,6 @@ export default function GlobalShell({
 
   const initials = (email ?? "").replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase() || "A";
   const domain = MANIFEST[activeDomain];
-  const filterVal = routeFilter.trim().toLowerCase();
   const closedDomains = RAIL_ORDER.filter((k) => !openTabs.includes(k));
 
   /* ── BARE frames: studio owns the full viewport; embed frames
@@ -636,39 +655,27 @@ export default function GlobalShell({
         </div>
       </aside>
 
-      {/* ═══════════ SIDE RAIL ═══════════ */}
+      {/* ═══════════ SIDE RAIL (revamp: QuickBooks style) ═══════════ */}
       <aside className="gs-siderail">
         <div className="gs-side-head">
-          <div className="gs-side-title-row">
-            <span className="gs-side-title">{domain.label}</span>
-            <span className="gs-tag-chip">Core ERP</span>
-          </div>
-          <div className="gs-filter">
-            <span className="gs-filter-icon"><MIcon name="filter_list" size={16} /></span>
-            <input
-              ref={routeFilterRef}
-              className="gs-filter-input"
-              placeholder="Filter routes... (⌘F)"
-              type="text"
-              value={routeFilter}
-              onChange={(e) => setRouteFilter(e.target.value)}
-              aria-label="Filter routes"
-            />
-          </div>
+          <span className="gs-side-title">
+            {domain.label === "Finance" ? "All Apps" : domain.label}
+          </span>
+          <button
+            type="button"
+            className="gs-tune-btn"
+            title="Customize"
+            aria-label="Customize sidebar"
+            onClick={() => toast("Customize")}
+          >
+            <MIcon name="tune" size={18} />
+          </button>
         </div>
         <div className="gs-side-nav">
-          <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <nav style={{ display: "flex", flexDirection: "column" }}>
             {domain.groups.map((g) => {
-              const visibleRoutes = g.routes.filter(
-                (r) =>
-                  !filterVal ||
-                  r.label.toLowerCase().includes(filterVal) ||
-                  r.route.toLowerCase().includes(filterVal),
-              );
-              if (filterVal && visibleRoutes.length === 0) return null;
-              const open =
-                (openGroups[activeDomain] ?? []).includes(g.group) ||
-                (filterVal !== "" && visibleRoutes.length > 0);
+              const open = (openGroups[activeDomain] ?? []).includes(g.group);
+              const badgeBg = GROUP_BADGE_BG[g.iconBg ?? ""] ?? GROUP_BADGE_BG_DEFAULT;
               return (
                 <div className="gs-group" key={g.group}>
                   <button
@@ -687,21 +694,18 @@ export default function GlobalShell({
                     }
                   >
                     <span className="gs-group-left">
-                      <span className={`gs-group-chevron${open ? " open" : ""}`}>
-                        <MIcon name="chevron_right" size={16} />
+                      <span className="gs-group-badge" style={{ background: badgeBg }}>
+                        <MIcon name={g.icon ?? GROUP_BADGE_DEFAULT_ICON} size={14} />
                       </span>
                       <span className="gs-group-name">{g.group}</span>
-                      <span className="gs-group-count">{g.routes.length}</span>
                     </span>
-                    {g.routes.some((r) => r.missing) ? (
-                      <span className="gs-group-missing" title="Overview missing">
-                        <MIcon name="error" size={14} />
-                      </span>
-                    ) : null}
+                    <span className={`gs-group-chevron${open ? " open" : ""}`}>
+                      <MIcon name="expand_more" size={18} />
+                    </span>
                   </button>
                   {open ? (
                     <div className="gs-group-routes">
-                      {visibleRoutes.map((r) => (
+                      {g.routes.map((r) => (
                         <button
                           key={r.route}
                           type="button"
@@ -709,9 +713,6 @@ export default function GlobalShell({
                           onClick={() => goToRoute(r.route)}
                         >
                           <span className="gs-route-label">{r.label}</span>
-                          {r.missing ? (
-                            <span className="gs-route-missing"><MIcon name="error" size={14} /></span>
-                          ) : null}
                         </button>
                       ))}
                     </div>
