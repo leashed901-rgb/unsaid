@@ -47,7 +47,17 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
         >
           <Heart size={17} fill={saved ? "currentColor" : "none"} />
         </button>
-        <button className="quick-add-btn" onClick={() => openQuickAdd(p as any)}>
+        <button className="quick-add-btn" onClick={() => openQuickAdd({
+          ...p,
+          // Map CatalogProduct → Product shape the modal expects.
+          // The modal reads .price, .category, .color, .description.
+          price: p.minPrice ?? 0,
+          category: p.brand ?? "UnSaid",
+          color: p.colors[0] ?? "Multiple options",
+          description: p.variantCount > 0 ? `${p.variantCount} variants available` : "Made to order",
+          image: p.image ?? "",
+          badge: undefined,
+        } as any)}>
           Quick add <Plus size={15} />
         </button>
         <div className="product-swatch">
