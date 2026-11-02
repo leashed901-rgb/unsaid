@@ -1,32 +1,46 @@
 "use client";
-import { useState } from "react";
+
 import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
+import { use, useEffect, useState } from "react";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const P = { id };
 
-export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [g, setG] = useState<any>(null);
+  const [creatives, setCreatives] = useState<any[]>([]);
+  const [campaign, setCampaign] = useState<any>(null);
+  useEffect(() => {
+    fetch(`/api/ads/groups/${P.id}`).then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.group) return;
+        setG(d.group); setCreatives(d.creatives ?? []);
+        return fetch(`/api/ads/campaigns/${d.group.campaign_id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      })
+      .then((c) => { if (c) setCampaign(c.campaign ?? c); }).catch(() => {});
+  }, [P.id]);
+  const formats = new Map<string, number>();
+  for (const c of creatives) {
+    const f = c.width && c.height ? `${c.width}×${c.height}` : c.asset_url ? "No size recorded" : "No asset";
+    formats.set(f, (formats.get(f) ?? 0) + 1);
+  }
   return (
     <div>
-      <PageHeader title="Cross Format" description="Manage and configure cross format." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Campaigns", href: "/ads/src/app/ads/campaigns" }, { label: "Groups", href: "/ads/src/app/ads/campaigns/groups" }, { label: "Details", href: "/ads/src/app/ads/campaigns/groups/[id]" }, { label: "Cross Format" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">{g ? <><Link href="/ads/campaigns/groups" className="hover:underline">Groups</Link> · <Link href={`/ads/campaigns/groups/${g.id}`} className="hover:underline">{g.name}</Link></> : "Group"}</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Cross-Format</h1>
+        <p className="mt-1 text-sm text-neutral-500">The formats this group's creatives come in, from the creative records themselves.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="space-y-3">
+        {!g ? <p className="text-sm text-neutral-500">Loading…</p> : formats.size === 0 ? (
+          <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">This group has no creatives yet.</div>
+        ) : [...formats.entries()].map(([f, n]) => (
+          <div key={f} className="flex items-center justify-between rounded-xl border border-neutral-100 bg-white p-5">
+            <span className="text-sm font-medium text-neutral-900">{f}</span>
+            <span className="text-sm text-neutral-600">{n} creative{n === 1 ? "" : "s"}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

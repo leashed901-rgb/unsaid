@@ -1,32 +1,22 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { CreateStepShell, useDraftCreate, NameField, CreateButton, stepInputCls } from "@/components/ads/create-step";
+import { useState } from "react";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const d = useDraftCreate();
+  const [daily, setDaily] = useState("");
+  const [lifetime, setLifetime] = useState("");
   return (
-    <div>
-      <PageHeader title="Ad Group Budget" description="Manage and configure ad group budget." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Campaigns", href: "/ads/src/app/ads/campaigns" }, { label: "Create", href: "/ads/src/app/ads/campaigns/create" }, { label: "Ad Group Budget" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <CreateStepShell title="Ad Group Budget" description="Ad groups in this system don't carry their own budgets — the budget lives on the campaign and its group inherits it. Set the campaign budget here.">
+      <div className="rounded-xl border border-neutral-100 bg-white p-6">
+        <NameField name={d.name} setName={d.setName} />
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div><label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Daily budget ($)</label><input type="number" min="0" step="0.01" value={daily} onChange={(e) => setDaily(e.target.value)} className={stepInputCls} /></div>
+          <div><label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Lifetime budget ($)</label><input type="number" min="0" step="0.01" value={lifetime} onChange={(e) => setLifetime(e.target.value)} className={stepInputCls} /></div>
+        </div>
+        <CreateButton busy={d.busy} error={d.error} onClick={() => d.create({ ...(Number(daily) > 0 ? { daily_budget_cents: Math.round(Number(daily) * 100) } : {}), ...(Number(lifetime) > 0 ? { lifetime_budget_cents: Math.round(Number(lifetime) * 100) } : {}) })} />
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
-    </div>
+    </CreateStepShell>
   );
 }

@@ -1,32 +1,29 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { CreateStepShell } from "@/components/ads/create-step";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [rows, setRows] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/rebates").then((r) => (r.ok ? r.json() : { rebates: [] })).then((d) => setRows(d.rebates ?? [])).catch(() => {});
+  }, []);
   return (
-    <div>
-      <PageHeader title="Rebate" description="Manage and configure rebate." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Campaigns", href: "/ads/src/app/ads/campaigns" }, { label: "Create", href: "/ads/src/app/ads/campaigns/create" }, { label: "Rebate" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <CreateStepShell title="Rebate" description="Rebates and credits on this account — a campaign can be created under an existing offer, and new offers are made in Billing.">
+      <div className="space-y-3">
+        {rows.length === 0 && <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">No rebates or credits on this account yet.</div>}
+        {rows.map((r) => (
+          <div key={r.id} className="rounded-xl border border-neutral-100 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-neutral-900">{r.name}</span>
+              <span className="text-xs text-neutral-500">{r.status}</span>
+            </div>
+            <p className="mt-1 text-sm text-neutral-600">{r.rebate_type === "percent_off" ? `${r.percent}% off` : `$${r.amount} off`}{r.campaign_name ? ` · ${r.campaign_name}` : " · account-wide"}</p>
+          </div>
+        ))}
+        <p className="text-sm"><Link href="/ads/billing/rebates" className="font-medium text-neutral-900 underline">Create or manage rebates in Billing</Link></p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
-    </div>
+    </CreateStepShell>
   );
 }
