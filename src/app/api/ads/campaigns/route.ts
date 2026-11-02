@@ -50,7 +50,7 @@ export async function GET() {
               c.lifetime_budget_cents::text AS lifetime_budget_cents,
               c.lifetime_spend_millicents::text AS lifetime_spend_millicents,
               ROUND(c.lifetime_spend_millicents / 1000.0)::text AS lifetime_spend_cents,
-              t.code AS tier_code,
+              t.code AS tier_code, c.created_at, c.updated_at,
               (SELECT count(*)::int FROM public.ad_creatives cr
                 WHERE cr.campaign_id = c.id) AS creative_count,
               (SELECT count(*)::int FROM public.ad_campaign_groups g

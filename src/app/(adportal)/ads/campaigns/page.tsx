@@ -1,20 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader, FilterBar, StatusBadge, DataTable, BulkActionToolbar, EmptyState, Button } from "@/components/ads/ui";
 
-const campaigns = [
-  { id: "1", name: "Summer Launch 2026", status: "active" as const, objective: "Conversions", budget: "$100/day", spend: "$2,450", results: "1,230 clicks", date: "Jul 15 – Aug 12" },
-  { id: "2", name: "Brand Awareness Push", status: "active" as const, objective: "Awareness", budget: "$30/day", spend: "$890", results: "45K impressions", date: "Aug 1 – Aug 31" },
-  { id: "3", name: "Catalog Carousel Test", status: "paused" as const, objective: "Conversions", budget: "$20/day", spend: "$340", results: "89 clicks", date: "Jun 20 – Jul 5" },
-  { id: "4", name: "Artist Spotlight Q3", status: "draft" as const, objective: "Consideration", budget: "—", spend: "$0", results: "—", date: "Not set" },
-  { id: "5", name: "Holiday Promo 2025", status: "completed" as const, objective: "Sales", budget: "$400/day", spend: "$12,400", results: "4,200 purchases", date: "Dec 1 – Dec 31" },
-];
+type ApiCampaign = {
+  id: string; name: string; status: string; tier_code: string;
+  starts_at: string | null; ends_at: string | null;
+  daily_budget_cents: string | null; lifetime_budget_cents: string | null;
+  lifetime_spend_cents: string | null; impressions_today: string | null;
+  creative_count: number; group_count: number;
+};
+type CampaignRow = { id: string; name: string; status: "active" | "paused" | "draft" | "completed"; objective: string; budget: string; spend: string; results: string; date: string };
+
+const money = (cents: string | null) => {
+  const n = cents == null ? 0 : Number(cents);
+  return "$" + Math.round(n / 100).toLocaleString("en-US");
+};
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function toRow(c: ApiCampaign): CampaignRow {
+  const daily = Number(c.daily_budget_cents ?? 0);
+  const lifetime = Number(c.lifetime_budget_cents ?? 0);
+  return {
+    id: c.id,
+    name: c.name,
+    status: (["active", "paused", "draft", "completed"].includes(c.status) ? c.status : "draft") as CampaignRow["status"],
+    objective: c.tier_code,
+    budget: daily > 0 ? money(c.daily_budget_cents) + "/day" : lifetime > 0 ? money(c.lifetime_budget_cents) + " total" : "—",
+    spend: money(c.lifetime_spend_cents),
+    results: c.impressions_today != null ? Number(c.impressions_today).toLocaleString("en-US") + " impressions today" : "—",
+    date: c.starts_at && c.ends_at ? fmtDay(c.starts_at) + " – " + fmtDay(c.ends_at) : c.starts_at ? "From " + fmtDay(c.starts_at) : "Not set",
+  };
+}
 
 export default function AllCampaignsPage() {
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("/api/ads/campaigns")
+      .then((r) => { if (!r.ok) throw new Error("campaigns"); return r.json(); })
+      .then((data) => setCampaigns((data.campaigns ?? []).map(toRow)))
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  }, []);
 
   const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
   const toggleAll = () => { setSelected(selected.size === campaigns.length ? new Set() : new Set(campaigns.map(c => c.id))); };
@@ -54,6 +86,13 @@ export default function AllCampaignsPage() {
         ]}
       />
 
+      {loading ? (
+        <div className="py-16 text-center text-sm text-neutral-500">Loading campaigns…</div>
+      ) : failed ? (
+        <EmptyState title="Campaigns unavailable" description="The campaigns service didn't answer. Your campaigns are safe — try again shortly." />
+      ) : campaigns.length === 0 ? (
+        <EmptyState title="No campaigns yet" description="Campaigns you create will show up here, with their budgets, spend, and results." action={{ label: "Create Campaign", href: "/ads/campaigns/create" }} />
+      ) : (
       <DataTable
         columns={[
           { key: "name", label: "Campaign", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
@@ -84,6 +123,7 @@ export default function AllCampaignsPage() {
         onToggleAll={toggleAll}
         rowHref={(row) => `/ads/campaigns/${row.id}`}
       />
+      )}
     </div>
   );
 }
