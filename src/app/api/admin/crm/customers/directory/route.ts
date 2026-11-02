@@ -31,14 +31,18 @@ export const dynamic = "force-dynamic";
 //                   The crm_customers.outstanding_balance column is
 //                   not maintained and disagreed with the detail page
 //                   (list said $0 while the detail showed real AR).
-//   pets          → crm_party_dependents → crm_pets.
-//   lastVisit     → MAX(starts_at) of completed appointments, falling
-//                   back to crm_customers.last_visit_at.
-//   nextAppointment → MIN future appointment (starts_at > now, status
-//                   not cancelled/completed/no_show) + its service names.
-//   assignedStaff → assigned_staff_id / preferred_staff_id staff row,
-//                   else the groomer on the customer's most recent
-//                   appointment. Null when no real assignment exists.
+//   pets          → crm_party_dependents link rows. There is no
+//                   dependent-record table in the schema, so name and
+//                   breed are null; relationship/is_primary are real.
+//   lastVisit     → crm_customers.last_visit_at.
+//   appointments  → NO appointments table exists in the schema (verified
+//                   against the live catalog 2026-11-02): the count is 0
+//                   and next/last appointment fields are null until an
+//                   appointments entity is built. crm_appointment_
+//                   services is an orphan line-item table (0 rows, its
+//                   appointment_id references no parent table).
+//   assignedStaff → assigned_staff_id / preferred_staff_id staff row.
+//                   Null when no real assignment exists.
 //   locationId    → crm_customers.preferred_location_id (null for all
 //                   current rows — a location filter then truthfully
 //                   matches nothing until locations are assigned).
@@ -68,60 +72,31 @@ export async function GET(req: NextRequest) {
               COALESCE((SELECT SUM(p.amount) FROM public.commerce_payments p
                          WHERE p.customer_id = c.id AND p.tenant_id = c.tenant_id
                            AND p.status IN ('succeeded','captured')), 0)::float8 AS lifetime_value,
-              COALESCE((SELECT jsonb_agg(jsonb_build_object('name', pt.name, 'breed', pt.breed) ORDER BY pt.name)
+              COALESCE((SELECT jsonb_agg(jsonb_build_object('name', NULL::text, 'breed', NULL::text, 'relationship', cp.relationship, 'is_primary', cp.is_primary) ORDER BY cp.created_at)
                           FROM public.crm_party_dependents cp
-                          JOIN public.crm_pets pt ON pt.id = cp.dependent_id AND pt.tenant_id = c.tenant_id
                          WHERE cp.customer_id = c.id AND cp.tenant_id = c.tenant_id), '[]'::jsonb) AS pets,
               COALESCE((SELECT jsonb_agg(t.name ORDER BY t.name)
                           FROM public.crm_customer_tag_assignments ta
                           JOIN public.crm_tags t ON t.id = ta.tag_id AND t.tenant_id = c.tenant_id
                          WHERE ta.customer_id = c.id AND ta.tenant_id = c.tenant_id), '[]'::jsonb) AS tags,
-              (SELECT COUNT(*)::int FROM public.crm_appointments a
-                WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id) AS appointment_count,
+              0 AS appointment_count,
               COALESCE((SELECT jsonb_agg(cs.ch ORDER BY cs.ch) FROM (
-                          SELECT 'grooming' AS ch WHERE EXISTS (SELECT 1 FROM public.crm_appointments a
-                            WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id)
-                          UNION ALL SELECT 'shop' WHERE EXISTS (SELECT 1 FROM public.commerce_orders o
+                          SELECT 'shop' AS ch WHERE EXISTS (SELECT 1 FROM public.commerce_orders o
                             WHERE o.tenant_id = c.tenant_id AND (o.customer_id::text = c.id::text
                               OR (c.email IS NOT NULL AND o.customer_email = c.email)))
                           UNION ALL SELECT 'in-store' WHERE EXISTS (SELECT 1 FROM public.commerce_sales s
                             WHERE s.customer_id::text = c.id::text AND s.tenant_id = c.tenant_id)
                         ) cs), '[]'::jsonb) AS channels,
-              GREATEST(c.last_visit_at,
-                (SELECT MAX(a.starts_at) FROM public.crm_appointments a
-                  WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.status = 'completed')) AS last_visit_at,
-              (SELECT a.starts_at FROM public.crm_appointments a
-                WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id
-                  AND a.starts_at > now() AND a.status NOT IN ('cancelled','completed','no_show')
-                ORDER BY a.starts_at ASC LIMIT 1) AS next_appt_at,
-              (SELECT string_agg(sv.name, ', ') FROM public.crm_appointments a
-                  JOIN public.crm_appointment_services aps ON aps.appointment_id = a.id
-                  JOIN public.crm_services sv ON sv.id = aps.service_id AND sv.tenant_id = a.tenant_id
-                 WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id
-                   AND a.starts_at > now() AND a.status NOT IN ('cancelled','completed','no_show')
-                   AND a.starts_at = (SELECT MIN(a2.starts_at) FROM public.crm_appointments a2
-                                       WHERE a2.customer_id = c.id AND a2.tenant_id = c.tenant_id
-                                         AND a2.starts_at > now() AND a2.status NOT IN ('cancelled','completed','no_show'))) AS next_service,
-              (SELECT string_agg(sv.name, ', ') FROM public.crm_appointments a
-                  JOIN public.crm_appointment_services aps ON aps.appointment_id = a.id
-                  JOIN public.crm_services sv ON sv.id = aps.service_id AND sv.tenant_id = a.tenant_id
-                 WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.status = 'completed'
-                   AND a.starts_at = (SELECT MAX(a2.starts_at) FROM public.crm_appointments a2
-                                       WHERE a2.customer_id = c.id AND a2.tenant_id = c.tenant_id AND a2.status = 'completed')) AS last_service,
+              c.last_visit_at,
+              NULL::timestamptz AS next_appt_at,
+              NULL::text AS next_service,
+              NULL::text AS last_service,
               COALESCE(
                 (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
                    FROM public.crm_staff s WHERE s.id = c.assigned_staff_id),
                 (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
-                   FROM public.crm_staff s WHERE s.id = c.preferred_staff_id),
-                (SELECT NULLIF(trim(COALESCE(s.first_name,'') || ' ' || COALESCE(s.last_name,'')), '')
-                   FROM public.crm_appointments a
-                   JOIN public.crm_staff s ON s.id = a.assigned_groomer_id
-                  WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.assigned_groomer_id IS NOT NULL
-                  ORDER BY a.starts_at DESC LIMIT 1)) AS assigned_staff,
-              COALESCE(c.assigned_staff_id, c.preferred_staff_id,
-                (SELECT a.assigned_groomer_id FROM public.crm_appointments a
-                  WHERE a.customer_id = c.id AND a.tenant_id = c.tenant_id AND a.assigned_groomer_id IS NOT NULL
-                  ORDER BY a.starts_at DESC LIMIT 1))::text AS staff_id,
+                   FROM public.crm_staff s WHERE s.id = c.preferred_staff_id)) AS assigned_staff,
+              COALESCE(c.assigned_staff_id, c.preferred_staff_id)::text AS staff_id,
               (c.next_follow_up_at IS NOT NULL AND c.next_follow_up_at <= now()) AS followup_due
          FROM public.crm_customers c
         WHERE c.tenant_id = $1
