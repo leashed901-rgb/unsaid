@@ -42,7 +42,7 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col w-full bg-background text-foreground">
+    <div className="flex flex-col w-full bg-background text-foreground p-8 gap-6 max-w-[1400px] mx-auto">
       <ViewHeader title="Executive GMV & Margins" />
 
       {error ? (

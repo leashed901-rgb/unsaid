@@ -86,7 +86,7 @@ export default function AnalyticsPage() {
     : [];
 
   return (
-    <div className="flex flex-col w-full bg-background text-foreground gap-6 max-w-[1400px] mx-auto">
+    <div className="flex flex-col w-full bg-background text-foreground gap-6 max-w-[1400px] mx-auto p-8">
         <ViewHeader title="Platform Analytics">
           <a href="/api/admin/analytics?report=revenue&days=30&format=csv" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
             Export CSV

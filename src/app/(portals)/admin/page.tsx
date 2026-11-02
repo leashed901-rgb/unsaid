@@ -98,13 +98,13 @@ export default function OperationsVitalsPage() {
   const paidShare = funnelTotal > 0 ? Math.round(((vitals?.funnel.paidCycle.count ?? 0) / funnelTotal) * 100) : 0;
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto p-8">
       <ViewHeader
         title={
           <span className="flex items-center gap-3 flex-wrap">
             {greeting}{firstName ? `, ${firstName}` : ''}!
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: '#8af5be', color: '#00714b' }}>
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: '#0a6400' }} />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style={{ backgroundColor: '#8af5be', color: '#006c47' }}>
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: '#006c47' }} />
               Live Vitals (/admin)
             </span>
           </span>
@@ -123,7 +123,7 @@ export default function OperationsVitalsPage() {
           onClick={load}
           disabled={refreshing}
           className="flex items-center gap-1 px-4 py-1.5 rounded-md text-sm font-semibold text-white shadow-sm disabled:opacity-60"
-          style={{ backgroundColor: '#0a6400' }}
+          style={{ backgroundColor: '#0a6400', color: '#ffffff' }}
         >
           <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} /> Refresh Nodes
         </button>

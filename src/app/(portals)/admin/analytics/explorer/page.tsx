@@ -155,7 +155,7 @@ export default function AnalyticsExplorerPage() {
   const selectCls = 'w-full h-9 px-3 bg-muted/40 border border-border rounded text-sm text-foreground focus:outline-none';
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto">
+    <div className="flex flex-col gap-6 w-full max-w-[1400px] mx-auto p-8">
       <ViewHeader title="Analytics Explorer">
         <a href="#saved-queries" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50 inline-flex items-center gap-1">
           <Bookmark size={16} /> Saved Queries ({saved.length})

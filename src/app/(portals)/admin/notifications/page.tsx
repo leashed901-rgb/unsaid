@@ -369,7 +369,7 @@ export default function AdminNotificationsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 p-8 max-w-[1400px] mx-auto w-full">
       <ViewHeader title="Attention Queue">
         <button
           type="button"

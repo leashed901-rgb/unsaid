@@ -266,7 +266,7 @@ export default function CustomerNotificationsPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 p-8 max-w-[1400px] mx-auto w-full">
       <ViewHeader title="Customer Notifications">
         <a href="#customer-broadcasts" className="px-3 py-1.5 bg-card border border-border rounded-md text-sm font-semibold hover:bg-muted/50">
           Batch Send Status
