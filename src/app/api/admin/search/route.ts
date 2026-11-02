@@ -1,14 +1,21 @@
 // ---------------------------------------------------------------------------
 // /api/admin/search/route.ts
 //
-// Global admin search — queries across customers, appointments,
-// invoices, payments, messages, documents, orders, products, and sellers.
+// Global admin search — queries across customers, invoices, payments,
+// messages, documents, orders, products, and sellers.
 // Orders/products/sellers complete the §2.4 search contract (search by
 // seller, SKU, product name, or buyer): buyers resolve through customers
 // and through commerce_orders.customer_email; products and sellers are
 // searchable here and in depth on the Inventory surface.
 //
-// GET ?q=query&type=customers|appointments|invoices|payments|messages|documents|orders|products|sellers|all
+// There is NO appointments type: this database has no appointments
+// entity at all (no public.crm_appointments, no bookings table — the
+// same phantom the invoices/payments joins died on). The type was
+// removed from the fan-out 2026-11-02; adminList masks a missing
+// table as an honest empty, so it never errored — it just searched
+// a table that does not exist.
+//
+// GET ?q=query&type=customers|invoices|payments|messages|documents|orders|products|sellers|all
 // Returns: { data: [...], type, total }
 //
 // Uses adminList from @/lib/admin-api — missing tables return honest empty.
@@ -39,11 +46,6 @@ const SEARCH_CONFIG: Record<
   //   invoices → the single invoice record (public.acct_ar_invoices)
   //   payments → commerce_payments (acct_ar_receipts holds 0 rows and has
   //              no customer name/email columns at all)
-  appointments: {
-    table: "crm_appointments",
-    searchCols: ["appointment_number", "internal_notes", "customer_notes"],
-    order: "starts_at.desc",
-  },
   invoices: {
     table: "acct_ar_invoices",
     searchCols: ["invoice_number", "external_id"],
@@ -73,12 +75,15 @@ const SEARCH_CONFIG: Record<
     searchCols: ["customer_email", "email", "tracking_number", "stripe_payment_intent_id", "stripe_checkout_id"],
     order: "created_at.desc",
   },
-  // Product name/brand live on erp_products; SKU text lives on
+  // The tenant's own products live on public.products (name/title/
+  // brand, tenant-scoped) — erp_products, this type's previous target,
+  // holds 0 rows, so product search could never return the store's
+  // actual products. Retargeted 2026-11-02. SKU text lives on
   // erp_product_skus and seller_listings.sku — those are searched in
   // depth on the Inventory surface (/api/admin/inventory), which joins.
   products: {
-    table: "erp_products",
-    searchCols: ["name", "brand"],
+    table: "products",
+    searchCols: ["name", "title", "brand"],
     order: "created_at.desc",
   },
   sellers: {

@@ -265,6 +265,117 @@ function matchPath(pathname: string): RouteMatch | null {
   return best;
 }
 
+/* ── Topbar search (owner's order, 2026-11-02: "Wire the search") ──
+   The input queries /api/admin/search (type=all) and shows REAL
+   records grouped by entity — it never opens navigation. ⌘K focuses
+   this input; the Hub keeps its hamburger button. The documents type
+   is a live endpoint type with no admin route anywhere, so its rows
+   cannot land anywhere real and the panel omits that group. */
+type SearchGroup = { type: string; data: Record<string, any>[]; total: number };
+type SearchItem = {
+  key: string;
+  type: string;
+  label: string;
+  sub: string | null;
+  route: string;
+  flat: number;
+};
+
+const SEARCH_TYPE_ORDER = [
+  "customers", "orders", "products", "invoices", "payments", "messages", "sellers",
+] as const;
+const SEARCH_TYPE_LABELS: Record<string, string> = {
+  customers: "Customers",
+  orders: "Orders",
+  products: "Products",
+  invoices: "Invoices",
+  payments: "Payments",
+  messages: "Messages",
+  sellers: "Sellers",
+};
+
+function sstr(v: unknown): string {
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  return "";
+}
+
+function searchItemFor(type: string, row: Record<string, any>): Omit<SearchItem, "flat"> | null {
+  const id = sstr(row.id);
+  switch (type) {
+    case "customers": {
+      const name = [sstr(row.first_name), sstr(row.last_name)].filter(Boolean).join(" ");
+      const label = name || sstr(row.email) || sstr(row.phone) || id;
+      if (!label) return null;
+      return {
+        key: `customers:${id || label}`, type, label,
+        sub: sstr(row.email) || sstr(row.phone) || null,
+        route: id ? `/admin/customers/${id}` : "/admin/customers",
+      };
+    }
+    case "orders": {
+      const label = sstr(row.customer_email) || sstr(row.tracking_number) || id;
+      if (!label) return null;
+      return {
+        key: `orders:${id || label}`, type, label,
+        sub: sstr(row.status) || (sstr(row.tracking_number) ? `Tracking ${sstr(row.tracking_number)}` : null),
+        route: id ? `/admin/orders/${id}` : "/admin/orders",
+      };
+    }
+    case "products": {
+      const label = sstr(row.name) || sstr(row.title);
+      if (!label) return null;
+      return {
+        key: `products:${id || label}`, type, label,
+        sub: sstr(row.brand) || sstr(row.status) || null,
+        route: "/admin/catalog",
+      };
+    }
+    case "invoices": {
+      const label = sstr(row.invoice_number) || sstr(row.external_id) || id;
+      if (!label) return null;
+      return {
+        key: `invoices:${id || label}`, type, label,
+        sub: sstr(row.status) || null,
+        route: "/admin/invoices",
+      };
+    }
+    case "payments": {
+      const label =
+        sstr(row.payment_number) || sstr(row.processor_transaction_id) ||
+        sstr(row.external_reference) || id;
+      if (!label) return null;
+      return {
+        key: `payments:${id || label}`, type, label,
+        sub: sstr(row.status) || null,
+        route: "/admin/payments",
+      };
+    }
+    case "messages": {
+      const subject = sstr(row.subject);
+      const from = sstr(row.from_address);
+      const label = subject || from || sstr(row.body).slice(0, 60);
+      if (!label) return null;
+      return {
+        key: `messages:${id || label}`, type, label,
+        sub: subject && from ? from : sstr(row.channel) || null,
+        route: "/admin/messages",
+      };
+    }
+    case "sellers": {
+      const label = sstr(row.display_name) || sstr(row.email);
+      if (!label) return null;
+      return {
+        key: `sellers:${id || label}`, type, label,
+        sub: sstr(row.display_name) ? sstr(row.email) || null : null,
+        route: "/admin/sellers",
+      };
+    }
+    default:
+      return null;
+  }
+}
+
 export default function GlobalShell({
   allowedModules: _allowedModules,
   email,
@@ -300,10 +411,19 @@ export default function GlobalShell({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [today, setToday] = useState<string | null>(null);
   const [embed, setEmbed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [searchGroups, setSearchGroups] = useState<SearchGroup[]>([]);
+  const [searchActive, setSearchActive] = useState(0);
 
   const toastTimer = useRef<number | undefined>(undefined);
   const hubSearchRef = useRef<HTMLInputElement>(null);
   const createSearchRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchSeq = useRef(0);
 
   const matched = useMemo(() => matchPath(pathname), [pathname]);
   const activeDomain: DomainKey = matched?.domain ?? lastDomain;
@@ -397,6 +517,95 @@ export default function GlobalShell({
     setOpenTabs((prev) => (prev.includes(activeDomain) ? prev : [...prev, activeDomain]));
   }, [activeDomain]);
 
+  /* ── Topbar search: grouped model + flat list for keyboard ── */
+  const searchModel = useMemo(() => {
+    const byType = new Map(searchGroups.map((g) => [g.type, g]));
+    let flat = 0;
+    return SEARCH_TYPE_ORDER.flatMap((t) => {
+      const g = byType.get(t);
+      if (!g || g.data.length === 0) return [];
+      const items = g.data
+        .map((row) => searchItemFor(t, row))
+        .filter((x): x is Omit<SearchItem, "flat"> => !!x)
+        .map((it) => ({ ...it, flat: flat++ }));
+      return items.length ? [{ type: t, total: g.total, items }] : [];
+    });
+  }, [searchGroups]);
+  const searchFlat = useMemo(() => searchModel.flatMap((g) => g.items), [searchModel]);
+
+  /* Debounced live query against /api/admin/search (type=all). The
+     sequence guard drops responses that land after a newer query. */
+  useEffect(() => {
+    const q = searchQuery.trim();
+    const seq = ++searchSeq.current;
+    if (q.length < 2) {
+      setSearchGroups([]);
+      setSearchLoading(false);
+      setSearchFailed(false);
+      return;
+    }
+    setSearchLoading(true);
+    const t = window.setTimeout(() => {
+      fetch(`/api/admin/search?q=${encodeURIComponent(q)}&type=all`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((j) => {
+          if (searchSeq.current !== seq) return;
+          setSearchGroups(Array.isArray(j?.results) ? j.results : []);
+          setSearchFailed(false);
+          setSearchLoading(false);
+          setSearchActive(0);
+        })
+        .catch(() => {
+          if (searchSeq.current !== seq) return;
+          setSearchGroups([]);
+          setSearchFailed(true);
+          setSearchLoading(false);
+        });
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [searchQuery]);
+
+  /* The panel closes on navigation and on any click outside it. */
+  useEffect(() => { setSearchOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [searchOpen]);
+
+  const runSearchSelect = useCallback(
+    (item: SearchItem) => {
+      setSearchOpen(false);
+      searchRef.current?.blur();
+      if (item.route !== pathname) router.push(item.route);
+    },
+    [pathname, router],
+  );
+
+  const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSearchOpen(true);
+      setSearchActive((i) => Math.min(i + 1, Math.max(searchFlat.length - 1, 0)));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSearchActive((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      const item = searchFlat[searchActive];
+      if (searchOpen && item) {
+        e.preventDefault();
+        runSearchSelect(item);
+      }
+    } else if (e.key === "Escape") {
+      setSearchOpen(false);
+    }
+  };
+
   /* Date chip renders client-side only (avoids hydration mismatch). */
   useEffect(() => {
     setToday(
@@ -423,19 +632,23 @@ export default function GlobalShell({
     }
   }, [hubOpen, createOpen]);
 
-  /* Esc dismisses; ⌘K opens the Hub. (The revamp removes the
-     siderail route filter, and the ⌘F shortcut goes with it.) */
+  /* Esc dismisses; ⌘K focuses the topbar SEARCH (owner's order,
+     2026-11-02 — supersedes the revamp file's ⌘K→Hub assignment; the
+     Hub keeps its hamburger button and logo access). (The revamp
+     removes the siderail route filter, and the ⌘F shortcut goes with
+     it.) */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { closeFlyouts(); setTabMenuOpen(false); }
+      if (e.key === "Escape") { closeFlyouts(); setTabMenuOpen(false); setSearchOpen(false); }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        openHub();
+        searchRef.current?.focus();
+        searchRef.current?.select();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [closeFlyouts, openHub]);
+  }, [closeFlyouts]);
 
   /* ── navigation ── */
   const goToRoute = useCallback(
@@ -535,17 +748,60 @@ export default function GlobalShell({
               <MIcon name="arrow_drop_down" size={16} />
             </button>
           </div>
-          <div className="gs-search">
+          <div className="gs-search" ref={searchWrapRef}>
             <div className="gs-search-inner">
               <span className="gs-search-icon"><MIcon name="search" size={18} /></span>
               <input
+                ref={searchRef}
                 className="gs-search-input"
                 placeholder="Search transactions, contacts, reports, ⌘K"
                 type="search"
-                aria-label="Search — opens the Navigation Hub"
-                onFocus={(e) => { e.currentTarget.blur(); openHub(); }}
+                value={searchQuery}
+                aria-label="Search customers, orders, products, invoices, payments, messages and sellers"
+                aria-expanded={searchOpen && searchQuery.trim().length >= 2}
+                onChange={(e) => { setSearchQuery(e.target.value); setSearchOpen(true); }}
+                onFocus={() => { if (searchQuery.trim().length >= 2) setSearchOpen(true); }}
+                onKeyDown={onSearchKeyDown}
               />
               <span className="gs-search-kbd">⌘K</span>
+              {searchOpen && searchQuery.trim().length >= 2 ? (
+                <div className="gs-search-panel" role="listbox" aria-label="Search results">
+                  {searchLoading && searchFlat.length === 0 ? (
+                    <div className="gs-search-note">Searching…</div>
+                  ) : searchFailed ? (
+                    <div className="gs-search-note">Search is unavailable right now.</div>
+                  ) : searchFlat.length === 0 ? (
+                    <div className="gs-search-note">{`No results for "${searchQuery.trim()}"`}</div>
+                  ) : (
+                    searchModel.map((g) => (
+                      <div key={g.type} className="gs-search-group">
+                        <div className="gs-search-group-head">
+                          <span>{SEARCH_TYPE_LABELS[g.type]}</span>
+                          <span className="gs-search-group-count">{g.total}</span>
+                        </div>
+                        {g.items.map((it) => (
+                          <button
+                            key={it.key}
+                            type="button"
+                            role="option"
+                            aria-selected={it.flat === searchActive}
+                            className={`gs-search-row${it.flat === searchActive ? " active" : ""}`}
+                            onMouseEnter={() => setSearchActive(it.flat)}
+                            onClick={() => runSearchSelect(it)}
+                          >
+                            <span className="gs-search-row-label">{it.label}</span>
+                            {it.sub ? <span className="gs-search-row-sub">{it.sub}</span> : null}
+                            <span className="gs-search-row-type">{SEARCH_TYPE_LABELS[it.type]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ))
+                  )}
+                  {searchLoading && searchFlat.length > 0 ? (
+                    <div className="gs-search-note">Searching…</div>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
           <div className="gs-topbar-right">
