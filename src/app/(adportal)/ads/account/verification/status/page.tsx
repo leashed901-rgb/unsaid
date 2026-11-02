@@ -1,32 +1,36 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [v, setV] = useState<any>(null);
+  useEffect(() => {
+    fetch("/api/ads/verification").then((r) => (r.ok ? r.json() : null)).then(setV).catch(() => {});
+  }, []);
+
+  if (!v) return <div><h1 className="text-2xl font-bold tracking-tight text-neutral-900">Verification Status</h1><p className="mt-1 text-sm text-neutral-500">Loading…</p></div>;
+  const latest = v.latest;
   return (
-    <div>
-      <PageHeader title="Status" description="Manage and configure status." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Account", href: "/ads/src/app/ads/account" }, { label: "Verification", href: "/ads/src/app/ads/account/verification" }, { label: "Status" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Verification Status</h1>
+        <p className="mt-1 text-sm text-neutral-500">The state of your verification.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="space-y-4 rounded-xl border border-neutral-100 bg-white p-6 text-sm">
+        <div className="flex justify-between"><span className="text-neutral-500">Account verified</span><span className="font-medium text-neutral-900">{v.verified ? "Yes" : "No"}</span></div>
+        {latest ? (
+          <>
+            <div className="flex justify-between"><span className="text-neutral-500">Latest application</span><span className="font-medium text-neutral-900">{latest.status}</span></div>
+            <div className="flex justify-between"><span className="text-neutral-500">Type</span><span className="font-medium text-neutral-900">{latest.kind}</span></div>
+            <div className="flex justify-between"><span className="text-neutral-500">Filed</span><span className="font-medium text-neutral-900">{new Date(latest.created_at).toLocaleString("en-US")}</span></div>
+            {latest.reviewed_at && <div className="flex justify-between"><span className="text-neutral-500">Reviewed</span><span className="font-medium text-neutral-900">{new Date(latest.reviewed_at).toLocaleString("en-US")}</span></div>}
+            {latest.notes && <div><span className="text-neutral-500">Notes</span><p className="mt-1 text-neutral-700">{latest.notes}</p></div>}
+          </>
+        ) : (
+          <p className="text-neutral-600">No application on file. <Link href="/ads/account/verification/start" className="font-medium text-neutral-900 underline">Start one</Link>.</p>
+        )}
+      </div>
     </div>
   );
 }

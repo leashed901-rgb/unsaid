@@ -1,32 +1,46 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("viewer");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const send = () => {
+    setNote("");
+    setBusy(true);
+    fetch("/api/ads/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), role }) })
+      .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "invite_failed"); router.push("/ads/account/team"); })
+      .catch((e) => { setNote("Couldn't invite: " + String(e?.message || "unknown error")); setBusy(false); });
+  };
+  const inputCls = "w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none";
   return (
-    <div>
-      <PageHeader title="Invite" description="Manage and configure invite." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Account", href: "/ads/src/app/ads/account" }, { label: "Team", href: "/ads/src/app/ads/account/team" }, { label: "Invite" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Invite Member</h1>
+        <p className="mt-1 text-sm text-neutral-500">Add someone to this ad account by email.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {note && <div className="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">{note}</div>}
+      <div className="space-y-5 rounded-xl border border-neutral-100 bg-white p-6">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-neutral-700">Email</label>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="person@company.com" className={inputCls} />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-neutral-700">Role</label>
+          <select value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
+            <option value="admin">Admin — everything except ownership</option>
+            <option value="editor">Editor — campaigns & creatives, no billing/team</option>
+            <option value="viewer">Viewer — read-only</option>
+          </select>
+        </div>
+        <div className="flex justify-end">
+          <button onClick={send} disabled={busy || !email.trim()} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50">Send invite</button>
+        </div>
+      </div>
     </div>
   );
 }

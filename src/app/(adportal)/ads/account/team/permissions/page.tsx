@@ -1,32 +1,69 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+
+const AREAS = ["campaigns", "creatives", "audiences", "billing", "analytics", "leads", "account", "team"] as const;
+
+type RoleDef = { role: string; permissions: string[]; stored: boolean };
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [roles, setRoles] = useState<RoleDef[]>([]);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    fetch("/api/ads/team/roles").then((r) => (r.ok ? r.json() : { roles: [] }))
+      .then((d) => setRoles(d.roles ?? [])).catch(() => {});
+  }, []);
+
+  const toggle = (roleIdx: number, key: string) => {
+    setRoles((prev) => prev.map((r, i) => {
+      if (i !== roleIdx) return r;
+      const has = r.permissions.includes(key);
+      return { ...r, permissions: has ? r.permissions.filter((p) => p !== key) : [...r.permissions, key] };
+    }));
+  };
+  const save = (r: RoleDef) => {
+    setNote("");
+    fetch("/api/ads/team/roles", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: r.role, permissions: r.permissions }) })
+      .then(async (res) => { if (!res.ok) throw new Error(((await res.json().catch(() => ({}))).error) || "save_failed"); setNote(`Saved the ${r.role} role.`); })
+      .catch((e) => setNote("Couldn't save: " + String(e?.message || "unknown error")));
+  };
+
   return (
     <div>
-      <PageHeader title="Permissions" description="Manage and configure permissions." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Account", href: "/ads/src/app/ads/account" }, { label: "Team", href: "/ads/src/app/ads/account/team" }, { label: "Permissions" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Permissions</h1>
+        <p className="mt-1 text-sm text-neutral-500">What each role can do on this ad account. Accounts start on the platform defaults; saving a role stores your own definition, which then wins.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {note && <div className="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">{note}</div>}
+      <div className="space-y-4">
+        {roles.map((r, ri) => (
+          <div key={r.role} className="rounded-xl border border-neutral-100 bg-white p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold capitalize text-neutral-900">{r.role}</p>
+              <span className="text-xs text-neutral-400">{r.stored ? "your stored definition" : "platform default"}</span>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {AREAS.map((a) => {
+                const canWrite = r.permissions.includes(`${a}:write`);
+                const canRead = canWrite || r.permissions.includes(`${a}:read`);
+                return (
+                  <div key={a} className="rounded-lg border border-neutral-100 px-3 py-2">
+                    <p className="text-xs font-medium capitalize text-neutral-700">{a}</p>
+                    <div className="mt-1.5 flex gap-1">
+                      <button onClick={() => { if (canWrite) { toggle(ri, `${a}:write`); } else if (canRead) { toggle(ri, `${a}:read`); } else { toggle(ri, `${a}:read`); } }} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canRead ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"}`}>read</button>
+                      <button onClick={() => toggle(ri, `${a}:write`)} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canWrite ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"}`}>write</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-3 flex justify-end">
+              <button onClick={() => save(r)} className="rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-medium text-white">Save {r.role} role</button>
+            </div>
+          </div>
+        ))}
+        {roles.length === 0 && <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">Loading roles…</div>}
+      </div>
     </div>
   );
 }

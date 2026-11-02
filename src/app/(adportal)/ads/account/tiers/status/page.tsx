@@ -1,32 +1,30 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
+const money = (n: unknown) => "$" + (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [t, setT] = useState<any>(null);
+  useEffect(() => {
+    fetch("/api/ads/tiers").then((r) => (r.ok ? r.json() : null)).then(setT).catch(() => {});
+  }, []);
+
+  if (!t) return <div><h1 className="text-2xl font-bold tracking-tight text-neutral-900">Tier Status</h1><p className="mt-1 text-sm text-neutral-500">Loading…</p></div>;
   return (
-    <div>
-      <PageHeader title="Status" description="Manage and configure status." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Account", href: "/ads/src/app/ads/account" }, { label: "Tiers", href: "/ads/src/app/ads/account/tiers" }, { label: "Status" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Tier Status</h1>
+        <p className="mt-1 text-sm text-neutral-500">Your standing right now.</p>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      <div className="space-y-4 rounded-xl border border-neutral-100 bg-white p-6 text-sm">
+        <div className="flex justify-between"><span className="text-neutral-500">Current tier</span><span className="font-medium text-neutral-900">{t.current?.name ?? t.current?.label ?? "—"}</span></div>
+        <div className="flex justify-between"><span className="text-neutral-500">Lifetime spend</span><span className="font-medium text-neutral-900">{money(t.lifetime_spend)}</span></div>
+        <div className="flex justify-between"><span className="text-neutral-500">Next tier</span><span className="font-medium text-neutral-900">{t.next?.name ?? t.next?.label ?? "— (top tier)"}</span></div>
+        {t.next && <div className="flex justify-between"><span className="text-neutral-500">Spend still needed</span><span className="font-medium text-neutral-900">{money(Math.max(0, Number(t.next.spend_threshold) - Number(t.lifetime_spend)))}</span></div>}
+        {t.stored_tier_label && <div className="flex justify-between"><span className="text-neutral-500">Tier label on the account record</span><span className="font-medium text-neutral-900">{t.stored_tier_label}</span></div>}
+      </div>
     </div>
   );
 }

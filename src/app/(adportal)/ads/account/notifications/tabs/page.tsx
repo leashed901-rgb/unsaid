@@ -1,32 +1,53 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
-import { PageHeader, MetricCard, DataTable, StatusBadge, FilterBar, BulkActionToolbar, Button } from "@/components/ads/ui";
 
-const rows = [{"id": "1", "name": "Item 1", "status": "active" as const, "updated": "Aug 10, 2026"}, {"id": "2", "name": "Item 2", "status": "active" as const, "updated": "Aug 8, 2026"}, {"id": "3", "name": "Item 3", "status": "draft" as const, "updated": "Aug 6, 2026"}];
+import { useEffect, useState } from "react";
+
+type Notif = { id: string; type: string; title: string; body: string | null; read_at: string | null; created_at: string };
 
 export default function Page() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === rows.length ? new Set() : new Set(rows.map(r => r.id))); };
+  const [items, setItems] = useState<Notif[]>([]);
+  const [unread, setUnread] = useState(0);
+  const [tab, setTab] = useState<string>("all");
+  const load = () => {
+    fetch("/api/ads/notifications").then((r) => (r.ok ? r.json() : { notifications: [], unread: 0 }))
+      .then((d) => { setItems(d.notifications ?? []); setUnread(d.unread ?? 0); }).catch(() => {});
+  };
+  useEffect(load, []);
+  const markAll = () => {
+    fetch("/api/ads/notifications", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) })
+      .then(() => load()).catch(() => {});
+  };
+  const types = [...new Set(items.map((n) => n.type))];
+  const shown = tab === "all" ? items : items.filter((n) => n.type === tab);
   return (
     <div>
-      <PageHeader title="Tabs" description="Manage and configure tabs." breadcrumbs={[{ label: "Ad Center", href: "/ads" }, { label: "Src", href: "/ads/src" }, { label: "App", href: "/ads/src/app" }, { label: "Ads", href: "/ads/src/app/ads" }, { label: "Account", href: "/ads/src/app/ads/account" }, { label: "Notifications", href: "/ads/src/app/ads/account/notifications" }, { label: "Tabs" }]} actions={<Link href="/ads"><Button variant="secondary">Create</Button></Link>} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <MetricCard label="Total" value="3" />
-        <MetricCard label="Active" value="2" />
-        <MetricCard label="Updated" value="Today" />
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Account Notifications</h1>
+          <p className="mt-1 text-sm text-neutral-500">{unread} unread of {items.length} notifications on this account.</p>
+        </div>
+        <button onClick={markAll} disabled={unread === 0} className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 disabled:opacity-40">Mark all read</button>
       </div>
-      <FilterBar searchPlaceholder="Search…" filters={[{ label: "Status", options: ["Active", "Draft", "Paused"] }]} />
-      <BulkActionToolbar selectedCount={selected.size} actions={[{ label: "Edit", onClick: () => {} }, { label: "Archive", onClick: () => {} }, { label: "Delete", onClick: () => {}, variant: "danger" }]} />
-      <DataTable
-        columns={[
-          { key: "name", label: "Name", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "status", label: "Status", render: (_: string, row: any) => <StatusBadge status={row.status} /> },
-          { key: "updated", label: "Updated", render: (v: string) => <span className="text-neutral-400">{v}</span> },
-        ]}
-        data={rows} selectable selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
-      />
+      {types.length > 1 && (
+        <div className="mb-5 flex flex-wrap gap-2">
+          {["all", ...types].map((tp) => (
+            <button key={tp} onClick={() => setTab(tp)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${tab === tp ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"}`}>{tp === "all" ? "All" : tp}</button>
+          ))}
+        </div>
+      )}
+      <div className="space-y-3">
+        {shown.length === 0 && <div className="rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-500">No notifications in this view.</div>}
+        {shown.map((n) => (
+          <div key={n.id} className={`rounded-xl border border-neutral-100 bg-white p-5 ${n.read_at ? "" : "border-l-4 border-l-neutral-900"}`}>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-neutral-900">{n.title}</p>
+              <span className="text-xs text-neutral-400">{new Date(n.created_at).toLocaleString("en-US")}</span>
+            </div>
+            {n.body && <p className="mt-1 text-sm text-neutral-600">{n.body}</p>}
+            <p className="mt-2 text-xs text-neutral-400">{n.type}{n.read_at ? " · read" : " · unread"}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,24 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MetricCard } from "@/components/ads/ui";
+
+type Member = { id: string; invited_email: string | null; user_id: string | null; role: string; status: string; created_at: string };
 
 export default function Page() {
+  const [members, setMembers] = useState<Member[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/team").then((r) => (r.ok ? r.json() : { members: [] }))
+      .then((d) => setMembers((d.members ?? []).filter((m: Member) => m.status !== "removed"))).catch(() => {});
+  }, []);
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Team</h1>
-          <p className="mt-1 text-sm text-neutral-500">Manage team members and roles.</p>
+          <p className="mt-1 text-sm text-neutral-500">People with access to this ad account.</p>
         </div>
-                <Link
-          href="#"
-          className="flex h-9 items-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
-          Invite
-        </Link>
+        <Link href="/ads/account/team/invite" className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Invite member</Link>
       </div>
-
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <MetricCard label="Members" value={String(members.length)} delta="on this account" deltaType="neutral" />
+        <MetricCard label="Active" value={String(members.filter((m) => m.status === "active").length)} delta="can work today" deltaType="neutral" />
+        <MetricCard label="Invited" value={String(members.filter((m) => m.status === "invited" || m.status === "pending").length)} delta="haven't joined yet" deltaType="neutral" />
+      </div>
       <div className="rounded-xl border border-neutral-100 bg-white">
         <table className="w-full">
           <thead>
@@ -26,15 +33,21 @@ export default function Page() {
               <th className="px-4 py-3">Member</th>
               <th className="px-4 py-3">Role</th>
               <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Since</th>
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-neutral-50">
-                <td className="px-4 py-3 text-sm text-neutral-700">You</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Admin</td>
-                <td className="px-4 py-3 text-sm text-neutral-700">Active</td>
-            </tr>
-
+            {members.length === 0 && (
+              <tr><td colSpan={4} className="px-4 py-6 text-sm text-neutral-500">No team members yet — invite the first one.</td></tr>
+            )}
+            {members.map((m) => (
+              <tr key={m.id} className="border-b border-neutral-50">
+                <td className="px-4 py-3 text-sm text-neutral-700"><Link href={`/ads/account/team/${m.id}`} className="font-medium text-neutral-900 hover:underline">{m.invited_email ?? m.user_id ?? m.id}</Link></td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{m.role}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{m.status}</td>
+                <td className="px-4 py-3 text-sm text-neutral-700">{new Date(m.created_at).toLocaleDateString("en-US")}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
