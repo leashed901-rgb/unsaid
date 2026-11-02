@@ -1,10 +1,10 @@
-'use client';
-
-import { useCallback, useEffect, useState } from 'react';
-import { Megaphone, RefreshCw } from 'lucide-react';
+"use client";
 
 // ============================================================================
-// /admin/sellers/advertising — the seller-advertising enrollment queue.
+// /admin/sellers/advertising — the seller-advertising enrollment queue
+// (owner's feature tree: Marketing → Advertising). Presentation is
+// Sunny's MARKETING.html frame (shared .mkt components); the machinery
+// is unchanged.
 //
 // Sellers enroll through /api/seller/advertising (a row in
 // public.seller_advertising_enrollments). Until ship-ads (2026-10-23)
@@ -15,6 +15,10 @@ import { Megaphone, RefreshCw } from 'lucide-react';
 // the same transaction, which is the flag the seller's own advertising
 // surface reads.
 // ============================================================================
+
+import { useCallback, useEffect, useState } from "react";
+import { Megaphone, RefreshCw } from "lucide-react";
+import { MktPage, StatusChip, fmtDate } from "@/components/admin/marketing/frame";
 
 type Enrollment = {
   id: string;
@@ -29,21 +33,18 @@ type Enrollment = {
   can_advertise: boolean | null;
 };
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
 export default function SellerAdvertisingQueuePage() {
   const [rows, setRows] = useState<Enrollment[] | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/seller-advertising');
-      if (!res.ok) throw new Error('load_failed');
+      const res = await fetch("/api/admin/seller-advertising");
+      if (!res.ok) throw new Error("load_failed");
       const data = await res.json();
       setRows(Array.isArray(data.enrollments) ? data.enrollments : []);
-      setError('');
+      setError("");
     } catch {
       setError("The enrollment queue couldn't be loaded — refresh to try again.");
     }
@@ -53,109 +54,94 @@ export default function SellerAdvertisingQueuePage() {
     void load();
   }, [load]);
 
-  const decide = async (row: Enrollment, decision: 'approved' | 'declined') => {
+  const decide = async (row: Enrollment, decision: "approved" | "declined") => {
     if (busyId) return;
     setBusyId(row.id);
     try {
-      const res = await fetch('/api/admin/seller-advertising', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
+      const res = await fetch("/api/admin/seller-advertising", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ enrollment_id: row.id, decision }),
       });
-      if (!res.ok) throw new Error('decision_failed');
+      if (!res.ok) throw new Error("decision_failed");
       await load();
     } catch {
-      setError('That decision could not be saved — refresh and try again.');
+      setError("That decision could not be saved — refresh and try again.");
     } finally {
       setBusyId(null);
     }
   };
 
-  const pending = rows?.filter((r) => r.status === 'pending').length ?? 0;
+  const pending = rows?.filter((r) => r.status === "pending").length ?? 0;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="mb-6 flex items-start justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-neutral-900">
-            <Megaphone className="h-6 w-6" /> Seller Advertising
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-neutral-500">
-            Sellers enroll to advertise on the marketplace. Approving an enrollment grants
-            the seller advertising access (their Advertising page reads it immediately);
-            declining records the decision on the enrollment.
-          </p>
-        </div>
-        <button
-          onClick={() => void load()}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
-        >
-          <RefreshCw className="h-4 w-4" /> Refresh
+    <MktPage
+      title="Seller advertising"
+      actions={
+        <button className="btn" onClick={() => void load()}>
+          <RefreshCw /> Refresh
         </button>
-      </div>
+      }
+    >
+      {error && <div className="notice error">{error}</div>}
 
-      {error && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-      )}
-
-      {rows === null && !error && <p className="text-sm text-neutral-500">Loading the queue…</p>}
-
-      {rows !== null && rows.length === 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white text-sm text-neutral-500">
-          No seller has enrolled for advertising yet. Enrollments appear here the moment a
-          seller submits one from their Advertising page.
-        </div>
-      )}
-
-      {rows !== null && rows.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
-          <div className="border-b border-neutral-100 px-5 py-3 text-sm font-medium text-neutral-900">
-            {pending} awaiting review · {rows.length} total
+      <div className="card">
+        <div className="card-pad">
+          <strong>Enrollment queue</strong>
+          <div className="small muted">
+            {rows === null ? "Loading…" : `${pending} awaiting review · ${rows.length} total`}
           </div>
-          <ul className="divide-y divide-neutral-100">
-            {rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-neutral-900">
-                    {row.display_name ?? row.legal_name ?? row.slug ?? 'Seller'}
-                    {row.slug && <span className="ml-2 text-sm font-normal text-neutral-400">/{row.slug}</span>}
-                  </p>
-                  <p className="mt-0.5 text-sm text-neutral-500">
-                    Enrolled {when(row.created_at)}
-                    {row.placement_keys && row.placement_keys.length > 0
-                      ? ` · placements: ${row.placement_keys.join(', ')}`
-                      : ' · all placements'}
-                    {row.can_advertise ? ' · advertising access already on' : ''}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${ row.status === 'approved' ? 'adm-badge adm-badge-green' : row.status === 'declined' ? 'adm-badge adm-badge-red' : 'bg-amber-50 text-amber-700' }`}
-                >
-                  {row.status}
-                </span>
-                {row.status === 'pending' && (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => void decide(row, 'approved')}
-                      disabled={busyId === row.id}
-                      className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-brand-teal hover:border-brand-teal/60 hover:bg-brand-teal/5 disabled:opacity-50"
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => void decide(row, 'declined')}
-                      disabled={busyId === row.id}
-                      className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
-                    >
-                      Decline
-                    </button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
         </div>
-      )}
-    </div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr><th>Seller</th><th>Enrolled</th><th>Placements</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {rows === null ? (
+                <tr><td colSpan={5}><div className="empty">Loading the queue…</div></td></tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="empty">
+                      <Megaphone />
+                      No seller has enrolled for advertising yet. Enrollments appear here the moment a
+                      seller submits one from their Advertising page.
+                    </div>
+                  </td>
+                </tr>
+              ) : rows.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <strong>{row.display_name ?? row.legal_name ?? row.slug ?? "Seller"}</strong>
+                    {row.slug && <div className="small muted">/{row.slug}</div>}
+                  </td>
+                  <td>{fmtDate(row.created_at)}</td>
+                  <td>
+                    {row.placement_keys && row.placement_keys.length > 0 ? row.placement_keys.join(", ") : "All placements"}
+                    {row.can_advertise ? <div className="small muted">Advertising access already on</div> : null}
+                  </td>
+                  <td><StatusChip status={row.status} /></td>
+                  <td>
+                    {row.status === "pending" ? (
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button className="btn primary" disabled={busyId === row.id} onClick={() => void decide(row, "approved")}>
+                          Approve
+                        </button>
+                        <button className="btn danger" disabled={busyId === row.id} onClick={() => void decide(row, "declined")}>
+                          Decline
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </MktPage>
   );
 }

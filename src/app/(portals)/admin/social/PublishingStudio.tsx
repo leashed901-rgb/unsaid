@@ -128,8 +128,15 @@ export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
       channels: connectedAccounts.length,
     };
   }, [posts, connectedAccounts]);
-  const upcoming = useMemo(
-    () => posts.filter((p) => p.status === "scheduled").slice(0, 3),
+  const recent = useMemo(
+    () =>
+      [...posts]
+        .sort((a, b) =>
+          String(b.published_at ?? b.scheduled_at ?? b.created_at).localeCompare(
+            String(a.published_at ?? a.scheduled_at ?? a.created_at)
+          )
+        )
+        .slice(0, 6),
     [posts]
   );
 
@@ -141,9 +148,7 @@ export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
           <section className="page active">
             <div className="page-head">
               <div>
-                <div className="eyebrow">Publishing workspace</div>
                 <h1>Publishing Studio</h1>
-                <p>Plan, publish, and manage your brand&apos;s social content from one place.</p>
               </div>
               <div className="toolbar">
                 <button className="btn" onClick={() => setView("calendar")}><span className="material-symbols-rounded">calendar_month</span>View calendar</button>
@@ -156,31 +161,26 @@ export default function PublishingStudio({ fixedView }: { fixedView?: View }) {
               <div className="card stat"><div className="stat-top">Drafts <span className="stat-icon"><span className="material-symbols-rounded">draft</span></span></div><div className="stat-value">{stats.drafts}</div><div className="stat-foot">Ready for review or editing</div></div>
               <div className="card stat"><div className="stat-top">Connected channels <span className="stat-icon"><span className="material-symbols-rounded">hub</span></span></div><div className="stat-value">{stats.channels}</div><div className="stat-foot">{accounts.length === 0 ? "None connected yet — connect the first one" : "Live social accounts"}</div></div>
             </div>
-            <div className="dashboard-grid">
-              <div className="card">
-                <div className="card-head"><div><h3 className="section-title">Quick actions</h3><div className="section-sub">Pick up where you left off</div></div></div>
-                <div className="card-body"><div className="quick-grid">
-                  <button className="quick" onClick={() => setView("create")}><span className="material-symbols-rounded">edit_square</span><strong>Create a post</strong><span>Start with text and media</span></button>
-                  <button className="quick" onClick={() => setView("calendar")} data-tip="See every scheduled post on one calendar, and plan what's going out next."><span className="material-symbols-rounded">calendar_month</span><strong>Schedule content</strong><span>Plan your publishing calendar</span></button>
-                  <button className="quick" onClick={() => setView("library")}><span className="material-symbols-rounded">perm_media</span><strong>Upload media</strong><span>Organize images and video</span></button>
-                  <button className="quick" onClick={() => setView("channels")}><span className="material-symbols-rounded">add_link</span><strong>Connect a channel</strong><span>Manage provider accounts</span></button>
-                  <button className="quick" onClick={() => setView("queue")}><span className="material-symbols-rounded">outbox</span><strong>Review queue</strong><span>Check upcoming posts</span></button>
-                  <button className="quick" onClick={() => setView("performance")}><span className="material-symbols-rounded">insights</span><strong>View performance</strong><span>See content results</span></button>
-                </div></div>
-              </div>
-              <div className="card">
-                <div className="card-head"><div><h3 className="section-title">Next to publish</h3><div className="section-sub">Your upcoming content</div></div><button className="btn" onClick={() => setView("queue")}>View queue</button></div>
-                <div className="card-body">
-                  {!loaded ? <div className="empty">Loading…</div> : upcoming.length === 0 ? (
-                    <div className="empty"><span className="material-symbols-rounded">schedule</span><br />Nothing scheduled yet. Create a post and pick a time.</div>
-                  ) : upcoming.map((p) => (
-                    <div className="post-row" key={p.id}>
-                      <div className="post-thumb"><span className="material-symbols-rounded">{p.media_urls?.length ? "image" : "article"}</span></div>
-                      <div className="post-info"><strong>{titleOf(p.caption)}</strong><small>{fmtDate(p.scheduled_at)} · {p.networks.map((n) => providerName(n.network)).join(", ") || "—"}</small></div>
-                      <span className="status scheduled">Scheduled</span>
-                    </div>
-                  ))}
-                </div>
+            <div className="card">
+              <div className="card-head"><div><h3 className="section-title">Recent activity</h3><div className="section-sub">Latest publishing events across channels</div></div><button className="btn" onClick={() => setView("queue")}>View queue</button></div>
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>Content</th><th>Channel</th><th>Status</th><th>When</th></tr></thead>
+                  <tbody>
+                    {!loaded ? (
+                      <tr><td colSpan={4}><div className="empty">Loading…</div></td></tr>
+                    ) : recent.length === 0 ? (
+                      <tr><td colSpan={4}><div className="empty">No publishing activity yet. Create a post and it will appear here.</div></td></tr>
+                    ) : recent.map((p) => (
+                      <tr key={p.id}>
+                        <td>{titleOf(p.caption)}</td>
+                        <td>{p.networks.map((n) => providerName(n.network)).join(", ") || "—"}</td>
+                        <td><span className={`status ${p.status === "published" ? "live" : p.status === "failed" ? "error" : p.status}`}>{p.status[0].toUpperCase() + p.status.slice(1)}</span></td>
+                        <td>{fmtDate(p.published_at ?? p.scheduled_at ?? p.created_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>
@@ -305,7 +305,7 @@ function Composer({ accounts, anyAccounts, toast, onDone, goChannels }: {
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Content studio</div><h1>Create content</h1><p>Build one post, tailor it to each channel, and choose when it goes live.</p></div>
+        <div><h1>Create post</h1></div>
         <div className="toolbar">
           <button className="btn" disabled={busy} onClick={() => submit(true)}>Save draft</button>
           <button className="btn primary" disabled={busy} onClick={() => { if (step < 4) { if (validate()) setStep(step + 1); } else submit(approval === "approval"); }}>{nextLabel} <span className="material-symbols-rounded">{step === 4 ? "send" : "arrow_forward"}</span></button>
@@ -459,7 +459,7 @@ function CalendarView({ posts, onCreate, toast }: { posts: Post[]; onCreate: () 
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Planning</div><h1>Content calendar</h1><p>See what&apos;s planned across all your connected channels.</p></div>
+        <div><h1>Content calendar</h1></div>
         <div className="toolbar">
           <button className="btn" onClick={() => setCursor(new Date(y, m - 1, 1))}><span className="material-symbols-rounded">chevron_left</span></button>
           <strong style={{ fontSize: 12, minWidth: 105, textAlign: "center" }}>{cursor.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong>
@@ -502,7 +502,7 @@ function LibraryView({ posts, toast }: { posts: Post[]; toast: (m: string) => vo
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Assets</div><h1>Content library</h1><p>Keep your approved images, videos, and reusable content organized.</p></div>
+        <div><h1>Content library</h1></div>
         <div className="toolbar"><label className="btn primary" htmlFor="libraryInput"><span className="material-symbols-rounded">upload</span>Upload media</label><input type="file" id="libraryInput" accept="image/*,video/*" multiple hidden onChange={(e) => onUpload(e.target.files)} /></div>
       </div>
       <div className="card">
@@ -538,7 +538,7 @@ function QueueView({ posts, loaded, toast, onChanged, onCreate }: { posts: Post[
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Publishing operations</div><h1>Publishing queue</h1><p>Track scheduled posts, drafts, and publishing outcomes.</p></div>
+        <div><h1>Publishing queue</h1></div>
         <button className="btn primary" onClick={onCreate}>+ Create post</button>
       </div>
       <div className="card">
@@ -585,39 +585,33 @@ function ChannelsView({ accounts }: { accounts: Account[] }) {
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Integrations</div><h1>Connected channels</h1><p>Connect and manage the social accounts used by your publishing workspace.</p></div>
-        <a className="btn primary" href="/admin/integrations/social">+ Connect channel</a>
+        <div><h1>Connected channels</h1></div>
+        <a className="btn primary" href="/admin/integrations/social"><span className="material-symbols-rounded">add_link</span>Connect channel</a>
       </div>
       <div className="card">
         <div className="card-head">
-          <div><h3 className="section-title">Your social accounts</h3><div className="section-sub">Live connection state from the social engine</div></div>
-          <span className="status published">{connectedCount} connected</span>
+          <div><h3 className="section-title">Connected channels</h3><div className="section-sub">{connectedCount} of {NETWORK_ORDER.length} connected</div></div>
         </div>
-        <div>
-          {NETWORK_ORDER.map((network) => {
-            const meta = PROVIDERS[network];
-            const list = byNetwork.get(network) ?? [];
-            const connected = list.some((a) => ["active", "connected"].includes(a.status));
-            const handle = list[0]?.handle ?? list[0]?.display_name ?? null;
-            return (
-              <div className="post-row" style={{ padding: "15px 19px" }} key={network}>
-                <div className={`provider-logo ${meta.kind}`}>{meta.letter}</div>
-                <div className="post-info"><strong>{meta.name}</strong><small>{connected ? (handle ?? "Connected account") : "Not connected"}</small></div>
-                <span className={`status ${connected ? "published" : "draft"}`}>{connected ? "Connected" : "Not connected"}</span>
-                <a className="btn" href="/admin/integrations/social">{connected ? "Manage" : "Connect"}</a>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="card card-pad" style={{ marginTop: 15 }}>
-        <h3 className="section-title">Provider integration requirements</h3>
-        <div className="section-sub" style={{ marginBottom: 14 }}>Each provider adapter must handle its own scopes, media rules, publishing endpoint, and token lifecycle.</div>
-        <div className="two-col">
-          <div><strong style={{ fontSize: 11 }}>OAuth &amp; permissions</strong><p className="small muted">Account authorization, scopes, refresh tokens, expiration, and revocation.</p></div>
-          <div><strong style={{ fontSize: 11 }}>Publishing capabilities</strong><p className="small muted">Supported post types, media constraints, scheduled publishing, and API limits.</p></div>
-          <div><strong style={{ fontSize: 11 }}>Delivery status</strong><p className="small muted">Provider post IDs, status polling/webhooks, errors, and retries.</p></div>
-          <div><strong style={{ fontSize: 11 }}>Account mapping</strong><p className="small muted">Workspace, organization, social profile, and provider identity relationships.</p></div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>Channel</th><th>Account</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              {NETWORK_ORDER.map((network) => {
+                const meta = PROVIDERS[network];
+                const list = byNetwork.get(network) ?? [];
+                const connected = list.some((a) => ["active", "connected"].includes(a.status));
+                const handle = list[0]?.handle ?? list[0]?.display_name ?? null;
+                return (
+                  <tr key={network}>
+                    <td><strong>{meta.name}</strong></td>
+                    <td>{connected ? (handle ?? "Connected account") : "—"}</td>
+                    <td><span className={`status ${connected ? "live" : "draft"}`}>{connected ? "Connected" : "Not connected"}</span></td>
+                    <td><a className={`btn ${connected ? "" : "primary"}`} href="/admin/integrations/social">{connected ? "Manage" : "Connect"}</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -636,7 +630,7 @@ function PerformanceView({ posts, stats }: { posts: Post[]; stats: { scheduled: 
   return (
     <section className="page active">
       <div className="page-head">
-        <div><div className="eyebrow">Insights</div><h1>Performance</h1><p>What the publishing engine has delivered, straight from the queue — reach and engagement arrive with provider analytics.</p></div>
+        <div><h1>Performance</h1></div>
       </div>
       <div className="stat-grid">
         <div className="card stat"><div className="stat-top">Published posts <span className="stat-icon"><span className="material-symbols-rounded">send</span></span></div><div className="stat-value">{stats.publishedTotal}</div><div className="stat-foot">All time, all channels</div></div>
@@ -644,6 +638,7 @@ function PerformanceView({ posts, stats }: { posts: Post[]; stats: { scheduled: 
         <div className="card stat"><div className="stat-top">Failed deliveries <span className="stat-icon"><span className="material-symbols-rounded">error</span></span></div><div className="stat-value">{stats.failed}</div><div className="stat-foot">Needing attention in the queue</div></div>
         <div className="card stat"><div className="stat-top">Scheduled ahead <span className="stat-icon"><span className="material-symbols-rounded">schedule</span></span></div><div className="stat-value">{stats.scheduled}</div><div className="stat-foot">Waiting for their time</div></div>
       </div>
+      <p className="helper" style={{ marginBottom: 14 }}>Reach and engagement arrive with provider analytics — the figures here are the publishing engine&apos;s own delivery record.</p>
       <div className="dashboard-grid">
         <div className="card">
           <div className="card-head"><div><h3 className="section-title">Published by channel</h3><div className="section-sub">Delivered posts per connected channel</div></div></div>

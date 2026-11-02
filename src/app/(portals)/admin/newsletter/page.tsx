@@ -1,7 +1,21 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import { Mail, Search } from 'lucide-react';
+// /admin/newsletter — Newsletter (owner's feature tree). Two views from
+// Sunny's MARKETING.html: Campaigns and Subscribers.
+// Subscribers is real: public.newsletter_subscribers, read through
+// GET /api/admin/newsletter (admin-gated, up to the 500 most recent) —
+// that endpoint replaces the page's former /api/cms/newsletter fetch,
+// which named an endpoint that does not exist in this codebase.
+// Campaigns is a GAP: no email-campaign store or send endpoint exists
+// yet, so his table renders with an honest empty state — the mock's
+// open/click figures are not reproduced. His Subscribers stat labels
+// (open rate / click rate / unsubscribes) likewise have no tracking
+// source; the tiles below are the real list-health numbers the
+// subscriber rows themselves carry.
+
+import { useEffect, useMemo, useState } from "react";
+import { Mail, Plus, Search } from "lucide-react";
+import { MktPage, Stat, useToast } from "@/components/admin/marketing/frame";
 
 type Subscriber = {
   id: string;
@@ -11,108 +25,136 @@ type Subscriber = {
   created_at: string;
 };
 
-// The marketing list: newsletter_subscribers, written by the ONE
-// subscribe writer (src/lib/newsletter.ts) behind the footer band and
-// the site forms, read through the admin-gated GET /api/cms/newsletter.
-// Before this page the rows landed but no admin surface could open or
-// count them — the list existed only as a database table.
 export default function NewsletterPage() {
+  const [view, setView] = useState<"campaigns" | "subscribers">("campaigns");
   const [rows, setRows] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [q, setQ] = useState('');
+  const [error, setError] = useState("");
+  const [q, setQ] = useState("");
+  const { toast, node } = useToast();
 
   useEffect(() => {
     (async () => {
       try {
-        const r = await fetch('/api/cms/newsletter', { cache: 'no-store' });
+        const r = await fetch("/api/admin/newsletter", { cache: "no-store" });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const data = await r.json();
         setRows(Array.isArray(data) ? data : []);
       } catch {
-        setError('Could not load the subscriber list right now.');
+        setError("Could not load the subscriber list right now.");
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  const bySource = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const s of rows) m.set(s.source || 'site', (m.get(s.source || 'site') ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  const stats = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 86400000;
+    return {
+      total: rows.length,
+      confirmed: rows.filter((s) => s.confirmed).length,
+      newWeek: rows.filter((s) => new Date(s.created_at).getTime() >= weekAgo).length,
+      sources: new Set(rows.map((s) => s.source || "site")).size,
+    };
   }, [rows]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return rows;
-    return rows.filter((s) => s.email.toLowerCase().includes(needle) || (s.source || '').toLowerCase().includes(needle));
+    return rows.filter((s) => s.email.toLowerCase().includes(needle) || (s.source || "").toLowerCase().includes(needle));
   }, [rows, q]);
 
   return (
-    <div className="">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Mail className="h-5 w-5" /> Newsletter subscribers
-          </h1>
-          <p className="text-sm text-neutral-500">
-            The marketing list — every signup from the footer band and the site forms, newest first.
-          </p>
-        </div>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search email, source…"
-            className="rounded-lg border border-neutral-200 bg-white py-2 pl-9 pr-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
-          />
-        </div>
+    <MktPage
+      title={view === "campaigns" ? "Newsletter campaigns" : "Subscribers"}
+      actions={
+        view === "campaigns" ? (
+          <button className="btn primary" onClick={() => toast("Campaign sending isn't connected yet — the subscriber list is real, the campaign engine is the gap.")}>
+            <Plus size={15} /> New campaign
+          </button>
+        ) : (
+          <button className="btn" onClick={() => toast("List export isn't wired yet.")}>Export list</button>
+        )
+      }
+    >
+      {node}
+      <div className="viewtabs">
+        <button className={`viewtab ${view === "campaigns" ? "active" : ""}`} onClick={() => setView("campaigns")}>Campaigns</button>
+        <button className={`viewtab ${view === "subscribers" ? "active" : ""}`} onClick={() => setView("subscribers")}>Subscribers</button>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-neutral-900">
-          {rows.length} total
-        </span>
-        {bySource.map(([source, n]) => (
-          <span key={source} className="rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-            {source} ({n})
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
-        <div className="adm-table-wrap"><table className="adm-table">
-          <thead className="bg-neutral-50 dark:bg-neutral-900/60">
-            <tr className="text-left text-xs uppercase tracking-wide text-neutral-500">
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Source</th>
-              <th className="px-4 py-3">Confirmed</th>
-              <th className="px-4 py-3">Subscribed</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-neutral-400">Loading…</td></tr>
-            ) : error ? (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-neutral-400">{error}</td></tr>
-            ) : shown.length === 0 ? (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-neutral-400">No subscribers match.</td></tr>
-            ) : (
-              shown.map((s) => (
-                <tr key={s.id} className="border-t border-neutral-100 dark:border-neutral-800/60">
-                  <td className="px-4 py-3 font-medium">{s.email}</td>
-                  <td className="px-4 py-3 text-neutral-500">{s.source || 'site'}</td>
-                  <td className="px-4 py-3 text-neutral-500">{s.confirmed ? 'Yes' : '—'}</td>
-                  <td className="px-4 py-3 text-neutral-500">{new Date(s.created_at).toLocaleString()}</td>
+      {view === "campaigns" && (
+        <div className="card">
+          <div className="card-pad" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div><strong>Newsletter campaigns</strong><div className="small muted">Email blasts and their delivery</div></div>
+            <button className="btn primary" onClick={() => toast("Campaign sending isn't connected yet — the subscriber list is real, the campaign engine is the gap.")}>
+              <Plus size={15} /> New campaign
+            </button>
+          </div>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Subject</th><th>Status</th><th>Sent</th><th>Opens</th><th>Clicks</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td colSpan={5}>
+                    <div className="empty">
+                      <Mail />
+                      No newsletter campaigns yet — there is no campaign store or send endpoint behind this view yet.
+                      The subscriber list under the Subscribers tab is live.
+                    </div>
+                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table></div>
-      </div>
-      <p className="mt-3 text-xs text-neutral-400">Showing up to the 500 most recent subscribers.</p>
-    </div>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {view === "subscribers" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Total subscribers" value={String(stats.total)} foot="Most recent 500 shown below" />
+            <Stat label="Confirmed" value={String(stats.confirmed)} foot="Double opt-in confirmed" />
+            <Stat label="New this week" value={String(stats.newWeek)} foot="Signups in the last 7 days" />
+            <Stat label="Signup sources" value={String(stats.sources)} foot="Footer band and site forms" />
+          </div>
+          <div className="card">
+            <div className="card-head">
+              <div><strong>Subscribers</strong><div className="small muted">Every signup from the footer band and the site forms, newest first</div></div>
+              <div style={{ position: "relative" }}>
+                <Search size={14} style={{ position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", color: "#68747b" }} />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Search email, source…"
+                  style={{ border: "1px solid var(--line-2)", borderRadius: 8, padding: "8px 10px 8px 30px", fontSize: 12, background: "#fff" }}
+                />
+              </div>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>Email</th><th>Source</th><th>Confirmed</th><th>Subscribed</th></tr></thead>
+                <tbody>
+                  {loading ? (
+                    <tr><td colSpan={4}><div className="empty">Loading…</div></td></tr>
+                  ) : error ? (
+                    <tr><td colSpan={4}><div className="empty">{error}</div></td></tr>
+                  ) : shown.length === 0 ? (
+                    <tr><td colSpan={4}><div className="empty">No subscribers match.</div></td></tr>
+                  ) : shown.map((s) => (
+                    <tr key={s.id}>
+                      <td><strong>{s.email}</strong></td>
+                      <td>{s.source || "site"}</td>
+                      <td>{s.confirmed ? "Yes" : "—"}</td>
+                      <td>{new Date(s.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </MktPage>
   );
 }
