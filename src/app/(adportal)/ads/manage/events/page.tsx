@@ -1,51 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { PageHeader, MetricCard, StatusBadge, DataTable, FilterBar, BulkActionToolbar, EmptyState, Button, TabBar, FormField, EstimatePanel, PolicyPanel, ActivityTimeline, CardGrid, StatusToggle } from "@/components/ads/ui";
+import { useEffect, useState } from "react";
 
-export default function EventsManagerPage() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const toggleSelect = (id: string) => { const n = new Set(selected); n.has(id) ? n.delete(id) : n.add(id); setSelected(n); };
-  const toggleAll = () => { setSelected(selected.size === 3 ? new Set() : new Set(["1","2","3"].map(String))); };
-
+export default function Page() {
+  const [t, setT] = useState<any>(null);
+  useEffect(() => { fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => setT(d?.totals ?? null)).catch(() => {}); }, []);
+  const fmt = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
   return (
     <div>
-      <PageHeader title="Events Manager" description="Configure conversion events and data sources." />
-
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <MetricCard label="Active events" value="12" />
-        <MetricCard label="Data sources" value="4" />
-        <MetricCard label="Conversions (7d)" value="1,240" delta="+22%" deltaType="positive" />
-        <MetricCard label="Attribution window" value="7 days" />
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Events</h1>
+        <p className="mt-1 text-sm text-neutral-500">The event record this account produces — managed under Events; the counts here are live.</p>
       </div>
-
-      <FilterBar searchPlaceholder="Search…" onSearch={setSearch} />
-
-      <BulkActionToolbar selectedCount={selected.size} actions={[
-        { label: "Pause", onClick: () => {} },
-        { label: "Resume", onClick: () => {} },
-        { label: "Delete", onClick: () => {}, variant: "danger" as const },
-      ]} />
-
-      <DataTable
-        columns={[
-          { key: "name", label: "Event", render: (v: string) => <span className="font-medium text-neutral-900">{v}</span> },
-          { key: "source", label: "Source" },
-          { key: "conversions", label: "Conversions (7d)" },
-          { key: "status", label: "Status", render: (v: string) => <StatusBadge status={v as any} /> }
-        ]}
-        data={[
-            { id: "1", name: "Purchase", source: "Website pixel", conversions: "680", status: "active" },
-            { id: "2", name: "Add to cart", source: "App SDK", conversions: "340", status: "active" },
-            { id: "3", name: "Lead", source: "CRM", conversions: "220", status: "active" },
-        ]}
-        selectable
-        selected={selected}
-        onToggleSelect={toggleSelect}
-        onToggleAll={toggleAll}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Impressions (30d)</p><p className="mt-1 text-2xl font-bold text-neutral-900">{t ? fmt(t.impressions) : "—"}</p></div>
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Clicks (30d)</p><p className="mt-1 text-2xl font-bold text-neutral-900">{t ? fmt(t.clicks) : "—"}</p></div>
+        <div className="rounded-xl border border-neutral-100 bg-white p-5"><p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Leads</p><p className="mt-1 text-2xl font-bold text-neutral-900">{t ? fmt(t.leads ?? 0) : "—"}</p></div>
+      </div>
+      <p className="mt-4 text-sm"><Link href="/ads/events" className="font-medium text-neutral-900 underline">Open the Events section</Link></p>
     </div>
   );
 }
