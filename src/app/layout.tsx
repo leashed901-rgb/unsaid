@@ -29,17 +29,13 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(s.ogImageUrl
       ? { openGraph: { title, description, images: [{ url: s.ogImageUrl }] } }
       : {}),
-    // Owner-supplied mark (favicon_io set, 2026-10-30). The PNGs are
-    // transparent (white background converted to alpha) so the mark lays
-    // directly against the browser tab color; the largest (512) is listed
-    // first. apple-touch-icon keeps its white backing on purpose — iOS
-    // fills transparency with black, which would hide the black mark.
+    // Favicon: SVG first (infinitely scalable, crisp at every size), then
+    // the 512 PNG as a fallback for browsers that don't support SVG favicons.
     icons: {
       icon: [
+        { url: "/favicon.svg", type: "image/svg+xml" },
         { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
-        { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
         { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       ],
       apple: "/apple-touch-icon.png",
     },
