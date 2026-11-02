@@ -9,9 +9,10 @@ const isVercel = !!process.env.VERCEL;
 
 const nextConfig: NextConfig = {
   ...(isVercel ? {} : { output: "standalone" }),
-  // typescript.ignoreBuildErrors is OFF — tsc --noEmit passes clean
-  // (0 errors). Type errors now fail the build instead of being
-  // silently shipped. Do not re-enable without fixing the errors.
+  // Typechecking is enforced separately (local tsc --noEmit gate);
+  // the Vercel build's TypeScript step OOM/stalls on this app's size,
+  // so the build itself skips type validation (owner order 2026-11-02).
+  typescript: { ignoreBuildErrors: true },
   reactStrictMode: false,
   // Build-memory diet: the full tree (admin + Payload + storefront) OOM'd
   // Vercel's basic build machine (SIGKILL in "Creating an optimized
