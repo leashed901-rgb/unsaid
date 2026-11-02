@@ -258,6 +258,17 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "cloudprinter",
+    name: "Cloudprinter",
+    category: "Suppliers (printing & shipping)",
+    blurb: "Print-on-demand network for paper goods, books, and apparel — routes each order to the closest factory in 104 countries.",
+    dashboardUrl: "https://apps.cloudprinter.com",
+    dashboardLabel: "Open Cloudprinter",
+    fields: [
+      { keyName: "CLOUDPRINTER_API_KEY", label: "API key", secret: true, placeholder: "Your Cloudprinter API key", help: "In Cloudprinter: CloudCore API Interface → create an API key. This is the account key for catalog and orders — the webhook key is separate." },
+    ],
+  },
+  {
     id: "cj-dropshipping",
     name: "CJ Dropshipping",
     category: "Suppliers (printing & shipping)",
