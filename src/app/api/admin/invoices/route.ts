@@ -23,7 +23,8 @@ import pg from "pg";
 //     deposit_paid; balance = total − amount_paid − amount_credited
 //     − deposit_paid)
 //   ← customers ("firstName"/"lastName"/email/phone) via source_customer_id
-//   ← bookings (ownerName/dogName/service/date/time) via booking_id
+//   (booking display fields return NULL: there is NO bookings/
+//   appointments table in this database — see the POST note below.)
 //   + acct_ar_invoice_lines (description/quantity/unit_price/line_subtotal)
 //
 // POST /api/admin/invoices — draft a new invoice. Two client modes:
@@ -132,12 +133,11 @@ export async function GET(req: NextRequest) {
               c.email, c.phone,
               cc.first_name AS crm_first_name, cc.last_name AS crm_last_name,
               cc.email AS crm_email,
-              b."ownerName" AS booking_owner, b."dogName" AS dependent_name,
-              b.service AS booking_service, b.date AS booking_date, b.time AS booking_time
+              NULL::text AS booking_owner, NULL::text AS dependent_name,
+              NULL::text AS booking_service, NULL::date AS booking_date, NULL::text AS booking_time
        FROM public.acct_ar_invoices i
        LEFT JOIN public.customers c ON i.source_customer_id = c.id
        LEFT JOIN public.crm_customers cc ON cc.id::text = i.source_customer_id
-       LEFT JOIN public.bookings b ON b.id = COALESCE(i.booking_id, i.appointment_id::text)
        WHERE i.tenant_id = $1
        ORDER BY i.created_at DESC`,
       [resolveTenantId(req)],
@@ -239,39 +239,16 @@ export async function POST(req: NextRequest) {
     const lineItems: RawItem[] = [];
 
     if (c.mode === "booking") {
-      const b = await client.query(
-        `SELECT id, "customerId", "ownerName", email, phone, "dogName", service, "servicePrice",
-                "depositAmount", "paymentStatus", date, time
-         FROM public.bookings WHERE id = $1 AND tenant_id = $2 LIMIT 1`,
-        [c.fromBookingId, tenant],
+      // No bookings/appointments entity exists in this database (the
+      // AAPawZ bookings table was never part of Unsaid's schema), so
+      // invoicing from a booking cannot run yet — fail explicitly
+      // instead of crashing on the missing table. Building that entity
+      // is the appointments gap on the Contacts redesign list.
+      await client.query("ROLLBACK").catch(() => {});
+      return NextResponse.json(
+        { error: "Invoicing from a booking is unavailable: no bookings entity exists in this database yet." },
+        { status: 422 },
       );
-      if (!b.rows[0]) {
-        await client.query("ROLLBACK").catch(() => {});
-        return NextResponse.json({ error: "Booking not found" }, { status: 404 });
-      }
-      booking = b.rows[0];
-
-      // First line item derives from the booking itself — but only if the
-      // client didn't already include it. The InvoicesView component sends
-      // computedItems (service line + extras), so blindly appending here
-      // would double-charge. Skip if an identical service line is present.
-      const servicePrice = num(booking.servicePrice);
-      const serviceDesc = `${booking.service || "Grooming"} — ${booking.dogName || "appointment"}`;
-      const alreadyHasService = c.items.some(
-        (it: RawItem) => it.description === serviceDesc && num(it.unitPrice) === servicePrice,
-      );
-      if (servicePrice > 0 && !alreadyHasService) {
-        lineItems.push({
-          description: serviceDesc,
-          quantity: 1,
-          unitPrice: servicePrice,
-        });
-      }
-      lineItems.push(...c.items);
-      if (lineItems.length === 0) {
-        await client.query("ROLLBACK").catch(() => {});
-        return NextResponse.json({ error: "The booking has no service price and no extra items were provided." }, { status: 400 });
-      }
     } else {
       lineItems.push(...c.items);
     }
@@ -282,18 +259,6 @@ export async function POST(req: NextRequest) {
     // ---- Customer resolution ----
     let customerId: string | null = null;
     let customerEmail: string | null = c.customerEmail || null;
-    if (c.mode === "booking") {
-      if (booking.customerId) {
-        customerId = booking.customerId;
-      } else if (booking.email) {
-        customerEmail = String(booking.email).toLowerCase();
-        const found = await client.query(
-          `SELECT id::text FROM public.customers WHERE tenant_id = $1 AND lower(email) = $2 ORDER BY "createdAt" ASC LIMIT 1`,
-          [tenant, customerEmail],
-        );
-        customerId = found.rows[0]?.id || null;
-      }
-    }
     if (!customerId) {
       if (customerEmail) {
         const found = await client.query(
@@ -379,7 +344,7 @@ export async function POST(req: NextRequest) {
                  sent_at AS "sentAt", paid_at AS "paidAt",
                  created_at AS "createdAt", updated_at AS "updatedAt",
                  due_date AS "dueDate", notes`,
-      [tenant, entityId, acctCustomerId, customerId, c.mode === "booking" ? booking.id : null,
+      [tenant, entityId, acctCustomerId, customerId, null,
         c.dueDate, money(subtotal), money(total), money(depositPaid), c.notes],
     );
     const invoiceRow = inv.rows[0];
@@ -414,7 +379,7 @@ export async function POST(req: NextRequest) {
           total: money(total),
           depositPaid: money(depositPaid),
           items: lineItems.length,
-          bookingId: c.mode === "booking" ? booking.id : null,
+          bookingId: null,
         },
       });
       await client.query("RELEASE SAVEPOINT audit_sp");
