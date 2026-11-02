@@ -316,6 +316,15 @@ export default function DesignStudio() {
     if (parsed && typeof parsed === "object" && "sides" in parsed) {
       setSides(parsed.sides as Record<Surface, DesignNode[]>);
       setBoards(parsed.boards ?? []);
+      // A snapshot can restore a boards array that no longer contains
+      // the active board (or none at all) — reconcile, or the sketch
+      // panel's Deliver block silently vanishes with no active board.
+      setActiveBoardId((prev) => {
+        const restored = parsed.boards ?? [];
+        return prev && restored.some((b) => b.id === prev)
+          ? prev
+          : (restored[0]?.id ?? null);
+      });
       setGangSheets(parsed.gangSheets ?? []);
       setBook(parsed.book ?? null);
       setAnnotation(parsed.annotations ?? null);
@@ -678,6 +687,9 @@ export default function DesignStudio() {
       setMultiIds([]);
       if (m === "sketch") {
         if (boards.length === 0) addBoard("Sketch 1");
+        else if (!boards.some((b) => b.id === activeBoardId)) {
+          setActiveBoardId(boards[0].id);
+        }
         setTool("draw");
       } else if (m === "book") {
         setBook((prev) => prev ?? {
@@ -709,7 +721,7 @@ export default function DesignStudio() {
         setTool("select");
       }
     },
-    [boards.length, addBoard, gangSheets.length, mode],
+    [boards, activeBoardId, addBoard, gangSheets.length, mode],
   );
 
   /** Put the AI's painting on the product canvas as a normal layer. */
