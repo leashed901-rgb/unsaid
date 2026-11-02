@@ -65,14 +65,12 @@ const nextConfig: NextConfig = {
       { source: "/occasions", destination: "/shop/collections-and-occasions", permanent: true },
     ];
   },
-  // City guides: the 400 SEO pages live as static files in public/guides/
-  // ({slug}.html + images/) and are served at clean /guides/{slug} URLs.
-  // The single-segment pattern does not match /guides/images/* (two
-  // segments), so guide photos keep serving directly.
+  // City guides: served by the Next.js route src/app/guides/[slug]/page.tsx
+  // which wraps the static HTML in the site's nav/footer. The /guides
+  // index page stays as a rewrite to the static index.html.
   async rewrites() {
     return [
       { source: "/guides", destination: "/guides/index.html" },
-      { source: "/guides/:slug", destination: "/guides/:slug.html" },
       // The owner's finished standalone pages (uploaded HTML, 2026-11-01),
       // served at clean URLs like the city guides.
       { source: "/memory-box", destination: "/memory-box.html" },
