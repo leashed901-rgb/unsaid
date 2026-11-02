@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePublishRailConfig } from "@/components/ads/rail-context";
 import { useRouter } from "next/navigation";
 import { PageHeader, Button, FormField, EstimatePanel } from "@/components/ads/ui";
 
@@ -46,6 +47,7 @@ export default function CreateCampaignPage() {
   }, []);
 
   const budgetNum = Number(budget || 0);
+  usePublishRailConfig({ budgetDollars: budgetNum, placementKeys: [...pickedPlacements], days: budgetPeriod === "daily" ? 1 : budgetPeriod === "weekly" ? 7 : 30 });
   useEffect(() => {
     if (!(budgetNum > 0) || pickedPlacements.size === 0) return;
     const days = budgetPeriod === "daily" ? 1 : budgetPeriod === "weekly" ? 7 : 30;

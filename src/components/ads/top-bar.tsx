@@ -18,6 +18,11 @@ import { useCurrentUser } from "@/hooks/use-auth";
    ═══════════════════════════════════════════════════════════ */
 
 export function TopBar() {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    fetch("/api/ads/notifications").then((r) => (r.ok ? r.json() : null))
+      .then((d) => setUnread(d?.unread ?? 0)).catch(() => {});
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
@@ -63,7 +68,7 @@ export function TopBar() {
               <path d="M18 8A6 6 0 1 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
-            <span className="absolute right-1 top-1 flex h-2 w-2 rounded-full bg-red-500" />
+            {unread > 0 && <span className="absolute right-1 top-1 flex h-2 w-2 rounded-full bg-red-500" />}
           </button>
 
           {/* 7. Profile Menu */}
@@ -154,6 +159,12 @@ function AccountSwitcher() {
 /* ─── 2. Ads Plan & Subscription Status ─── */
 function PlanBadge() {
   const { user } = useCurrentUser();
+  const [tier, setTier] = useState<string>("");
+  useEffect(() => {
+    fetch("/api/ads/tiers").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.current?.name) setTier(d.current.name); }).catch(() => {});
+  }, []);
+  void user;
   return (
     <Link
       href="/ads/billing/plans"
@@ -162,7 +173,7 @@ function PlanBadge() {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <rect x="1" y="4" width="22" height="16" rx="2" /><path d="M1 10h22" />
       </svg>
-      {user?.plan?.label || "Free"}
+      {tier || "Free"}
     </Link>
   );
 }
@@ -191,12 +202,26 @@ function GlobalSearch({ open, onOpenChange, query, onQueryChange }: {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  const results = query.length > 0 ? [
-    { type: "Campaign", label: `Summer Launch 2026`, href: "/ads/ads-manager/campaigns/1" },
-    { type: "Audience", label: `Lookalike — Music Lovers`, href: "/ads/audiences/1" },
-    { type: "Creative", label: `Audio Ad — Brand Intro`, href: "/ads/creatives/library" },
-    { type: "Report", label: `Monthly Performance Report`, href: "/ads/analytics/reports" },
-  ].filter((r) => r.label.toLowerCase().includes(query.toLowerCase())) : [];
+  const [index, setIndex] = useState<{ type: string; label: string; href: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    Promise.all([
+      fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/ads/audiences").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/ads/creatives").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([c, a, cr]) => {
+      if (!live) return;
+      const rows: { type: string; label: string; href: string }[] = [];
+      for (const x of c?.campaigns ?? []) rows.push({ type: "Campaign", label: x.name, href: `/ads/campaigns/${x.id}` });
+      for (const x of a?.audiences ?? []) rows.push({ type: "Audience", label: x.name, href: `/ads/audiences/${x.id}` });
+      for (const x of cr?.creatives ?? []) rows.push({ type: "Creative", label: x.name, href: `/ads/creatives/library/${x.id}` });
+      setIndex(rows);
+    });
+    return () => { live = false; };
+  }, []);
+  const results = query.length > 0
+    ? index.filter((r) => r.label.toLowerCase().includes(query.toLowerCase())).slice(0, 12)
+    : [];
 
   return (
     <div className="relative" ref={ref}>
@@ -332,12 +357,9 @@ function HelpResources({ open, onOpenChange }: { open: boolean; onOpenChange: (v
   }, [open, onOpenChange]);
 
   const resources = [
-    { label: "Help Center", href: "#", icon: "book" },
-    { label: "Getting Started Guide", href: "#", icon: "guide" },
+    { label: "Getting Started Guide", href: "/ads/onboarding", icon: "guide" },
+    { label: "Account Setup", href: "/ads/setup", icon: "book" },
     { label: "API Documentation", href: "/ads/settings/api", icon: "code" },
-    { label: "Community Forum", href: "#", icon: "forum" },
-    { label: "Contact Support", href: "#", icon: "support" },
-    { label: "What's New", href: "#", icon: "new" },
   ];
 
   return (
@@ -377,34 +399,22 @@ function HelpResources({ open, onOpenChange }: { open: boolean; onOpenChange: (v
 function NotificationDrawer({ tab, onTabChange, onClose }: {
   tab: number; onTabChange: (i: number) => void; onClose: () => void;
 }) {
-  const tabs = ["Issues", "Announcements", "Suggestions", "Tickets", "Asset Sync", "New Events", "New Features", "Promotions"];
-
-  const sampleNotifications: Record<string, { title: string; time: string; read: boolean }[]> = {
-    Issues: [
-      { title: "Campaign 'Catalog Carousel Test' paused — CTR below threshold", time: "2 min ago", read: false },
-      { title: "Companion image failed policy review in Retargeting ad group", time: "5 hours ago", read: false },
-    ],
-    Announcements: [
-      { title: "New placement available: Top Feed video ads", time: "1 day ago", read: true },
-    ],
-    Suggestions: [
-      { title: "Increase budget on Summer Launch 2026 — estimated +18% conversions", time: "3 hours ago", read: false },
-    ],
-    Tickets: [],
-    "Asset Sync": [
-      { title: "Creative library sync completed — 12 assets updated", time: "30 min ago", read: true },
-    ],
-    "New Events": [],
-    "New Features": [
-      { title: "AI-powered creative generation now available in Creative Studio", time: "2 days ago", read: true },
-    ],
-    Promotions: [
-      { title: "Get 20% bonus on your next plan upgrade — offer expires Aug 20", time: "1 day ago", read: false },
-    ],
-  };
-
-  const currentTab = tabs[tab];
-  const items = sampleNotifications[currentTab] || [];
+  const [all, setAll] = useState<any[]>([]);
+  useEffect(() => {
+    fetch("/api/ads/notifications").then((r) => (r.ok ? r.json() : { notifications: [] }))
+      .then((d) => setAll(d.notifications ?? [])).catch(() => {});
+  }, []);
+  const typeLabel = (t: string) => (t || "general").replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const types = [...new Set(all.map((n) => n.type ?? "general"))];
+  const tabs = ["All", ...types.map(typeLabel)];
+  const currentTab = tabs[tab] ?? "All";
+  const items = all
+    .filter((n) => currentTab === "All" || typeLabel(n.type ?? "general") === currentTab)
+    .map((n) => ({
+      title: n.title ?? n.body ?? n.message ?? "Notification",
+      time: n.created_at ? new Date(n.created_at).toLocaleString("en-US") : "",
+      read: !!n.read_at,
+    }));
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -435,7 +445,7 @@ function NotificationDrawer({ tab, onTabChange, onClose }: {
         <div className="flex-1 overflow-y-auto p-4">
           {items.length === 0 ? (
             <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-4 text-center text-sm text-neutral-500">
-              No {currentTab.toLowerCase()} notifications
+              No notifications{currentTab !== "All" ? ` of this type` : " yet"}
             </div>
           ) : (
             <div className="space-y-2">

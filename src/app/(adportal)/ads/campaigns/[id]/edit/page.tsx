@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
+import { usePublishRailConfig } from "@/components/ads/rail-context";
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  usePublishRailConfig({ campaignId: id });
   const [campaign, setCampaign] = useState<{ name: string; tier_code: string; status: string } | null>(null);
   const [name, setName] = useState("");
   const [dailyBudget, setDailyBudget] = useState("");

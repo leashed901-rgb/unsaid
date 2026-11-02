@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePublishRailConfig } from "@/components/ads/rail-context";
 import { useRouter } from "next/navigation";
 import { PageHeader, Button, FormField, EstimatePanel, PolicyPanel, StatusToggle } from "@/components/ads/ui";
 
@@ -52,6 +53,7 @@ export default function CreateCampaignPage() {
   }, []);
 
   const budgetNum = Number(budgetAmount || 0);
+  usePublishRailConfig({ budgetDollars: budgetNum, placementKeys: [...pickedPlacements], days: commitment === "Weekly" ? 7 : 30 });
   useEffect(() => {
     if (step < 3 || !(budgetNum > 0) || pickedPlacements.size === 0) return;
     const t = setTimeout(() => {

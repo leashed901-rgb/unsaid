@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePublishRailConfig } from "@/components/ads/rail-context";
 import { useRouter } from "next/navigation";
 
 const objectives = [
@@ -26,6 +27,7 @@ export default function CampaignCreatePage() {
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [placementKeys, setPlacementKeys] = useState<string[]>([]);
+  usePublishRailConfig({ budgetDollars: Number(budget || 0), placementKeys, days: budgetType === "daily" ? 1 : 30, specialCategory: specialCategory || null });
   const [estimateText, setEstimateText] = useState("");
   const [note, setNote] = useState("");
   const [publishing, setPublishing] = useState(false);

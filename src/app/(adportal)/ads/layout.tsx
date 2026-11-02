@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useMemo } from "react";
 import { TopBar } from "@/components/ads/top-bar";
 import { ContextualRightRail } from "@/components/ads/right-rail";
+import { RailConfigProvider } from "@/components/ads/rail-context";
 import { SidebarProfile } from "@/components/ads/profile-dropdown";
 
 /* ─── Collapsible sidebar navigation tree — matches spec exactly ─── */
@@ -157,10 +158,13 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
     });
   }
 
-  /* Determine if Right Rail should be shown for this route */
-  const showRightRail = RIGHT_RAIL_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(route + "/")
-  );
+  /* Determine if Right Rail should be shown for this route — the create
+     routes plus campaign EDIT pages (the rail's stated purpose covers
+     editing; the route list previously named only the creates). */
+  const showRightRail =
+    RIGHT_RAIL_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(route + "/")
+    ) || /^\/ads\/campaigns\/[^/]+\/edit\/?$/.test(pathname);
 
   /* Auth routes (signin + OAuth callback) render STANDALONE — no sidebar, no
      top bar, no right rail. They're full-screen 2-column layouts of their
@@ -265,12 +269,14 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
         <TopBar />
 
         {/* ─── Main Content Area + Contextual Right Rail ─── */}
-        <div className="flex flex-1 overflow-hidden">
-          <main className="flex-1 overflow-y-auto bg-neutral-50/50 p-6">{children}</main>
+        <RailConfigProvider>
+          <div className="flex flex-1 overflow-hidden">
+            <main className="flex-1 overflow-y-auto bg-neutral-50/50 p-6">{children}</main>
 
-          {/* ─── Contextual Right Rail — visible on campaign creation/editing pages ─── */}
-          <ContextualRightRail visible={showRightRail} />
-        </div>
+            {/* ─── Contextual Right Rail — visible on campaign creation/editing pages ─── */}
+            <ContextualRightRail visible={showRightRail} />
+          </div>
+        </RailConfigProvider>
       </div>
     </div>
   );
