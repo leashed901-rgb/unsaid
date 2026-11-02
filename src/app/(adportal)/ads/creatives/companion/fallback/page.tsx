@@ -10,8 +10,8 @@ type Field =
 
 const KIND = "companion";
 const TITLE = "Fallback";
-const DESC = "What serves when an ad has no companion asset. Stored in your account’s companion settings.";
-const FIELDS: Field[] = [{"key": "fallback_mode", "label": "Fallback behavior", "type": "select", "options": ["Serve the primary creative alone", "Serve the account logo", "Skip the impression"]}];
+const DESC = "The fallback image is the visual that serves when an audio or video ad has no companion creative of its own. These are the account’s stored companion settings — the same document the companion behavior form edits.";
+const FIELDS: Field[] = [{"key": "enabled", "label": "Companions enabled", "type": "toggle", "desc": "Allow companion visuals to serve with audio and video ads"}, {"key": "fallback_image_url", "label": "Fallback image URL", "type": "text", "placeholder": "https://\u2026"}];
 
 export default function Page() {
   const [values, setValues] = useState<Record<string, unknown>>({});

@@ -10,8 +10,8 @@ type Field =
 
 const KIND = "companion";
 const TITLE = "Persistence";
-const DESC = "How long a companion visual persists alongside an audio or video ad. Stored in your account’s companion settings.";
-const FIELDS: Field[] = [{"key": "persistence_enabled", "label": "Companion persists for the whole ad", "type": "toggle"}, {"key": "persistence_seconds", "label": "Persistence duration (seconds, if not the whole ad)", "type": "text", "placeholder": "30"}];
+const DESC = "A companion stays on screen for as long as its primary creative runs — persistence follows the creative, and there is no separate duration setting in this system. The companion controls that do exist are these, stored on your account.";
+const FIELDS: Field[] = [{"key": "enabled", "label": "Companions enabled", "type": "toggle", "desc": "Allow companion visuals to serve with audio and video ads"}, {"key": "require_companion_for_audio", "label": "Require a companion for audio ads", "type": "toggle", "desc": "Audio ads without a companion visual do not serve"}];
 
 export default function Page() {
   const [values, setValues] = useState<Record<string, unknown>>({});

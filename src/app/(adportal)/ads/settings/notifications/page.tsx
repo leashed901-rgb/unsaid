@@ -1,17 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { PageHeader } from "@/components/ads/v2-ui";
+import { AccountSettingsForm } from "@/components/ads/settings-form";
 
-export default function Page() {
+// Notification preferences — the account's notifications settings
+// document (billing, delivery alerts, verification, weekly summary).
+
+export default function NotificationSettingsPage() {
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Notification Preferences</h1>
-          <p className="mt-1 text-sm text-neutral-500">Choose which notifications you receive and how.</p>
-        </div>
-      </div>
-
+      <PageHeader
+        title="Notification Settings"
+        description="Which account notifications you receive."
+        breadcrumbs={[
+          { label: "Ad Center", href: "/ads" },
+          { label: "Settings", href: "/ads/settings" },
+          { label: "Notification Settings" },
+        ]}
+      />
+      <AccountSettingsForm kind="notifications" />
     </div>
   );
 }
