@@ -245,9 +245,13 @@ interface ShopAppProps {
   paged?: boolean;
   /** Server-clamped first page (from the URL, or 1). */
   initialPage?: number;
+  /** Display name for pages that are not taxonomy paths (curated DB
+   *  collections, relationship pages): the heading and breadcrumb say
+   *  the page's own name instead of falling back to "All products". */
+  title?: string;
 }
 
-export default function ShopApp({ slugs, initialProducts, initialTotal, perPage, paged = false, initialPage = 1 }: ShopAppProps) {
+export default function ShopApp({ slugs, initialProducts, initialTotal, perPage, paged = false, initialPage = 1, title }: ShopAppProps) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(perPage);
   const [products, setProducts] = useState<CatalogProduct[]>(initialProducts);
@@ -289,9 +293,13 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
   }, []);
 
   const current = slugs.length ? findCategoryByPath(slugs) : null;
-  const currentCategory = current?.node.name ?? "All products";
+  const currentCategory = title ?? current?.node.name ?? "All products";
   const breadcrumbNodes = current ? [...current.ancestors, current.node] : [];
-  const breadcrumbText = ["SHOP", ...breadcrumbNodes.map((b) => b.name.toUpperCase())].join(" / ");
+  const breadcrumbText = [
+    "SHOP",
+    ...breadcrumbNodes.map((b) => b.name.toUpperCase()),
+    ...(current || !title ? [] : [title.toUpperCase()]),
+  ].join(" / ");
   const parentHref = slugs.length > 1 ? `/shop/${slugs.slice(0, -1).join("/")}` : slugs.length === 1 ? "/shop" : null;
   const parentLabel = current && current.ancestors.length
     ? current.ancestors[current.ancestors.length - 1].name

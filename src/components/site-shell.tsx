@@ -17,7 +17,6 @@ import { OPEN_PREFERENCES_EVENT } from "@/lib/consent";
 import { PagePopup } from "@/components/page-popup";
 
 // SiteShell wraps every page with the storefront chrome:
-// - announcement bar
 // - site header + desktop mega menu + backdrop (X closes, backdrop closes, hover does NOT auto-close)
 // - quick-add modal (from the shared store)
 // - search overlay (from the shared store)
@@ -31,50 +30,7 @@ import { PagePopup } from "@/components/page-popup";
 // needed.
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
-  // Announcement banner from Website → CMS & Content. Falls back
-  // to the built-in line when no banner is saved (or while loading),
-  // so the bar always says something true.
-  const [banner, setBanner] = useState<{ text: string; link: string | null } | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch("/api/public/site-banner")
-      .then((r) => r.json())
-      .then((d) => {
-        if (live && d?.text) setBanner({ text: d.text, link: d.link ?? null });
-      })
-      .catch(() => null);
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  // Per-page banner (Website → Banners): the ONE published banner for
-  // this exact page, if any. When one exists it REPLACES the global
-  // strip above — never both, never boxed, never stacked. The bar
-  // stays the same full-width strip; only its words, colors and
-  // optional full-bleed image change.
-  // (pathname is declared here, above this effect, because the
-  // component's original declaration sat below it and TS rightly
-  // refused the use-before-declaration.)
   const pathname = usePathname();
-  const [pageBanner, setPageBanner] = useState<{
-    title: string; body: string; cta_label: string; cta_href: string;
-    bg_color: string; text_color: string; image_url: string; dismissible: boolean;
-  } | null>(null);
-  useEffect(() => {
-    let live = true;
-    setPageBanner(null);
-    fetch(`/api/public/website/banners?placement=${encodeURIComponent(pathname)}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (live) setPageBanner(d?.banner ?? null);
-      })
-      .catch(() => null);
-    return () => {
-      live = false;
-    };
-  }, [pathname]);
-
   // Website Settings for the chrome: the footer's Privacy/Terms
   // destinations and the cookie notice copy, from Website → Settings.
   // Nulls (or a failed fetch) leave the built-in defaults below in
@@ -216,43 +172,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {pageBanner ? (
-        <div
-          className="announcement"
-          style={{
-            background: pageBanner.bg_color,
-            color: pageBanner.text_color,
-            ...(pageBanner.image_url
-              ? { backgroundImage: `url(${pageBanner.image_url})`, backgroundSize: "cover", backgroundPosition: "center" }
-              : {}),
-          }}
-        >
-          <span className="announce-dot" />{" "}
-          {pageBanner.cta_href ? (
-            <Link href={pageBanner.cta_href} style={{ color: "inherit", textDecoration: "none" }}>
-              {pageBanner.title || pageBanner.body} <ArrowRight size={13} />
-            </Link>
-          ) : (
-            <>{pageBanner.title || pageBanner.body} <ArrowRight size={13} /></>
-          )}
-        </div>
-      ) : (
-      <div className="announcement">
-        <span className="announce-dot" />{" "}
-        {banner ? (
-          banner.link ? (
-            <Link href={banner.link} style={{ color: "inherit", textDecoration: "none" }}>
-              {banner.text} <ArrowRight size={13} />
-            </Link>
-          ) : (
-            <>{banner.text} <ArrowRight size={13} /></>
-          )
-        ) : (
-          <>A little meaning, delivered. <ArrowRight size={13} /></>
-        )}
-      </div>
-      )}
-
       <header className="site-header">
         <button className="icon-btn mobile-menu-trigger" aria-label="Open menu" onClick={() => setMobileMenu(true)}>
           <Menu size={22} />

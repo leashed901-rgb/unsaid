@@ -1,14 +1,25 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
-import { fetchDbCollectionProducts } from "@/lib/db-collection";
+import { fetchDbCollectionProducts, fetchCollectionName } from "@/lib/db-collection";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 
 const PER_PAGE = 32;
 
-export const metadata = { title: "Collections — UnSaid" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  for (const nodeName of ["UnSaid Holidays", "Collections"]) {
+    const chain = findNodePathByName(nodeName);
+    const node = chain?.[chain.length - 1];
+    const child = node?.children.find((c) => c.slug === slug);
+    if (child) return { title: `${child.name} — UnSaid` };
+  }
+  const name = await fetchCollectionName(slug);
+  return { title: name ? `${name} — UnSaid` : "Collections — UnSaid" };
+}
 
-async function renderCollection(slugs: string[]) {
+async function renderCollection(slugs: string[], title: string) {
   // Taxonomy-chain collections resolve through the static-path resolver
   // (the same cached fetch /shop and /api/products use for this path):
   // collection membership lives in product_taxonomy_links, which only
@@ -18,6 +29,7 @@ async function renderCollection(slugs: string[]) {
   return (
     <ShopApp
       slugs={slugs}
+      title={title}
       initialProducts={products}
       initialTotal={total}
       perPage={PER_PAGE}
@@ -37,6 +49,7 @@ async function renderDbCollection(slug: string) {
   return (
     <ShopApp
       slugs={[]}
+      title={db.name}
       initialProducts={db.products}
       initialTotal={db.total}
       perPage={PER_PAGE}
@@ -62,7 +75,7 @@ export default async function CollectionDetailPage({ params }: { params: Promise
     const node = chain?.[chain.length - 1];
     const child = node?.children.find((c) => c.slug === slug);
     if (chain && child) {
-      return renderCollection([...chain.map((n) => n.slug), child.slug]);
+      return renderCollection([...chain.map((n) => n.slug), child.slug], child.name);
     }
   }
 

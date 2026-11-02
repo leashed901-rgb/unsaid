@@ -1,12 +1,23 @@
 import ShopApp from "@/app/shop/shop-app";
 import { findNodePathByName } from "@/lib/taxonomy";
 import { fetchProductsForStaticPath } from "@/lib/static-catalog";
-import { fetchDbCollectionProducts } from "@/lib/db-collection";
+import { fetchDbCollectionProducts, fetchCollectionName } from "@/lib/db-collection";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 
 const PER_PAGE = 32;
 
-export const metadata = { title: "Relationships — UnSaid" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const chain = findNodePathByName("Relationships");
+  const relNode = chain?.[chain.length - 1];
+  const child = relNode?.children.find(
+    (c) => c.slug === slug || c.name.toLowerCase().replace(/\s+/g, "-") === slug,
+  );
+  if (child) return { title: `${child.name} — UnSaid` };
+  const name = await fetchCollectionName(slug);
+  return { title: name ? `${name} — UnSaid` : "Relationships — UnSaid" };
+}
 
 export default async function RelationshipDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug: rawSlug } = await params;
@@ -37,6 +48,7 @@ export default async function RelationshipDetailPage({ params }: { params: Promi
       return (
         <ShopApp
           slugs={[]}
+          title={db.name}
           initialProducts={db.products}
           initialTotal={db.total}
           perPage={PER_PAGE}
@@ -54,6 +66,7 @@ export default async function RelationshipDetailPage({ params }: { params: Promi
   return (
     <ShopApp
       slugs={slugs}
+      title={child.name}
       initialProducts={products}
       initialTotal={total}
       perPage={PER_PAGE}

@@ -18,11 +18,11 @@ import type { CatalogProduct } from "@/components/catalog-card";
  */
 export async function fetchDbCollectionProducts(
   slug: string,
-): Promise<{ products: CatalogProduct[]; total: number } | null> {
+): Promise<{ name: string; products: CatalogProduct[]; total: number } | null> {
   const sb = createServerClient();
   const { data: col } = await sb
     .from("collections")
-    .select("id")
+    .select("id, name")
     .eq("slug", slug)
     .maybeSingle();
   if (!col) return null;
@@ -32,7 +32,7 @@ export async function fetchDbCollectionProducts(
     .select("product_id")
     .eq("collection_id", col.id);
   const ids = [...new Set((links ?? []).map((l) => String(l.product_id)))];
-  if (!ids.length) return { products: [], total: 0 };
+  if (!ids.length) return { name: col.name as string, products: [], total: 0 };
 
   const byId = new Map<string, CatalogProduct>();
 
@@ -117,5 +117,17 @@ export async function fetchDbCollectionProducts(
   }
 
   const products = ids.map((id) => byId.get(id)).filter((p): p is CatalogProduct => !!p);
-  return { products, total: products.length };
+  return { name: col.name as string, products, total: products.length };
+}
+
+/** The collection's display name for a slug, without fetching its
+ *  products — used for page metadata on collection/relationship pages. */
+export async function fetchCollectionName(slug: string): Promise<string | null> {
+  const sb = createServerClient();
+  const { data } = await sb
+    .from("collections")
+    .select("name")
+    .eq("slug", slug)
+    .maybeSingle();
+  return (data?.name as string | undefined) ?? null;
 }
