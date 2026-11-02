@@ -1,4 +1,5 @@
 import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
+import { fetchProductFacets } from "@/lib/product-facets";
 import type { CatalogProduct } from "@/components/catalog-card";
 
 /**
@@ -44,7 +45,10 @@ export async function fetchDbCollectionProducts(
     .in("id", ids);
   const catalogIds = (rows ?? []).map((p) => p.id as string);
   if (catalogIds.length) {
-    const pricing = await fetchMinPricesBatch(catalogIds);
+    const [pricing, facetMap] = await Promise.all([
+      fetchMinPricesBatch(catalogIds),
+      fetchProductFacets(catalogIds),
+    ]);
     for (const p of rows ?? []) {
       const pr = pricing.get(p.id as string);
       byId.set(p.id as string, {
@@ -57,6 +61,7 @@ export async function fetchDbCollectionProducts(
         minPrice: pr?.minPrice ?? null,
         sizes: pr?.sizes ?? [],
         colors: pr?.colors ?? [],
+        facets: facetMap.get(p.id as string) ?? [],
       });
     }
   }

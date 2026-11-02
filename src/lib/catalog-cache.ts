@@ -23,6 +23,7 @@ import {
 } from "./supabase";
 import { taxonomy } from "@/lib/taxonomy";
 import type { CatalogProduct } from "@/components/catalog-card";
+import { fetchProductFacets } from "@/lib/product-facets";
 
 /** 5 minutes — matches Kim's revalidate requirement. */
 const REVALIDATE_SECONDS = 300;
@@ -92,7 +93,10 @@ async function enrichProducts(
 ): Promise<EnrichedProduct[]> {
   if (!rawProducts.length) return [];
   const ids = rawProducts.map((p) => p.id);
-  const pricing = await fetchMinPricesBatch(ids);
+  const [pricing, facetMap] = await Promise.all([
+    fetchMinPricesBatch(ids),
+    fetchProductFacets(ids),
+  ]);
   return rawProducts.map((p) => {
     const pr = pricing.get(p.id);
     return {
@@ -105,6 +109,7 @@ async function enrichProducts(
       minPrice: pr?.minPrice ?? null,
       sizes: pr?.sizes ?? [],
       colors: pr?.colors ?? [],
+      facets: facetMap.get(p.id) ?? [],
     };
   });
 }

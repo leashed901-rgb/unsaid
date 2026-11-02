@@ -538,3 +538,34 @@ export const brandFaq: { q: string; a: string }[] = [
     a: "Yes. We welcome enquiries from funeral homes, senior living communities, schools and hospitals, wedding planners and corporate gifting teams. The right approach depends on the audience, workflow and intended experience.",
   },
 ];
+
+brandPages.push({
+  slug: "community",
+  title: "Community — Unsaid Memories",
+  eyebrow: "THE PEOPLE AROUND THE MOMENTS",
+  h1: "Connection grows",
+  h1Em: "when it is shared.",
+  heroCopy:
+    "Unsaid Memories was made for the people who show up for each other — and for the places that hold a community together: the funeral home that knows every family by name, the senior living residence where stories live, the school, the hospital, the workplace. This is where those connections gather.",
+  cta: { label: "Explore partnerships", href: "/partnerships" },
+  art: { icon: "✳", title: "Gather · Support · Remember" },
+  introTitle: "Built with the places people trust.",
+  introParas: [
+    "A community is not an audience. It is the nurse who remembers, the teacher who keeps the card, the colleague who shows up on the hard day. Unsaid Memories gives those relationships somewhere to land: a keepsake that carries the story, a Memory Box that holds what a family cannot bear to scatter, a small object that says the thing nobody quite said out loud.",
+    KEEP_PARA,
+  ],
+  sectionTitle: "Ways in, for every kind of community.",
+  tiles: [
+    { tag: "FUNERAL HOMES", title: "For the families you serve", body: "Remembrance that goes home with the family: keepsakes, Memory Boxes and story-linked objects that give grief somewhere gentle to go. A considered extension of the care your home already provides.", foot: "See funeral homes" },
+    { tag: "SENIOR LIVING", title: "For the stories in residence", body: "Residents carry whole libraries. Memory work — gathering photographs, voices and keepsakes — gives those stories a form families can hold onto, and a way for staff to honor the person, not just the care plan.", foot: "See senior living" },
+    { tag: "SCHOOLS & HOSPITALS", title: "For milestones and hard days", body: "Graduations, recoveries, retirements, the teacher who changed everything. Thoughtful objects for the moments an institution witnesses every day and rarely gets to mark properly.", foot: "See schools & hospitals" },
+    { tag: "WEDDING PLANNERS", title: "For the people behind the day", body: "The couples are covered. This is for everyone around them — parents, attendants, the chosen family — and for the keepsakes that let the day keep meaning something long after it ends.", foot: "See wedding planners" },
+    { tag: "CORPORATE GIFTING", title: "For the people who do the work", body: "Employee moments, client thanks, retirements and milestones — gifting that carries an actual story instead of a logo. Considered pieces a team can give without it feeling like a formality.", foot: "See corporate gifting" },
+  ],
+  statement: {
+    title: "Bring Unsaid to your community.",
+    body: "Five partnership pathways, each with its own page and its own way in. Start with the one that sounds like your people.",
+    ctaLabel: "See partnership pathways",
+    ctaHref: "/partnerships",
+  },
+});

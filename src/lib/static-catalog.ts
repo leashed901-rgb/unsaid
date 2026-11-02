@@ -62,6 +62,7 @@ import {
   type TaxonomyNode,
 } from "./taxonomy";
 import type { CatalogProduct } from "@/components/catalog-card";
+import { fetchProductFacets } from "./product-facets";
 
 const REVALIDATE_SECONDS = 300;
 const TENANT_SAFE_LIMIT = 1000;
@@ -202,7 +203,10 @@ function resolveDbCategoryIds(
 async function enrichProducts(rawProducts: SupplierProduct[]): Promise<EnrichedProduct[]> {
   if (!rawProducts.length) return [];
   const ids = rawProducts.map((p) => p.id);
-  const pricing = await fetchMinPricesBatch(ids);
+  const [pricing, facetMap] = await Promise.all([
+    fetchMinPricesBatch(ids),
+    fetchProductFacets(ids),
+  ]);
   return rawProducts.map((p) => {
     const pr = pricing.get(p.id);
     return {
@@ -215,6 +219,7 @@ async function enrichProducts(rawProducts: SupplierProduct[]): Promise<EnrichedP
       minPrice: pr?.minPrice ?? null,
       sizes: pr?.sizes ?? [],
       colors: pr?.colors ?? [],
+      facets: facetMap.get(p.id) ?? [],
     };
   });
 }

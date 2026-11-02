@@ -300,6 +300,7 @@ export const taxonomy: TaxonomyNode[] = [
           { name: "Mother's Day", slug: "mothers-day", count: 24, children: [] },
           { name: "Father's Day", slug: "fathers-day", count: 24, children: [] },
           { name: "Independence Day", slug: "independence-day", count: 24, children: [] },
+          { name: "Veterans Day", slug: "veterans-day", count: 24, children: [] },
           { name: "Halloween", slug: "halloween", count: 24, children: [] },
           { name: "Thanksgiving", slug: "thanksgiving", count: 24, children: [] },
           { name: "Christmas", slug: "christmas", count: 24, children: [] },

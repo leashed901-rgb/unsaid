@@ -273,6 +273,10 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
   const [brandSel, setBrandSel] = useState<Set<string>>(new Set());
   const [sizeSel, setSizeSel] = useState<Set<string>>(new Set());
   const [colorSel, setColorSel] = useState<Set<string>>(new Set());
+  // Taxonomy facet selections, keyed "Group|Label" (groups: Product type,
+  // Occasion, Relationship, Collection — attached server-side from
+  // product_taxonomy_links).
+  const [taxSel, setTaxSel] = useState<Set<string>>(new Set());
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   // Sidebar expansion: the active path's ancestors start expanded.
@@ -407,24 +411,35 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
     const brands = new Map<string, number>();
     const sizes = new Map<string, number>();
     const colors = new Map<string, number>();
+    const tax = new Map<string, Map<string, number>>();
     let priceCeil = 0;
     for (const p of products) {
       if (p.brand) brands.set(p.brand, (brands.get(p.brand) ?? 0) + 1);
       for (const s of p.sizes) sizes.set(s, (sizes.get(s) ?? 0) + 1);
       for (const c of p.colors) colors.set(c, (colors.get(c) ?? 0) + 1);
+      for (const f of p.facets ?? []) {
+        const g = tax.get(f.group) ?? new Map<string, number>();
+        g.set(f.label, (g.get(f.label) ?? 0) + 1);
+        tax.set(f.group, g);
+      }
       if (p.minPrice != null) priceCeil = Math.max(priceCeil, Math.ceil(p.minPrice));
     }
     const byCount = (a: [string, number], b: [string, number]) => b[1] - a[1];
+    const GROUP_ORDER = ["Product type", "Occasion", "Relationship", "Collection"];
     return {
       brands: [...brands.entries()].sort(byCount),
       sizes: [...sizes.entries()].sort(byCount),
       colors: [...colors.entries()].sort(byCount),
+      taxGroups: GROUP_ORDER.filter((g) => tax.has(g)).map((g) => ({
+        group: g,
+        entries: [...(tax.get(g) as Map<string, number>).entries()].sort(byCount),
+      })),
       priceCeil,
     };
   }, [products]);
 
   const activeFilterCount =
-    brandSel.size + sizeSel.size + colorSel.size + (maxPrice != null ? 1 : 0);
+    brandSel.size + sizeSel.size + colorSel.size + taxSel.size + (maxPrice != null ? 1 : 0);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -433,6 +448,19 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
       if (brandSel.size && !(p.brand && brandSel.has(p.brand))) return false;
       if (sizeSel.size && !p.sizes.some((s) => sizeSel.has(s))) return false;
       if (colorSel.size && !p.colors.some((c) => colorSel.has(c))) return false;
+      if (taxSel.size) {
+        // OR within a facet group, AND across groups.
+        const byGroup = new Map<string, Set<string>>();
+        for (const key of taxSel) {
+          const [g, label] = key.split("|");
+          const s = byGroup.get(g) ?? new Set<string>();
+          s.add(label);
+          byGroup.set(g, s);
+        }
+        for (const [g, labels] of byGroup) {
+          if (!(p.facets ?? []).some((f) => f.group === g && labels.has(f.label))) return false;
+        }
+      }
       if (maxPrice != null && (p.minPrice == null || p.minPrice > maxPrice)) return false;
       return true;
     });
@@ -440,7 +468,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
     if (sort === "price-desc") out = [...out].sort((a, b) => (b.minPrice ?? -1) - (a.minPrice ?? -1));
     if (sort === "name") out = [...out].sort((a, b) => a.name.localeCompare(b.name));
     return out;
-  }, [products, query, sort, brandSel, sizeSel, colorSel, maxPrice]);
+  }, [products, query, sort, brandSel, sizeSel, colorSel, taxSel, maxPrice]);
 
   const countLine = paged
     ? query.trim() || activeFilterCount > 0
@@ -462,6 +490,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
     setBrandSel(new Set());
     setSizeSel(new Set());
     setColorSel(new Set());
+    setTaxSel(new Set());
     setMaxPrice(null);
     setQuery("");
   };
@@ -595,6 +624,22 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
 
           {filtersOpen && (
             <div className="shop-filters">
+              {facets.taxGroups.map(({ group, entries }) => (
+                <fieldset key={group} className="shop-filter-group">
+                  <legend>{group}</legend>
+                  {entries.slice(0, 12).map(([label, count]) => (
+                    <label key={label} className="shop-filter-check">
+                      <input
+                        type="checkbox"
+                        checked={taxSel.has(`${group}|${label}`)}
+                        onChange={() => toggleIn(setTaxSel, `${group}|${label}`)}
+                      />
+                      <span>{label}</span>
+                      <span className="shop-filter-count">{count}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
               {facets.brands.length > 0 && (
                 <fieldset className="shop-filter-group">
                   <legend>Brand</legend>

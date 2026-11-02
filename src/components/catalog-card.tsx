@@ -15,6 +15,8 @@ export type CatalogProduct = {
   minPrice: number | null;
   sizes: string[];
   colors: string[];
+  /** Taxonomy facets (Product type / Occasion / Relationship / Collection). */
+  facets?: { group: string; label: string }[];
 };
 
 // CatalogCard — renders a real supplier-catalog product (from Supabase) in the
