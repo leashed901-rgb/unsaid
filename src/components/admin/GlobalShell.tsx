@@ -683,7 +683,7 @@ export default function GlobalShell({
       <aside className="gs-siderail">
         <div className="gs-side-head">
           <span className="gs-side-title">
-            {domain.label === "Finance" ? "All Apps" : domain.label}
+            {domain.label}
           </span>
           <button
             type="button"
