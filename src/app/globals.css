@@ -2119,3 +2119,44 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
   .shop-quick{display:none}
   .shop-toolbar{margin-bottom:14px}
 }
+
+/* ── Mobile nav de-duplication + filter drawer (owner order 2026-11-02
+   09:53 CST): navigation lives in ONE place on mobile — the bottom bar.
+   The header keeps only the wordmark and the Kinnect assistant button;
+   the menu trigger, search, account, and bag controls that the bottom
+   bar duplicates are removed from the header at phone widths. The shop
+   filters leave the page flow entirely: the Filters (hamburger) button
+   opens them as a left drawer over a dimmed backdrop, so the inline
+   filter bar — and the dead space its wrapping groups left on the
+   right — no longer exists on mobile. Desktop is untouched. ───────── */
+.shop-filters-head,.shop-filters-done{display:none}
+.shop-filter-btn{display:inline-flex;align-items:center;gap:7px}
+@media (max-width: 820px){
+  .mobile-menu-trigger{display:none}
+  .site-header .header-actions button[aria-label="Search"],
+  .site-header .header-actions button[aria-label="Account"]{display:none}
+  .site-header .bag-btn{display:none}
+}
+@media (max-width: 900px){
+  .shop-filters{position:fixed;top:0;left:0;bottom:0;width:min(330px,86vw);z-index:65;background:#fff;flex-direction:column;flex-wrap:nowrap;gap:18px;overflow-y:auto;border:0;border-right:1px solid var(--line);border-radius:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));margin:0;box-shadow:0 0 60px rgba(23,20,35,.28)}
+  .shop-filters::before{content:"";position:fixed;top:0;right:0;bottom:0;left:min(330px,86vw);background:rgba(25,22,31,.38);z-index:-1}
+  .shop-filter-group{min-width:0}
+  .shop-filter-chips{max-width:none}
+  .shop-filters-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#241f31}
+  .shop-filters-head button{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#241f31;cursor:pointer}
+  .shop-filters-done{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:#241f31;color:#fff;font-size:12px;font-weight:700;cursor:pointer;margin-top:auto}
+}
+
+/* ── Shop toolbar overflow fix (measured 2026-11-02 on a 390px local
+   render: .shop-toolbar-right measured 583px wide — search input +
+   Filters + sort + per-page laid out unwrapped, pushing the page to
+   599px and cutting the cluster off at the right edge; this is the
+   right-side breakage on mobile shop). Stack the toolbar and let the
+   right cluster wrap inside the content width. Desktop untouched. ── */
+@media (max-width: 900px){
+  .shop-toolbar{flex-direction:column;align-items:stretch;gap:10px}
+  .shop-toolbar-right{flex-wrap:wrap;width:100%;max-width:100%}
+  .shop-search{flex:1 1 150px;min-width:0;width:auto}
+  .shop-sort{max-width:100%}
+  .shop-perpage{margin-left:auto}
+}

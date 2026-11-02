@@ -39,7 +39,7 @@ import {
   Bed, ChefHat, Utensils,
   Bath, Sticker,
   Frame,
-  Gem, ArrowLeft, ChevronRight, X,
+  Gem, ArrowLeft, ChevronRight, X, SlidersHorizontal,
 } from "lucide-react";
 import {
   taxonomy,
@@ -590,7 +590,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
                 onClick={() => setFiltersOpen((v) => !v)}
                 aria-expanded={filtersOpen}
               >
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                <SlidersHorizontal size={14} /> Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
               </button>
               <select
                 className="shop-sort"
@@ -624,6 +624,15 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
 
           {filtersOpen && (
             <div className="shop-filters">
+              {/* Mobile drawer head — CSS shows this only in the ≤900px
+                  drawer presentation (owner order 2026-11-02: filters live
+                  behind the hamburger, not in an inline bar). */}
+              <div className="shop-filters-head">
+                <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+                <button type="button" aria-label="Close filters" onClick={() => setFiltersOpen(false)}>
+                  <X size={18} />
+                </button>
+              </div>
               {facets.taxGroups.map(({ group, entries }) => (
                 <fieldset key={group} className="shop-filter-group">
                   <legend>{group}</legend>
@@ -718,6 +727,9 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
                   Clear all filters
                 </button>
               )}
+              <button type="button" className="shop-filters-done" onClick={() => setFiltersOpen(false)}>
+                Show results
+              </button>
             </div>
           )}
 
