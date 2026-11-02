@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin, Package, Trash2, User } from "lucide-react";
+import { ArrowRight, MapPin, MessageSquare, Package, Trash2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -244,6 +244,10 @@ export function AccountClient() {
         </Card>
         </section>
 
+        <section id="support" tabIndex={-1} style={{ scrollMarginTop: 96 }}>
+          <SupportCard />
+        </section>
+
         <section id="addresses" tabIndex={-1} style={{ scrollMarginTop: 96 }}>
         <Card>
           <CardHeader>
@@ -457,5 +461,59 @@ export function AccountClient() {
       </Card>
       </section>
     </div>
+  );
+}
+
+/* Support status on the account overview — the signed-in shopper's
+   pointer to their conversations: how many are open, and the thread
+   one click away on /help. Live data from the customer support API;
+   renders nothing extra when the account has never written in. */
+function SupportCard() {
+  const [tickets, setTickets] = useState<any[] | null>(null);
+  useEffect(() => {
+    fetch("/api/customer/support/tickets", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { tickets: [] }))
+      .then((j) => setTickets(Array.isArray(j.tickets) ? j.tickets : []))
+      .catch(() => setTickets([]));
+  }, []);
+  const open = (tickets ?? []).filter((t) => t.status === "open" || t.status === "pending");
+  const latest = open[0] ?? (tickets ?? [])[0];
+  const label = (st: string) => ({ open: "Open", pending: "Waiting for you", resolved: "Resolved", closed: "Closed" } as Record<string, string>)[st] ?? st;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5" /> Support
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {tickets === null ? (
+          <p className="text-muted-foreground">Loading your conversations…</p>
+        ) : latest ? (
+          <>
+            <p>
+              {open.length > 0
+                ? <>You have <strong>{open.length} open conversation{open.length === 1 ? "" : "s"}</strong> with the team.</>
+                : <>Your most recent conversation is {label(latest.status).toLowerCase()}.</>}
+              {" "}Latest: <strong>{latest.ticketRef}</strong> — {latest.subject} ({label(latest.status)}).
+            </p>
+            <Link
+              href={`/help?ticket=${latest.ticketRef}`}
+              className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+              data-tip="Opens your support conversation on the help page."
+            >
+              View your conversation <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground">No support conversations yet — when you write to us, the whole thread lives here and on the help page.</p>
+            <Link href="/help" className="inline-flex items-center gap-1 font-medium underline underline-offset-4">
+              Go to Help &amp; care <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

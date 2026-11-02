@@ -53,7 +53,7 @@ const fmtWhen = (iso: string | null) =>
     ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
 
-export function SupportThread() {
+export function SupportThread({ ticketId }: { ticketId?: string } = {}) {
   const [messages, setMessages] = useState<ThreadMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -75,7 +75,7 @@ export function SupportThread() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetch('/api/customer/messages', { cache: 'no-store' });
+      const res = await fetch(ticketId ? `/api/customer/messages?ticket=${ticketId}` : '/api/customer/messages', { cache: 'no-store' });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not load your messages');
       setMessages(Array.isArray(j.messages) ? j.messages : []);
@@ -84,18 +84,18 @@ export function SupportThread() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [ticketId]);
 
   // Attachments on this conversation — yours and the shop's public
   // files. Nothing here downloads until its security scan is clean;
   // a file still being scanned says so, plainly.
   const loadAttachments = useCallback(async () => {
     try {
-      const res = await fetch('/api/customer/support/attachments', { cache: 'no-store' });
+      const res = await fetch(ticketId ? `/api/customer/support/attachments?ticket=${ticketId}` : '/api/customer/support/attachments', { cache: 'no-store' });
       const j = await res.json().catch(() => ({}));
       if (res.ok && Array.isArray(j.attachments)) setAttachments(j.attachments);
     } catch { /* the thread itself still works without the file list */ }
-  }, []);
+  }, [ticketId]);
 
   // CSAT state for the latest finished ticket. Reloaded after a send
   // too: a message on a finished conversation opens a fresh ticket,
@@ -143,6 +143,7 @@ export function SupportThread() {
     try {
       const fd = new FormData();
       fd.set('file', file);
+      if (ticketId) fd.set('ticketId', ticketId);
       const res = await fetch('/api/customer/support/attachments', { method: 'POST', body: fd });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not attach the file');
@@ -207,7 +208,7 @@ export function SupportThread() {
       const res = await fetch('/api/customer/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, ...(ticketId ? { ticketId } : {}) }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Could not send your message');

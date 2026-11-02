@@ -24,7 +24,10 @@ export function supportViewUrl(ticket: SupportTicket): string {
     case "seller":
       return `${BRAND.url}/seller/communication/support`
     default:
-      return `${BRAND.url}/customer/support`
+      // The customer's conversation lives on the storefront help page
+      // (there is no /customer portal in this app): /help opens with
+      // this ticket's thread selected.
+      return `${BRAND.url}/help?ticket=${ticket.ticketRef}`
   }
 }
 

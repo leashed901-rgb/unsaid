@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, T, logEvent, nextTicketRef, stampSlaForNewTicket } from "@/lib/trust/support";
+import { notifyTicketReceived } from "@/lib/support/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,6 +85,14 @@ export async function POST(req: NextRequest) {
 
     await stampSlaForNewTicket(ticket.id, "normal", category);
     await logEvent(ticket.id, "created", { summary: `Ticket ${ref} created from the storefront contact form` }, { label: name, type: "customer" }, "public");
+
+    // (i) "We got your message [SUP-n]" — the received-confirmation
+    // email, linking back to the conversation on /help. Best-effort:
+    // a mail failure never fails the intake that already landed.
+    await notifyTicketReceived({
+      ticketRef: ref, subject,
+      requesterType: "customer", requesterName: name, requesterEmail: email,
+    } as any).catch(() => false);
 
     return NextResponse.json({ ok: true, ticket_ref: ref }, { status: 201 });
   } catch (e: any) {

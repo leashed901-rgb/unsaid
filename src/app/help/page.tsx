@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { CustomerSupport } from "@/components/site/customer-support";
 import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { helpArticles } from "@/lib/catalog";
 import { faqEntries } from "@/lib/faq";
@@ -24,6 +26,10 @@ export default function HelpPage() {
           yours, a real person is one message away — we reply within one business day.
         </p>
       </div>
+
+      <Suspense fallback={null}>
+        <CustomerSupport />
+      </Suspense>
 
       <h2 className="help-section-title">Guides</h2>
       <div className="help-grid">
