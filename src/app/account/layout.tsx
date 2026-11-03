@@ -25,7 +25,7 @@ export default async function AccountLayout({
   }
 
   return (
-    <main className="section" style={{ paddingTop: 48, paddingBottom: 80 }}>
+    <main className="section" style={{ paddingTop: 28, paddingBottom: 80 }}>
       <div className="section-heading compact">
         <div>
           <span className="eyebrow">Your account</span>

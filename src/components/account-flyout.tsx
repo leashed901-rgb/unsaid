@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, CreditCard, MapPin, Package, User, X } from "lucide-react";
+import { ArrowRight, Bell, Heart, MessageSquare, Package, Settings, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getCartSessionId } from "@/lib/commerce/cart-client";
 
@@ -140,22 +140,31 @@ export function AccountFlyout() {
             <h2 className="account-flyout-name">{me.name || "Welcome back"}</h2>
             <p className="account-flyout-email">{me.email}</p>
             <nav className="account-flyout-links">
-              {/* Each link lands on its section of /account (anchor +
-              account-client scroll/focus after the async load), not
-              just the top of the page. */}
-              <Link href="/account#orders" onClick={() => setOpen(false)}>
+              {/* The account center is real routes under /account —
+              each link lands on that section's own page. */}
+              <Link href="/account/orders" onClick={() => setOpen(false)}>
                 <Package size={16} /> Orders &amp; tracking
               </Link>
-              <Link href="/account#addresses" onClick={() => setOpen(false)}>
-                <MapPin size={16} /> Saved addresses
+              <Link href="/account/saved" onClick={() => setOpen(false)}>
+                <Heart size={16} /> Saved items
               </Link>
-              <Link href="/account#payment-methods" onClick={() => setOpen(false)}>
-                <CreditCard size={16} /> Payment methods
+              <Link href="/account/posts" onClick={() => setOpen(false)}>
+                <MessageSquare size={16} /> Reviews &amp; questions
               </Link>
-              <Link href="/account#overview" onClick={() => setOpen(false)}>
-                <User size={16} /> Account overview
+              <Link href="/account/notifications" onClick={() => setOpen(false)}>
+                <Bell size={16} /> Notifications
+              </Link>
+              <Link href="/account/preferences" onClick={() => setOpen(false)}>
+                <Settings size={16} /> Preferences &amp; addresses
               </Link>
             </nav>
+            <Link
+              href="/account"
+              className="button button-dark account-flyout-submit"
+              onClick={() => setOpen(false)}
+            >
+              Open your account <ArrowRight size={15} />
+            </Link>
             <button className="account-flyout-signout" onClick={signOut} disabled={busy}>
               Sign out
             </button>

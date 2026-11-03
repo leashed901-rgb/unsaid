@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Bookmark, Share2 } from "lucide-react";
@@ -46,26 +46,24 @@ export function OverviewSection() {
   const [toast, showToast] = useToast();
   const [profile, setProfile] = useState<any>(null);
   const [orders, setOrders] = useState<any[]>([]);
-  const [saved, setSaved] = useState<any[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+  const [postCount, setPostCount] = useState(0);
+  const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [me, ord, wl, ps] = await Promise.allSettled([
+    const [me, ord, wl, ps, nt] = await Promise.allSettled([
       jfetch("/api/customers/me"),
       jfetch("/api/customers/me/orders"),
       jfetch("/api/customers/me/wishlist"),
       jfetch("/api/customers/me/posts"),
+      jfetch("/api/customers/me/notifications"),
     ]);
-    if (me.status === "fulfilled") {
-      setProfile(me.value);
-      setName(me.value.name ?? "");
-    }
+    if (me.status === "fulfilled") setProfile(me.value);
     if (ord.status === "fulfilled") setOrders(ord.value.orders ?? []);
-    if (wl.status === "fulfilled") setSaved(wl.value.items ?? []);
-    if (ps.status === "fulfilled") setPosts(ps.value.posts ?? []);
+    if (wl.status === "fulfilled") setSavedCount((wl.value.items ?? []).length);
+    if (ps.status === "fulfilled") setPostCount((ps.value.posts ?? []).length);
+    if (nt.status === "fulfilled") setUnread(Number(nt.value.unread) || 0);
     setLoading(false);
   }, []);
 
@@ -73,66 +71,35 @@ export function OverviewSection() {
     load();
   }, [load]);
 
-  async function saveName() {
-    if (!name.trim()) {
-      showToast("Enter a name first");
-      return;
-    }
-    setBusy(true);
-    try {
-      await jfetch("/api/customers/me", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() }),
-      });
-      showToast("Saved");
-      await load();
-    } catch (e: any) {
-      showToast(e.message || "Could not save your name.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const readyToReview = useMemo(() => {
-    const out: { order: any; item: any }[] = [];
-    for (const o of orders) {
-      if (!isDelivered(o)) continue;
-      for (const item of o.items || []) out.push({ order: o, item });
-    }
-    return out;
-  }, [orders]);
-
-  const postCounts = {
-    live: posts.filter((p) => p.status === "published").length,
-    pending: posts.filter((p) => p.status === "pending").length,
-    rejected: posts.filter((p) => p.status === "rejected").length,
-  };
-
   if (loading) return <p className="ua-mut">Loading your account…</p>;
+
+  const tiles = [
+    {
+      href: "/account/orders",
+      label: "Orders",
+      note: orders.length
+        ? `${orders.length} order${orders.length === 1 ? "" : "s"}`
+        : "No orders yet",
+    },
+    {
+      href: "/account/saved",
+      label: "Saved",
+      note: savedCount ? `${savedCount} saved` : "Nothing saved yet",
+    },
+    {
+      href: "/account/posts",
+      label: "Reviews & questions",
+      note: postCount ? `${postCount} posted` : "Nothing posted yet",
+    },
+    {
+      href: "/account/notifications",
+      label: "Notifications",
+      note: unread ? `${unread} unread` : "All caught up",
+    },
+  ];
 
   return (
     <>
-      {!profile?.name && (
-        <div className="ua-nudge">
-          <p>
-            <b>Add a display name.</b> It&rsquo;s how you&rsquo;ll appear when
-            you like, comment, or post. We never show your email.
-          </p>
-          <input
-            className="ua-input"
-            type="text"
-            placeholder="Display name"
-            aria-label="Display name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <button className="ua-btn sm" onClick={saveName} disabled={busy}>
-            Save name
-          </button>
-        </div>
-      )}
-
       <section className="ua-blk">
         <h2 className="ua-h2">
           {profile?.name ? `Hello, ${profile.name}.` : "Your latest order"}
@@ -153,69 +120,14 @@ export function OverviewSection() {
       </section>
 
       <section className="ua-blk">
-        <div className="ua-cols">
-          <div>
-            <h2 className="ua-h2">Ready to review</h2>
-            <p className="ua-sub">
-              Delivered items you can review or share photos and video of.
-            </p>
-            {readyToReview.length ? (
-              readyToReview.map(({ order, item }) => (
-                <div
-                  className="ua-item"
-                  style={{ border: 0, padding: "8px 0" }}
-                  key={item.id}
-                >
-                  <Thumb src={item.image_url} name={item.product_name} />
-                  <div className="nm">
-                    <div>{item.product_name ?? "Item"}</div>
-                    <div className="ua-mut">
-                      Delivered {fmtDay(order.created_at)}
-                    </div>
-                  </div>
-                  <Link className="ua-btn sm" href={`/account/posts?item=${item.id}`}>
-                    Write
-                  </Link>
-                </div>
-              ))
-            ) : (
-              <p className="ua-mut">
-                Nothing yet. Items appear here once they arrive.
-              </p>
-            )}
-          </div>
-          <div>
-            <h2 className="ua-h2">Your posts</h2>
-            <p className="ua-sub">
-              {postCounts.live} live, {postCounts.pending} in review,{" "}
-              {postCounts.rejected} needs changes.
-            </p>
-            <Link className="ua-btn ghost sm" href="/account/posts">
-              See my posts
+        <div className="ua-tiles">
+          {tiles.map((t) => (
+            <Link key={t.href} href={t.href} className="ua-tile">
+              <span className="ua-tile-label">{t.label}</span>
+              <span className="ua-tile-note">{t.note}</span>
             </Link>
-          </div>
+          ))}
         </div>
-      </section>
-
-      <section className="ua-blk">
-        <div className="ua-row" style={{ justifyContent: "space-between" }}>
-          <h2 className="ua-h2">Saved</h2>
-          <Link href="/account/saved" className="ua-mut">
-            See all {saved.length}
-          </Link>
-        </div>
-        <p className="ua-sub">Only you can see what you save.</p>
-        {saved.length ? (
-          <div className="ua-strip">
-            {saved.map((s) => (
-              <Link key={s.id} href={s.slug ? `/product/${s.slug}` : "/account/saved"}>
-                <Thumb src={s.image_url} name={s.name} big />
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="ua-mut">Nothing saved yet.</p>
-        )}
       </section>
       <Toast msg={toast} />
     </>

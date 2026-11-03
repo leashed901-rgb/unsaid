@@ -125,6 +125,15 @@
 .ua-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ua-th .init { font-weight: 600; color: var(--ua-lilac); font-size: 20px; }
 .ua-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.ua-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ua-tile {
+  display: flex; flex-direction: column; gap: 2px;
+  border: 1px solid var(--ua-line); border-radius: 14px;
+  padding: 16px 18px; text-decoration: none; color: var(--ua-ink); background: #fff;
+}
+.ua-tile:hover { border-color: var(--ua-lilac); }
+.ua-tile-label { font-weight: 600; }
+.ua-tile-note { color: var(--ua-mut); font-size: 13px; }
 .ua-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
 .ua-strip .ua-th { width: 84px; height: 84px; }
 .ua-pillst { font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--ua-soft); }
@@ -176,4 +185,5 @@
   .ua-rail a { white-space: nowrap; gap: 8px; }
   .ua-rail hr { display: none; }
   .ua-cols { grid-template-columns: 1fr; gap: 10px; }
+  .ua-tiles { grid-template-columns: 1fr; }
 }
