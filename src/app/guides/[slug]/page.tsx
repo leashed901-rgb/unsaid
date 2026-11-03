@@ -5,6 +5,7 @@ import { ArrowRight, ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CITY_GUIDE_SLUGS } from "@/lib/city-guide-slugs";
+import { CITY_SHOP_DATA } from "@/lib/city-shop-data";
 
 // /guides/[slug] — the 4,955 SEO city-guide pages, wrapped in the site's
 // navigation and footer (via the root layout's SiteShell). The guide's
@@ -128,6 +129,23 @@ export default async function CityGuidePage({
   const spotLocal = path.join(GUIDES_DIR, "images", `${slug}-spot.jpg`);
   try { await fs.access(heroLocal); body = body.replace(/src="https:\/\/upload\.wikimedia\.org\/[^"]*"/, `src="/guides/images/${slug}-hero.jpg"`); } catch {}
   try { await fs.access(spotLocal); body = body.replace(/src="https:\/\/upload\.wikimedia\.org\/[^"]*"/, `src="/guides/images/${slug}-spot.jpg"`); } catch {}
+
+  // Rewrite "Explore <category>" button links from #about to the city's
+  // boasted category shop page (/shop/city/{slug}/{category}). The guide
+  // HTML has href="#about" on the Explore button — that just scrolls down.
+  // It should route to the city's category shop page so clicking "Explore
+  // Lockets" goes to /shop/city/nashville-tennessee/kin-keeper.
+  const cityShop = CITY_SHOP_DATA[slug];
+  if (cityShop?.boasted) {
+    const cityShopUrl = `/shop/city/${slug}/${cityShop.boasted.slug}`;
+    // Replace the FIRST href="#about" that's inside an <a class="btn..."> —
+    // that's the "Explore <category>" button. Leave the "Discover the city"
+    // link (also #about) alone — it's a legitimate scroll link.
+    body = body.replace(
+      /(<a class="btn btn-primary" href="#about")/,
+      `<a class="btn btn-primary" href="${cityShopUrl}"`,
+    );
+  }
 
   return (
     <main className="city-guide-wrap">
