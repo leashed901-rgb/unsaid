@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAuthClient } from "@/lib/supabase/server";
+import { activateAdvertiser } from "@/lib/ads/advertiser";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// POST /api/auth/signup — create a customer account with email + password.
-// Body: { email, password, name? }
-// Uses Supabase Auth natively (no Prisma). On success a profiles row is
-// created for the new user so /api/customers/me has something to read.
+// POST /api/auth/signup — create an account with email + password.
+// Body: { email, password, name?, audience? }
+// Signup asks who the audience is: "customer" (default) or "advertiser".
+// One account either way; an advertiser gets the advertising privilege
+// activated on this same account (here when a session exists, otherwise
+// at the email-confirmation callback). Uses Supabase Auth natively (no
+// Prisma). On success a profiles row is created for the new user so
+// /api/customers/me has something to read.
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
     const email = String(body?.email || "").trim().toLowerCase();
     const password = String(body?.password || "");
     const name = String(body?.name || "").trim();
+    const audience = body?.audience === "advertiser" ? "advertiser" : "customer";
 
     if (!email || !password) {
       return NextResponse.json(
@@ -33,7 +39,10 @@ export async function POST(req: NextRequest) {
       email,
       password,
       options: {
-        data: name ? { full_name: name, display_name: name } : {},
+        data: {
+          ...(name ? { full_name: name, display_name: name } : {}),
+          audience,
+        },
       },
     });
 
@@ -51,10 +60,29 @@ export async function POST(req: NextRequest) {
         },
         { onConflict: "id" }
       );
+
+      // Advertiser + live session: activate the privilege now.
+      // (Confirmation pending: the auth callback activates on arrival.)
+      if (audience === "advertiser" && data.session) {
+        try {
+          await activateAdvertiser(
+            {
+              id: user.id,
+              email: user.email ?? email,
+              user_metadata: { display_name: name || email.split("@")[0], audience },
+            },
+            name || null
+          );
+        } catch {
+          // non-fatal — activation can still happen from /account
+        }
+      }
     }
 
     return NextResponse.json({
       success: true,
+      audience,
+      next: audience === "advertiser" ? "/advertise/get-started" : undefined,
       user: user
         ? { id: user.id, email: user.email, confirmed: !!user.email_confirmed_at }
         : null,

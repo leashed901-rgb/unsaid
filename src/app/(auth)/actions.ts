@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
+import { activateAdvertiser } from "@/lib/ads/advertiser";
 
 export type AuthResult = { error?: string };
 
@@ -47,6 +48,17 @@ export async function signUp(
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const next = String(formData.get("next") ?? "/admin") || "/admin";
+  // Signup asks who the audience is (Sunny, 2026-11-03): Customer or
+  // Advertiser — one account either way; Advertiser activates the
+  // advertising privilege on this same account, never a second login.
+  const audience =
+    String(formData.get("audience") ?? "customer") === "advertiser"
+      ? "advertiser"
+      : "customer";
+  const isAdvertiser = audience === "advertiser";
+  // An advertiser's continuation is the brand-profile step; after email
+  // confirmation the callback activates the privilege and lands here too.
+  const dest = isAdvertiser ? "/advertise/get-started" : next;
 
   if (!email || !password) {
     return { error: "Enter your email and password." };
@@ -62,8 +74,8 @@ export async function signUp(
     email,
     password,
     options: {
-      emailRedirectTo: `${process.env.NEXTAUTH_URL ?? ""}/auth/callback?next=${encodeURIComponent(next)}`,
-      data: { display_name: displayName },
+      emailRedirectTo: `${process.env.NEXTAUTH_URL ?? ""}/auth/callback?next=${encodeURIComponent(dest)}`,
+      data: { display_name: displayName, audience },
     },
   });
 
@@ -88,10 +100,30 @@ export async function signUp(
     } catch {
       // non-fatal — the auth user exists; profile can be patched later
     }
+
+    // Advertiser chosen at signup + a live session (no confirmation
+    // pending): activate the privilege on this account right now. When
+    // confirmation IS pending, the auth callback activates it on the
+    // user's first arrival instead. Non-fatal either way — the account
+    // page's Advertising card can still activate later.
+    if (isAdvertiser && data.session) {
+      try {
+        await activateAdvertiser(
+          {
+            id: data.user.id,
+            email: data.user.email ?? email,
+            user_metadata: { display_name: displayName, audience },
+          },
+          displayName
+        );
+      } catch {
+        // non-fatal — activation can still happen from /account
+      }
+    }
   }
 
   revalidatePath("/", "layout");
-  redirect(next);
+  redirect(dest);
 }
 
 /** Signs the user out and returns them to the storefront. */

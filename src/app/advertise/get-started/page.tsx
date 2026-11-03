@@ -57,7 +57,7 @@ export default async function GetStartedPage() {
           </Link>
           <div className="auth-alt">
             New to Unsaid?{" "}
-            <Link href="/signup?next=/advertise/get-started">Create your account</Link>
+            <Link href="/signup?next=/advertise/get-started&audience=advertiser">Create your account</Link>
           </div>
         </div>
       )}

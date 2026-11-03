@@ -1,13 +1,37 @@
 "use client";
 
-import { useActionState } from "react";
-import { ArrowRight, MailCheck } from "lucide-react";
+import { useActionState, useState } from "react";
+import { ArrowRight, MailCheck, Megaphone, ShoppingBag } from "lucide-react";
 import { signUp, type AuthResult } from "../actions";
 
 const initialState: AuthResult = {};
 
-export function SignupForm({ next }: { next: string }) {
+const AUDIENCE_OPTIONS = [
+  {
+    value: "customer",
+    label: "Customer",
+    blurb: "Shop, design, and order pieces.",
+    Icon: ShoppingBag,
+  },
+  {
+    value: "advertiser",
+    label: "Advertiser",
+    blurb: "Promote products in the Ad Center.",
+    Icon: Megaphone,
+  },
+] as const;
+
+export function SignupForm({
+  next,
+  audience,
+}: {
+  next: string;
+  audience?: string;
+}) {
   const [state, formAction, pending] = useActionState(signUp, initialState);
+  const [picked, setPicked] = useState(
+    audience === "advertiser" ? "advertiser" : "customer"
+  );
   const checkEmail = state.error === "__CHECK_EMAIL__";
 
   return (
@@ -29,6 +53,56 @@ export function SignupForm({ next }: { next: string }) {
 
           <form action={formAction}>
             <input type="hidden" name="next" value={next} />
+            <div className="auth-field">
+              <label>Joining as</label>
+              <div style={{ display: "flex", gap: 10 }}>
+                {AUDIENCE_OPTIONS.map(({ value, label, blurb, Icon }) => {
+                  const selected = picked === value;
+                  return (
+                    <label
+                      key={value}
+                      style={{
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4,
+                        padding: "12px 14px",
+                        borderRadius: 12,
+                        border: selected
+                          ? "2px solid #171420"
+                          : "1px solid #d9d9de",
+                        background: selected ? "#f4f2ec" : "#ffffff",
+                        color: "#171420",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="audience"
+                        value={value}
+                        checked={selected}
+                        onChange={() => setPicked(value)}
+                        style={{ position: "absolute", opacity: 0 }}
+                      />
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 7,
+                          fontWeight: 600,
+                          fontSize: 15,
+                        }}
+                      >
+                        <Icon size={16} /> {label}
+                      </span>
+                      <span style={{ fontSize: 13, lineHeight: 1.45 }}>
+                        {blurb}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
             <div className="auth-field">
               <label htmlFor="name">Your name</label>
               <input

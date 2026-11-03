@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; audience?: string }>;
 }) {
   const params = await searchParams;
   const next = params.next || "/admin";
@@ -25,7 +25,7 @@ export default async function SignupPage({
       }
       sub="Design one-of-a-kind pieces, build collections, and share them with the people who matter most."
     >
-      <SignupForm next={next} />
+      <SignupForm next={next} audience={params.audience} />
     </AuthShell>
   );
 }
