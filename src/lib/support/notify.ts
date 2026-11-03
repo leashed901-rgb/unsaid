@@ -6,6 +6,7 @@
 // the conventional threading key.
 
 import { sendEmail } from "@/lib/email"
+import { toResendVariables } from "@/lib/email/resend-templates"
 import { BRAND } from "@/lib/email/design"
 import {
   supportTicketReceivedHtml,
@@ -55,6 +56,7 @@ export interface SupportSendResult {
 async function send(
   ticket: SupportTicket, template: string, subject: string, html: string,
   threading?: { inReplyTo?: string | null; references?: string | null },
+  extraVars?: Record<string, unknown>,
 ): Promise<SupportSendResult> {
   const replyTo = supportThreadAddress(ticket.ticketRef)
   if (!ticket.requesterEmail) return { sent: false, messageId: null, replyTo }
@@ -68,6 +70,9 @@ async function send(
     html,
     tenantId: ticket.tenantId,
     replyTo,
+    // The hosted designs' tokens for every support send: the ticket
+    // fields, plus the caller's extras (reply text, outcome).
+    variables: toResendVariables({ ...base(ticket), ...(extraVars || {}) }),
     ...(Object.keys(headers).length ? { headers } : {}),
   }).catch(() => null)
   return { sent: !!r?.ok, messageId: r?.ok ? (r.messageId ?? null) : null, replyTo }
@@ -110,6 +115,7 @@ export async function notifyTicketReplyDetailed(
     `Re: ${ticket.subject} [${ticket.ticketRef}]`,
     supportAgentReplyHtml({ ...base(ticket), replyText }),
     { inReplyTo, references: inReplyTo },
+    { replyText },
   )
 }
 
@@ -126,9 +132,11 @@ export async function notifyTicketReminder(ticket: SupportTicket): Promise<boole
 export async function notifyTicketResolved(
   ticket: SupportTicket, outcome: "resolved" | "closed",
 ): Promise<boolean> {
-  return sendOk(
+  return (await send(
     ticket, "support_resolved",
     `Your ticket is ${outcome} [${ticket.ticketRef}] — thank you`,
     supportResolvedHtml({ ...base(ticket), outcome }),
-  )
+    undefined,
+    { outcome },
+  )).sent
 }

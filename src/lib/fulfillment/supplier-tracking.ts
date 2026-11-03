@@ -25,6 +25,10 @@
 
 import { createServerClient } from "@/lib/supabase";
 import { getIntegrationKey } from "@/lib/integrations/keys";
+import { sendEmail } from "@/lib/email";
+import { orderShippedHtml, orderDeliveredHtml } from "@/lib/email/templates/commerce";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { SITE_URL } from "@/lib/site-url";
 import { PLATFORM_TENANT_ID } from "@/lib/admin/gate";
 
 export interface SupplierShipment {
@@ -104,7 +108,7 @@ export async function applySupplierShipment(args: {
     if (patch.status === "shipped" || patch.status === "delivered") {
       const { data: order } = await supabase
         .from("orders")
-        .select("id, customer_id")
+        .select("id, customer_id, shipping_address, total")
         .eq("id", row.order_id)
         .maybeSingle();
       const customerId = (order as any)?.customer_id as string | null;
@@ -140,6 +144,112 @@ export async function applySupplierShipment(args: {
               relatedId: row.order_id,
             });
           if (!nErr) result.notified += 1;
+        }
+      }
+
+      // The customer's email for the same transition — once, in the
+      // same dedupe gate as the in-app notification above. Data comes
+      // from the order itself (buyer email + address live on
+      // shipping_address), the twin's human order number, and this
+      // shipment's real tracking fields. A failed send never un-ships
+      // anything; it is logged and the transition stands.
+      const addr = ((order as any)?.shipping_address || {}) as Record<string, any>;
+      const buyerEmail = typeof addr.email === "string" ? addr.email : null;
+      if (buyerEmail) {
+        try {
+          const { data: twin } = await supabase
+            .from("erp_orders")
+            .select("order_number")
+            .eq("source_order_id", row.order_id)
+            .maybeSingle();
+          const orderNumber = String((twin as any)?.order_number || row.order_id);
+          const firstName =
+            String(addr.first_name || "").trim() ||
+            String(addr.name || "").trim().split(/\s+/)[0] ||
+            buyerEmail.split("@")[0];
+          const { data: itemRows } = await supabase
+            .from("order_items")
+            .select("quantity, supplier_catalog_variant_id, product_variants ( products ( name ) )")
+            .eq("order_id", row.order_id);
+          const catIds = [...new Set(((itemRows || []) as any[]).map((r) => r.supplier_catalog_variant_id).filter(Boolean))];
+          const catNames = new Map<string, string>();
+          if (catIds.length) {
+            const { data: variants } = await supabase
+              .from("supplier_catalog_variants")
+              .select("id, supplier_catalog_products ( name )")
+              .in("id", catIds as string[]);
+            for (const v of (variants || []) as any[]) {
+              if (v.supplier_catalog_products?.name) catNames.set(v.id, v.supplier_catalog_products.name);
+            }
+          }
+          const itemNames = ((itemRows || []) as any[]).map(
+            (r) => (r.supplier_catalog_variant_id ? catNames.get(r.supplier_catalog_variant_id) : null) || r.product_variants?.products?.name || "Item",
+          );
+          const itemList = itemNames.join(", ");
+          const deliveryAddress =
+            [
+              [addr.first_name, addr.last_name].filter(Boolean).join(" ") || addr.name,
+              addr.address_line1 || addr.line1,
+              [addr.city, addr.state].filter(Boolean).join(", "),
+              addr.postal_code || addr.zip,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "";
+          if (patch.status === "shipped") {
+            await sendEmail({
+              to: buyerEmail,
+              customerId: customerId || undefined,
+              template: "order_shipped",
+              subject: `Your order has shipped — ${orderNumber}`,
+              relatedOrderId: row.order_id,
+              html: orderShippedHtml({
+                firstName,
+                orderNumber,
+                carrier: args.shipment.carrier || undefined,
+                trackingNumber: args.shipment.trackingNumber || "",
+                trackingUrl: args.shipment.trackingUrl || undefined,
+                itemNames,
+              }),
+              variables: toResendVariables({
+                firstName,
+                orderNumber,
+                carrier: args.shipment.carrier || "",
+                trackingNumber: args.shipment.trackingNumber || "",
+                trackingUrl: args.shipment.trackingUrl || "",
+                itemList,
+                // No stored estimate exists on the fulfillment; the
+                // variable stays empty (template fallback) until a
+                // supplier payload carries a real one — never invented.
+                estimatedDelivery: "",
+              }),
+            });
+          } else {
+            const deliveryDate = new Date().toLocaleDateString("en-US", { dateStyle: "long" });
+            await sendEmail({
+              to: buyerEmail,
+              customerId: customerId || undefined,
+              template: "order_delivered",
+              subject: `Your order has arrived — ${orderNumber}`,
+              relatedOrderId: row.order_id,
+              html: orderDeliveredHtml({
+                firstName,
+                orderNumber,
+                carrier: args.shipment.carrier || undefined,
+                trackingNumber: args.shipment.trackingNumber || undefined,
+                itemNames,
+              }),
+              variables: toResendVariables({
+                firstName,
+                orderNumber,
+                deliveryAddress,
+                deliveryDate,
+                reviewUrl: `${SITE_URL}/account/orders`,
+                itemList,
+              }),
+            });
+          }
+        } catch (e: any) {
+          console.error("[supplier-tracking] transition email failed:", e?.message);
         }
       }
     }

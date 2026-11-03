@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { renderHostedEmail } from "@/lib/email/hosted-render";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import Stripe from "stripe";
@@ -28,7 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const sb = createServerClient();
   const { data: order } = await sb.from("orders")
-    .select("id, status, total, stripe_payment_intent_id")
+    .select("id, status, total, stripe_payment_intent_id, customer_id, shipping_address")
     .eq("id", id).eq("tenant_id", PLATFORM_TENANT_ID).maybeSingle();
   if (!order) return NextResponse.json({ error: "order not found" }, { status: 404 });
   if (order.status === "refunded") return NextResponse.json({ error: "order already refunded" }, { status: 409 });
@@ -50,6 +54,41 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { data: updated } = await sb.from("orders")
     .update({ status: isFull ? "refunded" : order.status })
     .eq("id", id).select().single();
+
+  // The customer hears the refund is on its way (Sunny's design).
+  // Card last4 comes from the charge behind the payment intent;
+  // the buyer email + name live on the order's shipping address.
+  try {
+    const addr = ((order as any).shipping_address || {}) as Record<string, any>;
+    const buyerEmail = typeof addr.email === "string" ? addr.email : null;
+    if (buyerEmail) {
+      let last4 = "";
+      try {
+        const pi = await stripe.paymentIntents.retrieve(order.stripe_payment_intent_id, { expand: ["latest_charge"] });
+        const charge: any = (pi as any).latest_charge;
+        last4 = charge?.payment_method_details?.card?.last4 || "";
+      } catch { /* last4 stays empty — the template tolerates it */ }
+      const { data: twin } = await sb.from("erp_orders").select("order_number").eq("source_order_id", id).maybeSingle();
+      const orderNumber = String((twin as any)?.order_number || id.slice(0, 8));
+      const vars = toResendVariables({
+        firstName: String(addr.first_name || "").trim() || String(addr.name || "").trim().split(/\s+/)[0] || "there",
+        orderNumber,
+        refundAmount: `$${(refund.amount / 100).toFixed(2)}`,
+        last4,
+        orderUrl: `${SITE_URL}/account/orders`,
+      });
+      await sendEmail({
+        to: buyerEmail,
+        template: "refund_issued",
+        subject: `Your refund is on its way — ${orderNumber}`,
+        relatedOrderId: id,
+        html: renderHostedEmail("refund_issued", vars) || "",
+        variables: vars,
+      });
+    }
+  } catch (e: any) {
+    console.error("[refund] customer email failed:", e?.message);
+  }
 
   return NextResponse.json({
     order: updated,

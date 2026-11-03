@@ -1,4 +1,6 @@
 import { sendEmail } from "@/lib/email";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { SITE_URL } from "@/lib/site-url";
 import { createServerClient } from "@/lib/supabase";
 import { orderConfirmationHtml } from "@/lib/email/templates/commerce";
 
@@ -117,6 +119,17 @@ export async function sendOrderConfirmationEmail(
       html,
       relatedOrderId: order.id,
       category: "transactional",
+      variables: toResendVariables({
+        firstName,
+        orderNumber: ref,
+        items,
+        itemList: items.map((i) => `${i.qty} × ${i.name} — ${i.price}`).join("\n"),
+        itemCount: items.reduce((n, i) => n + (Number(i.qty) || 0), 0),
+        subtotal: money(itemsSum || total),
+        tax: money(tax),
+        total: money(total),
+        orderUrl: `${SITE_URL}/account/orders`,
+      }),
     });
     if (res.ok) return { sent: true, id: res.messageId };
     return { sent: false, reason: res.error || "send failed" };

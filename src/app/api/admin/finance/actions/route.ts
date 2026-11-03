@@ -43,6 +43,7 @@ import { getStripe } from "@/lib/stripe";
 import { getTenantStripeAccount, insertTenantStripeAccount } from "@/lib/stripe-connect";
 import { createPayrollRun } from "@/lib/payroll/runPayroll";
 import { sendEmail } from "@/lib/email";
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { giftCardReminderHtml, giftCardDeliveryHtml } from "@/lib/email/templates/gift-cards";
 import { getEmailProviderSettings } from "@/lib/email/provider-settings";
 import {
@@ -1589,6 +1590,7 @@ export async function POST(req: NextRequest) {
             html: giftCardReminderHtml({ recipientName: toName, cardNumber: c.card_number, balance, expiresAt: c.expires_at }),
             customerId: customerIdForNotif,
             tenantId: tenant,
+            variables: toResendVariables({ recipientName: toName, cardNumber: c.card_number, balance, expiresAt: c.expires_at || "" }),
           });
           if (!result.ok) {
             tally.failed++;
@@ -2210,6 +2212,13 @@ export async function POST(req: NextRequest) {
           }),
           customerId: customerIdForNotif,
           tenantId: tenant,
+          variables: toResendVariables({
+            recipientName: card.recipient_name || "",
+            senderName: card.sender_name || "UnSaid Memories",
+            amount: balance,
+            cardNumber: card.card_number,
+            message: "",
+          }),
         });
         if (!result.ok) {
           return NextResponse.json({ ok: false, error: result.error || "The gift card receipt email failed to send" }, { status: 502 });

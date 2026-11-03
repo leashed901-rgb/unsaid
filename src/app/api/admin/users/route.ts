@@ -22,6 +22,64 @@ async function getPgClient() {
   return client;
 }
 
+// --- Team lifecycle emails (Sunny's design set) -------------------------
+// Provisioning, role changes and removals each produce their email:
+// the member hears about role changes and removals directly; the
+// operator inbox hears about joins and role changes (the internal
+// copy). All fire-and-forget — a mail failure never blocks the
+// admin action that caused it.
+async function teamEmail(to: string, template: string, subject: string, vars: Record<string, unknown>) {
+  try {
+    const { sendEmail } = await import("@/lib/email");
+    const { renderHostedEmail } = await import("@/lib/email/hosted-render");
+    const { toResendVariables } = await import("@/lib/email/resend-templates");
+    const v = toResendVariables(vars);
+    await sendEmail({ to, template, subject, html: renderHostedEmail(template, v) || "", variables: v });
+  } catch { /* never blocks the admin action */ }
+}
+
+async function notifyTeamJoined(email: string, name: string | null, role: string) {
+  try {
+    const { salonAlertDestination } = await import("@/lib/email");
+    const { SITE_URL } = await import("@/lib/site-url");
+    const to = await salonAlertDestination();
+    if (!to) return;
+    await teamEmail(to, "team_member_joined", `New team member — ${email}`, {
+      newMemberName: name || email.split("@")[0],
+      newMemberEmail: email,
+      role,
+      adminUrl: `${SITE_URL}/admin/users`,
+    });
+  } catch { /* fire-and-forget */ }
+}
+
+async function notifyRoleChanged(supabaseAdmin: any, userId: string | null, id: string | null, newRole: string) {
+  try {
+    if (!supabaseAdmin || (!userId && !id)) return;
+    let q = supabaseAdmin.from("tenant_memberships").select("role, user_id");
+    q = userId ? q.eq("user_id", userId) : q.eq("id", id);
+    const { data: mem } = await q.maybeSingle();
+    const oldRole = mem?.role ? String(mem.role) : "";
+    const uid = userId || (mem?.user_id ? String(mem.user_id) : null);
+    if (!uid || !oldRole || oldRole === newRole) return;
+    const { data: u } = await supabaseAdmin.auth.admin.getUserById(uid);
+    const email = u?.user?.email;
+    const { SITE_URL } = await import("@/lib/site-url");
+    if (email) {
+      await teamEmail(email, "team_role_changed", "Your role on the team has changed", {
+        oldRole, newRole, workspaceUrl: `${SITE_URL}/admin`,
+      });
+    }
+    const { salonAlertDestination } = await import("@/lib/email");
+    const alertTo = await salonAlertDestination();
+    if (alertTo) {
+      await teamEmail(alertTo, "internal_team_notification", "Team update — a role changed", {
+        oldRole, newRole, workspaceUrl: `${SITE_URL}/admin/users`,
+      });
+    }
+  } catch { /* fire-and-forget */ }
+}
+
 export async function GET(req: NextRequest) {
   const gate = await requireAdminApi();
   if (gate) return gate;
@@ -349,6 +407,9 @@ export async function POST(req: NextRequest) {
       }
 
       await pgClient.end();
+      if (targetScope === "admin" || targetScope === "employee") {
+        void notifyTeamJoined(email, name || null, role);
+      }
       const inviteNote = inviteSent
         ? ` Invitation email sent to ${email} — they set their own password from the link.`
         : "";
@@ -401,6 +462,9 @@ export async function POST(req: NextRequest) {
       if (customerErr) return NextResponse.json({ error: `Customer record could not be created: ${customerErr.message}` }, { status: 500 });
     }
 
+    if (targetScope === "admin" || targetScope === "employee") {
+      void notifyTeamJoined(email, name || null, role);
+    }
     const inviteNote = inviteSent
       ? ` Invitation email sent to ${email} — they set their own password from the link.`
       : "";
@@ -420,6 +484,12 @@ export async function PATCH(req: NextRequest) {
     const { id, userId, role, status, mfa_enabled } = body;
     const pgClient = await getPgClient();
     const supabaseAdmin = getSupabaseAdmin();
+
+    if (role) {
+      // Reads the pre-change role + member email and fires the
+      // role-change emails; must run before the update lands.
+      await notifyRoleChanged(supabaseAdmin, userId || null, id || null, role);
+    }
 
     if (pgClient) {
       if (role) {
@@ -466,6 +536,23 @@ export async function DELETE(req: NextRequest) {
     const pgClient = await getPgClient();
     const supabaseAdmin = getSupabaseAdmin();
 
+    // Resolve the member's email before the records go — the removal
+    // email (Sunny's design) is the last thing they hear from us.
+    let removedEmail: string | null = null;
+    let removedUserId: string | null = userId || null;
+    try {
+      if (supabaseAdmin && (id || userId)) {
+        let q = supabaseAdmin.from("tenant_memberships").select("user_id");
+        q = userId ? q.eq("user_id", userId) : q.eq("id", id);
+        const { data: mem } = await q.maybeSingle();
+        if (mem?.user_id) removedUserId = String(mem.user_id);
+        if (removedUserId) {
+          const { data: u } = await supabaseAdmin.auth.admin.getUserById(removedUserId);
+          removedEmail = u?.user?.email || null;
+        }
+      }
+    } catch { /* email resolution is best-effort */ }
+
     if (pgClient) {
       if (id) await pgClient.query("DELETE FROM public.tenant_memberships WHERE id::text = $1", [id]);
       if (userId) {
@@ -473,6 +560,9 @@ export async function DELETE(req: NextRequest) {
         await pgClient.query("DELETE FROM public.staff WHERE \"userId\"::text = $1", [userId]);
       }
       await pgClient.end();
+      if (removedEmail) {
+        void teamEmail(removedEmail, "team_member_removed", "You've been removed from the team", {});
+      }
       return NextResponse.json({ success: true, message: "Access revoked." });
     }
 
@@ -481,6 +571,9 @@ export async function DELETE(req: NextRequest) {
       if (userId) {
         await supabaseAdmin.from("tenant_memberships").delete().eq("user_id", userId);
         await supabaseAdmin.from("staff").delete().eq("userId", userId);
+      }
+      if (removedEmail) {
+        void teamEmail(removedEmail, "team_member_removed", "You've been removed from the team", {});
       }
       return NextResponse.json({ success: true, message: "Access revoked via Supabase." });
     }

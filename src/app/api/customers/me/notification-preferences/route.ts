@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { renderHostedEmail } from "@/lib/email/hosted-render";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { requireCustomer } from "@/lib/customer-auth";
 import { createServerClient } from "@/lib/supabase";
@@ -218,6 +222,21 @@ export async function PATCH(req: NextRequest) {
     });
     if (metaErr) {
       return NextResponse.json({ error: metaErr.message }, { status: 500 });
+    }
+
+    // The change itself is confirmed by email (Sunny's design set) —
+    // a service confirmation, skipped for the unsubscribe-all action,
+    // which carries its own confirmation. Fire-and-forget.
+    if (payload.unsubscribeAll !== true && user.email) {
+      const vars = toResendVariables({ preferencesUrl: `${SITE_URL}/account/notifications` });
+      void sendEmail({
+        to: user.email,
+        customerId: user.id,
+        template: "preferences_updated",
+        subject: "Your preferences have been updated",
+        html: renderHostedEmail("preferences_updated", vars) || "",
+        variables: vars,
+      }).catch(() => {});
     }
 
     return NextResponse.json({ prefs, mobile, smsConsent: consent });

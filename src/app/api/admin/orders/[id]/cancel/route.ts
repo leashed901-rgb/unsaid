@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { renderHostedEmail } from "@/lib/email/hosted-render";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { resolveTenantId } from "@/lib/admin-api";
@@ -85,7 +89,13 @@ export async function POST(
     // roll-up — the remaining parts define the order's progress.
     await rollupSplitParentFulfillmentSafe(sellerQueryFnForPgClient(client), id);
 
-    return { ok: true, paymentStatus: String(order.payment_status || "unpaid") } as const;
+    return {
+      ok: true,
+      paymentStatus: String(order.payment_status || "unpaid"),
+      emailTo: (order.customer_email || order.email || order.crm_email || order.shop_email || null) as string | null,
+      firstName: (order.shop_first || order.crm_first || null) as string | null,
+      totalAmount: Number(order.total_amount || 0),
+    } as const;
   });
 
   if (!outcome) {
@@ -99,6 +109,28 @@ export async function POST(
     revalidatePath("/admin/orders");
     revalidatePath("/customer/orders");
   } catch { /* best-effort */ }
+
+  // The customer hears about the cancellation from us (Sunny's
+  // design), with the amount that will be refunded when paid — the
+  // refund itself is the separate act, and its own email follows
+  // when the money moves. Fire-and-forget.
+  if (outcome.emailTo) {
+    const paid = outcome.paymentStatus === "paid";
+    const vars = toResendVariables({
+      firstName: outcome.firstName || "there",
+      orderNumber: id.slice(0, 8),
+      refundAmount: paid ? `$${outcome.totalAmount.toFixed(2)}` : "$0.00",
+      ordersUrl: `${SITE_URL}/account/orders`,
+    });
+    void sendEmail({
+      to: outcome.emailTo,
+      template: "order_canceled",
+      subject: `Your order was canceled — ${id.slice(0, 8)}`,
+      relatedOrderId: id,
+      html: renderHostedEmail("order_canceled", vars) || "",
+      variables: vars,
+    }).catch(() => {});
+  }
 
   return NextResponse.json({
     ok: true,

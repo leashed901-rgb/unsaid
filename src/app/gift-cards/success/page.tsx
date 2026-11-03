@@ -4,6 +4,7 @@ import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { pgQuery } from "@/lib/pg";
 import { getTenantId } from "@/lib/tenant";
 import { sendEmail } from "@/lib/email";
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { giftCardDeliveryHtml, giftCardPurchaseHtml } from "@/lib/email/templates/gift-cards";
 import "../gift-cards.css";
 
@@ -98,6 +99,13 @@ async function fulfillGiftCard(session: {
           message: message || undefined,
         }),
         category: "transactional",
+        variables: toResendVariables({
+          recipientName: recipientName || "",
+          senderName: senderName || "Someone",
+          amount: amountStr,
+          cardNumber,
+          message: message || "",
+        }),
       });
     }
     // 3. Send the purchase receipt to the buyer
@@ -113,6 +121,12 @@ async function fulfillGiftCard(session: {
           cardNumber,
         }),
         category: "transactional",
+        variables: toResendVariables({
+          amount: amountStr,
+          recipientName: recipientName || "",
+          recipientEmail,
+          cardNumber,
+        }),
       });
     }
     emailSent = true;

@@ -1,3 +1,4 @@
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { NextResponse } from "next/server"
 import { resolveTenantId } from "@/lib/admin-api";
 import { requireModuleApi } from "@/lib/admin/gate";
@@ -97,6 +98,15 @@ export async function POST(req: Request) {
             carrier: carrier || undefined,
             trackingNumber: tracking,
             itemNames: items.map((i) => String(i.name)),
+          }),
+          variables: toResendVariables({
+            firstName: String(row.customer_email).split("@")[0],
+            orderNumber: row.order_id,
+            carrier: carrier || "",
+            trackingNumber: tracking || "",
+            trackingUrl: "",
+            itemList: items.map((i) => String(i.name)).join(", "),
+            estimatedDelivery: "",
           }),
         }).catch((e: any) => console.error("[supplier-orders] shipped email failed:", e?.message)))
       }

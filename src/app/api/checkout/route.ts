@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { renderHostedEmail } from "@/lib/email/hosted-render";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
@@ -249,6 +253,32 @@ export async function POST(req: NextRequest) {
       });
     } catch (e: any) {
       await sb.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
+      // The customer hears about a failed payment from us, not just
+      // from an error toast — fire-and-forget, never blocks the 402.
+      const buyerEmail = shipping_address.email ?? user?.email ?? "";
+      if (buyerEmail) {
+        const firstName = String(shipping_address.name || "").trim().split(/\s+/)[0] || "there";
+        void sendEmail({
+          to: buyerEmail,
+          template: "payment_failed",
+          subject: "We couldn't process your payment",
+          relatedOrderId: order.id,
+          html: renderHostedEmail("payment_failed", toResendVariables({
+            firstName,
+            orderNumber: order.id.slice(0, 8),
+            failureReason: String(e.message || "Your card was declined.").slice(0, 200),
+            last4: "",
+            retryUrl: `${SITE_URL}/checkout`,
+          })) || "",
+          variables: toResendVariables({
+            firstName,
+            orderNumber: order.id.slice(0, 8),
+            failureReason: String(e.message || "Your card was declined.").slice(0, 200),
+            last4: "",
+            retryUrl: `${SITE_URL}/checkout`,
+          }),
+        }).catch(() => {});
+      }
       return NextResponse.json({ error: e.message, order_id: order.id }, { status: 402 });
     }
 

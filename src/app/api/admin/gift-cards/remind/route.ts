@@ -3,6 +3,7 @@ import { resolveTenantId } from "@/lib/admin-api";
 import { requireModuleApi } from "@/lib/admin/gate";
 import { pgQuery } from "@/lib/pg";
 import { sendEmail } from "@/lib/email";
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { giftCardReminderHtml } from "@/lib/email/templates/gift-cards";
 import { getEmailProviderSettings } from "@/lib/email/provider-settings";
 
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
       html,
       customerId: customerIdForNotif,
       tenantId: tenant,
+      variables: toResendVariables({ recipientName: toName, cardNumber: card.card_number, balance, expiresAt: card.expires_at || "" }),
     });
 
     if (!result.ok) {

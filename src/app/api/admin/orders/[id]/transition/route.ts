@@ -1,3 +1,4 @@
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { resolveTenantId } from "@/lib/admin-api";
@@ -128,6 +129,15 @@ export async function POST(
               trackingNumber,
               trackingUrl: trackingUrlFor(carrier, trackingNumber),
               itemNames: items.map((i: any) => String(i.product_name || i.name || "Item")),
+            }),
+            variables: toResendVariables({
+              firstName,
+              orderNumber: id.slice(0, 8),
+              carrier: carrier || "",
+              trackingNumber: trackingNumber || "",
+              trackingUrl: trackingUrlFor(carrier, trackingNumber),
+              itemList: items.map((i: any) => String(i.product_name || i.name || "Item")).join(", "),
+              estimatedDelivery: "",
             }),
           });
           emailed = !!res?.ok;

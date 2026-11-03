@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
+import { toResendVariables } from "@/lib/email/resend-templates";
+import { renderHostedEmail } from "@/lib/email/hosted-render";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { PLATFORM_TENANT_ID } from "@/lib/admin/gate";
@@ -68,6 +72,20 @@ export async function GET(req: NextRequest) {
       await supabase.auth.admin.updateUserById(u, {
         user_metadata: { ...meta, notification_prefs: prefs },
       });
+    }
+
+    // The confirmation email for the unsubscribe itself — a
+    // one-to-one service confirmation (transactional), rendered
+    // from the hosted design. Fire-and-forget.
+    {
+      const vars = toResendVariables({ resubscribeUrl: `${SITE_URL}/account/notifications` });
+      void sendEmail({
+        to: email,
+        template: "unsubscribe_confirmation",
+        subject: "You've been unsubscribed",
+        html: renderHostedEmail("unsubscribe_confirmation", vars) || "",
+        variables: vars,
+      }).catch(() => {});
     }
 
     return page(

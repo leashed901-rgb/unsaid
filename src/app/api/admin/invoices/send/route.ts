@@ -1,3 +1,4 @@
+import { toResendVariables } from "@/lib/email/resend-templates";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveTenantId } from "@/lib/admin-api";
 import { requireModuleApi } from "@/lib/admin/gate";
@@ -132,6 +133,18 @@ export async function POST(req: NextRequest) {
       relatedInvoiceId: inv.id,
       customerId: customerIdForNotif,
       tenantId: tenant,
+      variables: toResendVariables({
+        invoiceNumber: inv.number,
+        customerName,
+        itemList: itemRows.map((r) => `${r.quantity} × ${r.description} — ${fmt(r.totalPrice)}`).join("\n"),
+        subtotal: fmt(inv.subtotal),
+        depositPaid: Number(inv.depositPaid || 0) > 0 ? fmt(inv.depositPaid) : "$0.00",
+        total: fmt(inv.total),
+        amountDue: fmt(inv.balanceDue),
+        dueDate: inv.dueDate || "",
+        notes: inv.notes || "",
+        paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.unsaidmemories.com"}/pay/invoice/${inv.id}`,
+      }),
     });
 
     if (!result.ok) {

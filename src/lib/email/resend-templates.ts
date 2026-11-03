@@ -115,7 +115,9 @@ const RESERVED_RENAMES: Record<string, string> = {
   UNSUBSCRIBE_URL: "UNSUBSCRIBE_LINK",
 }
 
-function keyOf(raw: string): string {
+/** The bridge's variable-key converter — shared with the hosted
+ *  design renderer so one variables object serves every route. */
+export function resendKeyOf(raw: string): string {
   const snake = raw
     .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
@@ -166,7 +168,7 @@ export function toResendVariables(
 ): Record<string, string | number> {
   const out: Record<string, string | number> = {}
   const put = (rawKey: string, v: unknown) => {
-    const key = keyOf(rawKey)
+    const key = resendKeyOf(rawKey)
     if (!key) return
     const value = valueOf(key, v)
     if (value !== undefined && !(key in out)) out[key] = value
