@@ -376,7 +376,22 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
 
   const handleSave = () => {
     toggleSaved(record.id);
-    toast(savedHas ? "Removed from favourites" : "Saved to favourites");
+    // Durable copy: the account center's Saved list reads
+    // customer_wishlist_items, so a signed-in shopper's save survives
+    // the session (the store's `saved` stays the in-page state).
+    // Fire-and-forget — a guest or a failed write never blocks the tap.
+    if (savedHas) {
+      fetch(`/api/customers/me/wishlist?product_id=${encodeURIComponent(String(record.id))}`, {
+        method: "DELETE",
+      }).catch(() => {});
+    } else {
+      fetch("/api/customers/me/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: String(record.id) }),
+      }).catch(() => {});
+    }
+    toast(savedHas ? "Removed from saved" : "Saved");
   };
 
   const handleViewShop = () => {
@@ -575,8 +590,8 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
 
           <div className="social">
             <button type="button" onClick={handleShare}>↗ Share product</button>
-            <button type="button" onClick={handleSave}>
-              {savedHas ? "♥ Saved to favourites" : "♡ Save to favourites"}
+            <button type="button" onClick={handleSave} aria-pressed={savedHas}>
+              {savedHas ? "Saved" : "Save"}
             </button>
             <button type="button" onClick={() => scrollTo(communityRef.current)}>
               ＋ Join the conversation

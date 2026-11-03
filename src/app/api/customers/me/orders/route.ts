@@ -69,12 +69,48 @@ export async function GET(req: NextRequest) {
         ),
       ] as string[];
       const catalogNames = new Map<string, string>();
+      const catalogImages = new Map<string, string>();
+      const catalogProductByVariant = new Map<string, string>();
       if (catalogIds.length) {
         const { data: variants } = await supabase
           .from("supplier_catalog_variants")
-          .select("id, name")
+          .select("id, name, supplier_catalog_product_id")
           .in("id", catalogIds);
         for (const v of variants ?? []) catalogNames.set(v.id, v.name);
+        const productIds = [
+          ...new Set(
+            ((variants ?? []) as any[])
+              .map((v) => v.supplier_catalog_product_id)
+              .filter(Boolean)
+          ),
+        ] as string[];
+        if (productIds.length) {
+          const variantToProduct = new Map<string, string>();
+          for (const v of (variants ?? []) as any[]) {
+            if (v.supplier_catalog_product_id) {
+              variantToProduct.set(v.id, v.supplier_catalog_product_id);
+              catalogProductByVariant.set(v.id, v.supplier_catalog_product_id);
+            }
+          }
+          const { data: catalogProducts } = await supabase
+            .from("supplier_catalog_products")
+            .select("id, image_url, images")
+            .in("id", productIds);
+          const imageByProduct = new Map<string, string>();
+          for (const p of (catalogProducts ?? []) as any[]) {
+            const images = Array.isArray(p.images) ? p.images : [];
+            const first =
+              images.find((x: any) => typeof x === "string") ||
+              images.find((x: any) => x?.url)?.url ||
+              null;
+            const url = p.image_url || first;
+            if (url) imageByProduct.set(p.id, url);
+          }
+          for (const [variantId, productId] of variantToProduct) {
+            const url = imageByProduct.get(productId);
+            if (url) catalogImages.set(variantId, url);
+          }
+        }
       }
 
       for (const it of (items || []) as any[]) {
@@ -93,6 +129,12 @@ export async function GET(req: NextRequest) {
           size: v?.size ?? null,
           color: v?.color ?? null,
           design_publication_id: it.design_publication_id ?? null,
+          catalog_product_id: it.supplier_catalog_variant_id
+            ? catalogProductByVariant.get(it.supplier_catalog_variant_id) ?? null
+            : null,
+          image_url: it.supplier_catalog_variant_id
+            ? catalogImages.get(it.supplier_catalog_variant_id) ?? null
+            : null,
           quantity: Number(it.quantity) || 0,
           unit_price: Number(it.unit_price) || 0,
         });
@@ -244,6 +286,7 @@ export async function GET(req: NextRequest) {
           size: null,
           color: null,
           design_publication_id: null,
+          image_url: null,
           quantity: Number(l.quantity) || 0,
           unit_price: Number(l.unit_price) || 0,
         });
