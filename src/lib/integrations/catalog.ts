@@ -282,6 +282,7 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     dashboardLabel: "Open Printify",
     fields: [
       { keyName: "PRINTIFY_API_KEY", label: "API token", secret: true, placeholder: "Your Printify personal access token", help: "In Printify: Profile → API tokens → Generate. The test button reads your shop list back to prove the token works." },
+      { keyName: "PRINTIFY_WEBHOOK_SECRET", label: "Webhook secret", secret: true, placeholder: "Set automatically when shipment webhooks are registered", help: "Signs Printify's shipment notifications (order shipped / delivered) so tracking flows into the customer's account automatically. Registered by the webhook setup — replace it and re-register if it is ever rotated." },
     ],
   },
   {
