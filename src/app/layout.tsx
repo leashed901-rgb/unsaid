@@ -26,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    verification: { google: "IxHXpOqjp4eA--Qq--RRcyk1fQv9PtDypxGxPtV0VqA" },
     ...(s.ogImageUrl
       ? { openGraph: { title, description, images: [{ url: s.ogImageUrl }] } }
       : {}),
