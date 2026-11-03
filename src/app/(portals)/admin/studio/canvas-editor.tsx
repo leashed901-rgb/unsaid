@@ -2945,9 +2945,26 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           sheen?.visible(false);
           tr?.nodes([]);
           const url = withViewReset(() =>
-            withMaskRatio(pixelRatio, () =>
-              stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 }),
-            ),
+            withMaskRatio(pixelRatio, () => {
+              if (mimeType !== "image/jpeg") {
+                return stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 });
+              }
+              // JPEG has no alpha: composite the stage onto white so
+              // the margins around the contain-fit product photo
+              // render white, never black.
+              const src = stage.toCanvas({ pixelRatio });
+              const out = document.createElement("canvas");
+              out.width = src.width;
+              out.height = src.height;
+              const ctx = out.getContext("2d");
+              if (!ctx) {
+                return stage.toDataURL({ pixelRatio, mimeType, quality: 0.92 });
+              }
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, out.width, out.height);
+              ctx.drawImage(src as HTMLCanvasElement, 0, 0);
+              return out.toDataURL("image/jpeg", 0.92);
+            }),
           );
           guide?.visible(prevGuideVisible);
           snap?.visible(prevSnapVisible);

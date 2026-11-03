@@ -472,6 +472,12 @@ export default function PdpCustomizer({
       const layer = new Konva.Layer();
       stage.add(layer);
       const scale = Math.min(STAGE_W / photo.width, STAGE_H / photo.height);
+      // White ground first: the photo is contain-fit, and a JPEG
+      // export turns the uncovered stage margins BLACK without it.
+      // Product-image surfaces are white — the mockup is too.
+      layer.add(
+        new Konva.Rect({ x: 0, y: 0, width: STAGE_W, height: STAGE_H, fill: "#ffffff" }),
+      );
       layer.add(
         new Konva.Image({
           image: photo,
