@@ -2254,12 +2254,13 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
 .faq-contact-band small{font-size:12px;color:#77727e;line-height:1.6}
 @media(max-width:560px){.faq-contact-band{grid-template-columns:1fr;gap:20px}}
 
-/* ── City guide iframe wrapper ───────────────────────────────────
-   The guide HTML loads in an iframe for complete CSS isolation.
-   The iframe fills the viewport between the site header and footer. */
-.city-guide-wrap{background:#fff;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── City guide inline wrapper ───────────────────────────────────
+   The guide HTML renders inline (not iframe). The guide's own CSS is
+   scoped to .city-guide-content so it can't conflict with the site. */
+.city-guide-wrap{background:#fff;min-height:100vh}
 .city-guide-back{padding:16px 7.2%;border-bottom:1px solid var(--line)}
 .city-guide-back a{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#6f647d}
 .city-guide-back a:hover{color:#5b4779}
-.city-guide-iframe{flex:1;width:100%;border:0;min-height:calc(100vh - 140px);display:block}
+.city-guide-content{position:relative}
 .city-guide-footer-link{padding:20px 7.2%;border-top:1px solid var(--line);text-align:center}
