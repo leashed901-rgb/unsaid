@@ -1,51 +1,33 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ArrowRight, MailCheck, Megaphone, ShoppingBag } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { signUp, type AuthResult } from "../actions";
 import { GoogleMark } from "@/components/google-mark";
 
 const initialState: AuthResult = {};
 
-const AUDIENCE_OPTIONS = [
-  {
-    value: "customer",
-    label: "Customer",
-    blurb: "Shop, design, and order pieces.",
-    Icon: ShoppingBag,
-  },
-  {
-    value: "advertiser",
-    label: "Advertiser",
-    blurb: "Promote products in the Ad Center.",
-    Icon: Megaphone,
-  },
-] as const;
-
 export function SignupForm({
   next,
-  audience,
 }: {
   next: string;
   audience?: string;
 }) {
   const [state, formAction, pending] = useActionState(signUp, initialState);
-  const [picked, setPicked] = useState(
-    audience === "advertiser" ? "advertiser" : "customer"
-  );
   const [terms, setTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
   const checkEmail = state.error === "__CHECK_EMAIL__";
 
-  // Google sign-up honors the same gates as the email form: the
-  // audience picked above rides the flow, and the terms agreement is
-  // required first — the callback stamps the acceptance on the account.
+  // One account for everyone — advertising is a privilege the account
+  // turns on inside, not a separate signup. Google sits at the top:
+  // one click, no scrolling. The terms agreement is still required
+  // first — the callback stamps the acceptance on the account.
   function goGoogle() {
     if (!terms) {
       setTermsError(true);
       return;
     }
-    window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}&portal=${encodeURIComponent(picked)}`;
+    window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}`;
   }
 
   return (
@@ -64,59 +46,16 @@ export function SignupForm({
       ) : (
         <>
           {state.error && <div className="auth-error">{state.error}</div>}
+          {termsError && (
+            <div className="auth-error">Please agree to the Terms and Privacy Policy below first.</div>
+          )}
+          <button type="button" className="auth-google" onClick={goGoogle}>
+            <GoogleMark /> Sign up with Google
+          </button>
+          <div className="auth-or"><span>or</span></div>
 
           <form action={formAction}>
             <input type="hidden" name="next" value={next} />
-            <div className="auth-field">
-              <label>Joining as</label>
-              <div style={{ display: "flex", gap: 10 }}>
-                {AUDIENCE_OPTIONS.map(({ value, label, blurb, Icon }) => {
-                  const selected = picked === value;
-                  return (
-                    <label
-                      key={value}
-                      style={{
-                        flex: 1,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 4,
-                        padding: "12px 14px",
-                        borderRadius: 12,
-                        border: selected
-                          ? "2px solid #171420"
-                          : "1px solid #d9d9de",
-                        background: selected ? "#f4f2ec" : "#ffffff",
-                        color: "#171420",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="audience"
-                        value={value}
-                        checked={selected}
-                        onChange={() => setPicked(value)}
-                        style={{ position: "absolute", opacity: 0 }}
-                      />
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 7,
-                          fontWeight: 600,
-                          fontSize: 15,
-                        }}
-                      >
-                        <Icon size={16} /> {label}
-                      </span>
-                      <span style={{ fontSize: 13, lineHeight: 1.45 }}>
-                        {blurb}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
             <div className="auth-field">
               <label htmlFor="name">Your name</label>
               <input
@@ -179,14 +118,6 @@ export function SignupForm({
               {pending ? "Creating account…" : <>Create account <ArrowRight size={15} /></>}
             </button>
           </form>
-
-          <div className="auth-or"><span>or</span></div>
-          {termsError && (
-            <div className="auth-error">Please agree to the Terms and Privacy Policy first.</div>
-          )}
-          <button type="button" className="auth-google" onClick={goGoogle}>
-            <GoogleMark /> Sign up with Google
-          </button>
         </>
       )}
 

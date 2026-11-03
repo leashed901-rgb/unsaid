@@ -177,6 +177,13 @@ export function AccountFlyout() {
             <p className="account-flyout-note">
               Your bag, your orders, and your checkout all pick up right where you left them.
             </p>
+            <a
+              className="button account-flyout-google"
+              href={`/api/auth/google?next=${encodeURIComponent(pathname || "/account")}`}
+            >
+              <GoogleMark size={17} /> Sign in with Google
+            </a>
+            <div className="account-flyout-or"><span>or</span></div>
             <form className="account-flyout-form" onSubmit={signIn}>
               <label>
                 Email
@@ -205,13 +212,6 @@ export function AccountFlyout() {
                 {busy ? "Signing in…" : "Sign in"} <ArrowRight size={15} />
               </button>
             </form>
-            <div className="account-flyout-or"><span>or</span></div>
-            <a
-              className="button account-flyout-google"
-              href={`/api/auth/google?next=${encodeURIComponent(pathname || "/account")}`}
-            >
-              <GoogleMark size={17} /> Sign in with Google
-            </a>
             <p className="account-flyout-alt">
               New to UnSaid?{" "}
               <Link href="/signup" onClick={() => setOpen(false)}>

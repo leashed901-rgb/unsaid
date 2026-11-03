@@ -97,6 +97,11 @@ export function LoginForm({ next, confirmError }: { next: string; confirmError: 
       )}
       {state.error && <div className="auth-error">{state.error}</div>}
 
+      <a className="auth-google" href={`/api/auth/google?next=${encodeURIComponent(next)}`}>
+        <GoogleMark /> Sign in with Google
+      </a>
+      <div className="auth-or"><span>or</span></div>
+
       <form action={formAction}>
         <input type="hidden" name="next" value={next} />
         <div className="auth-field">
@@ -125,11 +130,6 @@ export function LoginForm({ next, confirmError }: { next: string; confirmError: 
           {pending ? "Signing in…" : <>Sign in <ArrowRight size={15} /></>}
         </button>
       </form>
-
-      <div className="auth-or"><span>or</span></div>
-      <a className="auth-google" href={`/api/auth/google?next=${encodeURIComponent(next)}`}>
-        <GoogleMark /> Sign in with Google
-      </a>
 
       <div className="auth-alt">
         New to UnSaid? <a href={`/signup${next !== "/admin" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</a>
