@@ -3,6 +3,7 @@ import { toResendVariables } from "@/lib/email/resend-templates";
 import { SITE_URL } from "@/lib/site-url";
 import { createServerClient } from "@/lib/supabase";
 import { orderConfirmationHtml } from "@/lib/email/templates/commerce";
+import { itemListHtml, resolveOrderItemImages } from "@/lib/email/order-items";
 
 /**
  * The order-confirmation email — the DESIGNED confirmation
@@ -55,7 +56,7 @@ export async function sendOrderConfirmationEmail(
     const { data: itemRows } = await supabase
       .from("order_items")
       .select(
-        "id, quantity, unit_price, product_variant_id, supplier_catalog_variant_id, product_variants ( products ( name ) )",
+        "id, quantity, unit_price, product_variant_id, supplier_catalog_variant_id, product_variants ( products ( id, name ) )",
       )
       .eq("order_id", order.id);
     const rows = (itemRows || []) as any[];
@@ -73,6 +74,17 @@ export async function sendOrderConfirmationEmail(
         if (name) catalogNames.set(v.id, name);
       }
     }
+    // The picture of what they ordered: resolve each row's product
+    // image (catalog variant → product image; native product → its
+    // catalog mirror under the same id).
+    const images = await resolveOrderItemImages(
+      supabase,
+      rows.map((r) => ({
+        id: r.id,
+        supplier_catalog_variant_id: r.supplier_catalog_variant_id,
+        product_id: r.product_variants?.products?.id || null,
+      })),
+    );
     let itemsSum = 0;
     const items = rows.map((r) => {
       const qty = Number(r.quantity || 1);
@@ -87,6 +99,7 @@ export async function sendOrderConfirmationEmail(
           "Item",
         qty,
         price: money(line),
+        imageUrl: images.get(r.id),
       };
     });
 
@@ -123,7 +136,7 @@ export async function sendOrderConfirmationEmail(
         firstName,
         orderNumber: ref,
         items,
-        itemList: items.map((i) => `${i.qty} × ${i.name} — ${i.price}`).join("\n"),
+        itemList: itemListHtml(items),
         itemCount: items.reduce((n, i) => n + (Number(i.qty) || 0), 0),
         subtotal: money(itemsSum || total),
         tax: money(tax),

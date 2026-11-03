@@ -37,6 +37,7 @@ import { isCustomerFacingTemplate, recordCustomerNotification } from "./customer
 import { getEmailProviderSettings } from "./email/provider-settings"
 import { resolveResendTemplate, toResendVariables } from "./email/resend-templates"
 import { BREVO_HOSTED_SLUGS, renderHostedEmail } from "./email/hosted-render"
+import { itemListHtml } from "./email/order-items"
 import { resolveTenantId } from "@/lib/tenant-id";
 
 // ---------------------------------------------------------------------------
@@ -568,7 +569,7 @@ export async function sendPaymentReceipt(p: {
 
 export async function sendOrderReceipt(o: {
   customerId?: string; email: string; firstName?: string; orderNumber: string
-  items: { name: string; qty: string | number; price: string }[]
+  items: { name: string; qty: string | number; price: string; imageUrl?: string }[]
   subtotal: string; shipping: string; tax: string; total: string
   shipTo?: string; orderId?: string
 }) {
@@ -592,7 +593,7 @@ export async function sendOrderReceipt(o: {
       ...data,
       // The hosted design's own tokens: a pre-joined item list, the
       // line count, and the portal order link.
-      itemList: o.items.map((i) => `${i.qty} × ${i.name} — ${i.price}`).join("\n"),
+      itemList: itemListHtml(o.items),
       itemCount: o.items.reduce((n, i) => n + (Number(i.qty) || 0), 0),
       orderUrl: `${SITE_URL}/account/orders`,
     }),

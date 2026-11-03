@@ -48,7 +48,7 @@ export function paymentConfirmationHtml(d: PaymentData): string {
 export interface OrderData {
   firstName: string
   orderNumber: string
-  items: { name: string; qty: string | number; price: string }[]
+  items: { name: string; qty: string | number; price: string; imageUrl?: string }[]
   subtotal: string
   shipping: string
   tax: string
