@@ -53,11 +53,12 @@
  *     double-gated here). The per-item bounds listed under the fit
  *     check come from preflight's own exported nodeBounds() — one
  *     bounds implementation.
- *   - Spec presence: where no captured spec exists the check FAILS
- *     in plain words. Specs are captured ahead of time into Supabase
- *     (publish-wizard-spec data layer); a missing capture is never
- *     papered over with invented numbers, and the template's
- *     standard-stage size is only ever labelled as such.
+ *   - Spec basis (owner ruling 2026-11-02): a catalog product is
+ *     printable by its supplier. The print-size basis is a captured
+ *     spec when one exists, else the product's own supplier data,
+ *     else the template's standard stage size — always labelled as
+ *     what it is, never invented, and never a gate by itself. Only
+ *     a product whose template cannot be resolved at all fails.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -410,15 +411,35 @@ export default function PublishWizard() {
         i.message.includes("legacy studio"),
     );
 
-    /* 1 — Captured supplier spec present for every designed side. */
-    if (!stage) {
+    /* 1 — A print-size basis for the design (owner ruling 2026-11-02:
+     *  a catalog product is printable by its supplier; the basis is,
+     *  in order, a captured spec, the product's own supplier data, or
+     *  the disclosed standard stage size — the same basis the studio
+     *  preflight uses. Only an unresolvable template fails here.) */
+    if (!stage && template?.spec.source === "supplier") {
       out.push({
         id: "spec",
-        title: "Supplier print spec captured",
+        title: "Supplier print spec",
+        status: "pass",
+        blocking: true,
+        detail: `From this product's own supplier data: ${template.spec.widthPx.toLocaleString()}×${template.spec.heightPx.toLocaleString()}px at ${template.spec.dpi} DPI — the print size the supplier publishes for this product, read from its catalog variants.`,
+      });
+    } else if (!stage && template) {
+      out.push({
+        id: "spec",
+        title: "Supplier print spec",
+        status: "note",
+        blocking: false,
+        detail: `No dimension data is stored in this product's supplier record, so this design uses the studio's standard stage size for its kind — ${template.spec.widthPx.toLocaleString()}×${template.spec.heightPx.toLocaleString()}px at ${template.spec.dpi} DPI — the same basis the studio's preflight checked it against. Verify the size against the supplier before fulfilling an order.`,
+      });
+    } else if (!stage) {
+      out.push({
+        id: "spec",
+        title: "Supplier print spec",
         status: "fail",
         blocking: true,
         detail:
-          "No print spec has been captured for this product yet, so its print size and sharpness cannot be checked against the supplier's real requirements. Specs are captured ahead of time from the supplier — until that capture exists, this step cannot pass, and no size is guessed here.",
+          "This product's print template could not be loaded, so there is no print size to check the artwork against. Go back to Step 1 and confirm the product, or pick the product again in the studio.",
       });
     } else if (designedSides.length === 0) {
       out.push({
@@ -1165,7 +1186,7 @@ export default function PublishWizard() {
           <h2>Step 2 of 6 — Artwork &amp; print checks</h2>
           <p className="pw-lede">
             The sharpness gate lives here — not in a bar over the canvas. Each
-            check runs against the supplier&apos;s captured requirements for{" "}
+            check runs against the supplier&apos;s requirements for{" "}
             <b>{catalogDetail?.product.name ?? "this product"}</b>
             {specsCapturedAt ? (
               <> (specs captured {fmtDate(specsCapturedAt)})</>

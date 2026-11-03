@@ -650,9 +650,8 @@ body, button, input, select, textarea {
   background-size:18px 18px;
 }
 .fabric-canvas-frame{
-  background:#fff;
+  background:transparent;
   border-radius:3px;
-  box-shadow:0 12px 40px #25253b18;
   position:relative;
 }
 .fabric-product-label{

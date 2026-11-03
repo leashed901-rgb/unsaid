@@ -55,7 +55,7 @@ import { buildMultiPagePdf, buildPrintPdf, type BookPdfPage } from "@/lib/fabric
 import { extractPdfPageImage } from "@/lib/fabric/pdf-extract";
 import { eraseFromLines } from "@/lib/fabric/erase";
 import { getProductTemplate, type ProductType } from "@/lib/admin/product-templates";
-import { THEMES, themePreset } from "@/lib/admin/studio-themes";
+import { THEMES } from "@/lib/admin/studio-themes";
 import {
   auditDesign,
   nodeCanvasSize,
@@ -85,9 +85,9 @@ const PostProcessor = dynamic(() => import("./post-processor"), {
   loading: () => <p className="small-muted">Loading post-processor…</p>,
 });
 
-/* Theme data + presets live in @/lib/admin/studio-themes — the
-   catalogue copied verbatim from the owner's prototype. The theme
-   grid imports THEMES from there; themePreset() drives the canvas. */
+/* Theme data lives in @/lib/admin/studio-themes — the catalogue
+   copied verbatim from the owner's prototype. The theme grid imports
+   THEMES from there; a theme click generates through Pollinations. */
 
 const AI_PRESETS = [
   "Screen-print graphic",
@@ -2277,54 +2277,54 @@ export default function DesignStudio() {
     t.name.toLowerCase().includes(themeSearch.toLowerCase()),
   );
 
-  /* ---- Theme click — the original wiring, restored: selecting a
-   * theme drops its preset design (themed card + title text, from
-   * themePreset() in lib/admin/studio-themes) onto the canvas,
-   * centered on the print area — the behaviour the owner's
-   * prototype shipped with (addShapeDesign(themePreset(name))). */
+  /* ---- Theme click (owner's order, 2026-11-02): a theme is a
+   * Pollinations generation seed. Clicking one generates artwork
+   * through /api/admin/inspire with that theme — the server composes
+   * the theme's saved prompt and the shop's brand guidance into the
+   * generation — and the picture lands on the canvas. The theme's
+   * name is the seed, never the artwork itself. */
   const onThemeClick = useCallback(
-    (name: string) => {
+    async (name: string) => {
       setSelectedTheme(name);
-      const preset = themePreset(name);
-      const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
-      // Fit-first: the preset card is 180 wide, wider than a 160-wide
-      // garment trim — the old centered placement spilled 10px past
-      // the trim and failed Publish Step 2. Scale the whole card to
-      // the trim width instead of placing it at natural size.
-      const cardScale = Math.min(1, area.width / 180, area.height / 140);
-      const cardW = Math.round(180 * cardScale);
-      const cardH = Math.round(140 * cardScale);
-      const baseX = Math.round(area.x + (area.width - cardW) / 2);
-      const baseY = Math.round(area.y + (area.height - cardH) / 2);
-      const rect = defaultRectNode({
-        name: preset.title,
-        x: baseX,
-        y: baseY,
-        width: cardW,
-        height: cardH,
-        fill: preset.bg,
-        stroke: preset.fg,
-        strokeWidth: 0,
-        cornerRadius: 14,
-      });
-      const text = defaultTextNode({
-        name: preset.title,
-        text: preset.text,
-        x: baseX + Math.round(8 * cardScale),
-        y: baseY + Math.round(79 * cardScale),
-        width: Math.max(20, cardW - Math.round(16 * cardScale)),
-        fontSize: 20,
-        fontFamily: "Space Grotesk",
-        fontStyle: "bold",
-        fill: preset.fg,
-        align: "center",
-      });
-      replaceEditorNodes((prev) => [...prev, rect, text]);
-      setSelectedId(rect.id);
-      markDirty();
-      toast(`${preset.title} added`);
+      setAiBusy(true);
+      setAiAppliedNote(null);
+      try {
+        const res = await fetch("/api/admin/inspire", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: name,
+            style: aiPreset,
+            surprise: false,
+            designId,
+            projectId,
+            ratio: aiRatio,
+            themeName: name,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Generation failed");
+        const appliedTheme =
+          typeof data.appliedTheme === "string" ? data.appliedTheme : null;
+        const appliedBrand = data.appliedBrand === true;
+        setAiAppliedNote(
+          appliedTheme && appliedBrand
+            ? `Used your ${appliedTheme} prompt + brand settings.`
+            : appliedTheme
+              ? `Used your ${appliedTheme} prompt.`
+              : appliedBrand
+                ? "Used your brand settings."
+                : null,
+        );
+        addImageNodeFromUrl(data.imageUrl, name);
+        toast(`${name} artwork added`);
+      } catch (e: any) {
+        toast("AI generation failed: " + e.message);
+      } finally {
+        setAiBusy(false);
+      }
     },
-    [side, templateMeta, productType, markDirty, toast],
+    [aiPreset, aiRatio, designId, projectId, addImageNodeFromUrl, toast],
   );
   const selectedNode = editorNodes.find((n) => n.id === selectedId) || null;
 

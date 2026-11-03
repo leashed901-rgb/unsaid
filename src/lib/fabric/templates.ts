@@ -159,6 +159,44 @@ function pick(specs: Record<string, unknown>, keys: string[]): number | null {
   return null;
 }
 
+export interface PlaceholderSpec {
+  placement: string;
+  widthPx: number;
+  heightPx: number;
+}
+
+/**
+ * Printify-style specs carry their geometry as a placeholders[] array
+ * ({ width, height, position, decoration_method }) — the format the
+ * largest catalog supplier actually stores in print_specs. Extract
+ * the per-placement pixel sizes from a list of variant print_specs
+ * blobs (first blob with a usable placeholders array wins — variants
+ * of one catalog product share the same print geometry).
+ */
+export function extractPlaceholderSpecs(specsList: unknown[]): PlaceholderSpec[] {
+  for (const raw of specsList) {
+    if (!raw || typeof raw !== "object") continue;
+    const s = raw as Record<string, unknown>;
+    const phs = s.placeholders;
+    if (!Array.isArray(phs)) continue;
+    const out: PlaceholderSpec[] = [];
+    for (const ph of phs) {
+      if (!ph || typeof ph !== "object") continue;
+      const p = ph as Record<string, unknown>;
+      const w = Number(p.width);
+      const h = Number(p.height);
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
+      out.push({
+        placement: String(p.position ?? "front"),
+        widthPx: Math.round(w),
+        heightPx: Math.round(h),
+      });
+    }
+    if (out.length) return out;
+  }
+  return [];
+}
+
 const WIDTH_KEYS = [
   "print_width_px", "printAreaWidthPx", "print_area_width", "printAreaWidth",
   "print_width", "width_px", "widthPx", "image_width", "width",
@@ -194,6 +232,15 @@ export function parsePrintSpec(
     const dpi = pick(s, DPI_KEYS) ?? spec.dpi;
     let w = pick(s, WIDTH_KEYS);
     let h = pick(s, HEIGHT_KEYS);
+    if (!w || !h) {
+      // Printify shape: geometry lives in placeholders[], not flat keys.
+      const phs = extractPlaceholderSpecs([raw]);
+      const front = phs.find((p) => /front/i.test(p.placement)) ?? phs[0];
+      if (front) {
+        w = front.widthPx;
+        h = front.heightPx;
+      }
+    }
     if (!w || !h) continue;
     // Unit sanity: a "width" under 100 with a DPI present is inches.
     if (w < 100 && h < 100) {

@@ -2302,6 +2302,13 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
           trim.y + trim.height / 2,
           trim.y + trim.height,
         ];
+        // Owner's rule (2026-11-02): the item lays on the grid and
+        // snaps to it — the workspace dot grid is 18 screen px, so
+        // grid lines at that spacing (in stage units) join the
+        // snap targets.
+        const gridStep = 18 / s;
+        for (let gx = gridStep; gx < STAGE_WIDTH; gx += gridStep) vTargets.push(gx);
+        for (let gy = gridStep; gy < STAGE_HEIGHT; gy += gridStep) hTargets.push(gy);
         nodeRefs.current.forEach((kn, id) => {
           if (id === draggedId || kn === target) return;
           const r = kn.getClientRect();
@@ -3012,9 +3019,7 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
         style={{ width: stageWidth, height: stageHeight, position: "relative" }}
         data-zoom={zoom}
       >
-        <span className="fabric-product-label">
-          {productType.toUpperCase()} · {side.toUpperCase()}
-        </span>
+        {/* One stage label only — it lives in the studio chrome above the canvas. */}
         {/* CP2.1 spill warning: sits at the canvas's bottom edge.
             HTML, so no export ever sees it. */}
         {stageLayout && spill ? (
@@ -3141,9 +3146,9 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
               </Group>
             ) : templateMeta?.mockupUrl ? (
               <MockupPhoto url={templateMeta.mockupUrl} />
-            ) : (
+            ) : templateMeta || nodes.length ? (
               <ProductSilhouette productType={productType} color={garmentColor} />
-            )}
+            ) : null}
           </Layer>
 
           {/* 2. Guide layer — bleed / trim / safe zones (or the sheet

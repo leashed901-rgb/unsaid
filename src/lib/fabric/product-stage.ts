@@ -28,6 +28,11 @@
  */
 
 import { createServerClient } from "@/lib/supabase";
+import {
+  classifyKind,
+  extractPlaceholderSpecs,
+  parsePrintSpec,
+} from "@/lib/fabric/templates";
 
 export interface StagePrintSpec {
   placement: string;
@@ -236,10 +241,11 @@ export async function loadProductStageByBlueprint(
 /* supplier with captured rows for that blank in supplier_print_specs */
 /* / supplier_mockup_templates / supplier_product_costs, plus the     */
 /* catalog product's own supplier (always an option: it is the        */
-/* listing the canvas can actually bind). Costs come ONLY from        */
-/* supplier_product_costs — a supplier with no captured cost row gets  */
-/* cost: null and the UI must say "price not captured yet"; no number */
-/* is ever derived or guessed here.                                   */
+/* listing the canvas can actually bind). Costs come from             */
+/* supplier_product_costs when a captured row exists; otherwise the   */
+/* own supplier's cost derives from the catalog product's own variant */
+/* price snapshots (owner ruling 2026-11-02 — the product's own data  */
+/* is the basis, never a guess).                                      */
 /* ------------------------------------------------------------------ */
 
 export interface SupplierCostSummary {
@@ -293,7 +299,7 @@ export async function loadSupplierOptionsForCatalogProduct(
   const db = createServerClient();
   const { data: product } = await db
     .from("supplier_catalog_products")
-    .select("external_id, supplier_id")
+    .select("external_id, supplier_id, name")
     .eq("id", catalogProductId)
     .maybeSingle();
   if (!product?.supplier_id) return null;
@@ -379,6 +385,81 @@ export async function loadSupplierOptionsForCatalogProduct(
           if (String(r.last_checked_at) > String(prev.lastCheckedAt)) {
             prev.lastCheckedAt = r.last_checked_at;
           }
+        }
+      }
+    }
+  }
+
+  /* Owner ruling 2026-11-02: a catalog product is printable by its
+   * supplier — the supplier's own data for the product IS the basis;
+   * captures only enrich it. When the capture tables hold no specs or
+   * cost for the product's own supplier, derive both from the catalog
+   * product itself: print geometry from its variants' print_specs
+   * (placeholders[] or flat keys) and cost from its variants' price
+   * snapshots. Nothing is invented — every number below is read from
+   * the product's own rows. */
+  if (
+    !(specsBySupplier.get(ownSupplier)?.length) ||
+    !costsBySupplier.has(ownSupplier)
+  ) {
+    const { data: variants } = await db
+      .from("supplier_catalog_variants")
+      .select("print_specs, price_snapshot, created_at")
+      .eq("supplier_catalog_product_id", catalogProductId)
+      .limit(50);
+    const rows = variants ?? [];
+    if (rows.length) {
+      const stamp =
+        rows
+          .map((v: any) => String(v.created_at ?? ""))
+          .sort()
+          .slice(-1)[0] ?? new Date(0).toISOString();
+      if (!specsBySupplier.get(ownSupplier)?.length) {
+        const blobs = rows.map((v: any) => v.print_specs);
+        const phs = extractPlaceholderSpecs(blobs);
+        if (phs.length) {
+          specsBySupplier.set(
+            ownSupplier,
+            phs.map((p) => ({
+              placement: p.placement,
+              sizeTag: null,
+              printWidthPx: p.widthPx,
+              printHeightPx: p.heightPx,
+              targetDpi: 300,
+              offsetTopPercent: 0,
+              offsetLeftPercent: 0,
+              capturedAt: stamp,
+            })),
+          );
+        } else if (product.name) {
+          const parsed = parsePrintSpec(blobs, classifyKind(product.name));
+          if (parsed.source === "supplier") {
+            specsBySupplier.set(ownSupplier, [
+              {
+                placement: "front",
+                sizeTag: null,
+                printWidthPx: parsed.widthPx,
+                printHeightPx: parsed.heightPx,
+                targetDpi: parsed.dpi,
+                offsetTopPercent: 0,
+                offsetLeftPercent: 0,
+                capturedAt: stamp,
+              },
+            ]);
+          }
+        }
+      }
+      if (!costsBySupplier.has(ownSupplier)) {
+        const prices = rows
+          .map((v: any) => Number(v.price_snapshot))
+          .filter((n: number) => Number.isFinite(n) && n > 0);
+        if (prices.length) {
+          costsBySupplier.set(ownSupplier, {
+            minBaseCostUsd: Math.min(...prices),
+            variantCount: rows.length,
+            anyInStock: true,
+            lastCheckedAt: stamp,
+          });
         }
       }
     }

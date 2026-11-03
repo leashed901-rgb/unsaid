@@ -938,9 +938,9 @@ export default function NewDesignWizard() {
             {supCanonical ? (
               <> — the blank our records call <b>{supCanonical.name}</b></>
             ) : null}
-            . Print sizes and costs come from what each supplier actually sent us,
-            captured ahead of time — cheapest captured cost first. Nothing here is
-            guessed: if a price has not been captured yet, the card says so.
+            . Print sizes and costs come from each product's own supplier data —
+            cheapest first. Nothing here is guessed: if a supplier's listing
+            carries no price, the card says so.
           </p>
           {supError && (
             <div className="ndw-error" role="alert">
@@ -993,8 +993,8 @@ export default function NewDesignWizard() {
                       ))
                     ) : (
                       <p className="ndw-card-meta">
-                        No print spec captured yet for this supplier — the studio will
-                        use its standard stage for this product.
+                        No print size in this supplier's catalog data — the studio
+                        will use its standard stage for this product.
                       </p>
                     )}
                     <p className="ndw-card-meta">
@@ -1025,9 +1025,9 @@ export default function NewDesignWizard() {
           )}
           {!supCanonical && !supBusy && supOptions.length > 0 && (
             <div className="ndw-note">
-              This product is not linked to a captured print spec yet, so only its own
-              supplier is listed. As more suppliers’ specs and prices are captured for
-              this blank, they will appear here, cheapest first.
+              Only this product's own supplier is listed, with the print data from
+              its catalog listing. When the same blank is carried by more suppliers,
+              they will appear here too, cheapest first.
             </div>
           )}
           <div className="ndw-actions">
