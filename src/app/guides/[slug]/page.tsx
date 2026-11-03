@@ -9,13 +9,9 @@ import { CITY_GUIDE_SLUGS } from "@/lib/city-guide-slugs";
 // /guides/[slug] — the 4,955 SEO city-guide pages, wrapped in the site's
 // navigation and footer (via the root layout's SiteShell). The static HTML
 // files in public/guides/ have their own standalone nav/footer — this route
-// strips those and renders just the content + the guide's own <style> block
-// inside a scoped container so the guide's design is preserved without
-// conflicting with the site's CSS.
-//
-// The external /guides/{slug} URLs are preserved (these are the authority
-// pages indexed by Google). The next.config.ts rewrites must be removed
-// in favor of this route so the guides render inside the app shell.
+// strips those and renders just the content. The guide's own CSS is
+// scoped by prefixing every selector with .city-guide-content so it can't
+// conflict with the site's CSS (.hero, .section, etc.).
 
 const GUIDES_DIR = path.join(process.cwd(), "public", "guides");
 
@@ -45,6 +41,28 @@ export async function generateMetadata({
 
 export const dynamicParams = false;
 
+// Scope the guide's CSS: prefix every selector with .city-guide-content
+// so it can't conflict with the site's CSS. :root variables become
+// .city-guide-content variables.
+function scopeCss(css: string): string {
+  return css
+    // :root → .city-guide-content (scope variables to the container)
+    .replace(/:root/g, ".city-guide-content")
+    // Split into rules, prefix each selector
+    .replace(/([^{}]+)\{/g, (match, selectors: string) => {
+      // Don't prefix if already prefixed or is @media/@keyframes
+      if (selectors.trim().startsWith("@") || selectors.includes(".city-guide-content")) {
+        return match;
+      }
+      // Prefix each comma-separated selector
+      const prefixed = selectors
+        .split(",")
+        .map((s: string) => `.city-guide-content ${s.trim()}`)
+        .join(", ");
+      return `${prefixed} {`;
+    });
+}
+
 export default async function CityGuidePage({
   params,
 }: {
@@ -62,20 +80,40 @@ export default async function CityGuidePage({
 
   // Extract the <style> block from the head (the guide's own CSS).
   const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/);
-  const guideStyle = styleMatch ? styleMatch[1] : "";
+  const guideStyle = styleMatch ? scopeCss(styleMatch[1]) : "";
 
   // Extract the body content.
   const bodyMatch = html.match(/<body>([\s\S]*?)<\/body>/);
   let body = bodyMatch ? bodyMatch[1] : "";
 
   // Strip the standalone nav/footer/announcement — the site's SiteShell
-  // provides these. Remove the announcement bar, the <header> (nav), and
-  // the <footer> and everything after it.
+  // provides these. Only strip the header (nav), footer, and announcement
+  // bar — NOT the hero or any content sections.
   body = body
     .replace(/<div class="announcement">[\s\S]*?<\/div>/, "")
     .replace(/<header[\s\S]*?<\/header>/, "")
     .replace(/<footer[\s\S]*?<\/footer>/, "")
     .replace(/<nav class="nav">[\s\S]*?<\/nav>/, "");
+
+  // Rewrite Wikimedia image URLs to local files when they exist.
+  // The guide HTML hotlinks upload.wikimedia.org which rate-limits (429).
+  // 400 cities have local copies in /guides/images/{slug}-hero.jpg.
+  const heroLocal = path.join(GUIDES_DIR, "images", `${slug}-hero.jpg`);
+  const spotLocal = path.join(GUIDES_DIR, "images", `${slug}-spot.jpg`);
+  try {
+    await fs.access(heroLocal);
+    body = body.replace(
+      /src="https:\/\/upload\.wikimedia\.org\/[^"]*"/,
+      `src="/guides/images/${slug}-hero.jpg"`,
+    );
+  } catch {}
+  try {
+    await fs.access(spotLocal);
+    body = body.replace(
+      /src="https:\/\/upload\.wikimedia\.org\/[^"]*"/,
+      `src="/guides/images/${slug}-spot.jpg"`,
+    );
+  } catch {}
 
   return (
     <main className="city-guide-wrap">
@@ -85,8 +123,8 @@ export default async function CityGuidePage({
         </Link>
       </div>
 
-      {/* The guide's own CSS, scoped inside .city-guide-content */}
-      <style dangerouslySetInnerHTML={{ __html: `.city-guide-content{${guideStyle}}` }} />
+      {/* The guide's own CSS, scoped to .city-guide-content */}
+      <style dangerouslySetInnerHTML={{ __html: guideStyle }} />
 
       <div
         className="city-guide-content"
