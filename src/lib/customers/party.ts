@@ -58,6 +58,7 @@ export async function resolvePartyCustomerId(
       first_name: parts[0] ?? null,
       last_name: parts.slice(1).join(" ") || null,
       email,
+      country: "US",
       customer_since: now.toISOString().slice(0, 10),
       first_contact_at: now.toISOString(),
       last_activity_at: now.toISOString(),
