@@ -14,6 +14,7 @@ import {
   updateCartItemQuantity,
   removeCartItem,
 } from "@/lib/commerce/cart-client";
+import { useStore } from "@/lib/store";
 
 type DetailLine = {
   id: string;
@@ -60,6 +61,10 @@ const money = (n: number, c = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: c }).format(n);
 
 export function CartClient() {
+  // The header bag badge lives in the shared store and only re-syncs
+  // on shell mount / adds — quantity changes and removals here must
+  // recount it, or the badge keeps showing the pre-edit count.
+  const syncCartCount = useStore((s) => s.syncCartCount);
   const [loading, setLoading] = useState(true);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [data, setData] = useState<CartDetail | null>(null);
@@ -109,6 +114,7 @@ export function CartClient() {
     try {
       await updateCartItemQuantity(item.id, qty);
       await load();
+      void syncCartCount();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -121,6 +127,7 @@ export function CartClient() {
     try {
       await removeCartItem(item.id);
       await load();
+      void syncCartCount();
     } catch (e: any) {
       setError(e.message);
     } finally {
