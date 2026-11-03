@@ -1117,7 +1117,12 @@ export default function DesignStudio() {
     ...(annotation ? { annotations: annotation } : {}),
   }), [projectName, productType, garmentColor, catalogDetail, sides, boards, gangSheets, book, annotation]);
 
-  const saveDesign = useCallback(async (): Promise<string | null> => {
+  const savedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    savedIdRef.current = designId;
+  }, [designId]);
+  const saveDesignOnce = useCallback(async (): Promise<string | null> => {
+    const effectiveId = designId ?? savedIdRef.current;
     try {
       const payload = {
         name: projectName,
@@ -1132,8 +1137,8 @@ export default function DesignStudio() {
         garment_color: garmentColor,
         product_type: productType,
       };
-      const res = designId
-        ? await fetch(`/api/admin/designs/${designId}`, {
+      const res = effectiveId
+        ? await fetch(`/api/admin/designs/${effectiveId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
@@ -1145,7 +1150,8 @@ export default function DesignStudio() {
           });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
-      const id: string = data.design_id ?? designId;
+      const id: string = data.design_id ?? effectiveId;
+      savedIdRef.current = id;
       setDesignId(id);
       if (data.project_id) setProjectId(data.project_id);
       setSaveStatus("All changes saved");
@@ -1156,6 +1162,21 @@ export default function DesignStudio() {
       return null;
     }
   }, [buildState, catalogDetail, projectId, projectName, productTitle, description, retailPrice, categoryId, collectionId, garmentColor, productType, designId, toast]);
+  /* Concurrent-save guard: while one save is in flight, every other
+   * caller (a double-clicked Save, Save + Publish pressed together,
+   * the annotator's timed save) joins the SAME request instead of
+   * posting again — a fresh project has no id until the first POST
+   * returns, so unguarded rapid saves each created a duplicate
+   * design (three in one second, 2026-11-02). */
+  const saveInFlightRef = useRef<Promise<string | null> | null>(null);
+  const saveDesign = useCallback((): Promise<string | null> => {
+    if (!saveInFlightRef.current) {
+      saveInFlightRef.current = saveDesignOnce().finally(() => {
+        saveInFlightRef.current = null;
+      });
+    }
+    return saveInFlightRef.current;
+  }, [saveDesignOnce]);
   // Always-current saveDesign for flows that set state and then need
   // that NEW state persisted (the annotator opening a page).
   const saveDesignRef = useRef(saveDesign);
