@@ -30,16 +30,34 @@ export async function POST(req: NextRequest) {
 
   const sb = createServerClient();
 
-  // If a product ID was passed (no variant), resolve the first available variant.
+  // If a product ID was passed (no variant), resolve a variant of the
+  // product: the shopper's chosen size when one was sent, otherwise the
+  // first available (cheapest) variant.
   let resolvedVariantId = supplier_catalog_variant_id;
   if (!resolvedVariantId && !product_variant_id && !design_publication_id && supplier_catalog_product_id) {
-    const { data: firstVariant } = await sb
-      .from("supplier_catalog_variants")
-      .select("id, price_snapshot")
-      .eq("supplier_catalog_product_id", supplier_catalog_product_id)
-      .order("price_snapshot", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const wantedSize = typeof body.size === "string" && body.size.trim() ? body.size.trim() : null;
+    let firstVariant: { id: string } | null = null;
+    if (wantedSize) {
+      const { data } = await sb
+        .from("supplier_catalog_variants")
+        .select("id, price_snapshot")
+        .eq("supplier_catalog_product_id", supplier_catalog_product_id)
+        .eq("size", wantedSize)
+        .order("price_snapshot", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      firstVariant = data;
+    }
+    if (!firstVariant) {
+      const { data } = await sb
+        .from("supplier_catalog_variants")
+        .select("id, price_snapshot")
+        .eq("supplier_catalog_product_id", supplier_catalog_product_id)
+        .order("price_snapshot", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      firstVariant = data;
+    }
     if (!firstVariant) {
       return NextResponse.json({ error: "no variants found for this product" }, { status: 404 });
     }

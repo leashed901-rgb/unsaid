@@ -62,6 +62,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const cartCount = useStore((s) => s.cartCount);
   const quickProduct = useStore((s) => s.quickProduct);
   const size = useStore((s) => s.size);
+  const quantity = useStore((s) => s.quantity);
+  const cartError = useStore((s) => s.cartError);
   const added = useStore((s) => s.added);
   const searchOpen = useStore((s) => s.searchOpen);
   const mobileMenu = useStore((s) => s.mobileMenu);
@@ -70,7 +72,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   const closeQuickAdd = useStore((s) => s.closeQuickAdd);
   const setSize = useStore((s) => s.setSize);
+  const setQuantity = useStore((s) => s.setQuantity);
   const addToBag = useStore((s) => s.addToBag);
+  const syncCartCount = useStore((s) => s.syncCartCount);
+
+  // The bag badge reflects the server cart from the first render —
+  // without this it reset to 0 on every navigation while /cart held
+  // the real items.
+  useEffect(() => {
+    void syncCartCount();
+  }, [syncCartCount]);
   const setSearchOpen = useStore((s) => s.setSearchOpen);
   const setMobileMenu = useStore((s) => s.setMobileMenu);
   const setAssistantOpen = useStore((s) => s.setAssistantOpen);
@@ -361,6 +372,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <span className="color-dot color-dot-alt" />
                 <span className="color-dot color-dot-blue" />
               </div>
+              {quickProduct.sizes.length > 0 && (
+              <>
               <div className="option-label size-label">
                 <span>Choose size</span>
                 <Link href="/size-guide">Size guide</Link>
@@ -376,6 +389,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   </button>
                 ))}
               </div>
+              </>
+              )}
+              <div className="modal-qty">
+                <span>Quantity</span>
+                <div className="modal-qty-stepper">
+                  <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity(quantity - 1)}>−</button>
+                  <span aria-live="polite">{quantity}</span>
+                  <button type="button" aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>+</button>
+                </div>
+              </div>
+              {cartError && (
+                <p className="modal-error" role="alert">{cartError}</p>
+              )}
               {added ? (
                 <div className="added-confirm">
                   <Check size={17} /> Added to your bag
@@ -385,9 +411,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <button
                   className="button button-dark modal-add"
                   onClick={addToBag}
-                  disabled={!size}
+                  disabled={quickProduct.sizes.length > 0 && !size}
                 >
-                  Add to bag — ${quickProduct.price.toFixed(2)} <ArrowRight size={16} />
+                  Add to bag — ${(quickProduct.price * quantity).toFixed(2)} <ArrowRight size={16} />
                 </button>
               )}
               <div className="modal-footnote">

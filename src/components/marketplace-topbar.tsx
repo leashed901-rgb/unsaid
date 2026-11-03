@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMarketplaceStore } from "@/lib/marketplace-store";
 
@@ -20,6 +21,12 @@ export function MarketplaceTopbar() {
   const setSidebarOpen = useMarketplaceStore((s) => s.setSidebarOpen);
   const sidebarOpen = useMarketplaceStore((s) => s.sidebarOpen);
   const showToast = useMarketplaceStore((s) => s.showToast);
+  const syncCartCount = useMarketplaceStore((s) => s.syncCartCount);
+
+  // Badge reflects the server cart from the first render.
+  useEffect(() => {
+    void syncCartCount();
+  }, [syncCartCount]);
 
   function onSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -62,20 +69,14 @@ export function MarketplaceTopbar() {
         >
           ♡
         </button>
-        <button
+        <Link
           className="icon-button"
           aria-label={`Shopping bag, ${cartCount} items`}
-          onClick={() =>
-            showToast(
-              cartCount
-                ? `Shopping bag: ${cartCount} item(s). Checkout is not connected.`
-                : "Your shopping bag is empty.",
-            )
-          }
+          href="/cart"
         >
           ♧
           <span className="count">{cartCount}</span>
-        </button>
+        </Link>
         <div className="avatar">u.</div>
       </div>
     </header>

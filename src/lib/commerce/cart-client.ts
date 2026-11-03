@@ -84,6 +84,9 @@ export async function addToCart(opts: {
   supplier_catalog_product_id?: string | null;
   design_publication_id?: string | null;
   quantity?: number;
+  /** Size the shopper picked — when only a product id is passed, the
+   *  server resolves the variant of THIS size instead of the cheapest. */
+  size?: string | null;
 }): Promise<{ cart_id: string; item: CartItemRow }> {
   const res = await fetch("/api/cart/items", {
     method: "POST",
@@ -97,6 +100,7 @@ export async function addToCart(opts: {
       supplier_catalog_product_id: opts.supplier_catalog_product_id ?? undefined,
       design_publication_id: opts.design_publication_id ?? undefined,
       quantity: opts.quantity ?? 1,
+      size: opts.size ?? undefined,
     }),
   });
   const data = await res.json().catch(() => ({}));

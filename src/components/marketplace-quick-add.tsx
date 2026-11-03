@@ -13,9 +13,11 @@ export function MarketplaceQuickAdd() {
   const product = useMarketplaceStore((s) => s.quickProduct) as QuickAddProduct | null;
   const quantity = useMarketplaceStore((s) => s.quantity);
   const style = useMarketplaceStore((s) => s.style);
+  const size = useMarketplaceStore((s) => s.size);
   const closeQuick = useMarketplaceStore((s) => s.closeQuick);
   const setQuantity = useMarketplaceStore((s) => s.setQuantity);
   const setStyle = useMarketplaceStore((s) => s.setStyle);
+  const setSize = useMarketplaceStore((s) => s.setSize);
   const addToBag = useMarketplaceStore((s) => s.addToBag);
 
   // Lock body scroll while open + ESC to close (mirrors the mockup's JS).
@@ -97,8 +99,8 @@ export function MarketplaceQuickAdd() {
                 {showSizes.map((s) => (
                   <button
                     key={s}
-                    className={`option ${quantity > 0 ? "" : "selected"}`}
-                    onClick={() => setStyle(s)}
+                    className={`option ${size === s ? "selected" : ""}`}
+                    onClick={() => setSize(s)}
                   >
                     {s}
                   </button>
@@ -124,7 +126,7 @@ export function MarketplaceQuickAdd() {
             ADD TO BAG — ${total.toFixed(2)}
           </button>
           <div className="modal-note">
-            Product options shown for prototype · Checkout not connected
+            Made to order · Secure checkout with Stripe
           </div>
         </div>
       </div>
