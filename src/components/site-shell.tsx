@@ -207,10 +207,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             aria-label="Ask Shoppy"
             title="Shoppy — your shopping assistant"
             onClick={() => setAssistantOpen(true)}
-            style={{ width: "auto", gap: 7, padding: "0 8px 0 4px", fontWeight: 600, fontSize: 13.5 }}
+            style={{ padding: 2 }}
           >
             <img src="/favicon-512x512.png" alt="" width={30} height={30} style={{ borderRadius: 8, display: "block" }} />
-            Shoppy
           </button>
           <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={20} />
