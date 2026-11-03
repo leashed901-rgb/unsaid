@@ -21,8 +21,8 @@ export const BRAND = {
   email: "hello@unsaidmemories.com",
   bookingEmail: "hello@unsaidmemories.com",
   url: SITE_URL,
-  pawImg: `${SITE_URL}/kinnect-logo.png`,
-  logoImg: `${SITE_URL}/kinnect-logo.png`,
+  pawImg: `${SITE_URL}/unsaid-footer-logo.png`,
+  logoImg: `${SITE_URL}/unsaid-footer-logo.png`,
   bookUrl: `${SITE_URL}/shop`,
   servicesUrl: `${SITE_URL}/shop`,
   shopUrl: `${SITE_URL}/shop`,
@@ -37,7 +37,7 @@ export const BRAND = {
   },
 } as const
 
-// Modern palette (matches the site's stone/white/orange tokens).
+// Modern palette (matches the site's stone/white/purple tokens).
 const C = {
   ink: "#0c0a09", // stone-950 — headings
   body: "#292524", // stone-800 — body copy
@@ -48,9 +48,9 @@ const C = {
   soft: "#fafaf9", // stone-50 — footer/cards
   border: "#e7e5e4", // stone-200
   hairline: "#f0eeed",
-  primary: "#ea580c", // orange-600 — CTAs, accents
-  primaryDeep: "#c2410c", // orange-700 — hover/deep
-  primarySoft: "#fff7ed", // orange-50 — callout bg
+  primary: "#6942c2", // UnSaid purple — CTAs, accents (the site's brand purple)
+  primaryDeep: "#6942c2", // same purple — no separate deep shade in the brand
+  primarySoft: "#f2eafe", // lavender tint — callout bg (site token)
   success: "#15803d", // green-700
   successSoft: "#f0fdf4", // green-50
   warn: "#b45309", // amber-700
@@ -75,7 +75,7 @@ export function esc(s: string | null | undefined): string {
 
 // ---- Building blocks ---------------------------------------------------------
 
-/** Small orange uppercase eyebrow above the heading. */
+/** Small purple uppercase eyebrow above the heading. */
 export function eyebrow(text: string, tone: "gold" | "brick" | "sage" = "gold"): string {
   const color = tone === "brick" ? C.brick : tone === "sage" ? C.success : C.primary
   return `<p class="em-eyebrow" style="margin:0 0 8px;font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:${color}">${esc(text)}</p>`
@@ -104,11 +104,9 @@ export function taglineFlourish(): string {
   return `<p style="margin:0 0 16px;font-family:${SANS};font-size:14px;font-weight:600;color:${C.muted}">${esc(BRAND.tagline)}</p>`
 }
 
-/** Simple hairline divider with a small paw mark. */
+/** Simple hairline divider. */
 export function pawDivider(): string {
   return `<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin:24px 0"><tr>
-    <td style="border-top:1px solid ${C.border};font-size:0;line-height:0;">&nbsp;</td>
-    <td width="34" align="center" style="padding:0 6px;"><img src="${BRAND.pawImg}" width="12" height="12" alt="" style="display:block"/></td>
     <td style="border-top:1px solid ${C.border};font-size:0;line-height:0;">&nbsp;</td>
   </tr></table>`
 }
@@ -315,9 +313,8 @@ ${preheader}
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" class="em-container" style="width:600px;max-width:600px;background:${C.surface};border:1px solid ${C.border};border-radius:16px;overflow:hidden;">
         <!-- Header -->
         <tr>
-          <td bgcolor="${C.surface}" align="center" style="padding:24px 20px 18px;border-bottom:1px solid ${C.border};">
-            <img src="${BRAND.logoImg}" width="56" height="56" alt="UnSaid Memories" style="display:block;margin:0 auto 10px;border-radius:8px;"/>
-            <div style="font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">UNSAID MEMORIES</div>
+          <td bgcolor="${C.surface}" align="center" style="padding:28px 20px 0;">
+            <img src="${BRAND.logoImg}" width="170" alt="UnSaid Memories" style="display:block;margin:0 auto;"/>
             ${subMark}
           </td>
         </tr>
@@ -331,7 +328,7 @@ ${preheader}
         <!-- Footer -->
         <tr>
           <td bgcolor="${C.soft}" align="center" style="padding:28px 24px 24px;border-top:1px solid ${C.border};">
-            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="48" height="48" alt="UnSaid Memories" style="display:block;margin:0 auto 8px;border:0;border-radius:8px;"/></a>
+            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="120" alt="UnSaid Memories" style="display:block;margin:0 auto 8px;border:0;"/></a>
             <div style="font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">UNSAID MEMORIES</div>
             <div style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.8;color:${C.muted};">
               ${esc(BRAND.legalName)}<br/>

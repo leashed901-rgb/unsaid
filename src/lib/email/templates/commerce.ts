@@ -143,7 +143,7 @@ export function membershipActiveHtml(d: MembershipData): string {
         ${d.perks
           .map(
             (perk) => `<tr>
-          <td width="44" align="center" valign="top" style="padding:16px 0 4px 16px;"><img src="${BRAND.pawImg}" width="13" height="13" alt="" style="display:block;"/></td>
+          <td width="44" align="center" valign="top" style="padding:16px 0 4px 16px;"><span style="display:block;width:9px;height:9px;border-radius:50%;background:#6942c2;margin:2px auto 0;"></span></td>
           <td valign="top" style="padding:14px 20px 14px 8px;">
             <div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;color:#1a1a1a;">${esc(perk.title)}</div>
             ${perk.body ? `<div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.6;color:#1a1a1a;">${esc(perk.body)}</div>` : ""}
