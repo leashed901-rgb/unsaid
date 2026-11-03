@@ -25,11 +25,11 @@ export async function POST(req: NextRequest) {
 
     const tenant = resolveTenantId(req);
 
-    // Check Resend is configured before doing the work
+    // Check email is configured before doing the work
     const provider = await getEmailProviderSettings(tenant);
-    if (!provider.resendApiKey) {
+    if (!provider.hasSendingKey) {
       return NextResponse.json(
-        { ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" },
+        { ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" },
         { status: 503 }
       );
     }

@@ -437,6 +437,19 @@ async function testAuthorizeNet(svc: IntegrationService): Promise<{ proofLine: s
   };
 }
 
+async function testBrevo(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  const key = await requireKey(svc, "BREVO_API_KEY", "API key");
+  const json: any = await readJson("https://api.brevo.com/v3/account", {
+    "api-key": key,
+    accept: "application/json",
+  });
+  const who = typeof json?.email === "string" ? json.email : typeof json?.companyName === "string" ? json.companyName : "your Brevo account";
+  return {
+    proofLine: `Connected — ${svc.name}, ${who} answered the test read.`,
+    detail: "The test read your Brevo account details with the saved key — the same account the store would send through. Your domain is already verified with Brevo, so sending can start as soon as the store is switched to Brevo.",
+  };
+}
+
 const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
   printful: testPrintful,
   stripe: testStripe,
@@ -444,6 +457,7 @@ const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: 
   gelato: testGelato,
   prodigi: testProdigi,
   resend: testResend,
+  brevo: testBrevo,
   algolia: testAlgolia,
   printify: testPrintify,
   vercel: testVercel,

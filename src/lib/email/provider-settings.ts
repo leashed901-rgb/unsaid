@@ -13,10 +13,20 @@
 import { pgQuery } from "@/lib/pg";
 import { cached, invalidate } from "@/lib/cache";
 import { ADMIN_TENANT_ID } from "@/lib/admin-api";
+import { getIntegrationKey } from "@/lib/integrations/keys";
 
 export type EmailProviderSettings = {
+  /** Which service sends the store's email. "resend" unless the store
+   *  setting app_settings['email.provider'] says "brevo" — an explicit
+   *  choice, never an automatic fallback. */
+  provider: "resend" | "brevo";
   /** Resend API key for this tenant (null when none configured). */
   resendApiKey: string | null;
+  /** Brevo API key from Connections & Keys (null when none saved). */
+  brevoApiKey: string | null;
+  /** Whether the SELECTED provider has a usable key — the gate every
+   *  send path should check (provider-aware, unlike resendApiKey). */
+  hasSendingKey: boolean;
   /** Fully-formed From header, e.g. "Shop Name <hello@shop.com>". */
   from: string;
   /** Whether the tenant has its own row (vs env fallback). */
@@ -59,7 +69,31 @@ export async function getEmailProviderSettings(
     const fromName = str(row?.from_name) || "UnSaid Memories";
     const from = fromEmail ? `${fromName} <${fromEmail}>` : MASTER_FROM;
 
-    return { resendApiKey: key, from, hasOwnRow: !!row, tableExists };
+    // Brevo: the owner's existing email service. The key lives in
+    // Connections & Keys (integration vault, env fallback). The provider
+    // only switches when the store setting explicitly says "brevo" —
+    // saving a key never silently reroutes the store's email.
+    let choice: string | null = null;
+    try {
+      const settingRows = await pgQuery<Record<string, unknown>>(
+        `SELECT value FROM app_settings WHERE key = 'email.provider' LIMIT 1`,
+      );
+      choice = str(settingRows[0]?.value)?.replace(/^"|"$/g, "") ?? null;
+    } catch {
+      choice = null; // settings table unreachable — Resend stays the default
+    }
+    const brevoApiKey = str(await getIntegrationKey("BREVO_API_KEY").catch(() => ""));
+    const provider = choice === "brevo" ? "brevo" : "resend";
+
+    return {
+      provider,
+      resendApiKey: key,
+      brevoApiKey,
+      hasSendingKey: provider === "brevo" ? !!brevoApiKey : !!key,
+      from,
+      hasOwnRow: !!row,
+      tableExists,
+    };
   });
 }
 

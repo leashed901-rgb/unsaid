@@ -239,6 +239,18 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "brevo",
+    name: "Brevo (email)",
+    category: "Email",
+    blurb: "Your existing email service. Connect it and the store can send through Brevo — your domain is already verified with Brevo, so no domain setup is needed. The SMTP key is the one the sign-in system uses for password resets and confirmations.",
+    dashboardUrl: "https://app.brevo.com/settings/keys/api",
+    dashboardLabel: "Open Brevo",
+    fields: [
+      { keyName: "BREVO_API_KEY", label: "API key", secret: true, placeholder: "xkeysib-…", help: "In Brevo: Settings → SMTP & API → API Keys → Generate a new API key." },
+      { keyName: "BREVO_SMTP_KEY", label: "SMTP key (for sign-in emails)", secret: true, placeholder: "xsmtpsib-…", help: "In Brevo: Settings → SMTP & API → SMTP tab. This is the password the sign-in system sends through — password resets and email confirmations." },
+    ],
+  },
+  {
     id: "vercel",
     name: "Vercel",
     category: "Infrastructure",

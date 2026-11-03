@@ -69,6 +69,45 @@ function resendForKey(apiKey: string): Resend {
   return c
 }
 
+/** Brevo send (the owner's existing email service). Always the local
+ *  HTML path — Brevo renders nothing; the store's own templates are
+ *  the content. Attachments are base64, the same shape Resend takes. */
+async function sendViaBrevo(
+  apiKey: string,
+  from: string,
+  opts: {
+    to: string
+    subject: string
+    html: string
+    attachments?: { filename: string; content: string }[]
+    replyTo?: string
+    headers?: Record<string, string>
+  },
+): Promise<string | undefined> {
+  const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from)
+  const sender = m ? { name: m[1] || undefined, email: m[2] } : { email: from }
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: opts.to }],
+      subject: opts.subject,
+      htmlContent: opts.html,
+      ...(opts.attachments && opts.attachments.length > 0
+        ? { attachment: opts.attachments.map((a) => ({ name: a.filename, content: a.content })) }
+        : {}),
+      ...(opts.replyTo ? { replyTo: { email: opts.replyTo } } : {}),
+      ...(opts.headers && Object.keys(opts.headers).length > 0 ? { headers: opts.headers } : {}),
+    }),
+  })
+  const json: any = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(`Brevo send failed (${res.status})${json?.message ? `: ${json.message}` : ""}`)
+  }
+  return typeof json?.messageId === "string" ? json.messageId : undefined
+}
+
 const DEFAULT_FROM = "UnSaid Memories <notifications@confirmation.unsaidmemories.com>"
 
 // Where every salon alert lands (booking requests with the exact services,
@@ -186,7 +225,7 @@ export async function sendEmail(opts: {
   // tenant sending on its own key keeps the HTML path.
   const onPlatformKey =
     !!process.env.RESEND_API_KEY && provider.resendApiKey === process.env.RESEND_API_KEY
-  const resendTpl = onPlatformKey
+  const resendTpl = onPlatformKey && provider.provider !== "brevo"
     ? await resolveResendTemplate(opts.template).catch(() => null)
     : null
   const variables = opts.variables ?? {}
@@ -238,7 +277,14 @@ export async function sendEmail(opts: {
   }
 
   // 2. Provider gate — no key, no send (the audit row records why).
-  if (!provider.resendApiKey) {
+  if (provider.provider === "brevo" && !provider.brevoApiKey) {
+    const errMsg = "Brevo is the selected email provider but no Brevo API key is saved — add one at Admin → Connections & Keys → Brevo"
+    if (emailRecord?.id) {
+      await repo.update("email_messages", emailRecord.id, { status: "FAILED", errorMessage: errMsg })
+    }
+    return { ok: false, error: errMsg }
+  }
+  if (provider.provider === "resend" && !provider.resendApiKey) {
     const errMsg = provider.tableExists
       ? "No Resend API key configured for this tenant — set one at Admin → Settings → Email"
       : "RESEND_API_KEY not set in environment"
@@ -248,8 +294,7 @@ export async function sendEmail(opts: {
     return { ok: false, error: errMsg }
   }
 
-  // 3. Send via this tenant's Resend client
-  const resend = resendForKey(provider.resendApiKey)
+  // 3. Send via the selected provider (Resend client, or Brevo's API)
   try {
     if (emailRecord?.id) {
       await repo.update("email_messages", emailRecord.id, { status: "SENDING" })
@@ -261,24 +306,39 @@ export async function sendEmail(opts: {
     // intent). Attachments / reply-to / headers ride the same base
     // options in both paths. A Resend rejection here lands FAILED below —
     // never a silent fallback to the HTML that the template replaces.
-    const { data, error } = resendTpl
-      ? await resend.emails.send({
-          from: provider.from,
-          to: opts.to,
-          template: { id: resendTpl.ref, variables },
-          ...(opts.attachments && opts.attachments.length > 0 ? { attachments: opts.attachments } : {}),
-          ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
-          ...(opts.headers && Object.keys(opts.headers).length > 0 ? { headers: opts.headers } : {}),
-        })
-      : await resend.emails.send({
-          from: provider.from,
-          to: opts.to,
-          subject: opts.subject,
-          html: opts.html,
-          ...(opts.attachments && opts.attachments.length > 0 ? { attachments: opts.attachments } : {}),
-          ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
-          ...(opts.headers && Object.keys(opts.headers).length > 0 ? { headers: opts.headers } : {}),
-        })
+    let data: { id?: string } | null = null
+    let error: { message: string } | null = null
+    if (provider.provider === "brevo") {
+      // Brevo path: the store's own HTML, always. A Brevo rejection
+      // lands FAILED below — never a silent reroute to Resend.
+      try {
+        data = { id: await sendViaBrevo(provider.brevoApiKey as string, provider.from, opts) }
+      } catch (e: any) {
+        error = { message: e?.message || "Brevo send failed" }
+      }
+    } else {
+      const resend = resendForKey(provider.resendApiKey as string)
+      const sent = resendTpl
+        ? await resend.emails.send({
+            from: provider.from,
+            to: opts.to,
+            template: { id: resendTpl.ref, variables },
+            ...(opts.attachments && opts.attachments.length > 0 ? { attachments: opts.attachments } : {}),
+            ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
+            ...(opts.headers && Object.keys(opts.headers).length > 0 ? { headers: opts.headers } : {}),
+          })
+        : await resend.emails.send({
+            from: provider.from,
+            to: opts.to,
+            subject: opts.subject,
+            html: opts.html,
+            ...(opts.attachments && opts.attachments.length > 0 ? { attachments: opts.attachments } : {}),
+            ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
+            ...(opts.headers && Object.keys(opts.headers).length > 0 ? { headers: opts.headers } : {}),
+          })
+      data = sent.data
+      error = sent.error
+    }
 
     if (error) {
       if (emailRecord?.id) {

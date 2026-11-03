@@ -71,8 +71,8 @@ export async function executeSystemAutomation(
         const tenant = ctx.tenant;
         const dryRun = ctx.payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return respond({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return respond({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         const invoices = await selectOverdueInvoices(tenant, null);
@@ -112,8 +112,8 @@ export async function executeSystemAutomation(
         const tenant = ctx.tenant;
         const dryRun = ctx.payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return respond({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return respond({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         const rows = await pgQuery<{ id: string; customer_id: string | null; name: string; document_type: string | null; first_name: string | null; email: string | null }>(

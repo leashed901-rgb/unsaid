@@ -517,8 +517,8 @@ export async function POST(req: NextRequest) {
         const invoiceId = payload.invoice_id ? String(payload.invoice_id) : null;
         const dryRun = payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         if (invoiceId) {
@@ -1055,8 +1055,8 @@ export async function POST(req: NextRequest) {
         const invoiceId = payload.invoice_id ? String(payload.invoice_id) : null;
         const dryRun = payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         if (invoiceId) {
@@ -1512,8 +1512,8 @@ export async function POST(req: NextRequest) {
         const onlyCardId = payload.card_id ? String(payload.card_id) : null;
         const dryRun = payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         // Cards with a balance that were reminded inside the window are
@@ -1626,8 +1626,8 @@ export async function POST(req: NextRequest) {
         const tenant = resolveTenantId(req);
         const dryRun = payload.dry_run === true;
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const tally = emptyTally();
         const invoices = await selectOverdueInvoices(tenant, null);
@@ -2155,8 +2155,8 @@ export async function POST(req: NextRequest) {
         // deliver it; no such sender exists, so receipts never arrived.
         const tenant = resolveTenantId(req);
         const provider = await getEmailProviderSettings(tenant);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const cardId = String(payload.gift_card_id || payload.card_id || "");
         const cardRows = await pgQuery<{

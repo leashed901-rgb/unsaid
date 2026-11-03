@@ -123,8 +123,8 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ error: `Invoice ${inv.invoice_number || id} is ${invStatus} and cannot be sent` }, { status: 422 });
         }
         const provider = await getEmailProviderSettings(tenantId);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         // Customer email: acct_customers.email, falling back to the CRM
         // customer linked by external_customer_id.
@@ -351,8 +351,8 @@ export async function POST(req: NextRequest) {
         const tenantId = resolveTenantId(req);
         const { deliverInvoiceReminder, emptyTally, loadInvoice } = await import("@/lib/quick-actions/reminderDelivery");
         const provider = await getEmailProviderSettings(tenantId);
-        if (!provider.resendApiKey) {
-          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set a Resend API key at Admin → Settings → Email" }, { status: 503 });
+        if (!provider.hasSendingKey) {
+          return NextResponse.json({ ok: false, error: "Email not configured", detail: "Set an email provider key at Admin → Connections & Keys (Resend or Brevo)" }, { status: 503 });
         }
         const inv = await loadInvoice(tenantId, id);
         if (!inv) return NextResponse.json({ ok: false, error: "Invoice not found for that payment/invoice id" }, { status: 404 });
