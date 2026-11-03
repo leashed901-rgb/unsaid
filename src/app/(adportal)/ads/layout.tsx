@@ -206,8 +206,8 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
         {/* Logo */}
         <div className="flex h-14 items-center border-b border-neutral-200 px-5">
           <img
-            src="/logo-full-same-row.png"
-            alt="Musicosy"
+            src="/logo.svg"
+            alt="Unsaid"
             className="h-9 w-auto object-contain"
           />
         </div>

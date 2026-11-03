@@ -12,7 +12,7 @@ export interface CurrentUser {
   role: "owner" | "admin" | "editor" | "viewer";
   accountId: string;
   accountName: string;
-  plan: {
+  plan?: {
     tier: "starter" | "medium" | "pro" | "enterprise";
     label: string;
     status: "active" | "trial" | "past_due" | "canceled";
@@ -30,35 +30,27 @@ function emitChange() {
   for (const l of listeners) l();
 }
 
-/* ─── Mock user (swap with real session endpoint) ─── */
+/* ─── Real identity ───
+   This hook originally shipped with the Musicosy kit: unless
+   NEXT_PUBLIC_API_URL was set (it never is in this app) it returned a
+   hardcoded template user — "Alex Rivera" of "My Advertiser
+   Account" — so every advertiser saw a stranger's name in the shell.
+   It now reads the app's real records: the session user from
+   /api/auth/session and the advertiser from /api/ads/account. */
 
-const MOCK_USER: CurrentUser = {
-  id: "usr_01",
-  name: "Alex Rivera",
-  email: "alex@musicosy.com",
-  avatarUrl: undefined,
-  role: "owner",
-  accountId: "acct_01",
-  accountName: "My Advertiser Account",
-  plan: {
-    tier: "medium",
-    label: "Social Scroll — Medium",
-    status: "active",
-  },
-  permissions: [
-    "campaigns:read", "campaigns:write", "campaigns:delete",
-    "ads:read", "ads:write",
-    "audiences:read", "audiences:write",
-    "creatives:read", "creatives:write",
-    "leads:read", "leads:write",
-    "billing:read",
-    "settings:read", "settings:write",
-    "team:read", "team:write",
-    "analytics:read",
-    "reports:read", "reports:write",
-  ],
-  lastLoginAt: "2026-08-12T09:14:00Z",
-};
+// The working permission set of an advertiser who owns their account.
+const ADVERTISER_PERMISSIONS = [
+  "campaigns:read", "campaigns:write", "campaigns:delete",
+  "ads:read", "ads:write",
+  "audiences:read", "audiences:write",
+  "creatives:read", "creatives:write",
+  "leads:read", "leads:write",
+  "billing:read",
+  "settings:read", "settings:write",
+  "team:read", "team:write",
+  "analytics:read",
+  "reports:read", "reports:write",
+];
 
 /* ─── Hook: useCurrentUser ─── */
 
@@ -76,20 +68,38 @@ export function useCurrentUser(): {
     setLoading(true);
     setError(null);
     try {
-      // In production this hits GET /api/auth/me
-      const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
-      if (BASE_URL) {
-        const res = await fetch(`${BASE_URL}/api/auth/me`, {
-          credentials: "include",
-        });
-        if (!res.ok) throw new Error(`Auth ${res.status}`);
-        const data = await res.json();
-        cachedUser = data as CurrentUser;
-      } else {
-        // Mock mode — simulate latency
-        await new Promise((r) => setTimeout(r, 80));
-        cachedUser = MOCK_USER;
+      const [sessRes, acctRes] = await Promise.all([
+        fetch("/api/auth/session", { credentials: "include" }),
+        fetch("/api/ads/account", { credentials: "include" }),
+      ]);
+      const sess = sessRes.ok ? await sessRes.json().catch(() => null) : null;
+      const su = sess?.user ?? null;
+      if (!su) {
+        cachedUser = null;
+        setUser(null);
+        return;
       }
+      const acct = acctRes.ok ? await acctRes.json().catch(() => null) : null;
+      const advertiser = acct?.advertiser ?? null;
+      const email = su.email || "";
+      const businessName =
+        typeof advertiser?.display_name === "string" && advertiser.display_name.trim()
+          ? advertiser.display_name.trim()
+          : null;
+      cachedUser = {
+        id: su.id,
+        name: su.name || businessName || email.split("@")[0] || "Your account",
+        email,
+        avatarUrl: su.avatarUrl || undefined,
+        role: "owner",
+        accountId: advertiser?.id ? String(advertiser.id) : su.id,
+        accountName: businessName || su.name || "Personal account",
+        permissions:
+          advertiser && advertiser.status === "active"
+            ? ADVERTISER_PERMISSIONS
+            : [],
+        lastLoginAt: su.lastSignInAt || "",
+      };
       setUser(cachedUser);
     } catch (e: any) {
       setError(e.message || "Failed to fetch user");
@@ -127,15 +137,10 @@ export function useSignOut(): {
   const signOut = useCallback(async () => {
     setSigningOut(true);
     try {
-      const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
-      if (BASE_URL) {
-        await fetch(`${BASE_URL}/api/auth/logout`, {
-          method: "POST",
-          credentials: "include",
-        });
-      } else {
-        await new Promise((r) => setTimeout(r, 100));
-      }
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
     } catch {
       // Even if the server call fails, we still clear local state
     } finally {
@@ -150,9 +155,9 @@ export function useSignOut(): {
         sessionStorage.clear();
       }
 
-      // Redirect to sign-in page
+      // Back to the one sign-in door, returning to Ads afterwards
       if (typeof window !== "undefined") {
-        window.location.href = "/ads/signin";
+        window.location.href = "/login?next=/ads";
       }
 
       setSigningOut(false);
