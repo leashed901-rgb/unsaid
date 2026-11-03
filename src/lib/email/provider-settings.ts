@@ -67,7 +67,11 @@ export async function getEmailProviderSettings(
     const key = str(row?.resend_api_key) || envKey;
     const fromEmail = str(row?.from_email);
     const fromName = str(row?.from_name) || "UnSaid Memories";
-    const from = fromEmail ? `${fromName} <${fromEmail}>` : MASTER_FROM;
+    // RESEND_FROM_EMAIL (a full From header) overrides the default sender
+    // when no franchise row sets one — this is the switch that lets mail
+    // send from a newly verified domain without a code change.
+    const envFrom = str(process.env.RESEND_FROM_EMAIL);
+    const from = fromEmail ? `${fromName} <${fromEmail}>` : envFrom || MASTER_FROM;
 
     // Brevo: the owner's existing email service. The key lives in
     // Connections & Keys (integration vault, env fallback). The provider
