@@ -225,14 +225,24 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
       .from("order_items")
       .select("id, quantity, unit_price, supplier_catalog_variant_id, product_variants ( products ( name ) )")
       .eq("order_id", orderId);
-    const catalogByVariant = new Map<string, { name: string; imageUrl?: string }>();
+    const catalogByVariant = new Map<
+      string,
+      {
+        name: string;
+        imageUrl?: string;
+        supplierId?: string;
+        supplierExternalId?: string;
+        cost?: number;
+        specs?: Record<string, any>;
+      }
+    >();
     const catalogVariantIds = [
       ...new Set((itemRows || []).map((it: any) => it.supplier_catalog_variant_id).filter(Boolean)),
     ] as string[];
     if (catalogVariantIds.length) {
       const { data: variants } = await sb
         .from("supplier_catalog_variants")
-        .select("id, name, supplier_catalog_product_id")
+        .select("id, name, supplier_catalog_product_id, external_id, price_snapshot, print_specs, supplier_id")
         .in("id", catalogVariantIds);
       const productIds = [
         ...new Set((variants || []).map((v: any) => v.supplier_catalog_product_id).filter(Boolean)),
@@ -241,7 +251,7 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
       if (productIds.length) {
         const { data: prods } = await sb
           .from("supplier_catalog_products")
-          .select("id, name, image_url, images")
+          .select("id, name, image_url, images, external_id, supplier_id")
           .in("id", productIds);
         for (const p of prods || []) productById.set((p as any).id, p);
       }
@@ -254,29 +264,110 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
           name: p?.name || (v as any).name || "Item",
           imageUrl:
             p?.image_url || images.find((x: any) => typeof x === "string") || undefined,
+          supplierId: p?.supplier_id || (v as any).supplier_id || undefined,
+          supplierExternalId: (v as any).external_id || p?.external_id || undefined,
+          cost:
+            (v as any).price_snapshot != null ? Number((v as any).price_snapshot) : undefined,
+          specs: (v as any).print_specs || undefined,
         });
       }
     }
-    let itemsTotal = 0;
-    const alertItems = (itemRows || []).map((it: any) => {
-      const qty = Number(it.quantity || 1);
-      const line = Number(it.unit_price || 0) * qty;
-      itemsTotal += line;
-      const catalog = it.supplier_catalog_variant_id
-        ? catalogByVariant.get(it.supplier_catalog_variant_id)
-        : null;
-      return {
-        name: catalog?.name || it.product_variants?.products?.name || "Item",
-        qty,
-        price: `$${line.toFixed(2)}`,
-        imageUrl: catalog?.imageUrl,
-      };
-    });
     const addr = ((order as any).shipping_address || {}) as Record<string, any>;
     const shipTo =
       [addr.address_line1 || addr.line1, addr.city, addr.state, addr.postal_code || addr.zip]
         .filter(Boolean)
         .join(", ") || undefined;
+    const shipCountry = String(addr.country || "US").toUpperCase();
+    const { data: supplierRows } = await sb.from("suppliers").select("id, name");
+    const supplierNameById = new Map<string, string>(
+      (supplierRows || []).map((s: any) => [s.id, s.name]),
+    );
+    let itemsTotal = 0;
+    const alertItems: { name: string; qty: number; price: string; imageUrl?: string }[] = [];
+    const supplierLines: { name: string; detail: string }[] = [];
+    let etaMin: number | null = null;
+    let etaMax: number | null = null;
+    let windowedItems = 0;
+    for (const it of itemRows || []) {
+      const qty = Number((it as any).quantity || 1);
+      const line = Number((it as any).unit_price || 0) * qty;
+      itemsTotal += line;
+      const catalog = (it as any).supplier_catalog_variant_id
+        ? catalogByVariant.get((it as any).supplier_catalog_variant_id)
+        : null;
+      const itemName =
+        catalog?.name || (it as any).product_variants?.products?.name || "Item";
+      alertItems.push({
+        name: itemName,
+        qty,
+        price: `$${line.toFixed(2)}`,
+        imageUrl: catalog?.imageUrl,
+      });
+      if (!catalog) continue;
+      // Supplier economics for the operator alert — internal only.
+      // Shipping comes from the item's exact harvested rate card:
+      // the (blueprint, provider) pair card when the variant carries
+      // Printify specs, else the supplier's generic US card. A card
+      // that does not exist leaves shipping/margin/ETA unstated —
+      // never estimated.
+      let card: any = null;
+      const specs = catalog.specs || {};
+      if (specs.blueprint_id && specs.provider_id) {
+        const { data } = await sb
+          .from("shipping_profiles")
+          .select("first_item_cost, additional_item_cost, min_days, max_days")
+          .eq("profile_name", `PFY-${specs.blueprint_id}-${specs.provider_id}-${shipCountry}`)
+          .eq("method_name", "Standard")
+          .maybeSingle();
+        card = data;
+      } else if (catalog.supplierId) {
+        const { data } = await sb
+          .from("shipping_profiles")
+          .select("first_item_cost, additional_item_cost, min_days, max_days")
+          .eq("supplier_id", catalog.supplierId)
+          .eq("method_name", "Standard")
+          .contains("destination_countries", [shipCountry])
+          .limit(1);
+        card = (data || [])[0] || null;
+      }
+      const lineCost = catalog.cost != null ? catalog.cost * qty : null;
+      const lineShip = card
+        ? Number(card.first_item_cost || 0) + Number(card.additional_item_cost || 0) * (qty - 1)
+        : null;
+      const lineMargin =
+        lineCost != null && lineShip != null ? line - lineCost - lineShip : null;
+      const parts: string[] = [];
+      const supplierName = catalog.supplierId
+        ? supplierNameById.get(catalog.supplierId)
+        : undefined;
+      if (supplierName) parts.push(supplierName);
+      if (catalog.supplierExternalId) parts.push(`ID ${catalog.supplierExternalId}`);
+      if (lineCost != null) parts.push(`Cost $${lineCost.toFixed(2)}`);
+      if (lineShip != null) parts.push(`Shipping $${lineShip.toFixed(2)}`);
+      if (lineMargin != null) parts.push(`Margin $${lineMargin.toFixed(2)}`);
+      if (parts.length) supplierLines.push({ name: itemName, detail: parts.join(" · ") });
+      if (card && card.min_days != null && card.max_days != null) {
+        windowedItems += 1;
+        etaMin = etaMin == null ? Number(card.min_days) : Math.min(etaMin, Number(card.min_days));
+        etaMax = etaMax == null ? Number(card.max_days) : Math.max(etaMax, Number(card.max_days));
+      }
+    }
+    // The expected-delivery window is stated only when EVERY item
+    // resolved a real rate-card window.
+    let expectedDelivery: string | undefined;
+    if (
+      (itemRows || []).length > 0 &&
+      windowedItems === (itemRows || []).length &&
+      etaMin != null &&
+      etaMax != null
+    ) {
+      const base = new Date((order as any).created_at || Date.now());
+      const fmtDay = (d: Date) =>
+        d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const lo = new Date(base.getTime() + etaMin * 86400000);
+      const hi = new Date(base.getTime() + etaMax * 86400000);
+      expectedDelivery = lo.getTime() === hi.getTime() ? fmtDay(lo) : `${fmtDay(lo)} – ${fmtDay(hi)}`;
+    }
     const shippingCost = Number((order as any).shipping_cost || 0);
     const alert = await sendOrderPlacedAlert({
       customerId: (order as any).customer_id || undefined,
@@ -290,6 +381,8 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
       shipping: shippingCost > 0 ? `$${shippingCost.toFixed(2)}` : undefined,
       total: `$${Number((order as any).total || 0).toFixed(2)}`,
       shipTo,
+      supplierLines,
+      expectedDelivery,
     });
     operatorAlertSent = !!(alert as any)?.ok;
     if (!operatorAlertSent) {

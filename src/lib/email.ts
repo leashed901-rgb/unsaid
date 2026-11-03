@@ -418,6 +418,8 @@ export async function sendOrderPlacedAlert(o: {
   items: { name: string; qty: string | number; price: string; imageUrl?: string }[]
   subtotal?: string; shipping?: string; tax?: string; total?: string; shipTo?: string
   orderId?: string
+  supplierLines?: { name: string; detail: string }[]
+  expectedDelivery?: string
 }) {
   const salonTo = await salonAlertTo()
   if (!salonTo) return { ok: false, skipped: true, error: "No salon alert recipient configured (alerts disabled or no alert email set) — alert not sent" }
@@ -432,6 +434,8 @@ export async function sendOrderPlacedAlert(o: {
     tax: o.tax,
     total: o.total,
     shipTo: o.shipTo,
+    supplierLines: o.supplierLines,
+    expectedDelivery: o.expectedDelivery,
   }
   return sendEmail({
     customerId: o.customerId,

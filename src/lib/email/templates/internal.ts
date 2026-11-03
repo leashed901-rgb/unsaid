@@ -170,6 +170,10 @@ export interface OrderNotifyData {
   tax?: string
   total?: string
   shipTo?: string
+  /** Internal only — supplier, cost, shipping and margin per item.
+   *  NEVER populated for customer-facing mail. */
+  supplierLines?: { name: string; detail: string }[]
+  expectedDelivery?: string
 }
 
 export function orderNotificationHtml(d: OrderNotifyData): string {
@@ -192,11 +196,22 @@ export function orderNotificationHtml(d: OrderNotifyData): string {
             ),
           ]
         : []),
+      ...(d.supplierLines && d.supplierLines.length > 0
+        ? [
+            detailsCard(
+              "Supplier & margin",
+              d.supplierLines.map((l) => ({ label: l.name, value: esc(l.detail) })),
+            ),
+          ]
+        : []),
       detailsCard("Order details", [
         { label: "Order number", value: esc(d.orderNumber) },
         { label: "Email", value: esc(d.email || "—") },
         { label: "Phone", value: esc(d.phone || "—") },
         ...(d.shipTo ? [{ label: "Ships to", value: esc(d.shipTo) }] : []),
+        ...(d.expectedDelivery
+          ? [{ label: "Expected delivery", value: esc(d.expectedDelivery) }]
+          : []),
       ]),
       button(`${BRAND.url}/admin/orders`, "Open fulfillment"),
     ].join(""),
