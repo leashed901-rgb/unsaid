@@ -36,6 +36,7 @@ import { getTemplateDef } from "./email/templates"
 import { isCustomerFacingTemplate, recordCustomerNotification } from "./customer-notifications"
 import { getEmailProviderSettings } from "./email/provider-settings"
 import { resolveResendTemplate, toResendVariables } from "./email/resend-templates"
+import { BREVO_HOSTED_SLUGS, renderHostedEmail } from "./email/hosted-render"
 import { resolveTenantId } from "@/lib/tenant-id";
 
 // ---------------------------------------------------------------------------
@@ -316,10 +317,19 @@ export async function sendEmail(opts: {
     let data: { id?: string } | null = null
     let error: { message: string } | null = null
     if (route === "brevo") {
-      // Brevo path: the store's own HTML, always. A Brevo rejection
-      // lands FAILED below — never a silent reroute to Resend.
+      // Brevo path: the store's own HTML. When the template key maps
+      // to one of Sunny's hosted designs, THAT design is the HTML —
+      // rendered here with the send's variables (her Brevo key is
+      // send-scoped, so no Brevo-side template objects exist). A
+      // Brevo rejection lands FAILED below — never a silent reroute.
+      let brevoOpts = opts
+      const hostedSlug = BREVO_HOSTED_SLUGS[opts.template]
+      if (hostedSlug && opts.variables) {
+        const rendered = renderHostedEmail(hostedSlug, opts.variables)
+        if (rendered) brevoOpts = { ...opts, html: rendered }
+      }
       try {
-        data = { id: await sendViaBrevo(provider.brevoApiKey as string, provider.from, opts) }
+        data = { id: await sendViaBrevo(provider.brevoApiKey as string, provider.from, brevoOpts) }
       } catch (e: any) {
         error = { message: e?.message || "Brevo send failed" }
       }
@@ -435,6 +445,12 @@ export async function sendOrderPlacedAlert(o: {
     email: o.email || "",
     phone: o.phone || "",
     orderNumber: o.orderNumber,
+    // The hosted staff design renders one block: supplier lines when
+    // they exist (name + economics detail), plain items otherwise.
+    itemList: o.supplierLines?.length
+      ? o.supplierLines.map((l) => `${l.name}\n${l.detail}`).join("\n\n")
+      : o.items.map((i) => `${i.qty} × ${i.name} — ${i.price}`).join("\n"),
+    adminUrl: `${SITE_URL}/admin/orders`,
     items: o.items,
     subtotal: o.subtotal,
     shipping: o.shipping,
@@ -572,7 +588,14 @@ export async function sendOrderReceipt(o: {
     template: "order_confirmation",
     subject: `Order ${o.orderNumber} confirmed — thank you!`,
     html: orderConfirmationHtml(data),
-    variables: toResendVariables({ ...data }),
+    variables: toResendVariables({
+      ...data,
+      // The hosted design's own tokens: a pre-joined item list, the
+      // line count, and the portal order link.
+      itemList: o.items.map((i) => `${i.qty} × ${i.name} — ${i.price}`).join("\n"),
+      itemCount: o.items.reduce((n, i) => n + (Number(i.qty) || 0), 0),
+      orderUrl: `${SITE_URL}/account/orders`,
+    }),
     relatedOrderId: o.orderId,
   })
 }
@@ -634,6 +657,10 @@ export async function sendPortalInvite(opts: {
     fullName: fullName || undefined,
     role: opts.role,
     actionLink: opts.actionLink,
+    // Sunny's design's own tokens for the same facts.
+    firstName: firstNameOf(opts.firstName) || "there",
+    inviteUrl: opts.actionLink,
+    inviterName: "The UnSaid Memories team",
   }
   return sendEmail({
     to: opts.to,
@@ -690,7 +717,7 @@ export async function sendWelcomeBack(opts: { to: string; firstName?: string | n
   })
 }
 
-export async function sendNewDeviceLogin(opts: { to: string; firstName?: string | null; device?: string; when?: string; location?: string }) {
+export async function sendNewDeviceLogin(opts: { to: string; firstName?: string | null; device?: string; when?: string; location?: string; browser?: string }) {
   const d: NewDeviceData = {
     firstName: firstNameOf(opts.firstName) || "there",
     when: opts.when || new Date().toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" }) + " (CST)",
@@ -702,7 +729,14 @@ export async function sendNewDeviceLogin(opts: { to: string; firstName?: string 
     template: "login_new_device",
     subject: "New device signed in to your account",
     html: newDeviceLoginHtml(d),
-    variables: toResendVariables({ ...d }),
+    // The hosted design's tokens: browser + timestamp + the sign-in
+    // door, alongside the legacy when/device pair.
+    variables: toResendVariables({
+      ...d,
+      browser: opts.browser || d.device,
+      timestamp: d.when,
+      signinUrl: `${SITE_URL}/login`,
+    }),
   })
 }
 
