@@ -168,6 +168,18 @@ export function AuthExperience({
     setBusy(true)
     setError(null)
     try {
+      // A Google account has no password to reset — recognize it and
+      // say so instead of mailing a reset that can never complete.
+      const chk = await fetch("/api/auth/provider-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: em }),
+      }).then((r) => r.json()).catch(() => null)
+      if (chk?.googleAccount) {
+        setError("This account signs in with Google. Head back to sign in and choose Continue with Google — there's no password on this account to reset.")
+        setBusy(false)
+        return
+      }
       const supabase = createClient()
       const { error: err } = await supabase.auth.resetPasswordForEmail(em, {
         redirectTo: `${window.location.origin}/auth/set-password`,
