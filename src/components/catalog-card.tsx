@@ -35,7 +35,7 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
       <div className="product-image-wrap">
         <Link href={`/product/${productSlug(p.name, p.id)}`} className="product-image-link" aria-label={`View ${p.name}`}>
           {p.image ? (
-            <Image src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
+            <Image unoptimized src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
           ) : (
             <div style={{ width: "100%", height: "100%", background: "#fff" }} />
           )}
