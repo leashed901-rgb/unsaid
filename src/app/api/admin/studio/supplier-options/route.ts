@@ -5,9 +5,12 @@
  * Thin route over loadSupplierOptionsForCatalogProduct in
  * lib/fabric/product-stage — the SAME resolution path the product
  * stage uses (catalog row → supplier + external_id → canonical blank
- * → captured specs / templates / costs). No live supplier call is ever
- * made here; a supplier with no captured cost row reports cost: null
- * and the wizard says "price not captured yet" — never a guess.
+ * → captured specs / templates / costs). No live supplier call is
+ * ever made here. Costs come from a captured row when one exists,
+ * else from the product's own variant prices (owner ruling
+ * 2026-11-02); null only when the listing carries no price — never
+ * a guess. Each option also carries the catalog product it
+ * represents, so the wizard can show the garment.
  */
 
 import type { NextRequest } from "next/server";

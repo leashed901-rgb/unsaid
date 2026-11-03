@@ -268,6 +268,31 @@ export interface SupplierOption {
   hasTemplate: boolean;
   templateCount: number;
   cost: SupplierCostSummary | null;
+  /** The catalog product this option represents — the chosen product
+   *  itself for its own supplier; for another supplier, the closest
+   *  same-blank listing in that supplier's catalog (same brand / same
+   *  model number, preferring one with a photo). Lets the wizard SHOW
+   *  the garment for each option, not just name the supplier. */
+  product: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    variantCount: number | null;
+  } | null;
+}
+
+/** One catalog listing of the same blank from another supplier —
+ *  the visual comparison group for the wizard's supplier step. */
+export interface SupplierGroupProduct {
+  id: string;
+  name: string;
+  brandName: string | null;
+  supplier: string;
+  supplierName: string | null;
+  imageUrl: string | null;
+  variantCount: number | null;
+  minPrice: number | null;
+  categoryId: string | null;
 }
 
 export interface SupplierOptions {
@@ -275,6 +300,7 @@ export interface SupplierOptions {
   ownSupplier: string;
   ownSupplierName: string | null;
   options: SupplierOption[];
+  group: SupplierGroupProduct[];
 }
 
 function displayNameFor(slug: string, ownSlug: string, ownName: string | null): string {
@@ -299,7 +325,7 @@ export async function loadSupplierOptionsForCatalogProduct(
   const db = createServerClient();
   const { data: product } = await db
     .from("supplier_catalog_products")
-    .select("external_id, supplier_id, name")
+    .select("external_id, supplier_id, name, image_url, brand_name")
     .eq("id", catalogProductId)
     .maybeSingle();
   if (!product?.supplier_id) return null;
@@ -471,6 +497,90 @@ export async function loadSupplierOptionsForCatalogProduct(
     ...templatesBySupplier.keys(),
     ...costsBySupplier.keys(),
   ]);
+  /* Representative products (owner's Step-4 ruling, 2026-11-02): the
+   * wizard shows the garment for each option — the chosen product
+   * itself for its own supplier; for another supplier, that supplier's
+   * closest same-blank listing (same brand and model number when the
+   * data carries them), preferring a listing with a photo. */
+  const repBySupplier = new Map<string, SupplierOption["product"]>();
+  const { count: ownVariantCount } = await db
+    .from("supplier_catalog_variants")
+    .select("id", { count: "exact", head: true })
+    .eq("supplier_catalog_product_id", catalogProductId);
+  repBySupplier.set(ownSupplier, {
+    id: catalogProductId,
+    name: String(product.name ?? ""),
+    imageUrl: product.image_url ?? null,
+    /* The catalog listing's own variant count — the same number the
+     * wizard's product cards show. (The cost summary's count is the
+     * cost capture's SKU grain and stays on the cost line only.) */
+    variantCount: ownVariantCount ?? costsBySupplier.get(ownSupplier)?.variantCount ?? null,
+  });
+  const modelToken =
+    String(canonical?.name ?? product.name ?? "").match(/\d{3,}/)?.[0] ?? null;
+  const brand = product.brand_name ? String(product.brand_name) : null;
+  /* Same-blank matching: brand column when the listing carries one,
+   * else the brand phrase written in the name itself ("Bella +
+   * Canvas 3001", "Bella+Canvas 3001") — tried in both spellings. */
+  const phraseFromName = (name: string): string | null => {
+    if (!modelToken) return null;
+    const idx = name.indexOf(modelToken);
+    if (idx < 0) return null;
+    const segment = name.slice(0, idx).split(/[|·—–-]/).pop() ?? "";
+    const words = segment.trim().split(/\s+/).filter(Boolean).slice(-3);
+    return words.length ? words.join(" ") : null;
+  };
+  const blankPhrase = brand ?? phraseFromName(String(product.name ?? ""));
+  const phraseVariants = blankPhrase
+    ? [...new Set([
+        blankPhrase,
+        blankPhrase.replace(/\s*\+\s*/g, "+"),
+        blankPhrase.replace(/\s*\+\s*/g, " + "),
+      ])].map((v) => v.replace(/,/g, " ").trim()).filter(Boolean)
+    : [];
+  const applyBlankFilter = (q: any, tokenRequired = false) => {
+    const ors: string[] = [];
+    if (brand && modelToken) ors.push(`and(brand_name.eq."${brand}",name.ilike.%${modelToken}%)`);
+    else if (brand && !tokenRequired) ors.push(`brand_name.eq."${brand}"`);
+    for (const v of phraseVariants) {
+      if (modelToken) ors.push(`and(name.ilike.%${v}%,name.ilike.%${modelToken}%)`);
+      else if (!tokenRequired) ors.push(`name.ilike.%${v}%`);
+    }
+    if (!ors.length && modelToken) ors.push(`name.ilike.%${modelToken}%`);
+    return ors.length ? q.or(ors.join(",")) : q;
+  };
+  for (const key of keys) {
+    if (key === ownSupplier) continue;
+    if (!brand && !modelToken) break;
+    const { data: supRow } = await db
+      .from("suppliers")
+      .select("id")
+      .eq("slug", key)
+      .maybeSingle();
+    if (!supRow?.id) continue;
+    const q = applyBlankFilter(
+      db
+        .from("supplier_catalog_products")
+        .select("id, name, image_url")
+        .eq("supplier_id", supRow.id)
+        .eq("is_hidden", false)
+        .not("image_url", "is", null),
+    );
+    const { data: reps } = await q.limit(1);
+    const rep = reps?.[0];
+    if (!rep) continue;
+    const { count } = await db
+      .from("supplier_catalog_variants")
+      .select("id", { count: "exact", head: true })
+      .eq("supplier_catalog_product_id", rep.id);
+    repBySupplier.set(key, {
+      id: rep.id,
+      name: rep.name,
+      imageUrl: rep.image_url ?? null,
+      variantCount: count ?? null,
+    });
+  }
+
   const options: SupplierOption[] = [...keys].map((key) => {
     const cost = costsBySupplier.get(key);
     return {
@@ -480,6 +590,7 @@ export async function loadSupplierOptionsForCatalogProduct(
       specs: specsBySupplier.get(key) ?? [],
       hasTemplate: (templatesBySupplier.get(key) ?? 0) > 0,
       templateCount: templatesBySupplier.get(key) ?? 0,
+      product: repBySupplier.get(key) ?? null,
       cost: cost
         ? {
             minBaseCostUsd: cost.minBaseCostUsd,
@@ -502,7 +613,75 @@ export async function loadSupplierOptionsForCatalogProduct(
     return a.displayName.localeCompare(b.displayName);
   });
 
-  return { canonical, ownSupplier, ownSupplierName, options };
+  /* Similar blanks (owner's Step-4 ruling, 2026-11-02): catalog
+   *  listings matching this product's brand + model number — the
+   *  same blank family from other suppliers AND sibling cuts from
+   *  its own — the visual group the pick is made against. Listings
+   *  with photos first (some suppliers serve none; those listings
+   *  still belong to the group and say so on their card). Up to
+   *  four listings per supplier, twelve in total. */
+  const group: SupplierGroupProduct[] = [];
+  if (modelToken) {
+    const gq = applyBlankFilter(
+      db
+        .from("supplier_catalog_products")
+        .select("id, name, brand_name, image_url, supplier_id, category_id")
+        .eq("is_hidden", false)
+        .neq("id", catalogProductId),
+      true,
+    );
+    const { data: grows } = await gq.limit(40);
+    const rows = (grows ?? []).sort((a, b) =>
+      (b.image_url ? 1 : 0) - (a.image_url ? 1 : 0),
+    );
+    if (rows.length) {
+      const { data: vars } = await db
+        .from("supplier_catalog_variants")
+        .select("supplier_catalog_product_id, price_snapshot")
+        .in("supplier_catalog_product_id", rows.map((r) => r.id));
+      const agg = new Map<string, { count: number; min: number | null }>();
+      for (const v of vars ?? []) {
+        const cur = agg.get(v.supplier_catalog_product_id) ?? { count: 0, min: null };
+        cur.count += 1;
+        const p = Number(v.price_snapshot);
+        if (Number.isFinite(p) && p > 0) cur.min = cur.min == null ? p : Math.min(cur.min, p);
+        agg.set(v.supplier_catalog_product_id, cur);
+      }
+      const { data: sups } = await db
+        .from("suppliers")
+        .select("id, slug, name")
+        .in("id", [...new Set(rows.map((r) => r.supplier_id))]);
+      const supById = new Map((sups ?? []).map((s) => [s.id, s]));
+      const perSupplier = new Map<string, number>();
+      const seenNames = new Set<string>();
+      for (const row of rows) {
+        const sup = supById.get(row.supplier_id);
+        if (!sup) continue;
+        const slug = normalizeSupplier(sup.slug);
+        const nameKey = `${slug}:${row.name}`;
+        if (seenNames.has(nameKey)) continue;
+        seenNames.add(nameKey);
+        const n = perSupplier.get(slug) ?? 0;
+        if (n >= 4) continue;
+        perSupplier.set(slug, n + 1);
+        const a = agg.get(row.id);
+        group.push({
+          id: row.id,
+          name: row.name,
+          brandName: row.brand_name ?? null,
+          supplier: slug,
+          supplierName: sup.name ?? null,
+          imageUrl: row.image_url ?? null,
+          variantCount: a?.count ?? null,
+          minPrice: a?.min ?? null,
+          categoryId: row.category_id ?? null,
+        });
+        if (group.length >= 12) break;
+      }
+    }
+  }
+
+  return { canonical, ownSupplier, ownSupplierName, options, group };
 }
 
 /**

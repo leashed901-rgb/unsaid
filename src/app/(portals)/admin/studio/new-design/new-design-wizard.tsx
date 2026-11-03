@@ -93,9 +93,11 @@ interface SupplierSpec {
 }
 
 /** One supplier option from GET /api/admin/studio/supplier-options —
- *  mirrors SupplierOption in lib/fabric/product-stage. cost is null
- *  when supplier_product_costs has no captured row: "price not
- *  captured yet", never a derived number. */
+ *  mirrors SupplierOption in lib/fabric/product-stage. cost comes
+ *  from a captured row when one exists, else from the product's own
+ *  variant prices (owner ruling 2026-11-02); null only when the
+ *  listing itself carries no price. product is the garment the
+ *  option represents, so the step can show it. */
 interface SupplierOption {
   supplier: string;
   displayName: string;
@@ -103,12 +105,32 @@ interface SupplierOption {
   specs: SupplierSpec[];
   hasTemplate: boolean;
   templateCount: number;
+  product: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    variantCount: number | null;
+  } | null;
   cost: {
     minBaseCostUsd: number;
     variantCount: number;
     anyInStock: boolean;
     lastCheckedAt: string;
   } | null;
+}
+
+/** One same-blank listing from another supplier — mirrors
+ *  SupplierGroupProduct in lib/fabric/product-stage. */
+interface SupplierGroupProduct {
+  id: string;
+  name: string;
+  brandName: string | null;
+  supplier: string;
+  supplierName: string | null;
+  imageUrl: string | null;
+  variantCount: number | null;
+  minPrice: number | null;
+  categoryId: string | null;
 }
 
 /** One collection folder from GET /api/admin/collections — the
@@ -161,6 +183,7 @@ export default function NewDesignWizard() {
    *  product id the options were loaded for, so Back/forward
    *  navigation does not refetch the same product. */
   const [supOptions, setSupOptions] = useState<SupplierOption[]>([]);
+  const [supGroup, setSupGroup] = useState<SupplierGroupProduct[]>([]);
   const [supCanonical, setSupCanonical] = useState<{ slug: string; name: string } | null>(null);
   const [supFor, setSupFor] = useState<string | null>(null);
   const [supBusy, setSupBusy] = useState(false);
@@ -257,10 +280,12 @@ export default function NewDesignWizard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "The supplier list could not be loaded.");
       setSupOptions(data.options ?? []);
+      setSupGroup(data.group ?? []);
       setSupCanonical(data.canonical ?? null);
       setSupFor(productId);
     } catch (e) {
       setSupOptions([]);
+      setSupGroup([]);
       setSupCanonical(null);
       // supFor is set even on failure — it records the product the
       // load was ATTEMPTED for, so the Step-4 effect does not retry
@@ -942,6 +967,24 @@ export default function NewDesignWizard() {
             cheapest first. Nothing here is guessed: if a supplier's listing
             carries no price, the card says so.
           </p>
+          <div className="ndw-pick">
+            {selection.product.image_url ? (
+              <img src={selection.product.image_url} alt="" className="ndw-pick-img" />
+            ) : null}
+            <div className="ndw-pick-body">
+              <p className="ndw-pick-name">{selection.product.name}</p>
+              <p className="ndw-card-meta">
+                {selection.product.supplier_name ?? ""}
+                {selection.product.variant_count != null
+                  ? ` · ${selection.product.variant_count} variants`
+                  : ""}
+                {selection.product.minPrice != null
+                  ? ` · from $${selection.product.minPrice.toFixed(2)}`
+                  : ""}
+              </p>
+              <p className="ndw-badge">Your pick</p>
+            </div>
+          </div>
           {supError && (
             <div className="ndw-error" role="alert">
               {supError}{" "}
@@ -983,6 +1026,17 @@ export default function NewDesignWizard() {
                     {option.isOwnSupplier && (
                       <p className="ndw-badge">This product’s supplier</p>
                     )}
+                    {option.product?.imageUrl ? (
+                      <img src={option.product.imageUrl} alt="" className="ndw-card-img" />
+                    ) : null}
+                    {option.product ? (
+                      <p className="ndw-card-meta">
+                        {option.product.name}
+                        {option.product.variantCount != null
+                          ? ` · ${option.product.variantCount} variants`
+                          : ""}
+                      </p>
+                    ) : null}
                     {option.specs.length > 0 ? (
                       option.specs.map((s) => (
                         <p key={s.placement} className="ndw-card-meta">
@@ -999,13 +1053,13 @@ export default function NewDesignWizard() {
                     )}
                     <p className="ndw-card-meta">
                       {option.hasTemplate
-                        ? "Supplier’s own mockup template captured — the canvas shows the real garment."
-                        : "No supplier mockup template captured yet."}
+                        ? "This supplier’s print placement is on file — the canvas uses its real print area."
+                        : "The canvas shows this product’s own photo with its print area."}
                     </p>
                     {option.cost ? (
                       <p className="ndw-card-meta">
                         Cost from ${option.cost.minBaseCostUsd.toFixed(2)} — cheapest of{" "}
-                        {option.cost.variantCount} captured variant
+                        {option.cost.variantCount} variant
                         {option.cost.variantCount === 1 ? "" : "s"}
                         {option.cost.anyInStock ? "" : " · currently out of stock"} ·
                         checked{" "}
@@ -1013,9 +1067,8 @@ export default function NewDesignWizard() {
                       </p>
                     ) : (
                       <p className="ndw-card-meta">
-                        Price not captured yet — costs are captured on a schedule, so
-                        this supplier can still print the design; its price step comes
-                        at publish time.
+                        No price in this supplier’s listing — this supplier can still
+                        print the design; its price step comes at publish time.
                       </p>
                     )}
                   </button>
@@ -1023,12 +1076,43 @@ export default function NewDesignWizard() {
               })}
             </div>
           )}
-          {!supCanonical && !supBusy && supOptions.length > 0 && (
+          {!supCanonical && !supBusy && supOptions.length > 0 && supGroup.length === 0 && (
             <div className="ndw-note">
               Only this product's own supplier is listed, with the print data from
               its catalog listing. When the same blank is carried by more suppliers,
               they will appear here too, cheapest first.
             </div>
+          )}
+          {!supBusy && supGroup.length > 0 && (
+            <>
+              <h3 className="ndw-group-title">Similar blanks — the same shirt family</h3>
+              <div className="ndw-cards">
+                {supGroup.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    className="ndw-card"
+                    onClick={() => {
+                      window.location.href = `/admin/studio/new-design?catalogProduct=${encodeURIComponent(g.id)}`;
+                    }}
+                    data-tip="Design on this listing instead — the wizard restarts the supplier step with this product."
+                  >
+                    {g.imageUrl ? (
+                      <img src={g.imageUrl} alt="" />
+                    ) : (
+                      <p className="ndw-card-meta">No photo in this supplier’s catalog data.</p>
+                    )}
+                    <p className="ndw-card-name">{g.name}</p>
+                    <p className="ndw-card-meta">
+                      {g.supplierName ?? g.supplier}
+                      {g.variantCount != null ? ` · ${g.variantCount} variants` : ""}
+                      {g.minPrice != null ? ` · from $${g.minPrice.toFixed(2)}` : ""}
+                    </p>
+                    <p className="ndw-card-meta">Design on this one instead →</p>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
           <div className="ndw-actions">
             <button type="button" className="ndw-btn" onClick={back} data-tip="Go back to the product list and pick a different product.">

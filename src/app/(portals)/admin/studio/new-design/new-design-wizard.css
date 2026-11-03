@@ -151,6 +151,41 @@
   margin-bottom: 10px;
   display: block;
 }
+/* Step 4: the chosen product, presented itself above the options. */
+.ndw-pick {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid #d8d8e0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  background: #fff;
+}
+.ndw-pick-img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}
+.ndw-pick-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.ndw-pick .ndw-card-meta {
+  font-size: 12px;
+  color: #55565f;
+  margin: 0;
+  line-height: 1.5;
+}
+.ndw-group-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 22px 0 10px;
+  color: #202126;
+}
 .ndw-card-all {
   border-style: dashed;
   border-color: #007c7d;
