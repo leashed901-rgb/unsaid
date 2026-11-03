@@ -61,11 +61,52 @@ export async function GET() {
       supabase,
       posts.map((p) => p.product_id)
     );
+    // Posts whose product lives in the supplier catalog store
+    // product_id null (its FK covers only native products) — resolve
+    // their names through the order item instead.
+    const orphanItems = posts
+      .filter((p) => !p.product_id && p.order_item_id)
+      .map((p) => p.order_item_id);
+    if (orphanItems.length) {
+      const { data: items } = await supabase
+        .from("order_items")
+        .select(
+          "id, product_variant_id, supplier_catalog_variant_id, product_variants (products (name))"
+        )
+        .in("id", orphanItems);
+      const catalogVariantIds = [
+        ...new Set(
+          ((items || []) as any[])
+            .map((it) => it.supplier_catalog_variant_id)
+            .filter(Boolean)
+        ),
+      ] as string[];
+      const catalogNames = new Map<string, string>();
+      if (catalogVariantIds.length) {
+        const { data: variants } = await supabase
+          .from("supplier_catalog_variants")
+          .select("id, name")
+          .in("id", catalogVariantIds);
+        for (const v of variants ?? []) catalogNames.set(v.id, v.name);
+      }
+      for (const it of (items || []) as any[]) {
+        const name =
+          (it.product_variants as any)?.products?.name ??
+          (it.supplier_catalog_variant_id
+            ? catalogNames.get(it.supplier_catalog_variant_id) ?? null
+            : null);
+        if (name) names.set(`item:${it.id}`, name);
+      }
+    }
     return NextResponse.json({
       posts: posts.map((p) => ({
         id: p.id,
         product_id: p.product_id ?? null,
-        product_name: p.product_id ? names.get(p.product_id) ?? null : null,
+        product_name: p.product_id
+          ? names.get(p.product_id) ?? null
+          : p.order_item_id
+            ? names.get(`item:${p.order_item_id}`) ?? null
+            : null,
         order_item_id: p.order_item_id ?? null,
         rating: p.rating ?? null,
         title: p.title ?? null,
@@ -178,7 +219,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Derive the product the post hangs on.
+    // Derive the product the post hangs on. NOTE: ugc_posts.product_id
+    // carries a FOREIGN KEY into the native `products` table only, so
+    // a catalog product id would violate it — the post then stores
+    // product_id null and resolves its product through order_item_id
+    // (whose FK is the correct one) at read time.
     let productId: string | null = null;
     if (item.product_variant_id) {
       const { data: variant } = await supabase
@@ -194,7 +239,15 @@ export async function POST(req: NextRequest) {
         .select("supplier_catalog_product_id")
         .eq("id", item.supplier_catalog_variant_id)
         .maybeSingle();
-      productId = (variant as any)?.supplier_catalog_product_id ?? null;
+      const catalogId = (variant as any)?.supplier_catalog_product_id ?? null;
+      if (catalogId) {
+        const { data: nativeRow } = await supabase
+          .from("products")
+          .select("id")
+          .eq("id", catalogId)
+          .maybeSingle();
+        productId = nativeRow ? catalogId : null;
+      }
     }
 
     const { data: profile } = await supabase

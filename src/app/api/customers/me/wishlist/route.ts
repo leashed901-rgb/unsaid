@@ -2,15 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireCustomer } from "@/lib/customer-auth";
 import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
 import { PLATFORM_TENANT_ID } from "@/lib/admin/gate";
+import { resolvePartyCustomerId } from "@/lib/customers/party";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// /api/customers/me/wishlist — the customer's Saved list
-// (customer_wishlist_items: customer_id = auth user id, the identity
-// checkout stamps on orders). product_id may reference either product
-// universe — the native `products` rows or the supplier catalog — so
-// reads resolve against both and answer with whichever owns the id.
+// /api/customers/me/wishlist — the customer's Saved list.
+// customer_wishlist_items.customer_id carries a FOREIGN KEY into
+// crm_customers, so rows are keyed by the canonical party record
+// (lib/customers/party resolves the session to it, creating the
+// minimal row on first use). product_id has no FK and may reference
+// either product universe — the native `products` rows or the
+// supplier catalog — so reads resolve against both and answer with
+// whichever owns the id.
 
 async function resolveProducts(supabase: any, ids: string[]) {
   const found = new Map<string, any>();
@@ -69,11 +73,18 @@ export async function GET() {
     if (auth.error) return auth.error;
     const { user } = auth;
     const supabase = createServerClient();
+    const partyId = await resolvePartyCustomerId(supabase, user);
+    if (!partyId) {
+      return NextResponse.json(
+        { error: "Could not resolve your customer record." },
+        { status: 500 }
+      );
+    }
 
     const { data: rows, error } = await supabase
       .from("customer_wishlist_items")
       .select("id, product_id, created_at")
-      .eq("customer_id", user.id)
+      .eq("customer_id", partyId)
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) {
@@ -122,10 +133,17 @@ export async function POST(req: NextRequest) {
     if (!resolved.has(productId)) {
       return NextResponse.json({ error: "Product not found." }, { status: 404 });
     }
+    const partyId = await resolvePartyCustomerId(supabase, user);
+    if (!partyId) {
+      return NextResponse.json(
+        { error: "Could not resolve your customer record." },
+        { status: 500 }
+      );
+    }
     const { data: existing } = await supabase
       .from("customer_wishlist_items")
       .select("id")
-      .eq("customer_id", user.id)
+      .eq("customer_id", partyId)
       .eq("product_id", productId)
       .limit(1);
     if (existing?.length) {
@@ -133,7 +151,7 @@ export async function POST(req: NextRequest) {
     }
     const { error } = await supabase.from("customer_wishlist_items").insert({
       tenant_id: PLATFORM_TENANT_ID,
-      customer_id: user.id,
+      customer_id: partyId,
       product_id: productId,
     });
     if (error) {
@@ -160,10 +178,17 @@ export async function DELETE(req: NextRequest) {
     if (!productId) {
       return NextResponse.json({ error: "product_id is required." }, { status: 400 });
     }
+    const partyId = await resolvePartyCustomerId(supabase, user);
+    if (!partyId) {
+      return NextResponse.json(
+        { error: "Could not resolve your customer record." },
+        { status: 500 }
+      );
+    }
     const { error } = await supabase
       .from("customer_wishlist_items")
       .delete()
-      .eq("customer_id", user.id)
+      .eq("customer_id", partyId)
       .eq("product_id", productId);
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
