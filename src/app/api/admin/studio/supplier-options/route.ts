@@ -17,6 +17,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/gate";
 import { loadSupplierOptionsForCatalogProduct } from "@/lib/fabric/product-stage";
+import { createServerClient } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +39,24 @@ export async function GET(req: NextRequest) {
     if (!result) {
       return NextResponse.json({ error: "Catalog product not found" }, { status: 404 });
     }
-    return NextResponse.json(result);
+    // The store's default margin for the recommended price (blank +
+    // shipping, margin on top — owner ruling 2026-11-03). Stored in
+    // app_settings as pricing.default_margin_pct; 40% until the owner
+    // changes it in store settings.
+    let marginPct = 0.4;
+    try {
+      const db = createServerClient();
+      const { data } = await db
+        .from("app_settings")
+        .select("value")
+        .eq("key", "pricing.default_margin_pct")
+        .maybeSingle();
+      const parsed = Number((data as { value?: unknown } | null)?.value);
+      if (Number.isFinite(parsed) && parsed > 0 && parsed < 0.95) marginPct = parsed;
+    } catch {
+      // The default stands when the setting cannot be read.
+    }
+    return NextResponse.json({ ...result, pricing: { marginPct } });
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : "Supplier lookup failed." },

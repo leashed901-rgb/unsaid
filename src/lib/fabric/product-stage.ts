@@ -251,6 +251,12 @@ export async function loadProductStageByBlueprint(
 export interface SupplierCostSummary {
   /** Cheapest captured variant cost for this supplier + blank. */
   minBaseCostUsd: number;
+  /** Standard US first-item shipping for the cheapest variant, when a
+   *  captured estimate or a harvested rate card provides it. The price
+   *  step needs it: shipping is part of the product's cost, so the
+   *  recommended price is computed on blank + shipping (owner ruling
+   *  2026-11-03). Null when no source has captured it yet. */
+  shippingEstimateUsd: number | null;
   variantCount: number;
   anyInStock: boolean;
   /** Most recent capture across this supplier's cost rows. */
@@ -367,7 +373,7 @@ export async function loadSupplierOptionsForCatalogProduct(
           .eq("canonical_product_id", canon.id),
         db
           .from("supplier_product_costs")
-          .select("supplier_name, base_cost_usd, is_in_stock, last_checked_at")
+          .select("supplier_name, base_cost_usd, shipping_estimate_usd, is_in_stock, last_checked_at")
           .eq("canonical_product_id", canon.id),
       ]);
       for (const r of specRows ?? []) {
@@ -396,15 +402,21 @@ export async function loadSupplierOptionsForCatalogProduct(
         if (!key) continue;
         const cost = Number(r.base_cost_usd);
         if (!Number.isFinite(cost)) continue;
+        const ship = Number((r as { shipping_estimate_usd?: unknown }).shipping_estimate_usd);
+        const shipOrNull = Number.isFinite(ship) && ship > 0 ? ship : null;
         const prev = costsBySupplier.get(key);
         if (!prev) {
           costsBySupplier.set(key, {
             minBaseCostUsd: cost,
+            shippingEstimateUsd: shipOrNull,
             variantCount: 1,
             anyInStock: Boolean(r.is_in_stock),
             lastCheckedAt: r.last_checked_at,
           });
         } else {
+          // The shipping that pairs with the cheapest blank is the
+          // shipping the "from" price must carry.
+          if (cost < prev.minBaseCostUsd) prev.shippingEstimateUsd = shipOrNull;
           prev.minBaseCostUsd = Math.min(prev.minBaseCostUsd, cost);
           prev.variantCount += 1;
           prev.anyInStock = prev.anyInStock || Boolean(r.is_in_stock);
@@ -482,10 +494,33 @@ export async function loadSupplierOptionsForCatalogProduct(
         if (prices.length) {
           costsBySupplier.set(ownSupplier, {
             minBaseCostUsd: Math.min(...prices),
+            shippingEstimateUsd: null,
             variantCount: rows.length,
             anyInStock: true,
             lastCheckedAt: stamp,
           });
+        }
+      }
+      // Shipping for the own supplier, when no captured estimate paired
+      // it: the harvested US Standard rate card for the product's own
+      // (blueprint, provider) pair. A real card or nothing — never a
+      // family average presented as this product's shipping.
+      const ownCost = costsBySupplier.get(ownSupplier);
+      if (ownCost && ownCost.shippingEstimateUsd == null) {
+        const specRow = rows.find(
+          (v: any) => v.print_specs?.blueprint_id && v.print_specs?.provider_id,
+        );
+        const bp = specRow?.print_specs?.blueprint_id;
+        const prov = specRow?.print_specs?.provider_id;
+        if (bp && prov) {
+          const { data: card } = await db
+            .from("shipping_profiles")
+            .select("first_item_cost")
+            .eq("profile_name", `PFY-${bp}-${prov}-US`)
+            .eq("method_name", "Standard")
+            .limit(1);
+          const rate = Number(card?.[0]?.first_item_cost);
+          if (Number.isFinite(rate) && rate > 0) ownCost.shippingEstimateUsd = rate;
         }
       }
     }
@@ -594,6 +629,7 @@ export async function loadSupplierOptionsForCatalogProduct(
       cost: cost
         ? {
             minBaseCostUsd: cost.minBaseCostUsd,
+            shippingEstimateUsd: cost.shippingEstimateUsd,
             variantCount: cost.variantCount,
             anyInStock: cost.anyInStock,
             lastCheckedAt: cost.lastCheckedAt,

@@ -239,7 +239,29 @@ export default function PublishWizard() {
   /** Captured supplier cost for the bound product (Step 4 guidance;
    *  null = no captured cost row — "not captured yet", never a guess). */
   const [capturedCost, setCapturedCost] = useState<number | null>(null);
+  const [capturedShipping, setCapturedShipping] = useState<number | null>(null);
+  const [marginPct, setMarginPct] = useState(0.4);
   const [costLoaded, setCostLoaded] = useState(false);
+  const priceEditedRef = useRef(false);
+  // Recommended price (owner ruling 2026-11-03): shipping is part of
+  // the product's cost, so the recommendation puts the store margin on
+  // top of blank + shipping. The system does this math; the owner only
+  // accepts or adjusts it.
+  const recommendedPrice =
+    capturedCost != null && capturedShipping != null
+      ? (capturedCost + capturedShipping) / (1 - marginPct)
+      : null;
+  useEffect(() => {
+    if (
+      step === 4 &&
+      costLoaded &&
+      recommendedPrice != null &&
+      !priceEditedRef.current &&
+      !(design?.retail_price != null && Number(design.retail_price) > 0)
+    ) {
+      setDetailPrice(recommendedPrice.toFixed(2));
+    }
+  }, [step, costLoaded, recommendedPrice, design]);
   /** Step 5: destinations. Storefront is the publish itself (always
    *  on); the social announcement is an opt-in draft created after a
    *  successful publish, never an auto-post. */
@@ -974,9 +996,12 @@ export default function PublishWizard() {
             if (res.ok) {
               const own = (data.options ?? []).find((o: { isOwnSupplier: boolean }) => o.isOwnSupplier);
               setCapturedCost(own?.cost?.minBaseCostUsd ?? null);
+              setCapturedShipping(own?.cost?.shippingEstimateUsd ?? null);
+              if (typeof data.pricing?.marginPct === "number") setMarginPct(data.pricing.marginPct);
             }
           } catch {
             setCapturedCost(null);
+            setCapturedShipping(null);
           }
         })();
       }
@@ -1432,12 +1457,37 @@ export default function PublishWizard() {
               step="0.01"
               inputMode="decimal"
               value={detailPrice}
-              onChange={(e) => setDetailPrice(e.target.value)}
-              data-tip="What shoppers pay for this product."
+              onChange={(e) => {
+                priceEditedRef.current = true;
+                setDetailPrice(e.target.value);
+              }}
+              data-tip="What shoppers pay for this product. The recommended price already includes shipping in the cost, so the shopper is never charged shipping on top."
             />
-            {costLoaded && capturedCost != null && (
+            {costLoaded && capturedCost != null && capturedShipping != null && recommendedPrice != null && (
               <p className="pw-field-hint">
-                Supplier&apos;s captured cost from ${capturedCost.toFixed(2)}
+                Blank ${capturedCost.toFixed(2)} · Shipping ${capturedShipping.toFixed(2)} ·{" "}
+                <strong>
+                  Recommended ${recommendedPrice.toFixed(2)} at your {Math.round(marginPct * 100)}% margin
+                </strong>{" "}
+                <button
+                  type="button"
+                  className="pw-btn"
+                  onClick={() => {
+                    priceEditedRef.current = true;
+                    setDetailPrice(recommendedPrice.toFixed(2));
+                  }}
+                  data-tip="Set the selling price to the recommended price — blank plus shipping, with your margin on top."
+                >
+                  Use recommended
+                </button>
+                {Number(detailPrice) > 0
+                  ? ` · At your price, the margin after shipping is $${(Number(detailPrice) - capturedCost - capturedShipping).toFixed(2)} (${Math.max(0, Math.round(((Number(detailPrice) - capturedCost - capturedShipping) / Number(detailPrice)) * 100))}%)`
+                  : ""}
+              </p>
+            )}
+            {costLoaded && capturedCost != null && capturedShipping == null && (
+              <p className="pw-field-hint">
+                Supplier&apos;s captured cost from ${capturedCost.toFixed(2)}. Shipping has not been captured for this product yet — once it is, this step shows the recommended price with shipping included in the cost.
                 {Number(detailPrice) > 0
                   ? ` · margin $${(Number(detailPrice) - capturedCost).toFixed(2)} before shipping and fees`
                   : ""}
@@ -1446,11 +1496,15 @@ export default function PublishWizard() {
             {costLoaded && capturedCost == null && (
               <p className="pw-field-hint">No supplier cost has been captured for this product yet — costs are captured on a schedule, so the price above is yours to set; it is not checked against a cost.</p>
             )}
-            {capturedCost != null && Number(detailPrice) > 0 && Number(detailPrice) < capturedCost && (
-              <p className="pw-error" role="alert">
-                This price is below the supplier&apos;s captured cost (${capturedCost.toFixed(2)}) — you would lose money on every sale before shipping and fees. Raise the price, or continue knowingly.
-              </p>
-            )}
+            {capturedCost != null &&
+              Number(detailPrice) > 0 &&
+              Number(detailPrice) < capturedCost + (capturedShipping ?? 0) && (
+                <p className="pw-error" role="alert">
+                  {capturedShipping != null
+                    ? `This price is below the landed cost ($${(capturedCost + capturedShipping).toFixed(2)} = blank $${capturedCost.toFixed(2)} + shipping $${capturedShipping.toFixed(2)}) — you would lose money on every sale. Raise the price, or continue knowingly.`
+                    : `This price is below the supplier's captured cost ($${capturedCost.toFixed(2)}) — you would lose money on every sale before shipping and fees. Raise the price, or continue knowingly.`}
+                </p>
+              )}
           </div>
           <div className="pw-actions">
             <button
