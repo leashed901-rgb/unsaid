@@ -136,6 +136,29 @@ export function SignupForm({
                 minLength={8}
               />
             </div>
+            <div className="auth-field">
+              <label
+                style={{ display: "flex", gap: 9, alignItems: "flex-start", fontWeight: 400, fontSize: 13.5, lineHeight: 1.55, cursor: "pointer", color: "#171420" }}
+              >
+                <input
+                  type="checkbox"
+                  name="terms"
+                  required
+                  style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
+                />
+                <span>
+                  I agree to the{" "}
+                  <a href="/help/terms" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
+                    Terms
+                  </a>{" "}
+                  and{" "}
+                  <a href="/help/privacy" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </label>
+            </div>
             <button type="submit" className="auth-submit" disabled={pending}>
               {pending ? "Creating account…" : <>Create account <ArrowRight size={15} /></>}
             </button>

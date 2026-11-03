@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSupportSession } from "./support-session";
 
 /**
  * ContactPageForm — the form on /contact. His four channels are the
@@ -20,8 +22,17 @@ const TOPIC_OPTIONS = [
 ];
 
 export function ContactPageForm({ initialTopic }: { initialTopic?: string }) {
+  const session = useSupportSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (session.state === "in" && !prefilled.current) {
+      prefilled.current = true;
+      setName((v) => v || session.name);
+      setEmail(session.email);
+    }
+  }, [session]);
   const [topic, setTopic] = useState(
     TOPIC_OPTIONS.some((t) => t.value === initialTopic) ? initialTopic! : "orders",
   );
@@ -66,9 +77,10 @@ export function ContactPageForm({ initialTopic }: { initialTopic?: string }) {
         <strong>Thank you — your message is with us.</strong>
         {ticketRef !== "received" ? (
           <>
-            Your reference is {ticketRef}. A real person will reply to{" "}
-            {email || "your email"} — usually within one business day. Keep the reference
-            handy if you need to write again about the same thing.
+            Your reference is {ticketRef}. A real person will reply — usually within one
+            business day — and the whole conversation lives in your account, under Help
+            and care.{" "}
+            <Link href={`/account/help?ticket=${ticketRef}`}>Go to your conversation</Link>
           </>
         ) : (
           <>
@@ -76,6 +88,29 @@ export function ContactPageForm({ initialTopic }: { initialTopic?: string }) {
             business day.
           </>
         )}
+      </div>
+    );
+  }
+
+  if (session.state === "loading") {
+    return <p style={{ fontSize: 14, color: "#706b77" }}>Loading…</p>;
+  }
+
+  if (session.state === "out") {
+    return (
+      <div style={{ border: "1px solid #ddd6e0", background: "#faf9fc", borderRadius: 12, padding: "22px 24px", maxWidth: 620 }}>
+        <p style={{ fontWeight: 700, margin: "0 0 8px", color: "#202126" }}>Support is for customers.</p>
+        <p style={{ fontSize: 14, lineHeight: 1.8, color: "#706b77", margin: "0 0 14px" }}>
+          Sign in and write to us from Help and care in your account — your conversation stays there,
+          in one thread, instead of being scattered across emails. Just looking something up? The{" "}
+          <Link href="/help/faq" style={{ color: "#202126", fontWeight: 600 }}>FAQ</Link> answers the common questions.
+        </p>
+        <Link
+          href="/login?next=/account/help"
+          style={{ display: "inline-block", background: "#171420", color: "#fff", borderRadius: 10, padding: "10px 18px", fontSize: 14, fontWeight: 600, textDecoration: "none" }}
+        >
+          Sign in
+        </Link>
       </div>
     );
   }
@@ -99,13 +134,14 @@ export function ContactPageForm({ initialTopic }: { initialTopic?: string }) {
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
           </label>
           <label>
-            Email address
+            Email address — your account email
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               required
+              disabled
+              style={{ background: "#f7f5fb" }}
             />
           </label>
         </div>

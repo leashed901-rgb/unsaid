@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSupportSession } from "./support-session";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 /**
- * The storefront contact form (on /help/contact-us). Submits to
- * /api/support/contact, which creates a real Support Desk ticket;
- * the success state shows the ticket reference so the customer can
- * quote it. Styling uses the storefront's own form classes.
+ * The write-to-us form (portal Help and care, /help/contact-us,
+ * /contact). Submits to /api/support/contact, which creates a real
+ * Support Desk ticket for the SIGNED-IN customer; guests are shown
+ * a sign-in prompt instead — support is a customer surface, and the
+ * conversation lives in the customer's account (owner ruling,
+ * 2026-11-03). The success state shows the ticket reference and
+ * links straight to the conversation in the portal.
  */
 const inputStyle: React.CSSProperties = {
   width: "100%",
@@ -29,7 +34,15 @@ const labelStyle: React.CSSProperties = {
 };
 
 export function ContactForm() {
+  const session = useSupportSession();
   const [values, setValues] = useState({ name: "", email: "", subject: "", category: "general", body: "" });
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (session.state === "in" && !prefilled.current) {
+      prefilled.current = true;
+      setValues((v) => ({ ...v, name: v.name || session.name, email: session.email }));
+    }
+  }, [session]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sentRef, setSentRef] = useState<string | null>(null);
@@ -64,9 +77,35 @@ export function ContactForm() {
           <CheckCircle2 size={18} /> Message sent — thank you.
         </p>
         <p style={{ fontSize: 14, lineHeight: 1.8, color: "#706b77", margin: 0 }}>
-          Your reference is <strong style={{ color: "#202126" }}>{sentRef}</strong>. We reply to the email you gave us,
-          within one business day, usually faster. Keep the reference handy if you write again about the same thing.
+          Your reference is <strong style={{ color: "#202126" }}>{sentRef}</strong>. We reply within one business day,
+          usually faster — and the whole conversation lives in your account, under Help and care.{" "}
+          <Link href={`/account/help?ticket=${sentRef}`} style={{ color: "#202126", fontWeight: 600 }}>
+            Go to your conversation
+          </Link>
         </p>
+      </div>
+    );
+  }
+
+  if (session.state === "loading") {
+    return <p style={{ fontSize: 14, color: "#706b77" }}>Loading…</p>;
+  }
+
+  if (session.state === "out") {
+    return (
+      <div style={{ border: "1px solid #ddd6e0", background: "#faf9fc", borderRadius: 12, padding: "22px 24px", maxWidth: 620 }}>
+        <p style={{ fontWeight: 700, margin: "0 0 8px", color: "#202126" }}>Support is for customers.</p>
+        <p style={{ fontSize: 14, lineHeight: 1.8, color: "#706b77", margin: "0 0 14px" }}>
+          Sign in and write to us from Help and care in your account — your conversation stays there,
+          in one thread, instead of being scattered across emails. Just looking something up? The{" "}
+          <Link href="/help/faq" style={{ color: "#202126", fontWeight: 600 }}>FAQ</Link> answers the common questions.
+        </p>
+        <Link
+          href="/login?next=/account/help"
+          style={{ display: "inline-block", background: "#171420", color: "#fff", borderRadius: 10, padding: "10px 18px", fontSize: 14, fontWeight: 600, textDecoration: "none" }}
+        >
+          Sign in
+        </Link>
       </div>
     );
   }
@@ -79,8 +118,8 @@ export function ContactForm() {
           <input id="cf-name" style={inputStyle} value={values.name} onChange={set("name")} autoComplete="name" required />
         </div>
         <div>
-          <label style={labelStyle} htmlFor="cf-email">Email — we reply here</label>
-          <input id="cf-email" style={inputStyle} type="email" value={values.email} onChange={set("email")} autoComplete="email" required />
+          <label style={labelStyle} htmlFor="cf-email">Email — your account email</label>
+          <input id="cf-email" style={{ ...inputStyle, background: "#f7f5fb" }} type="email" value={values.email} autoComplete="email" required disabled />
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: 16 }}>

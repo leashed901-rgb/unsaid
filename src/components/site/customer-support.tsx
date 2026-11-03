@@ -1,11 +1,12 @@
 'use client';
 
-/* "Your conversations" — the signed-in customer's support home on
-   /help: their tickets (the desk's real support_tickets) with the
+/* "Your conversations" — the signed-in customer's support home,
+   mounted in their account under Help and care (/account/help):
+   their tickets (the desk's real support_tickets) with the
    conversation thread (SupportThread) open on the selected one.
-   Email links land here as /help?ticket=SUP-n. Signed-out visitors
-   never see this section — the help page stays the plain public
-   page it was. */
+   Email links land there as /account/help?ticket=SUP-n. Support
+   belongs in the portal (owner ruling, 2026-11-03) — customers
+   never leave their account to reach their thread. */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -63,9 +64,9 @@ export function CustomerSupport() {
           <span className="help-card-teaser">
             When you write to us, your conversation with the team lives here — every reply, in one thread.
           </span>
-          <Link href="/contact" className="help-card-more" style={{ marginTop: 8 }}>
-            Write to us
-          </Link>
+          <a href="#write-to-us" className="help-card-more" style={{ marginTop: 8 }}>
+            Write to us below
+          </a>
         </div>
       ) : (
         <>

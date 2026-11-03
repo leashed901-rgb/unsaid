@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, T, logEvent, nextTicketRef, stampSlaForNewTicket } from "@/lib/trust/support";
 import { notifyTicketReceived } from "@/lib/support/notify";
+import { getShopper } from "@/lib/customer-support";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,15 +16,26 @@ export const dynamic = "force-dynamic";
  * queue indistinguishable from a staff-created ticket. If the
  * email matches a CRM customer, the ticket links to them.
  *
- * No session required — shoppers write before they have accounts.
+ * Session required (owner ruling, 2026-11-03): support is a
+ * customer surface — guests read the FAQ, and writing to the team
+ * happens signed in, inside the account, where the conversation
+ * lives. The requester's name/email come from the account, so the
+ * ticket always links to the customer who wrote it.
  * Validation is deliberately plain: real fields, sane lengths.
  */
 const CATEGORIES = ["general", "orders", "shipping", "returns", "technical", "trust_safety", "billing"];
 
 export async function POST(req: NextRequest) {
+  const shopper = await getShopper();
+  if (!shopper) {
+    return NextResponse.json(
+      { error: "Please sign in to write to us — support conversations live in your account, under Help and care." },
+      { status: 401 },
+    );
+  }
   const body = await req.json().catch(() => null);
-  const name = String(body?.name ?? "").trim().slice(0, 120);
-  const email = String(body?.email ?? "").trim().slice(0, 200);
+  const name = (String(body?.name ?? "").trim() || shopper.name || shopper.email.split("@")[0]).slice(0, 120);
+  const email = shopper.email;
   const subject = String(body?.subject ?? "").trim().slice(0, 200);
   const message = String(body?.body ?? "").trim().slice(0, 5000);
   const category = CATEGORIES.includes(body?.category) ? body.category : "general";

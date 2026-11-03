@@ -18,7 +18,7 @@ export default function ContactUsPage() {
         <h1>How do I get in touch?</h1>
       </div>
       <div className="help-article-body">
-        <p>The fastest way is the form below — your message goes straight to our support team as a ticket, and you get a reference for it.</p>
+        <p>Support lives in your account: sign in and write to us from Help and care, and the whole conversation stays there in one thread.</p>
         <p>We reply within one business day, usually faster.</p>
         <ContactForm />
       </div>

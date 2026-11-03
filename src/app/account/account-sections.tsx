@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Bookmark, Share2 } from "lucide-react";
 import { OrderCard, Thumb, fmtDay, isDelivered } from "./order-card";
 import { PaymentMethodsCard } from "./payment-methods-card";
 import { AdvertisingCard } from "./advertising-card";
+import { CustomerSupport } from "@/components/site/customer-support";
+import { ContactForm } from "@/components/contact-form";
+import { faqEntries } from "@/lib/faq";
 
 // The account center sections, converted from Sunny's mockup
 // (UnSaid_customer_account__mockup___1.html) onto the real customer
@@ -799,51 +802,89 @@ export function PreferencesSection() {
 
 // -------------------------------------------------------------------- Help
 
-export function HelpSection() {
-  const [tickets, setTickets] = useState<any[] | null>(null);
-  useEffect(() => {
-    fetch("/api/customer/support/tickets", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { tickets: [] }))
-      .then((j) => setTickets(Array.isArray(j.tickets) ? j.tickets : []))
-      .catch(() => setTickets([]));
-  }, []);
-  const open = (tickets ?? []).filter((t) => t.status === "open" || t.status === "pending");
-  const latest = open[0] ?? (tickets ?? [])[0];
-  const label = (st: string) =>
-    ({ open: "Open", pending: "Waiting for you", resolved: "Resolved", closed: "Closed" })[st] ?? st;
-
+/** Search the help guides from inside the portal (owner ruling,
+    2026-11-03): customers find answers themselves by searching,
+    without leaving their account. Runs over the same FAQ entries
+    the public help page renders. */
+function HelpSearch() {
+  const [q, setQ] = useState("");
+  const query = q.trim().toLowerCase();
+  const results = useMemo(() => {
+    if (query.length < 2) return [];
+    return faqEntries
+      .filter((e) =>
+        [e.category, e.question, ...e.answer].join(" ").toLowerCase().includes(query),
+      )
+      .slice(0, 8);
+  }, [query]);
   return (
-    <section className="ua-blk">
-      <h2 className="ua-h2">Help and care</h2>
-      <p className="ua-sub">
-        When you write to us, the whole thread lives here and on the help page.
-      </p>
-      {tickets === null ? (
-        <p className="ua-mut">Loading your conversations…</p>
-      ) : latest ? (
-        <>
-          <p>
-            {open.length > 0 ? (
-              <>
-                You have <strong>{open.length} open conversation{open.length === 1 ? "" : "s"}</strong> with the team.{" "}
-              </>
-            ) : (
-              <>Your most recent conversation is {label(latest.status).toLowerCase()}. </>
-            )}
-            Latest: <strong>{latest.ticketRef}</strong> — {latest.subject} ({label(latest.status)}).
+    <div style={{ marginTop: 14 }}>
+      <input
+        className="ua-input"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search help — try 'tracking' or 'returns'"
+        aria-label="Search help"
+      />
+      {query.length >= 2 ? (
+        results.length ? (
+          <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
+            {results.map((e) => (
+              <details
+                key={e.question}
+                style={{ border: "1px solid #ddd6e8", borderRadius: 10, padding: "10px 14px", background: "#fff" }}
+              >
+                <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 14, color: "#171420" }}>
+                  {e.question}
+                  <span style={{ display: "block", fontWeight: 400, fontSize: 12, color: "#5c5670", marginTop: 2 }}>
+                    {e.category}
+                  </span>
+                </summary>
+                <div style={{ marginTop: 8, fontSize: 14, lineHeight: 1.7, color: "#3d3852" }}>
+                  {e.answer.map((para, i) => (
+                    <p key={i} style={{ margin: "0 0 8px" }}>{para}</p>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <p className="ua-mut" style={{ marginTop: 10 }}>
+            Nothing matches that — try different words, or write to us below and the team will help directly.
           </p>
-          <Link className="ua-btn ghost" href={`/help?ticket=${latest.ticketRef}`}>
-            View your conversation
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="ua-mut">No conversations yet.</p>
-          <Link className="ua-btn ghost" href="/help">
-            Go to Help and care
-          </Link>
-        </>
-      )}
-    </section>
+        )
+      ) : null}
+    </div>
+  );
+}
+
+export function HelpSection() {
+  return (
+    <>
+      <section className="ua-blk">
+        <h2 className="ua-h2">Help and care</h2>
+        <p className="ua-sub">
+          Search the help guides, write to us, and read every reply — all right here in your account.
+        </p>
+        <HelpSearch />
+      </section>
+
+      <section className="ua-blk">
+        <Suspense fallback={null}>
+          <CustomerSupport />
+        </Suspense>
+      </section>
+
+      <section className="ua-blk" id="write-to-us">
+        <h2 className="ua-h2">Write to us</h2>
+        <p className="ua-sub">
+          Your message opens a conversation with the team — the whole thread lives on this page.
+        </p>
+        <div style={{ marginTop: 12 }}>
+          <ContactForm />
+        </div>
+      </section>
+    </>
   );
 }

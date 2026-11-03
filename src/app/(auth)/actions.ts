@@ -67,6 +67,15 @@ export async function signUp(
     return { error: "Password must be at least 8 characters." };
   }
 
+  // Terms agreement (owner ask, 2026-11-03): creating an account
+  // requires agreeing to the Terms and Privacy Policy; the moment
+  // of agreement is recorded on the account (auth metadata) so
+  // there is a record of what was agreed to, and when.
+  if (!formData.get("terms")) {
+    return { error: "Please agree to the Terms and Privacy Policy to create your account." };
+  }
+  const termsAcceptedAt = new Date().toISOString();
+
   const displayName = name || email.split("@")[0];
 
   const supabase = await createAuthClient();
@@ -75,7 +84,14 @@ export async function signUp(
     password,
     options: {
       emailRedirectTo: `${process.env.NEXTAUTH_URL ?? ""}/auth/callback?next=${encodeURIComponent(dest)}`,
-      data: { display_name: displayName, audience },
+      data: {
+        display_name: displayName,
+        audience,
+        terms_accepted_at: termsAcceptedAt,
+        terms_version: "v1",
+        terms_url: "/help/terms",
+        privacy_url: "/help/privacy",
+      },
     },
   });
 
