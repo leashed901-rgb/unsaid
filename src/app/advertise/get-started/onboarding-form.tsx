@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Check, MailCheck } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check } from "lucide-react";
 import "./onboarding.css";
 
 const STEPS = [
@@ -64,8 +64,6 @@ const PAYMENT_METHODS = [
 ];
 
 type OnboardingData = {
-  email: string;
-  password: string;
   brandName: string;
   website: string;
   businessType: string;
@@ -85,8 +83,6 @@ type OnboardingData = {
 };
 
 const INITIAL_DATA: OnboardingData = {
-  email: "",
-  password: "",
   brandName: "",
   website: "",
   businessType: "direct",
@@ -118,7 +114,6 @@ export function OnboardingForm() {
   const [data, setData] = useState<OnboardingData>(INITIAL_DATA);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
 
   function update<K extends keyof OnboardingData>(key: K, value: OnboardingData[K]) {
     setData((d) => ({ ...d, [key]: value }));
@@ -127,8 +122,6 @@ export function OnboardingForm() {
 
   function validateStep(): string {
     if (step === 0) {
-      if (!data.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return "A valid work email is required.";
-      if (data.password.length < 8) return "Password must be at least 8 characters.";
       if (!data.brandName.trim()) return "Brand name is required.";
       if (!data.website.trim()) return "Brand website URL is required.";
     }
@@ -165,17 +158,18 @@ export function OnboardingForm() {
         body: JSON.stringify(data),
       });
       const result = await res.json();
+      if (res.status === 401) {
+        // No session: advertising runs on the customer account — send
+        // the visitor to the one login and back to this flow.
+        window.location.href = result.login || "/login?next=/advertise/get-started";
+        return;
+      }
       if (!res.ok) {
-        setError(result.error || "Could not create your account. Please try again.");
+        setError(result.error || "Could not save your brand profile. Please try again.");
         setSubmitting(false);
         return;
       }
-      if (result.requiresEmailConfirmation) {
-        setEmailSent(true);
-        setSubmitting(false);
-        return;
-      }
-      // Session set — redirect to the Ad Center
+      // Privilege active on this account — continue into the Ad Center.
       window.location.href = result.redirect || "/ads";
     } catch {
       setError("Network error — please try again.");
@@ -183,22 +177,6 @@ export function OnboardingForm() {
     }
   }
 
-  if (emailSent) {
-    return (
-      <>
-        <div className="auth-success">
-          <span style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
-            <MailCheck size={17} /> Check your inbox
-          </span>
-          We sent a confirmation link to <strong>{data.email}</strong>. Click it to activate your Ad Center account and continue into the Ad Center.
-        </div>
-        <div className="auth-alt">
-          Already confirmed?{" "}
-          <Link href="/login?next=/ads">Sign in</Link>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>
@@ -218,17 +196,9 @@ export function OnboardingForm() {
       {/* STEP 0: Brand Profile */}
       {step === 0 && (
         <div>
-          <h2 className="ob-step-title">Brand profile &amp; verification</h2>
-          <p className="ob-step-sub">Start with the essentials. We&apos;ll provision your Ad Center workspace from these details.</p>
+          <h2 className="ob-step-title">Brand profile</h2>
+          <p className="ob-step-sub">Advertising runs on the Unsaid account you&apos;re signed in with — no separate login. These details set up your brand in the Ad Center.</p>
 
-          <div className="auth-field">
-            <label htmlFor="ob-email">Work email</label>
-            <input id="ob-email" type="email" autoComplete="email" placeholder="you@brand.com" required value={data.email} onChange={(e) => update("email", e.target.value)} />
-          </div>
-          <div className="auth-field">
-            <label htmlFor="ob-password">Password</label>
-            <input id="ob-password" type="password" autoComplete="new-password" placeholder="At least 8 characters" required minLength={8} value={data.password} onChange={(e) => update("password", e.target.value)} />
-          </div>
           <div className="ob-row">
             <div className="auth-field">
               <label htmlFor="ob-brand">Brand name</label>
@@ -397,9 +367,8 @@ export function OnboardingForm() {
       {step === 5 && (
         <div>
           <h2 className="ob-step-title">Review &amp; submit</h2>
-          <p className="ob-step-sub">Here&apos;s everything we have. Submit to create your Ad Center account — your campaign enters 24h editorial review.</p>
+          <p className="ob-step-sub">Here&apos;s everything we have. Submit to activate advertising on your account — your campaign enters 24h editorial review.</p>
           <dl className="ob-summary">
-            <div className="ob-summary-row"><dt>Email</dt><dd>{data.email}</dd></div>
             <div className="ob-summary-row"><dt>Brand</dt><dd>{valOrEmpty(data.brandName) || <span className="ob-empty">—</span>}</dd></div>
             <div className="ob-summary-row"><dt>Website</dt><dd>{valOrEmpty(data.website) || <span className="ob-empty">—</span>}</dd></div>
             <div className="ob-summary-row"><dt>Business type</dt><dd>{BUSINESS_TYPES.find((b) => b.value === data.businessType)?.label}</dd></div>
@@ -427,14 +396,14 @@ export function OnboardingForm() {
           </button>
         ) : (
           <button type="button" className="auth-submit" onClick={submit} disabled={submitting} style={{ width: "auto", minWidth: 160 }}>
-            {submitting ? "Creating account…" : <>Submit &amp; launch <ArrowRight size={15} /></>}
+            {submitting ? "Activating…" : <>Submit &amp; launch <ArrowRight size={15} /></>}
           </button>
         )}
       </div>
 
       <div className="auth-alt">
-        Already have an Ad Center account?{" "}
-        <Link href="/login?next=/ads">Sign in</Link>
+        Advertising runs on your Unsaid account.{" "}
+        <Link href="/account#advertising">Manage it in your account</Link>
       </div>
     </>
   );

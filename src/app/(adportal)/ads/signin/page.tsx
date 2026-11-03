@@ -1,22 +1,15 @@
-"use client";
-
-import { Suspense } from "react";
-import SignInForm from "@/components/auth/SignInForm";
+import { redirect } from "next/navigation";
 
 /**
- * Ads portal sign-in / sign-up page (mounted at /ads/signin).
+ * /ads/signin — retired as a separate door (owner ruling, 2026-11-02).
  *
- * Portal-specific wiring:
- *   - redirectTo: /ads                (the ads dashboard)
- *   - callbackPath: /ads/auth/callback (Supabase OAuth return URL)
- *
- * Auth flow is identical to the other two portals — see
- * src/components/auth/SignInForm.tsx for the full flow doc.
+ * There is no advertiser login distinct from the customer login:
+ * advertisers sign in with the same account they shop with, and the
+ * advertiser privilege lives on that account (see /account →
+ * Advertising). This route stays so old links and bookmarks land
+ * somewhere sensible — it forwards to the one login, which returns
+ * the user to /ads afterwards.
  */
-export default function SignInPage() {
-  return (
-    <Suspense fallback={null}>
-      <SignInForm redirectTo="/ads" callbackPath="/ads/auth/callback" />
-    </Suspense>
-  );
+export default function AdsSignInPage() {
+  redirect("/login?next=/ads");
 }

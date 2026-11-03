@@ -3,23 +3,30 @@ import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
 import { pgQuery } from "@/lib/pg";
 import { getTenantId } from "@/lib/tenant";
+import { activateAdvertiser } from "@/lib/ads/advertiser";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // POST /api/advertise/onboard
-// Creates the Supabase auth account + saves the advertiser profile from
-// the 6-step onboarding flow. The session cookie is set on success so
-// the client can redirect straight into /ads.
+// Saves the advertiser brand profile from the 6-step onboarding flow
+// and activates the advertiser privilege ON THE SIGNED-IN CUSTOMER
+// ACCOUNT. There is no separate advertiser account or login (owner
+// ruling, 2026-11-02): the identity is the session's user, the
+// privilege is the ad_advertisers row + ads identity grant that
+// activateAdvertiser creates, and re-entry is the ordinary customer
+// sign-in. This route previously created a second Supabase auth
+// account from a fresh email + password — which stranded anyone who
+// already had a customer account and never granted the privilege the
+// Ad Center actually checks.
 //
-// Body: the full OnboardingData shape (email, password, brandName, website,
-// businessType, billingCountry, objectives[], contextualCategories[],
-// readerMindset, geography, brandSafetyExclusions, headline, storyHook,
-// destinationUrl, brandMessage, budgetTier, flightType, paymentMethod)
+// Body: the onboarding shape (brandName, website, businessType,
+// billingCountry, objectives[], contextualCategories[], readerMindset,
+// geography, brandSafetyExclusions, headline, storyHook,
+// destinationUrl, brandMessage, budgetTier, flightType, paymentMethod).
+// Legacy email/password fields in the body are ignored.
 
 type OnboardingPayload = {
-  email: string;
-  password: string;
   brandName: string;
   website: string;
   businessType: string;
@@ -39,6 +46,22 @@ type OnboardingPayload = {
 };
 
 export async function POST(req: NextRequest) {
+  // 1. Identity = the signed-in customer. No session, no onboarding —
+  //    the client sends the visitor to the one login and back.
+  const authClient = await createAuthClient();
+  const {
+    data: { user },
+  } = await authClient.auth.getUser();
+  if (!user) {
+    return NextResponse.json(
+      {
+        error: "Sign in with your Unsaid account first — advertising runs on the same account you shop with.",
+        login: "/login?next=/advertise/get-started",
+      },
+      { status: 401 },
+    );
+  }
+
   let body: OnboardingPayload;
   try {
     body = await req.json();
@@ -46,49 +69,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const email = String(body.email || "").trim();
-  const password = String(body.password || "");
-
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return NextResponse.json({ error: "A valid work email is required." }, { status: 400 });
-  }
-  if (password.length < 8) {
-    return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
-  }
   if (!String(body.brandName || "").trim()) {
     return NextResponse.json({ error: "Brand name is required." }, { status: 400 });
   }
+  const email = user.email || "";
 
-  // 1. Create the Supabase auth account via the auth client (sets session cookie)
-  const authClient = await createAuthClient();
-  const { data: authData, error: authError } = await authClient.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "https://unsaid-theta.vercel.app"}/auth/callback?next=${encodeURIComponent("/ads")}`,
-      data: {
-        brand_name: body.brandName,
-        business_type: body.businessType,
-        account_type: "advertiser",
-      },
-    },
-  });
-
-  if (authError) {
-    return NextResponse.json({ error: authError.message }, { status: 400 });
+  // 2. Activate the advertiser privilege on THIS account (get-or-create
+  //    the ad_advertisers row + the ads identity grant).
+  try {
+    await activateAdvertiser(user, String(body.brandName).trim());
+  } catch (err) {
+    console.error("[onboard] advertiser activation failed:", err instanceof Error ? err.message : String(err));
+    return NextResponse.json(
+      { error: "Advertiser activation is unavailable right now. Please try again." },
+      { status: 503 },
+    );
   }
 
-  const userId = authData.user?.id;
-  if (!userId) {
-    return NextResponse.json({ error: "Account creation failed — no user returned." }, { status: 500 });
-  }
-
-  // 2. Upsert the profiles row (display_name = brand name)
+  // 3. Upsert the profiles row (display_name = brand name)
   try {
     const sb = createServerClient();
     await sb.from("profiles").upsert(
       {
-        id: userId,
+        id: user.id,
         email,
         display_name: body.brandName,
       },
@@ -98,7 +101,7 @@ export async function POST(req: NextRequest) {
     console.error("[onboard] profiles upsert failed:", err instanceof Error ? err.message : String(err));
   }
 
-  // 3. Save the full advertiser onboarding profile (best-effort)
+  // 4. Save the full advertiser onboarding profile (best-effort)
   try {
     const tenantId = getTenantId();
     await pgQuery(
@@ -116,7 +119,7 @@ export async function POST(req: NextRequest) {
          budget_tier = EXCLUDED.budget_tier,
          updated_at = NOW()`,
       [
-        userId,
+        user.id,
         tenantId,
         email,
         body.brandName,
@@ -138,20 +141,10 @@ export async function POST(req: NextRequest) {
       ],
     );
   } catch (err) {
-    // The advertiser_profiles table may not exist yet — the account is still
-    // created and the user can enter the Ad Center. The profile data can be
-    // backfilled from auth metadata.
+    // The advertiser_profiles table may not exist yet — the privilege
+    // is still activated and the user can enter the Ad Center. The
+    // profile data can be backfilled later.
     console.error("[onboard] advertiser_profiles insert failed:", err instanceof Error ? err.message : String(err));
-  }
-
-  // 4. If email confirmation is enabled, the session won't be set yet.
-  //    Tell the client to show the "check your inbox" state.
-  if (!authData.session) {
-    return NextResponse.json({
-      ok: true,
-      requiresEmailConfirmation: true,
-      message: "We sent a confirmation link to your email. Click it to activate your Ad Center account.",
-    });
   }
 
   return NextResponse.json({ ok: true, redirect: "/ads" });

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { primaryCtaStyle } from "@/components/commerce/cta-style";
 import { PaymentMethodsCard } from "./payment-methods-card";
+import { AdvertisingCard } from "./advertising-card";
 
 const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
@@ -310,6 +311,10 @@ export function AccountClient() {
 
         <section id="payment-methods" tabIndex={-1} style={{ scrollMarginTop: 96 }}>
         <PaymentMethodsCard />
+        </section>
+
+        <section id="advertising" tabIndex={-1} style={{ scrollMarginTop: 96 }}>
+        <AdvertisingCard />
         </section>
       </div>
 

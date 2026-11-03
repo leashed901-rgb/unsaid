@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useMemo } from "react";
 import { TopBar } from "@/components/ads/top-bar";
 import { ContextualRightRail } from "@/components/ads/right-rail";
 import { RailConfigProvider } from "@/components/ads/rail-context";
@@ -131,6 +131,28 @@ const RIGHT_RAIL_ROUTES = [
 
 export default function AdsLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  /* Advertiser-privilege funnel (owner ruling, 2026-11-02): the Ad
+   * Center runs on the customer account's advertiser privilege. A
+   * signed-in customer WITHOUT the privilege who deep-links to any
+   * ads page is sent to /ads, where activation lives — instead of a
+   * maze of pages that recognize them but can't serve them. The
+   * dashboard itself, onboarding, and the sign-in redirect are
+   * exempt. Signed-out visitors are left to those pages' own states. */
+  useEffect(() => {
+    if (pathname === "/ads" || pathname.startsWith("/ads/onboarding") || pathname.startsWith("/ads/signin")) return;
+    let live = true;
+    fetch("/api/ads/account", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (live && data && !data.advertiser) router.replace("/ads");
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, [pathname, router]);
 
   /* Auto-expand the section which contains the current route */
   const expandedByDefault = useMemo(() => {
