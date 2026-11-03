@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Mail, MessageCircle } from "lucide-react";
 import { helpArticles } from "@/lib/catalog";
 import { faqEntries, faqCategories } from "@/lib/faq";
 import { brandFaq } from "@/lib/brand-pages";
+import { CustomerSupport } from "@/components/site/customer-support";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "FAQ & Help — UnSaid" };
@@ -37,6 +39,18 @@ export default function FaqPage() {
             message away — we reply within one business day.
           </p>
         </div>
+      </section>
+
+      {/* The signed-in customer's support home: their conversations with
+          the desk, opened on the ?ticket= ref when one arrives. Renders
+          nothing for signed-out visitors. (This component shipped with
+          the Support Desk build but was never mounted — the 2026-11-03
+          verification run found customers landing here with no way to
+          reach their thread.) */}
+      <section className="faq-section" style={{ paddingTop: 0, paddingBottom: 0 }}>
+        <Suspense fallback={null}>
+          <CustomerSupport />
+        </Suspense>
       </section>
 
       <section className="faq-section">
