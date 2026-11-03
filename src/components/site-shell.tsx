@@ -143,7 +143,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   ];
   const helpLinks: FooterLink[] = [
     { label: "Help Center", href: "/help" },
-    { label: "Ask Shoppy", href: "#shoppy", action: "shoppy" },
+    { label: "Contact us", href: "/contact" },
     { label: "FAQ", href: "/help/faq" },
     { label: "Shipping & returns", href: "/shipping-returns" },
     { label: "Track your order", href: "/track-order" },
@@ -312,7 +312,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="social-links">
               <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
               <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
-              <button type="button" onClick={() => setAssistantOpen(true)} aria-label="Ask Shoppy" style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", display: "inline-flex", padding: 0 }}><Mail size={17} /></button>
+              <Link href="/help/contact-us" aria-label="Email"><Mail size={17} /></Link>
             </div>
           </div>
           <FooterColumn title="Explore" links={exploreLinks} />
