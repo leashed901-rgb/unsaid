@@ -151,3 +151,27 @@ export async function verifiedPurchase(
     .in("id", variantIds);
   return (variants || []).some((v: any) => v.product_id === target.id);
 }
+
+/** Names follow the profile: when a customer sets (or changes) their
+ *  display name, their posts show the new name — nobody stays stuck
+ *  with the placeholder from before they set one. The stamped
+ *  author_display_name remains the fallback (e.g. deleted accounts).
+ *  Mutates the rows' author_display_name in place. */
+export async function applyLiveDisplayNames(
+  supabase: any,
+  rows: Record<string, any>[],
+): Promise<void> {
+  const ids = [...new Set(rows.map((r) => r.customer_id).filter(Boolean))];
+  if (!ids.length) return;
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .in("id", ids as string[]);
+  const names = new Map(
+    ((data ?? []) as any[]).map((p) => [String(p.id), p.display_name]),
+  );
+  for (const r of rows) {
+    const live = r.customer_id ? names.get(String(r.customer_id)) : null;
+    if (live) r.author_display_name = live;
+  }
+}

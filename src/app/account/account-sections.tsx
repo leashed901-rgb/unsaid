@@ -388,6 +388,12 @@ export function PostsSection() {
 
 export function NotificationsSection() {
   const [notes, setNotes] = useState<any[] | null>(null);
+  const [prefs, setPrefs] = useState<any | null>(null);
+  const [mobile, setMobile] = useState("");
+  const [consent, setConsent] = useState<any | null>(null);
+  const [smsOk, setSmsOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -395,6 +401,14 @@ export function NotificationsSection() {
       setNotes(j.notifications ?? []);
     } catch {
       setNotes([]);
+    }
+    try {
+      const j = await jfetch("/api/customers/me/notification-preferences");
+      setPrefs(j.prefs ?? null);
+      setMobile(j.mobile ?? "");
+      setConsent(j.smsConsent ?? null);
+    } catch {
+      setPrefs(null);
     }
   }, []);
 
@@ -411,10 +425,167 @@ export function NotificationsSection() {
     await load();
   }
 
+  const anySms = Boolean(
+    prefs && (prefs.orderUpdates?.sms || prefs.replies?.sms || prefs.offers?.sms)
+  );
+  const smsAuthorized = Boolean(consent && consent.number && consent.number === mobile);
+
+  async function savePrefs(next?: any, opts?: { unsubscribeAll?: boolean }) {
+    setBusy(true);
+    try {
+      const j = await jfetch("/api/customers/me/notification-preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          opts?.unsubscribeAll
+            ? { unsubscribeAll: true }
+            : { prefs: next ?? prefs, mobile, smsConsent: smsOk || smsAuthorized }
+        ),
+      });
+      setPrefs(j.prefs);
+      setMobile(j.mobile ?? mobile);
+      setConsent(j.smsConsent ?? null);
+      setSmsOk(false);
+      setToast(
+        opts?.unsubscribeAll
+          ? "All optional messages are off."
+          : "Your choices are saved."
+      );
+    } catch (e: any) {
+      setToast(e?.message || "Those choices couldn't be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggle(type: string, channel: "email" | "sms") {
+    setPrefs((p: any) => ({
+      ...p,
+      [type]: { ...p[type], [channel]: !p[type][channel] },
+    }));
+  }
+
+  const types: { key: string; title: string; blurb: string }[] = [
+    {
+      key: "orderUpdates",
+      title: "Order updates",
+      blurb: "When your order is made, ships, and arrives.",
+    },
+    {
+      key: "replies",
+      title: "Answers & replies",
+      blurb: "When someone answers your question or replies to your review.",
+    },
+    {
+      key: "offers",
+      title: "New pieces & offers",
+      blurb: "New designs, collections, and sales.",
+    },
+  ];
+
   return (
     <section className="ua-blk">
-      <div className="ua-row" style={{ justifyContent: "space-between" }}>
-        <h2 className="ua-h2">Notifications</h2>
+      <h2 className="ua-h2">Notifications</h2>
+
+      <h3 style={{ margin: "20px 0 4px" }}>What you&rsquo;re willing to receive</h3>
+      <p className="ua-sub">
+        Pick the types of messages you want, and how they reach you. Turn
+        anything off at any time — every choice takes effect right away.
+      </p>
+
+      {prefs === null ? (
+        <p className="ua-mut">Loading your choices…</p>
+      ) : (
+        <>
+          <div className="ua-list" style={{ marginTop: 10 }}>
+            {types.map((t) => (
+              <div key={t.key} style={{ alignItems: "flex-start" }}>
+                <div style={{ flex: 1 }}>
+                  <b>{t.title}</b>
+                  <div className="ua-mut">{t.blurb}</div>
+                </div>
+                <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13 }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(prefs[t.key]?.email)}
+                    onChange={() => toggle(t.key, "email")}
+                  />
+                  Email
+                </label>
+                <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13 }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(prefs[t.key]?.sms)}
+                    onChange={() => toggle(t.key, "sms")}
+                  />
+                  Text
+                </label>
+              </div>
+            ))}
+          </div>
+
+          {anySms && (
+            <div style={{ marginTop: 14, border: "1px solid var(--ua-line)", borderRadius: 14, padding: 14 }}>
+              <div className="ua-f">
+                <label htmlFor="ua-notif-mobile">Mobile number for texts</label>
+                <input
+                  id="ua-notif-mobile"
+                  className="ua-input"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="(555) 123-4567"
+                  autoComplete="tel"
+                />
+              </div>
+              {smsAuthorized ? (
+                <p className="ua-mut" style={{ fontSize: 12.5 }}>
+                  You authorized texts to {consent.number}
+                  {consent.at
+                    ? ` on ${new Date(consent.at).toLocaleDateString("en-US")}`
+                    : ""}
+                  . Turn a Text toggle off to stop that type.
+                </p>
+              ) : (
+                <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13, marginTop: 10 }}>
+                  <input
+                    type="checkbox"
+                    checked={smsOk}
+                    onChange={(e) => setSmsOk(e.target.checked)}
+                    style={{ marginTop: 2 }}
+                  />
+                  <span>
+                    Yes — UnSaid Memories may text me at this number about
+                    the types I&rsquo;ve turned on. Message &amp; data rates
+                    may apply. Reply STOP to any text to end it.
+                  </span>
+                </label>
+              )}
+            </div>
+          )}
+
+          <p className="ua-mut" style={{ fontSize: 12.5, marginTop: 12 }}>
+            Account and security messages — password resets, sign-in
+            alerts — always send. They aren&rsquo;t optional and never
+            carry marketing.
+          </p>
+
+          <div className="ua-row" style={{ marginTop: 12 }}>
+            <button className="ua-btn" onClick={() => savePrefs()} disabled={busy}>
+              Save my choices
+            </button>
+            <button
+              className="ua-btn ghost"
+              onClick={() => savePrefs(undefined, { unsubscribeAll: true })}
+              disabled={busy}
+            >
+              Turn off all optional messages
+            </button>
+          </div>
+        </>
+      )}
+
+      <div className="ua-row" style={{ justifyContent: "space-between", marginTop: 30 }}>
+        <h3 style={{ margin: 0 }}>Your notifications</h3>
         <button className="ua-btn ghost sm" onClick={markAllRead}>
           Mark all read
         </button>
@@ -436,10 +607,11 @@ export function NotificationsSection() {
         </div>
       ) : (
         <p className="ua-mut" style={{ marginTop: 14 }}>
-          Nothing here yet. When an order ships or a post is reviewed,
-          it shows up here.
+          Nothing here yet. When an order ships or someone answers your
+          question, it shows up here.
         </p>
       )}
+      <Toast msg={toast} />
     </section>
   );
 }

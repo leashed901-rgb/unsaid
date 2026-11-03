@@ -55,7 +55,7 @@ import {
   type SupplierVariant,
 } from "@/lib/supabase";
 import { getCachedRecommendations, getPdpPicks } from "@/lib/catalog-cache";
-import { hasUgcCatalogColumn } from "@/lib/ugc";
+import { hasUgcCatalogColumn, applyLiveDisplayNames } from "@/lib/ugc";
 import { fetchListingOverride } from "@/lib/catalog-overrides";
 import {
   ProductDetail,
@@ -445,7 +445,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     // product omits the aggregateRating block.
     (async (): Promise<Record<string, unknown>[]> => {
       try {
-        const cols = "id, author_display_name, rating, title, body, is_verified_purchase, created_at";
+        const cols = "id, customer_id, author_display_name, rating, title, body, is_verified_purchase, created_at";
         const { data } = await withCeiling(
           supabase
             .from("ugc_posts")
@@ -473,6 +473,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
               .slice(0, 8);
           }
         }
+        await applyLiveDisplayNames(supabase, rows);
         return rows;
       } catch (err) {
         console.error("[pdp] reviews leg failed:", err instanceof Error ? err.message : err);
@@ -485,7 +486,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     // linkage as the reviews leg.
     (async (): Promise<Record<string, unknown>[]> => {
       try {
-        const cols = "id, author_display_name, body, created_at";
+        const cols = "id, customer_id, author_display_name, body, created_at";
         const base = () =>
           supabase
             .from("ugc_comments")
@@ -508,10 +509,12 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
         if (!questions.length) return [];
         const { data: ans } = await supabase
           .from("ugc_comments")
-          .select("id, parent_id, author_display_name, author_role, body, created_at")
+          .select("id, parent_id, customer_id, author_display_name, author_role, body, created_at")
           .in("parent_id", questions.map((q) => String(q.id)))
           .eq("status", "published")
           .order("created_at", { ascending: true });
+        await applyLiveDisplayNames(supabase, questions);
+        await applyLiveDisplayNames(supabase, (ans ?? []) as Record<string, any>[]);
         const byParent = new Map<string, Record<string, unknown>[]>();
         for (const a of (ans ?? []) as Record<string, unknown>[]) {
           const key = String(a.parent_id);
