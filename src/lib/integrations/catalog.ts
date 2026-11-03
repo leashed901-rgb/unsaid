@@ -65,6 +65,18 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "google-signin",
+    name: "Google Sign-In",
+    category: "Accounts",
+    blurb: "Lets customers sign in with their Google account — one tap instead of a password. The sign-in runs on this store's own pages and lands the customer in their account.",
+    dashboardUrl: "https://console.cloud.google.com/apis/credentials",
+    dashboardLabel: "Open Google Cloud Console",
+    fields: [
+      { keyName: "GOOGLE_CLIENT_ID", label: "Client ID", secret: false, placeholder: "…apps.googleusercontent.com", help: "In Google Cloud Console: APIs & Services → Credentials → your OAuth 2.0 Client ID (Web application). On that same client, add the Authorized redirect URI https://unsaidmemories.com/api/auth/google/callback and the Authorized JavaScript origin https://unsaidmemories.com." },
+      { keyName: "GOOGLE_CLIENT_SECRET", label: "Client secret", secret: true, placeholder: "GOCSPX-…", help: "Shown next to the Client ID in Google Cloud Console. The store uses it only on the server, to complete a sign-in Google has already approved." },
+    ],
+  },
+  {
     id: "ga4",
     name: "Google Analytics (GA4)",
     category: "Analytics",

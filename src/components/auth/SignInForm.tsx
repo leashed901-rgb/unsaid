@@ -110,7 +110,13 @@ export default function SignInForm({
   async function oauth(provider: "google" | "apple") {
     setError(null);
     setInfo(null);
-    void provider;
+    if (provider === "google") {
+      // First-party Next.js OAuth (the AAPawZ pattern): the button goes
+      // to our own initiator route; the callback lands the user in
+      // Supabase with a normal session. No Supabase OAuth provider.
+      window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}`;
+      return;
+    }
     if (!supabase) { finish(); return; }
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
