@@ -44,7 +44,7 @@ const C = {
   muted: "#78716c", // stone-500 — labels, fine print
   faint: "#a8a29e", // stone-400
   surface: "#ffffff",
-  outer: "#f5f5f4", // stone-100 — email background
+  outer: "#ffffff", // white — email background
   soft: "#fafaf9", // stone-50 — footer/cards
   border: "#e7e5e4", // stone-200
   hairline: "#f0eeed",
@@ -59,7 +59,8 @@ const C = {
   brickSoft: "#fef2f2", // red-50
 }
 
-const SANS = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
+const SANS = `'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
+const SERIF = `Georgia,'Times New Roman',serif`
 const MONO = `'Courier New',Courier,monospace`
 
 // ---- Escaping ---------------------------------------------------------------
@@ -83,12 +84,12 @@ export function eyebrow(text: string, tone: "gold" | "brick" | "sage" = "gold"):
 
 /** Bold sans display heading. */
 export function h1(text: string): string {
-  return `<h1 class="em-h1" style="margin:0 0 12px;font-family:${SANS};font-size:26px;line-height:1.25;font-weight:800;color:${C.ink}">${text}</h1>`
+  return `<h1 class="em-h1" style="margin:0 0 12px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:400;letter-spacing:-0.02em;color:${C.ink}">${text}</h1>`
 }
 
 /** Bold sans sub-heading. */
 export function h2(text: string): string {
-  return `<h2 style="margin:24px 0 8px;font-family:${SANS};font-size:18px;line-height:1.35;font-weight:700;color:${C.ink}">${text}</h2>`
+  return `<h2 style="margin:24px 0 8px;font-family:${SERIF};font-size:20px;line-height:1.3;font-weight:400;color:${C.ink}">${text}</h2>`
 }
 
 /** Body paragraph. Pass already-escaped/HTML fragments when needed. */
@@ -101,7 +102,7 @@ export function p(text: string, opts: { muted?: boolean; small?: boolean; center
 
 /** Friendly sub-heading line (replaces the old gold italic flourish). */
 export function taglineFlourish(): string {
-  return `<p style="margin:0 0 16px;font-family:${SANS};font-size:14px;font-weight:600;color:${C.muted}">${esc(BRAND.tagline)}</p>`
+  return `<p style="margin:0 0 16px;font-family:${SERIF};font-size:15px;font-weight:400;color:${C.muted}">${esc(BRAND.tagline)}</p>`
 }
 
 /** Simple hairline divider. */
@@ -272,9 +273,6 @@ export function frame(opts: FrameOpts): string {
       <a href="${BRAND.shopUrl}" style="color:${C.body};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.learnUrl}" style="color:${C.body};text-decoration:none;">OUR WORLD</a><span style="color:${C.faint};padding:0 10px;">·</span><a href="${BRAND.helpUrl}" style="color:${C.body};text-decoration:none;">CONTACT</a>
     </td></tr>
   </table>`
-  const subMark = opts.academy
-    ? `<div style="font-family:${SANS};font-size:10px;font-weight:800;letter-spacing:0.28em;color:${C.primary};margin-top:6px;">THE LEASHED LEARNING CENTER</div>`
-    : ``
   const reason =
     opts.reason ||
     `You're receiving this email because you have an UnSaid Memories account or placed an order with us.`
@@ -289,7 +287,7 @@ export function frame(opts: FrameOpts): string {
 <meta name="x-apple-disable-message-reformatting"/>
 <meta name="color-scheme" content="light only"/>
 <meta name="supported-color-schemes" content="light only"/>
-<title>UnSaid Memories</title>
+<title>unsaid</title>
 <style>
   body{margin:0;padding:0;width:100%!important;min-width:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
   table{border-collapse:collapse;}
@@ -310,12 +308,11 @@ ${preheader}
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="${C.outer}">
   <tr>
     <td align="center" style="padding:24px 10px 32px;">
-      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" class="em-container" style="width:600px;max-width:600px;background:${C.surface};border:1px solid ${C.border};border-radius:16px;overflow:hidden;">
+      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" class="em-container" style="width:600px;max-width:600px;background:${C.surface};">
         <!-- Header -->
         <tr>
           <td bgcolor="${C.surface}" align="center" style="padding:28px 20px 0;">
-            <img src="${BRAND.logoImg}" width="170" alt="UnSaid Memories" style="display:block;margin:0 auto;"/>
-            ${subMark}
+            <img src="${BRAND.logoImg}" width="170" alt="unsaid" style="display:block;margin:0 auto;"/>
           </td>
         </tr>
         ${nav ? `<tr><td>${nav}</td></tr>` : ""}
@@ -327,16 +324,15 @@ ${preheader}
         </tr>
         <!-- Footer -->
         <tr>
-          <td bgcolor="${C.soft}" align="center" style="padding:28px 24px 24px;border-top:1px solid ${C.border};">
-            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="120" alt="UnSaid Memories" style="display:block;margin:0 auto 8px;border:0;"/></a>
-            <div style="font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.18em;color:${C.ink};">UNSAID MEMORIES</div>
+          <td bgcolor="${C.surface}" align="center" style="padding:28px 24px 24px;border-top:1px solid ${C.border};">
+            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="120" alt="unsaid" style="display:block;margin:0 auto 8px;border:0;"/></a>
             <div style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.8;color:${C.muted};">
-              ${esc(BRAND.legalName)}<br/>
+              unsaid<br/>
               <a href="mailto:${BRAND.email}" style="color:${C.muted};text-decoration:none;">${BRAND.email}</a><br/>
               <a href="${BRAND.url}" style="color:${C.muted};text-decoration:none;">unsaidmemories.com</a>
             </div>
             <div style="margin:12px 0 0;font-family:${SANS};font-size:11px;letter-spacing:0.06em;">
-              <a href="${BRAND.shopUrl}" style="color:${C.primary};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.loginUrl}" style="color:${C.primary};text-decoration:none;">LOGIN</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.bookUrl}" style="color:${C.primary};text-decoration:none;">BOOK</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.helpUrl}" style="color:${C.primary};text-decoration:none;">CONTACT</a>
+              <a href="${BRAND.shopUrl}" style="color:${C.primary};text-decoration:none;">SHOP</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.loginUrl}" style="color:${C.primary};text-decoration:none;">LOGIN</a><span style="color:${C.faint};padding:0 8px;">·</span><a href="${BRAND.helpUrl}" style="color:${C.primary};text-decoration:none;">CONTACT</a>
             </div>
             <div style="margin:14px 0 0;border-top:1px solid ${C.border};padding-top:14px;font-family:${SANS};font-size:10px;line-height:1.7;color:${C.faint};">
               ${esc(reason)}<br/>${esc(BRAND.legalName)} · <a href="${BRAND.url}" style="color:${C.faint};text-decoration:none;">unsaidmemories.com</a>
