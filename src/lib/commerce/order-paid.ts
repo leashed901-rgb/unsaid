@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendOrderConfirmationEmail } from "@/lib/commerce/order-email";
+import { sendOrderPlacedAlert } from "@/lib/email";
 import { resolveLineSupplier } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
 import { ensureErpTwin } from "@/lib/orders/twin";
@@ -213,6 +214,91 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
     console.error("[stripe webhook] confirmation email not sent:", confirmation.reason);
   }
 
+  // The operator alert: the store's orders inbox hears about every
+  // paid order, with the product pictures. Same discipline as the
+  // confirmation — failure-isolated, exactly once per order (this
+  // block sits on the main path only). Destination is the settings-
+  // driven alert inbox (alert_email; orders@unsaidmemories.com).
+  let operatorAlertSent = false;
+  try {
+    const { data: itemRows } = await sb
+      .from("order_items")
+      .select("id, quantity, unit_price, supplier_catalog_variant_id, product_variants ( products ( name ) )")
+      .eq("order_id", orderId);
+    const catalogByVariant = new Map<string, { name: string; imageUrl?: string }>();
+    const catalogVariantIds = [
+      ...new Set((itemRows || []).map((it: any) => it.supplier_catalog_variant_id).filter(Boolean)),
+    ] as string[];
+    if (catalogVariantIds.length) {
+      const { data: variants } = await sb
+        .from("supplier_catalog_variants")
+        .select("id, name, supplier_catalog_product_id")
+        .in("id", catalogVariantIds);
+      const productIds = [
+        ...new Set((variants || []).map((v: any) => v.supplier_catalog_product_id).filter(Boolean)),
+      ] as string[];
+      const productById = new Map<string, any>();
+      if (productIds.length) {
+        const { data: prods } = await sb
+          .from("supplier_catalog_products")
+          .select("id, name, image_url, images")
+          .in("id", productIds);
+        for (const p of prods || []) productById.set((p as any).id, p);
+      }
+      for (const v of variants || []) {
+        const p = (v as any).supplier_catalog_product_id
+          ? productById.get((v as any).supplier_catalog_product_id)
+          : null;
+        const images = Array.isArray(p?.images) ? p.images : [];
+        catalogByVariant.set((v as any).id, {
+          name: p?.name || (v as any).name || "Item",
+          imageUrl:
+            p?.image_url || images.find((x: any) => typeof x === "string") || undefined,
+        });
+      }
+    }
+    let itemsTotal = 0;
+    const alertItems = (itemRows || []).map((it: any) => {
+      const qty = Number(it.quantity || 1);
+      const line = Number(it.unit_price || 0) * qty;
+      itemsTotal += line;
+      const catalog = it.supplier_catalog_variant_id
+        ? catalogByVariant.get(it.supplier_catalog_variant_id)
+        : null;
+      return {
+        name: catalog?.name || it.product_variants?.products?.name || "Item",
+        qty,
+        price: `$${line.toFixed(2)}`,
+        imageUrl: catalog?.imageUrl,
+      };
+    });
+    const addr = ((order as any).shipping_address || {}) as Record<string, any>;
+    const shipTo =
+      [addr.address_line1 || addr.line1, addr.city, addr.state, addr.postal_code || addr.zip]
+        .filter(Boolean)
+        .join(", ") || undefined;
+    const shippingCost = Number((order as any).shipping_cost || 0);
+    const alert = await sendOrderPlacedAlert({
+      customerId: (order as any).customer_id || undefined,
+      customerName: [addr.first_name, addr.last_name].filter(Boolean).join(" ") || "Customer",
+      email: addr.email || null,
+      phone: addr.phone || null,
+      orderNumber: twin?.orderNumber ?? orderId,
+      orderId,
+      items: alertItems,
+      subtotal: `$${itemsTotal.toFixed(2)}`,
+      shipping: shippingCost > 0 ? `$${shippingCost.toFixed(2)}` : undefined,
+      total: `$${Number((order as any).total || 0).toFixed(2)}`,
+      shipTo,
+    });
+    operatorAlertSent = !!(alert as any)?.ok;
+    if (!operatorAlertSent) {
+      console.error("[stripe webhook] operator alert not sent:", (alert as any)?.error);
+    }
+  } catch (e) {
+    console.error("[stripe webhook] operator alert failed:", e);
+  }
+
   return NextResponse.json({
     received: true,
     order_id: orderId,
@@ -225,5 +311,6 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
     journal_entry: journalEntry,
     confirmation_email: confirmation.sent ? confirmation.id : null,
     confirmation_email_error: confirmation.sent ? undefined : confirmation.reason,
+    operator_alert: operatorAlertSent,
   });
 }

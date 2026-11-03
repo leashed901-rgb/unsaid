@@ -117,7 +117,7 @@ const DEFAULT_FROM = "UnSaid Memories <notifications@confirmation.unsaidmemories
 // Analytics screen without a deploy; the master toggle `alerts_enabled`
 // (default on) silences every salon alert at once. Customer-facing
 // recipients are NEVER routed through this helper — only the salon copies.
-const DEFAULT_SALON_ALERT_TO = "booking@unsaidmemories.com"
+const DEFAULT_SALON_ALERT_TO = "orders@unsaidmemories.com"
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 type SalonAlertSettings = { email: string; enabled: boolean }
@@ -415,7 +415,7 @@ export async function sendCustomerWelcome(customer: { id: string; firstName: str
 export async function sendOrderPlacedAlert(o: {
   customerId?: string; customerName: string; email?: string | null; phone?: string | null
   orderNumber: string
-  items: { name: string; qty: string | number; price: string }[]
+  items: { name: string; qty: string | number; price: string; imageUrl?: string }[]
   subtotal?: string; shipping?: string; tax?: string; total?: string; shipTo?: string
   orderId?: string
 }) {

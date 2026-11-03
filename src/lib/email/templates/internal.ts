@@ -164,7 +164,7 @@ export interface OrderNotifyData {
   email?: string
   phone?: string
   orderNumber: string
-  items: { name: string; qty: string | number; price: string }[]
+  items: { name: string; qty: string | number; price: string; imageUrl?: string }[]
   subtotal?: string
   shipping?: string
   tax?: string

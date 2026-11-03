@@ -188,11 +188,14 @@ export function steps(items: { title: string; body?: string }[]): string {
 }
 
 /** Line items table for order confirmations. */
-export function lineItems(items: { name: string; qty: string | number; price: string }[], totals: { label: string; value: string; strong?: boolean }[]): string {
+export function lineItems(items: { name: string; qty: string | number; price: string; imageUrl?: string }[], totals: { label: string; value: string; strong?: boolean }[]): string {
+  const hasImages = items.some((it) => it.imageUrl)
+  const cols = hasImages ? 4 : 3
   const rows = items
     .map(
       (it) => `<tr>
-      <td style="padding:12px 22px;font-family:${SANS};font-size:14px;color:${C.ink};border-bottom:1px solid ${C.hairline};">${it.name}</td>
+      ${hasImages ? `<td width="74" style="padding:12px 0 12px 22px;border-bottom:1px solid ${C.hairline};">${it.imageUrl ? `<img src="${esc(it.imageUrl)}" width="52" height="52" alt="" style="display:block;border-radius:8px;object-fit:cover;"/>` : ``}</td>` : ``}
+      <td style="padding:12px 22px;font-family:${SANS};font-size:14px;color:${C.ink};border-bottom:1px solid ${C.hairline};">${esc(it.name)}</td>
       <td align="center" width="70" style="padding:12px 8px;font-family:${SANS};font-size:13px;color:${C.muted};border-bottom:1px solid ${C.hairline};">×&nbsp;${esc(String(it.qty))}</td>
       <td align="right" width="110" style="padding:12px 22px;font-family:${SANS};font-size:14px;font-weight:600;color:${C.ink};border-bottom:1px solid ${C.hairline};">${it.price}</td>
     </tr>`
@@ -201,15 +204,15 @@ export function lineItems(items: { name: string; qty: string | number; price: st
   const totalsRows = totals
     .map(
       (t) => `<tr>
-      <td colspan="2" style="padding:${t.strong ? "14px" : "8px"} 22px 4px;font-family:${SANS};font-size:${t.strong ? "13px" : "12px"};font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${t.strong ? C.ink : C.muted};text-align:right;">${esc(t.label)}</td>
+      <td colspan="${hasImages ? 3 : 2}" style="padding:${t.strong ? "14px" : "8px"} 22px 4px;font-family:${SANS};font-size:${t.strong ? "13px" : "12px"};font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${t.strong ? C.ink : C.muted};text-align:right;">${esc(t.label)}</td>
       <td align="right" style="padding:${t.strong ? "14px" : "8px"} 22px 4px;font-family:${SANS};font-size:${t.strong ? "22px" : "13px"};font-weight:${t.strong ? "800" : "600"};color:${C.ink};">${t.value}</td>
     </tr>`
     )
     .join("")
   return `<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C.surface};border:1px solid ${C.border};border-radius:12px;">
-    <tr><td colspan="3" style="padding:18px 22px 8px;font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${C.primary};">Your items</td></tr>
+    <tr><td colspan="${cols}" style="padding:18px 22px 8px;font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${C.primary};">Your items</td></tr>
     ${rows}${totalsRows}
-    <tr><td colspan="3" style="padding:8px 22px 18px;"></td></tr>
+    <tr><td colspan="${cols}" style="padding:8px 22px 18px;"></td></tr>
   </table>`
 }
 
