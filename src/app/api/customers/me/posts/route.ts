@@ -249,6 +249,20 @@ export async function POST(req: NextRequest) {
         productId = nativeRow ? catalogId : null;
       }
     }
+    // The ugc_posts_product_fk is COMPOSITE (product_id, tenant_id) →
+    // products(id, tenant_id): keep product_id only when the pair
+    // actually matches under this tenant, or the insert would 500 a
+    // legitimate review. All native products carry the platform
+    // tenant today; this keeps the route correct if that ever splits.
+    if (productId) {
+      const { data: pair } = await supabase
+        .from("products")
+        .select("id")
+        .eq("id", productId)
+        .eq("tenant_id", PLATFORM_TENANT_ID)
+        .maybeSingle();
+      if (!pair) productId = null;
+    }
 
     const { data: profile } = await supabase
       .from("profiles")
