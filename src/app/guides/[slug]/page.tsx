@@ -39,7 +39,9 @@ export async function generateMetadata({
   }
 }
 
-export const dynamicParams = false;
+// Allow on-demand rendering for any slug not pre-rendered at build time
+// (4,955 pages is a lot — some may not finish during the build window).
+export const dynamicParams = true;
 
 // Scope the guide's CSS: prefix every selector with .city-guide-content
 // so it can't conflict with the site's CSS. :root variables become
