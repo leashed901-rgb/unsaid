@@ -37,7 +37,27 @@ export type ResolvedLine = CommerceLineRef & {
   technique: string | null;
   lead_time_days: number | null;
   unit_cost_snapshot: number | null;
+  /** Catalog product family (Drinkware / Headwear / Posters / Apparel) —
+   *  picks the right shipping rate card for the line. */
+  family: string | null;
+  /** Printify pair identity when the fulfillment variant carries it —
+   *  selects that pair's exact harvested shipping card. */
+  printify_blueprint_id: string | null;
+  printify_provider_id: string | null;
+  /** The fulfillment catalog variant's external id at the supplier
+   *  (Printify's live shipping endpoint addresses variants by it). */
+  fulfillment_variant_external_id: string | null;
 };
+
+/** Product family from a catalog product name — shipping cards are
+ *  written per family, so the quote engine matches on this. */
+export function familyFromName(name: string | null | undefined): string {
+  const n = (name ?? "").toLowerCase();
+  if (/mug|cup|tumbler|bottle|drinkware|glass/.test(n)) return "Drinkware";
+  if (/hat|cap|beanie|headwear|visor/.test(n)) return "Headwear";
+  if (/poster|print|canvas|wall art|art print/.test(n)) return "Posters";
+  return "Apparel";
+}
 
 export type SupplierGroup = {
   supplier_id: string;
@@ -70,6 +90,36 @@ async function supplierName(
   return name;
 }
 
+/** Read a catalog variant's shipping identity: its print-spec pair
+ *  (Printify blueprint/provider when present) and its product family. */
+async function catalogVariantShipInfo(
+  sb: SupabaseClient,
+  variantId: string
+): Promise<{ family: string | null; blueprint: string | null; provider: string | null; externalId: string | null }> {
+  const { data: v } = await sb
+    .from("supplier_catalog_variants")
+    .select("print_specs, supplier_catalog_product_id, external_id")
+    .eq("id", variantId)
+    .maybeSingle();
+  if (!v) return { family: null, blueprint: null, provider: null, externalId: null };
+  const specs: any = (v as any).print_specs ?? {};
+  let family: string | null = null;
+  if ((v as any).supplier_catalog_product_id) {
+    const { data: p } = await sb
+      .from("supplier_catalog_products")
+      .select("name")
+      .eq("id", (v as any).supplier_catalog_product_id)
+      .maybeSingle();
+    family = familyFromName(p?.name);
+  }
+  return {
+    family,
+    blueprint: specs?.blueprint_id != null ? String(specs.blueprint_id) : null,
+    provider: specs?.provider_id != null ? String(specs.provider_id) : null,
+    externalId: (v as any).external_id != null ? String((v as any).external_id) : null,
+  };
+}
+
 export async function resolveLineSupplier(
   sb: SupabaseClient,
   line: CommerceLineRef,
@@ -84,6 +134,10 @@ export async function resolveLineSupplier(
     technique: null,
     lead_time_days: null,
     unit_cost_snapshot: null,
+    family: null,
+    printify_blueprint_id: null,
+    printify_provider_id: null,
+    fulfillment_variant_external_id: null,
   };
 
   let productVariantId = line.product_variant_id ?? null;
@@ -114,6 +168,11 @@ export async function resolveLineSupplier(
     if (v?.supplier_id) {
       base.supplier_id = v.supplier_id;
       base.supplier_name = await supplierName(sb, nameCache, v.supplier_id);
+      const info = await catalogVariantShipInfo(sb, catalogVariantId);
+      base.family = info.family;
+      base.printify_blueprint_id = info.blueprint;
+      base.printify_provider_id = info.provider;
+      base.fulfillment_variant_external_id = info.externalId;
       return base;
     }
   }
@@ -140,6 +199,13 @@ export async function resolveLineSupplier(
       base.lead_time_days = route.lead_time_days ?? null;
       base.unit_cost_snapshot =
         route.cost_snapshot != null ? Number(route.cost_snapshot) : null;
+      if (base.fulfillment_catalog_variant_id) {
+        const info = await catalogVariantShipInfo(sb, base.fulfillment_catalog_variant_id);
+        base.family = info.family;
+        base.printify_blueprint_id = info.blueprint;
+        base.printify_provider_id = info.provider;
+        base.fulfillment_variant_external_id = info.externalId;
+      }
       return base;
     }
   }
@@ -185,19 +251,22 @@ export async function resolveCartRouting(
 }
 
 /**
- * The mixed-supplier warning language — identical wording to the design
- * studio's collection builder ("Ships separately — N suppliers"), so a
- * customer hears one consistent message everywhere.
+ * Separate-packages notice for customers. Every cart line is made to
+ * order and ships as its own package (a shirt and a hat are two
+ * packages even when they come from the same place), and the customer
+ * is never told where an item is made — no supplier names, counts, or
+ * the word "supplier" appear in anything this returns.
  */
 export function mixedSupplierCopy(routing: RoutingResult) {
-  if (!routing.mixed) return null;
+  const lines = routing.lines;
+  if (lines.length < 2) return null;
   return {
-    title: `Ships separately — ${routing.supplierCount} suppliers`,
-    body: "These items come from different suppliers. You will receive separate shipments.",
-    groups: routing.groups.map((g) => ({
-      supplier_id: g.supplier_id,
-      supplier_name: g.supplier_name,
-      labels: g.lines.map((l) => l.label ?? "Item"),
+    title: `Arrives in ${lines.length} packages`,
+    body: "Each item is made to order and ships on its own. Shipping is charged per package — you'll see each package's cost before you pay.",
+    package_count: lines.length,
+    packages: lines.map((l, i) => ({
+      index: i,
+      label: l.label ?? "Item",
     })),
   };
 }

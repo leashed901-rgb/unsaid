@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { ArrowRight, Lock, ShoppingBag, Truck } from "lucide-react";
+import { ArrowRight, CreditCard, Lock, ShoppingBag, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,12 +31,12 @@ type Address = {
   phone: string;
 };
 
-type QuoteGroup = {
-  supplier_id: string;
-  supplier_name: string;
+type QuotePackage = {
+  index: number;
+  label: string;
   item_count: number;
   methods: {
-    profile_id: string;
+    profile_id: string | null;
     method_name: string;
     cost: number;
     currency: string;
@@ -44,6 +44,11 @@ type QuoteGroup = {
     max_days: number | null;
   }[];
 };
+
+/** A method's selection key: its rate-card id, or its name for
+ *  live-quoted methods that have no card. */
+const methodKey = (m: { profile_id: string | null; method_name: string }) =>
+  m.profile_id ?? m.method_name;
 
 function PaymentStep({
   clientSecret,
@@ -198,36 +203,67 @@ function AnetPaymentStep({
     }
   }
 
+  const fieldCls =
+    "border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="anet-card-number">Card number</Label>
-        <Input
-          id="anet-card-number"
-          inputMode="numeric"
-          autoComplete="cc-number"
-          placeholder="1234 5678 9012 3456"
-          value={cardNumber}
-          onChange={(e) => setCardNumber(e.target.value)}
-        />
-      </div>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="anet-month">Month</Label>
-          <Input id="anet-month" inputMode="numeric" autoComplete="cc-exp-month" placeholder="MM" value={month} onChange={(e) => setMonth(e.target.value)} />
+      <div className="overflow-hidden rounded-lg border bg-background">
+        <div className="flex items-center gap-2 px-3">
+          <Input
+            id="anet-card-number"
+            aria-label="Card number"
+            inputMode="numeric"
+            autoComplete="cc-number"
+            placeholder="Card number"
+            value={cardNumber}
+            onChange={(e) => setCardNumber(e.target.value)}
+            className={`${fieldCls} h-12 flex-1 px-0 text-base tracking-wide`}
+          />
+          <CreditCard className="h-5 w-5 shrink-0 text-muted-foreground" />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="anet-year">Year</Label>
-          <Input id="anet-year" inputMode="numeric" autoComplete="cc-exp-year" placeholder="YYYY" value={year} onChange={(e) => setYear(e.target.value)} />
+        <div className="grid grid-cols-3 divide-x border-t">
+          <Input
+            id="anet-month"
+            aria-label="Expiry month"
+            inputMode="numeric"
+            autoComplete="cc-exp-month"
+            placeholder="MM"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            className={`${fieldCls} h-12 rounded-none px-3`}
+          />
+          <Input
+            id="anet-year"
+            aria-label="Expiry year"
+            inputMode="numeric"
+            autoComplete="cc-exp-year"
+            placeholder="YYYY"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            className={`${fieldCls} h-12 rounded-none px-3`}
+          />
+          <Input
+            id="anet-code"
+            aria-label="Security code"
+            inputMode="numeric"
+            autoComplete="cc-csc"
+            placeholder="CVC"
+            value={cardCode}
+            onChange={(e) => setCardCode(e.target.value)}
+            className={`${fieldCls} h-12 rounded-none px-3`}
+          />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="anet-code">Security code</Label>
-          <Input id="anet-code" inputMode="numeric" autoComplete="cc-csc" placeholder="CVC" value={cardCode} onChange={(e) => setCardCode(e.target.value)} />
+        <div className="border-t px-3">
+          <Input
+            id="anet-name"
+            aria-label="Name on card"
+            autoComplete="cc-name"
+            placeholder="Name on card"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className={`${fieldCls} h-12 px-0`}
+          />
         </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="anet-name">Name on card</Label>
-        <Input id="anet-name" autoComplete="cc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </div>
       {error && (
         <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
@@ -236,11 +272,6 @@ function AnetPaymentStep({
         <Lock className="mr-2 h-4 w-4" />
         {busy || placing ? "Processing…" : `Pay ${money(total)}`}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Card details go straight to our payment processor — they never touch this
-        store&rsquo;s servers. If payment fails, no fulfillment starts and nothing
-        is sent to a supplier.
-      </p>
     </div>
   );
 }
@@ -263,7 +294,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
     email,
     phone: "",
   });
-  const [quoteGroups, setQuoteGroups] = useState<QuoteGroup[]>([]);
+  const [quotePackages, setQuotePackages] = useState<QuotePackage[]>([]);
   const [selections, setSelections] = useState<Record<string, string>>({});
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [placing, setPlacing] = useState(false);
@@ -292,17 +323,19 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
               label: l.label,
             })),
             country: addr.country || "US",
+            region: addr.state || undefined,
             postal_code: addr.postal_code || undefined,
           }),
         });
         if (!res.ok) throw new Error("Could not quote shipping for that destination.");
         const quote = await res.json();
-        setQuoteGroups(quote.groups ?? []);
+        setQuotePackages(quote.packages ?? []);
         setSelections((prev) => {
           const next: Record<string, string> = { ...prev };
-          for (const g of quote.groups ?? []) {
-            if (!next[g.supplier_id] || !g.methods.some((m: any) => m.profile_id === next[g.supplier_id])) {
-              if (g.methods[0]) next[g.supplier_id] = g.methods[0].profile_id;
+          for (const pkg of quote.packages ?? []) {
+            const k = String(pkg.index);
+            if (!next[k] || !pkg.methods.some((m: any) => methodKey(m) === next[k])) {
+              if (pkg.methods[0]) next[k] = methodKey(pkg.methods[0]);
             }
           }
           return next;
@@ -374,12 +407,12 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
 
   const shippingTotal = useMemo(() => {
     let total = 0;
-    for (const g of quoteGroups) {
-      const chosen = g.methods.find((m) => m.profile_id === selections[g.supplier_id]) ?? g.methods[0];
+    for (const pkg of quotePackages) {
+      const chosen = pkg.methods.find((m) => methodKey(m) === selections[String(pkg.index)]) ?? pkg.methods[0];
       if (chosen) total += chosen.cost;
     }
     return Math.round(total * 100) / 100;
-  }, [quoteGroups, selections]);
+  }, [quotePackages, selections]);
 
   async function placeOrder(nonce?: { data_descriptor: string; data_value: string }) {
     if (!cartId) return;
@@ -458,7 +491,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
         {error && (
           <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
         )}
-        {mixed && <MixedSupplierNotice supplierCount={mixed.groups.length} groups={mixed.groups} />}
+        {mixed && <MixedSupplierNotice title={mixed.title} body={mixed.body} />}
 
         <Card>
           <CardHeader>
@@ -534,27 +567,28 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
           </CardHeader>
           <CardContent className="space-y-5">
             {quoteBusy && <Skeleton className="h-16 w-full" />}
-            {!quoteBusy && quoteGroups.length === 0 && (
+            {!quoteBusy && quotePackages.length === 0 && (
               <p className="text-sm text-muted-foreground">No shipping methods are available for this cart yet.</p>
             )}
-            {quoteGroups.map((g) => (
-              <div key={g.supplier_id}>
+            {quotePackages.map((pkg) => (
+              <div key={pkg.index}>
                 <p className="mb-2 text-sm font-medium">
-                  From {g.supplier_name} ({g.item_count} item{g.item_count === 1 ? "" : "s"})
+                  Package {pkg.index + 1} — {pkg.label}
+                  {pkg.item_count > 1 ? ` × ${pkg.item_count}` : ""}
                 </p>
-                {g.methods.length === 0 ? (
-                  <p className="text-sm text-destructive">No shipping methods configured for this supplier.</p>
+                {pkg.methods.length === 0 ? (
+                  <p className="text-sm text-destructive">Shipping isn't available for this item yet.</p>
                 ) : (
                   <RadioGroup
-                    value={selections[g.supplier_id] ?? g.methods[0].profile_id}
-                    onValueChange={(v) => setSelections((s) => ({ ...s, [g.supplier_id]: v }))}
+                    value={selections[String(pkg.index)] ?? methodKey(pkg.methods[0])}
+                    onValueChange={(v) => setSelections((s) => ({ ...s, [String(pkg.index)]: v }))}
                   >
-                    {g.methods.map((m) => (
+                    {pkg.methods.map((m) => (
                       <label
-                        key={m.profile_id}
+                        key={methodKey(m)}
                         className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3"
                       >
-                        <RadioGroupItem value={m.profile_id} />
+                        <RadioGroupItem value={methodKey(m)} />
                         <span className="flex-1 text-sm">{m.method_name}</span>
                         {m.min_days != null && (
                           <span className="text-xs text-muted-foreground">{m.min_days}–{m.max_days} business days</span>
@@ -609,12 +643,17 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           {lines.map((l) => (
-            <div key={l.id} className="flex justify-between gap-3">
-              <span className="min-w-0">
+            <div key={l.id} className="flex items-center gap-3">
+              {l.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={l.image_url} alt="" className="h-12 w-12 shrink-0 rounded-md border object-cover" />
+              ) : (
+                <div className="h-12 w-12 shrink-0 rounded-md border bg-muted" />
+              )}
+              <span className="min-w-0 flex-1">
                 <span className="block truncate">{l.label}</span>
                 <span className="text-xs text-muted-foreground">
                   Qty {l.quantity}
-                  {l.supplier_name ? ` · ${l.supplier_name}` : ""}
                   {l.design_publication_id ? " · Custom design" : ""}
                 </span>
               </span>

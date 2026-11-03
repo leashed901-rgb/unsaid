@@ -20,7 +20,7 @@ type DetailLine = {
   label: string;
   quantity: number;
   unit_price: number | null;
-  supplier_name: string | null;
+  image_url: string | null;
   design_publication_id: string | null;
 };
 
@@ -32,16 +32,18 @@ type CartDetail = {
     mixed_supplier: {
       title: string;
       body: string;
-      groups: { supplier_id: string; supplier_name: string; labels: string[] }[];
+      package_count: number;
+      packages: { index: number; label: string }[];
     } | null;
   };
 };
 
 type Quote = {
-  groups: {
-    supplier_id: string;
-    supplier_name: string;
-    methods: { method_name: string; cost: number; min_days: number | null; max_days: number | null }[];
+  packages: {
+    index: number;
+    label: string;
+    item_count: number;
+    methods: { method_name: string; cost: number; currency: string; min_days: number | null; max_days: number | null }[];
   }[];
   cheapest_total: number;
   currency: string;
@@ -160,9 +162,7 @@ export function CartClient() {
         {error && (
           <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
         )}
-        {mixed && (
-          <MixedSupplierNotice supplierCount={mixed.groups.length} groups={mixed.groups} />
-        )}
+        {mixed && <MixedSupplierNotice title={mixed.title} body={mixed.body} />}
         <Card>
           <CardHeader>
             <CardTitle>Items ({lines.reduce((n, l) => n + l.quantity, 0)})</CardTitle>
@@ -170,12 +170,21 @@ export function CartClient() {
           <CardContent className="divide-y">
             {lines.map((l) => (
               <div key={l.id} className="flex items-center gap-4 py-4">
+                {l.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={l.image_url}
+                    alt=""
+                    className="h-16 w-16 shrink-0 rounded-md border object-cover"
+                  />
+                ) : (
+                  <div className="h-16 w-16 shrink-0 rounded-md border bg-muted" />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{l.label}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {l.supplier_name ? `Made by ${l.supplier_name}` : "Supplier assigned at checkout"}
-                    {l.design_publication_id ? " · Custom design" : ""}
-                  </p>
+                  {l.design_publication_id ? (
+                    <p className="text-sm text-muted-foreground">Custom design</p>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -233,17 +242,17 @@ export function CartClient() {
               {quote ? `from ${money(quote.cheapest_total, quote.currency)}` : "Calculated at checkout"}
             </span>
           </div>
-          {quote?.groups.map((g) => (
-            <p key={g.supplier_id} className="text-xs text-muted-foreground">
-              {g.supplier_name}:{" "}
-              {g.methods.length
-                ? g.methods
+          {quote?.packages.map((pkg) => (
+            <p key={pkg.index} className="text-xs text-muted-foreground">
+              Package {pkg.index + 1} — {pkg.label}:{" "}
+              {pkg.methods.length
+                ? pkg.methods
                     .map(
                       (m) =>
-                        `${m.method_name} ${money(m.cost)}${m.min_days ? ` (${m.min_days}–${m.max_days} days)` : ""}`
+                        `${m.method_name} ${money(m.cost, m.currency)}${m.min_days ? ` (${m.min_days}–${m.max_days} days)` : ""}`
                     )
                     .join(" · ")
-                : "no shipping methods configured"}
+                : "shipping not available yet"}
             </p>
           ))}
           <div className="border-t pt-3">

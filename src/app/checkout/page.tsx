@@ -4,7 +4,7 @@ import { CheckoutClient } from "./checkout-client";
 
 export const metadata: Metadata = {
   title: "Checkout — UnSaid",
-  description: "Secure checkout. Shipping per supplier, payment by Stripe.",
+  description: "Secure checkout with per-package shipping, quoted before you pay.",
 };
 export const dynamic = "force-dynamic";
 
@@ -33,8 +33,7 @@ export default async function CheckoutPage() {
             {user
               ? `Signed in as ${user.email}.`
               : "Checking out as a guest — your email links the order."}{" "}
-            Shipping is quoted per supplier from live rates; payment is handled
-            securely by Stripe.
+            Shipping is quoted per package from live rates, before you pay.
           </p>
         </div>
       </div>

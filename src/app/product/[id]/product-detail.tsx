@@ -160,6 +160,16 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [reviewBody, setReviewBody] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
+  const [zip, setZip] = useState("");
+  const [shipEst, setShipEst] = useState<{ cost: number; currency: string; min: number | null; max: number | null } | null>(null);
+  const [shipBusy, setShipBusy] = useState(false);
+  const [shipNone, setShipNone] = useState(false);
+  useEffect(() => {
+    try {
+      const z = localStorage.getItem("unsaid-zip");
+      if (z) setZip(z);
+    } catch { /* storage unavailable */ }
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth/session")
@@ -225,6 +235,69 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const sellerInitial = record.sellerName.trim().charAt(0).toUpperCase();
   const options = record.options.filter((o) => o.label && o.label.trim().length > 0);
   const chosenOption = option ?? options[0]?.label ?? null;
+
+  const selectedVariant =
+    record.variants.find((v) =>
+      record.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
+    ) ?? record.variants[0];
+
+  // Shipping estimate at selection time: the moment the shopper has a
+  // variant, a quantity, and a ZIP, price the package live so the real
+  // total is known here — not discovered at the cart.
+  useEffect(() => {
+    const z = zip.trim();
+    if (z.length < 3 || !selectedVariant) {
+      setShipEst(null);
+      return;
+    }
+    let dead = false;
+    setShipBusy(true);
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/shipping/estimates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lines: [
+              {
+                supplier_catalog_variant_id: selectedVariant.id,
+                quantity: qty,
+                label: title,
+              },
+            ],
+            country: "US",
+            postal_code: z,
+          }),
+        });
+        const q = await res.json();
+        if (dead) return;
+        const m = q?.packages?.[0]?.methods?.[0];
+        if (m) {
+          setShipEst({ cost: m.cost, currency: m.currency, min: m.min_days, max: m.max_days });
+          setShipNone(false);
+          try { localStorage.setItem("unsaid-zip", z); } catch { /* ignore */ }
+        } else {
+          setShipEst(null);
+          setShipNone(true);
+        }
+      } catch {
+        if (!dead) setShipEst(null);
+      } finally {
+        if (!dead) setShipBusy(false);
+      }
+    }, 350);
+    return () => {
+      dead = true;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zip, qty, chosenOption]);
+
+  const arriveWindow = (min: number | null, max: number | null) => {
+    if (min == null || max == null) return null;
+    const f = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return `${f(new Date(Date.now() + min * 864e5))} – ${f(new Date(Date.now() + max * 864e5))}`;
+  };
 
   const scrollTo = (el: HTMLElement | null) =>
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -575,6 +648,80 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           <button type="button" className="guest" id="pdpCheckout" onClick={handleGuestCheckout}>
             Checkout as guest →
           </button>
+          <div
+            style={{
+              border: "1px solid #e5e0ea",
+              borderRadius: 10,
+              padding: "10px 12px",
+              marginTop: 12,
+            }}
+          >
+            {shipEst ? (
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+                Shipping to <strong>{zip.trim()}</strong>:{" "}
+                <strong>{money(shipEst.cost)}</strong>
+                {arriveWindow(shipEst.min, shipEst.max) ? (
+                  <> · arrives {arriveWindow(shipEst.min, shipEst.max)}</>
+                ) : null}
+                <br />
+                <span style={{ color: "#5b5566", fontSize: 13 }}>
+                  Total with shipping:{" "}
+                  {money((record.price ?? 0) * qty + shipEst.cost)}
+                </span>{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShipEst(null);
+                    setZip("");
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    color: "#5b5566",
+                    fontSize: 13,
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                  }}
+                >
+                  Change ZIP
+                </button>
+              </p>
+            ) : (
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}
+              >
+                <label htmlFor="pdp-zip" style={{ fontSize: 14 }}>
+                  Shipping:
+                </label>
+                <input
+                  id="pdp-zip"
+                  value={zip}
+                  onChange={(e) => setZip(e.target.value)}
+                  placeholder="ZIP code"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  style={{
+                    width: 110,
+                    padding: "7px 9px",
+                    border: "1px solid #cfc8da",
+                    borderRadius: 8,
+                    fontSize: 14,
+                    color: "#171420",
+                    background: "#fff",
+                  }}
+                />
+                <span style={{ fontSize: 13, color: "#5b5566" }}>
+                  {shipBusy
+                    ? "Calculating…"
+                    : shipNone
+                      ? "Not available to this ZIP yet"
+                      : "Enter a ZIP to see your shipping cost"}
+                </span>
+              </form>
+            )}
+          </div>
           <div className="trust">
             <span>✓</span> No account required<br />
             <span>✓</span> Delivery terms shown before payment<br />

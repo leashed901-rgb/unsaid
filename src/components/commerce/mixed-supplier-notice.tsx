@@ -1,39 +1,25 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { Package } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 /**
- * Mixed-supplier cart notice. Wording matches the design studio's
- * collection builder exactly ("Ships separately — N suppliers" /
- * "These items come from different suppliers…") so customers hear one
- * consistent message in the studio, the cart, and checkout.
+ * Separate-packages notice. Each item is made to order and ships as
+ * its own package; the wording never names or counts suppliers —
+ * the customer hears about packages, not about where things are made.
  */
 export function MixedSupplierNotice({
-  supplierCount,
-  groups,
+  title,
+  body,
 }: {
-  supplierCount: number;
-  groups: { supplier_id: string; supplier_name: string; labels: string[] }[];
+  title: string;
+  body: string;
 }) {
-  if (supplierCount < 2) return null;
   return (
-    <Alert variant="destructive">
-      <AlertTriangle className="h-4 w-4" />
-      <AlertTitle>Ships separately — {supplierCount} suppliers</AlertTitle>
-      <AlertDescription>
-        <p className="mb-2">
-          These items come from different suppliers. You will receive{" "}
-          <strong>separate shipments</strong>.
-        </p>
-        <ul className="space-y-1">
-          {groups.map((g) => (
-            <li key={g.supplier_id} className="text-sm">
-              <strong>{g.supplier_name}:</strong> {g.labels.join(", ")}
-            </li>
-          ))}
-        </ul>
-      </AlertDescription>
+    <Alert>
+      <Package className="h-4 w-4" />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>{body}</AlertDescription>
     </Alert>
   );
 }

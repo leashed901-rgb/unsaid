@@ -21,7 +21,7 @@ const PLATFORM_TENANT_ID = getTenantId();
 // Body: {
 //   cart_id,
 //   shipping_address: { name, line1, line2, city, state, postal_code, country, email, phone },
-//   shipping_selections?: { [supplier_id]: shipping_profile_id }
+//   shipping_selections?: { [package_index]: shipping_profile_id }
 // }
 // Flow (payment-first):
 //   1. Guest-friendly — a signed-in user's order is linked to their
@@ -118,9 +118,23 @@ export async function POST(req: NextRequest) {
     tenantId: PLATFORM_TENANT_ID,
     lines: pricedItems,
     country,
+    region: shipping_address.state ?? shipping_address.region ?? null,
     postalCode: shipping_address.postal_code,
     routing,
   });
+
+  // 3b. An item with no shipping methods can never check out at $0
+  // shipping — that silently gives the shipping away. Block the order
+  // and say which item is stuck, without naming where it comes from.
+  const unshippable = quote.packages.filter((p) => p.methods.length === 0);
+  if (unshippable.length) {
+    return NextResponse.json(
+      {
+        error: `Shipping isn't available yet for: ${unshippable.map((p) => p.label).join(", ")}. Remove it from your bag or try again later — nothing was charged.`,
+      },
+      { status: 422 }
+    );
+  }
 
   // 4. Create order (pending_payment). Shipping total is finalized from the
   // persisted estimates below; start from the cheapest combination and let

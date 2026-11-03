@@ -29,20 +29,30 @@ export async function GET(req: NextRequest) {
   const { data: items } = await sb.from("cart_items").select("*").eq("cart_id", cart.id).order("created_at");
   const rows = items ?? [];
 
-  // Enrich: display label + supplier per line (one routing path for the
-  // cart page, checkout, and the mixed-supplier notice).
+  // Enrich: display label + thumbnail per line. Supplier identity is
+  // resolved server-side for routing only — it never leaves this API.
   const detailLines: any[] = [];
   for (const item of rows) {
     let label: string | null = null;
+    let imageUrl: string | null = null;
     if (item.supplier_catalog_variant_id) {
-      const { data: v } = await sb.from("supplier_catalog_variants").select("name").eq("id", item.supplier_catalog_variant_id).maybeSingle();
+      const { data: v } = await sb.from("supplier_catalog_variants").select("name, supplier_catalog_product_id").eq("id", item.supplier_catalog_variant_id).maybeSingle();
       label = v?.name ?? null;
+      if ((v as any)?.supplier_catalog_product_id) {
+        const { data: p } = await sb.from("supplier_catalog_products").select("image_url, images").eq("id", (v as any).supplier_catalog_product_id).maybeSingle();
+        const imgs: any = (p as any)?.images;
+        imageUrl = (p as any)?.image_url ?? (Array.isArray(imgs) ? imgs[0] : null) ?? null;
+      }
     } else if (item.product_variant_id) {
       const { data: v } = await sb.from("product_variants").select("sku, size, color, products(name)").eq("id", item.product_variant_id).maybeSingle();
       const pname = (v as any)?.products?.name ?? null;
       label = [pname, v?.size, v?.color].filter(Boolean).join(" · ") || v?.sku || null;
     }
-    detailLines.push({ ...item, label: label ?? "Item" });
+    if (!imageUrl && item.design_publication_id) {
+      const { data: pub } = await sb.from("design_publications").select("mockup_url").eq("id", item.design_publication_id).maybeSingle();
+      imageUrl = (pub as any)?.mockup_url ?? null;
+    }
+    detailLines.push({ ...item, label: label ?? "Item", image_url: imageUrl });
   }
   const routing = await resolveCartRouting(sb, detailLines);
   const resolvedByKey = new Map(
@@ -57,8 +67,6 @@ export async function GET(req: NextRequest) {
     );
     return {
       ...item,
-      supplier_id: r?.supplier_id ?? null,
-      supplier_name: r?.supplier_name ?? null,
       lead_time_days: r?.lead_time_days ?? null,
     };
   });
@@ -72,11 +80,6 @@ export async function GET(req: NextRequest) {
     detail: {
       lines: detailed,
       subtotal,
-      supplier_groups: routing.groups.map((g) => ({
-        supplier_id: g.supplier_id,
-        supplier_name: g.supplier_name,
-        line_count: g.lines.length,
-      })),
       unrouted_count: routing.unrouted.length,
       mixed_supplier: mixedSupplierCopy(routing),
     },

@@ -2,25 +2,37 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   resolveCartRouting,
   type CommerceLineRef,
+  type ResolvedLine,
   type RoutingResult,
 } from "./supplier-routing";
+import { getIntegrationKey } from "@/lib/integrations/keys";
 
 /**
- * Shipping estimates, wired to the real tables:
- *   shipping_profiles        — the methods/rates a supplier (or the platform)
- *                              offers, with day ranges.
- *   order_shipping_estimates — one row per (order, supplier, method) quote,
- *                              `selected` marks the customer's choice.
+ * Shipping estimates — per-PACKAGE quoting.
  *
- * Model (Printify-style): every supplier group in the cart ships separately,
- * so an estimate is quoted per supplier group. The customer picks one method
- * per group at checkout; the order's shipping total is the sum of the picks.
- * The PDP and the checkout both call quoteShipping() through
- * GET/POST /api/shipping/estimates — one code path, one set of numbers.
+ * The model (Sunny's ruling, 2026-11-03): in print-on-demand every cart
+ * line ships as its own package — a shirt and a hat are two shipping
+ * charges even when they come from the same place. So a quote is one
+ * package per line, each with its own method options; the order's
+ * shipping total is the sum of the customer's per-package picks.
+ *
+ * The customer is never told where a package comes from: the public
+ * quote shape (publicQuote) carries package indexes and item labels
+ * only — no supplier ids, names, or the word "supplier".
+ *
+ * Rate sources, in order:
+ *   1. Printify lines with a known (blueprint, provider, variant):
+ *      Printify's live shipping endpoint prices the actual package to
+ *      the actual destination. Delivery windows come from the pair's
+ *      harvested rate card (their published tables).
+ *   2. shipping_profiles rate cards — per supplier, per family, with
+ *      Printify's harvested per-pair cards (profile_name PFY-<b>-<p>-<CC>)
+ *      selected exactly when the line carries that pair.
+ * Cost from a card = first_item_cost + additional_item_cost × (qty − 1).
  */
 
 export type ShippingMethodOption = {
-  profile_id: string;
+  profile_id: string | null;
   method_name: string;
   cost: number;
   currency: string;
@@ -28,61 +40,41 @@ export type ShippingMethodOption = {
   max_days: number | null;
 };
 
-export type SupplierShippingQuote = {
-  supplier_id: string;
-  supplier_name: string;
+export type ShippingPackage = {
+  index: number;
+  label: string;
   item_count: number;
+  /** Internal only — fulfillment + estimate persistence. Never sent
+   *  to the browser (see publicQuote). */
+  supplier_id: string | null;
+  supplier_name: string | null;
   methods: ShippingMethodOption[];
 };
 
 export type ShippingQuote = {
-  groups: SupplierShippingQuote[];
+  packages: ShippingPackage[];
   unrouted_labels: string[];
-  /** Cheapest possible combined total (one method per group). */
+  /** Cheapest possible combined total (one method per package). */
   cheapest_total: number;
   currency: string;
 };
 
-type ProfileRow = Record<string, any>;
-
-/**
- * Real shipping_profiles shape (verified against the live DB):
- *   supplier_id, profile_name ("US Standard - Apparel"), method_name
- *   ("Standard"), destination_countries text[] (empty = everywhere),
- *   first_item_cost, additional_item_cost, currency, min_days, max_days,
- *   is_default, tenant_id (null = platform-wide).
- * Cost for a group = first_item_cost + additional_item_cost × (items − 1).
- * A supplier can carry several rate cards per method (per product family);
- * the is_default card represents the method, falling back to the cheapest
- * first-item card.
- */
-function profileMethods(profiles: ProfileRow[], itemCount: number): ShippingMethodOption[] {
-  const byMethod = new Map<string, ProfileRow[]>();
-  for (const p of profiles) {
-    const key = String(p.method_name ?? "Standard");
-    if (!byMethod.has(key)) byMethod.set(key, []);
-    byMethod.get(key)!.push(p);
-  }
-  const options: ShippingMethodOption[] = [];
-  for (const [method, cards] of byMethod) {
-    const rep =
-      cards.find((c) => c.is_default) ??
-      [...cards].sort(
-        (a, b) => Number(a.first_item_cost ?? 0) - Number(b.first_item_cost ?? 0)
-      )[0];
-    const first = Number(rep.first_item_cost ?? 0);
-    const additional = Number(rep.additional_item_cost ?? 0);
-    options.push({
-      profile_id: rep.id,
-      method_name: method,
-      cost: Math.round((first + additional * Math.max(0, itemCount - 1)) * 100) / 100,
-      currency: String(rep.currency ?? "USD"),
-      min_days: rep.min_days ?? null,
-      max_days: rep.max_days ?? null,
-    });
-  }
-  return options;
+/** The customer-facing shape: packages without any supplier identity. */
+export function publicQuote(q: ShippingQuote) {
+  return {
+    packages: q.packages.map((p) => ({
+      index: p.index,
+      label: p.label,
+      item_count: p.item_count,
+      methods: p.methods,
+    })),
+    unrouted_labels: q.unrouted_labels,
+    cheapest_total: q.cheapest_total,
+    currency: q.currency,
+  };
 }
+
+type ProfileRow = Record<string, any>;
 
 async function loadProfiles(
   sb: SupabaseClient,
@@ -94,7 +86,6 @@ async function loadProfiles(
   const rows = (data ?? []) as ProfileRow[];
   const matches = rows.filter((p) => {
     if (p.tenant_id && p.tenant_id !== tenantId) return false;
-    // Supplier-specific profile wins; platform-wide (null supplier) applies to all.
     if (p.supplier_id && p.supplier_id !== supplierId) return false;
     const dest: string[] | null = p.destination_countries ?? null;
     if (Array.isArray(dest) && dest.length > 0) {
@@ -102,10 +93,158 @@ async function loadProfiles(
     }
     return true;
   });
-  // Prefer supplier-specific profiles when any exist for this supplier.
   const specific = matches.filter((p) => p.supplier_id === supplierId);
   return specific.length ? specific : matches;
 }
+
+/**
+ * Pick the representative card per method for one line. Priority:
+ * the line's exact Printify pair card > family card > default card,
+ * with exact-country cards ahead of rest-of-world cards; cheapest
+ * first-item breaks ties.
+ */
+function lineMethods(
+  profiles: ProfileRow[],
+  line: ResolvedLine,
+  country: string
+): ShippingMethodOption[] {
+  const qty = Math.max(1, line.quantity || 1);
+  const pairNames = new Set<string>();
+  if (line.printify_blueprint_id && line.printify_provider_id) {
+    pairNames.add(
+      `PFY-${line.printify_blueprint_id}-${line.printify_provider_id}-${country.toUpperCase()}`
+    );
+    pairNames.add(
+      `PFY-${line.printify_blueprint_id}-${line.printify_provider_id}-ROW`
+    );
+  }
+  const score = (p: ProfileRow): number => {
+    let s = 0;
+    const name = String(p.profile_name ?? "");
+    if (pairNames.has(name)) s += 100;
+    const dest: string[] = p.destination_countries ?? [];
+    if (Array.isArray(dest) && dest.map((d) => String(d).toUpperCase()).includes(country.toUpperCase())) s += 10;
+    if (line.family && name.toLowerCase().includes(line.family.toLowerCase())) s += 40;
+    if (p.is_default) s += 20;
+    return s;
+  };
+  const byMethod = new Map<string, ProfileRow[]>();
+  for (const p of profiles) {
+    const key = String(p.method_name ?? "Standard");
+    if (!byMethod.has(key)) byMethod.set(key, []);
+    byMethod.get(key)!.push(p);
+  }
+  const options: ShippingMethodOption[] = [];
+  for (const [method, cards] of byMethod) {
+    const rep = [...cards].sort((a, b) => {
+      const d = score(b) - score(a);
+      if (d !== 0) return d;
+      return Number(a.first_item_cost ?? 0) - Number(b.first_item_cost ?? 0);
+    })[0];
+    const first = Number(rep.first_item_cost ?? 0);
+    const additional = Number(rep.additional_item_cost ?? 0);
+    options.push({
+      profile_id: rep.id,
+      method_name: method,
+      cost: Math.round((first + additional * (qty - 1)) * 100) / 100,
+      currency: String(rep.currency ?? "USD"),
+      min_days: rep.min_days ?? null,
+      max_days: rep.max_days ?? null,
+    });
+  }
+  return options.sort((a, b) => a.cost - b.cost);
+}
+
+/* ------------------------------------------------------------------ */
+/* Printify live shipping quotes                                       */
+/* ------------------------------------------------------------------ */
+
+const liveCache = new Map<string, { at: number; methods: ShippingMethodOption[] }>();
+let printifyShopId: string | null = null;
+
+async function printifyLiveMethods(
+  line: ResolvedLine,
+  dest: { country: string; region?: string | null; postalCode?: string | null },
+  cardMethods: ShippingMethodOption[]
+): Promise<ShippingMethodOption[] | null> {
+  if (!line.printify_blueprint_id || !line.printify_provider_id || !line.fulfillment_variant_external_id) {
+    return null;
+  }
+  const qty = Math.max(1, line.quantity || 1);
+  const cacheKey = [
+    line.printify_blueprint_id,
+    line.printify_provider_id,
+    line.fulfillment_variant_external_id,
+    qty,
+    dest.country.toUpperCase(),
+    dest.postalCode ?? "",
+  ].join("|");
+  const hit = liveCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.methods;
+  try {
+    const key = await getIntegrationKey("PRINTIFY_API_KEY");
+    if (!key) return null;
+    if (!printifyShopId) {
+      const shopsRes = await fetch("https://api.printify.com/v1/shops.json", {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!shopsRes.ok) return null;
+      const shops: any[] = await shopsRes.json();
+      printifyShopId = shops?.[0]?.id != null ? String(shops[0].id) : null;
+      if (!printifyShopId) return null;
+    }
+    const res = await fetch(
+      `https://api.printify.com/v1/shops/${printifyShopId}/orders/shipping.json`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          line_items: [
+            {
+              print_provider_id: Number(line.printify_provider_id),
+              blueprint_id: Number(line.printify_blueprint_id),
+              variant_id: Number(line.fulfillment_variant_external_id),
+              quantity: qty,
+            },
+          ],
+          address_to: {
+            country: dest.country.toUpperCase(),
+            ...(dest.region ? { region: dest.region } : {}),
+            ...(dest.postalCode ? { zip: dest.postalCode } : {}),
+          },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const body: any = await res.json();
+    const methods: ShippingMethodOption[] = [];
+    for (const [rawName, rawVal] of Object.entries(body ?? {})) {
+      const cents =
+        typeof rawVal === "number" ? rawVal : Number((rawVal as any)?.amount);
+      if (!Number.isFinite(cents)) continue;
+      const methodName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const card = cardMethods.find(
+        (m) => m.method_name.toLowerCase() === rawName.toLowerCase()
+      );
+      methods.push({
+        profile_id: card?.profile_id ?? null,
+        method_name: methodName,
+        cost: Math.round(cents) / 100,
+        currency: "USD",
+        min_days: card?.min_days ?? null,
+        max_days: card?.max_days ?? null,
+      });
+    }
+    if (!methods.length) return null;
+    methods.sort((a, b) => a.cost - b.cost);
+    liveCache.set(cacheKey, { at: Date.now(), methods });
+    return methods;
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 
 export async function quoteShipping(
   sb: SupabaseClient,
@@ -113,33 +252,41 @@ export async function quoteShipping(
     tenantId: string;
     lines: CommerceLineRef[];
     country: string;
+    region?: string | null;
     postalCode?: string | null;
     routing?: RoutingResult;
   }
 ): Promise<ShippingQuote> {
   const routing = opts.routing ?? (await resolveCartRouting(sb, opts.lines));
-  const groups: SupplierShippingQuote[] = [];
+  const packages: ShippingPackage[] = [];
   let cheapest = 0;
   let currency = "USD";
 
-  for (const group of routing.groups) {
-    const itemCount = group.lines.reduce((n, l) => n + (l.quantity || 1), 0);
-    const profiles = await loadProfiles(sb, opts.tenantId, group.supplier_id, opts.country);
-    const methods = profileMethods(profiles, itemCount).sort((a, b) => a.cost - b.cost);
+  for (let i = 0; i < routing.lines.length; i++) {
+    const line = routing.lines[i];
+    let methods: ShippingMethodOption[] = [];
+    if (line.supplier_id) {
+      const profiles = await loadProfiles(sb, opts.tenantId, line.supplier_id, opts.country);
+      const cardMethods = lineMethods(profiles, line, opts.country);
+      const live = await printifyLiveMethods(line, opts, cardMethods);
+      methods = live ?? cardMethods;
+    }
     if (methods.length) {
       cheapest += methods[0].cost;
       currency = methods[0].currency;
     }
-    groups.push({
-      supplier_id: group.supplier_id,
-      supplier_name: group.supplier_name,
-      item_count: itemCount,
+    packages.push({
+      index: i,
+      label: line.label ?? "Item",
+      item_count: Math.max(1, line.quantity || 1),
+      supplier_id: line.supplier_id,
+      supplier_name: line.supplier_name,
       methods,
     });
   }
 
   return {
-    groups,
+    packages,
     unrouted_labels: routing.unrouted.map((l) => l.label ?? "Item"),
     cheapest_total: Math.round(cheapest * 100) / 100,
     currency,
@@ -147,9 +294,12 @@ export async function quoteShipping(
 }
 
 /**
- * Persist a quote as order_shipping_estimates rows for an order and mark the
- * chosen method per supplier group as selected. selections maps
- * supplier_id → shipping_profile_id. Returns the combined shipping total.
+ * Persist a quote as order_shipping_estimates rows and mark the
+ * customer's chosen method per package as selected. selections maps
+ * package index (as a string) → shipping_profile_id; a live-quoted
+ * method carries its harvested card's id when one exists, else null,
+ * in which case the selection is matched by method name. Returns the
+ * combined shipping total. Labels never name a supplier.
  */
 export async function persistOrderEstimates(
   sb: SupabaseClient,
@@ -166,16 +316,18 @@ export async function persistOrderEstimates(
   let total = 0;
   const labels: string[] = [];
 
-  for (const group of opts.quote.groups) {
-    const chosenId = opts.selections[group.supplier_id];
+  for (const pkg of opts.quote.packages) {
+    const chosenId = opts.selections[String(pkg.index)];
     const chosen =
-      group.methods.find((m) => m.profile_id === chosenId) ?? group.methods[0];
-    for (const m of group.methods) {
-      const isSelected = chosen ? m.profile_id === chosen.profile_id : false;
+      pkg.methods.find((m) => m.profile_id && m.profile_id === chosenId) ??
+      pkg.methods.find((m) => m.method_name === chosenId) ??
+      pkg.methods[0];
+    for (const m of pkg.methods) {
+      const isSelected = chosen ? m === chosen : false;
       rows.push({
         tenant_id: opts.tenantId,
         order_id: opts.orderId,
-        supplier_id: group.supplier_id,
+        supplier_id: pkg.supplier_id,
         shipping_profile_id: m.profile_id,
         method_name: m.method_name,
         destination_country: opts.country,
@@ -184,12 +336,12 @@ export async function persistOrderEstimates(
         currency: m.currency,
         min_days: m.min_days,
         max_days: m.max_days,
-        item_count: group.item_count,
+        item_count: pkg.item_count,
         selected: isSelected,
       });
       if (isSelected && chosen) {
         total += m.cost;
-        labels.push(`${group.supplier_name}: ${m.method_name}`);
+        labels.push(`Package ${pkg.index + 1}: ${m.method_name}`);
       }
     }
   }

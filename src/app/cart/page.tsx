@@ -19,7 +19,7 @@ export default function CartPage() {
         <div className="heading-aside">
           <p>
             Review your pieces, see exactly how they ship, and check out
-            securely with Stripe.
+            when you're ready.
           </p>
         </div>
       </div>

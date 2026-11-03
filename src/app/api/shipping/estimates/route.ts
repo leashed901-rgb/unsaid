@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { getTenantId } from "@/lib/tenant";
-import { quoteShipping } from "@/lib/commerce/shipping";
+import { quoteShipping, publicQuote } from "@/lib/commerce/shipping";
 import type { CommerceLineRef } from "@/lib/commerce/supplier-routing";
 
 export const runtime = "nodejs";
@@ -14,9 +14,10 @@ const PLATFORM_TENANT_ID = getTenantId();
 //   lines: [{ product_variant_id?, supplier_catalog_variant_id?, design_publication_id?, quantity?, label? }],
 //   country: "US", postal_code?: "38122"
 // }
-// Returns per-supplier-group method options (each supplier ships separately),
-// the cheapest combined total, and the mixed-supplier signal. The Storefront
-// PDP calls this with a single line; checkout calls it with the whole cart.
+// Returns per-PACKAGE method options (each cart line ships as its own
+// package), the cheapest combined total, and any unrouted labels. The
+// shape is anonymous by construction: no supplier ids or names. The
+// PDP calls this with a single line; checkout calls it with the cart.
 export async function POST(req: NextRequest) {
   let body: any;
   try {
@@ -44,9 +45,10 @@ export async function POST(req: NextRequest) {
       tenantId: PLATFORM_TENANT_ID,
       lines,
       country,
+      region: body?.region ?? null,
       postalCode: body?.postal_code ?? null,
     });
-    return NextResponse.json(quote);
+    return NextResponse.json(publicQuote(quote));
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
