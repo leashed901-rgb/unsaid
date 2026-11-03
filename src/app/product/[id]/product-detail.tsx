@@ -730,7 +730,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
 
           <div className="delivery">
             <strong>Delivery &amp; returns</strong>
-            <p>Estimated delivery and seller-specific return terms should be confirmed before checkout.</p>
+            <p>Every item is made to order and ships in its own package. Enter your ZIP above to see this item's shipping cost and delivery window before you buy.</p>
             <button type="button" onClick={openShippingAccordion}>
               View delivery details ↓
             </button>
