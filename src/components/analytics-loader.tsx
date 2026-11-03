@@ -1,7 +1,35 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { CONSENT_CHANGED_EVENT, readConsentCookie } from "@/lib/consent";
+
+/**
+ * Pushes the current page's headings (every H1, H2 and H3, in document
+ * order) into the dataLayer as one `page_headings` event, so Tag
+ * Manager tags and triggers can key off what a page actually says.
+ */
+function pushHeadings() {
+  try {
+    const w = window as any;
+    w.dataLayer = w.dataLayer || [];
+    const grab = (sel: string) =>
+      Array.from(document.querySelectorAll(sel))
+        .map((el) => (el.textContent || "").trim().replace(/\s+/g, " "))
+        .filter(Boolean)
+        .slice(0, 50)
+        .map((t) => t.slice(0, 200));
+    w.dataLayer.push({
+      event: "page_headings",
+      page_path: window.location.pathname,
+      h1: grab("h1"),
+      h2: grab("h2"),
+      h3: grab("h3"),
+    });
+  } catch {
+    /* headings capture must never break the store */
+  }
+}
 
 /**
  * Loads GA4 and/or PostHog on the storefront when she has connected
@@ -19,6 +47,8 @@ import { CONSENT_CHANGED_EVENT, readConsentCookie } from "@/lib/consent";
  */
 export default function AnalyticsLoader() {
   const loaded = useRef(false);
+  const activated = useRef(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +72,16 @@ export default function AnalyticsLoader() {
           document.head.appendChild(inline);
         }
 
+        if (cfg.gtmContainerId && !(window as any).google_tag_manager?.[cfg.gtmContainerId]) {
+          const w = window as any;
+          w.dataLayer = w.dataLayer || [];
+          w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+          const gtmScript = document.createElement("script");
+          gtmScript.async = true;
+          gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(cfg.gtmContainerId)}`;
+          document.head.appendChild(gtmScript);
+        }
+
         if (cfg.posthogKey && !(window as any).posthog) {
           const ph = document.createElement("script");
           ph.async = true;
@@ -58,6 +98,8 @@ export default function AnalyticsLoader() {
           };
           document.head.appendChild(ph);
         }
+        activated.current = true;
+        window.setTimeout(pushHeadings, 600);
       } catch {
         /* analytics must never break the store */
       }
@@ -82,5 +124,14 @@ export default function AnalyticsLoader() {
       window.removeEventListener(CONSENT_CHANGED_EVENT, onConsent);
     };
   }, []);
+
+  // Every client-side page change re-pushes that page's headings, once
+  // the tags are live for this visitor.
+  useEffect(() => {
+    if (!activated.current) return;
+    const t = window.setTimeout(pushHeadings, 600);
+    return () => window.clearTimeout(t);
+  }, [pathname]);
+
   return null;
 }

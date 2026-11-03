@@ -10,14 +10,16 @@ export const dynamic = "force-dynamic";
  * project key + host). Set on the Connections page.
  */
 export async function GET() {
-  const [ga4, posthogKey, posthogHost] = await Promise.all([
+  const [ga4, gtm, posthogKey, posthogHost] = await Promise.all([
     getIntegrationKey("GA4_MEASUREMENT_ID"),
+    getIntegrationKey("GTM_CONTAINER_ID"),
     getIntegrationKey("POSTHOG_KEY"),
     getIntegrationKey("POSTHOG_HOST"),
   ]);
   return NextResponse.json(
     {
       ga4MeasurementId: ga4 || null,
+      gtmContainerId: gtm || null,
       posthogKey: posthogKey || null,
       posthogHost: posthogHost || "https://us.i.posthog.com",
     },

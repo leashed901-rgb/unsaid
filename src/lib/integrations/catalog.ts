@@ -76,6 +76,17 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "gtm",
+    name: "Google Tag Manager",
+    category: "Analytics",
+    blurb: "One container that runs the store's Google tags — Analytics and any marketing tags — on every page, and receives every page's headings.",
+    dashboardUrl: "https://tagmanager.google.com",
+    dashboardLabel: "Open Tag Manager",
+    fields: [
+      { keyName: "GTM_CONTAINER_ID", label: "Container ID", secret: false, placeholder: "GTM-XXXXXXX", help: "In Google Tag Manager: the container ID at the top of your workspace (GTM-…). The store loads the container on every page once this is saved." },
+    ],
+  },
+  {
     id: "metricool",
     name: "Metricool",
     category: "Marketing",
