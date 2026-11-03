@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { ArrowRight, MailCheck, Megaphone, ShoppingBag } from "lucide-react";
 import { signUp, type AuthResult } from "../actions";
+import { GoogleMark } from "@/components/google-mark";
 
 const initialState: AuthResult = {};
 
@@ -32,7 +33,20 @@ export function SignupForm({
   const [picked, setPicked] = useState(
     audience === "advertiser" ? "advertiser" : "customer"
   );
+  const [terms, setTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const checkEmail = state.error === "__CHECK_EMAIL__";
+
+  // Google sign-up honors the same gates as the email form: the
+  // audience picked above rides the flow, and the terms agreement is
+  // required first — the callback stamps the acceptance on the account.
+  function goGoogle() {
+    if (!terms) {
+      setTermsError(true);
+      return;
+    }
+    window.location.href = `/api/auth/google?next=${encodeURIComponent(next)}&portal=${encodeURIComponent(picked)}`;
+  }
 
   return (
     <>
@@ -144,6 +158,8 @@ export function SignupForm({
                   type="checkbox"
                   name="terms"
                   required
+                  checked={terms}
+                  onChange={(e) => { setTerms(e.target.checked); if (e.target.checked) setTermsError(false); }}
                   style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
                 />
                 <span>
@@ -163,6 +179,14 @@ export function SignupForm({
               {pending ? "Creating account…" : <>Create account <ArrowRight size={15} /></>}
             </button>
           </form>
+
+          <div className="auth-or"><span>or</span></div>
+          {termsError && (
+            <div className="auth-error">Please agree to the Terms and Privacy Policy first.</div>
+          )}
+          <button type="button" className="auth-google" onClick={goGoogle}>
+            <GoogleMark /> Sign up with Google
+          </button>
         </>
       )}
 

@@ -31,9 +31,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=google_not_configured", req.nextUrl.origin));
   }
 
+  const portal = req.nextUrl.searchParams.get("portal") === "advertiser" ? "advertiser" : "customer";
   const redirectUri = `${req.nextUrl.origin}${GOOGLE_CALLBACK_PATH}`;
   const binding = newBrowserBinding();
-  const state = await createOAuthState(next, redirectUri, hashBrowserBinding(binding));
+  const state = await createOAuthState(next, redirectUri, hashBrowserBinding(binding), portal);
   if (!state) {
     return NextResponse.redirect(new URL("/login?error=google_unavailable", req.nextUrl.origin));
   }

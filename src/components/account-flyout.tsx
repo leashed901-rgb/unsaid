@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Bell, Heart, MessageSquare, Package, Settings, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getCartSessionId } from "@/lib/commerce/cart-client";
+import { GoogleMark } from "@/components/google-mark";
 
 /**
  * Account flyout — opens from the header's Account control, the same
@@ -204,6 +205,13 @@ export function AccountFlyout() {
                 {busy ? "Signing in…" : "Sign in"} <ArrowRight size={15} />
               </button>
             </form>
+            <div className="account-flyout-or"><span>or</span></div>
+            <a
+              className="button account-flyout-google"
+              href={`/api/auth/google?next=${encodeURIComponent(pathname || "/account")}`}
+            >
+              <GoogleMark size={17} /> Sign in with Google
+            </a>
             <p className="account-flyout-alt">
               New to UnSaid?{" "}
               <Link href="/signup" onClick={() => setOpen(false)}>

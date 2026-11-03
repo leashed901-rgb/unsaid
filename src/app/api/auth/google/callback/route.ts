@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createAuthClient } from "@/lib/supabase/server";
+import { activateAdvertiser } from "@/lib/ads/advertiser";
 import {
   OAUTH_BROWSER_COOKIE,
   consumeOAuthState,
@@ -89,6 +90,8 @@ export async function GET(req: NextRequest) {
     return bounce(req, "google_failed");
   }
 
+  let createdNew = false;
+  const audience = stateRow.portal === "advertiser" ? "advertiser" : "customer";
   if (!authUser) {
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email: profile.email,
@@ -99,7 +102,7 @@ export async function GET(req: NextRequest) {
         avatar_url: profile.picture || undefined,
         provider: "google",
         google_sub: profile.sub,
-        audience: "customer",
+        audience,
         terms_accepted_at: new Date().toISOString(),
         terms_version: "v1",
       },
@@ -109,6 +112,7 @@ export async function GET(req: NextRequest) {
       return bounce(req, "google_failed");
     }
     authUser = created.user;
+    createdNew = true;
   } else if (!authUser.user_metadata?.google_sub) {
     // Link the Google identity onto the existing account (best-effort).
     try {
@@ -148,7 +152,18 @@ export async function GET(req: NextRequest) {
     return bounce(req, "session_failed");
   }
 
-  const destination = sanitizeNext(stateRow.redirect_to);
+  // A brand-new advertiser gets the same activation the email signup
+  //    route performs, and starts at the advertiser onboarding —
+  //    unless the flow carried its own destination.
+  let destination = sanitizeNext(stateRow.redirect_to);
+  if (createdNew && audience === "advertiser") {
+    try {
+      await activateAdvertiser(authUser, profile.name);
+    } catch (e: any) {
+      console.warn(`[auth/google/callback] advertiser activation failed — ${e?.message || e}`);
+    }
+    if (destination === "/account") destination = "/advertise/get-started";
+  }
   const res = NextResponse.redirect(new URL(destination, req.nextUrl.origin));
   res.cookies.delete(OAUTH_BROWSER_COOKIE);
   return res;

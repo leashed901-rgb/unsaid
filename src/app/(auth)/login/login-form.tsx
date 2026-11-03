@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { createBrowserClient } from "@supabase/ssr";
 import { signIn, type AuthResult } from "../actions";
+import { GoogleMark } from "@/components/google-mark";
 
 const initialState: AuthResult = {};
 
@@ -124,6 +125,11 @@ export function LoginForm({ next, confirmError }: { next: string; confirmError: 
           {pending ? "Signing in…" : <>Sign in <ArrowRight size={15} /></>}
         </button>
       </form>
+
+      <div className="auth-or"><span>or</span></div>
+      <a className="auth-google" href={`/api/auth/google?next=${encodeURIComponent(next)}`}>
+        <GoogleMark /> Sign in with Google
+      </a>
 
       <div className="auth-alt">
         New to UnSaid? <a href={`/signup${next !== "/admin" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</a>

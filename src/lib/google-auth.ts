@@ -60,6 +60,7 @@ export function hashBrowserBinding(value: string | undefined | null): string | n
 
 export interface OAuthStateRow {
   nonce: string;
+  portal: string | null;
   redirect_to: string;
   redirect_uri: string | null;
   browser_hash: string | null;
@@ -69,6 +70,7 @@ export async function createOAuthState(
   redirectTo: string,
   redirectUri: string,
   browserHash: string | null,
+  portal: string = "customer",
 ): Promise<string | null> {
   const admin = getGoogleAdmin();
   if (!admin) return null;
@@ -85,7 +87,7 @@ export async function createOAuthState(
   const expiresAt = new Date(Date.now() + OAUTH_STATE_TTL_MS).toISOString();
   const { error } = await admin.from("oauth_states").insert({
     nonce,
-    portal: "customer",
+    portal,
     redirect_to: redirectTo,
     redirect_uri: redirectUri,
     return_origin: null,
@@ -106,7 +108,7 @@ export async function consumeOAuthState(state: string | null | undefined): Promi
   if (!admin) return null;
   const { data } = await admin
     .from("oauth_states")
-    .select("nonce, redirect_to, redirect_uri, browser_hash, expires_at, used")
+    .select("nonce, portal, redirect_to, redirect_uri, browser_hash, expires_at, used")
     .eq("nonce", state)
     .maybeSingle();
   if (!data || data.used) return null;
@@ -115,6 +117,7 @@ export async function consumeOAuthState(state: string | null | undefined): Promi
   if (error) return null;
   return {
     nonce: data.nonce,
+    portal: data.portal,
     redirect_to: data.redirect_to,
     redirect_uri: data.redirect_uri,
     browser_hash: data.browser_hash,
