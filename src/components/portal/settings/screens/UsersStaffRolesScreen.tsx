@@ -292,9 +292,9 @@ export const UsersStaffRolesScreen: React.FC<ScreenProps> = ({
 
   const roleLabels: Record<string, string> = {
     owner: 'Super Admin / Owner',
-    admin: 'Salon Manager',
-    manager: 'Salon Manager',
-    groomer: 'Groomer / Stylist',
+    admin: 'Store Manager',
+    manager: 'Store Manager',
+    groomer: 'Service Partner',
     seller: 'Seller / Reception',
     staff: 'Staff',
     customer: 'Customer',

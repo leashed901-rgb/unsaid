@@ -664,8 +664,8 @@ export const UsersAccessTab: React.FC = () => {
                   {formScope === 'admin' && (
                     <>
                       <option value="owner">Super Admin / Owner (Unconstrained)</option>
-                      <option value="admin">Salon Administrator (Management &amp; Staff Lead)</option>
-                      <option value="manager">Salon Manager (Operations &amp; POS)</option>
+                      <option value="admin">Store Administrator (Management &amp; Staff Lead)</option>
+                      <option value="manager">Store Manager (Operations &amp; POS)</option>
                     </>
                   )}
                   {formScope === 'employee' && (

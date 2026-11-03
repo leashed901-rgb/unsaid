@@ -123,11 +123,11 @@ export default function FranchiseSignupPage() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <label className={label}>Business name *</label>
-              <input value={form.businessName} onChange={(e) => set('businessName', e.target.value)} placeholder="Portal Grooming — Austin" className={input} />
+              <input value={form.businessName} onChange={(e) => set('businessName', e.target.value)} placeholder="Unsaid Memories — Austin" className={input} />
             </div>
             <div>
               <label className={label}>URL slug (auto from name)</label>
-              <input value={form.slug} onChange={(e) => set('slug', e.target.value)} placeholder="portal-grooming-austin" className={input} />
+              <input value={form.slug} onChange={(e) => set('slug', e.target.value)} placeholder="unsaid-memories-austin" className={input} />
             </div>
             <div>
               <label className={label}>Royalty rate %</label>

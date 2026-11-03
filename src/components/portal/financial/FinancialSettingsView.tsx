@@ -219,7 +219,7 @@ export const FinancialSettingsView: React.FC<FinancialSettingsViewProps> = ({ on
                 <div className="max-w-xl">
                   <div className="font-semibold text-foreground text-sm">Require Escrow Security Hold on Booking</div>
                   <div className="text-[12px] text-muted-foreground/70 mt-1">
-                    Enforces automatic credit/debit deposit hold when booking through salon client portal or the POS register.
+                    Enforces automatic credit/debit deposit hold when booking through the client portal or the POS register.
                   </div>
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -289,9 +289,9 @@ export const FinancialSettingsView: React.FC<FinancialSettingsViewProps> = ({ on
             <div className="space-y-4 text-[12px] text-foreground">
               <div className="flex items-center justify-between gap-4 pb-4 border-b border-border">
                 <div className="max-w-xl">
-                  <div className="font-semibold text-foreground text-sm">Allow Self-Service Grooming Booking</div>
+                  <div className="font-semibold text-foreground text-sm">Allow Self-Service Booking</div>
                   <div className="text-[12px] text-muted-foreground/70 mt-1">
-                    Permits registered clients to select timeslots, assign groomers, and submit deposits via their portal.
+                    Permits registered clients to select timeslots, assign a provider, and submit deposits via their portal.
                   </div>
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer select-none">

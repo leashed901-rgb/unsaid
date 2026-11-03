@@ -197,13 +197,13 @@ export default function UsersPermissionsPage() {
   };
 
   // Named role presets (§4.0 Role Presets — previously only generic
-  // bulk buttons existed, so "Salon Manager" etc. had to be composed by
+  // bulk buttons existed, so "Store Manager" etc. had to be composed by
   // hand every time). A preset fills the module matrix with the job's
   // levels; the admin can still adjust individual modules before Save,
   // and Save persists through the same portal_module_permissions write.
   const ROLE_PRESETS: { name: string; levels: Record<string, string> }[] = [
     {
-      name: 'Salon Manager',
+      name: 'Store Manager',
       levels: {
         crm: 'read', customers: 'all', leads: 'write', appointments: 'all', communications: 'write',
         accounting: 'read', payments: 'write', invoices: 'write', deposits: 'write',
@@ -442,8 +442,8 @@ export default function UsersPermissionsPage() {
         </label>
         {fNewFranchise ? (
           <div className="grid grid-cols-2 gap-3 border border-border rounded p-3 bg-muted/30">
-            <div><label className={labelCls}>Business name</label><input value={fBizName} onChange={(e) => setFBizName(e.target.value)} placeholder="Portal Grooming — Germantown" className={inputCls} /></div>
-            <div><label className={labelCls}>Slug</label><input value={fBizSlug} onChange={(e) => setFBizSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'))} placeholder="portal-germantown" className={inputCls} /></div>
+            <div><label className={labelCls}>Business name</label><input value={fBizName} onChange={(e) => setFBizName(e.target.value)} placeholder="Unsaid Memories" className={inputCls} /></div>
+            <div><label className={labelCls}>Slug</label><input value={fBizSlug} onChange={(e) => setFBizSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'))} placeholder="unsaid-memories" className={inputCls} /></div>
           </div>
         ) : (
           <div>
