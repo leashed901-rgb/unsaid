@@ -164,36 +164,32 @@ export async function listPromos(): Promise<PromoRow[]> {
 // ---------------------------------------------------------------------------
 
 type UserFacts = {
+  // Booking facts are permanently false in this product (no bookings
+  // entity exists); they remain in the shape for the legacy rules
+  // that read them. Eligibility evidence here = orders.
   hasBooking: boolean
   hasOrder: boolean
-  hasRecentBooking: boolean // a booking in the last 3h = the "first pet" of a
-  // same-visit second-pet booking
+  hasRecentBooking: boolean
 }
 
 async function userFacts(user: ValidateUser): Promise<UserFacts> {
   if (!user) return { hasBooking: false, hasOrder: false, hasRecentBooking: false }
   const email = user.email.toLowerCase()
-  const [bookings, orders] = await Promise.all([
-    pgQuery<any>(
-      `select count(*)::int as n,
-              max("createdAt") as latest
-       from public.bookings where lower(email) = $1`,
-      [email],
-    ),
-    // Shop orders live in commerce_orders (email rides in
-    // customer_email / the CRM link) — both spellings checked.
-    pgQuery<any>(
-      `select count(*)::int as n from public.commerce_orders
-       where lower(coalesce(customer_email, coalesce(email, ''))) = $1`,
-      [email],
-    ),
-  ])
-  const n = bookings[0]?.n ?? 0
-  const latest = bookings[0]?.latest ? new Date(bookings[0].latest).getTime() : 0
+  // There is no bookings entity in this database (the AAPawZ bookings
+  // table was never part of Unsaid's schema), so the booking facts are
+  // permanently false here and eligibility rides on orders alone. The
+  // fields stay in the shape for the rules that read them.
+  // Shop orders live in commerce_orders (email rides in
+  // customer_email / the CRM link) — both spellings checked.
+  const orders = await pgQuery<any>(
+    `select count(*)::int as n from public.commerce_orders
+     where lower(coalesce(customer_email, coalesce(email, ''))) = $1`,
+    [email],
+  )
   return {
-    hasBooking: n > 0,
+    hasBooking: false,
     hasOrder: (orders[0]?.n ?? 0) > 0,
-    hasRecentBooking: Date.now() - latest < 3 * 60 * 60 * 1000,
+    hasRecentBooking: false,
   }
 }
 

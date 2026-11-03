@@ -505,15 +505,9 @@ async function petsOnFile(user: NonNullable<ToolExecContext["user"]>): Promise<O
       })
     }
   }
-  if (email) {
-    const bookings = (await repo.list("bookings")) as any[]
-    for (const b of bookings) {
-      if (String(b.email || "").toLowerCase() !== email || !b.dogName) continue
-      if (out.some((p) => p.name.toLowerCase() === String(b.dogName).toLowerCase())) continue
-      out.push({ id: null, name: String(b.dogName), breedName: b.breed || null, weightLbs: b.weightLbs ? Number(b.weightLbs) : null })
-      if (out.length >= 6) break
-    }
-  }
+  // A second leg used to derive pets from booking rows (dogName on
+  // public.bookings) — that table does not exist in this schema, so
+  // the leg could only ever return nothing. Removed 2026-11-02.
   return out.filter((p) => p.name)
 }
 

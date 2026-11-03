@@ -65,11 +65,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [bookings, customers] = await Promise.all([
-      repo.list("bookings"),
+    const [customers] = await Promise.all([
       repo.list("customers"),
     ]);
-    const bookingMap = new Map((bookings as any[]).map((b: any) => [b.id, b]));
+    // There is no bookings table in this schema — the booking join
+    // below always missed. The map stays empty so deposit rows render
+    // from the ledger + notes alone (removed fetch 2026-11-02).
+    const bookingMap = new Map<string, any>();
     const customerMap = new Map((customers as any[]).map((c: any) => [c.id, c]));
 
     const rows: any[] = [];

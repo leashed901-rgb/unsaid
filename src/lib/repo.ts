@@ -15,7 +15,7 @@ export type Row = Record<string, any>
 
 export type CmsResource =
   | "services" | "commerce_products" | "gallery" | "packages" | "addons"
-  | "faqs" | "policies" | "testimonials" | "bookings" | "consultations" | "messages"
+  | "faqs" | "policies" | "testimonials" | "consultations" | "messages"
   | "commerce_orders" | "commerce_order_items" | "commerce_coupons" | "commerce_promotions" | "commerce_brands"
   | "orders" | "order_items" | "products"
   | "customers" | "dogs" | "activity_log" | "dog_breeds"
@@ -44,7 +44,6 @@ const TABLE: Record<CmsResource, string> = {
   faqs: "faqs",
   policies: "policies",
   testimonials: "testimonials",
-  bookings: "bookings",
   consultations: "consultations",
   messages: "contact_messages",
   commerce_orders: "commerce_orders",
@@ -361,30 +360,31 @@ export const repo: Repo = {
         recentBookings: [], recentMessages: [],
       }
     }
-    const [services, commerceProducts, gallery, packages, addons, faqs, policies,
-      testimonials, bookings, consultations, messages, newsletter] = await Promise.all([
+    // seller_policies, bookings and consultations do not exist in
+    // this schema — fetching them made sb() throw and stats() fail
+    // outright. Their counts report 0 (removed 2026-11-02).
+    const [services, commerceProducts, gallery, packages, addons, faqs,
+      testimonials, messages, newsletter] = await Promise.all([
       sb<Row[]>("services?select=id"), sb<Row[]>("commerce_products?select=id"),
       sb<Row[]>("gallery_photos?select=id"), sb<Row[]>("pricing_packages?select=id"),
       sb<Row[]>("add_ons?select=id"), sb<Row[]>("faqs?select=id"),
-      sb<Row[]>("seller_policies?select=id"), sb<Row[]>("testimonials?select=id"),
-      sb<Row[]>("bookings?select=*&order=createdAt.desc&limit=50"),
-      sb<Row[]>("consultations?select=id"),
+      sb<Row[]>("testimonials?select=id"),
       sb<Row[]>("contact_messages?select=*&order=createdAt.desc&limit=50"),
       sb<Row[]>("newsletter?select=id"),
     ])
     const arr = (x: Row[] | null) => x || []
-    const b = arr(bookings), m = arr(messages)
+    const b: Row[] = [], m = arr(messages)
     return {
       counts: {
         services: arr(services).length, products: arr(commerceProducts).length,
         gallery: arr(gallery).length, packages: arr(packages).length,
-        addons: arr(addons).length, faqs: arr(faqs).length, policies: arr(policies).length,
-        testimonials: arr(testimonials).length, bookings: b.length,
-        consultations: arr(consultations).length, messages: m.length, newsletter: arr(newsletter).length,
+        addons: arr(addons).length, faqs: arr(faqs).length, policies: 0,
+        testimonials: arr(testimonials).length, bookings: 0,
+        consultations: 0, messages: m.length, newsletter: arr(newsletter).length,
       },
-      pendingBookings: b.filter((x) => x.status === "PENDING").length,
+      pendingBookings: 0,
       unreadMessages: m.filter((x) => x.status === "UNREAD").length,
-      pendingConsultations: arr(await sb<Row[]>("consultations?select=status")).filter((x) => x.status === "PENDING").length,
+      pendingConsultations: 0,
       recentBookings: b.slice(0, 5),
       recentMessages: m.slice(0, 5),
     }

@@ -208,11 +208,15 @@ async function grantIsActive(grantId: string, authUserId: string): Promise<boole
 }
 
 /** Ownership evidence for a concrete object id, via the email link the
- *  tools themselves use (customers.email / commerce_orders email /
- *  bookings email). A missing row, a non-uuid id, or a query failure
- *  all return null — unverifiable, never "owned" — so the caller fails
- *  closed with scope_unverifiable and the denial never confirms
- *  whether the id exists. */
+ *  tools themselves use (commerce_orders email). A missing row, a
+ *  non-uuid id, or a query failure all return null — unverifiable,
+ *  never "owned" — so the caller fails closed with scope_unverifiable
+ *  and the denial never confirms whether the id exists.
+ *  Only orders carry evidence in this database: the AAPawZ "pet"
+ *  (public.dogs) and "commitment" (public.bookings) branches queried
+ *  tables that do not exist here and could only ever fail closed, so
+ *  they were removed 2026-11-02 — those object types return null
+ *  below like any other unverifiable type. */
 async function ownsObject(
   actor: RouterActor,
   objectType: string,
@@ -221,26 +225,10 @@ async function ownsObject(
   if (!actor.email || !UUID_RE.test(objectId)) return null;
   const email = actor.email;
   try {
-    if (objectType === "pet") {
-      const rows = await pgQueryStrict<{ one: number }>(
-        `SELECT 1 AS one FROM public.dogs d JOIN public.customers c ON c.id = d."customerId"
-          WHERE d.id = $1::uuid AND lower(c.email) = lower($2) LIMIT 1`,
-        [objectId, email],
-      );
-      return rows.length > 0;
-    }
     if (objectType === "order") {
       const rows = await pgQueryStrict<{ one: number }>(
         `SELECT 1 AS one FROM public.commerce_orders
           WHERE id = $1::uuid AND (lower(customer_email) = lower($2) OR lower(email) = lower($2)) LIMIT 1`,
-        [objectId, email],
-      );
-      return rows.length > 0;
-    }
-    if (objectType === "commitment") {
-      const rows = await pgQueryStrict<{ one: number }>(
-        `SELECT 1 AS one FROM public.bookings
-          WHERE id = $1::uuid AND lower(email) = lower($2) LIMIT 1`,
         [objectId, email],
       );
       return rows.length > 0;

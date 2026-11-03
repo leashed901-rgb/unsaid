@@ -82,10 +82,7 @@ export interface BackupTableSpec {
 export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
   // CRM
   { table: "crm_customers", scope: "tenant" },
-  { table: "crm_pets", scope: "tenant" },
   { table: "crm_party_dependents", scope: "tenant" },
-  { table: "crm_appointments", scope: "tenant" },
-  { table: "crm_appointment_pets", scope: "tenant" },
   { table: "crm_appointment_services", scope: "tenant" },
   { table: "crm_services", scope: "tenant" },
   { table: "crm_service_packages", scope: "tenant" },
@@ -95,11 +92,12 @@ export const BACKUP_TABLE_SPECS: readonly BackupTableSpec[] = [
   { table: "crm_activity", scope: "tenant" },
   { table: "crm_messages", scope: "tenant" },
   { table: "crm_leads", scope: "tenant" },
-  { table: "crm_grooming_records", scope: "tenant" },
+  // AAPawZ grooming tables (bookings, dogs, crm_pets, crm_appointments,
+  // crm_appointment_pets, crm_grooming_records) do not exist in this
+  // schema — listing them failed backup validation on every run.
+  // Removed 2026-11-02.
   // Shop storefront records
   { table: "customers", scope: "tenant" },
-  { table: "dogs", scope: "tenant" },
-  { table: "bookings", scope: "tenant" },
   // Commerce
   { table: "commerce_orders", scope: "tenant" },
   { table: "commerce_order_items", scope: "tenant" },
