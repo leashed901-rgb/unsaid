@@ -1,4 +1,4 @@
-import { buildConfig } from "payload";
+import { buildConfig, type Field } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { slateEditor } from "@payloadcms/richtext-slate";
 import sharp from "sharp";
@@ -7,6 +7,23 @@ import { fileURLToPath } from "url";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+// The link shape the payload schema was actually built with (the
+// link_* columns on pages_hero_links / pages_blocks_cta_links /
+// pages_blocks_content_columns, references carried in pages_rels).
+// Declaring any field whose column does not exist makes Payload's
+// find fail with a generic 500 — every field declared in this file
+// must map to a real column or a rels-table path. (Drift between
+// this config and the CP1-built schema is what broke the pages and
+// posts APIs; diagnosed 2026-11-03.)
+const linkFields: Field[] = [
+  { name: "type", type: "select", options: ["reference", "custom"], defaultValue: "custom" },
+  { name: "newTab", type: "checkbox" },
+  { name: "reference", type: "relationship", relationTo: ["pages", "posts"] },
+  { name: "url", type: "text" },
+  { name: "label", type: "text" },
+  { name: "appearance", type: "select", options: ["default", "outline"], defaultValue: "default" },
+];
 
 // ============================================================================
 // Payload CMS Configuration — Unsaid Memories
@@ -106,6 +123,7 @@ export default buildConfig({
       fields: [
         { name: "title", type: "text", required: true },
         { name: "slug", type: "text", unique: true },
+        { name: "publishedAt", type: "date", admin: { position: "sidebar" } },
         {
           name: "hero",
           type: "group",
@@ -113,24 +131,26 @@ export default buildConfig({
             { name: "type", type: "select", options: ["none", "highImpact", "media", "form"] },
             { name: "richText", type: "richText" },
             { name: "media", type: "relationship", relationTo: "media" },
-            { name: "links", type: "array", fields: [
-              { name: "label", type: "text" },
-              { name: "url", type: "text" },
-              { name: "type", type: "select", options: ["internal", "external"] },
-            ]},
+            { name: "links", type: "array", fields: linkFields },
           ],
         },
         {
-          name: "blocks",
+          // Named "layout": the existing block rows live under
+          // _path "layout" in pages_blocks_* (and "version.layout"
+          // in _pages_v_blocks_*).
+          name: "layout",
           type: "blocks",
           blocks: [
-            // Content block
+            // Content block — columns carry the rich text (the
+            // block itself has no rich_text column).
             {
               slug: "content",
               fields: [
-                { name: "richText", type: "richText" },
                 { name: "columns", type: "array", fields: [
+                  { name: "size", type: "select", options: ["full", "half", "oneThird", "twoThirds"] },
                   { name: "richText", type: "richText" },
+                  { name: "enableLink", type: "checkbox" },
+                  { name: "link", type: "group", fields: linkFields },
                 ]},
               ],
             },
@@ -139,25 +159,23 @@ export default buildConfig({
               slug: "cta",
               fields: [
                 { name: "richText", type: "richText" },
-                { name: "links", type: "array", fields: [
-                  { name: "label", type: "text" },
-                  { name: "url", type: "text" },
-                  { name: "type", type: "select", options: ["internal", "external"] },
-                ]},
+                { name: "links", type: "array", fields: linkFields },
               ],
             },
-            // Media block
+            // Media block (no caption column exists — do not declare one)
             {
               slug: "mediaBlock",
               fields: [
                 { name: "media", type: "relationship", relationTo: "media" },
-                { name: "caption", type: "text" },
               ],
             },
             // Archive block
             {
               slug: "archive",
               fields: [
+                { name: "introContent", type: "richText" },
+                { name: "populateBy", type: "select", options: ["collection", "selection"], defaultValue: "collection" },
+                { name: "relationTo", type: "select", options: ["posts", "pages", "categories"] },
                 { name: "categories", type: "relationship", relationTo: "categories", hasMany: true },
                 { name: "limit", type: "number", defaultValue: 10 },
               ],
@@ -167,6 +185,8 @@ export default buildConfig({
               slug: "formBlock",
               fields: [
                 { name: "form", type: "relationship", relationTo: "forms" },
+                { name: "enableIntro", type: "checkbox" },
+                { name: "introContent", type: "richText" },
               ],
             },
           ],
@@ -222,13 +242,15 @@ export default buildConfig({
       },
       fields: [
         { name: "title", type: "text", required: true },
-        { name: "excerpt", type: "textarea" },
+        { name: "heroImage", type: "relationship", relationTo: "media" },
         { name: "content", type: "richText" },
+        { name: "authors", type: "relationship", relationTo: "users", hasMany: true },
         { name: "categories", type: "relationship", relationTo: "categories", hasMany: true },
         { name: "populatedAuthors", type: "array", fields: [
-          { name: "name", type: "text" },
           { name: "id", type: "text" },
+          { name: "name", type: "text" },
         ]},
+        { name: "slug", type: "text" },
         { name: "publishedAt", type: "date", admin: { position: "sidebar" } },
       ],
       versions: {
