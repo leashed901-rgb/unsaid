@@ -24,6 +24,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, Plus, Receipt, Search, Sparkles, UserPlus } from "lucide-react";
 import { useAppStore } from "@/lib/portal-store";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { ADMIN_NAV_TREE, type AdminNavSection } from "@/lib/admin/nav-tree";
 import { ModuleFrame } from "@/components/admin/ModuleFrame";
 import NavFlyout from "@/components/admin/NavFlyout";
@@ -127,6 +128,22 @@ export default function AdminShell({
 }) {
   const pathname = usePathname() ?? "/admin";
   const router = useRouter();
+  // The user chip names the person actually signed in — resolved
+  // from the live session (the same source the Ad Center shell
+  // uses), never a hardcoded name. The /ads wrap passes email=null
+  // by design (public authentication), so the session is the only
+  // identity available there; on /admin it resolves the admin.
+  const { user: sessionUser } = useCurrentUser();
+  const chipName =
+    sessionUser?.name?.trim() ||
+    (email
+      ? email
+          .split("@")[0]
+          .replace(/[._-]+/g, " ")
+          .replace(/\d+$/g, "")
+          .trim()
+          .replace(/\b\w/g, (c) => c.toUpperCase()) || "Account"
+      : "Account");
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [tabIds, setTabIds] = useState<string[]>([]);
@@ -299,10 +316,10 @@ export default function AdminShell({
 
         <div className="uns-user" data-tip="Your admin identity and role.">
           <span className="uns-avatar" aria-hidden="true">
-            {(email ?? "A").slice(0, 1).toUpperCase()}
+            {chipName.slice(0, 1).toUpperCase()}
           </span>
           <span className="uns-user-meta">
-            <span className="uns-user-name">Sunny</span>
+            <span className="uns-user-name">{chipName}</span>
             {role ? <span className="uns-user-role">{role}</span> : null}
           </span>
         </div>
