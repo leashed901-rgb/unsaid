@@ -220,12 +220,18 @@ export async function sendEmail(opts: {
   // Templates are shared/brand-controlled: franchise key (their domain)
   // or the master env key.
   const provider = await getEmailProviderSettings(tid)
+  // The owner's split (2026-11-03): transactional mail sends via
+  // Resend; marketing mail — the nudges and retargeting — sends via
+  // Brevo. The route is chosen by THIS send's category, not by a
+  // store-wide switch, and a category whose provider has no key
+  // fails loudly below rather than silently rerouting.
+  const route: "resend" | "brevo" = opts.category === "marketing" ? "brevo" : "resend"
   // The templates live in the PLATFORM's Resend account, so a mapping only
   // applies when this send goes out on the platform (env) key. A franchise
   // tenant sending on its own key keeps the HTML path.
   const onPlatformKey =
     !!process.env.RESEND_API_KEY && provider.resendApiKey === process.env.RESEND_API_KEY
-  const resendTpl = onPlatformKey && provider.provider !== "brevo"
+  const resendTpl = onPlatformKey && route === "resend"
     ? await resolveResendTemplate(opts.template).catch(() => null)
     : null
   const variables = opts.variables ?? {}
@@ -277,14 +283,14 @@ export async function sendEmail(opts: {
   }
 
   // 2. Provider gate — no key, no send (the audit row records why).
-  if (provider.provider === "brevo" && !provider.brevoApiKey) {
-    const errMsg = "Brevo is the selected email provider but no Brevo API key is saved — add one at Admin → Connections & Keys → Brevo"
+  if (route === "brevo" && !provider.brevoApiKey) {
+    const errMsg = "Marketing mail sends via Brevo but no Brevo API key is saved — add one at Admin → Connections & Keys → Brevo"
     if (emailRecord?.id) {
       await repo.update("email_messages", emailRecord.id, { status: "FAILED", errorMessage: errMsg })
     }
     return { ok: false, error: errMsg }
   }
-  if (provider.provider === "resend" && !provider.resendApiKey) {
+  if (route === "resend" && !provider.resendApiKey) {
     const errMsg = provider.tableExists
       ? "No Resend API key configured for this tenant — set one at Admin → Settings → Email"
       : "RESEND_API_KEY not set in environment"
@@ -294,7 +300,8 @@ export async function sendEmail(opts: {
     return { ok: false, error: errMsg }
   }
 
-  // 3. Send via the selected provider (Resend client, or Brevo's API)
+  // 3. Send via the routed provider (Resend for transactional,
+  // Brevo for marketing — the owner's split).
   try {
     if (emailRecord?.id) {
       await repo.update("email_messages", emailRecord.id, { status: "SENDING" })
@@ -308,7 +315,7 @@ export async function sendEmail(opts: {
     // never a silent fallback to the HTML that the template replaces.
     let data: { id?: string } | null = null
     let error: { message: string } | null = null
-    if (provider.provider === "brevo") {
+    if (route === "brevo") {
       // Brevo path: the store's own HTML, always. A Brevo rejection
       // lands FAILED below — never a silent reroute to Resend.
       try {

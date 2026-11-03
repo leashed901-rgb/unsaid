@@ -439,15 +439,27 @@ async function testAuthorizeNet(svc: IntegrationService): Promise<{ proofLine: s
 
 async function testBrevo(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
   const key = await requireKey(svc, "BREVO_API_KEY", "API key");
-  const json: any = await readJson("https://api.brevo.com/v3/account", {
-    "api-key": key,
-    accept: "application/json",
+  // The store's Brevo key is send-scoped: Brevo authorizes it for
+  // the sending resource and answers account reads with 403
+  // ("api key is not authorized for resource"). The honest test
+  // probes the resource the store actually uses — a deliberately
+  // empty send request. Brevo's "sender is missing" validation
+  // reply proves the key may send; nothing is sent by the test.
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": key, "Content-Type": "application/json", accept: "application/json" },
+    body: JSON.stringify({}),
+    signal: TIMEOUT,
   });
-  const who = typeof json?.email === "string" ? json.email : typeof json?.companyName === "string" ? json.companyName : "your Brevo account";
-  return {
-    proofLine: `Connected — ${svc.name}, ${who} answered the test read.`,
-    detail: "The test read your Brevo account details with the saved key — the same account the store would send through. Your domain is already verified with Brevo, so sending can start as soon as the store is switched to Brevo.",
-  };
+  const json: any = await res.json().catch(() => null);
+  if (res.status === 400 && json?.code === "missing_parameter") {
+    return {
+      proofLine: `Connected — ${svc.name} accepted the saved API key for sending.`,
+      detail: "The test asked Brevo's sending service a question only an authorized key can answer (nothing was sent). Marketing mail — nudges and retargeting — sends through Brevo; transactional mail sends through Resend.",
+    };
+  }
+  const providerMsg = json?.message || json?.error || `HTTP ${res.status}`;
+  throw new TestFailure(`https://api.brevo.com/v3/smtp/email: ${providerMsg} (${res.status})`);
 }
 
 const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
