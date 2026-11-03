@@ -4,21 +4,32 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Send, Sparkles, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { addToCart, fetchCurrentCustomerId } from "@/lib/commerce/cart-client";
+import { addToCart, fetchCart, fetchCurrentCustomerId } from "@/lib/commerce/cart-client";
 import type { AssistantProduct } from "@/lib/assistant/catalog-search";
 
 /**
- * The shopping assistant — a flyout panel launched from the header.
- * Every product it shows comes from /api/assistant, which grounds its
- * answers in the live catalog (see the route's grounding contract).
- * Add to Bag writes to the real cart through the shared cart client;
- * "Go to checkout" hands off to the normal checkout page.
+ * Shoppy — the store's shopping assistant, a right-side drawer
+ * launched from the header (and from the Ask Shoppy entry points
+ * where "contact support" used to route away).
+ *
+ * Every product it shows comes from /api/assistant, which grounds
+ * its answers in the live catalog (see the route's grounding
+ * contract). The buy flow lives here too: Add to Bag writes to the
+ * real cart through the shared cart client, Shoppy confirms in the
+ * conversation with the running bag total, and checkout is gated
+ * the way the store gates it — a guest is asked to sign in first
+ * (their bag stays put), a signed-in shopper goes straight to the
+ * real checkout. Shoppy never handles payment details.
  */
 
 interface Msg {
   role: "user" | "assistant";
   text: string;
   products?: AssistantProduct[];
+  /** Renders the bag action row (View bag / Checkout) under the text. */
+  bag?: boolean;
+  /** Renders the sign-in call to action under the text. */
+  auth?: boolean;
 }
 
 const GREETING: Msg = {
@@ -36,7 +47,7 @@ const SUGGESTIONS = [
 const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 
-function ProductCard({ p, onAdded }: { p: AssistantProduct; onAdded: () => void }) {
+function ProductCard({ p, onAdded }: { p: AssistantProduct; onAdded: (p: AssistantProduct) => void }) {
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -49,7 +60,7 @@ function ProductCard({ p, onAdded }: { p: AssistantProduct; onAdded: () => void 
       await addToCart({ customerId, supplier_catalog_variant_id: p.variantId, quantity: 1 });
       useStore.setState((s) => ({ cartCount: s.cartCount + 1 }));
       setAdded(true);
-      onAdded();
+      onAdded(p);
     } catch {
       setFailed(true);
     } finally {
@@ -96,7 +107,7 @@ export function AssistantPanel() {
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [hasAdded, setHasAdded] = useState(false);
+  const [bag, setBag] = useState<{ count: number; subtotal: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -113,12 +124,90 @@ export function AssistantPanel() {
 
   if (!open) return null;
 
+  /** Re-read the real bag and mirror it into the conversation state. */
+  async function refreshBag(): Promise<{ count: number; subtotal: number } | null> {
+    try {
+      const customerId = await fetchCurrentCustomerId();
+      const { items } = await fetchCart(customerId);
+      const count = items.reduce((n, i) => n + (i.quantity || 0), 0);
+      const subtotal = items.reduce((n, i) => n + (i.quantity || 0) * Number(i.unit_price ?? 0), 0);
+      const next = { count, subtotal };
+      setBag(next);
+      return next;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Shoppy confirms an add in the conversation, with the live bag state. */
+  async function confirmAdded(p: AssistantProduct) {
+    const b = await refreshBag();
+    const tail = b && b.count > 0
+      ? ` Your bag now has ${b.count} ${b.count === 1 ? "item" : "items"} · ${money(b.subtotal)}.`
+      : "";
+    setMessages((m) => [
+      ...m,
+      {
+        role: "assistant",
+        text: `Added — the ${p.name}${p.variantLabel ? ` (${p.variantLabel})` : ""} is in your bag.${tail}`,
+        bag: true,
+      },
+    ]);
+  }
+
+  /** Execute an add the model requested ("I want to buy this"). The
+   *  product object comes from this panel's own state — the catalog
+   *  rows the shopper is looking at — never from the model. */
+  async function executeAdd(productId: string, fresh: AssistantProduct[]) {
+    const shown = [...fresh, ...messages.flatMap((m) => m.products ?? [])];
+    const p = shown.find((x) => x.id === productId);
+    if (!p) return;
+    try {
+      const customerId = await fetchCurrentCustomerId();
+      await addToCart({ customerId, supplier_catalog_variant_id: p.variantId, quantity: 1 });
+      useStore.setState((s) => ({ cartCount: s.cartCount + 1 }));
+      await confirmAdded(p);
+    } catch {
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: "I couldn't add that just now — tap Add to bag on its card and I'll pick it up from there." },
+      ]);
+    }
+  }
+
+  /** Checkout is the store's own gate: guests sign in first (the bag
+   *  stays exactly where it is), signed-in shoppers go straight to
+   *  the real checkout page. */
+  async function startCheckout() {
+    let signedIn = false;
+    try {
+      const r = await fetch("/api/customers/me", { cache: "no-store" });
+      signedIn = r.ok;
+    } catch {
+      signedIn = false;
+    }
+    if (!signedIn) {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          text: "You're not signed in — I need you to sign in before we check out, so your order, tracking and receipts land safely in your account. Your bag stays right here while you do.",
+          auth: true,
+        },
+      ]);
+      return;
+    }
+    setOpen(false);
+    window.location.assign("/checkout");
+  }
+
   async function send(text: string) {
     const message = text.trim();
     if (!message || sending) return;
     const history = messages
       .filter((m) => m !== GREETING)
       .map((m) => ({ role: m.role, content: m.text }));
+    const shownIds = [...new Set(messages.flatMap((m) => (m.products ?? []).map((p) => p.id)))].slice(0, 24);
     setMessages((m) => [...m, { role: "user", text: message }]);
     setInput("");
     setSending(true);
@@ -126,7 +215,7 @@ export function AssistantPanel() {
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, history }),
+        body: JSON.stringify({ message, history, shownIds }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "assistant failed");
@@ -134,6 +223,9 @@ export function AssistantPanel() {
         ...m,
         { role: "assistant", text: String(data.reply || ""), products: data.products || [] },
       ]);
+      if (data?.action?.type === "add_to_bag" && typeof data.action.productId === "string") {
+        await executeAdd(data.action.productId, (data.products as AssistantProduct[]) || []);
+      }
     } catch {
       setMessages((m) => [
         ...m,
@@ -178,8 +270,29 @@ export function AssistantPanel() {
               {m.products && m.products.length > 0 && (
                 <div className="assistant-cards">
                   {m.products.map((p) => (
-                    <ProductCard key={p.id} p={p} onAdded={() => setHasAdded(true)} />
+                    <ProductCard key={p.id} p={p} onAdded={confirmAdded} />
                   ))}
+                </div>
+              )}
+              {m.bag && (
+                <div className="assistant-actions">
+                  <Link href="/bag" className="assistant-action" onClick={() => setOpen(false)}>
+                    View bag
+                  </Link>
+                  <button type="button" className="assistant-action assistant-action-primary" onClick={startCheckout}>
+                    Checkout <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+              {m.auth && (
+                <div className="assistant-actions">
+                  <Link
+                    href="/login?next=/checkout"
+                    className="assistant-action assistant-action-primary"
+                    onClick={() => setOpen(false)}
+                  >
+                    Sign in to check out <ArrowRight size={14} />
+                  </Link>
                 </div>
               )}
             </div>
@@ -203,12 +316,14 @@ export function AssistantPanel() {
           )}
         </div>
 
-        {hasAdded && (
+        {bag && bag.count > 0 && (
           <div className="assistant-checkout-bar">
-            <span>Your bag is ready when you are.</span>
-            <Link href="/checkout" className="assistant-checkout-link" onClick={() => setOpen(false)}>
+            <span>
+              {bag.count} {bag.count === 1 ? "item" : "items"} in your bag · {money(bag.subtotal)}
+            </span>
+            <button type="button" className="assistant-checkout-link" onClick={startCheckout}>
               Go to checkout <ArrowRight size={14} />
-            </Link>
+            </button>
           </div>
         )}
 

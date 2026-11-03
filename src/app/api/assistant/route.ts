@@ -30,9 +30,10 @@ You will be given a shopper's request and a list of candidate products from the 
 - When you recommend a piece, say what it actually is, using its description — the shopper should understand the piece without leaving this conversation.
 - NEVER name, describe as available, or imply any product that is not in the candidate list. Never state a price that is not in the list. Never invent links.
 - If nothing in the list truly fits, say so honestly in the reply and return an empty product list — the shopper will still be shown the closest search matches.
+- BUYING: if the shopper clearly says they want to buy or add a specific piece ("I want to buy this", "add the blue one"), set action to {"type": "add_to_bag", "productId": "<id>"} — the id must be one of the candidates or one already shown in this conversation (the shopper's screen carries them). Confirm warmly in one short line; the bag update itself is announced separately. If WHICH piece they mean is ambiguous, ask — never guess. Otherwise action is null.
 
 Respond with ONLY a JSON object, no other text:
-{"reply": "<your message to the shopper>", "productIds": ["<id from the candidate list>", ...]}`;
+{"reply": "<your message to the shopper>", "productIds": ["<id from the candidate list>", ...], "action": {"type": "add_to_bag", "productId": "<id>"} or null}`;
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -69,6 +70,9 @@ export async function POST(req: NextRequest) {
   if (!message) {
     return NextResponse.json({ error: "Tell me who you're shopping for." }, { status: 400 });
   }
+  const shownIds: string[] = Array.isArray(body?.shownIds)
+    ? body.shownIds.filter((x: any) => typeof x === "string").slice(0, 24)
+    : [];
   const history: ChatTurn[] = Array.isArray(body?.history)
     ? body.history
         .filter((t: any) => (t?.role === "user" || t?.role === "assistant") && typeof t?.content === "string")
@@ -82,6 +86,7 @@ export async function POST(req: NextRequest) {
   let reply = fallbackReply(occasion, budgetCap, candidates.length);
   let products: AssistantProduct[] = candidates.slice(0, 6);
   let source: "search" | "ai" = "search";
+  let action: { type: "add_to_bag"; productId: string } | null = null;
 
   const apiKey = await getIntegrationKey("AI_GATEWAY_API_KEY").catch(() => "");
   if (apiKey && candidates.length) {
@@ -130,6 +135,20 @@ export async function POST(req: NextRequest) {
             reply = parsed.reply.trim().slice(0, 900);
             products = picked.length ? picked : candidates.slice(0, 6);
             source = "ai";
+            // The action may only ever name a product that is on the
+            // shopper's screen (this turn's candidates) or one already
+            // shown earlier in the conversation — validated here; the
+            // panel re-validates against its own message state and the
+            // product data always comes from the catalog rows there,
+            // never from the model.
+            const act = parsed?.action;
+            if (
+              act?.type === "add_to_bag" &&
+              typeof act?.productId === "string" &&
+              (byId.has(act.productId) || shownIds.includes(act.productId))
+            ) {
+              action = { type: "add_to_bag", productId: act.productId };
+            }
           }
         }
       }
@@ -139,5 +158,5 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ reply, products, source });
+  return NextResponse.json({ reply, products, source, action });
 }

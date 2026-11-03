@@ -2281,3 +2281,6 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
 
 .shoppy-textbtn{background:none;border:none;padding:0;font:inherit;font-weight:600;color:#6942c2;cursor:pointer;text-align:left}
 .shoppy-textbtn:hover{text-decoration:underline}
+.assistant-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.assistant-action{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #25222c;background:#fff;color:#25222c;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+.assistant-action-primary{background:#25222c;color:#fff}
