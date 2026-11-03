@@ -6,7 +6,7 @@ import { getAuthorizeNetConfig, isAuthorizeNetConfigured, chargeWithNonce } from
 import { processPaidOrder } from "@/lib/commerce/order-paid";
 import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
-import { quoteShipping, persistOrderEstimates } from "@/lib/commerce/shipping";
+import { quoteShipping, persistOrderEstimates, freeShippingPromo } from "@/lib/commerce/shipping";
 import Stripe from "stripe";
 import { getTenantId } from "@/lib/tenant";
 
@@ -162,6 +162,13 @@ export async function POST(req: NextRequest) {
     });
     shippingTotal = persisted.shipping_total;
     methodLabel = persisted.method_label || null;
+    // Smart-cart promo: at the threshold the SHIPFREE promotion
+    // applies itself — the order ships free and the label says so.
+    const promo = await freeShippingPromo(sb, PLATFORM_TENANT_ID, subtotal, shippingTotal);
+    if (promo?.applied) {
+      shippingTotal = 0;
+      methodLabel = `${methodLabel ? methodLabel + " · " : ""}${promo.code} free shipping`;
+    }
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

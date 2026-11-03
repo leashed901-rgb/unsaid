@@ -161,7 +161,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [reviewStatus, setReviewStatus] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
   const [zip, setZip] = useState("");
-  const [shipEst, setShipEst] = useState<{ cost: number; currency: string; min: number | null; max: number | null } | null>(null);
+  const [shipEst, setShipEst] = useState<{ cost: number; currency: string; min: number | null; max: number | null; promoCode: string | null } | null>(null);
   const [shipBusy, setShipBusy] = useState(false);
   const [shipNone, setShipNone] = useState(false);
   useEffect(() => {
@@ -267,13 +267,20 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
             ],
             country: "US",
             postal_code: z,
+            subtotal: (record.price ?? 0) * qty,
           }),
         });
         const q = await res.json();
         if (dead) return;
         const m = q?.packages?.[0]?.methods?.[0];
         if (m) {
-          setShipEst({ cost: m.cost, currency: m.currency, min: m.min_days, max: m.max_days });
+          setShipEst({
+            cost: m.cost,
+            currency: m.currency,
+            min: m.min_days,
+            max: m.max_days,
+            promoCode: q?.promo?.applied ? String(q.promo.code) : null,
+          });
           setShipNone(false);
           try { localStorage.setItem("unsaid-zip", z); } catch { /* ignore */ }
         } else {
@@ -658,15 +665,24 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           >
             {shipEst ? (
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
-                Shipping to <strong>{zip.trim()}</strong>:{" "}
-                <strong>{money(shipEst.cost)}</strong>
+                {shipEst.promoCode ? (
+                  <>
+                    Shipping to <strong>{zip.trim()}</strong>: <strong>FREE</strong> —{" "}
+                    {shipEst.promoCode} (orders $75+) · you save {money(shipEst.cost)}
+                  </>
+                ) : (
+                  <>
+                    Shipping to <strong>{zip.trim()}</strong>:{" "}
+                    <strong>{money(shipEst.cost)}</strong>
+                  </>
+                )}
                 {arriveWindow(shipEst.min, shipEst.max) ? (
                   <> · arrives {arriveWindow(shipEst.min, shipEst.max)}</>
                 ) : null}
                 <br />
                 <span style={{ color: "#5b5566", fontSize: 13 }}>
                   Total with shipping:{" "}
-                  {money((record.price ?? 0) * qty + shipEst.cost)}
+                  {money((record.price ?? 0) * qty + (shipEst.promoCode ? 0 : shipEst.cost))}
                 </span>{" "}
                 <button
                   type="button"

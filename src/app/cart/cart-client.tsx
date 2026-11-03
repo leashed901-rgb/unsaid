@@ -39,6 +39,13 @@ type CartDetail = {
 };
 
 type Quote = {
+  promo: {
+    code: string;
+    name: string;
+    minimum_subtotal: number;
+    applied: boolean;
+    savings: number;
+  } | null;
   packages: {
     index: number;
     label: string;
@@ -79,7 +86,7 @@ export function CartClient() {
         const res = await fetch("/api/shipping/estimates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lines, country: "US" }),
+          body: JSON.stringify({ lines, country: "US", subtotal: cart?.detail?.subtotal ?? undefined }),
         });
         if (res.ok) setQuote(await res.json());
       } else {
@@ -239,9 +246,24 @@ export function CartClient() {
               <Truck className="h-4 w-4" /> Shipping
             </span>
             <span className="font-medium">
-              {quote ? `from ${money(quote.cheapest_total, quote.currency)}` : "Calculated at checkout"}
+              {quote?.promo?.applied
+                ? "FREE"
+                : quote
+                  ? `from ${money(quote.cheapest_total, quote.currency)}`
+                  : "Calculated at checkout"}
             </span>
           </div>
+          {quote?.promo?.applied ? (
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+              {quote.promo.code} applied — {quote.promo.name}. You're saving{" "}
+              {money(quote.promo.savings, quote.currency)} on shipping.
+            </p>
+          ) : quote?.promo ? (
+            <p className="text-xs text-muted-foreground">
+              Add {money(Math.max(0, quote.promo.minimum_subtotal - subtotal), quote.currency)} more
+              for free shipping with {quote.promo.code}.
+            </p>
+          ) : null}
           {quote?.packages.map((pkg) => (
             <p key={pkg.index} className="text-xs text-muted-foreground">
               Package {pkg.index + 1} — {pkg.label}:{" "}

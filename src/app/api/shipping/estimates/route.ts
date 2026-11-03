@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { getTenantId } from "@/lib/tenant";
-import { quoteShipping, publicQuote } from "@/lib/commerce/shipping";
+import { quoteShipping, publicQuote, freeShippingPromo } from "@/lib/commerce/shipping";
 import type { CommerceLineRef } from "@/lib/commerce/supplier-routing";
 
 export const runtime = "nodejs";
@@ -48,7 +48,12 @@ export async function POST(req: NextRequest) {
       region: body?.region ?? null,
       postalCode: body?.postal_code ?? null,
     });
-    return NextResponse.json(publicQuote(quote));
+    const pub = publicQuote(quote) as any;
+    const subtotal = Number(body?.subtotal);
+    if (Number.isFinite(subtotal) && subtotal > 0) {
+      pub.promo = await freeShippingPromo(sb, PLATFORM_TENANT_ID, subtotal, quote.cheapest_total);
+    }
+    return NextResponse.json(pub);
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }

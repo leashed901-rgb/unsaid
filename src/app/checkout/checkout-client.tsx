@@ -296,6 +296,13 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
   });
   const [quotePackages, setQuotePackages] = useState<QuotePackage[]>([]);
   const [selections, setSelections] = useState<Record<string, string>>({});
+  const [promo, setPromo] = useState<{
+    code: string;
+    name: string;
+    minimum_subtotal: number;
+    applied: boolean;
+    savings: number;
+  } | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -325,10 +332,15 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
             country: addr.country || "US",
             region: addr.state || undefined,
             postal_code: addr.postal_code || undefined,
+            subtotal:
+              Math.round(
+                cartLines.reduce((n: number, l: any) => n + Number(l.unit_price ?? 0) * (l.quantity || 1), 0) * 100
+              ) / 100,
           }),
         });
         if (!res.ok) throw new Error("Could not quote shipping for that destination.");
         const quote = await res.json();
+        setPromo(quote.promo ?? null);
         setQuotePackages(quote.packages ?? []);
         setSelections((prev) => {
           const next: Record<string, string> = { ...prev };
@@ -405,7 +417,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customerId]);
 
-  const shippingTotal = useMemo(() => {
+  const rawShippingTotal = useMemo(() => {
     let total = 0;
     for (const pkg of quotePackages) {
       const chosen = pkg.methods.find((m) => methodKey(m) === selections[String(pkg.index)]) ?? pkg.methods[0];
@@ -413,6 +425,8 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
     }
     return Math.round(total * 100) / 100;
   }, [quotePackages, selections]);
+  // The smart-cart promo zeroes the shipping charge at the threshold.
+  const shippingTotal = promo?.applied ? 0 : rawShippingTotal;
 
   async function placeOrder(nonce?: { data_descriptor: string; data_value: string }) {
     if (!cartId) return;
@@ -666,8 +680,18 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Shipping</span>
-            <span>{money(shippingTotal)}</span>
+            <span>{promo?.applied ? "FREE" : money(shippingTotal)}</span>
           </div>
+          {promo?.applied ? (
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+              {promo.code} applied — you're saving {money(rawShippingTotal)} on shipping.
+            </p>
+          ) : promo ? (
+            <p className="text-xs text-muted-foreground">
+              Add {money(Math.max(0, promo.minimum_subtotal - subtotal))} more for free
+              shipping with {promo.code}.
+            </p>
+          ) : null}
           <div className="flex justify-between border-t pt-3 text-base font-semibold">
             <span>Total</span>
             <span>{money(clientSecret ? orderTotal : subtotal + shippingTotal)}</span>

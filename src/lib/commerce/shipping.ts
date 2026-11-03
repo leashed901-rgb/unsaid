@@ -245,6 +245,60 @@ async function printifyLiveMethods(
 }
 
 /* ------------------------------------------------------------------ */
+/* Smart-cart free-shipping promo                                      */
+/* ------------------------------------------------------------------ */
+
+export type FreeShippingPromo = {
+  code: string;
+  name: string;
+  minimum_subtotal: number;
+  /** True when the subtotal qualifies — shipping charges drop to $0. */
+  applied: boolean;
+  /** What the customer saves when applied (the shipping that would
+   *  have been charged). */
+  savings: number;
+};
+
+/**
+ * The automatic free-shipping promotion (Sunny's smart-cart rule):
+ * when the merchandise subtotal reaches the promotion's threshold,
+ * the promo applies itself — shipping is $0 — and the customer SEES
+ * the code and the saving. The promotion lives in commerce_promotions
+ * (code SHIPFREE, type free_shipping, is_automatic) so the store can
+ * retune or retire it from the promotions data, not from code.
+ */
+export async function freeShippingPromo(
+  sb: SupabaseClient,
+  tenantId: string,
+  subtotal: number,
+  shippingTotal: number
+): Promise<FreeShippingPromo | null> {
+  try {
+    const { data } = await sb
+      .from("commerce_promotions")
+      .select("code, name, minimum_subtotal")
+      .eq("tenant_id", tenantId)
+      .eq("promotion_type", "free_shipping")
+      .eq("is_automatic", true)
+      .eq("active", true)
+      .limit(1)
+      .maybeSingle();
+    if (!data) return null;
+    const min = Number((data as any).minimum_subtotal ?? 0);
+    const applied = min > 0 && subtotal >= min;
+    return {
+      code: String((data as any).code ?? "SHIPFREE"),
+      name: String((data as any).name ?? "Free shipping"),
+      minimum_subtotal: min,
+      applied,
+      savings: applied ? Math.round(shippingTotal * 100) / 100 : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 
 export async function quoteShipping(
   sb: SupabaseClient,
