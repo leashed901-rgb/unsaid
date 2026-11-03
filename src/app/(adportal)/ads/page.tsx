@@ -13,6 +13,32 @@ export default function AdsDashboard() {
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [totals, setTotals] = useState<any>(null);
   const [byCampaign, setByCampaign] = useState<any[]>([]);
+  /* Account state (K1): one account for the whole site — a signed-in
+   * shopper becomes an advertiser by activating on this same account
+   * (POST /api/ads/account), never by a separate login. Until now the
+   * dashboard rendered its empty shell in all three states below, so
+   * a recognized user with no advertiser had no route forward. */
+  const [acct, setAcct] = useState<"loading" | "signedout" | "inactive" | "active">("loading");
+  const [activating, setActivating] = useState(false);
+  useEffect(() => {
+    fetch("/api/ads/account")
+      .then(async (r) => {
+        if (r.status === 401) { setAcct("signedout"); return; }
+        const d = r.ok ? await r.json() : null;
+        setAcct(d?.advertiser ? "active" : "inactive");
+      })
+      .catch(() => setAcct("inactive"));
+  }, []);
+  const activate = async () => {
+    setActivating(true);
+    try {
+      const r = await fetch("/api/ads/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+      const d = r.ok ? await r.json() : null;
+      if (d?.created) { window.location.assign("/ads/onboarding"); return; }
+      if (d?.advertiser) { setAcct("active"); return; }
+    } catch { /* fall through to re-enable the button */ }
+    setActivating(false);
+  };
   const load = () => {
     fetch("/api/ads/campaigns").then((r) => (r.ok ? r.json() : null)).then((d) => setCampaigns(d?.campaigns ?? [])).catch(() => {});
     fetch("/api/ads/analytics?days=30").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { setTotals(d.totals); setByCampaign(d.byCampaign ?? []); } }).catch(() => {});
@@ -65,6 +91,33 @@ export default function AdsDashboard() {
           </Link>
         }
       />
+
+      {acct === "signedout" && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-5">
+          <div>
+            <p className="text-sm font-semibold text-neutral-900">Sign in to the Ad Center</p>
+            <p className="mt-1 text-sm text-neutral-600">
+              Advertisers use the same account they shop with — one account for the store and the Ad Center.
+            </p>
+          </div>
+          <Link href="/ads/signin" className="flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+            Sign in
+          </Link>
+        </div>
+      )}
+      {acct === "inactive" && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-5">
+          <div>
+            <p className="text-sm font-semibold text-neutral-900">Your account doesn’t have an advertiser account yet</p>
+            <p className="mt-1 text-sm text-neutral-600">
+              Activate it on this same account — no separate login, nothing new to remember. Then a short business profile, and you can run campaigns.
+            </p>
+          </div>
+          <button onClick={activate} disabled={activating} className="flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60">
+            {activating ? "Activating…" : "Activate advertiser account"}
+          </button>
+        </div>
+      )}
 
       {/* KPI row */}
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
