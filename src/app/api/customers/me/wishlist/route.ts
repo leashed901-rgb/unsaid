@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCustomer } from "@/lib/customer-auth";
-import { createServerClient, fetchMinPricesBatch } from "@/lib/supabase";
+import { createServerClient } from "@/lib/supabase";
 import { PLATFORM_TENANT_ID } from "@/lib/admin/gate";
 import { resolvePartyCustomerId } from "@/lib/customers/party";
 
@@ -19,46 +19,59 @@ export const dynamic = "force-dynamic";
 async function resolveProducts(supabase: any, ids: string[]) {
   const found = new Map<string, any>();
   if (!ids.length) return found;
-  const { data: native } = await supabase
-    .from("products")
-    .select("id, name, slug")
+  // The catalog universe wins where an id exists in both tables (a
+  // published product shares its id with its catalog row — the
+  // catalog row carries the imagery). Native rows fill the rest.
+  const { data: catalog } = await supabase
+    .from("supplier_catalog_products")
+    .select("id, name, slug, image_url, images")
     .in("id", ids);
-  for (const p of native || []) {
+  for (const p of catalog || []) {
+    const images = Array.isArray(p.images) ? p.images : [];
+    const first =
+      images.find((x: any) => typeof x === "string") ||
+      images.find((x: any) => x?.url)?.url ||
+      null;
     found.set(p.id, {
       name: p.name,
       slug: p.slug,
-      image_url: null as string | null,
+      image_url: p.image_url || first,
+      // No customer price here on purpose: the catalog's stored
+      // variant price is supplier COST, and the selling price is
+      // computed on the product page (landed-cost + margin). The
+      // card links there rather than printing a wrong number; the
+      // stored retail price from the catalog reprice will fill this.
       price: null as number | null,
-      catalog: false,
+      catalog: true,
     });
   }
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length) {
-    const { data: catalog } = await supabase
-      .from("supplier_catalog_products")
-      .select("id, name, slug, image_url, images")
+    const { data: native } = await supabase
+      .from("products")
+      .select("id, name, slug")
       .in("id", missing);
-    const catalogIds: string[] = [];
-    for (const p of catalog || []) {
-      const images = Array.isArray(p.images) ? p.images : [];
-      const first = images.find((x: any) => typeof x === "string") ||
-        images.find((x: any) => x?.url)?.url || null;
+    for (const p of native || []) {
       found.set(p.id, {
         name: p.name,
         slug: p.slug,
-        image_url: p.image_url || first,
+        image_url: null as string | null,
         price: null as number | null,
-        catalog: true,
+        catalog: false,
       });
-      catalogIds.push(p.id);
     }
-    if (catalogIds.length) {
-      const prices = await fetchMinPricesBatch(catalogIds).catch(() => null);
-      if (prices) {
-        for (const id of catalogIds) {
-          const entry = found.get(id);
-          const hit = prices.get(id);
-          if (entry && hit?.minPrice != null) entry.price = hit.minPrice;
+    // Native listing prices ARE customer-facing (product_variants).
+    const nativeIds = (native || []).map((p: any) => p.id);
+    if (nativeIds.length) {
+      const { data: variants } = await supabase
+        .from("product_variants")
+        .select("product_id, price")
+        .in("product_id", nativeIds);
+      for (const v of variants || []) {
+        const entry = found.get(v.product_id);
+        const price = Number((v as any).price);
+        if (entry && Number.isFinite(price) && price > 0) {
+          entry.price = entry.price == null ? price : Math.min(entry.price, price);
         }
       }
     }
