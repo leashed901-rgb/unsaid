@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart, Plus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/catalog";
@@ -15,7 +16,7 @@ export function ProductCard({ p, index }: { p: Product; index: number }) {
     <article className="product-card" style={{ animationDelay: `${index * 70}ms` }}>
       <div className="product-image-wrap">
         <Link href={`/product/${productSlug(p.name, String(p.id))}`} className="product-image-link" aria-label={`View ${p.name}`}>
-          <img src={p.image} alt={p.name} loading="lazy" />
+          <Image src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
         </Link>
         {p.badge && <span className="product-badge">{p.badge}</span>}
         <button

@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart, Plus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { productSlug } from "@/lib/product-slug";
@@ -34,9 +35,9 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
       <div className="product-image-wrap">
         <Link href={`/product/${productSlug(p.name, p.id)}`} className="product-image-link" aria-label={`View ${p.name}`}>
           {p.image ? (
-            <img src={p.image} alt={p.name} loading="lazy" />
+            <Image src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
           ) : (
-            <div style={{ width: "100%", height: "100%", background: "#f2f0f3" }} />
+            <div style={{ width: "100%", height: "100%", background: "#fff" }} />
           )}
         </Link>
         {p.variantCount > 1 && <span className="product-badge">{p.variantCount} options</span>}

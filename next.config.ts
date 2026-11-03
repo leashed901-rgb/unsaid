@@ -83,6 +83,26 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: "https",
+        hostname: "images.printify.com",
+      },
+      {
+        protocol: "https",
+        hostname: "files.cdn.printful.com",
+      },
+      {
+        protocol: "https",
+        hostname: "appassets.azureedge.net",
+      },
+      {
+        protocol: "https",
+        hostname: "az412349.cdn.gooten.com",
+      },
+      {
+        protocol: "https",
+        hostname: "pcwwvfgxnrglmmpbfqhf.supabase.co",
+      },
     ],
   },
 };
