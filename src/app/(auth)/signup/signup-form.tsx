@@ -89,17 +89,14 @@ export function SignupForm({
                 minLength={8}
               />
             </div>
-            <div className="auth-field">
-              <label
-                style={{ display: "flex", gap: 9, alignItems: "flex-start", fontWeight: 400, fontSize: 13.5, lineHeight: 1.55, cursor: "pointer", color: "#171420" }}
-              >
+            <div>
+              <label className="auth-terms">
                 <input
                   type="checkbox"
                   name="terms"
                   required
                   checked={terms}
                   onChange={(e) => { setTerms(e.target.checked); if (e.target.checked) setTermsError(false); }}
-                  style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
                 />
                 <span>
                   I agree to the{" "}

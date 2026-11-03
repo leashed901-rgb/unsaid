@@ -21,22 +21,29 @@ const NAV: { href: string; label: string; key?: string }[] = [
 export function AccountRail() {
   const pathname = usePathname();
   const [counts, setCounts] = useState<Record<string, number>>({});
+  // The Ad Center entry recognizes whether this account has walked
+  // the advertiser path before: an existing advertiser goes straight
+  // in; a new one goes to get-started. Defaults to get-started until
+  // the check answers.
+  const [adsHref, setAdsHref] = useState("/advertise/get-started");
 
   useEffect(() => {
     let live = true;
     (async () => {
       const next: Record<string, number> = {};
       try {
-        const [o, w, p, n] = await Promise.all([
+        const [o, w, p, n, a] = await Promise.all([
           fetch("/api/customers/me/orders", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
           fetch("/api/customers/me/wishlist", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
           fetch("/api/customers/me/posts", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
           fetch("/api/customers/me/notifications", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+          fetch("/api/customers/me/advertiser", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
         ]);
         if (o) next.orders = Number(o.total) || 0;
         if (w) next.saved = Number(w.total) || 0;
         if (p) next.posts = Number(p.total) || 0;
         if (n) next.notifications = Number(n.unread) || 0;
+        if (live && a?.active) setAdsHref("/ads");
       } catch {
         // Counts are decoration on the rail — a failed count leaves the
         // number off rather than blocking navigation.
@@ -68,6 +75,13 @@ export function AccountRail() {
           </Link>
         );
       })}
+      <Link
+        href={adsHref}
+        aria-current={pathname.startsWith("/ads") || pathname.startsWith("/advertise") ? "page" : undefined}
+      >
+        Ad Center
+        <small></small>
+      </Link>
     </nav>
   );
 }
