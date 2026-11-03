@@ -312,6 +312,12 @@
 
 /* ── Content ────────────────────────────────────────────────── */
 .gs-content { padding-left: 332px; }
+.gs-siderail-strip {
+  position: fixed; left: 72px; top: 96px; bottom: 0; width: 38px; z-index: 30;
+  background: var(--gs-surface-lowest); border-right: 1px solid var(--gs-surface-dim);
+  display: flex; flex-direction: column; align-items: center; padding-top: 10px;
+}
+.gs-content.gs-content-wide { padding-left: 110px; }
 .gs-main { padding: 96px 32px 0; width: 100%; min-height: 100vh; background: var(--gs-surface); }
 
 /* ── Flyouts ────────────────────────────────────────────────── */

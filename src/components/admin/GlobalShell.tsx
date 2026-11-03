@@ -441,6 +441,7 @@ export default function GlobalShell({
   const [createQuery, setCreateQuery] = useState("");
   const [queueCounts, setQueueCounts] = useState<{ attention: number; customers: number; sellers: number } | null>(null);
   const [tabMenuOpen, setTabMenuOpen] = useState(false);
+  const [sideCollapsed, setSideCollapsed] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [today, setToday] = useState<string | null>(null);
   const [embed, setEmbed] = useState(false);
@@ -996,6 +997,19 @@ export default function GlobalShell({
       </aside>
 
       {/* ═══════════ SIDE RAIL (revamp: QuickBooks style) ═══════════ */}
+      {sideCollapsed ? (
+        <aside className="gs-siderail-strip">
+          <button
+            type="button"
+            className="gs-tune-btn"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            onClick={() => setSideCollapsed(false)}
+          >
+            <MIcon name="menu_open" size={18} />
+          </button>
+        </aside>
+      ) : (
       <aside className="gs-siderail">
         <div className="gs-side-head">
           <span className="gs-side-title">
@@ -1004,9 +1018,9 @@ export default function GlobalShell({
           <button
             type="button"
             className="gs-tune-btn"
-            title="Customize"
-            aria-label="Customize sidebar"
-            onClick={() => toast("Customize")}
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+            onClick={() => setSideCollapsed(true)}
           >
             <MIcon name="tune" size={18} />
           </button>
@@ -1091,9 +1105,10 @@ export default function GlobalShell({
           </div>
         </div>
       </aside>
+      )}
 
       {/* ═══════════ CONTENT ═══════════ */}
-      <div className="gs-content">
+      <div className={sideCollapsed ? "gs-content gs-content-wide" : "gs-content"}>
         <main className="gs-main">{children}</main>
       </div>
 
