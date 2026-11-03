@@ -191,6 +191,7 @@
   color:var(--ink);
   font-size:12px;font-weight:800;
   cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
 }
 .auth-page .oauth:hover{border-color:#b9c2b8;background:var(--surface)}
 .auth-page .switch{
