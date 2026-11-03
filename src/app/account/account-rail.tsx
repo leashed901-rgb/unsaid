@@ -11,7 +11,7 @@ const NAV: { href: string; label: string; key?: string }[] = [
   { href: "/account", label: "Overview" },
   { href: "/account/orders", label: "Orders", key: "orders" },
   { href: "/account/saved", label: "Saved", key: "saved" },
-  { href: "/account/posts", label: "My posts", key: "posts" },
+  { href: "/account/posts", label: "Reviews & questions", key: "posts" },
   { href: "/account/notifications", label: "Notifications", key: "notifications" },
   { href: "|", label: "" },
   { href: "/account/preferences", label: "Preferences" },

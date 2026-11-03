@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Bookmark, Share2 } from "lucide-react";
 import { OrderCard, Thumb, fmtDay, isDelivered } from "./order-card";
 import { PaymentMethodsCard } from "./payment-methods-card";
@@ -295,36 +294,16 @@ const POST_STATUS: Record<string, { label: string; cls: string }> = {
 };
 
 export function PostsSection() {
-  const [toast, showToast] = useToast();
-  const searchParams = useSearchParams();
-  const preselect = searchParams.get("item");
   const [posts, setPosts] = useState<any[] | null>(null);
-  const [deliveredItems, setDeliveredItems] = useState<any[]>([]);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [itemId, setItemId] = useState<string>("");
-  const [rating, setRating] = useState(0);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [questions, setQuestions] = useState<any[]>([]);
 
   const load = useCallback(async () => {
     try {
       const j = await jfetch("/api/customers/me/posts");
       setPosts(j.posts ?? []);
+      setQuestions(j.questions ?? []);
     } catch {
       setPosts([]);
-    }
-    try {
-      const j = await jfetch("/api/customers/me/orders");
-      const flat: any[] = [];
-      for (const o of j.orders ?? []) {
-        if (!isDelivered(o)) continue;
-        for (const item of o.items || []) {
-          flat.push({ ...item, order_number: o.order_number });
-        }
-      }
-      setDeliveredItems(flat);
-    } catch {
-      setDeliveredItems([]);
     }
   }, []);
 
@@ -332,165 +311,75 @@ export function PostsSection() {
     load();
   }, [load]);
 
-  useEffect(() => {
-    if (preselect && deliveredItems.some((i) => i.id === preselect)) {
-      setItemId(preselect);
-      setComposerOpen(true);
-    }
-  }, [preselect, deliveredItems]);
-
-  async function submit() {
-    if (!itemId) {
-      showToast("Choose the item first");
-      return;
-    }
-    if (!rating && !text.trim()) {
-      showToast("Add a rating or a few words first");
-      return;
-    }
-    setBusy(true);
-    try {
-      await jfetch("/api/customers/me/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          order_item_id: itemId,
-          rating: rating || null,
-          body: text.trim(),
-        }),
-      });
-      setComposerOpen(false);
-      setRating(0);
-      setText("");
-      showToast("Submitted for review. We'll tell you when it's live.");
-      await load();
-    } catch (e: any) {
-      showToast(e.message || "Could not submit your post.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <section className="ua-blk">
-      <div className="ua-row" style={{ justifyContent: "space-between" }}>
-        <div>
-          <h2 className="ua-h2">My posts</h2>
-          <p className="ua-sub">Photos and videos wait for approval before they go live.</p>
-        </div>
-        <button
-          className="ua-btn"
-          onClick={() => setComposerOpen(true)}
-          disabled={!deliveredItems.length}
-          title={deliveredItems.length ? undefined : "Delivered items you bought can be reviewed"}
-        >
-          Create a post
-        </button>
-      </div>
-      {posts === null ? (
-        <p className="ua-mut">Loading your posts…</p>
-      ) : posts.length ? (
-        <div className="ua-list">
-          {posts.map((p) => {
-            const st = POST_STATUS[p.status] ?? { label: p.status, cls: "warn" };
-            return (
-              <div key={p.id}>
-                <Thumb name={p.product_name} />
-                <div style={{ flex: 1 }}>
-                  <div>
-                    <b>{p.title || p.product_name || "Your post"}</b>{" "}
-                    <span className={`ua-pillst ${st.cls}`}>{st.label}</span>
-                  </div>
-                  <div className="ua-mut">{p.product_name ?? ""}</div>
-                  {p.status === "pending" && (
-                    <div className="ua-mut" style={{ marginTop: 4 }}>
-                      We&rsquo;re reviewing it, usually within a day.
-                    </div>
-                  )}
-                  {p.status === "rejected" && p.moderation_reason && (
-                    <div style={{ marginTop: 4 }}>{p.moderation_reason}</div>
-                  )}
-                  {p.status === "published" && p.rating && (
-                    <div className="ua-mut" style={{ marginTop: 4 }}>
-                      {"★".repeat(Number(p.rating))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="ua-mut">
-          No posts yet. Once an order arrives, you can review it and share
-          photos or video here.
-        </p>
-      )}
+      <h2 className="ua-h2">Reviews &amp; questions</h2>
+      <p className="ua-sub">
+        You write reviews and ask questions on the product page — they go
+        live right away, no approval needed. Everything you&rsquo;ve
+        posted is collected here.
+      </p>
 
-      {composerOpen && (
-        <div className="ua-ov" role="dialog" aria-modal="true" aria-labelledby="ua-post-title">
-          <div className="ua-md">
-            <h2 className="ua-h2" id="ua-post-title" style={{ marginBottom: 14 }}>
-              Review or share
-            </h2>
-            <div className="ua-f">
-              <label htmlFor="ua-post-item">Item</label>
-              <select
-                id="ua-post-item"
-                className="ua-select"
-                value={itemId}
-                onChange={(e) => setItemId(e.target.value)}
-              >
-                <option value="">Choose an item…</option>
-                {deliveredItems.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.product_name ?? "Item"}
-                    {i.order_number ? ` (Order ${i.order_number})` : ""}
-                  </option>
-                ))}
-              </select>
-              <span className="ua-mut" style={{ fontSize: 12 }}>
-                Only delivered items you bought can be reviewed.
-              </span>
+      {posts === null ? (
+        <p className="ua-mut">Loading…</p>
+      ) : (
+        <>
+          <h3 style={{ margin: "22px 0 6px" }}>Your reviews</h3>
+          {posts.length ? (
+            <div className="ua-list">
+              {posts.map((p) => (
+                <div key={p.id}>
+                  <div style={{ flex: 1 }}>
+                    <div>
+                      <span aria-label={`Rated ${p.rating ?? 0} out of 5`}>
+                        {"★".repeat(Math.max(0, Math.min(5, Math.round(p.rating ?? 0))))}
+                        {"☆".repeat(5 - Math.max(0, Math.min(5, Math.round(p.rating ?? 0))))}
+                      </span>{" "}
+                      <b>{p.title || p.product_name || "Review"}</b>
+                    </div>
+                    {p.body ? <div style={{ marginTop: 2 }}>{p.body}</div> : null}
+                    <div className="ua-mut" style={{ fontSize: 12.5 }}>
+                      {p.product_name ? `${p.product_name} · ` : ""}
+                      {fmtDay(p.created_at)}
+                      {p.status === "published" ? " · Live" : ""}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="ua-f">
-              <label>Rating</label>
-              <div className="ua-stars">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    className={n <= rating ? "on" : ""}
-                    onClick={() => setRating(n)}
-                    aria-label={`${n} stars`}
-                    type="button"
-                  >
-                    ★
-                  </button>
-                ))}
-              </div>
+          ) : (
+            <p className="ua-mut">
+              No reviews yet. Find a piece in the{" "}
+              <Link href="/shop">shop</Link> and tell people what you think.
+            </p>
+          )}
+
+          <h3 style={{ margin: "26px 0 6px" }}>Your questions</h3>
+          {questions.length ? (
+            <div className="ua-list">
+              {questions.map((q) => (
+                <div key={q.id}>
+                  <div style={{ flex: 1 }}>
+                    <div>{q.body}</div>
+                    <div className="ua-mut" style={{ fontSize: 12.5 }}>
+                      {q.product_name ? `${q.product_name} · ` : ""}
+                      {fmtDay(q.created_at)} ·{" "}
+                      {q.answers
+                        ? `${q.answers} answer${q.answers === 1 ? "" : "s"}`
+                        : "Waiting for an answer"}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="ua-f">
-              <label htmlFor="ua-post-text">What would you tell a friend?</label>
-              <textarea
-                id="ua-post-text"
-                className="ua-textarea"
-                rows={3}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-              />
-            </div>
-            <div className="ua-row" style={{ justifyContent: "flex-end" }}>
-              <button className="ua-btn ghost" onClick={() => setComposerOpen(false)}>
-                Cancel
-              </button>
-              <button className="ua-btn" onClick={submit} disabled={busy}>
-                Submit for review
-              </button>
-            </div>
-          </div>
-        </div>
+          ) : (
+            <p className="ua-mut">
+              No questions yet. Ask from any product page — answers show up
+              there and are counted here.
+            </p>
+          )}
+        </>
       )}
-      <Toast msg={toast} />
     </section>
   );
 }

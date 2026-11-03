@@ -98,7 +98,42 @@ export async function GET() {
         if (name) names.set(`item:${it.id}`, name);
       }
     }
+    // The customer's questions (ugc_comments, kind = "question") ride
+    // the same response — the portal shows reviews & questions together.
+    const { data: questionRows } = await supabase
+      .from("ugc_comments")
+      .select("id, product_id, body, status, created_at")
+      .eq("customer_id", user.id)
+      .eq("kind", "question")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const questions = (questionRows || []) as any[];
+    const qNames = await productNames(
+      supabase,
+      questions.map((q) => q.product_id)
+    );
+    const answerCounts = new Map<string, number>();
+    if (questions.length) {
+      const { data: answers } = await supabase
+        .from("ugc_comments")
+        .select("parent_id")
+        .in("parent_id", questions.map((q) => q.id))
+        .eq("status", "published");
+      for (const a of (answers || []) as any[]) {
+        answerCounts.set(a.parent_id, (answerCounts.get(a.parent_id) || 0) + 1);
+      }
+    }
+
     return NextResponse.json({
+      questions: questions.map((q) => ({
+        id: q.id,
+        product_id: q.product_id ?? null,
+        product_name: q.product_id ? qNames.get(q.product_id) ?? null : null,
+        body: q.body ?? null,
+        status: q.status,
+        answers: answerCounts.get(q.id) || 0,
+        created_at: q.created_at,
+      })),
       posts: posts.map((p) => ({
         id: p.id,
         product_id: p.product_id ?? null,
@@ -116,7 +151,7 @@ export async function GET() {
         published_at: p.published_at ?? null,
         created_at: p.created_at,
       })),
-      total: posts.length,
+      total: posts.length + questions.length,
     });
   } catch (err: any) {
     console.error("[GET /api/customers/me/posts]", err);
@@ -127,174 +162,16 @@ export async function GET() {
   }
 }
 
-// POST { order_item_id, rating?, body? } — submit a review/post for
-// moderation. Rating (1–5) or text is required (the mockup's rule:
-// "Add a rating, text, or a photo first" — photo attach is a separate
-// ugc_media step, so here: rating or text).
-export async function POST(req: NextRequest) {
-  try {
-    const auth = await requireCustomer();
-    if (auth.error) return auth.error;
-    const { user } = auth;
-    const supabase = createServerClient();
-    const payload = await req.json().catch(() => null);
-
-    const orderItemId = String(payload?.order_item_id || "");
-    const rating =
-      payload?.rating != null ? Math.round(Number(payload.rating)) : null;
-    const body = payload?.body != null ? String(payload.body).trim() : "";
-    if (!orderItemId) {
-      return NextResponse.json(
-        { error: "order_item_id is required." },
-        { status: 400 }
-      );
-    }
-    if (rating != null && (rating < 1 || rating > 5)) {
-      return NextResponse.json(
-        { error: "Rating must be between 1 and 5." },
-        { status: 400 }
-      );
-    }
-    if (rating == null && !body) {
-      return NextResponse.json(
-        { error: "Add a rating or a few words first." },
-        { status: 400 }
-      );
-    }
-
-    // The item must be the customer's own…
-    const { data: item } = await supabase
-      .from("order_items")
-      .select(
-        "id, order_id, product_variant_id, supplier_catalog_variant_id"
-      )
-      .eq("id", orderItemId)
-      .maybeSingle();
-    if (!item) {
-      return NextResponse.json({ error: "Order item not found." }, { status: 404 });
-    }
-    const { data: order } = await supabase
-      .from("orders")
-      .select("id, customer_id")
-      .eq("id", item.order_id)
-      .maybeSingle();
-    if (!order || String(order.customer_id) !== String(user.id)) {
-      return NextResponse.json({ error: "Order item not found." }, { status: 404 });
-    }
-
-    // …and delivered (fulfillment state, or a delivered ERP shipment).
-    let delivered = false;
-    const { data: fuls } = await supabase
-      .from("fulfillment_orders")
-      .select("status")
-      .eq("order_id", order.id);
-    if ((fuls || []).some((f: any) => f.status === "delivered")) {
-      delivered = true;
-    }
-    if (!delivered) {
-      const { data: twin } = await supabase
-        .from("erp_orders")
-        .select("id")
-        .eq("source_order_id", order.id)
-        .maybeSingle();
-      if (twin) {
-        const { data: twinFuls } = await supabase
-          .from("erp_fulfillment_orders")
-          .select("id")
-          .eq("order_id", twin.id);
-        const fulIds = (twinFuls || []).map((f: any) => f.id);
-        if (fulIds.length) {
-          const { data: ships } = await supabase
-            .from("erp_shipments")
-            .select("delivered_at")
-            .in("fulfillment_id", fulIds);
-          if ((ships || []).some((s: any) => s.delivered_at)) delivered = true;
-        }
-      }
-    }
-    if (!delivered) {
-      return NextResponse.json(
-        { error: "Only delivered items can be reviewed." },
-        { status: 422 }
-      );
-    }
-
-    // Derive the product the post hangs on. NOTE: ugc_posts.product_id
-    // carries a FOREIGN KEY into the native `products` table only, so
-    // a catalog product id would violate it — the post then stores
-    // product_id null and resolves its product through order_item_id
-    // (whose FK is the correct one) at read time.
-    let productId: string | null = null;
-    if (item.product_variant_id) {
-      const { data: variant } = await supabase
-        .from("product_variants")
-        .select("product_id")
-        .eq("id", item.product_variant_id)
-        .maybeSingle();
-      productId = (variant as any)?.product_id ?? null;
-    }
-    if (!productId && item.supplier_catalog_variant_id) {
-      const { data: variant } = await supabase
-        .from("supplier_catalog_variants")
-        .select("supplier_catalog_product_id")
-        .eq("id", item.supplier_catalog_variant_id)
-        .maybeSingle();
-      const catalogId = (variant as any)?.supplier_catalog_product_id ?? null;
-      if (catalogId) {
-        const { data: nativeRow } = await supabase
-          .from("products")
-          .select("id")
-          .eq("id", catalogId)
-          .maybeSingle();
-        productId = nativeRow ? catalogId : null;
-      }
-    }
-    // The ugc_posts_product_fk is COMPOSITE (product_id, tenant_id) →
-    // products(id, tenant_id): keep product_id only when the pair
-    // actually matches under this tenant, or the insert would 500 a
-    // legitimate review. All native products carry the platform
-    // tenant today; this keeps the route correct if that ever splits.
-    if (productId) {
-      const { data: pair } = await supabase
-        .from("products")
-        .select("id")
-        .eq("id", productId)
-        .eq("tenant_id", PLATFORM_TENANT_ID)
-        .maybeSingle();
-      if (!pair) productId = null;
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const { data: post, error } = await supabase
-      .from("ugc_posts")
-      .insert({
-        tenant_id: PLATFORM_TENANT_ID,
-        customer_id: user.id,
-        product_id: productId,
-        order_item_id: item.id,
-        author_display_name: (profile as any)?.display_name ?? null,
-        rating,
-        title: body ? body.slice(0, 80) : null,
-        body: body || null,
-        is_verified_purchase: true,
-        status: "pending",
-      })
-      .select("id, status, created_at")
-      .single();
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-    return NextResponse.json({ post }, { status: 201 });
-  } catch (err: any) {
-    console.error("[POST /api/customers/me/posts]", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to submit post." },
-      { status: 500 }
-    );
-  }
+// POST — retired. Posting happens on the product page now
+// (POST /api/reviews for reviews, POST /api/product-questions for
+// questions; both publish immediately). This route is read-only: the
+// portal collects what the customer posted, it is not where they post.
+export async function POST() {
+  return NextResponse.json(
+    {
+      error:
+        "Reviews and questions are posted from the product page — they go live right away.",
+    },
+    { status: 410 }
+  );
 }

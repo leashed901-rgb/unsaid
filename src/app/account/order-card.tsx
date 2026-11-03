@@ -180,9 +180,9 @@ export function OrderCard({
               </div>
             </div>
             <div className="ua-row">
-              {delivered ? (
-                <Link className="ua-btn ghost sm" href={`/account/posts?item=${item.id}`}>
-                  Review or share
+              {delivered && item.catalog_product_id ? (
+                <Link className="ua-btn ghost sm" href={`/product/${item.catalog_product_id}#reviews`}>
+                  Write a review
                 </Link>
               ) : trackingShipments.length ? (
                 <a

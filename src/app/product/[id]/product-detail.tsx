@@ -102,6 +102,25 @@ export interface PdpCustomizerData {
   artworks: PdpCustomizerArtwork[];
 }
 
+/** One answer threaded under a product question. */
+export interface PdpAnswer {
+  id: string;
+  author: string;
+  /** "customer" | "staff" — staff answers are labeled as the shop. */
+  role: string;
+  body: string;
+  createdAt: string | null;
+}
+
+/** One published product question with its answers. */
+export interface PdpQuestion {
+  id: string;
+  author: string;
+  body: string;
+  createdAt: string | null;
+  answers: PdpAnswer[];
+}
+
 export interface PdpRecord {
   slug: string;
   id: string;
@@ -120,6 +139,8 @@ export interface PdpRecord {
   ratingCount: number;
   /** The product's published reviews (visible-only, newest first). */
   reviews: PdpReview[];
+  /** The product's published questions with their answers. */
+  questions: PdpQuestion[];
   inStock: boolean;
   options: PdpOption[];
   /** "size" | "color" — which real variant dimension the options show. */
@@ -161,6 +182,10 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [reviewBody, setReviewBody] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");
   const [reviewBusy, setReviewBusy] = useState(false);
+  // Reviews/questions the shopper just posted — they are live on the
+  // server immediately, and prepended here until the next page load.
+  const [extraReviews, setExtraReviews] = useState<PdpReview[]>([]);
+  const [extraQuestions, setExtraQuestions] = useState<PdpQuestion[]>([]);
   const [zip, setZip] = useState("");
   const [shipEst, setShipEst] = useState<{ cost: number; currency: string; min: number | null; max: number | null; promoCode: string | null } | null>(null);
   const [shipBusy, setShipBusy] = useState(false);
@@ -205,7 +230,6 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId: record.id,
-          author: sessionUser.name || sessionUser.email,
           rating: reviewRating,
           title: reviewTitle.trim() || undefined,
           body,
@@ -213,12 +237,13 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Your review couldn't be saved.");
+      if (data?.review) {
+        setExtraReviews((prev) => [data.review as PdpReview, ...prev]);
+      }
       setReviewTitle("");
       setReviewBody("");
       setReviewRating(5);
-      setReviewStatus(
-        "Thanks — your review is awaiting moderation and will appear here once approved.",
-      );
+      setReviewStatus("Thanks — your review is live.");
     } catch (err: any) {
       setReviewStatus(err?.message || "Your review couldn't be saved — it's still in the box above.");
     } finally {
@@ -227,6 +252,8 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   };
 
   const title = displayTitle(record.rawName);
+  const allReviews = [...extraReviews, ...record.reviews];
+  const allQuestions = [...extraQuestions, ...record.questions];
   const images = record.media;
   const mainImage = images[activeThumb]?.url ?? images[0]?.url ?? null;
   const crumbs = record.breadcrumb;
@@ -415,20 +442,25 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
     }
     setCommentStatus("Sending…");
     try {
+      if (!sessionUser) {
+        setCommentStatus("Sign in to ask a question.");
+        return;
+      }
       const res = await fetch("/api/product-questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId: record.id,
-          productName: title,
-          author: sessionUser?.name || sessionUser?.email || "Guest",
           body: value,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Your message couldn't be sent.");
+      if (data?.question) {
+        setExtraQuestions((prev) => [data.question as PdpQuestion, ...prev]);
+      }
       setCommentText("");
-      setCommentStatus(`Sent — we'll reply by email, and answers appear here once published.`);
+      setCommentStatus("Your question is live — answers will appear here.");
     } catch (err: any) {
       setCommentStatus(err?.message || "Your message couldn't be sent — it's still in the box above.");
     }
@@ -487,16 +519,16 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               <div>
                 <p className="review-title">Customer reviews</p>
                 <p>
-                  {record.ratingAvg != null && record.ratingCount > 0
-                    ? `${record.ratingAvg.toFixed(1)} (${record.ratingCount})`
+                  {allReviews.length > 0
+                    ? `${(allReviews.reduce((s, r) => s + r.rating, 0) / allReviews.length).toFixed(1)} (${allReviews.length})`
                     : "No reviews yet"}
                 </p>
               </div>
               <span className="tag">Customer feedback</span>
             </div>
-            {record.reviews.length > 0 && (
+            {allReviews.length > 0 && (
               <div className="review-list">
-                {record.reviews.map((r) => (
+                {allReviews.map((r) => (
                   <article className="review" key={r.id}>
                     <p className="review-stars" aria-label={`Rated ${r.rating} out of 5`}>
                       {"★".repeat(Math.max(0, Math.min(5, Math.round(r.rating))))}
@@ -561,7 +593,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                     Submit review
                   </button>
                 </div>
-                <p className="review-note">Reviews are published after moderation.</p>
+                <p className="review-note">Reviews go live right away.</p>
               </div>
             ) : (
               <p className="review-note">
@@ -868,6 +900,48 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           </div>
           <p>Ask us a question or share a useful tip about this product.</p>
         </div>
+        {allQuestions.length > 0 && (
+          <div className="review-list">
+            {allQuestions.map((q) => (
+              <article className="review" key={q.id}>
+                <p>{q.body}</p>
+                <p className="review-meta">
+                  {q.author}
+                  {q.createdAt
+                    ? ` · ${new Date(q.createdAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}`
+                    : ""}
+                </p>
+                {q.answers.map((a) => (
+                  <div
+                    key={a.id}
+                    style={{
+                      marginTop: 10,
+                      marginLeft: 14,
+                      paddingLeft: 12,
+                      borderLeft: "2px solid #e5e0ee",
+                    }}
+                  >
+                    <p>{a.body}</p>
+                    <p className="review-meta">
+                      {a.role === "staff" ? "Unsaid team" : a.author}
+                      {a.createdAt
+                        ? ` · ${new Date(a.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}`
+                        : ""}
+                    </p>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </div>
+        )}
         <div className="conversation-line">
           <span>Have a question about this product?</span>
           <button

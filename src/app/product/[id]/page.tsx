@@ -55,6 +55,7 @@ import {
   type SupplierVariant,
 } from "@/lib/supabase";
 import { getCachedRecommendations, getPdpPicks } from "@/lib/catalog-cache";
+import { hasUgcCatalogColumn } from "@/lib/ugc";
 import { fetchListingOverride } from "@/lib/catalog-overrides";
 import {
   ProductDetail,
@@ -384,7 +385,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   // EVERY leg below depends only on the product row — run them all
   // concurrently. Sequential awaits are what multiplied a slow spell
   // (§4 in the header).
-  const [variantsLeg, categoryInfo, reviewRows, recommendations, picksRaw, customizer] = await Promise.all([
+  const [variantsLeg, categoryInfo, reviewRows, questionRows, recommendations, picksRaw, customizer] = await Promise.all([
     // Variants — ONE attempt, ONE bounded fallback, never a retry loop.
     (async (): Promise<{
       variants: SupplierVariant[];
@@ -434,24 +435,94 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
       }
     })(),
 
-    // REAL published reviews (visible-only, newest first). Degrades to
-    // empty — an unrated product omits the aggregateRating block entirely.
+    // REAL published reviews — the canonical ugc_posts, status
+    // "published" (reviews go live immediately; there is no moderation
+    // queue). Published catalog products are mirrored into native
+    // `products` under the same id, so most reviews link via
+    // product_id today; unmirrored catalog items link via
+    // supplier_catalog_product_id once that column is applied. The leg
+    // merges both and degrades to empty on failure — an unrated
+    // product omits the aggregateRating block.
     (async (): Promise<Record<string, unknown>[]> => {
       try {
+        const cols = "id, author_display_name, rating, title, body, is_verified_purchase, created_at";
         const { data } = await withCeiling(
           supabase
-            .from("product_reviews")
-            .select("id, author_name, rating, title, body, created_at")
+            .from("ugc_posts")
+            .select(cols)
             .eq("product_id", id)
-            .eq("visible", true)
+            .eq("status", "published")
             .order("created_at", { ascending: false })
             .limit(8),
           10_000,
           "reviews",
         );
-        return (data ?? []) as Record<string, unknown>[];
+        let rows = (data ?? []) as Record<string, unknown>[];
+        if (await hasUgcCatalogColumn(supabase)) {
+          const { data: extra } = await supabase
+            .from("ugc_posts")
+            .select(cols)
+            .eq("supplier_catalog_product_id", id)
+            .eq("status", "published")
+            .order("created_at", { ascending: false })
+            .limit(8);
+          if (extra?.length) {
+            const seen = new Set(rows.map((r) => String(r.id)));
+            rows = [...rows, ...(extra as Record<string, unknown>[]).filter((r) => !seen.has(String(r.id)))]
+              .sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")))
+              .slice(0, 8);
+          }
+        }
+        return rows;
       } catch (err) {
         console.error("[pdp] reviews leg failed:", err instanceof Error ? err.message : err);
+        return [];
+      }
+    })(),
+
+    // Published questions with their answers (ugc_comments,
+    // kind = "question"; answers thread via parent_id). Same dual
+    // linkage as the reviews leg.
+    (async (): Promise<Record<string, unknown>[]> => {
+      try {
+        const cols = "id, author_display_name, body, created_at";
+        const base = () =>
+          supabase
+            .from("ugc_comments")
+            .select(cols)
+            .eq("kind", "question")
+            .eq("status", "published")
+            .order("created_at", { ascending: false })
+            .limit(8);
+        const { data: qs } = await withCeiling(base().eq("product_id", id), 10_000, "questions");
+        let questions = (qs ?? []) as Record<string, unknown>[];
+        if (await hasUgcCatalogColumn(supabase)) {
+          const { data: extra } = await base().eq("supplier_catalog_product_id", id);
+          if (extra?.length) {
+            const seen = new Set(questions.map((q) => String(q.id)));
+            questions = [...questions, ...(extra as Record<string, unknown>[]).filter((q) => !seen.has(String(q.id)))]
+              .sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")))
+              .slice(0, 8);
+          }
+        }
+        if (!questions.length) return [];
+        const { data: ans } = await supabase
+          .from("ugc_comments")
+          .select("id, parent_id, author_display_name, author_role, body, created_at")
+          .in("parent_id", questions.map((q) => String(q.id)))
+          .eq("status", "published")
+          .order("created_at", { ascending: true });
+        const byParent = new Map<string, Record<string, unknown>[]>();
+        for (const a of (ans ?? []) as Record<string, unknown>[]) {
+          const key = String(a.parent_id);
+          byParent.set(key, [...(byParent.get(key) ?? []), a]);
+        }
+        return questions.map((q) => ({
+          ...q,
+          answers: byParent.get(String(q.id)) ?? [],
+        }));
+      } catch (err) {
+        console.error("[pdp] questions leg failed:", err instanceof Error ? err.message : err);
         return [];
       }
     })(),
@@ -622,12 +693,25 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
 
   const reviews = reviewRows.map((r) => ({
     id: String(r.id),
-    author: String(r.author_name ?? "Anonymous"),
+    author: String(r.author_display_name ?? "Unsaid customer"),
     rating: Number(r.rating ?? 5),
     title: (r.title as string | null) ?? null,
     body: (r.body as string | null) ?? null,
     createdAt: (r.created_at as string | null) ?? null,
-    verified: false,
+    verified: Boolean(r.is_verified_purchase),
+  }));
+  const questions = questionRows.map((q) => ({
+    id: String(q.id),
+    author: String(q.author_display_name ?? "Unsaid customer"),
+    body: (q.body as string | null) ?? "",
+    createdAt: (q.created_at as string | null) ?? null,
+    answers: ((q.answers as Record<string, unknown>[] | undefined) ?? []).map((a) => ({
+      id: String(a.id),
+      author: String(a.author_display_name ?? "Unsaid customer"),
+      role: String(a.author_role ?? "customer"),
+      body: (a.body as string | null) ?? "",
+      createdAt: (a.created_at as string | null) ?? null,
+    })),
   }));
   const ratingCount = reviews.length;
   const ratingAvg =
@@ -699,6 +783,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     ratingAvg,
     ratingCount,
     reviews,
+    questions,
     inStock: true,
     options: (sizes.length > 0 ? sizes : colors)
       .slice(0, 8)
