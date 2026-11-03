@@ -57,7 +57,7 @@ export function invoiceEmailHtml(d: InvoiceEmailData): string {
       ...(d.dueDate ? [noteBox(`Due date: <strong>${esc(d.dueDate)}</strong>`)] : []),
       ...(d.notes ? [p(esc(d.notes), { muted: true, small: true })] : []),
       button(d.paymentUrl, `Pay ${esc(d.amountDue)}`),
-      p(`You can also pay in the salon at 699 Waring Rd, Memphis, TN — just mention invoice ${esc(d.invoiceNumber)}.`, { muted: true, small: true, center: true }),
+      p(`Questions about this invoice? Reply to this email and mention invoice ${esc(d.invoiceNumber)}.`, { muted: true, small: true, center: true }),
     ].join(""),
     reason: `You're receiving this because you have an outstanding invoice with UnSaid Memories.`,
   })
@@ -71,9 +71,9 @@ export const SAMPLE_INVOICE_EMAIL: InvoiceEmailData = {
   subtotal: "$120.00",
   depositPaid: "$25.00",
   dueDate: "2026-10-20",
-  notes: "Full groom for Biscuit.",
+  notes: "Wayland collection — first run.",
   lineItems: [
-    { description: "Full Groom — Medium dog", quantity: 1, unitPrice: "$95.00", total: "$95.00" },
+    { description: "Speckled Wayland Ceramic Mug, 13oz", quantity: 2, unitPrice: "$37.50", total: "$75.00" },
     { description: "De-shedding treatment", quantity: 1, unitPrice: "$25.00", total: "$25.00" },
   ],
   paymentUrl: "https://www.unsaidmemories.com/pay/invoice/abc123",

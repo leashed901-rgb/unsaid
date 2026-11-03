@@ -14,7 +14,7 @@ export interface PaymentData {
   method?: string
   date?: string
   ref?: string
-  /** Deposit-style payments credit toward a future groom. */
+  /** Deposit-style payments credit toward a future order. */
   depositCredit?: boolean
   portalUrl?: string
 }
@@ -35,7 +35,7 @@ export function paymentConfirmationHtml(d: PaymentData): string {
         ...(d.ref ? [{ label: "Reference", value: esc(d.ref) }] : []),
       ]),
       ...(d.depositCredit
-        ? [noteBox(`This payment is a <strong style="color:#1a1a1a">deposit</strong> — it comes right off your groom's total on the day of your appointment. Only the balance will be due in the salon.`)]
+        ? [noteBox(`This payment is a <strong style="color:#1a1a1a">deposit</strong> — it comes right off your order total when the balance is charged.`)]
         : []),
       button(d.portalUrl || BRAND.portalUrl, "View in my portal"),
     ].join(""),
@@ -60,12 +60,12 @@ export interface OrderData {
 
 export function orderConfirmationHtml(d: OrderData): string {
   return frame({
-    preheader: `Order ${esc(d.orderNumber)} is confirmed — we're getting it packed.`,
+    preheader: `Order ${esc(d.orderNumber)} is confirmed — your pieces are being made.`,
     body: [
       eyebrow("Order confirmed"),
       h1(`Your order is in, ${esc(d.firstName)}`),
       taglineFlourish(),
-      p(`Thank you for shopping small. Your order is confirmed and being packed with care — here's the summary:`),
+      p(`Thank you. Your order is confirmed and your pieces are being made to order — here's the summary:`),
       lineItems(
         d.items,
         [
@@ -81,7 +81,7 @@ export function orderConfirmationHtml(d: OrderData): string {
         { label: "Questions", value: `Reply to this email or ${BRAND.email}` },
       ]),
       button(d.portalUrl || BRAND.portalUrl, "Track my order"),
-      noteBox(d.trackingNote || `You'll get another email with tracking the moment your order leaves the salon. Orders placed after noon ship the next business day.`),
+      noteBox(d.trackingNote || `You'll get another email with tracking the moment your order ships. Each piece is made to order, so allow a few business days before it leaves.`),
     ].join(""),
     reason: `You're receiving this because you placed an order at unsaidmemories.com.`,
   })
@@ -226,10 +226,10 @@ export function subscriptionRenewalReminderHtml(d: SubscriptionRenewalReminderDa
       h1(`Your membership renews soon`),
       taglineFlourish(),
       p(
-        `A quick heads-up, ${esc(d.firstName)} — your <strong style="color:#1a1a1a">${esc(d.planName)}</strong>${d.dogName ? ` for ${esc(d.dogName)}` : ""} renews soon and your card will be charged. Nothing to do if you're all set.`,
+        `A quick heads-up, ${esc(d.firstName)} — your <strong style="color:#1a1a1a">${esc(d.planName)}</strong> renews soon and your card will be charged. Nothing to do if you're all set.`,
       ),
       detailsCard("Your renewal", [
-        { label: "Membership", value: `${esc(d.planName)}${d.dogName ? ` · ${esc(d.dogName)}` : ""}` },
+        { label: "Membership", value: esc(d.planName) },
         { label: "Renews on", value: esc(d.renewsOn) },
         { label: "Amount", value: `${esc(d.amount)} ${perPeriod}`, big: true },
         { label: "Baths used", value: `${d.bathsUsed} / ${d.bathsIncluded} this period` },

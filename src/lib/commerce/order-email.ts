@@ -1,15 +1,22 @@
-import { getIntegrationKey } from "@/lib/integrations/keys";
+import { sendEmail } from "@/lib/email";
+import { createServerClient } from "@/lib/supabase";
+import { orderConfirmationHtml } from "@/lib/email/templates/commerce";
 
 /**
- * The order-confirmation email. Until now a paid order produced
- * no message to the buyer at all. Plain text, sent through Resend
- * exactly the way the CRM customer-messages route sends (same API,
- * same from-address convention), with the key resolved
- * Connections-vault-first via getIntegrationKey.
+ * The order-confirmation email — the DESIGNED confirmation
+ * (orderConfirmationHtml in the brand frame), sent through the
+ * provider layer (sendEmail: Resend or Brevo per the store's provider
+ * setting, from-address per the provider settings). It replaces the
+ * original plain-text direct-Resend version.
  *
  * Discipline: this NEVER throws. A mail failure must not fail the
- * Stripe webhook — the payment is real whether or not the receipt
+ * payment webhook — the payment is real whether or not the receipt
  * email leaves. The caller logs the outcome.
+ *
+ * Money rows are honest to the pricing model: shipping is part of
+ * each piece's price, so the Shipping row reads "Included"; Tax is
+ * the order total less the merchandise sum when that's positive
+ * (orders carry no tax column), else $0.00.
  */
 export interface ConfirmationResult {
   sent: boolean;
@@ -23,6 +30,9 @@ interface EmailableOrder {
   shipping_address: Record<string, any> | null;
 }
 
+const money = (n: number) =>
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export async function sendOrderConfirmationEmail(
   order: EmailableOrder,
   orderNumber: string | null,
@@ -32,53 +42,84 @@ export async function sendOrderConfirmationEmail(
     if (!to || typeof to !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return { sent: false, reason: "order carries no buyer email" };
     }
-    const apiKey = await getIntegrationKey("RESEND_API_KEY");
-    if (!apiKey) return { sent: false, reason: "RESEND_API_KEY is not connected" };
-
     const ref = orderNumber ?? order.id;
-    const total = Number(order.total ?? 0).toFixed(2);
-    const name = [order.shipping_address?.first_name, order.shipping_address?.last_name]
-      .filter(Boolean)
-      .join(" ");
-    const text = [
-      name ? `Hi ${name},` : "Hi,",
-      "",
-      "Thank you — your order is confirmed and paid.",
-      "",
-      `Order: ${ref}`,
-      `Total: $${total}`,
-      "",
-      "What happens next: your piece is made to order by our print partner, " +
-        "which usually takes a few business days. The moment it ships, we'll " +
-        "email you again with the tracking number. You can also see your " +
-        "order and its tracking any time under Account → Orders on our site.",
-      "",
-      "Questions? Just reply to this email, or use the contact form on our " +
-        "Help & care page and quote your order reference.",
-      "",
-      "— Unsaid Memories",
-    ].join("\n");
+    const total = Number(order.total ?? 0);
+    const addr = (order.shipping_address || {}) as Record<string, any>;
+    const firstName = String(addr.first_name || "").trim() || "there";
 
-    // Bounded: this runs inside the Stripe webhook, whose response
-    // must stay fast — a stalled mail API may cost seconds, never
-    // minutes (Stripe retries slow webhooks).
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      signal: AbortSignal.timeout(10_000),
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM_EMAIL || "Unsaid Memories <hello@unsaidmemories.com>",
-        to: [to],
-        subject: `Your Unsaid Memories order is confirmed (${ref})`,
-        text,
-      }),
+    // Line items with resolved names (catalog variant → catalog
+    // product name; native variant → product name).
+    const supabase = createServerClient();
+    const { data: itemRows } = await supabase
+      .from("order_items")
+      .select(
+        "id, quantity, unit_price, product_variant_id, supplier_catalog_variant_id, product_variants ( products ( name ) )",
+      )
+      .eq("order_id", order.id);
+    const rows = (itemRows || []) as any[];
+    const catalogNames = new Map<string, string>();
+    const catalogVariantIds = [
+      ...new Set(rows.map((r) => r.supplier_catalog_variant_id).filter(Boolean)),
+    ] as string[];
+    if (catalogVariantIds.length) {
+      const { data: variants } = await supabase
+        .from("supplier_catalog_variants")
+        .select("id, supplier_catalog_product_id, supplier_catalog_products ( name )")
+        .in("id", catalogVariantIds);
+      for (const v of (variants || []) as any[]) {
+        const name = v.supplier_catalog_products?.name;
+        if (name) catalogNames.set(v.id, name);
+      }
+    }
+    let itemsSum = 0;
+    const items = rows.map((r) => {
+      const qty = Number(r.quantity || 1);
+      const line = Number(r.unit_price || 0) * qty;
+      itemsSum += line;
+      return {
+        name:
+          (r.supplier_catalog_variant_id
+            ? catalogNames.get(r.supplier_catalog_variant_id)
+            : null) ||
+          r.product_variants?.products?.name ||
+          "Item",
+        qty,
+        price: money(line),
+      };
     });
-    const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (res.ok && json.id) return { sent: true, id: json.id };
-    return { sent: false, reason: json.message || `Resend returned ${res.status}` };
+
+    const tax = Math.max(0, Math.round((total - itemsSum) * 100) / 100);
+    const shipTo =
+      [
+        [addr.first_name, addr.last_name].filter(Boolean).join(" "),
+        addr.address_line1 || addr.line1,
+        [addr.city, addr.state].filter(Boolean).join(", "),
+        addr.postal_code || addr.zip,
+      ]
+        .filter(Boolean)
+        .join(" · ") || undefined;
+
+    const html = orderConfirmationHtml({
+      firstName,
+      orderNumber: ref,
+      items: items.length ? items : [{ name: "Your order", qty: 1, price: money(total) }],
+      subtotal: money(itemsSum || total),
+      shipping: "Included",
+      tax: money(tax),
+      total: money(total),
+      shipTo,
+    });
+
+    const res = await sendEmail({
+      to,
+      template: "order_confirmation",
+      subject: `Your Unsaid Memories order is confirmed (${ref})`,
+      html,
+      relatedOrderId: order.id,
+      category: "transactional",
+    });
+    if (res.ok) return { sent: true, id: res.messageId };
+    return { sent: false, reason: res.error || "send failed" };
   } catch (e: any) {
     return { sent: false, reason: e?.message || "send failed" };
   }

@@ -36,10 +36,10 @@ export function couponMailerHtml(d: CouponMailerData): string {
       button(d.ctaUrl || BRAND.bookUrl, d.ctaLabel || "Book with my code"),
       noteBox(
         d.finePrint ||
-          `One code per visit. Applies to new bookings made online during the offer window. Can't be combined with other offers or applied to past visits. Mention the code at checkout or enter it when booking — the salon crew can also apply it for you at the seller.`,
+          `One code per order. Applies to orders placed online during the offer window. Can't be combined with other offers or applied to past orders. Enter the code at checkout.`,
         "gold"
       ),
-      p(`Questions? Just reply to this email — it comes straight to the salon.`, { muted: true, small: true }),
+      p(`Questions? Just reply to this email — it comes straight to us.`, { muted: true, small: true }),
     ].join(""),
     reason: `You're receiving this because you opted in to news and offers from UnSaid Memories.`,
   })
@@ -47,11 +47,11 @@ export function couponMailerHtml(d: CouponMailerData): string {
 
 export const SAMPLE_COUPON: CouponMailerData = {
   firstName: "Brea",
-  eyebrowText: "A note from your groomer",
+  eyebrowText: "A note from the studio",
   headline: "Spring Fluff-Up",
-  subline: "20% off every groom, April showers optional.",
+  subline: "20% off shop favorites, spring edit.",
   offerCode: "SPRING20",
-  offerDetails: "20% off any grooming service booked online",
+  offerDetails: "20% off any order placed online",
   validThrough: "Sunday, April 30",
   ctaLabel: "Book my fluff-up",
 }
@@ -80,7 +80,7 @@ export function newsletterConfirmationHtml(confirmUrl: string): string {
     body: [
       eyebrow("Newsletter"),
       h1("Confirm your subscription"),
-      p("You asked to join the UnSaid Memories newsletter — new products, grooming tips, and exclusive offers for your furry family. Tap the button below to confirm your subscription. You're not on the list until you do."),
+      p("You asked to join the UnSaid Memories newsletter — new pieces, maker notes, and exclusive offers. Tap the button below to confirm your subscription. You're not on the list until you do."),
       button(confirmUrl, "Confirm your subscription"),
       p("If you didn't sign up, just ignore this email — the request goes nowhere and you won't be subscribed or emailed again about it."),
     ].join(""),
