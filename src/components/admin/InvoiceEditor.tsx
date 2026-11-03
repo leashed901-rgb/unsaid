@@ -12,10 +12,9 @@
 // Data is real, from the existing API surface only:
 //   GET  /api/admin/invoices         → the record set + the open record
 //   POST /api/admin/invoices         → Save, for a NEW draft (standalone)
+//   PUT  /api/admin/invoices         → Save, for an EXISTING invoice
 //   POST /api/admin/invoices/send    → Review and send (Resend-backed)
-// There is no invoice UPDATE endpoint anywhere in the app, so edits to an
-// existing invoice cannot be persisted — Save says so instead of faking
-// success (see the gate report's gap mapping). The mock defines no
+// The mock defines no
 // invoices list/landing: the header's history/title cluster opens a
 // record picker fed by the GET list; that absence is a reported gap,
 // not something this file papers over with an invented table.
@@ -233,9 +232,9 @@ export default function InvoiceEditor({ framed = false, onClose }: { framed?: bo
     setBusy(true);
     try {
       const r = await fetch('/api/admin/invoices', {
-        method: 'POST',
+        method: record ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify(record ? { ...body, id: record.id } : body),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Save failed (${r.status})`);
@@ -252,23 +251,16 @@ export default function InvoiceEditor({ framed = false, onClose }: { framed?: bo
   }
 
   async function onSave() {
-    if (record) {
-      // No invoice UPDATE endpoint exists in the app — say so, never
-      // fake a save. (Gap: see gate report.)
-      setStatus({ ok: false, text: 'Edits to an existing invoice can’t be saved yet — there is no update endpoint for invoices.' });
-      return;
-    }
     await saveDraft();
   }
 
   async function onReviewAndSend() {
     if (view !== 'email') {
-      // Review step: a draft must exist as a record before it can be
-      // reviewed/sent, so save it first, then show the Email view.
-      if (!record) {
-        const saved = await saveDraft();
-        if (!saved) return;
-      }
+      // Review step: the record must exist with the current edits
+      // before it can be reviewed/sent, so save first (create or
+      // update), then show the Email view.
+      const saved = await saveDraft();
+      if (!saved) return;
       setView('email');
       setStatus(null);
       return;

@@ -405,3 +405,195 @@ export async function POST(req: NextRequest) {
     await client.end().catch(() => {});
   }
 }
+
+// ---------------------------------------------------------------------------
+// PUT /api/admin/invoices — update an existing invoice (the editor's
+// Save for an open record). Body: { id, ...same shape as POST }.
+// Rules (Xero/QuickBooks behavior): money-final invoices (paid, void,
+// cancelled, closed) are locked — void and reissue instead; the new
+// total may not drop below what is already paid + credited; lines are
+// replaced wholesale; an explicit deposit value in the body wins,
+// otherwise the recorded deposit stays (clamped to the new total).
+// ---------------------------------------------------------------------------
+export async function PUT(req: NextRequest) {
+  const gate = await requireModuleApi("invoices", "write");
+  if (gate) return gate;
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const id = String(body?.id || body?.invoiceId || "").trim();
+  if (!id) return NextResponse.json({ error: "Invoice id is required for an update." }, { status: 400 });
+  const norm = normalizeCreate(body);
+  if (!norm.ok) return NextResponse.json({ error: norm.error }, { status: 400 });
+  const c = norm.value;
+  if (c.mode === "booking") {
+    return NextResponse.json(
+      { error: "Invoicing from a booking is unavailable: no bookings entity exists in this database yet." },
+      { status: 422 },
+    );
+  }
+
+  const cs = POOLER();
+  if (!cs) return NextResponse.json({ error: "Database not configured" }, { status: 500 });
+  const client = new pg.Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
+
+  try {
+    await client.connect();
+    await client.query("BEGIN");
+    const tenant = resolveTenantId(req);
+
+    const cur = await client.query(
+      `SELECT id::text AS id, status::text AS status, invoice_number,
+              amount_paid::text AS amount_paid, amount_credited::text AS amount_credited,
+              deposit_paid::text AS deposit_paid
+       FROM public.acct_ar_invoices
+       WHERE tenant_id = $1 AND id = $2::uuid
+       FOR UPDATE`,
+      [tenant, id],
+    );
+    const existing = cur.rows[0];
+    if (!existing) {
+      await client.query("ROLLBACK").catch(() => {});
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+    }
+    if (["paid", "void", "cancelled", "closed"].includes(String(existing.status).toLowerCase())) {
+      await client.query("ROLLBACK").catch(() => {});
+      return NextResponse.json(
+        { error: `A ${String(existing.status).toLowerCase()} invoice can't be edited. Void it and issue a corrected invoice instead.` },
+        { status: 409 },
+      );
+    }
+
+    const lineItems: RawItem[] = [...c.items];
+    const subtotal = lineItems.reduce((s, it) => s + it.quantity * it.unitPrice, 0);
+    const total = Math.round(subtotal * 100) / 100;
+    const alreadySettled = num(existing.amount_paid) + num(existing.amount_credited);
+    if (total < alreadySettled - 0.005) {
+      await client.query("ROLLBACK").catch(() => {});
+      return NextResponse.json(
+        { error: "The new total is below what the customer has already paid or been credited on this invoice." },
+        { status: 409 },
+      );
+    }
+
+    // ---- Customer resolution (same find-or-create as POST) ----
+    let customerId: string | null = null;
+    const customerEmail: string | null = c.customerEmail || null;
+    if (customerEmail) {
+      const found = await client.query(
+        `SELECT id::text FROM public.customers WHERE tenant_id = $1 AND lower(email) = $2 ORDER BY "createdAt" ASC LIMIT 1`,
+        [tenant, customerEmail],
+      );
+      customerId = found.rows[0]?.id || null;
+    } else if (c.customerName) {
+      const found = await client.query(
+        `SELECT id::text FROM public.customers WHERE tenant_id = $1 AND lower("firstName" || ' ' || "lastName") = lower($2) ORDER BY "createdAt" ASC LIMIT 1`,
+        [tenant, c.customerName],
+      );
+      customerId = found.rows[0]?.id || null;
+    }
+    if (!customerId) {
+      const nameSrc = c.customerName || (customerEmail ? customerEmail.split("@")[0] : "");
+      const { firstName, lastName } = splitName(nameSrc);
+      const created = await client.query(
+        `INSERT INTO public.customers (tenant_id, "firstName", "lastName", email, phone, "customerStatus")
+         VALUES ($1, $2, $3, $4, $5, 'active')
+         RETURNING id::text`,
+        [tenant, firstName, lastName, customerEmail, c.customerPhone],
+      );
+      customerId = created.rows[0].id;
+    }
+
+    const q: SqlFn = async (text, params) => (await client.query(text, params as any)).rows;
+    const acctCustomerId = await ensureAcctCustomer(q, tenant, {
+      sourceId: String(customerId),
+      legalName: c.customerName || null,
+      email: customerEmail,
+    });
+    const revenueAccountId = await resolveRevenueAccountId(q, tenant);
+    if (!revenueAccountId) {
+      await client.query("ROLLBACK").catch(() => {});
+      return NextResponse.json({ error: "No revenue account configured for this tenant" }, { status: 500 });
+    }
+
+    // Deposit: an explicit value in the body wins; otherwise the
+    // recorded deposit stays, clamped to the new total.
+    let depositPaid = num(existing.deposit_paid);
+    if (c.depositOverride !== null) depositPaid = c.depositOverride;
+    else if (c.depositPaidExplicit !== null) depositPaid = c.depositPaidExplicit;
+    depositPaid = Math.min(Math.max(0, depositPaid), total);
+
+    const upd = await client.query(
+      `UPDATE public.acct_ar_invoices
+         SET customer_id = $1, source_customer_id = $2,
+             due_date = COALESCE($3::date, due_date),
+             subtotal = $4, total = $5, deposit_paid = $6, notes = $7,
+             updated_at = now()
+       WHERE tenant_id = $8 AND id = $9::uuid
+       RETURNING id::text AS id, invoice_number AS number, status::text AS status,
+                 currency, subtotal::text AS subtotal, total::text AS total,
+                 amount_paid, amount_credited, deposit_paid AS "depositPaid",
+                 source_customer_id AS "customerId", booking_id AS "bookingId",
+                 sent_at AS "sentAt", paid_at AS "paidAt",
+                 created_at AS "createdAt", updated_at AS "updatedAt",
+                 due_date AS "dueDate", notes`,
+      [acctCustomerId, customerId, c.dueDate, money(subtotal), money(total), money(depositPaid), c.notes, tenant, id],
+    );
+    const invoiceRow = upd.rows[0];
+
+    await client.query(`DELETE FROM public.acct_ar_invoice_lines WHERE invoice_id = $1::uuid`, [id]);
+    let lineNo = 0;
+    for (const it of lineItems) {
+      lineNo += 1;
+      await client.query(
+        `INSERT INTO public.acct_ar_invoice_lines
+           (invoice_id, line_no, description, quantity, unit_price, discount_amount, line_subtotal, tax_amount, revenue_account_id)
+         VALUES ($1::uuid, $2, $3, $4, $5, 0, $6, 0, $7)`,
+        [id, lineNo, it.description, it.quantity, money(it.unitPrice), money(it.quantity * it.unitPrice), revenueAccountId],
+      );
+    }
+
+    // Audit the update, savepoint-wrapped like the create so an audit
+    // failure can never roll back the invoice write.
+    try {
+      await client.query("SAVEPOINT audit_sp");
+      await platformAudit(client, {
+        action: "invoice.updated",
+        targetType: "invoice",
+        targetId: id,
+        actorRole: "admin",
+        metadata: {
+          number: existing.invoice_number,
+          customer: c.customerName || customerEmail || "—",
+          total: money(total),
+          depositPaid: money(depositPaid),
+          items: lineItems.length,
+        },
+      });
+      await client.query("RELEASE SAVEPOINT audit_sp");
+    } catch (auditErr: any) {
+      await client.query("ROLLBACK TO SAVEPOINT audit_sp").catch(() => {});
+      console.warn("[PUT /api/admin/invoices] audit non-fatal:", auditErr?.message);
+    }
+
+    await client.query("COMMIT");
+
+    const itemsRes = await client.query(
+      `SELECT id::text AS id, description, quantity,
+              unit_price::text AS "unitPrice", line_subtotal::text AS "totalPrice"
+       FROM public.acct_ar_invoice_lines WHERE invoice_id = $1::uuid ORDER BY line_no ASC`,
+      [id],
+    );
+    return NextResponse.json({ invoice: toUiInvoice(invoiceRow, itemsRes.rows) }, { status: 200 });
+  } catch (e: any) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error("[PUT /api/admin/invoices]", e);
+    return NextResponse.json({ error: e.message || "Failed to update invoice" }, { status: 500 });
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
