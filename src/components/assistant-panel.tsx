@@ -23,7 +23,7 @@ interface Msg {
 
 const GREETING: Msg = {
   role: "assistant",
-  text: "Tell me who you're shopping for, and what's going on in their life — a new baby, a hard loss, a big thank-you — and I'll find pieces from the shop that fit the moment.",
+  text: "Hi, I'm Shoppy. Tell me who you're shopping for and what's going on in their life — a new baby, a hard loss, a big thank-you — and I'll find pieces that fit the moment, tell you what each one is, and add the one you love straight to your bag.",
 };
 
 const SUGGESTIONS = [
@@ -75,6 +75,7 @@ function ProductCard({ p, onAdded }: { p: AssistantProduct; onAdded: () => void 
           {money(p.price)}
           {p.variantLabel ? ` · ${p.variantLabel}` : ""}
         </span>
+        {p.description ? <span className="assistant-card-desc">{p.description}</span> : null}
         {added ? (
           <span className="assistant-card-added">
             <Check size={14} /> In your bag
@@ -152,17 +153,20 @@ export function AssistantPanel() {
         className="assistant-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Shopping assistant"
+        aria-label="Shoppy, the shopping assistant"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="assistant-head">
-          <div>
-            <span className="eyebrow">Shopping assistant</span>
-            <h2>
-              Say it, <em>we&rsquo;ll find it.</em>
-            </h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
+            <img src="/favicon-512x512.png" alt="" width={44} height={44} style={{ borderRadius: 12, display: "block" }} />
+            <div>
+              <h2 style={{ margin: 0 }}>
+                Shoppy
+              </h2>
+              <span className="eyebrow">Say it, <em>we&rsquo;ll find it.</em></span>
+            </div>
           </div>
-          <button className="icon-btn" aria-label="Close assistant" onClick={() => setOpen(false)}>
+          <button className="icon-btn" aria-label="Close Shoppy" onClick={() => setOpen(false)}>
             <X size={20} />
           </button>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
+import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 import { taxonomy, products, iconFor, getProductsInCategory, categoryIcons } from "@/lib/marketplace-static";
 
@@ -128,7 +129,7 @@ export default function MarketplaceApp({ slugs }: { slugs: string[] }) {
           <div className="help-card">
             <div className="tiny">NEED HELP?</div>
             <p>Find the right words.</p>
-            <Link href="/help">Contact support ↗</Link>
+            <button type="button" className="shoppy-textbtn" onClick={() => useStore.getState().setAssistantOpen(true)}>Ask Shoppy ↗</button>
           </div>
         </div>
       </aside>

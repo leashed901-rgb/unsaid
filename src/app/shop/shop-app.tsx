@@ -27,6 +27,7 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
+import { useStore } from "@/lib/store";
 import {
   Shirt, Coffee, Home, Image, Printer, Heart, Gift, Briefcase,
   BookOpen, Calendar, Gamepad2, Smartphone, Sparkles, Folder,
@@ -562,7 +563,7 @@ export default function ShopApp({ slugs, initialProducts, initialTotal, perPage,
             <div className="help-card">
               <div className="tiny">NEED HELP?</div>
               <p>Find the right words.</p>
-              <Link href="/help">Contact support ↗</Link>
+              <button type="button" className="shoppy-textbtn" onClick={() => useStore.getState().setAssistantOpen(true)}>Ask Shoppy ↗</button>
             </div>
           </div>
         </aside>

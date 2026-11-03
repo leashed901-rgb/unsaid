@@ -137,13 +137,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "How it works", href: "/how-it-works" },
     { label: "Gift finder", href: "/gift-finder" },
     { label: "Guides & stories", href: "/guides-stories" },
-    { label: "KinnectAI", href: "/kinnectai" },
+    { label: "Shoppy", href: "/kinnectai" },
     { label: "Our story", href: "/our-story" },
     { label: "Advertise with us", href: "/advertise" },
   ];
   const helpLinks: FooterLink[] = [
     { label: "Help Center", href: "/help" },
-    { label: "Contact us", href: "/contact" },
+    { label: "Ask Shoppy", href: "#shoppy", action: "shoppy" },
     { label: "FAQ", href: "/help/faq" },
     { label: "Shipping & returns", href: "/shipping-returns" },
     { label: "Track your order", href: "/track-order" },
@@ -203,12 +203,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="header-actions">
           <button
-            className="icon-btn"
-            aria-label="Ask Kinnect AI"
-            title="Kinnect AI shopping assistant"
+            className="icon-btn shoppy-btn"
+            aria-label="Ask Shoppy"
+            title="Shoppy — your shopping assistant"
             onClick={() => setAssistantOpen(true)}
+            style={{ width: "auto", gap: 7, padding: "0 8px 0 4px", fontWeight: 600, fontSize: 13.5 }}
           >
-            <img src="/kinnect-logo.png" alt="Kinnect AI" width={22} height={22} style={{ borderRadius: 4 }} />
+            <img src="/favicon-512x512.png" alt="" width={30} height={30} style={{ borderRadius: 8, display: "block" }} />
+            Shoppy
           </button>
           <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
             <Search size={20} />
@@ -311,7 +313,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <div className="social-links">
               <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
               <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
-              <Link href="/help/contact-us" aria-label="Email"><Mail size={17} /></Link>
+              <button type="button" onClick={() => setAssistantOpen(true)} aria-label="Ask Shoppy" style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", display: "inline-flex", padding: 0 }}><Mail size={17} /></button>
             </div>
           </div>
           <FooterColumn title="Explore" links={exploreLinks} />

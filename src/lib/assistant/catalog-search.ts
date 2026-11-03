@@ -22,6 +22,10 @@ export interface AssistantProduct {
   variantId: string;
   variantLabel: string;
   slug: string;
+  /** A factual one-liner saying what the piece is — built from the
+   *  same catalog facts the product page uses (category edit, size
+   *  and color range). Shoppy quotes it; it is never invented. */
+  description: string;
 }
 
 export interface CandidateResult {
@@ -128,7 +132,7 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
   for (const kw of keywords) {
     const { data } = await sb
       .from("supplier_catalog_products")
-      .select("id, name, brand_name, image_url")
+      .select("id, name, brand_name, image_url, category_id")
       .eq("is_hidden", false)
       .or(`name.ilike.%${kw}%,brand_name.ilike.%${kw}%`)
       .limit(14);
@@ -145,7 +149,7 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
     if (cats?.length) {
       const { data } = await sb
         .from("supplier_catalog_products")
-        .select("id, name, brand_name, image_url")
+        .select("id, name, brand_name, image_url, category_id")
         .eq("is_hidden", false)
         .in("category_id", cats.map((c: any) => c.id))
         .limit(24);
@@ -174,6 +178,22 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
     }
   }
 
+  // Category names + per-product size/color ranges, for the
+  // factual one-line description of what each piece is.
+  const catIds = [...new Set([...byId.values()].map(({ row }: any) => row.category_id).filter(Boolean))];
+  const catName = new Map<string, string>();
+  if (catIds.length) {
+    const { data: cats } = await sb.from("categories").select("id, name").in("id", catIds);
+    for (const c of cats ?? []) catName.set(String(c.id), String(c.name));
+  }
+  const sizesByProduct = new Map<string, Set<string>>();
+  const colorsByProduct = new Map<string, Set<string>>();
+  for (const v of variants ?? []) {
+    const pid = String(v.supplier_catalog_product_id);
+    if (v.size) (sizesByProduct.get(pid) ?? sizesByProduct.set(pid, new Set()).get(pid)!).add(String(v.size));
+    if (v.color) (colorsByProduct.get(pid) ?? colorsByProduct.set(pid, new Set()).get(pid)!).add(String(v.color));
+  }
+
   const products: (AssistantProduct & { score: number })[] = [];
   for (const [id, { row, score }] of byId) {
     const v = bestByProduct.get(id);
@@ -181,6 +201,14 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
     const price = Number(v.price_snapshot);
     if (budgetCap != null && price > budgetCap) continue;
     const labelParts = [v.size, v.color].filter(Boolean);
+    const descParts: string[] = [];
+    const cat = row.category_id ? catName.get(String(row.category_id)) : null;
+    if (cat) descParts.push(`Part of our ${cat} edit`);
+    const sizes = sizesByProduct.get(id);
+    if (sizes && sizes.size > 1) descParts.push(`${sizes.size} sizes`);
+    const colors = colorsByProduct.get(id);
+    if (colors && colors.size > 1) descParts.push(`${colors.size} colorways`);
+    else if (colors && colors.size === 1) descParts.push(`in ${[...colors][0]}`);
     products.push({
       id,
       name: String(row.name),
@@ -190,6 +218,7 @@ export async function findCandidates(message: string): Promise<CandidateResult> 
       variantId: String(v.id),
       variantLabel: labelParts.length ? labelParts.join(" · ") : String(v.name ?? ""),
       slug: productSlug(String(row.name), String(id)),
+      description: descParts.length ? descParts.join(" · ") : "Made to order, just for them",
       score,
     });
   }

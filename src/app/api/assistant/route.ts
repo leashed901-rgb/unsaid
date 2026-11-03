@@ -22,11 +22,12 @@ export const dynamic = "force-dynamic";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const GATEWAY_MODEL = process.env.AI_GATEWAY_MODEL || "openai/gpt-4o-mini";
 
-const SYSTEM_PROMPT = `You are the shopping assistant for UnSaid, a store for meaningful, made-to-order gifts.
+const SYSTEM_PROMPT = `You are Shoppy, the shopping assistant for UnSaid — a store for meaningful, made-to-order gifts. You speak warmly and plainly, like a good shopkeeper who knows the stock.
 
-You will be given a shopper's request and a list of candidate products from the live catalog. Your job:
+You will be given a shopper's request and a list of candidate products from the live catalog. Each candidate carries a short factual description of what the piece is. Your job:
 - Choose up to 4 products from the candidate list that best fit the request — the person, the occasion, and any budget mentioned.
 - Write a short, warm reply (2–3 sentences). Acknowledge the occasion with care, especially for sympathy or loss. Do not be salesy.
+- When you recommend a piece, say what it actually is, using its description — the shopper should understand the piece without leaving this conversation.
 - NEVER name, describe as available, or imply any product that is not in the candidate list. Never state a price that is not in the list. Never invent links.
 - If nothing in the list truly fits, say so honestly in the reply and return an empty product list — the shopper will still be shown the closest search matches.
 
@@ -102,9 +103,9 @@ export async function POST(req: NextRequest) {
               role: "user",
               content:
                 `Shopper request: ${message}\n\n` +
-                `Candidate products (JSON — id, name, brand, price):\n` +
+                `Candidate products (JSON — id, name, brand, price, description):\n` +
                 JSON.stringify(
-                  candidates.map((p) => ({ id: p.id, name: p.name, brand: p.brand, price: p.price })),
+                  candidates.map((p) => ({ id: p.id, name: p.name, brand: p.brand, price: p.price, description: p.description })),
                 ),
             },
           ],

@@ -1931,6 +1931,7 @@ body, button, input, select, textarea {
 .assistant-card-name{font-size:12px;font-weight:600;line-height:1.35;color:var(--ink)}
 .assistant-card-name:hover{color:#5f4c84}
 .assistant-card-meta{font-size:11px;color:#77717e}
+.assistant-card-desc{display:block;font-size:11px;line-height:1.5;color:#6f6a7a;margin-top:3px}
 .assistant-card-add{margin-top:auto;align-self:flex-start;background:#25222c;color:#fff;border:0;padding:8px 13px;font-size:10px;font-weight:700;cursor:pointer;transition:background .2s}
 .assistant-card-add:hover{background:#4c405e}
 .assistant-card-add:disabled{opacity:.55;cursor:wait}
@@ -2274,3 +2275,9 @@ a.help-card:hover{border-color:#c9bce0;transform:translateY(-2px);box-shadow:0 1
 .city-guide-content .hero,.city-guide-content .hero-image,.city-guide-content .hero-shade,.city-guide-content .hero-video,.city-guide-content .hero-copy,.city-guide-content .hero-ctas,.city-guide-content .hero-note,.city-guide-content .hero-index,.city-guide-content .hero-caption,.city-guide-content .hero-secondary{position:static !important;inset:auto !important;transform:none !important;aspect-ratio:auto !important;max-width:none !important;animation:none !important;background-image:none !important;color:inherit !important}
 .city-guide-content .hero-image{background:none !important}
 .city-guide-content .hero-shade{background:none !important}
+
+.footer-column-linkbtn{display:block;background:none;border:none;padding:0;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.footer-column-linkbtn:hover{text-decoration:underline}
+
+.shoppy-textbtn{background:none;border:none;padding:0;font:inherit;font-weight:600;color:#6942c2;cursor:pointer;text-align:left}
+.shoppy-textbtn:hover{text-decoration:underline}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import taxonomyData from "@/lib/marketplace-data.json";
 import { useMarketplaceStore } from "@/lib/marketplace-store";
+import { useStore } from "@/lib/store";
 
 type TaxNode = {
   name: string;
@@ -259,7 +260,7 @@ export function MarketplaceSidebar() {
         <div className="help-card">
           <div className="tiny">CONCIERGE</div>
           <p>Need help finding something meaningful?</p>
-          <a href="/help/contact-us">Ask the UnSaid team ↗</a>
+          <button type="button" className="shoppy-textbtn" onClick={() => useStore.getState().setAssistantOpen(true)}>Ask Shoppy ↗</button>
         </div>
       </div>
     </aside>
