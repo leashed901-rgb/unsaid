@@ -29,6 +29,7 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
@@ -444,7 +445,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
         {/* LEFT — gallery, review panel */}
         <div className="gallery">
           <div className="mainimage">
-            {mainImage ? <img src={mainImage} alt={title} referrerPolicy="no-referrer" /> : null}
+            {mainImage ? <Image src={mainImage} alt={title} fill priority sizes="(max-width: 900px) 100vw, 50vw" /> : null}
           </div>
           {images.length > 1 && (
             <div className="thumbs">
@@ -456,7 +457,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                   aria-label={`View product image ${i + 1}`}
                   onClick={() => setActiveThumb(i)}
                 >
-                  <img src={m.url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <Image src={m.url} alt="" fill sizes="120px" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -809,7 +810,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               <article className="pick" key={pick.id}>
                 {pick.image && (
                   <div className="pickimg">
-                    <img src={pick.image} alt={displayTitle(pick.name)} loading="lazy" referrerPolicy="no-referrer" />
+                    <Image src={pick.image} alt={displayTitle(pick.name)} fill sizes="(max-width: 900px) 50vw, 25vw" loading="lazy" />
                   </div>
                 )}
                 <div className="pickbody">
@@ -901,7 +902,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                 aria-label={`View ${displayTitle(p.name)}`}
               >
                 {p.image && (
-                  <img src={p.image} alt={displayTitle(p.name)} loading="lazy" referrerPolicy="no-referrer" />
+                  <Image src={p.image} alt={displayTitle(p.name)} width={600} height={600} loading="lazy" />
                 )}
                 <div className="relbody">
                   <small>{p.kind}</small>
