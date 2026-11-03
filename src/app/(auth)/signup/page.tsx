@@ -13,7 +13,10 @@ export default async function SignupPage({
   searchParams: Promise<{ next?: string; audience?: string }>;
 }) {
   const params = await searchParams;
-  const next = params.next || "/admin";
+  // Signup is a storefront door (Customer / Advertiser audiences); a
+  // fresh account with nowhere specified lands on its account page,
+  // not the admin door.
+  const next = params.next || "/account";
 
   return (
     <AuthShell

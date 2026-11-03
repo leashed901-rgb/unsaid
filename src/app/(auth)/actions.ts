@@ -47,7 +47,7 @@ export async function signUp(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  const next = String(formData.get("next") ?? "/admin") || "/admin";
+  const next = String(formData.get("next") ?? "/account") || "/account";
   // Signup asks who the audience is (Sunny, 2026-11-03): Customer or
   // Advertiser — one account either way; Advertiser activates the
   // advertising privilege on this same account, never a second login.
