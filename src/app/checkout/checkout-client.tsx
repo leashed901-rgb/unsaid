@@ -102,7 +102,151 @@ function PaymentStep({
   );
 }
 
+function loadAcceptJs(url: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if ((window as any).Accept) return resolve();
+    const existing = document.querySelector(`script[src="${url}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => reject(new Error("secure payment library failed to load")));
+      if ((window as any).Accept) resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = url;
+    s.charset = "utf-8";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("secure payment library failed to load"));
+    document.head.appendChild(s);
+  });
+}
+
+/**
+ * Authorize.net payment step (Accept.js). The card fields live on
+ * this page, but the card data goes straight from the customer's
+ * browser to Authorize.net — Accept.js returns an opaque nonce and
+ * our server charges that. Card numbers never touch this app.
+ */
+function AnetPaymentStep({
+  anet,
+  total,
+  placing,
+  onNonce,
+}: {
+  anet: { api_login_id: string; public_client_key: string; accept_js_url: string };
+  total: number;
+  placing: boolean;
+  onNonce: (nonce: { data_descriptor: string; data_value: string }) => void;
+}) {
+  const [cardNumber, setCardNumber] = useState("");
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+  const [cardCode, setCardCode] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadAcceptJs(anet.accept_js_url).catch(() => undefined);
+  }, [anet.accept_js_url]);
+
+  async function pay() {
+    setError(null);
+    const digits = cardNumber.replace(/\D/g, "");
+    if (digits.length < 13 || !/^\d{1,2}$/.test(month) || !/^\d{2,4}$/.test(year) || cardCode.trim().length < 3) {
+      setError("Enter the card number, expiry month and year, and the security code from the back of the card.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await loadAcceptJs(anet.accept_js_url);
+      const Accept = (window as any).Accept;
+      if (!Accept?.dispatchData) throw new Error("The secure payment library did not load. Check your connection and try again.");
+      const nonce = await new Promise<{ data_descriptor: string; data_value: string }>((resolve, reject) => {
+        Accept.dispatchData(
+          {
+            authData: { clientKey: anet.public_client_key, apiLoginID: anet.api_login_id },
+            cardData: {
+              cardNumber: digits,
+              month: month.padStart(2, "0"),
+              year: year.length === 2 ? `20${year}` : year,
+              cardCode: cardCode.trim(),
+              fullName: fullName.trim() || undefined,
+            },
+          },
+          (response: any) => {
+            if (response?.messages?.resultCode === "Error") {
+              const text = (response.messages.message || []).map((m: any) => m.text).filter(Boolean).join(" ");
+              reject(new Error(text || "The card details were not accepted. Check them and try again."));
+              return;
+            }
+            const opaque = response?.opaqueData;
+            if (!opaque?.dataDescriptor || !opaque?.dataValue) {
+              reject(new Error("The payment service did not return a payment token. Try again."));
+              return;
+            }
+            resolve({ data_descriptor: opaque.dataDescriptor, data_value: opaque.dataValue });
+          }
+        );
+      });
+      onNonce(nonce);
+    } catch (e: any) {
+      setError(e.message || "Payment could not be started.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="anet-card-number">Card number</Label>
+        <Input
+          id="anet-card-number"
+          inputMode="numeric"
+          autoComplete="cc-number"
+          placeholder="1234 5678 9012 3456"
+          value={cardNumber}
+          onChange={(e) => setCardNumber(e.target.value)}
+        />
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="anet-month">Month</Label>
+          <Input id="anet-month" inputMode="numeric" autoComplete="cc-exp-month" placeholder="MM" value={month} onChange={(e) => setMonth(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="anet-year">Year</Label>
+          <Input id="anet-year" inputMode="numeric" autoComplete="cc-exp-year" placeholder="YYYY" value={year} onChange={(e) => setYear(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="anet-code">Security code</Label>
+          <Input id="anet-code" inputMode="numeric" autoComplete="cc-csc" placeholder="CVC" value={cardCode} onChange={(e) => setCardCode(e.target.value)} />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="anet-name">Name on card</Label>
+        <Input id="anet-name" autoComplete="cc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      </div>
+      {error && (
+        <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>
+      )}
+      <Button className="w-full" size="lg" style={primaryCtaStyle} onClick={pay} disabled={busy || placing}>
+        <Lock className="mr-2 h-4 w-4" />
+        {busy || placing ? "Processing…" : `Pay ${money(total)}`}
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        Card details go straight to our payment processor — they never touch this
+        store&rsquo;s servers. If payment fails, no fulfillment starts and nothing
+        is sent to a supplier.
+      </p>
+    </div>
+  );
+}
+
 export function CheckoutClient({ customerId, email }: { customerId: string | null; email: string }) {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [cartId, setCartId] = useState<string | null>(null);
   const [lines, setLines] = useState<any[]>([]);
@@ -128,6 +272,8 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
   const [orderId, setOrderId] = useState<string | null>(null);
   const [orderTotal, setOrderTotal] = useState(0);
   const [publishableKey, setPublishableKey] = useState<string | null>(null);
+  const [gateway, setGateway] = useState<string>("stripe");
+  const [anet, setAnet] = useState<{ api_login_id: string; public_client_key: string; accept_js_url: string } | null>(null);
 
   const loadQuote = useCallback(
     async (addr: Address, cartLines: any[]) => {
@@ -175,6 +321,8 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
       try {
         const cfg = await fetch("/api/checkout/config").then((r) => r.json());
         if (cfg.publishable_key) setPublishableKey(cfg.publishable_key);
+        if (cfg.gateway) setGateway(cfg.gateway);
+        if (cfg.anet) setAnet(cfg.anet);
 
         const cart: any = await fetchCart(customerId);
         const detailLines = cart?.detail?.lines ?? [];
@@ -233,7 +381,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
     return Math.round(total * 100) / 100;
   }, [quoteGroups, selections]);
 
-  async function placeOrder() {
+  async function placeOrder(nonce?: { data_descriptor: string; data_value: string }) {
     if (!cartId) return;
     if (!address.name || !address.line1 || !address.city || !address.postal_code) {
       setError("Enter your name, street address, city, and postal code so we can ship your order.");
@@ -257,11 +405,18 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
           cart_id: cartId,
           shipping_address: address,
           shipping_selections: selections,
+          payment_nonce: nonce ?? undefined,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `Checkout failed (${res.status})`);
-      setClientSecret(data.client_secret);
+      if (data.paid && data.order_id) {
+        // Authorize.net approved synchronously — straight to the
+        // order status page.
+        router.push(`/checkout/success?order_id=${data.order_id}`);
+        return;
+      }
+      setClientSecret(data.client_secret ?? null);
       setOrderId(data.order_id);
       setOrderTotal(data.total);
     } catch (e: any) {
@@ -419,14 +574,22 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
             <CardTitle>3 · Payment</CardTitle>
           </CardHeader>
           <CardContent>
-            {!clientSecret && (
+            {gateway === "authorize_net" && anet && !clientSecret && (
+              <AnetPaymentStep
+                anet={anet}
+                total={subtotal + shippingTotal}
+                placing={placing}
+                onNonce={(nonce) => placeOrder(nonce)}
+              />
+            )}
+            {gateway !== "authorize_net" && !clientSecret && (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
                   Review your address and delivery choices, then continue to secure
                   card payment. Your order is created first; fulfillment only
                   starts after Stripe confirms payment.
                 </p>
-                <Button className="w-full" size="lg" style={primaryCtaStyle} onClick={placeOrder} disabled={placing || !stripePromise}>
+                <Button className="w-full" size="lg" style={primaryCtaStyle} onClick={() => placeOrder()} disabled={placing || !stripePromise}>
                   {placing ? "Preparing secure payment…" : `Continue to payment — ${money(subtotal + shippingTotal)}`}
                 </Button>
               </div>

@@ -24,6 +24,7 @@
 
 import { getIntegrationKey, listKeyStatuses } from "./keys";
 import { INTEGRATION_SERVICES, type IntegrationService } from "./catalog";
+import { getAuthorizeNetConfig, pingAuthorizeNet } from "@/lib/authorize-net";
 
 export interface ConnectionTestResult {
   serviceId: string;
@@ -423,9 +424,23 @@ async function testLine(svc: IntegrationService): Promise<{ proofLine: string; d
   };
 }
 
+async function testAuthorizeNet(svc: IntegrationService): Promise<{ proofLine: string; detail: string }> {
+  await requireKey(svc, "AUTHORIZENET_API_LOGIN_ID", "API Login ID");
+  await requireKey(svc, "AUTHORIZENET_TRANSACTION_KEY", "Transaction Key");
+  const cfg = await getAuthorizeNetConfig();
+  await pingAuthorizeNet(cfg);
+  return {
+    proofLine: `Connected — ${svc.name} accepted the saved API Login ID and Transaction Key${cfg.sandbox ? " (sandbox account)" : ""}.`,
+    detail:
+      "The test sent Authorize.net its credential-check request with the saved keys, and the gateway accepted them. " +
+      "Checkout will use Authorize.net for card payments while these keys are saved.",
+  };
+}
+
 const TESTERS: Record<string, (svc: IntegrationService) => Promise<{ proofLine: string; detail: string }>> = {
   printful: testPrintful,
   stripe: testStripe,
+  "authorize-net": testAuthorizeNet,
   gelato: testGelato,
   prodigi: testProdigi,
   resend: testResend,

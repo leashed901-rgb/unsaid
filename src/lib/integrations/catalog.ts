@@ -38,6 +38,21 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "authorize-net",
+    name: "Authorize.net",
+    category: "Payments",
+    blurb: "Takes credit-card payments at checkout through your own merchant account (Electronic Merchant Systems / Kurv). When these keys are saved, checkout uses Authorize.net; Stripe stays connected for banking data.",
+    dashboardUrl: "https://login.authorize.net",
+    dashboardLabel: "Open Authorize.net",
+    fields: [
+      { keyName: "AUTHORIZENET_API_LOGIN_ID", label: "API Login ID", secret: false, placeholder: "Your API Login ID", help: "In Authorize.net: Account → Settings → API Credentials & Keys → API Login ID." },
+      { keyName: "AUTHORIZENET_PUBLIC_CLIENT_KEY", label: "Public Client Key", secret: false, placeholder: "Your Public Client Key", help: "In Authorize.net: Account → Settings → API Credentials & Keys → Public Client Key. The checkout page uses it to send card details straight to Authorize.net — the card never touches this store's servers." },
+      { keyName: "AUTHORIZENET_TRANSACTION_KEY", label: "Transaction Key", secret: true, placeholder: "Your current Transaction Key", help: "In Authorize.net: Account → Settings → API Credentials & Keys → New Transaction Key. Generating a new one replaces the old — update it here the same day." },
+      { keyName: "AUTHORIZENET_SIGNATURE_KEY", label: "Signature Key", secret: true, placeholder: "Your Signature Key", help: "In Authorize.net: Account → Settings → API Credentials & Keys → New Signature Key. The store uses it to confirm payment notices really came from Authorize.net. After saving it, add a Webhook in Authorize.net (Account → Settings → Webhooks) pointing at https://unsaidmemories.com/api/webhooks/authorize-net with all payment events on." },
+      { keyName: "AUTHORIZENET_ENVIRONMENT", label: "Account type", secret: false, placeholder: "live", help: "Type sandbox if these keys are from a sandbox (test) account; otherwise leave as live." },
+    ],
+  },
+  {
     id: "posthog",
     name: "PostHog",
     category: "Analytics",

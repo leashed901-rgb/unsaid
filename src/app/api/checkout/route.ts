@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
 import { getStripeFromVault } from "@/lib/stripe-customer";
+import { getAuthorizeNetConfig, isAuthorizeNetConfigured, chargeWithNonce } from "@/lib/authorize-net";
+import { processPaidOrder } from "@/lib/commerce/order-paid";
 import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
 import { quoteShipping, persistOrderEstimates } from "@/lib/commerce/shipping";
@@ -13,7 +15,9 @@ export const dynamic = "force-dynamic";
 
 const PLATFORM_TENANT_ID = getTenantId();
 
-// POST /api/checkout — create order from cart + Stripe PaymentIntent.
+// POST /api/checkout — create order from cart + payment on the
+// active gateway (Authorize.net via an Accept.js nonce when its keys
+// are saved in Connections & Keys; otherwise a Stripe PaymentIntent).
 // Body: {
 //   cart_id,
 //   shipping_address: { name, line1, line2, city, state, postal_code, country, email, phone },
@@ -48,20 +52,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { cart_id, shipping_address, shipping_selections } = body;
+  const { cart_id, shipping_address, shipping_selections, payment_nonce } = body;
   if (!cart_id) return NextResponse.json({ error: "cart_id required" }, { status: 400 });
   if (!shipping_address?.name || !shipping_address?.line1 || !shipping_address?.city || !shipping_address?.postal_code || !shipping_address?.email) {
     return NextResponse.json({ error: "shipping_address with name, line1, city, postal_code, email required" }, { status: 400 });
   }
   const country = String(shipping_address.country || "US").toUpperCase();
 
-  let stripe: Stripe;
-  try {
-    // Connections & Keys first (a saved key wins), env fallback —
-    // pasting a live key on the Connections page switches checkout.
-    stripe = await getStripeFromVault();
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+  // Gateway selection (client direction 2026-11-02): Authorize.net
+  // when its keys are saved in Connections & Keys; otherwise Stripe.
+  // Stripe stays wired for Connect banking data either way — this
+  // choice is only about who takes the store's card payments.
+  const useAuthorizeNet = await isAuthorizeNetConfigured();
+  if (useAuthorizeNet && (!payment_nonce?.data_descriptor || !payment_nonce?.data_value)) {
+    // Accept.js tokenizes the card in the customer's browser; the
+    // server only ever sees the opaque nonce it returns.
+    return NextResponse.json({ error: "payment_nonce required" }, { status: 400 });
+  }
+  let stripe: Stripe | null = null;
+  if (!useAuthorizeNet) {
+    try {
+      // Connections & Keys first (a saved key wins), env fallback —
+      // pasting a live key on the Connections page switches checkout.
+      stripe = await getStripeFromVault();
+    } catch (e: any) {
+      return NextResponse.json({ error: e.message }, { status: 500 });
+    }
   }
 
   const sb = createServerClient();
@@ -180,7 +196,70 @@ export async function POST(req: NextRequest) {
   const { error: ie } = await sb.from("order_items").insert(itemRows);
   if (ie) return NextResponse.json({ error: ie.message }, { status: 500 });
 
-  // 7. Stripe PaymentIntent for the full amount (goods + shipping).
+  // 7. Payment on the active gateway, for the full amount (goods +
+  // shipping). Authorize.net: charge the Accept.js nonce NOW — the
+  // approval is synchronous, so a success runs the shared
+  // paid-order flow inline (the gateway webhook later redelivers
+  // the same event and takes the flow's self-heal branch; nothing
+  // double-fires). A decline marks the order payment_failed, leaves
+  // the cart active, and returns the gateway's own words so the
+  // customer can retry with another card.
+  if (useAuthorizeNet) {
+    const nameParts = String(shipping_address.name).trim().split(/\s+/);
+    let charge;
+    try {
+      const cfg = await getAuthorizeNetConfig();
+      charge = await chargeWithNonce({
+        cfg,
+        orderId: order.id,
+        amount: total,
+        dataDescriptor: String(payment_nonce.data_descriptor),
+        dataValue: String(payment_nonce.data_value),
+        email: shipping_address.email ?? user?.email ?? "",
+        shipTo: {
+          firstName: nameParts[0] || "",
+          lastName: nameParts.slice(1).join(" ") || "",
+          address: shipping_address.line1,
+          city: shipping_address.city,
+          state: shipping_address.state || "",
+          zip: shipping_address.postal_code,
+          country,
+        },
+      });
+    } catch (e: any) {
+      await sb.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
+      return NextResponse.json({ error: e.message, order_id: order.id }, { status: 402 });
+    }
+
+    // Approved — the same flow the webhooks run.
+    await processPaidOrder(sb, PLATFORM_TENANT_ID, order.id);
+
+    // 8. Convert cart.
+    await sb.from("carts").update({ status: "converted", updated_at: new Date().toISOString() }).eq("id", cart.id);
+
+    return NextResponse.json({
+      order_id: order.id,
+      gateway: "authorize_net",
+      paid: true,
+      transaction_id: charge.transId,
+      subtotal,
+      shipping_total: shippingTotal,
+      total,
+      status: "paid",
+      suppliers: routing.groups.map((g) => ({
+        supplier_id: g.supplier_id,
+        supplier_name: g.supplier_name,
+        line_count: g.lines.length,
+      })),
+      mixed_supplier: mixedSupplierCopy(routing),
+      unrouted_items: routing.unrouted.length,
+    }, { status: 201 });
+  }
+
+  // Stripe PaymentIntent for the full amount (goods + shipping).
+  if (!stripe) {
+    return NextResponse.json({ error: "Stripe is not configured" }, { status: 500 });
+  }
   let intent;
   try {
     intent = await stripe.paymentIntents.create({
