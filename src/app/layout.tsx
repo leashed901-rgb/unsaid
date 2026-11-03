@@ -29,14 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(s.ogImageUrl
       ? { openGraph: { title, description, images: [{ url: s.ogImageUrl }] } }
       : {}),
-    // Favicon: SVG first (infinitely scalable, crisp at every size), then
-    // the 512 PNG as a fallback for browsers that don't support SVG favicons.
+    // Favicon: the orbital "u." mark — SVG first (the same artwork,
+    // raster-backed at favicon scale), then sized PNGs for browsers
+    // that don't support SVG favicons, ICO as the legacy shortcut.
     icons: {
       icon: [
         { url: "/favicon.svg", type: "image/svg+xml" },
         { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+        { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
         { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       ],
+      shortcut: "/favicon.ico",
       apple: "/apple-touch-icon.png",
     },
     manifest: "/site.webmanifest",
