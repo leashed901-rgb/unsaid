@@ -107,6 +107,7 @@ const AI_PRESETS = [
  * drags and stray file/text drags (only `types` is readable during
  * dragover — the payload itself is protected until drop). */
 const CATALOG_PRODUCT_DND_TYPE = "application/x-unsaid-catalog-product-id";
+const STUDIO_IMAGE_DND_TYPE = "application/x-unsaid-studio-image";
 
 interface CatalogListItem {
   id: string;
@@ -1053,50 +1054,115 @@ export default function DesignStudio() {
     [productTitle, categoryId, retailPrice, markDirty, toast, loadProductStage, side],
   );
 
-  /* ---- Product drag-onto-canvas ----
-   * Dragging a catalog product card is the click, by hand: dragstart
-   * stores the product id, and a drop on the canvas area resolves the
-   * item from the same catalogResults list the card was rendered from
-   * and calls chooseCatalogProduct(item) — same detail fetch, same
-   * stage hydration (loadProductStage), same toast. Nothing else in
-   * the binding path is duplicated here. */
+  /* ---- Drag-onto-canvas ----
+   * Three payloads land on the canvas:
+   * 1. A catalog product card — dragstart stores the product id, and a
+   *    drop resolves the item from the same catalogResults list the
+   *    card was rendered from and calls chooseCatalogProduct(item) —
+   *    same detail fetch, same stage hydration (loadProductStage),
+   *    same toast. Nothing else in the binding path is duplicated.
+   * 2. A studio image (an asset card, the AI preview) — dragstart
+   *    stores {src, name}; a drop adds the picture as an image node
+   *    centered on the drop point.
+   * 3. Image files from the desktop — a drop runs each file through
+   *    the same upload path as the file picker, placed at the drop
+   *    point. A plain image URL dragged in from another tab is added
+   *    the same way.
+   * The drop point is converted to design coordinates through the
+   * editor handle (clientToDesign); without a conversion the node
+   * falls back to the print-area center, exactly like a click. */
   const isCatalogProductDrag = (e: React.DragEvent) =>
     Array.from(e.dataTransfer?.types ?? []).includes(CATALOG_PRODUCT_DND_TYPE);
+  const isStudioImageDrag = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types ?? []).includes(STUDIO_IMAGE_DND_TYPE);
+  const isFileDrag = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types ?? []).includes("Files");
+  const isCanvasDrag = (e: React.DragEvent) =>
+    isCatalogProductDrag(e) || isStudioImageDrag(e) || isFileDrag(e);
+  const [dropKind, setDropKind] = useState<"catalog" | "image" | null>(null);
   const handleCatalogProductDragStart = (e: React.DragEvent, item: CatalogListItem) => {
     e.dataTransfer.setData(CATALOG_PRODUCT_DND_TYPE, item.id);
     e.dataTransfer.setData("text/plain", item.id);
     e.dataTransfer.effectAllowed = "copy";
   };
+  const handleStudioImageDragStart = (e: React.DragEvent, src: string, name: string) => {
+    e.dataTransfer.setData(STUDIO_IMAGE_DND_TYPE, JSON.stringify({ src, name }));
+    e.dataTransfer.setData("text/plain", src);
+    e.dataTransfer.effectAllowed = "copy";
+  };
   const handleCatalogProductDragEnd = () => {
     catalogDragDepthRef.current = 0;
     setCatalogDropOver(false);
+    setDropKind(null);
   };
   const handleCanvasDragEnter = (e: React.DragEvent) => {
-    if (!isCatalogProductDrag(e)) return;
+    if (!isCanvasDrag(e)) return;
     e.preventDefault();
     catalogDragDepthRef.current += 1;
     setCatalogDropOver(true);
+    setDropKind(isCatalogProductDrag(e) ? "catalog" : "image");
   };
   const handleCanvasDragOver = (e: React.DragEvent) => {
-    if (!isCatalogProductDrag(e)) return;
+    if (!isCanvasDrag(e)) return;
     // preventDefault on dragover is what makes the area a drop target.
     e.preventDefault();
     e.dataTransfer.dropEffect = "copy";
     setCatalogDropOver(true);
+    setDropKind(isCatalogProductDrag(e) ? "catalog" : "image");
   };
   const handleCanvasDragLeave = (e: React.DragEvent) => {
-    if (!isCatalogProductDrag(e)) return;
+    if (!isCanvasDrag(e)) return;
     catalogDragDepthRef.current = Math.max(0, catalogDragDepthRef.current - 1);
-    if (catalogDragDepthRef.current === 0) setCatalogDropOver(false);
+    if (catalogDragDepthRef.current === 0) {
+      setCatalogDropOver(false);
+      setDropKind(null);
+    }
   };
   const handleCanvasDrop = (e: React.DragEvent) => {
-    if (!isCatalogProductDrag(e)) return;
+    if (!isCanvasDrag(e)) return;
     e.preventDefault();
     catalogDragDepthRef.current = 0;
     setCatalogDropOver(false);
-    const id = e.dataTransfer.getData(CATALOG_PRODUCT_DND_TYPE);
-    const item = catalogResults.find((p) => p.id === id);
-    if (item) void chooseCatalogProduct(item);
+    setDropKind(null);
+    if (isCatalogProductDrag(e)) {
+      const id = e.dataTransfer.getData(CATALOG_PRODUCT_DND_TYPE);
+      const item = catalogResults.find((p) => p.id === id);
+      if (item) void chooseCatalogProduct(item);
+      return;
+    }
+    const at = editorRef.current?.clientToDesign(e.clientX, e.clientY) ?? undefined;
+    if (mode !== "product") {
+      toast("Pictures drop onto the product canvas — switch to the product view first");
+      return;
+    }
+    const raw = e.dataTransfer.getData(STUDIO_IMAGE_DND_TYPE);
+    if (raw) {
+      try {
+        const payload = JSON.parse(raw) as { src?: string; name?: string };
+        if (payload.src) {
+          addImageNodeFromUrl(payload.src, payload.name || "Artwork", at);
+          toast("Picture added to your design");
+        }
+      } catch {
+        /* malformed payload — nothing to add */
+      }
+      return;
+    }
+    const files = Array.from(e.dataTransfer.files ?? []).filter((f) =>
+      f.type.startsWith("image/"),
+    );
+    if (files.length > 0) {
+      files.forEach((f) => void handleUploadArtwork(f, at));
+      return;
+    }
+    const uri = (e.dataTransfer.getData("text/uri-list") || "")
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l && !l.startsWith("#"));
+    if (uri && /^https?:\/\//i.test(uri)) {
+      addImageNodeFromUrl(uri, "Dropped picture", at);
+      toast("Picture added to your design");
+    }
   };
 
   /* ---- Save / reopen ---- */
@@ -1519,7 +1585,7 @@ export default function DesignStudio() {
   );
 
   const handleUploadArtwork = useCallback(
-    async (file: File) => {
+    async (file: File, at?: { x: number; y: number }) => {
       try {
         const dataUrl = await new Promise<string>((resolve, reject) => {
           const r = new FileReader();
@@ -1539,12 +1605,18 @@ export default function DesignStudio() {
           const fit = Math.min(1, 200 / img.width, area.width / img.width, area.height / img.height);
           const w = Math.max(1, Math.round(img.width * fit));
           const h = Math.max(1, Math.round(img.height * fit));
+          const clampAxis = (v: number, lo: number, hi: number) =>
+            Math.min(Math.max(v, lo), Math.max(lo, hi));
           const node: DesignNode = {
             id: `img_${Date.now().toString(36)}`,
             kind: "image",
             name: file.name.slice(0, 40),
-            x: Math.round(area.x + (area.width - w) / 2),
-            y: Math.round(area.y + Math.min(20, Math.max(0, area.height - h))),
+            x: at
+              ? clampAxis(Math.round(at.x - w / 2), area.x, area.x + area.width - w)
+              : Math.round(area.x + (area.width - w) / 2),
+            y: at
+              ? clampAxis(Math.round(at.y - h / 2), area.y, area.y + area.height - h)
+              : Math.round(area.y + Math.min(20, Math.max(0, area.height - h))),
             width: w,
             height: h,
             src,
@@ -1567,22 +1639,33 @@ export default function DesignStudio() {
   );
 
   const addImageNodeFromUrl = useCallback(
-    (src: string, name: string) => {
+    (src: string, name: string, at?: { x: number; y: number }) => {
       // Fit-first: the old 180×180 box spilled past a 160-wide
-      // garment trim. Clamp to the active print area, centered.
+      // garment trim. Clamp to the active print area, centered — or
+      // centered on the drop point when the picture was dragged in,
+      // clamped so it always lands inside the print area.
       const area = templateMeta?.stage.trim ?? getProductTemplate(productType).printArea;
       const fit = Math.min(1, area.width / 180, area.height / 180);
+      const w = Math.round(180 * fit);
+      const h = Math.round(180 * fit);
+      const clampAxis = (v: number, lo: number, hi: number) =>
+        Math.min(Math.max(v, lo), Math.max(lo, hi));
       const box = {
-        x: Math.round(area.x + (area.width - Math.round(180 * fit)) / 2),
-        width: Math.round(180 * fit),
-        height: Math.round(180 * fit),
+        x: at
+          ? clampAxis(Math.round(at.x - w / 2), area.x, area.x + area.width - w)
+          : Math.round(area.x + (area.width - w) / 2),
+        y: at
+          ? clampAxis(Math.round(at.y - h / 2), area.y, area.y + area.height - h)
+          : Math.round(area.y + Math.min(24, Math.max(0, area.height - h))),
+        width: w,
+        height: h,
       };
       const node: DesignNode = {
         id: `img_${Date.now().toString(36)}`,
         kind: "image",
         name,
         x: box.x,
-        y: Math.round(area.y + Math.min(24, Math.max(0, area.height - box.height))),
+        y: box.y,
         width: box.width,
         height: box.height,
         src,
@@ -1620,6 +1703,10 @@ export default function DesignStudio() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Generation failed");
         setAiPreview({ url: data.imageUrl, prompt: data.prompt });
+        // The generated picture comes back ONTO the canvas — that is
+        // where a design is built. The rail preview is a copy you can
+        // re-add from, never the only place the asset lands.
+        addImageNodeFromUrl(data.imageUrl, "AI inspiration");
         const appliedTheme =
           typeof data.appliedTheme === "string" ? data.appliedTheme : null;
         const appliedBrand = data.appliedBrand === true;
@@ -1633,14 +1720,14 @@ export default function DesignStudio() {
                 : null,
         );
         if (surprise && data.prompt) setAiPrompt(data.prompt);
-        toast("Inspiration generated — add it to the canvas when ready");
+        toast("Inspiration generated — it's on your canvas");
       } catch (e: any) {
         toast("AI generation failed: " + e.message);
       } finally {
         setAiBusy(false);
       }
     },
-    [aiPrompt, aiPreset, aiRatio, designId, projectId, selectedTheme, toast],
+    [aiPrompt, aiPreset, aiRatio, designId, projectId, selectedTheme, toast, addImageNodeFromUrl],
   );
 
   /* ---- Export print files (all designed surfaces) + mockup ---- */
@@ -2874,7 +2961,9 @@ export default function DesignStudio() {
                       <div
                         key={a.id}
                         className="design-card"
-                        data-tip={addable ? "Click to put this picture on the canvas — then drag it where you want it." : undefined}
+                        data-tip={addable ? "Click or drag to put this picture on the canvas — then drag it where you want it." : undefined}
+                        draggable={addable}
+                        onDragStart={(e) => { if (addable) handleStudioImageDragStart(e, publicUrl, a.kind === "inspiration" ? "AI inspiration" : "Artwork"); }}
                         onClick={() => { if (addable) addImageNodeFromUrl(publicUrl, a.kind === "inspiration" ? "AI inspiration" : "Artwork"); }}
                         style={addable ? { cursor: "pointer" } : undefined}
                       >
@@ -2932,7 +3021,7 @@ export default function DesignStudio() {
                 )}
                 {aiPreview && (
                   <div style={{ marginTop: 10 }}>
-                    <img src={aiPreview.url} alt={aiPreview.prompt} style={{ width: "100%", borderRadius: 8, border: "1px solid #e6e6ec" }} />
+                    <img src={aiPreview.url} alt={aiPreview.prompt} draggable onDragStart={(e) => handleStudioImageDragStart(e, aiPreview.url, "AI inspiration")} data-tip="This picture is already on your canvas — drag to add another copy where you drop it." style={{ width: "100%", borderRadius: 8, border: "1px solid #e6e6ec" }} />
                     <p className="small-muted" style={{ marginTop: 6 }}>{aiPreview.prompt}</p>
                     <button
                       className="btn btn-primary"
@@ -3045,7 +3134,9 @@ export default function DesignStudio() {
           >
             {catalogDropOver && (
               <div className="canvas-drop-affordance" aria-live="polite">
-                Drop to design on this product — the canvas, print size, and prices will come from it.
+                {dropKind === "image"
+                  ? "Drop to put this picture on your design."
+                  : "Drop to design on this product — the canvas, print size, and prices will come from it."}
               </div>
             )}
             <div className="canvas-frame" id="canvasFrame">

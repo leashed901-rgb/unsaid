@@ -139,6 +139,12 @@ export interface CanvasEditorHandle {
   exportPrintFile: () => string | null;
   /** Current stage zoom scale (used by the parent for the % display). */
   getZoom: () => number;
+  /**
+   * Convert a browser client point (e.g. a drag-and-drop event) into
+   * design coordinates on the current side. Null when the point falls
+   * outside the stage.
+   */
+  clientToDesign: (clientX: number, clientY: number) => { x: number; y: number } | null;
 }
 
 export interface CanvasEditorProps {
@@ -2801,6 +2807,25 @@ export const CanvasEditor = forwardRef<CanvasEditorHandle, CanvasEditorProps>(
       ref,
       () => ({
         resetView: () => setView({ k: 1, x: 0, y: 0 }),
+        clientToDesign: (clientX: number, clientY: number) => {
+          const stage = stageRef.current;
+          const layout = stageLayoutRef.current;
+          if (!stage || !layout) return null;
+          const rect = stage.container().getBoundingClientRect();
+          const px = clientX - rect.left;
+          const py = clientY - rect.top;
+          if (px < 0 || py < 0 || px > rect.width || py > rect.height) return null;
+          const sp = stage
+            .getAbsoluteTransform()
+            .copy()
+            .invert()
+            .point({ x: px, y: py });
+          const { frame, designMap } = layout;
+          return {
+            x: ((sp.x - frame.x) / frame.scale - designMap.x) / designMap.scaleX,
+            y: ((sp.y - frame.y) / frame.scale - designMap.y) / designMap.scaleY,
+          };
+        },
         exportRegionPng: async (rect, pixelRatio = 2, opts) => {
           const layer = designLayerRef.current;
           const bg = bgLayerRef.current;
