@@ -82,6 +82,22 @@ export default function AnalyticsLoader() {
           document.head.appendChild(gtmScript);
         }
 
+        if (cfg.clarityProjectId && !(window as any).clarity) {
+          const clarityId = String(cfg.clarityProjectId);
+          ((c: any, l: any, a: string, r: string, i: string) => {
+            c[a] =
+              c[a] ||
+              function () {
+                (c[a].q = c[a].q || []).push(arguments);
+              };
+            const t = l.createElement(r);
+            t.async = 1;
+            t.src = "https://www.clarity.ms/tag/" + i;
+            const y = l.getElementsByTagName(r)[0];
+            y.parentNode.insertBefore(t, y);
+          })(window, document, "clarity", "script", clarityId);
+        }
+
         if (cfg.posthogKey && !(window as any).posthog) {
           const ph = document.createElement("script");
           ph.async = true;

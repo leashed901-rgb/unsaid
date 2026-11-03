@@ -87,6 +87,17 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "clarity",
+    name: "Microsoft Clarity",
+    category: "Analytics",
+    blurb: "Free heatmaps and session recordings — see where visitors click, scroll and hesitate on every page.",
+    dashboardUrl: "https://clarity.microsoft.com",
+    dashboardLabel: "Open Clarity",
+    fields: [
+      { keyName: "CLARITY_PROJECT_ID", label: "Project ID", secret: false, placeholder: "xxxxxxxxxx", help: "In Microsoft Clarity: Settings → Setup → your project ID (the code at the end of the install script, after clarity.ms/tag/). The store loads Clarity on every page once this is saved." },
+    ],
+  },
+  {
     id: "metricool",
     name: "Metricool",
     category: "Marketing",
