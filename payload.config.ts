@@ -1,6 +1,6 @@
 import { buildConfig, type Field } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
-import { slateEditor } from "@payloadcms/richtext-slate";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import sharp from "sharp";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -106,7 +106,11 @@ export default buildConfig({
     api: "/api/payload",
   },
 
-  editor: slateEditor({}),
+  // The stored rich text in the payload schema is Lexical format
+  // (every value begins {"root": ...}); the Slate editor threw on
+  // read for any document carrying rich text — that was the pages
+  // 500. Lexical is the editor the data was written for.
+  editor: lexicalEditor({}),
 
   collections: [
     // --- Pages (the core content collection) ---
