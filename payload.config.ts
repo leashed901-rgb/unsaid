@@ -63,9 +63,18 @@ export default buildConfig({
       // Fix the Supabase pooler hostname: stale naming "aws-0-useast-1" doesn't
       // resolve; the correct hostname is "aws-0-us-east-1" (with hyphens).
       // Same correction as src/lib/pg.ts.
+      //
+      // The connection otherwise goes to the pooler EXACTLY as the app's
+      // own data layer uses it (session mode). An earlier rewrite sent
+      // Payload to the transaction pooler (:6543) instead; transaction
+      // mode breaks Payload's init (prepared statements / session state)
+      // while the app's session-pooler path works — production answered
+      // every /api/payload/* call with a generic 500 while the payload
+      // schema sat intact (68 tables, pages row present). Diagnosis
+      // 2026-11-03; if the 500 persists on the session pooler, the cause
+      // is elsewhere and the runtime log will say so.
       connectionString: (process.env.UNSAID_DATABASE_URL || "")
-        .replace("useast-1", "us-east-1")
-        .replace(":5432/", ":6543/"),
+        .replace("useast-1", "us-east-1"),
     },
     // CRITICAL: push=false means Payload will NOT alter the existing schema.
     // The 68 payload.* tables were created by a previous installation and
