@@ -155,16 +155,23 @@ export async function getBlankWorkspace(id: string): Promise<BlankWorkspace | nu
     .order("kind");
   const { data: products } = await sb
     .from("supplier_catalog_products")
-    .select("id, name, suppliers(name)")
+    .select("id, name, supplier_id")
     .eq("canonical_product_id", id);
+  const supplierNames = new Map<string, string>();
+  if (products?.length) {
+    const { data: sups } = await sb
+      .from("suppliers")
+      .select("id, name")
+      .in("id", [...new Set(products.map((p) => p.supplier_id))]);
+    for (const s of sups ?? []) supplierNames.set(s.id, s.name);
+  }
   const suppliers: BlankWorkspace["suppliers"] = [];
   for (const p of products ?? []) {
     const { count } = await sb
       .from("supplier_catalog_variants")
       .select("id", { count: "exact", head: true })
       .eq("supplier_catalog_product_id", p.id);
-    const sup = (p as unknown as { suppliers?: { name?: string } }).suppliers;
-    suppliers.push({ name: p.name, supplier: sup?.name ?? "", variants: count ?? 0 });
+    suppliers.push({ name: p.name, supplier: supplierNames.get(p.supplier_id) ?? "", variants: count ?? 0 });
   }
   const { data: renders } = await sb
     .from("renders")
