@@ -80,6 +80,23 @@ export interface PdpVariant {
   price: number | null;
 }
 
+/**
+ * One supplier's version of this product: its photos, its variants,
+ * its options, its price. The page product is set 0; the same
+ * product carried by another supplier is another set. Switching
+ * sets swaps the gallery AND the buy box — never the page, never
+ * the reviews. Suppliers are never named on the storefront; a set
+ * is identified by its cover photo only.
+ */
+export interface PdpSet {
+  productId: string;
+  images: { url: string; alt: string | null }[];
+  variants: PdpVariant[];
+  options: PdpOption[];
+  optionKind: "size" | "color";
+  price: number | null;
+}
+
 /** One published design a shopper can put on this product. */
 export interface PdpCustomizerArtwork {
   id: string;
@@ -152,6 +169,8 @@ export interface PdpRecord {
   picks: PdpRelated[];
   /** Real variant rows (ids + dimensions + prices) for cart adds. */
   variants: PdpVariant[];
+  /** Supplier sets of this product (set 0 = this page's product). */
+  sets?: PdpSet[];
   /** Shopper customization data, or null when unsupported. */
   customizer: PdpCustomizerData | null;
 }
@@ -166,6 +185,8 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [qty, setQty] = useState(1);
   const [option, setOption] = useState<string | null>(null);
   const [activeThumb, setActiveThumb] = useState(0);
+  const [activeSetIdx, setActiveSetIdx] = useState(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [commentStatus, setCommentStatus] = useState("");
@@ -254,20 +275,53 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const title = displayTitle(record.rawName);
   const allReviews = [...extraReviews, ...record.reviews];
   const allQuestions = [...extraQuestions, ...record.questions];
-  const images = record.media;
-  const mainImage = images[activeThumb]?.url ?? images[0]?.url ?? null;
+  // The active supplier set drives the gallery, the options, the
+  // selected variant and the price. Set 0 is this page's product;
+  // records cached before sets existed fall back to a set built
+  // from the record's own fields.
+  const set0: PdpSet = {
+    productId: record.id,
+    images: record.media,
+    variants: record.variants,
+    options: record.options,
+    optionKind: record.optionKind,
+    price: record.price,
+  };
+  const sets = record.sets && record.sets.length > 0 ? record.sets : [set0];
+  const activeSet = sets[Math.min(activeSetIdx, sets.length - 1)] ?? set0;
+  const images = activeSet.images;
   const crumbs = record.breadcrumb;
   const eyebrow = [record.brand, record.categoryLabel, record.badge]
     .filter(Boolean)
     .join(" · ");
   const sellerInitial = record.sellerName.trim().charAt(0).toUpperCase();
-  const options = record.options.filter((o) => o.label && o.label.trim().length > 0);
+  const options = activeSet.options.filter((o) => o.label && o.label.trim().length > 0);
   const chosenOption = option ?? options[0]?.label ?? null;
 
   const selectedVariant =
-    record.variants.find((v) =>
-      record.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
-    ) ?? record.variants[0];
+    activeSet.variants.find((v) =>
+      activeSet.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
+    ) ?? activeSet.variants[0];
+
+  // Gallery track: thumbs and arrows scroll the track; swiping the
+  // track highlights the matching thumb.
+  const goToImage = (i: number) => {
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+    setActiveThumb(i);
+  };
+  const onTrackScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    if (i !== activeThumb && i >= 0 && i < images.length) setActiveThumb(i);
+  };
+  const switchSet = (i: number) => {
+    setActiveSetIdx(i);
+    setActiveThumb(0);
+    setOption(null);
+    requestAnimationFrame(() => trackRef.current?.scrollTo({ left: 0 }));
+  };
 
   // Shipping estimate at selection time: the moment the shopper has a
   // variant, a quantity, and a ZIP, price the package live so the real
@@ -295,7 +349,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
             ],
             country: "US",
             postal_code: z,
-            subtotal: (record.price ?? 0) * qty,
+            subtotal: (activeSet.price ?? 0) * qty,
           }),
         });
         const q = await res.json();
@@ -339,7 +393,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
 
   const handleAdd = async (): Promise<boolean> => {
     const n = Math.max(1, Math.min(99, qty));
-    const price = record.price ?? 0;
+    const price = activeSet.price ?? 0;
     if (price <= 0) {
       toast("Pricing for this listing is confirmed at checkout");
       return false;
@@ -351,16 +405,16 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
     // customizer and the assistant use, and set the bag badge from the
     // server's cart afterwards.
     const variant =
-      record.variants.find((v) =>
-        record.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
-      ) ?? record.variants[0];
+      activeSet.variants.find((v) =>
+        activeSet.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
+      ) ?? activeSet.variants[0];
     try {
       const customerId = await fetchCurrentCustomerId();
       await addToCart({
         customerId,
         ...(variant
           ? { supplier_catalog_variant_id: variant.id }
-          : { supplier_catalog_product_id: record.id }),
+          : { supplier_catalog_product_id: activeSet.productId }),
         quantity: n,
       });
       const cart = await fetchCart(customerId);
@@ -387,7 +441,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       if (navigator.share) {
         await navigator.share({
           title,
-          text: `${title} · ${record.price != null ? money(record.price) : ""}`,
+          text: `${title} · ${activeSet.price != null ? money(activeSet.price) : ""}`,
           url,
         });
       } else if (navigator.clipboard) {
@@ -491,25 +545,73 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       <section className="pdp" id="product">
         {/* LEFT — gallery, review panel */}
         <div className="gallery">
-          <div className="mainimage">
-            {mainImage ? <Image unoptimized src={mainImage} alt={title} fill priority sizes="(max-width: 900px) 100vw, 50vw" /> : null}
+          <div className="gallerymain">
+            <div className="mainimage track" ref={trackRef} onScroll={onTrackScroll}>
+              {images.map((m, i) => (
+                <div className="slide" key={`${m.url}-${i}`}>
+                  <Image unoptimized src={m.url} alt={title} fill priority={i === 0} sizes="(max-width: 900px) 100vw, 50vw" />
+                </div>
+              ))}
+            </div>
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="gal-arrow prev"
+                  aria-label="Previous photo"
+                  onClick={() => goToImage(Math.max(0, activeThumb - 1))}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="gal-arrow next"
+                  aria-label="Next photo"
+                  onClick={() => goToImage(Math.min(images.length - 1, activeThumb + 1))}
+                >
+                  ›
+                </button>
+                <div className="gal-count">
+                  {activeThumb + 1} / {images.length}
+                </div>
+              </>
+            )}
           </div>
           {images.length > 1 && (
             <div className="thumbs">
-              {images.slice(0, 6).map((m, i) => (
+              {images.map((m, i) => (
                 <button
                   key={`${m.url}-${i}`}
                   type="button"
                   className={`thumb ${i === activeThumb ? "active" : ""}`}
                   aria-label={`View product image ${i + 1}`}
-                  onClick={() => setActiveThumb(i)}
+                  onClick={() => goToImage(i)}
                 >
                   <Image unoptimized src={m.url} alt="" fill sizes="120px" loading="lazy" />
                 </button>
               ))}
             </div>
           )}
-          <div className="galleryhint">Product photography · Select a thumbnail to explore more</div>
+          {sets.length > 1 && (
+            <div className="suppliersets">
+              <span className="ss-label">More views of this product</span>
+              {sets.map((s, i) => (
+                <button
+                  key={s.productId}
+                  type="button"
+                  className={`ss-chip ${i === activeSetIdx ? "active" : ""}`}
+                  aria-label={`View photo set ${i + 1}`}
+                  aria-pressed={i === activeSetIdx}
+                  onClick={() => switchSet(i)}
+                >
+                  {s.images[0] ? (
+                    <Image unoptimized src={s.images[0].url} alt="" fill sizes="44px" loading="lazy" />
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="galleryhint">Product photography · Swipe, use the arrows, or select a thumbnail to explore more</div>
 
           {/* Review panel — the product's REAL published reviews, plus the
               signed-in submission form. "No reviews yet" is allowed HERE as
@@ -608,10 +710,10 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           <div className="eyebrow">{eyebrow || "UnSaid edit"}</div>
           <h1>{title}</h1>
           <div className="price">
-            {record.price != null ? money(record.price) : "Price at checkout"}
+            {activeSet.price != null ? money(activeSet.price) : "Price at checkout"}
             {record.compareAtPrice &&
-            record.price &&
-            record.compareAtPrice > record.price ? (
+            activeSet.price &&
+            record.compareAtPrice > activeSet.price ? (
               <s>{money(record.compareAtPrice)}</s>
             ) : null}
           </div>
@@ -652,8 +754,8 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               media={images}
               variants={record.variants}
               qty={qty}
-              sizeLabel={record.optionKind === "size" ? chosenOption : null}
-              colorLabel={record.optionKind === "color" ? chosenOption : null}
+              sizeLabel={activeSet.optionKind === "size" ? chosenOption : null}
+              colorLabel={activeSet.optionKind === "color" ? chosenOption : null}
               onToast={toast}
             />
           )}
@@ -663,7 +765,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           {options.length > 0 && (
             <>
               <div className="optionlabel">
-                <span>{record.optionKind === "color" ? "Choose color" : "Choose size"}</span>
+                <span>{activeSet.optionKind === "color" ? "Choose color" : "Choose size"}</span>
                 <span aria-live="polite">{chosenOption}</span>
               </div>
               <div className="options">
@@ -697,7 +799,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               </button>
             </div>
             <button type="button" className="add" id="pdpAdd" onClick={handleAdd}>
-              Add to bag · {record.price != null ? money(record.price * qty) : "—"}
+              Add to bag · {activeSet.price != null ? money(activeSet.price * qty) : "—"}
             </button>
           </div>
           <button type="button" className="guest" id="pdpCheckout" onClick={handleGuestCheckout}>
@@ -730,7 +832,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                 <br />
                 <span style={{ color: "#5b5566", fontSize: 13 }}>
                   Total with shipping:{" "}
-                  {money((record.price ?? 0) * qty + (shipEst.promoCode ? 0 : shipEst.cost))}
+                  {money((activeSet.price ?? 0) * qty + (shipEst.promoCode ? 0 : shipEst.cost))}
                 </span>{" "}
                 <button
                   type="button"

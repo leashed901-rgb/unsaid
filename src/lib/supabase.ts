@@ -61,6 +61,7 @@ export type SupplierProduct = {
   variant_count: number | null;
   image_url: string | null;
   images: string[] | null;
+  canonical_product_id?: string | null;
   created_at: string;
   /* Columns written by publishing/overrides, read by the joined catalog. */
   original_name?: string | null;
@@ -80,6 +81,7 @@ export type SupplierVariant = {
   color: string | null;
   print_specs: Record<string, unknown> | null;
   price_snapshot: number | null;
+  canonical_product_id?: string | null;
   created_at: string;
 };
 

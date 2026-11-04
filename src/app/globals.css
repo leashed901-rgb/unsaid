@@ -1254,6 +1254,54 @@ body, button, input, select, textarea {
 .pdp-route-wrap .thumb img{width:100%;height:100%;object-fit:cover}
 .pdp-route-wrap .galleryhint{font-size:11px;color:#667078;margin:10px 0 26px}
 
+/* Swipeable gallery track — the main image is a scroll-snap strip;
+   thumbs and arrows scroll it, swiping highlights the thumb. */
+.pdp-route-wrap .gallerymain{position:relative}
+.pdp-route-wrap .mainimage.track{
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.pdp-route-wrap .mainimage.track::-webkit-scrollbar{display:none}
+.pdp-route-wrap .mainimage .slide{
+  position:relative;
+  flex:0 0 100%;
+  scroll-snap-align:start;
+  aspect-ratio:1/1;
+}
+.pdp-route-wrap .gal-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid #e5e8ea;background:#fff;color:#171420;
+  font-size:20px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(23,20,32,.14);
+}
+.pdp-route-wrap .gal-arrow.prev{left:10px}
+.pdp-route-wrap .gal-arrow.next{right:10px}
+.pdp-route-wrap .gal-count{
+  position:absolute;right:10px;bottom:10px;z-index:2;
+  background:rgba(23,20,32,.72);color:#fff;
+  font-size:11px;padding:2px 8px;border-radius:999px;
+}
+
+/* Supplier photo sets — the same product from another supplier,
+   identified by cover photo only (suppliers are never named). */
+.pdp-route-wrap .suppliersets{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:12px 0 2px;
+}
+.pdp-route-wrap .suppliersets .ss-label{font-size:11px;color:#667078}
+.pdp-route-wrap .ss-chip{
+  position:relative;width:44px;height:44px;
+  border:1px solid #e5e8ea;background:#fff;
+  padding:0;cursor:pointer;overflow:hidden;border-radius:3px;
+}
+.pdp-route-wrap .ss-chip.active{border:2px solid #7860a8}
+.pdp-route-wrap .ss-chip img{width:100%;height:100%;object-fit:cover}
+
 /* Review panel — "No reviews yet" is allowed HERE (the ban applied to
    card rating lines only). */
 .pdp-route-wrap .review-panel{

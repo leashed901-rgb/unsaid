@@ -61,6 +61,7 @@ import {
   ProductDetail,
   type PdpCustomizerData,
   type PdpRecord,
+  type PdpSet,
 } from "./product-detail";
 import { resolveTemplate } from "@/lib/fabric/templates";
 import { parseProductId, productSlug } from "@/lib/product-slug";
@@ -385,7 +386,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   // EVERY leg below depends only on the product row — run them all
   // concurrently. Sequential awaits are what multiplied a slow spell
   // (§4 in the header).
-  const [variantsLeg, categoryInfo, reviewRows, questionRows, recommendations, picksRaw, customizer] = await Promise.all([
+  const [variantsLeg, categoryInfo, reviewRows, questionRows, recommendations, picksRaw, customizer, supplierSets] = await Promise.all([
     // Variants — ONE attempt, ONE bounded fallback, never a retry loop.
     (async (): Promise<{
       variants: SupplierVariant[];
@@ -638,6 +639,80 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
         return null;
       }
     })(),
+
+    // Supplier sets — the SAME product carried by another supplier.
+    // Grouping: the canonical link when this product has one, else
+    // the brand + name match. A set is only worth showing when it
+    // carries photos; variants ride along so switching sets swaps
+    // the buy box to that supplier's real options and price. One
+    // set per supplier, photo-richest row wins. Suppliers are never
+    // named — the client identifies a set by its cover photo.
+    (async (): Promise<PdpSet[]> => {
+      try {
+        const canonId = typedProduct.canonical_product_id ?? null;
+        let q = supabase
+          .from("supplier_catalog_products")
+          .select("id, supplier_id, image_url, images")
+          .eq("is_hidden", false)
+          .neq("id", id)
+          .limit(8);
+        if (canonId) {
+          q = q.eq("canonical_product_id", canonId);
+        } else if (typedProduct.brand_name) {
+          q = q.eq("brand_name", typedProduct.brand_name).eq("name", typedProduct.name);
+        } else {
+          return [];
+        }
+        const { data: sibs } = await withCeiling(q, 10_000, "supplier sets");
+        if (!sibs?.length) return [];
+        const seenSup = new Set<string>([String(typedProduct.supplier_id ?? "")]);
+        const kept: { productId: string; urls: string[] }[] = [];
+        for (const s of sibs as { id: string; supplier_id: string; image_url: string | null; images: string[] | null }[]) {
+          const urls = [...new Set([s.image_url, ...((s.images as string[] | null) ?? [])].filter(Boolean) as string[])].slice(0, 8);
+          if (!urls.length) continue;
+          const sup = String(s.supplier_id ?? "");
+          if (seenSup.has(sup)) continue;
+          seenSup.add(sup);
+          kept.push({ productId: String(s.id), urls });
+          if (kept.length >= 3) break;
+        }
+        const sets: PdpSet[] = [];
+        for (const k of kept) {
+          const vs = await withCeiling(fetchVariantsForProduct(k.productId), 10_000, "set variants").catch(
+            () => [] as SupplierVariant[],
+          );
+          const prices = vs
+            .map((v) => v.price_snapshot)
+            .filter((p): p is number => p !== null && p > 0);
+          const ss: string[] = [];
+          const cc: string[] = [];
+          const sSeen = new Set<string>();
+          const cSeen = new Set<string>();
+          for (const v of vs) {
+            if (v.size && v.size.trim() && !sSeen.has(v.size)) {
+              sSeen.add(v.size);
+              ss.push(v.size);
+            }
+            if (v.color && v.color.trim() && !cSeen.has(v.color)) {
+              cSeen.add(v.color);
+              cc.push(v.color);
+            }
+          }
+          sets.push({
+            productId: k.productId,
+            images: k.urls.map((url) => ({ url, alt: typedProduct.name })),
+            variants: vs.map((v) => ({ id: v.id, size: v.size, color: v.color, price: v.price_snapshot })),
+            options: (ss.length > 0 ? ss : cc).slice(0, 8).map((label) => ({ label, inStock: true })),
+            optionKind: ss.length > 0 ? "size" : "color",
+            price: prices.length ? Math.min(...prices) : null,
+          });
+        }
+        return sets;
+      } catch (err) {
+        console.error("[pdp] supplier sets leg failed:", err instanceof Error ? err.message : err);
+        return [];
+      }
+    })(),
   ]);
 
   const variants = variantsLeg.variants;
@@ -769,6 +844,24 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
       : []),
   ];
 
+  // Set 0 — this page's own product as a supplier set, so the
+  // client's gallery/buy-box reads one shape for every set.
+  const set0: PdpSet = {
+    productId: id,
+    images: [...new Set(mediaUrls)].slice(0, 8).map((url) => ({ url, alt: title })),
+    variants: variants.map((v) => ({
+      id: v.id,
+      size: v.size,
+      color: v.color,
+      price: v.price_snapshot,
+    })),
+    options: (sizes.length > 0 ? sizes : colors)
+      .slice(0, 8)
+      .map((label) => ({ label, inStock: true })),
+    optionKind: sizes.length > 0 ? "size" : "color",
+    price: minPrice,
+  };
+
   const record: PdpRecord = {
     slug: productSlug(typedProduct.name, id),
     id,
@@ -781,27 +874,21 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     description,
     specifications,
     care,
-    media: mediaUrls.slice(0, 6).map((url) => ({ url, alt: title })),
+    media: set0.images,
     breadcrumb,
     ratingAvg,
     ratingCount,
     reviews,
     questions,
     inStock: true,
-    options: (sizes.length > 0 ? sizes : colors)
-      .slice(0, 8)
-      .map((label) => ({ label, inStock: true })),
-    optionKind: sizes.length > 0 ? "size" : "color",
+    options: set0.options,
+    optionKind: set0.optionKind,
     sellerName: "UnSaid",
     sellerHref: "/shop",
     related,
     picks,
-    variants: variants.map((v) => ({
-      id: v.id,
-      size: v.size,
-      color: v.color,
-      price: v.price_snapshot,
-    })),
+    variants: set0.variants,
+    sets: [set0, ...supplierSets],
     customizer,
   };
 
@@ -817,7 +904,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
  */
 const loadPdp = unstable_cache(
   buildPdpLoadUncached,
-  ["pdp-load-v2"],
+  ["pdp-load-v3"],
   { revalidate: 300, tags: ["catalog"] },
 );
 
