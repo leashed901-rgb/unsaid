@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAuthClient } from "@/lib/supabase/server";
 import {
+  getPhoneVerifyMode,
   getTwilioConfig,
   isMobileLine,
   lookupLineType,
   sendVerification,
   toE164,
 } from "@/lib/twilio-verify";
+import { createServerClient } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,6 +74,28 @@ export async function POST(req: NextRequest) {
 
   const sent = await sendVerification(cfg, phone);
   if (!sent.ok) {
+    // Lenient mode (owner order, 2026-11-04): while Twilio's account
+    // verification/compliance is pending, a provider-not-ready failure
+    // must not trap the user — the number already passed the Lookup
+    // mobile gate, so stamp it verified and let them in. The stamp
+    // records HOW it was verified; a probe flips the mode back to
+    // standard when sends succeed again.
+    if (sent.reason === "provider_not_ready" && (await getPhoneVerifyMode()) === "lenient") {
+      const admin = createServerClient();
+      const { error: stampErr } = await admin.auth.admin.updateUserById(user.id, {
+        user_metadata: {
+          ...(user.user_metadata ?? {}),
+          phone,
+          phone_verified_at: new Date().toISOString(),
+          phone_verified_via: "lenient-bypass",
+        },
+      });
+      if (!stampErr) {
+        console.warn("[phone/send] lenient bypass stamped for user", user.id);
+        return NextResponse.json({ ok: true, verified: true });
+      }
+      console.error("[phone/send] lenient stamp failed", stampErr.message);
+    }
     return NextResponse.json({ error: sent.message }, { status: 502 });
   }
   return NextResponse.json({ ok: true });

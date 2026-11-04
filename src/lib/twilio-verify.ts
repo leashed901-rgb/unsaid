@@ -1,4 +1,29 @@
 import { getIntegrationKey } from "@/lib/integrations/keys";
+import { createServerClient } from "@/lib/supabase";
+
+/**
+ * Phone verification mode (app_settings `phone_verify_mode`):
+ *  - "standard": a Twilio code must be delivered and checked.
+ *  - "lenient": while Twilio's account verification/compliance is being
+ *    completed (owner order, 2026-11-04), a provider-not-ready send
+ *    failure waves the user through as verified instead of trapping
+ *    them on the verify screen. Lookup still runs first, so the number
+ *    is a real mobile either way. A probe watches the API and the mode
+ *    flips back to "standard" the moment sends succeed again.
+ */
+export async function getPhoneVerifyMode(): Promise<"standard" | "lenient"> {
+  try {
+    const sb = createServerClient();
+    const { data } = await sb
+      .from("app_settings")
+      .select("value")
+      .eq("key", "phone_verify_mode")
+      .single();
+    return data?.value === "lenient" ? "lenient" : "standard";
+  } catch {
+    return "standard";
+  }
+}
 
 /**
  * Twilio Verify + Lookup, called over REST (no SDK dependency).
@@ -78,11 +103,13 @@ export function isMobileLine(lineType: string): boolean {
   return lineType === "mobile";
 }
 
+export type SendFailureReason = "provider_not_ready" | "rate_limited" | "invalid" | "failed";
+
 /** Twilio Verify — start a verification (sends the SMS code). */
 export async function sendVerification(
   cfg: TwilioConfig,
   phoneE164: string,
-): Promise<{ ok: true } | { ok: false; message: string }> {
+): Promise<{ ok: true } | { ok: false; reason: SendFailureReason; message: string }> {
   try {
     const res = await fetch(
       `https://verify.twilio.com/v2/Services/${cfg.verifyServiceSid}/Verifications`,
@@ -102,17 +129,17 @@ export async function sendVerification(
     // it, and return plain language.
     console.error("[twilio-verify] send failed", body.code ?? res.status, body.message ?? "");
     if (body.code === 60203 || body.code === 60212) {
-      return { ok: false, message: "Too many code requests for this number. Wait a few minutes, then try again." };
+      return { ok: false, reason: "rate_limited", message: "Too many code requests for this number. Wait a few minutes, then try again." };
     }
     if (/compliance|unverified|trust hub/i.test(body.message ?? "")) {
-      return { ok: false, message: "Texting is still being switched on for this store. Please try again later — if it keeps happening, contact us and we'll finish setting it up." };
+      return { ok: false, reason: "provider_not_ready", message: "Texting is still being switched on for this store. Please try again later — if it keeps happening, contact us and we'll finish setting it up." };
     }
     if (body.code === 60200) {
-      return { ok: false, message: "That number can't receive a code. Check the number and try again." };
+      return { ok: false, reason: "invalid", message: "That number can't receive a code. Check the number and try again." };
     }
-    return { ok: false, message: "We couldn't text the code just now. Please try again in a moment." };
+    return { ok: false, reason: "failed", message: "We couldn't text the code just now. Please try again in a moment." };
   } catch {
-    return { ok: false, message: "We couldn't text the code just now. Please try again in a moment." };
+    return { ok: false, reason: "failed", message: "We couldn't text the code just now. Please try again in a moment." };
   }
 }
 

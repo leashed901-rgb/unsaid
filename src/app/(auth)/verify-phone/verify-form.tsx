@@ -40,9 +40,15 @@ export function VerifyPhoneForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; verified?: boolean };
       if (!res.ok) {
         setError(body.error ?? "The code could not be sent. Please try again.");
+        return;
+      }
+      // Lenient mode: the send route already stamped the account
+      // verified — there is no code to enter, go straight through.
+      if (body.verified) {
+        window.location.href = next;
         return;
       }
       setPhase("code");
