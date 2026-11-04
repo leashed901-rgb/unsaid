@@ -312,6 +312,10 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
   const [publishableKey, setPublishableKey] = useState<string | null>(null);
   const [gateway, setGateway] = useState<string>("stripe");
   const [anet, setAnet] = useState<{ api_login_id: string; public_client_key: string; accept_js_url: string } | null>(null);
+  // Saved cards (Authorize.net profiles from the customer's portal).
+  // payCardId null = pay with a new card through Accept.js as before.
+  const [savedCards, setSavedCards] = useState<{ id: string; brand: string | null; last4: string | null; expMonth: number | null; expYear: number | null; isDefault: boolean }[]>([]);
+  const [payCardId, setPayCardId] = useState<string | null>(null);
 
   const loadQuote = useCallback(
     async (addr: Address, cartLines: any[]) => {
@@ -376,6 +380,23 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
         setSubtotal(cart?.detail?.subtotal ?? 0);
         setMixed(cart?.detail?.mixed_supplier ?? null);
 
+        // Saved cards for the payment step (signed-in only) — the
+        // default card starts selected; "new card" is always a choice.
+        if (customerId) {
+          try {
+            const cardsRes = await fetch("/api/customers/me/cards", { cache: "no-store" });
+            if (cardsRes.ok) {
+              const { cards } = await cardsRes.json();
+              if (Array.isArray(cards) && cards.length) {
+                setSavedCards(cards);
+                setPayCardId(cards[0].id);
+              }
+            }
+          } catch {
+            // No saved cards — the new-card form is the only path.
+          }
+        }
+
         // Prefill from the customer's saved default address (signed-in only).
         if (customerId) {
           try {
@@ -428,7 +449,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
   // The smart-cart promo zeroes the shipping charge at the threshold.
   const shippingTotal = promo?.applied ? 0 : rawShippingTotal;
 
-  async function placeOrder(nonce?: { data_descriptor: string; data_value: string }) {
+  async function placeOrder(nonce?: { data_descriptor: string; data_value: string }, cardId?: string) {
     if (!cartId) return;
     if (!address.name || !address.line1 || !address.city || !address.postal_code) {
       setError("Enter your name, street address, city, and postal code so we can ship your order.");
@@ -453,6 +474,7 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
           shipping_address: address,
           shipping_selections: selections,
           payment_nonce: nonce ?? undefined,
+          payment_card_id: cardId ?? undefined,
         }),
       });
       const data = await res.json();
@@ -622,7 +644,53 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
             <CardTitle>3 · Payment</CardTitle>
           </CardHeader>
           <CardContent>
-            {gateway === "authorize_net" && anet && !clientSecret && (
+            {gateway === "authorize_net" && anet && !clientSecret && savedCards.length > 0 && (
+              <div className="mb-4 space-y-2">
+                {savedCards.map((c) => (
+                  <label
+                    key={c.id}
+                    className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3"
+                  >
+                    <input
+                      type="radio"
+                      name="pay-card"
+                      checked={payCardId === c.id}
+                      onChange={() => setPayCardId(c.id)}
+                    />
+                    <span className="flex-1 text-sm">
+                      {(c.brand || "Card") + (c.last4 ? ` ···· ${c.last4}` : "")}
+                      {c.isDefault ? " · Default" : ""}
+                    </span>
+                    {c.expMonth && c.expYear ? (
+                      <span className="text-xs text-muted-foreground">
+                        Expires {String(c.expMonth).padStart(2, "0")}/{c.expYear}
+                      </span>
+                    ) : null}
+                  </label>
+                ))}
+                <label className="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3">
+                  <input
+                    type="radio"
+                    name="pay-card"
+                    checked={payCardId === null}
+                    onChange={() => setPayCardId(null)}
+                  />
+                  <span className="flex-1 text-sm">Use a new card</span>
+                </label>
+                {payCardId && (
+                  <Button
+                    className="w-full"
+                    size="lg"
+                    style={primaryCtaStyle}
+                    onClick={() => placeOrder(undefined, payCardId)}
+                    disabled={placing}
+                  >
+                    {placing ? "Placing your order…" : `Pay — ${money(subtotal + shippingTotal)}`}
+                  </Button>
+                )}
+              </div>
+            )}
+            {gateway === "authorize_net" && anet && !clientSecret && payCardId === null && (
               <AnetPaymentStep
                 anet={anet}
                 total={subtotal + shippingTotal}

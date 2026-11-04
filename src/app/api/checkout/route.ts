@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase/server";
 import { getStripeFromVault } from "@/lib/stripe-customer";
-import { getAuthorizeNetConfig, isAuthorizeNetConfigured, chargeWithNonce } from "@/lib/authorize-net";
+import { getAuthorizeNetConfig, isAuthorizeNetConfigured, chargeWithNonce, chargeSavedCard } from "@/lib/authorize-net";
 import { processPaidOrder } from "@/lib/commerce/order-paid";
 import { resolveCartRouting, mixedSupplierCopy } from "@/lib/commerce/supplier-routing";
 import { resolveDesignSnapshot, resolveDesignDataSnapshot } from "@/lib/commerce/design-snapshot";
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { cart_id, shipping_address, shipping_selections, payment_nonce } = body;
+  const { cart_id, shipping_address, shipping_selections, payment_nonce, payment_card_id } = body;
   if (!cart_id) return NextResponse.json({ error: "cart_id required" }, { status: 400 });
   if (!shipping_address?.name || !shipping_address?.line1 || !shipping_address?.city || !shipping_address?.postal_code || !shipping_address?.email) {
     return NextResponse.json({ error: "shipping_address with name, line1, city, postal_code, email required" }, { status: 400 });
@@ -68,9 +68,11 @@ export async function POST(req: NextRequest) {
   // Stripe stays wired for Connect banking data either way — this
   // choice is only about who takes the store's card payments.
   const useAuthorizeNet = await isAuthorizeNetConfigured();
-  if (useAuthorizeNet && (!payment_nonce?.data_descriptor || !payment_nonce?.data_value)) {
+  if (useAuthorizeNet && !payment_card_id && (!payment_nonce?.data_descriptor || !payment_nonce?.data_value)) {
     // Accept.js tokenizes the card in the customer's browser; the
-    // server only ever sees the opaque nonce it returns.
+    // server only ever sees the opaque nonce it returns. A saved
+    // card (payment_card_id) needs no nonce — the gateway charges
+    // the stored profile instead.
     return NextResponse.json({ error: "payment_nonce required" }, { status: 400 });
   }
   let stripe: Stripe | null = null;
@@ -234,23 +236,55 @@ export async function POST(req: NextRequest) {
     let charge;
     try {
       const cfg = await getAuthorizeNetConfig();
-      charge = await chargeWithNonce({
-        cfg,
-        orderId: order.id,
-        amount: total,
-        dataDescriptor: String(payment_nonce.data_descriptor),
-        dataValue: String(payment_nonce.data_value),
-        email: shipping_address.email ?? user?.email ?? "",
-        shipTo: {
-          firstName: nameParts[0] || "",
-          lastName: nameParts.slice(1).join(" ") || "",
-          address: shipping_address.line1,
-          city: shipping_address.city,
-          state: shipping_address.state || "",
-          zip: shipping_address.postal_code,
-          country,
-        },
-      });
+      const shipTo = {
+        firstName: nameParts[0] || "",
+        lastName: nameParts.slice(1).join(" ") || "",
+        address: shipping_address.line1,
+        city: shipping_address.city,
+        state: shipping_address.state || "",
+        zip: shipping_address.postal_code,
+        country,
+      };
+      if (payment_card_id) {
+        // Saved card: the row must belong to this signed-in account.
+        if (!user) {
+          return NextResponse.json({ error: "Sign in to use a saved card." }, { status: 401 });
+        }
+        const { data: cardRow } = await sb
+          .from("commerce_customer_payment_methods")
+          .select("*")
+          .eq("id", String(payment_card_id))
+          .eq("provider", "authorize_net")
+          .eq("status", "active")
+          .eq("metadata->>auth_user_id", user.id)
+          .maybeSingle();
+        if (!cardRow?.provider_customer_id || !cardRow?.provider_token) {
+          return NextResponse.json({ error: "That saved card is no longer available." }, { status: 400 });
+        }
+        charge = await chargeSavedCard({
+          cfg,
+          orderId: order.id,
+          amount: total,
+          customerProfileId: String(cardRow.provider_customer_id),
+          paymentProfileId: String(cardRow.provider_token),
+          email: shipping_address.email ?? user?.email ?? "",
+          shipTo,
+        });
+        await sb
+          .from("commerce_customer_payment_methods")
+          .update({ last_used_at: new Date().toISOString() })
+          .eq("id", cardRow.id);
+      } else {
+        charge = await chargeWithNonce({
+          cfg,
+          orderId: order.id,
+          amount: total,
+          dataDescriptor: String(payment_nonce.data_descriptor),
+          dataValue: String(payment_nonce.data_value),
+          email: shipping_address.email ?? user?.email ?? "",
+          shipTo,
+        });
+      }
     } catch (e: any) {
       await sb.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
       // The customer hears about a failed payment from us, not just
