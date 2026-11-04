@@ -8,6 +8,7 @@ import { createServerClient } from "@/lib/supabase";
 import { unstable_cache } from "next/cache";
 
 import { RelationshipArt } from "@/components/relationship-art";
+import HeroVisual from "@/components/hero-visual";
 import { getWebsiteSettings } from "@/lib/site-settings";
 import { RowScrollArrow } from "@/components/row-scroll-arrow";
 
@@ -215,9 +216,7 @@ export default async function Home() {
   try {
     settings = await getWebsiteSettings();
   } catch {}
-  const heroStyle = settings.heroImageUrl
-    ? { backgroundImage: `url("${settings.heroImageUrl}")` }
-    : undefined;
+  const heroSrc = settings.heroImageUrl || "/hero-main.jpg";
 
   // CMS-managed content — fetch all published blocks + global copy
   // Falls back to hardcoded values if no CMS data exists (graceful degradation)
@@ -237,9 +236,11 @@ export default async function Home() {
 
   return (
     <main>
-      <section className="hero">
-        <div className="hero-image" style={heroStyle} />
-        <div className="hero-shade" />
+      {/* Hero photo fetches first, ahead of every other asset, so it
+          never queues behind anything else on the page. */}
+      <link rel="preload" as="image" href={heroSrc} fetchPriority="high" />
+      <section className="hero hero-gated">
+        <HeroVisual imageUrl={heroSrc} />
         <div className="hero-copy">
           <h1>
             {cmsHero?.headline ? (
