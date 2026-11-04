@@ -131,7 +131,14 @@ export function googleAuthUrl(clientId: string, redirectUri: string, state: stri
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
-    scope: "openid email profile",
+    // The People scopes ride along (owner order, 2026-11-04): the
+    // consent screen lists them, so Google shows the customer exactly
+    // what is being asked — phone numbers and addresses from their
+    // Google profile, read-only. The callback's People capture reads
+    // them into the customer record; possession of the phone is
+    // still proven by Twilio, never by this claim.
+    scope:
+      "openid email profile https://www.googleapis.com/auth/user.phonenumbers.read https://www.googleapis.com/auth/user.addresses.read",
     state,
     access_type: "online",
   });
