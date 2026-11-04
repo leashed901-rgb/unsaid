@@ -96,10 +96,23 @@ export async function sendVerification(
       },
     );
     if (res.ok) return { ok: true };
-    const body = (await res.json().catch(() => ({}))) as { message?: string };
-    return { ok: false, message: body.message ?? "The code could not be sent." };
+    const body = (await res.json().catch(() => ({}))) as { code?: number; message?: string };
+    // NEVER surface the provider's raw message to the user — it carries
+    // console URLs and account identifiers. Log it server-side, classify
+    // it, and return plain language.
+    console.error("[twilio-verify] send failed", body.code ?? res.status, body.message ?? "");
+    if (body.code === 60203 || body.code === 60212) {
+      return { ok: false, message: "Too many code requests for this number. Wait a few minutes, then try again." };
+    }
+    if (/compliance|unverified|trust hub/i.test(body.message ?? "")) {
+      return { ok: false, message: "Texting is still being switched on for this store. Please try again later — if it keeps happening, contact us and we'll finish setting it up." };
+    }
+    if (body.code === 60200) {
+      return { ok: false, message: "That number can't receive a code. Check the number and try again." };
+    }
+    return { ok: false, message: "We couldn't text the code just now. Please try again in a moment." };
   } catch {
-    return { ok: false, message: "The code could not be sent." };
+    return { ok: false, message: "We couldn't text the code just now. Please try again in a moment." };
   }
 }
 
