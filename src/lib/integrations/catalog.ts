@@ -38,6 +38,19 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
     ],
   },
   {
+    id: "twilio",
+    name: "Twilio Verify",
+    category: "Security",
+    blurb: "Texts a one-time code to a customer's phone to prove the account belongs to a real person with a real mobile. Every new account verifies once, and a first checkout requires it too. Numbers that are not real mobiles (VOIP, landlines, virtual numbers) are blocked before a code is ever sent.",
+    dashboardUrl: "https://console.twilio.com",
+    dashboardLabel: "Open Twilio",
+    fields: [
+      { keyName: "TWILIO_ACCOUNT_SID", label: "Account SID", secret: false, placeholder: "AC…", help: "In Twilio: Console home → Account info → Account SID." },
+      { keyName: "TWILIO_AUTH_TOKEN", label: "Auth Token", secret: true, placeholder: "Your Auth Token", help: "In Twilio: Console home → Account info → Auth Token. Treat it like a password — anyone with it can send texts as this account." },
+      { keyName: "TWILIO_VERIFY_SERVICE_SID", label: "Verify Service SID", secret: false, placeholder: "VA…", help: "In Twilio: Verify → Services → your service → Service SID. The service sets the code length and the name customers see on the text." },
+    ],
+  },
+  {
     id: "authorize-net",
     name: "Authorize.net",
     category: "Payments",

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import type { User } from "@supabase/supabase-js";
 import { createAuthClient } from "@/lib/supabase/server";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
+import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
 
 /**
  * Handles the redirect back from Supabase email confirmation links.
@@ -18,15 +20,22 @@ export async function GET(request: Request) {
     const supabase = await createAuthClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      let arrivedUser: User | null = null;
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
+        arrivedUser = user;
         if (user && user.user_metadata?.audience === "advertiser") {
           await activateAdvertiser(user);
         }
       } catch {
         // non-fatal — activation can still happen from /account
+      }
+      // Twilio Verify step 2: a just-confirmed account with no
+      // verified phone diverts to /verify-phone, destination kept.
+      if (arrivedUser && !isPhoneVerified(arrivedUser)) {
+        return NextResponse.redirect(`${origin}${phoneGatePath(next)}`);
       }
       return NextResponse.redirect(`${origin}${next}`);
     }

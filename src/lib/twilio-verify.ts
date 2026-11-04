@@ -1,0 +1,144 @@
+import { getIntegrationKey } from "@/lib/integrations/keys";
+
+/**
+ * Twilio Verify + Lookup, called over REST (no SDK dependency).
+ *
+ * Keys come from Connections & Keys (integration_keys vault) with the
+ * server environment as fallback — the same resolution every other
+ * integration uses. Nothing here works until all three keys are saved;
+ * callers surface that as a plug-in step, never as a silent pass.
+ *
+ * Fraud posture (owner order, 2026-11-03): the Lookup line-type gate
+ * runs BEFORE any code is sent. Only genuine mobile lines may verify —
+ * VOIP, non-fixed VOIP, landlines, toll-free and every other line type
+ * are refused outright. If Lookup itself cannot answer, the send is
+ * refused as retryable (fail closed), never waved through.
+ */
+
+export type TwilioConfig = {
+  accountSid: string;
+  authToken: string;
+  verifyServiceSid: string;
+};
+
+export async function getTwilioConfig(): Promise<TwilioConfig | null> {
+  const [accountSid, authToken, verifyServiceSid] = await Promise.all([
+    getIntegrationKey("TWILIO_ACCOUNT_SID"),
+    getIntegrationKey("TWILIO_AUTH_TOKEN"),
+    getIntegrationKey("TWILIO_VERIFY_SERVICE_SID"),
+  ]);
+  if (!accountSid || !authToken || !verifyServiceSid) return null;
+  return { accountSid, authToken, verifyServiceSid };
+}
+
+function basicAuth(cfg: TwilioConfig): string {
+  return "Basic " + Buffer.from(`${cfg.accountSid}:${cfg.authToken}`).toString("base64");
+}
+
+/** Normalize a user-typed number to E.164. US numbers default to +1. */
+export function toE164(raw: string): string | null {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/[^\d]/g, "");
+  if (trimmed.startsWith("+")) {
+    if (digits.length < 8 || digits.length > 15) return null;
+    return `+${digits}`;
+  }
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  if (digits.length >= 8 && digits.length <= 15) return `+${digits}`;
+  return null;
+}
+
+export type LineTypeResult =
+  | { ok: true; lineType: string }
+  | { ok: false; reason: "lookup_failed" };
+
+/** Twilio Lookup v2 — line type intelligence for one number. */
+export async function lookupLineType(cfg: TwilioConfig, phoneE164: string): Promise<LineTypeResult> {
+  try {
+    const url =
+      `https://lookups.twilio.com/v2/PhoneNumbers/${encodeURIComponent(phoneE164)}` +
+      `?Fields=line_type_intelligence`;
+    const res = await fetch(url, { headers: { Authorization: basicAuth(cfg) } });
+    if (!res.ok) return { ok: false, reason: "lookup_failed" };
+    const body = (await res.json()) as {
+      line_type_intelligence?: { type?: string } | null;
+      valid?: boolean;
+    };
+    const type = body.line_type_intelligence?.type ?? "";
+    if (!type) return { ok: false, reason: "lookup_failed" };
+    return { ok: true, lineType: type };
+  } catch {
+    return { ok: false, reason: "lookup_failed" };
+  }
+}
+
+/** Only a genuine mobile line may receive a verification code. */
+export function isMobileLine(lineType: string): boolean {
+  return lineType === "mobile";
+}
+
+/** Twilio Verify — start a verification (sends the SMS code). */
+export async function sendVerification(
+  cfg: TwilioConfig,
+  phoneE164: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const res = await fetch(
+      `https://verify.twilio.com/v2/Services/${cfg.verifyServiceSid}/Verifications`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: basicAuth(cfg),
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ To: phoneE164, Channel: "sms" }),
+      },
+    );
+    if (res.ok) return { ok: true };
+    const body = (await res.json().catch(() => ({}))) as { message?: string };
+    return { ok: false, message: body.message ?? "The code could not be sent." };
+  } catch {
+    return { ok: false, message: "The code could not be sent." };
+  }
+}
+
+/** Twilio Verify — check a code the user typed. */
+export async function checkVerification(
+  cfg: TwilioConfig,
+  phoneE164: string,
+  code: string,
+): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `https://verify.twilio.com/v2/Services/${cfg.verifyServiceSid}/VerificationCheck`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: basicAuth(cfg),
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ To: phoneE164, Code: code }),
+      },
+    );
+    if (!res.ok) return false;
+    const body = (await res.json()) as { status?: string };
+    return body.status === "approved";
+  } catch {
+    return false;
+  }
+}
+
+/** The one verified-state read every gate uses: stamped on the auth user. */
+export function isPhoneVerified(user: {
+  user_metadata?: Record<string, unknown> | null;
+} | null): boolean {
+  if (!user) return false;
+  const at = user.user_metadata?.phone_verified_at;
+  return typeof at === "string" && at.length > 0;
+}
+
+/** Where an unverified user is diverted, destination preserved. */
+export function phoneGatePath(next: string): string {
+  return `/verify-phone?next=${encodeURIComponent(next)}`;
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
+import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
 import { CheckoutClient } from "./checkout-client";
 
 export const metadata: Metadata = {
@@ -18,6 +20,16 @@ export default async function CheckoutPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // First-checkout backstop (Twilio Verify): a signed-in account with
+  // no verified phone verifies before it can pay — this catches every
+  // account created before the signup gate existed. The bag is
+  // untouched; approval stamps the account and the verify screen
+  // sends the user straight back here. Guests still check out as
+  // guests (their phone is collected on this page).
+  if (user && !isPhoneVerified(user)) {
+    redirect(phoneGatePath("/checkout"));
+  }
 
   return (
     <main className="section" style={{ paddingTop: 48, paddingBottom: 80 }}>

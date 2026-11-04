@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
+import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
 
 export type AuthResult = { error?: string };
 
@@ -32,7 +33,12 @@ export async function signIn(
   }
 
   revalidatePath("/", "layout");
-  redirect(next);
+  // Step 2 of sign-in (Twilio Verify): an account with no verified
+  // phone diverts to /verify-phone with its destination preserved.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  redirect(user && !isPhoneVerified(user) ? phoneGatePath(next) : next);
 }
 
 /**
@@ -139,7 +145,15 @@ export async function signUp(
   }
 
   revalidatePath("/", "layout");
-  redirect(dest);
+  // A live session means the account exists NOW — it verifies its
+  // phone before landing (Twilio Verify step 2). When email
+  // confirmation is pending there is no session yet; the auth
+  // callback applies the same gate on arrival.
+  redirect(
+    data.session && data.user && !isPhoneVerified(data.user)
+      ? phoneGatePath(dest)
+      : dest
+  );
 }
 
 /** Signs the user out and returns them to the storefront. */

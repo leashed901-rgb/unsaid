@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createAuthClient } from "@/lib/supabase/server";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
+import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
 import {
   OAUTH_BROWSER_COOKIE,
   consumeOAuthState,
@@ -163,6 +164,19 @@ export async function GET(req: NextRequest) {
       console.warn(`[auth/google/callback] advertiser activation failed — ${e?.message || e}`);
     }
     if (destination === "/account") destination = "/advertise/get-started";
+  }
+  // Twilio Verify step 2: Google proves an account, not a phone.
+  // An unverified user diverts to /verify-phone with the destination
+  // preserved, exactly like the email doors.
+  try {
+    const {
+      data: { user: sessionUser },
+    } = await authClient.auth.getUser();
+    if (sessionUser && !isPhoneVerified(sessionUser)) {
+      destination = phoneGatePath(destination);
+    }
+  } catch {
+    // non-fatal — the checkout backstop still gates unverified users
   }
   const res = NextResponse.redirect(new URL(destination, req.nextUrl.origin));
   res.cookies.delete(OAUTH_BROWSER_COOKIE);
