@@ -59,7 +59,7 @@ const DEPARTMENT_CARDS: { photo: string; number: string; title: string; em?: str
 // what broke the home page's product cards. Studio-published designs
 // lead; the rest are the newest priced products with photos.
 type FeaturedRow = {
-  id: string; name: string; image_url: string | null;
+  id: string; name: string; image_url: string | null; images: string[] | null;
   brand_name: string | null; external_id: string | null; variant_count: number | null;
   category_id: string | null;
 };
@@ -98,7 +98,7 @@ async function withPrices(
     const p = pricing.get(r.id);
     return {
       id: r.id, name: r.name, brand: r.brand_name, image: r.image_url,
-      images: null, variantCount: p?.variantCount ?? r.variant_count ?? 0,
+      images: r.images, variantCount: p?.variantCount ?? r.variant_count ?? 0,
       minPrice: p?.minPrice ?? null, sizes: p?.sizes ?? [], colors: p?.colors ?? [],
     };
   });
@@ -156,7 +156,7 @@ async function resolveFeaturedCategoryTree(
 const getHomeFeatured = unstable_cache(
   async (): Promise<CatalogProduct[]> => {
     const sb = createServerClient();
-    const cols = "id, name, image_url, brand_name, external_id, category_id, variant_count";
+    const cols = "id, name, image_url, images, brand_name, external_id, category_id, variant_count";
 
     // Stage 1 — studio-published designs still lead (unchanged).
     const { data: studio } = await sb

@@ -63,12 +63,13 @@ export interface GiftFinderFilters {
 
 const CANDIDATE_CAP = 600;
 const ROW_COLS =
-  "id, name, image_url, brand_name, supplier_id, category_id, external_id, variant_count";
+  "id, name, image_url, images, brand_name, supplier_id, category_id, external_id, variant_count";
 
 type ProductRow = {
   id: string;
   name: string;
   image_url: string | null;
+  images: string[] | null;
   brand_name: string | null;
   supplier_id: string | null;
   category_id: string | null;
@@ -270,7 +271,7 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
       name: r.name,
       brand: r.brand_name,
       image: r.image_url,
-      images: null,
+      images: r.images,
       variantCount: r.variant_count ?? 0,
       minPrice: prices.get(r.id)!,
       sizes: [],
