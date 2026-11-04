@@ -36,6 +36,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // US-only lock (owner order, 2026-11-03): this store serves the
+  // United States, so the app only ever texts +1 numbers. Twilio
+  // deliberately offers no API for its console geo permissions (a
+  // leaked token must not be able to open countries), so this route
+  // is the programmatic gate — no console setting can widen it.
+  if (!phone.startsWith("+1")) {
+    return NextResponse.json(
+      { error: "We can only text US numbers. Please use a US mobile number." },
+      { status: 403 },
+    );
+  }
+
   const cfg = await getTwilioConfig();
   if (!cfg) {
     return NextResponse.json(
