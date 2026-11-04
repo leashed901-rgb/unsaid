@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
-import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
+import { gatePathFor } from "@/lib/twilio-verify";
 
 export type AuthResult = { error?: string };
 
@@ -38,7 +38,7 @@ export async function signIn(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  redirect(user && !isPhoneVerified(user) ? phoneGatePath(next) : next);
+  redirect(user ? gatePathFor(user, next) : next);
 }
 
 /**
@@ -150,9 +150,7 @@ export async function signUp(
   // confirmation is pending there is no session yet; the auth
   // callback applies the same gate on arrival.
   redirect(
-    data.session && data.user && !isPhoneVerified(data.user)
-      ? phoneGatePath(dest)
-      : dest
+    data.session && data.user ? gatePathFor(data.user, dest) : dest
   );
 }
 

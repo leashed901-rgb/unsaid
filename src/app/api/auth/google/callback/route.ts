@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createAuthClient } from "@/lib/supabase/server";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
-import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
+import { gatePathFor } from "@/lib/twilio-verify";
+import { sendSignupConfirmationEmail } from "@/lib/email/auth-emails";
 import {
   OAUTH_BROWSER_COOKIE,
   consumeOAuthState,
@@ -165,15 +166,21 @@ export async function GET(req: NextRequest) {
     }
     if (destination === "/account") destination = "/advertise/get-started";
   }
-  // Twilio Verify step 2: Google proves an account, not a phone.
-  // An unverified user diverts to /verify-phone with the destination
-  // preserved, exactly like the email doors.
+  // A brand-new Google account gets the store's own confirmation
+  // email (owner order, 2026-11-04): Google proved the address to
+  // Google; the signup_confirmation email — with its magic confirm
+  // link — is this house's step, and it precedes the phone step.
+  if (createdNew) {
+    await sendSignupConfirmationEmail(admin, authUser, destination);
+  }
+  // The chain, in order: app email confirmation, then Twilio Verify
+  // (Google proves an account, not a phone). Destination preserved.
   try {
     const {
       data: { user: sessionUser },
     } = await authClient.auth.getUser();
-    if (sessionUser && !isPhoneVerified(sessionUser)) {
-      destination = phoneGatePath(destination);
+    if (sessionUser) {
+      destination = gatePathFor(sessionUser, destination);
     }
   } catch {
     // non-fatal — the checkout backstop still gates unverified users

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
-import { isPhoneVerified, phoneGatePath } from "@/lib/twilio-verify";
+import { gatePathFor } from "@/lib/twilio-verify";
 import { CheckoutClient } from "./checkout-client";
 
 export const metadata: Metadata = {
@@ -27,8 +27,9 @@ export default async function CheckoutPage() {
   // untouched; approval stamps the account and the verify screen
   // sends the user straight back here. Guests still check out as
   // guests (their phone is collected on this page).
-  if (user && !isPhoneVerified(user)) {
-    redirect(phoneGatePath("/checkout"));
+  if (user) {
+    const gated = gatePathFor(user, "/checkout");
+    if (gated !== "/checkout") redirect(gated);
   }
 
   return (

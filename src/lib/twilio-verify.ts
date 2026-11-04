@@ -182,3 +182,41 @@ export function isPhoneVerified(user: {
 export function phoneGatePath(next: string): string {
   return `/verify-phone?next=${encodeURIComponent(next)}`;
 }
+
+// ---------------------------------------------------------------------------
+// App email confirmation (owner order, 2026-11-04). A Google sign-up
+// proves the address to Google, but the store's own confirmation email
+// — the signup_confirmation design, with its magic confirm link — is a
+// step of THIS house's chain, and it comes BEFORE the phone step. The
+// gate applies only to accounts the marker says were sent that email
+// (Google-created accounts from the fix forward); everyone else —
+// email/password users, who confirm through Supabase's own email, and
+// accounts created before the marker existed — is untouched by it.
+// ---------------------------------------------------------------------------
+
+type GateUser = {
+  user_metadata?: Record<string, unknown> | null;
+} | null;
+
+/** True when this account still owes the app-level email confirmation. */
+export function appEmailGateApplies(user: GateUser): boolean {
+  const meta = user?.user_metadata ?? {};
+  return (
+    typeof meta.app_email_confirmation_sent_at === "string" &&
+    !meta.email_app_confirmed_at
+  );
+}
+
+export function emailGatePath(next: string): string {
+  return `/verify-email?next=${encodeURIComponent(next)}`;
+}
+
+/**
+ * The one diversion decision every door uses, in chain order:
+ * app email confirmation first, then phone verification, else through.
+ */
+export function gatePathFor(user: GateUser, next: string): string {
+  if (appEmailGateApplies(user)) return emailGatePath(next);
+  if (!isPhoneVerified(user)) return phoneGatePath(next);
+  return next;
+}
