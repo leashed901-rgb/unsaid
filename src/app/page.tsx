@@ -27,7 +27,7 @@ const COLLECTION_CARDS: { photo: string; label: string; title: string; href: str
   { photo: "/made-for-your-people/08-just-because-2.jpg",    label: "08 / NO REASON",            title: "Just Because",     href: "/collections/just-because" },
   { photo: "/made-for-your-people/09-ride-or-die.jpg",       label: "09 / ALWAYS",               title: "Ride or Die",      href: "/relationships/ride-or-die" },
   { photo: "/made-for-your-people/10-ride-or-die-2.jpg",     label: "10 / ALWAYS",               title: "Ride or Die",      href: "/relationships/ride-or-die" },
-  { photo: "/made-for-your-people/11-i-see-you.jpg",         label: "11 / SIGNATURE",            title: "I See You",        href: "/signature" },
+  { photo: "/made-for-your-people/11-i-see-you.jpg",         label: "11 / SIGNATURE",            title: "I See You",        href: "/relationships/i-see-you" },
 ];
 
 // The 11 departments for the "Shop by department." row — same card structure
