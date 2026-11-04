@@ -7,7 +7,7 @@
  * cadence, same breakpoints:
  *
  *   crumbs → .pdp grid (.gallery | .pdpinfo)
- *     LEFT  .gallery — swipeable .mainimage (1:1) + .gal-dots +
+ *     LEFT  .gallery — .mainimage (1:1) + .thumbs + .galleryhint +
  *            .review-panel (REAL published reviews + signed-in form)
  *     RIGHT .pdpinfo — eyebrow · h1 (bold Inter clamp(32px,3.5vw,45px)) ·
  *            price · REAL description only · .social · .seller · REAL
@@ -19,8 +19,8 @@
  *
  * Server-rendered from the server page's normalized record (SEO: h1,
  * description, breadcrumbs, JSON-LD all in the first HTML paint) — this is
- * a client component only because the buy box, gallery, composer and
- * review form are interactive.
+ * a client component only because the buy box, thumbs, composer and review
+ * form are interactive.
  *
  * UnSaid palette swap (the ONLY change from the reference): unsaid teal
  * #087b72 → UnSaid lavender #7860a8 (hover dark #075f59 → #5d4a8f, pale
@@ -186,7 +186,6 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [option, setOption] = useState<string | null>(null);
   const [activeThumb, setActiveThumb] = useState(0);
   const [activeSetIdx, setActiveSetIdx] = useState(0);
-  const trackRef = useRef<HTMLDivElement | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [commentStatus, setCommentStatus] = useState("");
@@ -303,24 +302,11 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       activeSet.optionKind === "size" ? v.size === chosenOption : v.color === chosenOption,
     ) ?? activeSet.variants[0];
 
-  // Gallery track: swiping the track highlights the matching dot;
-  // selecting a dot scrolls the track to that image.
-  const goToImage = (i: number) => {
-    const el = trackRef.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
-    setActiveThumb(i);
-  };
-  const onTrackScroll = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-    if (i !== activeThumb && i >= 0 && i < images.length) setActiveThumb(i);
-  };
+  const mainImage = images[activeThumb]?.url ?? images[0]?.url ?? null;
   const switchSet = (i: number) => {
     setActiveSetIdx(i);
     setActiveThumb(0);
     setOption(null);
-    requestAnimationFrame(() => trackRef.current?.scrollTo({ left: 0 }));
   };
 
   // Shipping estimate at selection time: the moment the shopper has a
@@ -545,27 +531,21 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       <section className="pdp" id="product">
         {/* LEFT — gallery, review panel */}
         <div className="gallery">
-          <div className="gallerymain">
-            <div className="mainimage track" ref={trackRef} onScroll={onTrackScroll}>
-              {images.map((m, i) => (
-                <div className="slide" key={`${m.url}-${i}`}>
-                  <Image unoptimized src={m.url} alt={title} fill priority={i === 0} sizes="(max-width: 900px) 100vw, 50vw" />
-                </div>
-              ))}
-            </div>
+          <div className="mainimage">
+            {mainImage ? <Image unoptimized src={mainImage} alt={title} fill priority sizes="(max-width: 900px) 100vw, 50vw" /> : null}
           </div>
           {images.length > 1 && (
-            <div className="gal-dots" role="tablist" aria-label={`${title} images`}>
-              {images.map((m, i) => (
+            <div className="thumbs">
+              {images.slice(0, 8).map((m, i) => (
                 <button
                   key={`${m.url}-${i}`}
                   type="button"
-                  role="tab"
-                  className={`gal-dot ${i === activeThumb ? "active" : ""}`}
+                  className={`thumb ${i === activeThumb ? "active" : ""}`}
                   aria-label={`View product image ${i + 1}`}
-                  aria-selected={i === activeThumb}
-                  onClick={() => goToImage(i)}
-                />
+                  onClick={() => setActiveThumb(i)}
+                >
+                  <Image unoptimized src={m.url} alt="" fill sizes="120px" loading="lazy" />
+                </button>
               ))}
             </div>
           )}
@@ -588,6 +568,8 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               ))}
             </div>
           )}
+          <div className="galleryhint">Product photography · Select a thumbnail to explore more</div>
+
           {/* Review panel — the product's REAL published reviews, plus the
               signed-in submission form. "No reviews yet" is allowed HERE as
               the honest empty state (the ban applies to card rating lines). */}

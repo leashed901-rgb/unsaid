@@ -1235,38 +1235,42 @@ body, button, input, select, textarea {
   border-radius:3px;
 }
 .pdp-route-wrap .mainimage img{width:100%;height:100%;object-fit:cover}
-/* Swipeable gallery track — the main image is a scroll-snap strip;
-   swiping highlights the matching pagination dot. */
-.pdp-route-wrap .gallerymain{position:relative}
-.pdp-route-wrap .mainimage.track{
-  display:flex;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
+.pdp-route-wrap .thumbs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:10px;
 }
-.pdp-route-wrap .mainimage.track::-webkit-scrollbar{display:none}
-.pdp-route-wrap .mainimage .slide{
+.pdp-route-wrap .thumb{
   position:relative;
-  flex:0 0 100%;
-  scroll-snap-align:start;
-  aspect-ratio:1/1;
+  border:1px solid #e5e8ea;
+  background:#fff;
+  aspect-ratio:1;
+  overflow:hidden;
+  padding:0;
+  cursor:pointer;
 }
-.pdp-route-wrap .gal-dots{
-  display:flex;align-items:center;justify-content:center;
-  gap:2px;margin:6px 0 2px;
+.pdp-route-wrap .thumb.active{border:2px solid #7860a8}
+.pdp-route-wrap .thumb img{width:100%;height:100%;object-fit:cover}
+.pdp-route-wrap .galleryhint{font-size:11px;color:#667078;margin:10px 0 26px}
+
+/* Product-card photo dots — the card's photos swipe with a finger;
+   the dots say there is more and where you are. No arrows. */
+.product-card .card-dots{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:60px;z-index:3;display:flex;gap:2px;
+  background:rgba(255,253,240,.87);border-radius:20px;padding:3px 5px;
 }
-.pdp-route-wrap .gal-dot{
-  width:18px;height:18px;border:0;border-radius:50%;
+.product-card .card-dots button{
+  width:14px;height:14px;border:0;border-radius:50%;
   background:transparent;padding:0;cursor:pointer;
   display:grid;place-items:center;
 }
-.pdp-route-wrap .gal-dot::after{
-  content:"";width:6px;height:6px;border-radius:50%;
-  background:#c2b8d0;transition:background .2s;
+.product-card .card-dots button::after{
+  content:"";width:4px;height:4px;border-radius:50%;background:#c2b8d0;
 }
-.pdp-route-wrap .gal-dot.active::after{background:#30283c}
-.pdp-route-wrap .gal-dot:focus-visible{outline:2px solid #8c74bd;outline-offset:2px}
+.product-card .card-dots button.on::after{background:#30283c}
+.product-card .card-dots button:focus-visible{outline:2px solid #8c74bd;outline-offset:1px}
 
 /* Supplier photo sets — the same product from another supplier,
    identified by cover photo only (suppliers are never named). */
@@ -1929,6 +1933,7 @@ body, button, input, select, textarea {
 @media (max-width: 560px) {
   .pdp-route-wrap .crumbs{padding:17px 0}
   .pdp-route-wrap .pdpinfo h1{font-size:34px}
+  .pdp-route-wrap .thumbs{gap:6px}
   .pdp-route-wrap .buyrow{grid-template-columns:90px 1fr}
   .pdp-route-wrap .section{padding-top:55px}
   .pdp-route-wrap .sectionhead{display:block}
