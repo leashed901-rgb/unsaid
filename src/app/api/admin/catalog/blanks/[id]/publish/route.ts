@@ -61,6 +61,7 @@ export async function POST(
     .eq("canonical_product_id", id);
   const productIds = (products ?? []).map((p) => p.id);
   let publications = 0;
+  let writeError: string | null = null;
   for (const r of frontRenders) {
     const url = renderAssetUrl(r.storage_path);
     if (!url || !r.color) continue;
@@ -77,12 +78,13 @@ export async function POST(
         .eq("product_variant_id", v.id)
         .limit(1);
       if (existing?.length) {
-        await sb
+        const { error } = await sb
           .from("design_publications")
           .update({ mockup_url: url, status: "published", published_at: new Date().toISOString() })
           .eq("id", existing[0].id);
+        if (error) { writeError = error.message; break; }
       } else {
-        await sb.from("design_publications").insert({
+        const { error } = await sb.from("design_publications").insert({
           tenant_id: design.tenant_id,
           design_id: body.designId,
           product_variant_id: v.id,
@@ -90,9 +92,17 @@ export async function POST(
           mockup_url: url,
           published_at: new Date().toISOString(),
         });
+        if (error) { writeError = error.message; break; }
       }
       publications++;
     }
+    if (writeError) break;
+  }
+  if (writeError) {
+    return NextResponse.json(
+      { error: `Publishing the gallery failed partway (${publications} written): ${writeError}` },
+      { status: 502 }
+    );
   }
   if (!publications) {
     return NextResponse.json(
