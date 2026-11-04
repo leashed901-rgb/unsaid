@@ -148,7 +148,7 @@ export interface GoogleProfile {
 export async function exchangeGoogleCode(
   code: string,
   redirectUri: string,
-): Promise<{ profile: GoogleProfile | null; error?: string }> {
+): Promise<{ profile: GoogleProfile | null; error?: string; accessToken?: string }> {
   const { clientId, clientSecret } = await googleCredentials();
   if (!clientId || !clientSecret) return { profile: null, error: "Google sign-in is not configured." };
   try {
@@ -185,9 +185,90 @@ export async function exchangeGoogleCode(
         name: payload.name,
         picture: payload.picture,
       },
+      // The access token rides along for the People API capture
+      // (phone + address) — it used to be discarded here.
+      accessToken: typeof tokenData.access_token === "string" ? tokenData.access_token : undefined,
     };
   } catch (e: any) {
     return { profile: null, error: e?.message || "Google code exchange failed." };
+  }
+}
+
+// --- People API capture: what Google can pass beyond identity.
+//
+// Google CAN hand over the phone number and postal address on the
+// person's Google profile — when the app asks for the scopes
+// (user.phonenumbers.read / user.addresses.read) and the person's
+// profile carries them. The reader below is deliberately inert
+// until those scopes are granted: any failure — scopes not yet on
+// the consent screen, People API not enabled, an empty profile —
+// returns null and sign-in proceeds exactly as before. The phone it
+// returns is a CLAIM from the profile, never a verification: Twilio
+// still proves possession before anything is stamped verified.
+
+export interface GooglePeopleCapture {
+  phone: string | null;
+  address: {
+    first_name?: string;
+    last_name?: string;
+    line1: string;
+    line2?: string;
+    city: string;
+    state?: string;
+    postal_code: string;
+    country_code?: string;
+  } | null;
+  partialAddress: Record<string, string> | null;
+}
+
+export async function fetchGooglePeople(accessToken: string): Promise<GooglePeopleCapture | null> {
+  try {
+    const res = await fetch(
+      "https://people.googleapis.com/v1/people/me?personFields=names,phoneNumbers,addresses",
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    if (!res.ok) return null;
+    const data: any = await res.json();
+
+    let phone: string | null = null;
+    const phones = Array.isArray(data?.phoneNumbers) ? data.phoneNumbers : [];
+    if (phones.length) {
+      phone = String(phones[0].canonicalForm || phones[0].value || "") || null;
+    }
+
+    let address: GooglePeopleCapture["address"] = null;
+    let partialAddress: Record<string, string> | null = null;
+    const addrs = Array.isArray(data?.addresses) ? data.addresses : [];
+    if (addrs.length) {
+      const a = addrs[0] ?? {};
+      const parts: Record<string, string> = {};
+      if (a.streetAddress) parts.line1 = String(a.streetAddress);
+      if (a.extendedAddress) parts.line2 = String(a.extendedAddress);
+      if (a.city) parts.city = String(a.city);
+      if (a.region) parts.state = String(a.region);
+      if (a.postalCode) parts.postal_code = String(a.postalCode);
+      if (a.countryCode) parts.country_code = String(a.countryCode);
+      if (Object.keys(parts).length) partialAddress = parts;
+      if (parts.line1 && parts.city && parts.postal_code) {
+        const names = Array.isArray(data?.names) ? data.names : [];
+        const given = names[0]?.givenName ? String(names[0].givenName) : undefined;
+        const family = names[0]?.familyName ? String(names[0].familyName) : undefined;
+        address = {
+          first_name: given,
+          last_name: family,
+          line1: parts.line1,
+          line2: parts.line2,
+          city: parts.city,
+          state: parts.state,
+          postal_code: parts.postal_code,
+          country_code: parts.country_code || "US",
+        };
+      }
+    }
+    if (!phone && !partialAddress) return null;
+    return { phone, address, partialAddress };
+  } catch {
+    return null;
   }
 }
 

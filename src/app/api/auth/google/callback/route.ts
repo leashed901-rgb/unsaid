@@ -8,6 +8,7 @@ import {
   OAUTH_BROWSER_COOKIE,
   consumeOAuthState,
   exchangeGoogleCode,
+  fetchGooglePeople,
   findAuthUserByEmail,
   getGoogleAdmin,
   hashBrowserBinding,
@@ -74,7 +75,7 @@ export async function GET(req: NextRequest) {
   //    redirect_uri the initiator sent to Google.
   const redirectUri =
     stateRow.redirect_uri || `${req.nextUrl.origin}/api/auth/google/callback`;
-  const { profile, error: exchangeError } = await exchangeGoogleCode(code, redirectUri);
+  const { profile, error: exchangeError, accessToken } = await exchangeGoogleCode(code, redirectUri);
   if (!profile) {
     console.warn(`[auth/google/callback] bounce: exchange failed — ${exchangeError || "unknown"}`);
     return bounce(req, "google_failed");
@@ -128,6 +129,66 @@ export async function GET(req: NextRequest) {
       });
     } catch {
       /* linking metadata is best-effort; the sign-in itself proceeds */
+    }
+  }
+
+  // 4b. People capture (owner doctrine, 2026-11-04): Google passes
+  //     what its profile holds — the phone lands on the record as a
+  //     pre-fill (Twilio still proves possession before anything is
+  //     stamped verified), a complete postal address lands in the
+  //     address book, and a partial one is stashed on the metadata
+  //     where the completion form pre-fills from it. Inert until the
+  //     consent screen grants the People scopes; every failure is
+  //     swallowed — capture never breaks a sign-in.
+  if (accessToken && authUser) {
+    try {
+      const capture = await fetchGooglePeople(accessToken);
+      if (capture) {
+        const meta = { ...((authUser.user_metadata as Record<string, unknown>) || {}) };
+        let metaDirty = false;
+        if (capture.phone && !meta.phone) {
+          meta.phone = capture.phone;
+          meta.phone_source = "google";
+          metaDirty = true;
+        }
+        if (capture.partialAddress) {
+          meta.google_address = {
+            ...capture.partialAddress,
+            ...(capture.address?.first_name ? { first_name: capture.address.first_name } : {}),
+            ...(capture.address?.last_name ? { last_name: capture.address.last_name } : {}),
+            ...(capture.phone ? { phone: capture.phone } : {}),
+          };
+          metaDirty = true;
+        }
+        if (metaDirty) {
+          await admin.auth.admin.updateUserById(authUser.id, { user_metadata: meta });
+          authUser = { ...authUser, user_metadata: meta };
+        }
+        if (capture.address) {
+          const { data: existingAddr } = await admin
+            .from("customer_addresses")
+            .select("id")
+            .eq("user_id", authUser.id)
+            .limit(1);
+          if (!existingAddr?.length) {
+            await admin.from("customer_addresses").insert({
+              user_id: authUser.id,
+              first_name: capture.address.first_name ?? null,
+              last_name: capture.address.last_name ?? null,
+              line1: capture.address.line1,
+              line2: capture.address.line2 ?? null,
+              city: capture.address.city,
+              state: capture.address.state ?? null,
+              postal_code: capture.address.postal_code,
+              country_code: capture.address.country_code ?? "US",
+              phone: capture.phone,
+              is_default: true,
+            });
+          }
+        }
+      }
+    } catch (e: any) {
+      console.warn(`[auth/google/callback] people capture skipped — ${e?.message || e}`);
     }
   }
 
