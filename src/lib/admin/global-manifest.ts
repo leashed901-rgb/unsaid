@@ -450,6 +450,13 @@ export const MANIFEST: Record<DomainKey, ManifestDomain> = {
             "comp": "inline"
           },
           {
+            "route": "/admin/catalog/blanks",
+            "label": "Blanks",
+            "type": "List",
+            "state": "works",
+            "comp": "inline"
+          },
+          {
             "route": "/admin/catalog-review",
             "label": "Catalog review",
             "type": "List",
