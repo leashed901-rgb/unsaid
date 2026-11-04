@@ -1655,9 +1655,12 @@ body, button, input, select, textarea {
 }
 .pdp-route-wrap .pick .picklink:hover{color:#7860a8}
 
-/* The pale personalization band */
+/* The personalization band — white like every PDP surface
+   (owner order, 2026-11-04: no tinted/brown backgrounds); the
+   hairline border keeps the band defined on white. */
 .pdp-route-wrap .pawsly{
-  background:#f6f2fa;
+  background:#ffffff;
+  border:1px solid #e5e8ea;
   padding:32px;
   border-radius:4px;
   display:grid;
@@ -1716,17 +1719,78 @@ body, button, input, select, textarea {
   flex:none;
 }
 .pdp-route-wrap .conversation-plus:hover{border-color:#7860a8;color:#7860a8}
-.pdp-route-wrap .conversation-composer{padding:16px 0}
-.pdp-route-wrap .conversation-composer textarea{
+.pdp-route-wrap .qa-reply{
+  margin-top:10px;
+  background:none;
+  border:0;
+  padding:0;
+  font-size:12px;
+  font-weight:600;
+  color:#7860a8;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.pdp-route-wrap .qa-empty{font-size:13px;color:#667078;margin:6px 0 0}
+.pdp-route-wrap .qa-status{font-size:12px;color:#667078;margin:10px 0 0}
+/* The conversation composer is a modal off the + button (owner
+   order, 2026-11-04) — the storefront's modal grammar: dim blurred
+   backdrop, white card. */
+.pdp-route-wrap .qa-backdrop{
+  position:fixed;inset:0;z-index:70;
+  background:rgba(25,22,31,.48);
+  backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;
+  padding:25px;
+  animation:fadeIn .18s ease;
+}
+.pdp-route-wrap .qa-modal{
+  position:relative;
+  background:#ffffff;
+  width:min(560px,100%);
+  max-height:calc(100vh - 50px);
+  overflow:auto;
+  border-radius:6px;
+  padding:28px;
+  animation:modalIn .25s ease;
+  box-shadow:0 30px 90px #17121e35;
+}
+.pdp-route-wrap .qa-modal h3{margin:0 32px 10px 0;font-size:19px}
+.pdp-route-wrap .qa-note{font-size:12.5px;color:#667078;margin:0 0 12px}
+.pdp-route-wrap .qa-quote{
+  font-size:13px;color:#17191c;
+  border-left:2px solid #e5e0ee;
+  margin:0 0 12px;padding-left:12px;
+}
+.pdp-route-wrap .qa-close{
+  position:absolute;right:10px;top:8px;
+  width:32px;height:32px;
+  border:0;background:transparent;
+  font-size:22px;line-height:1;cursor:pointer;color:#17191c;
+}
+.pdp-route-wrap .qa-modal textarea{
   width:100%;
-  min-height:54px;
-  max-height:140px;
+  min-height:96px;
+  max-height:220px;
   border:1px solid #d8dde0;
   border-radius:3px;
   padding:12px;
   font:inherit;
   font-family:var(--sans);
   resize:vertical;
+}
+.pdp-route-wrap .qa-actions{display:flex;gap:10px;align-items:center}
+.pdp-route-wrap .qa-cancel{
+  background:#ffffff !important;
+  color:#17191c !important;
+  border:1px solid #d8dde0 !important;
+}
+.pdp-route-wrap .qa-signin{
+  background:#17191c;color:#ffffff;
+  border:1px solid #17191c;
+  padding:10px 16px;border-radius:3px;
+  font-size:12px;font-family:var(--sans);
+  text-decoration:none;
 }
 .pdp-route-wrap .composer-actions{
   display:flex;

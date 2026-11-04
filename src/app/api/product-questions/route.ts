@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
     const payload = await req.json().catch(() => null);
 
     const productId = String(payload?.productId || "");
+    const parentId = payload?.parentId ? String(payload.parentId) : null;
     const body = payload?.body != null ? String(payload.body).trim() : "";
 
     if (!productId) {
@@ -58,11 +59,29 @@ export async function POST(req: NextRequest) {
       customer_id: user.id,
       author_display_name: await displayNameFor(supabase, user),
       author_role: "customer",
-      kind: "question",
+      kind: parentId ? "answer" : "question",
       body,
       status: "published",
     };
-    if (target.kind === "native") {
+    if (parentId) {
+      // A reply threads under its question and inherits the
+      // question's product link, so the thread stays on the product
+      // it was asked about. The parent must be a published question
+      // on this same product.
+      const { data: parent } = await supabase
+        .from("ugc_comments")
+        .select("id, kind, status, product_id, supplier_catalog_product_id")
+        .eq("id", parentId)
+        .maybeSingle();
+      if (!parent || parent.kind !== "question" || parent.status !== "published") {
+        return NextResponse.json({ error: "That question is no longer open." }, { status: 404 });
+      }
+      insert.parent_id = parent.id;
+      if (parent.product_id) insert.product_id = parent.product_id;
+      if (parent.supplier_catalog_product_id) {
+        insert.supplier_catalog_product_id = parent.supplier_catalog_product_id;
+      }
+    } else if (target.kind === "native") {
       insert.product_id = target.id;
     } else {
       if (!(await hasUgcCatalogColumn(supabase))) {
@@ -84,6 +103,18 @@ export async function POST(req: NextRequest) {
       .single();
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    if (parentId) {
+      return NextResponse.json({
+        ok: true,
+        answer: {
+          id: data.id,
+          author: data.author_display_name,
+          role: "customer",
+          body: data.body,
+          createdAt: data.created_at,
+        },
+      });
     }
     return NextResponse.json({
       ok: true,

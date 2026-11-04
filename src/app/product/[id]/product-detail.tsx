@@ -186,9 +186,15 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
   const [option, setOption] = useState<string | null>(null);
   const [activeThumb, setActiveThumb] = useState(0);
   const [activeSetIdx, setActiveSetIdx] = useState(0);
-  const [composerOpen, setComposerOpen] = useState(false);
+  // The conversation composer is a MODAL off the single + button
+  // (owner order, 2026-11-04 — no flat expanding box). It opens in
+  // ask mode from the + or in reply mode from a question's Reply.
+  const [qaModal, setQaModal] = useState<
+    { mode: "ask" } | { mode: "reply"; question: PdpQuestion } | null
+  >(null);
   const [commentText, setCommentText] = useState("");
   const [commentStatus, setCommentStatus] = useState("");
+  const [extraAnswers, setExtraAnswers] = useState<Record<string, PdpAnswer[]>>({});
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -465,13 +471,10 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
     router.push(record.sellerHref);
   };
 
-  const toggleComposer = () => {
-    setComposerOpen((open) => {
-      if (!open) {
-        setTimeout(() => document.getElementById("conversationText")?.focus(), 60);
-      }
-      return !open;
-    });
+  const openQa = (mode: { mode: "ask" } | { mode: "reply"; question: PdpQuestion }) => {
+    setQaModal(mode);
+    setCommentStatus("");
+    setTimeout(() => document.getElementById("conversationText")?.focus(), 60);
   };
 
   const handleSubmitComment = async () => {
@@ -480,29 +483,38 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       setCommentStatus("Write a question or comment first.");
       return;
     }
+    if (!sessionUser) {
+      setCommentStatus("Sign in to join the conversation.");
+      return;
+    }
     setCommentStatus("Sending…");
     try {
-      if (!sessionUser) {
-        setCommentStatus("Sign in to ask a question.");
-        return;
-      }
       const res = await fetch("/api/product-questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId: record.id,
           body: value,
+          parentId: qaModal?.mode === "reply" ? qaModal.question.id : undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Your message couldn't be sent.");
       if (data?.question) {
         setExtraQuestions((prev) => [data.question as PdpQuestion, ...prev]);
+        setCommentStatus("Your question is live — answers will appear here.");
+      } else if (data?.answer && qaModal?.mode === "reply") {
+        const qid = qaModal.question.id;
+        setExtraAnswers((prev) => ({
+          ...prev,
+          [qid]: [...(prev[qid] ?? []), data.answer as PdpAnswer],
+        }));
+        setCommentStatus("Your answer is posted.");
       }
       setCommentText("");
-      setCommentStatus("Your question is live — answers will appear here.");
+      setQaModal(null);
     } catch (err: any) {
-      setCommentStatus(err?.message || "Your message couldn't be sent — it's still in the box above.");
+      setCommentStatus(err?.message || "Your message couldn't be sent — it's still in the box.");
     }
   };
 
@@ -974,7 +986,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                       })}`
                     : ""}
                 </p>
-                {q.answers.map((a) => (
+                {[...q.answers, ...(extraAnswers[q.id] ?? [])].map((a) => (
                   <div
                     key={a.id}
                     style={{
@@ -997,35 +1009,113 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                     </p>
                   </div>
                 ))}
+                <button
+                  type="button"
+                  className="qa-reply"
+                  onClick={() => openQa({ mode: "reply", question: q })}
+                >
+                  Reply
+                </button>
               </article>
             ))}
           </div>
+        )}
+        {allQuestions.length === 0 && (
+          <p className="qa-empty">No questions yet — yours could be the first.</p>
         )}
         <div className="conversation-line">
           <span>Have a question about this product?</span>
           <button
             className="conversation-plus"
             type="button"
-            aria-label="Start a conversation"
-            aria-expanded={composerOpen}
-            onClick={toggleComposer}
+            aria-label="Ask a question about this product"
+            onClick={() => openQa({ mode: "ask" })}
           >
-            {composerOpen ? "−" : "＋"}
+            ＋
           </button>
         </div>
-        {composerOpen && (
-          <div className="conversation-composer" id="conversationComposer">
-            <textarea
-              id="conversationText"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              maxLength={500}
-              placeholder="Write your question or comment…"
-              aria-label="Write your question or comment"
-            />
-            <div className="composer-actions">
-              <p id="commentStatus" aria-live="polite">{commentStatus}</p>
-              <button type="button" onClick={handleSubmitComment}>Submit</button>
+        {commentStatus && !qaModal && (
+          <p className="qa-status" aria-live="polite">{commentStatus}</p>
+        )}
+        {qaModal && (
+          <div
+            className="qa-backdrop"
+            role="presentation"
+            onClick={() => setQaModal(null)}
+          >
+            <div
+              className="qa-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={qaModal.mode === "ask" ? "Ask a question" : "Reply"}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="qa-close"
+                aria-label="Close"
+                onClick={() => setQaModal(null)}
+              >
+                ×
+              </button>
+              <h3>{qaModal.mode === "ask" ? "Ask about this product" : "Reply"}</h3>
+              {qaModal.mode === "reply" && (
+                <p className="qa-quote">
+                  {qaModal.question.author}: “{qaModal.question.body}”
+                </p>
+              )}
+              {!sessionChecked ? null : !sessionUser ? (
+                <>
+                  <p className="qa-note">
+                    Sign in to join the conversation — it keeps the answers
+                    honest and ties your question to your account.
+                  </p>
+                  <div className="composer-actions">
+                    <span />
+                    <a
+                      className="qa-signin"
+                      href={`/login?next=${encodeURIComponent(typeof window !== "undefined" ? window.location.pathname : "/account")}`}
+                    >
+                      Sign in
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="qa-note">
+                    Posting as {sessionUser.name || sessionUser.email}
+                  </p>
+                  <textarea
+                    id="conversationText"
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    maxLength={1500}
+                    placeholder={
+                      qaModal.mode === "ask"
+                        ? "Write your question or comment…"
+                        : "Write your answer…"
+                    }
+                    aria-label="Write your question or comment"
+                  />
+                  <div className="composer-actions">
+                    <p id="commentStatus" aria-live="polite">
+                      {commentStatus || `${commentText.length}/1500`}
+                    </p>
+                    <span className="qa-actions">
+                      <button
+                        type="button"
+                        className="qa-cancel"
+                        onClick={() => setQaModal(null)}
+                      >
+                        Cancel
+                      </button>
+                      <button type="button" onClick={handleSubmitComment}>
+                        Submit
+                      </button>
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
