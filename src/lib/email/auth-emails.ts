@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "crypto";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/email";
 import { renderHostedEmail } from "@/lib/email/hosted-render";
@@ -10,12 +11,13 @@ import { SITE_URL } from "@/lib/site-url";
  * A Google sign-up creates the account with the address already
  * confirmed at Supabase's level (Google proved it), but the house
  * chain has its own step: the signup_confirmation design goes out with
- * a real magic confirm link, and the account is not fully through the
- * chain until the tap lands. The link is a Supabase magic link whose
- * redirect brings the user back through /auth/callback — which stamps
- * email_app_confirmed_at — and on to their destination (the phone step
- * is next in the chain). Fire-and-forget by contract: a mail failure
- * never breaks the sign-in that triggered it.
+ * a one-time confirm link, and the account is not fully through the
+ * chain until the tap lands. The link is the app's own token URL
+ * (/api/auth/email/confirm) — NOT a Supabase-generated link, whose
+ * admin-generated form returns implicit-flow tokens in a URL fragment
+ * no server route can read. Only the token's SHA-256 is stored.
+ * Fire-and-forget by contract: a mail failure never breaks the
+ * sign-in that triggered it.
  */
 export async function sendSignupConfirmationEmail(
   admin: SupabaseClient,
@@ -25,19 +27,27 @@ export async function sendSignupConfirmationEmail(
   try {
     const email = user.email;
     if (!email) return false;
-    const redirectTo =
-      `${SITE_URL}/auth/callback?next=${encodeURIComponent(next)}&confirm_app_email=1`;
-    const { data: link, error } = await admin.auth.admin.generateLink({
-      type: "magiclink",
-      email,
-      options: { redirectTo },
+    const rawToken = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+    // A fresh send supersedes every earlier unused token for the user.
+    await admin
+      .from("email_confirmation_tokens")
+      .update({ used_at: new Date().toISOString() })
+      .eq("user_id", user.id)
+      .is("used_at", null);
+    const { error: insertError } = await admin.from("email_confirmation_tokens").insert({
+      user_id: user.id,
+      token_hash: tokenHash,
+      next,
+      expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     });
-    const confirmUrl = (link as { properties?: { action_link?: string } } | null)
-      ?.properties?.action_link;
-    if (error || !confirmUrl) {
-      console.error("[auth-emails] generateLink failed", error?.message ?? "no action link");
+    if (insertError) {
+      console.error("[auth-emails] token insert failed", insertError.message);
       return false;
     }
+    const confirmUrl =
+      `${SITE_URL}/api/auth/email/confirm?token=${encodeURIComponent(rawToken)}` +
+      `&next=${encodeURIComponent(next)}`;
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const displayName =
       (typeof meta.display_name === "string" && meta.display_name) ||
