@@ -111,7 +111,7 @@ export default function CreateCampaignPage() {
         {STEPS.map((s, i) => (
           <div key={s} className="flex items-center gap-1">
             <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
-              i === step ? "bg-[#f2eafe] text-[#6942c2]" : i < step ? "bg-emerald-500 text-[#6942c2]" : "bg-neutral-100 text-neutral-400"
+              i === step ? "bg-[#f2eafe] text-[#6942c2]" : i < step ? "bg-emerald-500 text-white" : "bg-neutral-100 text-neutral-400"
             }`}>
               {i + 1}
             </div>

@@ -28,6 +28,7 @@ const navTree = [
       { label: "Monitoring", href: "/ads/ads-manager/monitor", icon: "chart" },
       { label: "Optimization", href: "/ads/ads-manager/optimize", icon: "zap" },
       { label: "Create Campaign", href: "/ads/ads-manager/campaigns/create", icon: "plus-circle", primary: true },
+      { label: "Campaign Wizard", href: "/ads/ads-manager/campaigns/create", icon: "sparkles" },
     ],
   },
   {
