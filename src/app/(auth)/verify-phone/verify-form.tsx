@@ -10,9 +10,23 @@ import { Smartphone } from "lucide-react";
  * approval. Success leaves by full navigation so every server gate
  * downstream reads the fresh verified stamp.
  */
-export function VerifyPhoneForm({ next }: { next: string }) {
+export function VerifyPhoneForm({
+  next,
+  cardName,
+  cardEmail,
+  cardAvatar,
+  cardPhone,
+  fromGoogle,
+}: {
+  next: string;
+  cardName: string;
+  cardEmail: string;
+  cardAvatar: string;
+  cardPhone: string;
+  fromGoogle: boolean;
+}) {
   const [phase, setPhase] = useState<"phone" | "code">("phone");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(cardPhone);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,7 +78,62 @@ export function VerifyPhoneForm({ next }: { next: string }) {
   return (
     <>
       <h2>Verify your phone.</h2>
+      {(cardName || cardEmail) && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            border: "1px solid rgba(23, 20, 32, 0.12)",
+            borderRadius: 14,
+            padding: "12px 14px",
+            marginBottom: 18,
+          }}
+        >
+          {cardAvatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cardAvatar}
+              alt=""
+              width={40}
+              height={40}
+              style={{ borderRadius: "50%", objectFit: "cover" }}
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: "50%",
+                background: "#f2eafe",
+                color: "#6942c2",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontWeight: 600,
+              }}
+            >
+              {(cardName || cardEmail || "?").slice(0, 1).toUpperCase()}
+            </div>
+          )}
+          <div style={{ minWidth: 0 }}>
+            {cardName && <div style={{ fontWeight: 600 }}>{cardName}</div>}
+            {cardEmail && (
+              <div style={{ opacity: 0.75, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis" }}>
+                {cardEmail}
+              </div>
+            )}
+            <div style={{ opacity: 0.6, fontSize: 12.5 }}>
+              {fromGoogle ? "From your Google account" : "From your account"}
+            </div>
+          </div>
+        </div>
+      )}
       <p>
+        {cardPhone
+          ? "We have this number from your account — confirm it's your mobile, or change it. "
+          : ""}
         We text a code to your mobile — one time only. It has to be a real mobile
         number; internet phone numbers and landlines can&apos;t be verified.
       </p>
