@@ -140,7 +140,7 @@ export function CookieConsent() {
               only run if you say yes. You can change your mind anytime.
             </p>
             <p className="unsaid-cookie-links">
-              <Link href="/help/privacy">Cookie &amp; Tracking Policy</Link>
+              <Link href="/legal/privacy-policy">Cookie &amp; Tracking Policy</Link>
             </p>
           </div>
 

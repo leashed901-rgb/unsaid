@@ -100,11 +100,11 @@ export function SignupForm({
                 />
                 <span>
                   I agree to the{" "}
-                  <a href="/help/terms" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
+                  <a href="/legal/terms-of-service" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
                     Terms
                   </a>{" "}
                   and{" "}
-                  <a href="/help/privacy" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
+                  <a href="/legal/privacy-policy" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>
                     Privacy Policy
                   </a>
                   .

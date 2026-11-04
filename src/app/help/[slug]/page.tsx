@@ -10,6 +10,14 @@ export default async function HelpArticleRedirect({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  // Legal lives on its own dedicated routes now (/legal) — the old
+  // help slugs for terms and privacy land on the real documents.
+  if (slug === "terms") {
+    redirect("/legal/terms-of-service");
+  }
+  if (slug === "privacy") {
+    redirect("/legal/privacy-policy");
+  }
   // Keep contact-us as its own page (it has a form); redirect everything else.
   if (slug === "contact-us") {
     redirect("/help/contact-us");

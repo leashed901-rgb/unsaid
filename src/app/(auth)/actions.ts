@@ -95,8 +95,8 @@ export async function signUp(
         audience,
         terms_accepted_at: termsAcceptedAt,
         terms_version: "v1",
-        terms_url: "/help/terms",
-        privacy_url: "/help/privacy",
+        terms_url: "/legal/terms-of-service",
+        privacy_url: "/legal/privacy-policy",
       },
     },
   });

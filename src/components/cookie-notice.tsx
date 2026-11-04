@@ -75,7 +75,7 @@ export function CookieNotice({
         <p>
           <strong>A quick word about cookies.</strong> We use a few small cookies to keep your bag
           full, keep you signed in, and — only with your OK — to understand how the shop is used.{" "}
-          <Link href={privacyUrl ?? "/help/privacy"}>What we collect and why</Link>
+          <Link href={privacyUrl ?? "/legal/privacy-policy"}>What we collect and why</Link>
         </p>
       )}
       <div className="cookie-notice-actions">

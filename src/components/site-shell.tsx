@@ -324,8 +324,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-bottom">
           <span>© Unsaid Memories. Part of the KinnectAI family of products.</span>
           <div>
-            <Link href={siteSettings?.privacyPolicyUrl ?? "/help/privacy"}>Privacy</Link>
-            <Link href={siteSettings?.termsUrl ?? "/help/terms"}>Terms</Link>
+            <Link href={siteSettings?.privacyPolicyUrl ?? "/legal/privacy-policy"}>Privacy</Link>
+            <Link href={siteSettings?.termsUrl ?? "/legal/terms-of-service"}>Terms</Link>
             <Link href="/help/accessibility">Accessibility</Link>
             <Link href="/sitemap">Site directory</Link>
             <Link href="/sitemap.xml">XML map</Link>
