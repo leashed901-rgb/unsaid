@@ -769,8 +769,8 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
   if (!variants.length && fallbackPricing) {
     sizes.push(...fallbackPricing.sizes);
     colors.push(...fallbackPricing.colors);
-    sizes.sort(bySizeRank);
   }
+  sizes.sort(bySizeRank);
 
   // Materials — aggregate across all variants' print_specs (empty on the
   // fallback path: honest absence, never invented entries).
@@ -937,7 +937,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
  */
 const loadPdp = unstable_cache(
   buildPdpLoadUncached,
-  ["pdp-load-v4"],
+  ["pdp-load-v5"],
   { revalidate: 300, tags: ["catalog"] },
 );
 
