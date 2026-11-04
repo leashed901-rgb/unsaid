@@ -216,12 +216,21 @@ export async function fetchMinPricesBatch(productIds: string[]): Promise<Map<str
 
   if (!productIds.length) return result;
 
-  const { data, error } = await supabase
-    .from("supplier_catalog_variants")
-    .select("supplier_catalog_product_id, price_snapshot, size, color")
-    .in("supplier_catalog_product_id", productIds);
-
-  if (error || !data) return result;
+  // Page through the rows: a single PostgREST response caps at 1000 rows,
+  // which silently truncated counts/prices for variant-heavy products.
+  const PAGE = 1000;
+  const data: { supplier_catalog_product_id: string; price_snapshot: number | null; size: string | null; color: string | null }[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const { data: page, error } = await supabase
+      .from("supplier_catalog_variants")
+      .select("supplier_catalog_product_id, price_snapshot, size, color")
+      .in("supplier_catalog_product_id", productIds)
+      .range(offset, offset + PAGE - 1);
+    if (error) return result;
+    if (!page?.length) break;
+    data.push(...page);
+    if (page.length < PAGE) break;
+  }
 
   for (const v of data) {
     const pid = v.supplier_catalog_product_id;
