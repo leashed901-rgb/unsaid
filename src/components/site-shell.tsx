@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Menu, Plus,
-  Search, ShoppingBag, Store, Truck, User, X, Instagram, Youtube, Mail,
+  Search, ShoppingBag, Store, Truck, User, X, Instagram, Youtube, Mail, Facebook, Linkedin,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { menus } from "@/lib/catalog";
@@ -310,9 +310,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </Link>
             <p>For all the things<br />you never quite say.</p>
             <div className="social-links">
-              <Link href="/our-world" aria-label="Instagram"><Instagram size={17} /></Link>
-              <Link href="/our-world" aria-label="YouTube"><Youtube size={17} /></Link>
-              <Link href="/help/contact-us" aria-label="Email"><Mail size={17} /></Link>
+              <a href="https://www.facebook.com/profile.php?id=61572950462880" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={17} /></a>
+              <a href="https://www.instagram.com/theunsaidmemories_marketplace/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={17} /></a>
+              <a href="https://www.tiktok.com/@unsaid_memories_marketpl" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.8v3c-1.6 0-3-.5-4.1-1.3v6.2c0 3.5-2.6 5.8-5.9 5.8A5.7 5.7 0 0 1 5 14.7c0-3.2 2.6-5.7 5.9-5.7l1 .1v3.1a2.7 2.7 0 0 0-1-.2 2.6 2.6 0 0 0-2.6 2.7c0 1.5 1.1 2.6 2.5 2.6 1.5 0 2.7-1.1 2.7-2.9V3h3.1Z" /></svg>
+              </a>
+              <a href="https://www.youtube.com/results?search_query=unsaidmemories" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube size={17} /></a>
+              <a href="https://www.linkedin.com/showcase/107217266/admin/dashboard/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={17} /></a>
+              <a href="mailto:support@unsaidmemories.com" aria-label="Email support"><Mail size={17} /></a>
             </div>
           </div>
           <FooterColumn title="Explore" links={exploreLinks} />
