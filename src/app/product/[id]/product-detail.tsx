@@ -594,13 +594,13 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
           )}
           {sets.length > 1 && (
             <div className="suppliersets">
-              <span className="ss-label">More views of this product</span>
+              <span className="ss-label">Other versions of this product</span>
               {sets.map((s, i) => (
                 <button
                   key={s.productId}
                   type="button"
                   className={`ss-chip ${i === activeSetIdx ? "active" : ""}`}
-                  aria-label={`View photo set ${i + 1}`}
+                  aria-label={`View version ${i + 1} of this product`}
                   aria-pressed={i === activeSetIdx}
                   onClick={() => switchSet(i)}
                 >

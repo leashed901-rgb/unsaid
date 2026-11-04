@@ -642,11 +642,12 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
 
     // Supplier sets — the SAME product carried by another supplier.
     // Grouping: the canonical link when this product has one, else
-    // the brand + name match. A set is only worth showing when it
-    // carries photos; variants ride along so switching sets swaps
-    // the buy box to that supplier's real options and price. One
-    // set per supplier, photo-richest row wins. Suppliers are never
-    // named — the client identifies a set by its cover photo.
+    // the brand + name match. Photos belong to the product (some
+    // suppliers publish none — their set inherits the product's
+    // photo set at assembly); what a set really swaps is the
+    // variant pool and the price: that supplier's own options.
+    // One set per supplier. Suppliers are never named — the client
+    // identifies a set by its cover photo.
     (async (): Promise<PdpSet[]> => {
       try {
         const canonId = typedProduct.canonical_product_id ?? null;
@@ -669,7 +670,6 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
         const kept: { productId: string; urls: string[] }[] = [];
         for (const s of sibs as { id: string; supplier_id: string; image_url: string | null; images: string[] | null }[]) {
           const urls = [...new Set([s.image_url, ...((s.images as string[] | null) ?? [])].filter(Boolean) as string[])].slice(0, 8);
-          if (!urls.length) continue;
           const sup = String(s.supplier_id ?? "");
           if (seenSup.has(sup)) continue;
           seenSup.add(sup);
@@ -888,7 +888,16 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
     related,
     picks,
     variants: set0.variants,
-    sets: [set0, ...supplierSets],
+    // A supplier set with neither photos nor variants has nothing
+    // to switch to — drop it. A set with variants but no photos of
+    // its own shows the product's photo set (same garment) while
+    // its own options and price drive the buy box.
+    sets: [
+      set0,
+      ...supplierSets
+        .filter((s) => s.images.length > 0 || s.variants.length > 0)
+        .map((s) => (s.images.length > 0 ? s : { ...s, images: set0.images })),
+    ],
     customizer,
   };
 
