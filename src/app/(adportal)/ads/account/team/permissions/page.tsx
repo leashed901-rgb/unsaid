@@ -50,15 +50,15 @@ export default function Page() {
                   <div key={a} className="rounded-lg border border-neutral-100 px-3 py-2">
                     <p className="text-xs font-medium capitalize text-neutral-700">{a}</p>
                     <div className="mt-1.5 flex gap-1">
-                      <button onClick={() => { if (canWrite) { toggle(ri, `${a}:write`); } else if (canRead) { toggle(ri, `${a}:read`); } else { toggle(ri, `${a}:read`); } }} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canRead ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"}`}>read</button>
-                      <button onClick={() => toggle(ri, `${a}:write`)} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canWrite ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"}`}>write</button>
+                      <button onClick={() => { if (canWrite) { toggle(ri, `${a}:write`); } else if (canRead) { toggle(ri, `${a}:read`); } else { toggle(ri, `${a}:read`); } }} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canRead ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-500"}`}>read</button>
+                      <button onClick={() => toggle(ri, `${a}:write`)} className={`rounded px-2 py-0.5 text-[11px] font-medium ${canWrite ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-500"}`}>write</button>
                     </div>
                   </div>
                 );
               })}
             </div>
             <div className="mt-3 flex justify-end">
-              <button onClick={() => save(r)} className="rounded-lg bg-neutral-900 px-4 py-1.5 text-xs font-medium text-white">Save {r.role} role</button>
+              <button onClick={() => save(r)} className="rounded-lg bg-[#f2eafe] px-4 py-1.5 text-xs font-medium text-[#6942c2]">Save {r.role} role</button>
             </div>
           </div>
         ))}

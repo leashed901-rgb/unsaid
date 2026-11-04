@@ -31,7 +31,7 @@ export default function Page() {
       {types.length > 1 && (
         <div className="mb-5 flex flex-wrap gap-2">
           {["all", ...types].map((tp) => (
-            <button key={tp} onClick={() => setTab(tp)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${tab === tp ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"}`}>{tp === "all" ? "All" : tp}</button>
+            <button key={tp} onClick={() => setTab(tp)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${tab === tp ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-600"}`}>{tp === "all" ? "All" : tp}</button>
           ))}
         </div>
       )}

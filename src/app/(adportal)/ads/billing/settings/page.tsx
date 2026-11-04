@@ -68,7 +68,7 @@ export default function Page() {
           </div>
         ))}
         <div className="flex justify-end pt-2">
-          <button onClick={save} disabled={saving} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50">Save changes</button>
+          <button onClick={save} disabled={saving} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Save changes</button>
         </div>
       </div>
     </div>

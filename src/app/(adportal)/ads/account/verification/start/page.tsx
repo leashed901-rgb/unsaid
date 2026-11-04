@@ -48,7 +48,7 @@ export default function Page() {
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputCls} />
         </div>
         <div className="flex justify-end">
-          <button onClick={submit} disabled={busy || !businessName.trim()} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50">Submit application</button>
+          <button onClick={submit} disabled={busy || !businessName.trim()} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Submit application</button>
         </div>
       </div>
     </div>

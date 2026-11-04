@@ -49,7 +49,7 @@ export default function Page() {
           </select>
         </div>
         <div className="flex justify-end">
-          <button onClick={run} disabled={busy} className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50">Download CSV</button>
+          <button onClick={run} disabled={busy} className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:opacity-50">Download CSV</button>
         </div>
       </div>
     </div>

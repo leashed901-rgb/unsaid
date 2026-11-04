@@ -30,7 +30,7 @@ export default function Page() {
         <div className="flex justify-between"><span className="text-neutral-500">Member since</span><span className="font-medium text-neutral-900">{new Date(m.created_at).toLocaleString("en-US")}</span></div>
         <div className="flex justify-between"><span className="text-neutral-500">Last updated</span><span className="font-medium text-neutral-900">{new Date(m.updated_at).toLocaleString("en-US")}</span></div>
         <div className="flex gap-3 pt-2">
-          <Link href={`/ads/account/team/${m.id}/edit`} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Change role</Link>
+          <Link href={`/ads/account/team/${m.id}/edit`} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2]">Change role</Link>
           <Link href={`/ads/account/team/${m.id}/remove`} className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600">Remove</Link>
         </div>
       </div>

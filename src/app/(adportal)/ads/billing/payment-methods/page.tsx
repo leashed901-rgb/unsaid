@@ -24,7 +24,7 @@ export default function Page() {
               <p className="text-sm font-semibold capitalize text-neutral-900">{m.brand ?? m.method_type} ····{m.last4}</p>
               <p className="mt-0.5 text-xs text-neutral-500">{m.method_type} · added {new Date(m.created_at).toLocaleDateString("en-US")}</p>
             </div>
-            {m.is_default && <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-white">Default</span>}
+            {m.is_default && <span className="rounded-full bg-[#f2eafe] px-3 py-1 text-xs font-medium text-[#6942c2]">Default</span>}
           </div>
         ))}
       </div>

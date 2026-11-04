@@ -16,7 +16,7 @@ export default function Page() {
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Notifications</h1>
           <p className="mt-1 text-sm text-neutral-500">{unread} unread of {rows.length} on this account.</p>
         </div>
-        <button onClick={markAll} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Mark all read</button>
+        <button onClick={markAll} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2]">Mark all read</button>
       </div>
       <div className="space-y-2">
         {rows.length === 0 && <p className="text-sm text-neutral-500">No notifications yet.</p>}

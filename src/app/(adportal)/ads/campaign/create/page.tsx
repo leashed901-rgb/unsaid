@@ -90,7 +90,7 @@ export default function CampaignCreatePage() {
         {steps.map((s, i) => (
           <div key={s} className="flex items-center gap-2">
             <div className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${
-              i < step ? "bg-neutral-900 text-white" : i === step ? "bg-neutral-200 text-neutral-900" : "bg-neutral-100 text-neutral-400"
+              i < step ? "bg-[#f2eafe] text-[#6942c2]" : i === step ? "bg-neutral-200 text-neutral-900" : "bg-neutral-100 text-neutral-400"
             }`}>
               {i < step ? "✓" : i + 1}
             </div>
@@ -121,7 +121,7 @@ export default function CampaignCreatePage() {
                 }`}
               >
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                  objective === obj.id ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-500"
+                  objective === obj.id ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-500"
                 }`}>
                   <ObjectiveIcon type={obj.icon} />
                 </div>
@@ -136,7 +136,7 @@ export default function CampaignCreatePage() {
             <button
               disabled={!objective}
               onClick={() => setStep(1)}
-              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:bg-neutral-200 disabled:text-neutral-400"
+              className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:bg-neutral-200 disabled:text-neutral-400"
             >
               Continue
             </button>
@@ -189,7 +189,7 @@ export default function CampaignCreatePage() {
             <button
               disabled={!name.trim()}
               onClick={() => setStep(2)}
-              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:bg-neutral-200 disabled:text-neutral-400"
+              className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:bg-neutral-200 disabled:text-neutral-400"
             >
               Continue
             </button>
@@ -264,7 +264,7 @@ export default function CampaignCreatePage() {
             <button
               disabled={!budget || Number(budget) <= 0}
               onClick={() => setStep(3)}
-              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:bg-neutral-200 disabled:text-neutral-400"
+              className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:bg-neutral-200 disabled:text-neutral-400"
             >
               Continue
             </button>
@@ -325,7 +325,7 @@ export default function CampaignCreatePage() {
           </div>
           <div className="mt-8 flex justify-between">
             <button onClick={() => setStep(2)} className="h-10 rounded-lg border border-neutral-200 px-6 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50">Back</button>
-            <button onClick={() => setStep(4)} className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800">Continue</button>
+            <button onClick={() => setStep(4)} className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]">Continue</button>
           </div>
         </div>
       )}
@@ -366,7 +366,7 @@ export default function CampaignCreatePage() {
             <button
               onClick={publish}
               disabled={publishing}
-              className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
+              className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:opacity-50"
             >
               Publish campaign
             </button>

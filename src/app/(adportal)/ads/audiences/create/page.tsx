@@ -57,13 +57,13 @@ export default function Page() {
           <label className="mb-1 block text-sm font-medium text-neutral-700">Devices</label>
           <div className="flex gap-2">
             {["mobile", "tablet", "desktop"].map((d) => (
-              <button key={d} onClick={() => toggleDevice(d)} className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize ${devices.includes(d) ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600"}`}>{d}</button>
+              <button key={d} onClick={() => toggleDevice(d)} className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize ${devices.includes(d) ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-600"}`}>{d}</button>
             ))}
           </div>
         </div>
         <div className="flex justify-end gap-3 pt-2">
           <button onClick={() => router.push("/ads/audiences")} className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Cancel</button>
-          <button onClick={create} disabled={busy} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Create</button>
+          <button onClick={create} disabled={busy} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Create</button>
         </div>
       </div>
     </div>

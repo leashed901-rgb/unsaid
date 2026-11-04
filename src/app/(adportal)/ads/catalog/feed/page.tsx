@@ -31,7 +31,7 @@ export default function Page() {
           <div><label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Feed URL</label><input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="https://example.com/products.xml" className={inputCls} /></div>
         </div>
         {note && <p className="mt-3 text-sm text-neutral-600">{note}</p>}
-        <div className="mt-4"><button onClick={submit} disabled={!name.trim()} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40">Create feed</button></div>
+        <div className="mt-4"><button onClick={submit} disabled={!name.trim()} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">Create feed</button></div>
       </div>
       <h2 className="mb-3 text-sm font-semibold text-neutral-900">Your feeds</h2>
       <div className="rounded-xl border border-neutral-100 bg-white">

@@ -35,7 +35,7 @@ export default function Page() {
       </div>
       <div className="mb-4 flex gap-2">
         {TABS.map((t, i) => (
-          <button key={t} onClick={() => setTab(i)} className={`rounded-full px-4 py-2 text-sm font-medium ${tab === i ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"}`}>{t} ({recs[keys[i]].length})</button>
+          <button key={t} onClick={() => setTab(i)} className={`rounded-full px-4 py-2 text-sm font-medium ${tab === i ? "bg-[#f2eafe] text-[#6942c2]" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"}`}>{t} ({recs[keys[i]].length})</button>
         ))}
       </div>
       <div className="space-y-2">

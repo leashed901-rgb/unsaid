@@ -27,7 +27,7 @@ export default function Page() {
       </div>
       <div className="max-w-2xl rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
         <p>{ana ? `${(ana.byCampaign ?? []).length} campaigns with delivery records in the window.` : "Loading…"}</p>
-        <button onClick={download} disabled={!ana} className="mt-4 rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40">Download CSV</button>
+        <button onClick={download} disabled={!ana} className="mt-4 rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">Download CSV</button>
         <p className="mt-3 text-xs text-neutral-400">Scheduled and emailed reports don't exist in this system — the report is generated from the live ledger when you download it.</p>
       </div>
     </div>

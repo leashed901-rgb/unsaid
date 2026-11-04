@@ -41,7 +41,7 @@ export default function Page() {
           </select>
         </div>
         <div className="flex justify-end">
-          <button onClick={save} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Save role</button>
+          <button onClick={save} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Save role</button>
         </div>
       </div>
     </div>

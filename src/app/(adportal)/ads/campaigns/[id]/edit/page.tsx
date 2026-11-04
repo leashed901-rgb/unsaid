@@ -63,7 +63,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         {note && <div className="mt-4 text-right text-sm text-neutral-500">{note}</div>}
         <div className="mt-6 flex justify-end gap-3">
           <button className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Cancel</button>
-          <button onClick={save} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Save</button>
+          <button onClick={save} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2]">Save</button>
         </div>
       </div>
     </div>

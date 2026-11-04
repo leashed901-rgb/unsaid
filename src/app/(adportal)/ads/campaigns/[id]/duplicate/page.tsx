@@ -51,7 +51,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             <p className="text-sm text-neutral-900"><span className="font-medium">{campaign.name}</span> <span className="text-neutral-400">· status: {campaign.status}</span></p>
             {canAct ? (
               <div className="mt-6 flex items-center gap-3">
-                <button onClick={act} disabled={busy} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Duplicate campaign</button>
+                <button onClick={act} disabled={busy} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Duplicate campaign</button>
                 <Link href={`/ads/campaigns/${id}`} className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Back to campaign</Link>
               </div>
             ) : (

@@ -38,7 +38,7 @@ export default function Page() {
           </select>
         </div>
         <div className="flex justify-end">
-          <button onClick={send} disabled={busy || !email.trim()} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50">Send invite</button>
+          <button onClick={send} disabled={busy || !email.trim()} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Send invite</button>
         </div>
       </div>
     </div>

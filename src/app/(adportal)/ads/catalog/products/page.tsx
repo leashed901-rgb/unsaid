@@ -23,7 +23,7 @@ export default function Page() {
       </div>
       <form onSubmit={(e) => { e.preventDefault(); load(q); }} className="mb-4 flex gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…" className="h-10 flex-1 rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none" />
-        <button type="submit" className="rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white">Search</button>
+        <button type="submit" className="rounded-lg bg-[#f2eafe] px-4 text-sm font-medium text-[#6942c2]">Search</button>
       </form>
       <div className="rounded-xl border border-neutral-100 bg-white">
         <table className="w-full">

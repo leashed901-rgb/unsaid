@@ -61,7 +61,7 @@ export function CreateButton({ busy, error, onClick, label = "Create draft campa
     <>
       {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
       <div className="flex items-center gap-3">
-        <button onClick={onClick} disabled={busy} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40">{busy ? "Creating…" : label}</button>
+        <button onClick={onClick} disabled={busy} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">{busy ? "Creating…" : label}</button>
         <Link href="/ads/campaigns/create" className="text-sm font-medium text-neutral-600 underline">or use the full wizard</Link>
       </div>
     </>

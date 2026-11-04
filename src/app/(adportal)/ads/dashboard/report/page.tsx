@@ -39,7 +39,7 @@ export default function Page() {
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Report</h1>
           <p className="mt-1 text-sm text-neutral-500">The last 30 days, in one place.</p>
         </div>
-        <button onClick={download} disabled={!ana} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Download CSV</button>
+        <button onClick={download} disabled={!ana} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">Download CSV</button>
       </div>
       {!t ? (
         <p className="text-sm text-neutral-500">Loading…</p>

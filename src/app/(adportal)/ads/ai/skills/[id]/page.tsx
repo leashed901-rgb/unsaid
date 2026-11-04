@@ -20,7 +20,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">{skill ? skill.label : "Skill not found"}</h1>
         <p className="mt-1 text-sm text-neutral-500">{skill ? skill.desc : "That skill doesn't exist on this account — the four real skills are listed under AI Skills."}</p>
       </div>
-      {skill && <Link href={skill.href} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Open the {skill.label}</Link>}
+      {skill && <Link href={skill.href} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Open the {skill.label}</Link>}
     </div>
   );
 }

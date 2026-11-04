@@ -41,7 +41,7 @@ export default function Page() {
         ))}
         <div className="flex items-center justify-between pt-2">
           <button onClick={remove} className="text-sm font-medium text-red-600">Delete audience</button>
-          <Link href={`/ads/audiences/${a.id}/edit`} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Edit</Link>
+          <Link href={`/ads/audiences/${a.id}/edit`} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Edit</Link>
         </div>
       </div>
     </div>

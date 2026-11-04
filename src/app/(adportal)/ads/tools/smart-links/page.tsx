@@ -32,7 +32,7 @@ export default function Page() {
           <input value={dest} onChange={(e) => setDest(e.target.value)} placeholder="Destination URL (https://…)" className={inputCls} />
         </div>
         {note && <p className="mt-3 text-sm text-neutral-600">{note}</p>}
-        <div className="mt-4"><button onClick={create} disabled={!cid || !title.trim() || !dest.trim()} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40">Create smart link</button></div>
+        <div className="mt-4"><button onClick={create} disabled={!cid || !title.trim() || !dest.trim()} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">Create smart link</button></div>
       </div>
       <div className="space-y-2">
         {links.length === 0 && <p className="text-sm text-neutral-500">No smart links yet.</p>}

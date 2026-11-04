@@ -44,7 +44,7 @@ export default function Page() {
           </select>
         </div>
         <div className="flex justify-end">
-          <button onClick={generate} disabled={busy} className="h-10 rounded-lg bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50">{busy ? "Generating…" : "Generate variants"}</button>
+          <button onClick={generate} disabled={busy} className="h-10 rounded-lg bg-[#f2eafe] px-6 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:opacity-50">{busy ? "Generating…" : "Generate variants"}</button>
         </div>
       </div>
       {variants.length > 0 && (
@@ -54,7 +54,7 @@ export default function Page() {
               <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">Variant {i + 1}</p>
               <p className="mt-2 text-base font-semibold text-neutral-900">{v.headline}</p>
               <p className="mt-1 text-sm text-neutral-600">{v.body}</p>
-              <p className="mt-3"><span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white">{v.cta}</span></p>
+              <p className="mt-3"><span className="rounded-lg bg-[#f2eafe] px-3 py-1.5 text-xs font-medium text-[#6942c2]">{v.cta}</span></p>
             </div>
           ))}
           <p className="text-xs text-neutral-400">Variants are copy only — attach one to a real creative from the campaign page or the Create Ad form.</p>

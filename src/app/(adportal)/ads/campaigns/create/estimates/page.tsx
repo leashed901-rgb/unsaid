@@ -33,7 +33,7 @@ export default function Page() {
           ))}
         </div>
         {note && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{note}</div>}
-        <button onClick={run} className="mb-4 rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Estimate</button>
+        <button onClick={run} className="mb-4 rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Estimate</button>
         {est && <EstimatePanel estimates={[
           { label: "Estimated impressions", value: `${fmt(est.impressions?.low)}–${fmt(est.impressions?.high)}` },
           { label: "Estimated clicks", value: fmt(est.clicks) },

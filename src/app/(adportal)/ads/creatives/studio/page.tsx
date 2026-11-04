@@ -9,7 +9,7 @@ export default function CreativeStudioPage() {
       <PageHeader
         title="Creative Studio"
         description="Build reusable ad creative. Upload, compose, preview, and generate with AI."
-        actions={<Link href="/ads/creatives/create" className="inline-flex h-9 items-center rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800">Upload Asset</Link>}
+        actions={<Link href="/ads/creatives/create" className="inline-flex h-9 items-center rounded-lg bg-[#f2eafe] px-4 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]">Upload Asset</Link>}
       />
       <CardGrid cards={[
         { label: "Audio Upload", description: "Upload and manage audio ad files (MP3, WAV, M4A)", href: "/ads/creatives/audio" },

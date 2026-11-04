@@ -27,7 +27,7 @@ export default function Page() {
       </div>
       <div className="max-w-2xl rounded-xl border border-neutral-100 bg-white p-6 text-sm text-neutral-600">
         <p>{leads.length} lead{leads.length === 1 ? "" : "s"} on record. The export carries name, email, phone, source, status, campaign and capture date — the fields the lead records hold.</p>
-        <button onClick={download} disabled={leads.length === 0} className="mt-4 rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-40">Download CSV</button>
+        <button onClick={download} disabled={leads.length === 0} className="mt-4 rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-40">Download CSV</button>
       </div>
     </div>
   );

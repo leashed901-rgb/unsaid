@@ -95,7 +95,7 @@ export default function SetupPage() {
         {STEPS.map((s, i) => (
           <div key={s} className="flex items-center gap-1">
             <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
-              i === step ? "bg-neutral-900 text-white" : i < step ? "bg-emerald-500 text-white" : "bg-neutral-100 text-neutral-400"
+              i === step ? "bg-[#f2eafe] text-[#6942c2]" : i < step ? "bg-emerald-500 text-[#6942c2]" : "bg-neutral-100 text-neutral-400"
             }`}>
               {i < step ? (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>

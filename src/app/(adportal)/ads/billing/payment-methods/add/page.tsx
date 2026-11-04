@@ -46,7 +46,7 @@ function CardForm({ clientSecret }: { clientSecret: string }) {
       </div>
       {note && <p className="text-sm text-red-600">{note}</p>}
       <div className="flex justify-end">
-        <button onClick={submit} disabled={busy || !stripe} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50">{busy ? "Saving…" : "Save card"}</button>
+        <button onClick={submit} disabled={busy || !stripe} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">{busy ? "Saving…" : "Save card"}</button>
       </div>
     </div>
   );

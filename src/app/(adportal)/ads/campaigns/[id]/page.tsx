@@ -220,7 +220,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
             <h3 className="text-sm font-semibold text-neutral-900 mb-4">Breakdown</h3>
             <div className="flex gap-2 mb-4">
               {["Placement", "Audience", "Device", "Time", "Creative"].map((b, i) => (
-                <button key={b} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${i === 0 ? "bg-neutral-900 text-white" : "border border-neutral-200 text-neutral-600"}`}>{b}</button>
+                <button key={b} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${i === 0 ? "bg-[#f2eafe] text-[#6942c2]" : "border border-neutral-200 text-neutral-600"}`}>{b}</button>
               ))}
             </div>
             <div className="flex h-48 items-center justify-center text-sm text-neutral-400">Breakdown chart</div>

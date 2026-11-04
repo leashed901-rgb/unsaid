@@ -38,7 +38,7 @@ export default function Page() {
           <p className="mt-4 text-sm font-medium text-neutral-900">{c.headline || c.name}</p>
           {c.body && <p className="mt-1 text-sm text-neutral-600">{c.body}</p>}
           <p className="mt-3 text-sm">
-            <span className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white">{c.cta || "Learn More"}</span>
+            <span className="rounded-lg bg-[#f2eafe] px-3 py-1.5 text-xs font-medium text-[#6942c2]">{c.cta || "Learn More"}</span>
             <a href={c.click_url} target="_blank" rel="noreferrer" className="ml-3 text-xs text-neutral-500 underline">{c.click_url}</a>
           </p>
           <p className="mt-3 text-xs text-neutral-400">Status: {c.status} · Campaign: {c.campaign_name ?? "—"}</p>

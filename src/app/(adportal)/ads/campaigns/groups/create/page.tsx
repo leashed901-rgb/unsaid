@@ -64,7 +64,7 @@ export default function Page() {
         </div>
         <div className="mt-6 flex justify-end gap-3">
           <button className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Cancel</button>
-          <button onClick={create} disabled={saving} className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Create</button>
+          <button onClick={create} disabled={saving} className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2] disabled:opacity-50">Create</button>
         </div>
       </div>
     </div>

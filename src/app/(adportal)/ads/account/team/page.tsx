@@ -19,7 +19,7 @@ export default function Page() {
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Team</h1>
           <p className="mt-1 text-sm text-neutral-500">People with access to this ad account.</p>
         </div>
-        <Link href="/ads/account/team/invite" className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Invite member</Link>
+        <Link href="/ads/account/team/invite" className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2]">Invite member</Link>
       </div>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard label="Members" value={String(members.length)} delta="on this account" deltaType="neutral" />

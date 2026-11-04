@@ -85,7 +85,7 @@ export default function AdsDashboard() {
         title="Dashboard"
         description="Monitor account health and jump into optimization."
         actions={
-          <Link href="/ads/campaigns/create" className="flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+          <Link href="/ads/campaigns/create" className="flex h-10 items-center gap-2 rounded-lg bg-[#f2eafe] px-5 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg>
             Create Campaign
           </Link>
@@ -100,7 +100,7 @@ export default function AdsDashboard() {
               Advertisers use the same account they shop with — one account for the store and the Ad Center.
             </p>
           </div>
-          <Link href="/ads/signin" className="flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+          <Link href="/ads/signin" className="flex h-10 items-center gap-2 rounded-lg bg-[#f2eafe] px-5 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]">
             Sign in
           </Link>
         </div>
@@ -113,7 +113,7 @@ export default function AdsDashboard() {
               Activate it on this same account — no separate login, nothing new to remember. Then a short business profile, and you can run campaigns.
             </p>
           </div>
-          <button onClick={activate} disabled={activating} className="flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60">
+          <button onClick={activate} disabled={activating} className="flex h-10 items-center gap-2 rounded-lg bg-[#f2eafe] px-5 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc] disabled:opacity-60">
             {activating ? "Activating…" : "Activate advertiser account"}
           </button>
         </div>

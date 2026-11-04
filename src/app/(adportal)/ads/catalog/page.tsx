@@ -15,7 +15,7 @@ export default function Page() {
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Catalogs</h1>
           <p className="mt-1 text-sm text-neutral-500">Manage product data for catalog ads — feeds, manual entry, Shopify sync.</p>
         </div>
-        <Link href="/ads/catalog/feed" className="flex h-9 items-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800">Import Feed</Link>
+        <Link href="/ads/catalog/feed" className="flex h-9 items-center gap-2 rounded-lg bg-[#f2eafe] px-4 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]">Import Feed</Link>
       </div>
       <div className="rounded-xl border border-neutral-100 bg-white">
         <table className="w-full">

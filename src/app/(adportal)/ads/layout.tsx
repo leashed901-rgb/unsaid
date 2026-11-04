@@ -203,20 +203,20 @@ export default function AdsLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-white text-neutral-900">
       {/* ─── Left Sidebar ─── */}
       <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-200 bg-white">
-        {/* Logo */}
+        {/* Module identity — the reference carries the platform logo
+            here; per the Musicosy standard the name is stripped and the
+            module identity takes its place. No stock logo marks. */}
         <div className="flex h-14 items-center border-b border-neutral-200 px-5">
-          <img
-            src="/logo.svg"
-            alt="Unsaid"
-            className="h-9 w-auto object-contain"
-          />
+          <span className="text-[15px] font-semibold tracking-tight text-neutral-900">
+            Ad Center
+          </span>
         </div>
 
         {/* Global Create Campaign button */}
         <div className="px-4 pt-4 pb-2">
           <Link
             href="/ads/ads-manager/campaigns/create"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#f2eafe] px-4 py-2.5 text-sm font-medium text-[#6942c2] transition-colors hover:bg-[#e7dbfc]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14M5 12h14" />

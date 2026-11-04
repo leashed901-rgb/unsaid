@@ -234,6 +234,13 @@ export default function AdminShell({
   // Studio owns the full viewport (its own chrome) — no shell padding.
   const studioBare = pathname === "/admin/studio" || pathname.startsWith("/admin/studio/");
 
+  // The Ad Center owns its own sidebar (the ads kit's Musicosy rail).
+  // ModuleFrame's manifest sidebar must NOT stack on top of it — the
+  // advertiser sees exactly one sidebar: the Ad Center's own.
+  // (Owner ruling, 2026-11-03: the "Unsaid" manifest sidebar over /ads
+  // goes away; the original ads sidebar is restored as the only one.)
+  const adsBare = pathname === "/ads" || pathname.startsWith("/ads/");
+
   return (
     <div className="portal-theme uns-root">
       <header className="adm-topbar uns-topbar">
@@ -367,9 +374,15 @@ export default function AdminShell({
         })}
       </div>
 
-      {/* ModuleFrame renders the teal sidebar + content; studio is bare. */}
+      {/* ModuleFrame renders the teal sidebar + content; studio is bare.
+          /ads keeps the shell top bar + tabs but renders in the plain
+          content frame — its own sidebar lives inside the children. */}
       {studioBare ? (
         <>{children}</>
+      ) : adsBare ? (
+        <main className="adm-main">
+          <div className="mframe-content">{children}</div>
+        </main>
       ) : (
         <ModuleFrame allowedModules={allowedModules}>{children}</ModuleFrame>
       )}

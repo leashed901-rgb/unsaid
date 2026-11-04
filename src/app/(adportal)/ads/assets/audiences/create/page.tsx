@@ -35,7 +35,7 @@ export default function Page() {
           <div><label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Age range</label><input value={age} onChange={(e) => setAge(e.target.value)} placeholder="25-44" className={inputCls} /></div>
           <div><label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Gender</label><select value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls}><option value="">Any</option><option value="female">Female</option><option value="male">Male</option><option value="all">All</option></select></div>
         </div>
-        <div className="flex justify-end"><button onClick={submit} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Create audience</button></div>
+        <div className="flex justify-end"><button onClick={submit} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Create audience</button></div>
       </div>
     </div>
   );

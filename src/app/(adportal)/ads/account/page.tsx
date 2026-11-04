@@ -39,7 +39,7 @@ export default function Page() {
               ))}
             </div>
             <div className="mt-5 flex gap-3">
-              <Link href="/ads/account/profile" className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">Edit profile</Link>
+              <Link href="/ads/account/profile" className="rounded-lg bg-[#f2eafe] px-4 py-2 text-sm font-medium text-[#6942c2]">Edit profile</Link>
               <Link href="/ads/account/settings" className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Account settings</Link>
               <Link href="/ads/account/tiers" className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700">Tier status</Link>
             </div>

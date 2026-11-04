@@ -39,7 +39,7 @@ export default function AutomationsUI({ title, description }: { title: string; d
           <input value={action} onChange={(e) => setAction(e.target.value)} placeholder='Action — plain words or JSON, e.g. {"action":"pause"}' className={inputCls} />
         </div>
         {note && <p className="mt-3 text-sm text-neutral-600">{note}</p>}
-        <div className="mt-4"><button onClick={create} className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-medium text-white">Create rule</button></div>
+        <div className="mt-4"><button onClick={create} className="rounded-lg bg-[#f2eafe] px-5 py-2 text-sm font-medium text-[#6942c2]">Create rule</button></div>
         <p className="mt-3 text-xs text-neutral-400">Rules are stored with their trigger and action configuration, exactly as entered.</p>
       </div>
       <div className="space-y-2">
