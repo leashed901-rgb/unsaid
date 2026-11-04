@@ -25,6 +25,11 @@ export function VerifyPhoneForm({
   cardPhone: string;
   fromGoogle: boolean;
 }) {
+  // After the phone stamp, the chain's last step is the completion
+  // form (address — the one thing capture cannot supply). It passes
+  // straight through for accounts that already hold an address and
+  // is skippable for everyone else.
+  const onward = `/complete-profile?next=${encodeURIComponent(next)}`;
   const [phase, setPhase] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState(cardPhone);
   const [code, setCode] = useState("");
@@ -48,7 +53,7 @@ export function VerifyPhoneForm({
       // Lenient mode: the send route already stamped the account
       // verified — there is no code to enter, go straight through.
       if (body.verified) {
-        window.location.href = next;
+        window.location.href = onward;
         return;
       }
       setPhase("code");
@@ -73,7 +78,7 @@ export function VerifyPhoneForm({
         setError(body.error ?? "That code didn't work. Please try again.");
         return;
       }
-      window.location.href = next;
+      window.location.href = onward;
     } catch {
       setError("That code didn't work. Please try again.");
     } finally {
