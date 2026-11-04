@@ -8,6 +8,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { ArrowRight, CreditCard, Lock, ShoppingBag, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { trackBeginCheckout } from "@/lib/analytics-events";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -379,6 +380,17 @@ export function CheckoutClient({ customerId, email }: { customerId: string | nul
         setLines(detailLines);
         setSubtotal(cart?.detail?.subtotal ?? 0);
         setMixed(cart?.detail?.mixed_supplier ?? null);
+        if (detailLines.length) {
+          trackBeginCheckout(
+            detailLines.map((l: any) => ({
+              item_id: String(l.product_id ?? l.supplier_catalog_product_id ?? l.id ?? ""),
+              item_name: l.name ?? l.title ?? l.label ?? "Item",
+              price: Number(l.unit_price ?? l.price ?? 0),
+              quantity: l.quantity ?? 1,
+            })),
+            Number(cart?.detail?.subtotal ?? 0),
+          );
+        }
 
         // Saved cards for the payment step (signed-in only) — the
         // default card starts selected; "new card" is always a choice.

@@ -45,6 +45,7 @@ const PdpCustomizer = dynamic(() => import("./customizer"), {
   ),
 });
 import { displayTitle, money } from "@/lib/pdp-display";
+import { trackAddToCart, trackViewItem } from "@/lib/analytics-events";
 
 // ── Types — the server page's normalized record ──────────────────────
 
@@ -309,6 +310,20 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
     ) ?? activeSet.variants[0];
 
   const mainImage = images[activeThumb]?.url ?? images[0]?.url ?? null;
+
+  const viewTrackedRef = useRef(false);
+  useEffect(() => {
+    if (viewTrackedRef.current) return;
+    viewTrackedRef.current = true;
+    trackViewItem({
+      item_id: String(activeSet.productId),
+      item_name: title,
+      price: activeSet.price ?? undefined,
+    });
+    // Mount-only: one view_item per PDP load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const switchSet = (i: number) => {
     setActiveSetIdx(i);
     setActiveThumb(0);
@@ -412,6 +427,13 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
       const cart = await fetchCart(customerId);
       useStore.setState({
         cartCount: cart.items.reduce((sum, it) => sum + (it.quantity ?? 1), 0),
+      });
+      trackAddToCart({
+        item_id: String(activeSet.productId),
+        item_name: title,
+        price,
+        quantity: n,
+        item_variant: chosenOption || undefined,
       });
       toast(`Added ${n > 1 ? `${n} × ` : ""}${title} to your bag ✓`);
       return true;

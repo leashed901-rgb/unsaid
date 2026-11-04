@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, Clock, Package, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { trackPurchase } from "@/lib/analytics-events";
 
 const money = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
@@ -30,6 +31,28 @@ export function SuccessClient() {
         const json = await res.json();
         if (stop) return;
         setData(json);
+        // Fire the purchase event once per order, only on a confirmed
+        // payment — the success page polls until confirmation lands.
+        if (json.order?.payment_confirmed && json.order?.id) {
+          const key = `unsaid-purchase-tracked:${json.order.id}`;
+          try {
+            if (!sessionStorage.getItem(key)) {
+              sessionStorage.setItem(key, "1");
+              trackPurchase(
+                String(json.order.id),
+                Number(json.order.total ?? 0),
+                (json.items ?? []).map((i: any) => ({
+                  item_id: String(i.id),
+                  item_name: i.label ?? "Item",
+                  price: Number(i.unit_price ?? 0),
+                  quantity: i.quantity ?? 1,
+                })),
+              );
+            }
+          } catch {
+            /* storage unavailable — the ref-free guard simply skips */
+          }
+        }
         const status = json.order?.status;
         if (
           !json.order?.payment_confirmed &&

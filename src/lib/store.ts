@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import type { Product } from "./catalog";
 import { addToCart, fetchCart, fetchCurrentCustomerId } from "./commerce/cart-client";
+import { trackAddToCart } from "./analytics-events";
 
 type State = {
   cartCount: number;
@@ -80,6 +81,13 @@ export const useStore = create<State>((set, get) => ({
         cartCount: cart.items.reduce((sum, it) => sum + (it.quantity ?? 1), 0),
         added: true,
         cartError: null,
+      });
+      trackAddToCart({
+        item_id: String(quickProduct.id),
+        item_name: quickProduct.name,
+        price: quickProduct.price,
+        quantity,
+        item_variant: size || undefined,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Could not add to bag.";
