@@ -9,7 +9,7 @@ export default function ContactUsPage() {
   return (
     <main className="help-main">
       <p className="help-back">
-        <Link href="/help/faq">
+        <Link href="/help">
           <ArrowLeft size={14} /> All help
         </Link>
       </p>
