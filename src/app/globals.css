@@ -1271,6 +1271,9 @@ body, button, input, select, textarea {
 }
 .product-card .card-dots button.on::after{background:#30283c}
 .product-card .card-dots button:focus-visible{outline:2px solid #8c74bd;outline-offset:1px}
+@media (pointer:coarse){
+  .product-card .card-dots button{width:22px;height:22px}
+}
 
 /* Supplier photo sets — the same product from another supplier,
    identified by cover photo only (suppliers are never named). */
