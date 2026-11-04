@@ -310,12 +310,12 @@ export function frame(opts: FrameOpts): string {
 ${preheader}
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="${C.outer}">
   <tr>
-    <td align="center" style="padding:24px 10px 32px;">
-      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="600" class="em-container" style="width:600px;max-width:600px;background:${C.surface};">
+    <td align="center" style="padding:0;">
+      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;max-width:100%;background:${C.surface};">
         <!-- Header -->
         <tr>
-          <td bgcolor="${C.surface}" align="center" style="padding:28px 20px 0;">
-            <img src="${BRAND.logoImg}" width="170" alt="unsaid" style="display:block;margin:0 auto;"/>
+          <td bgcolor="${C.surface}" align="center" style="padding:32px 20px 24px;">
+            <img src="${BRAND.logoImg}" width="190" alt="unsaid" style="display:block;margin:0 auto;width:190px;"/>
           </td>
         </tr>
         ${nav ? `<tr><td>${nav}</td></tr>` : ""}
@@ -327,8 +327,8 @@ ${preheader}
         </tr>
         <!-- Footer -->
         <tr>
-          <td bgcolor="${C.surface}" align="center" style="padding:28px 24px 24px;border-top:1px solid ${C.border};">
-            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="120" alt="unsaid" style="display:block;margin:0 auto 8px;border:0;"/></a>
+          <td bgcolor="${C.surface}" align="center" style="padding:48px 24px 40px;border-top:1px solid ${C.border};">
+            <a href="${BRAND.url}" style="text-decoration:none;"><img src="${BRAND.logoImg}" width="140" alt="unsaid" style="display:block;margin:0 auto 8px;border:0;width:140px;"/></a>
             <div style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.8;color:${C.muted};">
               unsaid<br/>
               <a href="mailto:${BRAND.email}" style="color:${C.muted};text-decoration:none;">${BRAND.email}</a><br/>
