@@ -38,7 +38,6 @@ export function ProductCard({ p, index }: { p: Product; index: number }) {
         </div>
         <span className="product-price">${p.price.toFixed(2)}</span>
       </div>
-      <div className="product-colors">{p.color} <span>·</span> Multiple options</div>
     </article>
   );
 }

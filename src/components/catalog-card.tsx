@@ -74,10 +74,6 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
         </div>
         <span className="product-price">{price}</span>
       </div>
-      <div className="product-colors">
-        {p.colors.length > 0 ? `${p.colors.slice(0, 3).join(" · ")}` : "Multiple options"}
-        {p.variantCount > 0 && <span> · {p.variantCount} variants</span>}
-      </div>
     </article>
   );
 }
