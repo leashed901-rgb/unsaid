@@ -135,7 +135,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "What shipping costs",
         paras: [
-          "Orders of $75 or more ship free. Below that, shipping is calculated at checkout from the live rates of the maker shipping your items, and you will see the exact cost — and the delivery estimate — before you pay. Nothing about the price changes after that screen.",
+          "Every item's price already includes a standard shipping allowance for that item, so standard delivery is never a separate charge added on top. When you enter your ZIP code, we compare the real cost of delivering to you with that allowance: if delivery comes in under the allowance, the difference shows in your favor as a reduced shipping rate; if it comes in over, only the difference is added. Either way you will see the exact figures — and the delivery estimate — before you pay, and the item's price never changes after that screen.",
         ],
       },
       {

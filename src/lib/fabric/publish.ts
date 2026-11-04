@@ -108,7 +108,17 @@ export async function publishDesign(
     .select("id, external_id, size, color, price_snapshot, print_specs")
     .eq("supplier_catalog_product_id", design.supplier_catalog_product_id)
     .order("price_snapshot", { ascending: true })
-    .limit(100);
+    .limit(2000);
+
+  // A silent truncation at this fetch once published a tee with
+  // entire colors missing (White among them). If a catalog product
+  // ever outgrows the fetch bound, fail the publish loudly instead
+  // of shipping a partial variant set.
+  if ((catalogVariants ?? []).length >= 2000) {
+    throw new Error(
+      "This product has more variants than one publish can carry (2000). It needs a split publish — nothing was published.",
+    );
+  }
 
   // Variant SKUs are unique TENANT-wide (product_variants_tenant_id_
   // sku_key), and the storefront may already carry this catalog
