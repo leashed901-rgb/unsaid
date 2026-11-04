@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
  * Query params: recipient, occasion, personalization (custom|ready),
  * memoryLink=1, material, price (band value), supplier (slug).
  * Returns only priced, PDP-resolvable products; `total` is the true
- * size of the returned match set and `capped` says whether the
- * search hit its cap.
+ * size of the full match set and `capped` says whether the search
+ * hit its cap. Results are paged 60 at a time — pass `offset` for
+ * the next page of the same match set.
  */
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
@@ -25,6 +26,7 @@ export async function GET(req: NextRequest) {
       material: sp.get("material") || undefined,
       priceMax: band?.max,
       supplierSlug: sp.get("supplier") || undefined,
+      offset: Math.max(0, Math.min(100000, Number(sp.get("offset")) || 0)),
     });
     return NextResponse.json(result);
   } catch (e) {

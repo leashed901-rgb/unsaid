@@ -59,9 +59,12 @@ export interface GiftFinderFilters {
   material?: string;
   priceMax?: number;
   supplierSlug?: string;
+  /** Page offset into the match set (results are paged, PAGE_SIZE per page). */
+  offset?: number;
 }
 
 const CANDIDATE_CAP = 600;
+const PAGE_SIZE = 60;
 const ROW_COLS =
   "id, name, image_url, images, brand_name, supplier_id, category_id, external_id, variant_count";
 
@@ -281,5 +284,6 @@ export async function findGifts(filters: GiftFinderFilters): Promise<GiftFinderR
     products = products.filter((p) => p.minPrice <= filters.priceMax!);
   }
 
-  return { products: products.slice(0, 60), total: products.length, capped };
+  const start = Math.max(0, Math.floor(filters.offset ?? 0));
+  return { products: products.slice(start, start + PAGE_SIZE), total: products.length, capped };
 }

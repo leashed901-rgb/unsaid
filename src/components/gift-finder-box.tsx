@@ -37,13 +37,11 @@ export function GiftFinderBox({ catalogTotal }: { catalogTotal: number }) {
   const [price, setPrice] = useState("");
   const [supplier, setSupplier] = useState("");
   const [busy, setBusy] = useState(false);
+  const [busyMore, setBusyMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<FinderState | null>(null);
 
-  async function apply(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
+  function buildParams() {
     const params = new URLSearchParams();
     if (recipient) params.set("recipient", recipient);
     if (occasion) params.set("occasion", occasion);
@@ -52,8 +50,15 @@ export function GiftFinderBox({ catalogTotal }: { catalogTotal: number }) {
     if (material) params.set("material", material);
     if (price) params.set("price", price);
     if (supplier) params.set("supplier", supplier);
+    return params;
+  }
+
+  async function apply(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
     try {
-      const res = await fetch(`/api/gift-finder?${params.toString()}`);
+      const res = await fetch(`/api/gift-finder?${buildParams().toString()}`);
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setError(data?.error ?? "The finder couldn't search just now. Please try again.");
@@ -64,6 +69,29 @@ export function GiftFinderBox({ catalogTotal }: { catalogTotal: number }) {
       setError("The finder couldn't search just now. Please try again.");
     }
     setBusy(false);
+  }
+
+  async function loadMore() {
+    if (!result || busyMore) return;
+    setBusyMore(true);
+    setError(null);
+    try {
+      const params = buildParams();
+      params.set("offset", String(result.products.length));
+      const res = await fetch(`/api/gift-finder?${params.toString()}`);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "The finder couldn't search just now. Please try again.");
+      } else {
+        const page = data as FinderState;
+        setResult((cur) =>
+          cur ? { ...page, products: [...cur.products, ...page.products] } : page,
+        );
+      }
+    } catch {
+      setError("The finder couldn't search just now. Please try again.");
+    }
+    setBusyMore(false);
   }
 
   function reset() {
@@ -211,6 +239,16 @@ export function GiftFinderBox({ catalogTotal }: { catalogTotal: number }) {
               {result.products.map((p, i) => (
                 <CatalogCard key={p.id} p={p} index={i} />
               ))}
+            </div>
+          )}
+          {result.total > 0 && result.products.length < result.total && (
+            <div className="finder-actions" style={{ justifyContent: "center", marginTop: 24 }}>
+              <button className="finder-apply" type="button" onClick={loadMore} disabled={busyMore}>
+                {busyMore
+                  ? "Loading…"
+                  : `Show more keepsakes (${result.products.length} of ${result.total})`}{" "}
+                <span aria-hidden="true">↗</span>
+              </button>
             </div>
           )}
         </div>
