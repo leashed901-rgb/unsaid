@@ -136,6 +136,7 @@ export interface BlankWorkspace {
     url: string | null;
     created_at: string;
   }>;
+  designs: Array<{ id: string; name: string; status: string }>;
   readiness: BlankReadiness;
 }
 
@@ -209,6 +210,11 @@ export async function getBlankWorkspace(id: string): Promise<BlankWorkspace | nu
     url: renderAssetUrl(r.storage_path),
     created_at: r.created_at,
   }));
+  const { data: designs } = await sb
+    .from("designs")
+    .select("id, name, status")
+    .order("created_at", { ascending: false })
+    .limit(50);
   const viewsWithBox = assetList.filter((a) => a.kind === "shading" && a.box).map((a) => a.view);
   const testRenders = renderList.filter((r) => r.purpose === "test" && r.status === "rendered").length;
   return {
@@ -216,6 +222,7 @@ export async function getBlankWorkspace(id: string): Promise<BlankWorkspace | nu
     assets: assetList,
     suppliers,
     renders: renderList,
+    designs: (designs ?? []).map((d) => ({ id: d.id, name: d.name, status: d.status })),
     readiness: readinessOf(!!blank.render_ready, viewsWithBox, testRenders),
   };
 }

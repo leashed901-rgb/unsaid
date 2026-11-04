@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBlankWorkspace } from "@/lib/fabric/blanks";
 import { BlankActions } from "./blank-actions";
+import { PublishPanel } from "./publish-panel";
 
 export const metadata: Metadata = { title: "Blank workspace — Admin" };
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function BlankWorkspacePage({
   const { id } = await params;
   const ws = await getBlankWorkspace(id);
   if (!ws) notFound();
-  const { blank, assets, suppliers, renders } = ws;
+  const { blank, assets, suppliers, renders, designs } = ws;
   const shading = assets.filter((a) => a.kind === "shading");
   const viewsWithBox = [...new Set(shading.filter((a) => a.box).map((a) => a.view))];
   const hasTestRender = renders.some((r) => r.purpose === "test" && r.status === "rendered");
@@ -109,6 +110,9 @@ export default async function BlankWorkspacePage({
       ) : (
         <p style={{ color: "#3c3744", fontSize: 14 }}>No supplier products linked to this blank yet.</p>
       )}
+
+      <h2 style={{ fontSize: 16, fontWeight: 700, margin: "28px 0 10px" }}>Publish a design on this blank</h2>
+      <PublishPanel blankId={blank.id} designs={designs} renderReady={blank.render_ready} />
 
       <h2 style={{ fontSize: 16, fontWeight: 700, margin: "28px 0 10px" }}>Renders</h2>
       {renders.length ? (
