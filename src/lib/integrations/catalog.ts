@@ -48,6 +48,8 @@ export const INTEGRATION_SERVICES: IntegrationService[] = [
       { keyName: "TWILIO_ACCOUNT_SID", label: "Account SID", secret: false, placeholder: "AC…", help: "In Twilio: Console home → Account info → Account SID." },
       { keyName: "TWILIO_AUTH_TOKEN", label: "Auth Token", secret: true, placeholder: "Your Auth Token", help: "In Twilio: Console home → Account info → Auth Token. Treat it like a password — anyone with it can send texts as this account." },
       { keyName: "TWILIO_VERIFY_SERVICE_SID", label: "Verify Service SID", secret: false, placeholder: "VA…", help: "In Twilio: Verify → Services → your service → Service SID. The service sets the code length and the name customers see on the text." },
+      { keyName: "TWILIO_ORG_CLIENT_ID", label: "Organization Client ID", secret: false, placeholder: "OQ…", help: "In Twilio: Settings → Organization settings → Organization API access → your OAuth app → Client ID. This is the organization-level login the admin panel uses to manage Twilio users (for example, adding support staff as the team grows). It is separate from the account keys above." },
+      { keyName: "TWILIO_ORG_CLIENT_SECRET", label: "Organization Client Secret", secret: true, placeholder: "Your Organization Client Secret", help: "Shown once when the OAuth app is created. Treat it like a master password — with it, someone can mint organization access tokens and manage users across the Twilio organization." },
     ],
   },
   {
