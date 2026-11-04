@@ -698,6 +698,15 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
               cc.push(v.color);
             }
           }
+          const RANK = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+          ss.sort((a, b) => {
+            const ra = RANK.indexOf(a.toUpperCase());
+            const rb = RANK.indexOf(b.toUpperCase());
+            if (ra !== -1 && rb !== -1) return ra - rb;
+            if (ra !== -1) return -1;
+            if (rb !== -1) return 1;
+            return a.localeCompare(b);
+          });
           sets.push({
             productId: k.productId,
             images: k.urls.map((url) => ({ url, alt: typedProduct.name })),
@@ -743,9 +752,24 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
       colors.push(v.color);
     }
   }
+  // Sizes present in size order, never in price/insertion order —
+  // a jumbled size run (XS, L, M, S) reads as broken to a shopper.
+  const SIZE_RANK = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+  const bySizeRank = (a: string, b: string) => {
+    const ra = SIZE_RANK.indexOf(a.toUpperCase());
+    const rb = SIZE_RANK.indexOf(b.toUpperCase());
+    if (ra !== -1 && rb !== -1) return ra - rb;
+    if (ra !== -1) return -1;
+    if (rb !== -1) return 1;
+    const na = Number(a);
+    const nb = Number(b);
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+    return a.localeCompare(b);
+  };
   if (!variants.length && fallbackPricing) {
     sizes.push(...fallbackPricing.sizes);
     colors.push(...fallbackPricing.colors);
+    sizes.sort(bySizeRank);
   }
 
   // Materials — aggregate across all variants' print_specs (empty on the
@@ -913,7 +937,7 @@ async function buildPdpLoadUncached(id: string): Promise<PdpLoad> {
  */
 const loadPdp = unstable_cache(
   buildPdpLoadUncached,
-  ["pdp-load-v3"],
+  ["pdp-load-v4"],
   { revalidate: 300, tags: ["catalog"] },
 );
 
