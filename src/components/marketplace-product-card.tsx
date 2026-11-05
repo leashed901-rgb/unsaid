@@ -62,9 +62,6 @@ export function MarketplaceProductCard({
         {product.compareAtPrice != null && product.minPrice != null && product.compareAtPrice > product.minPrice ? (
           <span className="product-badge">Sale</span>
         ) : null}
-        <div className="product-swatch" aria-hidden="true">
-          <span /><span /><span />
-        </div>
       </div>
       <div className="product-details">
         <div>

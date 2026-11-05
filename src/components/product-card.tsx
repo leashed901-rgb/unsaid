@@ -26,11 +26,11 @@ export function ProductCard({ p, index }: { p: Product; index: number }) {
         >
           <Heart size={17} fill={saved ? "currentColor" : "none"} />
         </button>
-        <button className="quick-add-btn" onClick={() => openQuickAdd(p)}>
-          Quick add <Plus size={15} />
-        </button>
-        <div className="product-swatch"><span /><span /><span /></div>
       </div>
+      <button className="quick-add-btn" onClick={() => openQuickAdd(p)}>
+        Quick add <Plus size={15} />
+      </button>
+
       <div className="product-details">
         <div>
           <span className="product-category">{p.category}</span>

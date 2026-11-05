@@ -97,6 +97,8 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
         >
           <Heart size={17} fill={saved ? "currentColor" : "none"} />
         </button>
+
+      </div>
         {visibleGallery.length > 1 && (
           <div className="card-dots">
             {visibleGallery.map((u, i) => (
@@ -128,12 +130,6 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
         } as any)}>
           Quick add <Plus size={15} />
         </button>
-        <div className="product-swatch">
-          <span />
-          <span />
-          <span />
-        </div>
-      </div>
       <div className="product-details">
         <div>
           <span className="product-category">{p.brand || "UnSaid"}</span>

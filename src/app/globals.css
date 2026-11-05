@@ -1256,11 +1256,12 @@ body, button, input, select, textarea {
 .pdp-route-wrap .galleryhint{font-size:11px;color:#667078;margin:10px 0 26px}
 
 /* Product-card photo dots — the card's photos swipe with a finger;
-   the dots say there is more and where you are. No arrows. */
+   the dots say there is more and where you are. No arrows.
+   The dots live UNDER the photo, in the card's own flow — never as a
+   pill floating on the garment (owner correction, 2026-11-05). */
 .product-card .card-dots{
-  position:absolute;left:50%;transform:translateX(-50%);
-  bottom:60px;z-index:3;display:flex;gap:2px;
-  background:rgba(255,253,240,.87);border-radius:20px;padding:3px 5px;
+  position:static;display:flex;gap:2px;
+  background:transparent;padding:6px 2px 0;
 }
 .product-card .card-dots button{
   width:14px;height:14px;border:0;border-radius:50%;
@@ -1274,6 +1275,27 @@ body, button, input, select, textarea {
 .product-card .card-dots button:focus-visible{outline:2px solid #8c74bd;outline-offset:1px}
 @media (pointer:coarse){
   .product-card .card-dots button{width:22px;height:22px}
+}
+
+/* Quick add — a bar UNDER the card photo, never an overlay on it
+   (owner correction, 2026-11-05). Fine pointers: it stays out of the
+   way until the card is hovered or focused. Coarse pointers (touch)
+   have no hover, so there it is simply present under the photo —
+   a hover-only reveal left phones with no Quick add at all. */
+.product-card .quick-add-btn{
+  position:static;width:100%;transform:none;
+  opacity:0;visibility:hidden;height:0;min-height:0;
+  margin-top:0;padding:0 14px;overflow:hidden;
+  transition:opacity .25s ease,height .25s ease,min-height .25s ease,margin .25s ease,visibility .25s,background .2s;
+}
+.product-card:hover .quick-add-btn,
+.product-card:focus-within .quick-add-btn{
+  opacity:1;visibility:visible;height:42px;min-height:42px;margin-top:8px;
+}
+@media (pointer:coarse){
+  .product-card .quick-add-btn{
+    opacity:1;visibility:visible;height:42px;min-height:42px;margin-top:8px;
+  }
 }
 
 /* Supplier photo sets — the same product from another supplier,
