@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "../auth-shell";
 import { createAuthClient } from "@/lib/supabase/server";
-import { appEmailGateApplies, gatePathFor, isPhoneVerified } from "@/lib/twilio-verify";
+import { appEmailGateApplies, isPhoneVerified } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 import { CompleteProfileForm } from "./complete-form";
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default async function CompleteProfilePage({
     redirect(`/login?next=${encodeURIComponent(next)}`);
   }
   if (appEmailGateApplies(user) || !isPhoneVerified(user)) {
-    redirect(gatePathFor(user, next));
+    redirect(await gatePathForAccount(user, next));
   }
 
   const { data: existing } = await supabase

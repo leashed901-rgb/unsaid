@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "../auth-shell";
 import { createAuthClient } from "@/lib/supabase/server";
-import { appEmailGateApplies, gatePathFor } from "@/lib/twilio-verify";
+import { appEmailGateApplies } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 import { VerifyEmailForm } from "./verify-email-form";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ export default async function VerifyEmailPage({
     redirect(`/login?next=${encodeURIComponent(next)}`);
   }
   if (!appEmailGateApplies(user)) {
-    redirect(gatePathFor(user, next));
+    redirect(await gatePathForAccount(user, next));
   }
 
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;

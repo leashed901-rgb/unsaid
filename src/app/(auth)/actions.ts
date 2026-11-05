@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
-import { gatePathFor } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 
 export type AuthResult = { error?: string };
 
@@ -38,7 +38,7 @@ export async function signIn(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  redirect(user ? gatePathFor(user, next) : next);
+  redirect(user ? await gatePathForAccount(user, next) : next);
 }
 
 /**
@@ -150,7 +150,7 @@ export async function signUp(
   // confirmation is pending there is no session yet; the auth
   // callback applies the same gate on arrival.
   redirect(
-    data.session && data.user ? gatePathFor(data.user, dest) : dest
+    data.session && data.user ? await gatePathForAccount(data.user, dest) : dest
   );
 }
 

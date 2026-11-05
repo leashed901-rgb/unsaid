@@ -435,7 +435,23 @@ export async function refreshSessionGrants(user: ResolvedPortalUser): Promise<Re
       const bTail = b.scope === "customer" || b.scope === "ads" ? 1 : 0;
       return aTail - bTail;
     });
-    const active = live.find((g) => g.id === user.activeGrantId) ?? live[0];
+    // MERGE, never replace: grants the resolver already established from
+    // platform_admins / portal_users / tenant_memberships stay in force,
+    // and identity_grants adjoin them. The previous shape discarded the
+    // resolved grants wholesale whenever any identity_grants row existed,
+    // so a staff member who had also activated the Ad Center came back
+    // as a plain advertiser and the admin shell hung on its skeleton.
+    const existing = (user.grants ?? []) as IdentityGrant[];
+    const isDup = (g: IdentityGrant) =>
+      existing.some((e) => e.scope === g.scope && e.role === g.role);
+    const combined: IdentityGrant[] = [
+      ...existing,
+      ...live.filter((g) => !isDup(g)),
+    ];
+    const active =
+      combined.find((g) => g.id === user.activeGrantId) ??
+      combined.find((g) => g.scope === "admin") ??
+      live[0];
     return {
       ...user,
       scope: active.scope,
@@ -445,7 +461,7 @@ export async function refreshSessionGrants(user: ResolvedPortalUser): Promise<Re
       displayName: active.displayName ?? user.displayName,
       stationName: active.stationName ?? null,
       homeTenantId: active.tenantId ?? undefined,
-      grants: live,
+      grants: combined,
       activeGrantId: active.id,
     };
   } catch {

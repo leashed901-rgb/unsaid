@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createAuthClient } from "@/lib/supabase/server";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
-import { gatePathFor } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 import { sendSignupConfirmationEmail } from "@/lib/email/auth-emails";
 import {
   OAUTH_BROWSER_COOKIE,
@@ -241,7 +241,7 @@ export async function GET(req: NextRequest) {
       data: { user: sessionUser },
     } = await authClient.auth.getUser();
     if (sessionUser) {
-      destination = gatePathFor(sessionUser, destination);
+      destination = await gatePathForAccount(sessionUser, destination);
     }
   } catch {
     // non-fatal — the checkout backstop still gates unverified users

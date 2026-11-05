@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createAuthClient } from "@/lib/supabase/server";
 import { createServerClient } from "@/lib/supabase";
-import { gatePathFor } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,6 +72,6 @@ export async function GET(req: NextRequest) {
     ...target,
     user_metadata: { ...(target.user_metadata ?? {}), email_app_confirmed_at: stamp },
   };
-  const destination = gatePathFor(confirmedUser, row.next || next);
+  const destination = await gatePathForAccount(confirmedUser, row.next || next);
   return NextResponse.redirect(`${origin}${destination}`);
 }

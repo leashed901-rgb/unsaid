@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createAuthClient } from "@/lib/supabase/server";
 import { activateAdvertiser } from "@/lib/ads/advertiser";
-import { gatePathFor } from "@/lib/twilio-verify";
+import { gatePathForAccount } from "@/lib/auth-gate";
 
 /**
  * Handles the redirect back from Supabase email confirmation links.
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       // The chain, in order: app email confirmation, then Twilio
       // Verify — each diversion keeps the destination.
       if (arrivedUser) {
-        const dest = gatePathFor(arrivedUser, next);
+        const dest = await gatePathForAccount(arrivedUser, next);
         if (dest !== next) {
           return NextResponse.redirect(`${origin}${dest}`);
         }
