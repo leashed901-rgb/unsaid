@@ -218,7 +218,7 @@ export function AccountFlyout() {
                 Create an account
               </Link>{" "}
               ·{" "}
-              <Link href="/help/faq" onClick={() => setOpen(false)}>
+              <Link href="/help" onClick={() => setOpen(false)}>
                 Need help?
               </Link>
             </p>

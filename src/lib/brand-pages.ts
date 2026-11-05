@@ -444,7 +444,7 @@ brandPages.push(
     h1Em: "way forward.",
     heroCopy:
       "Questions about a product, an order, a Memory Link or a meaningful gift? Tell us what you’re trying to do and we’ll help you find the next step.",
-    cta: { label: "Browse frequently asked questions", href: "/help/faq" },
+    cta: { label: "Browse the Help Center", href: "/help" },
     art: { icon: "✉", title: "Here to help" },
     introTitle: "Tell us what you need help with.",
     introParas: [
@@ -462,7 +462,7 @@ brandPages.push(
       title: "Not sure where to start? That’s okay.",
       body: "Browse the help topics or describe the question in your own words.",
       ctaLabel: "Take the next step",
-      ctaHref: "/help/faq",
+      ctaHref: "/help",
     },
   },
   {

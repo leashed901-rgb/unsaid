@@ -98,7 +98,7 @@ export function ContactForm() {
         <p style={{ fontSize: 14, lineHeight: 1.8, color: "#706b77", margin: "0 0 14px" }}>
           Sign in and write to us from Help and care in your account — your conversation stays there,
           in one thread, instead of being scattered across emails. Just looking something up? The{" "}
-          <Link href="/help/faq" style={{ color: "#202126", fontWeight: 600 }}>FAQ</Link> answers the common questions.
+          <Link href="/help" style={{ color: "#202126", fontWeight: 600 }}>Help Center</Link> answers the common questions.
         </p>
         <Link
           href="/login?next=/account/help"

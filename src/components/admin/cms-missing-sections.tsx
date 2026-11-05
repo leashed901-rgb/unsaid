@@ -3808,7 +3808,7 @@ const FOOTER_COLS = [
       { idx: "02", label: "Shipping & Returns", href: "/services/shipping" },
       { idx: "03", label: "Size Guide", href: "/help/size-guide" },
       { idx: "04", label: "Contact Us", href: "/contact" },
-      { idx: "05", label: "FAQ", href: "/help/faq" },
+      { idx: "05", label: "Help Center", href: "/help" },
     ],
   },
   {

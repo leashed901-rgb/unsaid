@@ -4,8 +4,6 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { helpArticles, findHelpArticle } from "@/lib/catalog";
-import { BrandPage } from "@/components/brand-page";
-import { BRAND_ASIDE, brandFaq, findBrandPage } from "@/lib/brand-pages";
 
 export function generateStaticParams() {
   return helpArticles.map((a) => ({ slug: a.slug }));
@@ -38,37 +36,10 @@ export default async function HelpArticlePage({ params }: Props) {
   if (!article) notFound();
 
   if (slug === "faq") {
-    // The owner's own FAQ page (faq.html) is the brand authority for
-    // this route — his design, his questions, his voice, rendered in
-    // the storefront system. Two of his answers were merged with the
-    // verified operational facts (delivery estimates; the returns
-    // policy on file) where his text and the app differed — see the
-    // reconciliation note in src/lib/brand-pages.ts (brandFaq).
-    const faqPage = findBrandPage("faq")!;
-    return (
-      <BrandPage page={faqPage}>
-        <section className="brand-content" style={{ paddingTop: 0 }}>
-          <div className="brand-section-head">
-            <div>
-              <div className="eyebrow">EXPLORE THE DETAILS</div>
-              <h2>{faqPage.sectionTitle}</h2>
-            </div>
-            <p>{BRAND_ASIDE}</p>
-          </div>
-          <div className="brand-faq-list">
-            {brandFaq.map((item) => (
-              <details className="brand-faq" key={item.q}>
-                <summary>
-                  <span>{item.q}</span>
-                  <b aria-hidden="true">+</b>
-                </summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </BrandPage>
-    );
+    // Merged away (owner order, 2026-11-05): there is no separate FAQ
+    // page — the questions live on the Help Center at /help, under its
+    // banner. This route only redirects there.
+    redirect("/help");
   }
 
   return (
