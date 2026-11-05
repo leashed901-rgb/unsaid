@@ -78,32 +78,12 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.printify.com",
-      },
-      {
-        protocol: "https",
-        hostname: "files.cdn.printful.com",
-      },
-      {
-        protocol: "https",
-        hostname: "appassets.azureedge.net",
-      },
-      {
-        protocol: "https",
-        hostname: "az412349.cdn.gooten.com",
-      },
-      {
-        protocol: "https",
-        hostname: "pcwwvfgxnrglmmpbfqhf.supabase.co",
-      },
-    ],
+    // The Vercel image optimizer is OFF, globally (owner order, first
+    // given 2026-11-03, completed 2026-11-05): every next/image serves
+    // its source direct. Supplier photos live on supplier CDNs that
+    // resize on their own edge; the optimizer's transformations ran on
+    // function CPU and are what tripped the fair-use block.
+    unoptimized: true,
   },
 };
 
