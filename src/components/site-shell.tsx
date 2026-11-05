@@ -142,9 +142,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     { label: "Advertise with us", href: "/advertise" },
   ];
   const helpLinks: FooterLink[] = [
-    { label: "Help Center", href: "/help" },
+    { label: "Help", href: "/help" },
     { label: "Contact us", href: "/contact" },
-    { label: "FAQ", href: "/help/faq" },
     { label: "Shipping & returns", href: "/shipping-returns" },
     { label: "Track your order", href: "/track-order" },
     { label: "Size guide", href: "/size-guide" },
