@@ -1278,10 +1278,11 @@ body, button, input, select, textarea {
 }
 
 /* Quick add — a bar UNDER the card photo, never an overlay on it
-   (owner correction, 2026-11-05). Fine pointers: it stays out of the
-   way until the card is hovered or focused. Coarse pointers (touch)
-   have no hover, so there it is simply present under the photo —
-   a hover-only reveal left phones with no Quick add at all. */
+   (owner correction, 2026-11-05, production build 2). Fine pointers:
+   it stays out of the way until the card is hovered or focused.
+   Coarse pointers (touch) have no hover, so there it is simply
+   present under the photo — a hover-only reveal left phones with
+   no Quick add at all. */
 .product-card .quick-add-btn{
   position:static;width:100%;transform:none;
   opacity:0;visibility:hidden;height:0;min-height:0;
