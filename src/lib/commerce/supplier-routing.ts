@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { providerReadiness } from "@/lib/commerce/provider-readiness";
 
 /**
  * Supplier identification for commerce lines.
@@ -16,15 +15,6 @@ import { providerReadiness } from "@/lib/commerce/provider-readiness";
  *      variant (product_variant_id / supplier_catalog_variant_id columns
  *      when present), then rules 1–2 apply.
  *
- *   Engine lines (a published product's variant, bound by SKU to a
- *   supplier mirror variant on a canonical blank) route by provider
- *   offer before rules 1–2: the cheapest dispatch-ready offer whose
- *   cost fits the line's price basis wins, and fulfillment orders the
- *   winning provider's mirror variant. When no offer qualifies, the
- *   line falls through to its bound supplier carrying a held_reason —
- *   fulfillment holds it, with the reason, rather than routing it
- *   somewhere that cannot ship or that loses money on the line.
- *
  * A line that resolves to no supplier is reported as unrouted — it is never
  * silently dropped and never guessed.
  */
@@ -36,10 +26,6 @@ export type CommerceLineRef = {
   quantity: number;
   /** Display name for notices; filled by callers when known. */
   label?: string | null;
-  /** What the customer paid per unit, when the caller knows it (the
-   *  payment path does). Offer routing for engine lines is constrained
-   *  to offers whose cost fits this price basis. */
-  unit_price?: number | null;
 };
 
 export type ResolvedLine = CommerceLineRef & {
@@ -61,12 +47,6 @@ export type ResolvedLine = CommerceLineRef & {
   /** The fulfillment catalog variant's external id at the supplier
    *  (Printify's live shipping endpoint addresses variants by it). */
   fulfillment_variant_external_id: string | null;
-  /** Engine lines only: set when no provider offer can actually take
-   *  this line (every offer is either not dispatch-ready or costs more
-   *  than the line's price basis). The line still resolves to its bound
-   *  supplier; fulfillment holds the order with this reason instead of
-   *  silently routing it somewhere that loses money or cannot ship. */
-  held_reason: string | null;
 };
 
 /** Product family from a catalog product name — shipping cards are
@@ -158,7 +138,6 @@ export async function resolveLineSupplier(
     printify_blueprint_id: null,
     printify_provider_id: null,
     fulfillment_variant_external_id: null,
-    held_reason: null,
   };
 
   let productVariantId = line.product_variant_id ?? null;
@@ -176,116 +155,6 @@ export async function resolveLineSupplier(
       catalogVariantId = (pub as any).supplier_catalog_variant_id ?? null;
       base.product_variant_id = productVariantId;
       if (catalogVariantId) base.fulfillment_catalog_variant_id = catalogVariantId;
-    }
-  }
-
-  // Engine lines: a published product's variant is bound to one
-  // supplier's mirror variant (SKU = <provider>-<external_id>), and the
-  // blank it was published on carries offers from every provider that
-  // can make it. Route by offer, not by the binding: the cheapest
-  // dispatch-ready offer whose cost fits the line's price basis wins,
-  // and fulfillment orders THAT provider's mirror variant. When no
-  // offer qualifies, the line keeps its bound supplier (rules below)
-  // and carries the reason fulfillment must hold it.
-  if (productVariantId) {
-    const { data: pv } = await sb
-      .from("product_variants")
-      .select("sku, color, size, price")
-      .eq("id", productVariantId)
-      .maybeSingle();
-    const sku = ((pv as any)?.sku as string | null) ?? null;
-    const dash = sku ? sku.indexOf("-") : -1;
-    if (pv && sku && dash > 0) {
-      const boundExternalId = sku.slice(dash + 1);
-      const { data: boundVar } = await sb
-        .from("supplier_catalog_variants")
-        .select("id, canonical_product_id")
-        .eq("external_id", boundExternalId)
-        .maybeSingle();
-      const canonicalId =
-        ((boundVar as any)?.canonical_product_id as string | null) ?? null;
-      if (boundVar && canonicalId) {
-        const { data: offers } = await sb
-          .from("provider_offers")
-          .select("provider, cost")
-          .eq("canonical_id", canonicalId)
-          .order("cost", { ascending: true });
-        if (offers && offers.length > 0) {
-          const basis =
-            line.unit_price != null
-              ? Number(line.unit_price)
-              : (pv as any).price != null
-                ? Number((pv as any).price)
-                : null;
-          const assessed = (offers as any[]).map((o) => {
-            const readiness = providerReadiness(String(o.provider));
-            const cost = Number(o.cost);
-            return {
-              provider: String(o.provider),
-              cost,
-              ready: readiness.ready,
-              why: readiness.why,
-              fits: basis == null ? true : cost < basis,
-            };
-          });
-          const pick = assessed.find((o) => o.ready && o.fits) ?? null;
-          if (pick) {
-            const { data: sup } = await sb
-              .from("suppliers")
-              .select("id")
-              .eq("slug", pick.provider)
-              .maybeSingle();
-            if (sup?.id) {
-              // A canonical can carry more than one mirror product row
-              // per provider (repeat harvests) — search them all for
-              // the variant in this line's size and color.
-              let chosenVariantId: string | null = null;
-              const { data: mirrorProducts } = await sb
-                .from("supplier_catalog_products")
-                .select("id")
-                .eq("canonical_product_id", canonicalId)
-                .eq("supplier_id", sup.id);
-              for (const mp of mirrorProducts ?? []) {
-                let vq: any = sb
-                  .from("supplier_catalog_variants")
-                  .select("id")
-                  .eq("supplier_catalog_product_id", (mp as any).id);
-                if ((pv as any).size) vq = vq.eq("size", (pv as any).size);
-                if ((pv as any).color)
-                  vq = vq.ilike("color", String((pv as any).color));
-                const { data: mv } = await vq.limit(1).maybeSingle();
-                if (mv?.id) {
-                  chosenVariantId = mv.id;
-                  break;
-                }
-              }
-              if (chosenVariantId) {
-                base.supplier_id = sup.id;
-                base.supplier_name = await supplierName(sb, nameCache, sup.id);
-                base.fulfillment_catalog_variant_id = chosenVariantId;
-                base.unit_cost_snapshot = pick.cost;
-                const info = await catalogVariantShipInfo(sb, chosenVariantId);
-                base.family = info.family;
-                base.printify_blueprint_id = info.blueprint;
-                base.printify_provider_id = info.provider;
-                base.fulfillment_variant_external_id = info.externalId;
-                return base;
-              }
-              base.held_reason = `${pick.provider} won the offer routing at $${pick.cost.toFixed(2)} but has no mirror variant for this size/color`;
-            }
-          } else {
-            base.held_reason =
-              "no dispatchable offer: " +
-              assessed
-                .map((o) =>
-                  !o.ready
-                    ? `${o.provider} $${o.cost.toFixed(2)} not ready (${o.why ?? "not dispatchable"})`
-                    : `${o.provider} $${o.cost.toFixed(2)} exceeds the $${basis?.toFixed(2)} price basis`
-                )
-                .join("; ");
-          }
-        }
-      }
     }
   }
 

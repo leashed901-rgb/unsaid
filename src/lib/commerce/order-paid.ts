@@ -88,7 +88,7 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
   const { data: items } = await sb
     .from("order_items")
     .select(
-      "id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, design_snapshot, quantity, unit_price"
+      "id, product_variant_id, supplier_catalog_variant_id, design_publication_id, design_file_snapshot_url, design_snapshot, quantity"
     )
     .eq("order_id", orderId);
 
@@ -129,12 +129,7 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
   // Route every line to its supplier → one DRAFT fulfillment order per supplier.
   const bySupplier = new Map<
     string,
-    {
-      supplier_id: string;
-      route_id: string | null;
-      item_ids: string[];
-      held_reasons: string[];
-    }
+    { route_id: string | null; item_ids: string[] }
   >();
   const unrouted: string[] = [];
   for (const item of items ?? []) {
@@ -143,7 +138,6 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
       supplier_catalog_variant_id: item.supplier_catalog_variant_id,
       design_publication_id: item.design_publication_id,
       quantity: item.quantity,
-      unit_price: (item as any).unit_price ?? null,
     });
     if (!resolved.supplier_id) {
       unrouted.push(item.id);
@@ -160,35 +154,22 @@ export async function processPaidOrder(sb: any, tenantId: string, orderId: strin
         .update({ supplier_catalog_variant_id: resolved.fulfillment_catalog_variant_id })
         .eq("id", item.id);
     }
-    // Held lines (offer routing found nothing dispatchable) group
-    // separately from clean drafts for the same supplier — a held
-    // order is never silently mixed into a submittable one.
-    const held = !!resolved.held_reason;
-    const key = `${resolved.supplier_id}|${held ? "held" : "draft"}`;
-    let group = bySupplier.get(key);
+    let group = bySupplier.get(resolved.supplier_id);
     if (!group) {
-      group = {
-        supplier_id: resolved.supplier_id,
-        route_id: resolved.route_id,
-        item_ids: [],
-        held_reasons: [],
-      };
-      bySupplier.set(key, group);
+      group = { route_id: resolved.route_id, item_ids: [] };
+      bySupplier.set(resolved.supplier_id, group);
     }
     group.item_ids.push(item.id);
-    if (resolved.held_reason) group.held_reasons.push(resolved.held_reason);
   }
 
   let draftsCreated = 0;
-  for (const group of bySupplier.values()) {
-    const held = group.held_reasons.length > 0;
+  for (const [supplierId, group] of bySupplier) {
     const { error } = await sb.from("fulfillment_orders").insert({
       tenant_id: tenantId,
       order_id: orderId,
-      supplier_id: group.supplier_id,
+      supplier_id: supplierId,
       route_id: group.route_id,
-      status: held ? "held" : "draft",
-      hold_reason: held ? [...new Set(group.held_reasons)].join(" | ") : null,
+      status: "draft",
     });
     if (!error) draftsCreated++;
   }
