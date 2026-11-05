@@ -22,18 +22,6 @@ export type MarketplaceCardData = {
   desc: string;
 };
 
-/**
- * Deterministic HSL swatch from a color name, so each card shows a distinct
- * (but stable) swatch instead of identical chips. Falls back to the mockup's
- * neutral #e5dfd5 when there's no color.
- */
-function swatchFor(color: string | null | undefined): string {
-  if (!color) return "#e5dfd5";
-  let h = 0;
-  for (let i = 0; i < color.length; i++) h = (h * 31 + color.charCodeAt(i)) % 360;
-  return `hsl(${h} 38% 70%)`;
-}
-
 function formatPrice(n: number | null): string {
   if (n == null || !isFinite(n)) return "—";
   return `$${n.toFixed(2)}`;
@@ -41,8 +29,8 @@ function formatPrice(n: number | null): string {
 
 /**
  * Product card — uses the mockup's EXACT class names (.card, .media, .badge,
- * .save, .quick, .details, .product-category, .name-price, .product-name,
- * .price, .color-row, .swatch, .rating). See marketplace.css for the styles.
+ * .save, .quick, .dots, .details, .product-category, .name-price,
+ * .product-name, .price, .rating). See marketplace.css for the styles.
  *
  * Clicking QUICK ADD (or the product name) opens the quick-add modal with the
  * real product data.
@@ -58,10 +46,21 @@ export function MarketplaceCard({ product }: { product: MarketplaceCardData }) {
   const currentImg = images[imgIndex] ?? product.image;
   const hasGallery = images.length > 1;
 
-  function move(delta: number, e: React.MouseEvent) {
-    e.stopPropagation();
-    e.preventDefault();
+  function step(delta: number) {
     setImgIndex((i) => (((i + delta) % images.length) + images.length) % images.length);
+  }
+
+  // Gallery moves by finger swipe (and the dots under the photo) —
+  // no arrows on the card, per the shop-card law.
+  let touchX: number | null = null;
+  function onTouchStart(e: React.TouchEvent) {
+    touchX = e.touches[0]?.clientX ?? null;
+  }
+  function onTouchEnd(e: React.TouchEvent) {
+    if (touchX == null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? touchX) - touchX;
+    touchX = null;
+    if (Math.abs(dx) >= 40) step(dx < 0 ? 1 : -1);
   }
 
   function handleImgError(e: React.SyntheticEvent<HTMLImageElement>) {
@@ -91,7 +90,7 @@ export function MarketplaceCard({ product }: { product: MarketplaceCardData }) {
 
   return (
     <article className="card">
-      <div className="media">
+      <div className="media" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <span className="badge">UNSAID EDIT</span>
         <button
           className={`save ${isSaved ? "saved" : ""}`}
@@ -109,33 +108,25 @@ export function MarketplaceCard({ product }: { product: MarketplaceCardData }) {
           loading="lazy"
           onError={handleImgError}
         />
-        {hasGallery && (
-          <>
-            <button
-              className="gallery-arrow prev"
-              aria-label="Previous image"
-              onClick={(e) => move(-1, e)}
-            >
-              ‹
-            </button>
-            <button
-              className="gallery-arrow next"
-              aria-label="Next image"
-              onClick={(e) => move(1, e)}
-            >
-              ›
-            </button>
-            <div className="dots">
-              {images.map((_, i) => (
-                <span key={i} className={i === imgIndex ? "on" : ""} />
-              ))}
-            </div>
-          </>
-        )}
         <button className="quick" onClick={openModal}>
           ＋ &nbsp; QUICK ADD
         </button>
       </div>
+      {hasGallery && (
+        <div className="dots">
+          {images.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`View photo ${i + 1} of ${product.name}`}
+              aria-current={i === imgIndex}
+              onClick={() => setImgIndex(i)}
+            >
+              <span className={i === imgIndex ? "on" : ""} />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="details">
         <div className="product-category">
           {product.brandName?.toUpperCase() || "UNSAID EDIT"}
@@ -145,13 +136,6 @@ export function MarketplaceCard({ product }: { product: MarketplaceCardData }) {
             {product.name}
           </h3>
           <span className="price">{formatPrice(product.price)}</span>
-        </div>
-        <div className="color-row">
-          <span
-            className="swatch"
-            style={{ background: swatchFor(product.colors[0]) }}
-          />
-          {product.color || "Multiple"} <span>·</span> {product.variantCount} options
         </div>
         <div className="rating">
           ★★★★★ <span>· Product preview</span>

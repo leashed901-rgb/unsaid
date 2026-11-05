@@ -196,10 +196,6 @@ export default function MarketplaceApp({ slugs }: { slugs: string[] }) {
                       <h3 className="product-name">{p.name}</h3>
                       <span className="price">${p.price.toFixed(2)}</span>
                     </div>
-                    <div className="color-row">
-                      <span className="swatch" style={{ background: p.colors[0] }}></span>
-                      {p.color} <span>·</span> Multiple options
-                    </div>
                     <div className="rating">★★★★★ <span>· Product preview</span></div>
                   </div>
                 </article>
