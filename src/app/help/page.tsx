@@ -4,6 +4,7 @@ import { CustomerSupport } from "@/components/site/customer-support";
 import { ArrowRight, ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { helpArticles } from "@/lib/catalog";
 import { faqEntries } from "@/lib/faq";
+import { legalDocs } from "@/lib/legal-documents";
 
 export const metadata = { title: "Help & care — UnSaid" };
 
@@ -60,6 +61,20 @@ export default function HelpPage() {
           See every question &amp; answer <ArrowUpRight size={15} />
         </Link>
       </p>
+
+      <h2 className="help-section-title">Policies &amp; documents</h2>
+      <div className="help-grid">
+        {legalDocs.map((doc) => (
+          <Link key={doc.slug} href={`/legal/${doc.slug}`} className="help-card">
+            <span className="help-card-kicker">Policy &amp; documents</span>
+            <span className="help-card-question">{doc.title}</span>
+            <span className="help-card-teaser">{doc.summary}</span>
+            <span className="help-card-more">
+              Read <ArrowRight size={14} />
+            </span>
+          </Link>
+        ))}
+      </div>
 
       <div className="help-contact-band">
         <div>

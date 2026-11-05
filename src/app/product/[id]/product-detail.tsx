@@ -29,8 +29,8 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/safe-image";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { addToCart, fetchCart, fetchCurrentCustomerId } from "@/lib/commerce/cart-client";
@@ -566,7 +566,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
         {/* LEFT — gallery, review panel */}
         <div className="gallery">
           <div className="mainimage">
-            {mainImage ? <Image unoptimized src={mainImage} alt={title} fill priority sizes="(max-width: 900px) 100vw, 50vw" /> : null}
+            <SafeImage src={mainImage} fallbacks={images.map((m) => m.url)} alt={title} fill priority sizes="(max-width: 900px) 100vw, 50vw" />
           </div>
           {images.length > 1 && (
             <div className="thumbs">
@@ -578,7 +578,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                   aria-label={`View product image ${i + 1}`}
                   onClick={() => setActiveThumb(i)}
                 >
-                  <Image unoptimized src={m.url} alt="" fill sizes="120px" loading="lazy" />
+                  <SafeImage src={m.url} alt="" fill sizes="120px" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -596,7 +596,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                   onClick={() => switchSet(i)}
                 >
                   {s.images[0] ? (
-                    <Image unoptimized src={s.images[0].url} alt="" fill sizes="44px" loading="lazy" />
+                    <SafeImage src={s.images[0].url} fallbacks={s.images.map((im) => im.url)} alt="" fill sizes="44px" loading="lazy" />
                   ) : null}
                 </button>
               ))}
@@ -950,7 +950,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
               <article className="pick" key={pick.id}>
                 {pick.image && (
                   <div className="pickimg">
-                    <Image unoptimized src={pick.image} alt={displayTitle(pick.name)} fill sizes="(max-width: 900px) 50vw, 25vw" loading="lazy" />
+                    <SafeImage src={pick.image} alt={displayTitle(pick.name)} fill sizes="(max-width: 900px) 50vw, 25vw" loading="lazy" />
                   </div>
                 )}
                 <div className="pickbody">
@@ -1162,7 +1162,7 @@ export function ProductDetail({ record }: { record: PdpRecord }) {
                 aria-label={`View ${displayTitle(p.name)}`}
               >
                 {p.image && (
-                  <Image unoptimized src={p.image} alt={displayTitle(p.name)} width={600} height={600} loading="lazy" />
+                  <SafeImage src={p.image} alt={displayTitle(p.name)} width={600} height={600} loading="lazy" />
                 )}
                 <div className="relbody">
                   <small>{p.kind}</small>

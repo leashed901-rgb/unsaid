@@ -128,6 +128,32 @@ export const legalDocs: LegalDoc[] = [
     ],
   },
   {
+    slug: "accessibility",
+    title: "Accessibility",
+    summary: "How this store is built to be usable by everyone, and how to reach a person if any part of it gets in your way.",
+    sections: [
+      {
+        heading: "Our commitment",
+        paras: [
+          "Unsaid Memories is built to be usable by everyone, including people who browse with assistive technology. Pages are written in plain, semantic markup with real headings and text — nothing important lives only inside a picture — and the store is designed to be read and navigated in the order it is presented.",
+        ],
+      },
+      {
+        heading: "What is in place",
+        paras: [
+          "Product photography carries text descriptions, controls are reachable and operable from a keyboard, and text is set at readable sizes and contrast throughout the store. Videos and moving content are kept to a minimum, and the checkout can be completed without a mouse.",
+          "Help and policy documents — this page included — are published as ordinary web pages in the Help Center, not as downloads or images of text, so they can be read by any browser or screen reader.",
+        ],
+      },
+      {
+        heading: "If something gets in your way",
+        paras: [
+          "If any part of the store is hard for you to use, tell us through the contact page or at support@unsaidmemories.com and we will help you complete whatever you were doing — including placing an order — and fix the barrier where we can. We reply within one business day.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "shipping-delivery",
     title: "Shipping & Delivery",
     summary: "How shipping is priced, when pieces are made, and how delivery works.",

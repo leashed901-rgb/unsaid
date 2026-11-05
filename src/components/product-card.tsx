@@ -1,11 +1,11 @@
 "use client";
 
 import { Heart, Plus } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Product } from "@/lib/catalog";
 import { productSlug } from "@/lib/product-slug";
+import { SafeImage } from "@/components/safe-image";
 
 export function ProductCard({ p, index }: { p: Product; index: number }) {
   const saved = useStore((s) => s.saved.includes(p.id));
@@ -16,7 +16,7 @@ export function ProductCard({ p, index }: { p: Product; index: number }) {
     <article className="product-card" style={{ animationDelay: `${index * 70}ms` }}>
       <div className="product-image-wrap">
         <Link href={`/product/${productSlug(p.name, String(p.id))}`} className="product-image-link" aria-label={`View ${p.name}`}>
-          <Image unoptimized src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
+          <SafeImage src={p.image} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
         </Link>
         {p.badge && <span className="product-badge">{p.badge}</span>}
         <button

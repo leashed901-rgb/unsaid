@@ -61,8 +61,6 @@ export function MarketplaceProductCard({
         </Link>
         {product.compareAtPrice != null && product.minPrice != null && product.compareAtPrice > product.minPrice ? (
           <span className="product-badge">Sale</span>
-        ) : product.variantCount > 1 ? (
-          <span className="product-badge">{product.variantCount} options</span>
         ) : null}
         <div className="product-swatch" aria-hidden="true">
           <span /><span /><span />

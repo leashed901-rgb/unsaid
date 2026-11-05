@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { productSlug } from "@/lib/product-slug";
+import { ImagePlaceholder } from "@/components/safe-image";
 
 export type CatalogProduct = {
   id: string;
@@ -36,23 +37,29 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
   const gallery = Array.from(
     new Set([p.image, ...(p.images ?? [])].filter((u): u is string => !!u)),
   ).slice(0, 8);
+  // Broken-image logic: a photo that fails to load leaves the gallery —
+  // the card moves to the next surviving photo, and if none survive the
+  // shopper sees the branded placeholder, never a broken glyph.
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
+  const visibleGallery = gallery.filter((u) => !failed.has(u));
   const [imgIndex, setImgIndex] = useState(0);
   const touchX = useRef<number | null>(null);
   const swiped = useRef(false);
-  const currentImg = gallery[imgIndex] ?? gallery[0] ?? null;
+  const safeIndex = Math.min(imgIndex, Math.max(0, visibleGallery.length - 1));
+  const currentImg = visibleGallery[safeIndex] ?? null;
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchX.current = e.touches[0]?.clientX ?? null;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchX.current == null || gallery.length < 2) return;
+    if (touchX.current == null || visibleGallery.length < 2) return;
     const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
     touchX.current = null;
     if (Math.abs(dx) < 40) return;
     swiped.current = true;
     setImgIndex((i) => {
       const next = dx < 0 ? i + 1 : i - 1;
-      return ((next % gallery.length) + gallery.length) % gallery.length;
+      return ((next % visibleGallery.length) + visibleGallery.length) % visibleGallery.length;
     });
   };
   const onLinkClick = (e: React.MouseEvent) => {
@@ -67,12 +74,22 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
       <div className="product-image-wrap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <Link href={`/product/${productSlug(p.name, p.id)}`} className="product-image-link" aria-label={`View ${p.name}`} onClick={onLinkClick}>
           {currentImg ? (
-            <Image unoptimized src={currentImg} alt={p.name} fill sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw" loading="lazy" />
+            <Image
+              unoptimized
+              src={currentImg}
+              alt={p.name}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              loading="lazy"
+              onError={() => {
+                const dead = currentImg;
+                setFailed((prev) => new Set(prev).add(dead));
+              }}
+            />
           ) : (
-            <div style={{ width: "100%", height: "100%", background: "#fff" }} />
+            <ImagePlaceholder label={p.name} />
           )}
         </Link>
-        {p.variantCount > 1 && <span className="product-badge">{p.variantCount} options</span>}
         <button
           className={`save-btn ${saved ? "saved" : ""}`}
           onClick={() => toggleSaved(p.id)}
@@ -80,15 +97,15 @@ export function CatalogCard({ p, index }: { p: CatalogProduct; index: number }) 
         >
           <Heart size={17} fill={saved ? "currentColor" : "none"} />
         </button>
-        {gallery.length > 1 && (
+        {visibleGallery.length > 1 && (
           <div className="card-dots">
-            {gallery.map((u, i) => (
+            {visibleGallery.map((u, i) => (
               <button
                 key={`${u}-${i}`}
                 type="button"
-                className={i === imgIndex ? "on" : ""}
+                className={i === safeIndex ? "on" : ""}
                 aria-label={`View photo ${i + 1} of ${p.name}`}
-                aria-current={i === imgIndex}
+                aria-current={i === safeIndex}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
