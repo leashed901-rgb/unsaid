@@ -198,7 +198,7 @@ const getHomeFeatured = unstable_cache(
     }
     return featured.slice(0, 13);
   },
-  ["home-featured-v4"],
+  ["home-featured-v99"],
   { revalidate: 3600, tags: ["home-featured"] },
 );
 
@@ -239,7 +239,7 @@ export default async function Home() {
       {/* Hero photo fetches first, ahead of every other asset, so it
           never queues behind anything else on the page. */}
       <link rel="preload" as="image" href={heroSrc} fetchPriority="high" />
-      <section className="hero hero-gated">
+      <section className="hero">
         <HeroVisual imageUrl={heroSrc} />
         <div className="hero-copy">
           <h1>
